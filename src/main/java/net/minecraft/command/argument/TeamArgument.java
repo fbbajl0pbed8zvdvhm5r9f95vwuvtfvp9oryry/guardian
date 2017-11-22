@@ -6,8 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
-import java.util.Collection;
-import java.util.Collections;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.scoreboard.Scoreboard;
@@ -39,10 +39,10 @@ public class TeamArgument implements ArgumentType<String> {
     }
 
     @Override
-    public <S> CompletableFuture<Collection<String>> listSuggestions(CommandContext<S> commandContext, String string) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         return commandContext.getSource() instanceof SuggestionProvider
-            ? SuggestionProvider.suggestMatching(((SuggestionProvider)commandContext.getSource()).getTeams(), string)
-            : CompletableFuture.completedFuture(Collections.emptyList());
+            ? SuggestionProvider.suggestMatching(((SuggestionProvider)commandContext.getSource()).getTeams(), suggestionsBuilder)
+            : Suggestions.empty();
     }
 }
 

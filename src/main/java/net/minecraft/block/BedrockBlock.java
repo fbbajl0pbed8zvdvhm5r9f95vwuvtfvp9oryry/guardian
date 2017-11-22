@@ -1,10 +1,11 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public class BedrockBlock extends Block {
     public BedrockBlock(Material material) {
@@ -12,12 +13,7 @@ public class BedrockBlock extends Block {
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
-        return 0;
-    }
-
-    @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
     }
 }

@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.client.resource.metadata.serializer.ResourceMetadataSerializer;
 import net.minecraft.resource.Identifier;
@@ -28,7 +29,11 @@ import org.apache.logging.log4j.Logger;
 
 public class BuiltInPack implements Pack {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final Set<String> NAMESPACES = ImmutableSet.of("minecraft");
+    public final Set<String> namespaces;
+
+    public BuiltInPack(String... strings) {
+        this.namespaces = ImmutableSet.copyOf(strings);
+    }
 
     @Override
     public InputStream getRootResource(String string) throws IOException {
@@ -50,7 +55,7 @@ public class BuiltInPack implements Pack {
     }
 
     @Override
-    public Collection<Identifier> findResources(PackType packType, String string, int i) {
+    public Collection<Identifier> findResources(PackType packType, String string, int i, Predicate<String> predicate) {
         try {
             URL uRL = BuiltInPack.class.getResource("/" + packType.getDirectory() + "/.mcassetsroot");
             if (uRL == null) {
@@ -66,11 +71,11 @@ public class BuiltInPack implements Pack {
                 }
 
                 Path path = Paths.get(uRL2.toURI());
-                return this.getResources(i, "minecraft", path, string);
+                return this.getResources(i, "minecraft", path, string, predicate);
             } else if ("jar".equals(uRI.getScheme())) {
                 try (FileSystem fileSystem = FileSystems.newFileSystem(uRI, Collections.emptyMap())) {
                     Path path2 = fileSystem.getPath("/" + packType.getDirectory() + "/minecraft");
-                    return this.getResources(i, "minecraft", path2, string);
+                    return this.getResources(i, "minecraft", path2, string, predicate);
                 }
             } else {
                 LOGGER.error("Unsupported scheme " + uRI + " trying to list vanilla resources (NYI?)");
@@ -84,13 +89,13 @@ public class BuiltInPack implements Pack {
         }
     }
 
-    private Collection<Identifier> getResources(int i, String string, Path path, String string2) throws IOException {
+    private Collection<Identifier> getResources(int i, String string, Path path, String string2, Predicate<String> predicate) throws IOException {
         List<Identifier> list = Lists.newArrayList();
         Iterator<Path> iterator = Files.walk(path.resolve(string2), i).iterator();
 
         while (iterator.hasNext()) {
             Path path2 = iterator.next();
-            if (!path2.endsWith(".mcmeta") && Files.isRegularFile(path2)) {
+            if (!path2.endsWith(".mcmeta") && Files.isRegularFile(path2) && predicate.test(path2.getFileName().toString())) {
                 list.add(new Identifier(string, path.relativize(path2).toString().replaceAll("\\\\", "/")));
             }
         }
@@ -99,7 +104,7 @@ public class BuiltInPack implements Pack {
     }
 
     @Nullable
-    private InputStream openResource(PackType packType, Identifier identifier) {
+    protected InputStream openResource(PackType packType, Identifier identifier) {
         String string = "/" + packType.getDirectory() + "/" + identifier.getNamespace() + "/" + identifier.getPath();
 
         try {
@@ -117,7 +122,7 @@ public class BuiltInPack implements Pack {
 
     @Override
     public Set<String> getNamespaces(PackType packType) {
-        return NAMESPACES;
+        return this.namespaces;
     }
 
     @Nullable
@@ -136,7 +141,7 @@ public class BuiltInPack implements Pack {
     }
 
     @Override
-    public void close() throws IOException {
+    public void close() {
     }
 }
 

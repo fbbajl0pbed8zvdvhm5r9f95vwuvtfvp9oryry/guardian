@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles;
@@ -93,9 +92,6 @@ public class ClientWorld extends World {
         this.profiler.swap("blocks");
         this.tickChunks();
         this.profiler.pop();
-    }
-
-    public void clearBlockResets(int i, int j, int k, int l, int m, int n) {
     }
 
     @Override
@@ -236,13 +232,8 @@ public class ClientWorld extends World {
         return entity;
     }
 
-    @Deprecated
-    public boolean setBlockStateFromPacket(BlockPos blockPos, BlockState blockState) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        this.clearBlockResets(i, j, k, i, j, k);
-        return super.setBlockState(blockPos, blockState, 3);
+    public void setBlockStateFromPacket(BlockPos blockPos, BlockState blockState) {
+        this.setBlockState(blockPos, blockState, 19);
     }
 
     @Override
@@ -267,9 +258,7 @@ public class ClientWorld extends World {
             BlockState blockState = worldChunk.getBlockState(blockPos);
             l += i;
             m += j;
-            if (blockState.getMaterial() == Material.AIR
-                && this.getActualLight(blockPos) <= this.random.nextInt(8)
-                && this.getLight(LightType.SKY, blockPos) <= 0) {
+            if (blockState.isAir() && this.getActualLight(blockPos) <= this.random.nextInt(8) && this.getLight(LightType.SKY, blockPos) <= 0) {
                 double d = this.minecraft.player.squaredDistanceTo(l + 0.5, n + 0.5, m + 0.5);
                 if (this.minecraft.player != null && d > 4.0 && d < 256.0) {
                     this.playSound(

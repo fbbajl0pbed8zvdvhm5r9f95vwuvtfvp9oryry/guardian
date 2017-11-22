@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
@@ -102,7 +103,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (itemStack.getItem() == Items.GOLDEN_APPLE && itemStack.getMetadata() == 0 && this.hasStatusEffect(StatusEffects.WEAKNESS)) {
+        if (itemStack.getItem() == Items.GOLDEN_APPLE && this.hasStatusEffect(StatusEffects.WEAKNESS)) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.decrease(1);
             }
@@ -196,7 +197,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
                 for (int l = (int)this.y - 4; l < (int)this.y + 4 && j < 14; l++) {
                     for (int m = (int)this.z - 4; m < (int)this.z + 4 && j < 14; m++) {
                         Block block = this.world.getBlockState(mutable.set(k, l, m)).getBlock();
-                        if (block == Blocks.IRON_BARS || block == Blocks.BED) {
+                        if (block == Blocks.IRON_BARS || block instanceof BedBlock) {
                             if (this.random.nextFloat() < 0.3F) {
                                 i++;
                             }

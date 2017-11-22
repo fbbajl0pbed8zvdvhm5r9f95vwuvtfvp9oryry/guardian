@@ -28,13 +28,15 @@ public class InventoryUtils {
     }
 
     public static void dropItem(World world, double d, double e, double f, ItemStack itemStack) {
-        float g = RANDOM.nextFloat() * 0.8F + 0.1F;
-        float h = RANDOM.nextFloat() * 0.8F + 0.1F;
-        float i = RANDOM.nextFloat() * 0.8F + 0.1F;
+        float g = 0.75F;
+        float h = 0.125F;
+        float i = RANDOM.nextFloat() * 0.75F + 0.125F;
+        float j = RANDOM.nextFloat() * 0.75F;
+        float k = RANDOM.nextFloat() * 0.75F + 0.125F;
 
         while (!itemStack.isEmpty()) {
-            ItemEntity itemEntity = new ItemEntity(world, d + g, e + h, f + i, itemStack.split(RANDOM.nextInt(21) + 10));
-            float j = 0.05F;
+            ItemEntity itemEntity = new ItemEntity(world, d + i, e + j, f + k, itemStack.split(RANDOM.nextInt(21) + 10));
+            float l = 0.05F;
             itemEntity.velocityX = RANDOM.nextGaussian() * 0.05F;
             itemEntity.velocityY = RANDOM.nextGaussian() * 0.05F + 0.2F;
             itemEntity.velocityZ = RANDOM.nextGaussian() * 0.05F;

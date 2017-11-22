@@ -1,9 +1,8 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
-import com.google.common.collect.Sets;
-import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
+import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -24,7 +23,6 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -41,7 +39,7 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 public class PigEntity extends AnimalEntity {
     private static final DataAttribute<Boolean> SADDLED = SyncedData.registerSerializer(PigEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> BOOST_TIME = SyncedData.registerSerializer(PigEntity.class, DataSerializers.INTEGER);
-    private static final Set<Item> BREEDING_INGREDIENT = Sets.newHashSet(Items.CARROT, Items.POTATO, Items.BEETROOT);
+    private static final Ingredient BREEDING_INGREDIENT = Ingredient.of(Items.CARROT, Items.POTATO, Items.BEETROOT);
     private boolean boosted;
     private int boostedTime;
     private int boostTime;
@@ -56,7 +54,7 @@ public class PigEntity extends AnimalEntity {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.25));
         this.goalSelector.addGoal(3, new AnimalBreedGoal(this, 1.0));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, Items.CARROT_ON_A_STICK, false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, Ingredient.of(Items.CARROT_ON_A_STICK), false));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, false, BREEDING_INGREDIENT));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(6, new WaterAvoidingWanderAroundGoal(this, 1.0));
@@ -278,7 +276,7 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
-        return BREEDING_INGREDIENT.contains(itemStack.getItem());
+        return BREEDING_INGREDIENT.apply(itemStack);
     }
 }
 

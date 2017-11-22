@@ -3,6 +3,9 @@ package net.minecraft.world;
 import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.block.shape.BooleanOp;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.Path;
@@ -14,7 +17,6 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 
 public class PathNavigationListener implements WorldEventListener {
     private final List<PathNavigation> navigations = Lists.newArrayList();
@@ -44,9 +46,9 @@ public class PathNavigationListener implements WorldEventListener {
     }
 
     protected boolean blockShapeChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
-        Box box = blockState.getCollisionShape(world, blockPos);
-        Box box2 = blockState2.getCollisionShape(world, blockPos);
-        return box != box2 && (box == null || !box.equals(box2));
+        VoxelShape voxelShape = blockState.getCollisionShape(world, blockPos);
+        VoxelShape voxelShape2 = blockState2.getCollisionShape(world, blockPos);
+        return VoxelShapes.overlap(voxelShape, voxelShape2, BooleanOp.NOT_EQUALS);
     }
 
     @Override

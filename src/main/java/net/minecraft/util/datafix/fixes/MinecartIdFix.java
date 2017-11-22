@@ -5,14 +5,13 @@ import java.util.List;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class MinecartIdFix implements DataFix {
+public class MinecartIdFix extends DataFix {
     private static final List<String> IDS = Lists.newArrayList(
         "MinecartRideable", "MinecartChest", "MinecartFurnace", "MinecartTNT", "MinecartSpawner", "MinecartHopper", "MinecartCommandBlock"
     );
 
-    @Override
-    public int getVersion() {
-        return 106;
+    public MinecartIdFix(int i) {
+        super(i);
     }
 
     @Override

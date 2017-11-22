@@ -9,7 +9,6 @@ import net.minecraft.entity.particle.ItemParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -26,10 +25,6 @@ public class EggEntity extends ThrownEntity {
         super(world, d, e, f);
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        ThrownEntity.registerSchema(dataFixerUpper, "ThrownEgg");
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -39,7 +34,7 @@ public class EggEntity extends ThrownEntity {
             for (int i = 0; i < 8; i++) {
                 this.world
                     .addParticle(
-                        new ItemParticleOptions(ParticleTypes.ICONCRACK, new ItemStack(Items.EGG)),
+                        new ItemParticleOptions(ParticleTypes.ITEM, new ItemStack(Items.EGG)),
                         this.x,
                         this.y,
                         this.z,

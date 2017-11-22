@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -13,7 +12,7 @@ import net.minecraft.util.math.BlockPos;
 public abstract class AbstractDoorInteractGoal extends Goal {
     protected MobEntity mob;
     protected BlockPos doorPos = BlockPos.ORIGIN;
-    protected DoorBlock doorBlock;
+    protected boolean f_78828961;
     boolean shouldStop;
     float offsetX;
     float offsetZ;
@@ -22,6 +21,16 @@ public abstract class AbstractDoorInteractGoal extends Goal {
         this.mob = mobEntity;
         if (!(mobEntity.getNavigation() instanceof GroundPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for DoorInteractGoal");
+        }
+    }
+
+    protected boolean m_98408320() {
+        return this.f_78828961 && this.mob.world.getBlockState(this.doorPos).get(DoorBlock.OPEN);
+    }
+
+    protected void m_47210185(boolean bl) {
+        if (this.f_78828961) {
+            ((DoorBlock)this.mob.world.getBlockState(this.doorPos).getBlock()).updateOpenState(this.mob.world, this.doorPos, bl);
         }
     }
 
@@ -38,16 +47,16 @@ public abstract class AbstractDoorInteractGoal extends Goal {
                 PathNode pathNode = path.getNode(i);
                 this.doorPos = new BlockPos(pathNode.x, pathNode.y + 1, pathNode.z);
                 if (!(this.mob.squaredDistanceTo(this.doorPos.getX(), this.mob.y, this.doorPos.getZ()) > 2.25)) {
-                    this.doorBlock = this.getDoorBlock(this.doorPos);
-                    if (this.doorBlock != null) {
+                    this.f_78828961 = this.getDoorBlock(this.doorPos);
+                    if (this.f_78828961) {
                         return true;
                     }
                 }
             }
 
             this.doorPos = new BlockPos(this.mob).up();
-            this.doorBlock = this.getDoorBlock(this.doorPos);
-            return this.doorBlock != null;
+            this.f_78828961 = this.getDoorBlock(this.doorPos);
+            return this.f_78828961;
         } else {
             return false;
         }
@@ -75,10 +84,9 @@ public abstract class AbstractDoorInteractGoal extends Goal {
         }
     }
 
-    private DoorBlock getDoorBlock(BlockPos blockPos) {
+    private boolean getDoorBlock(BlockPos blockPos) {
         BlockState blockState = this.mob.world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        return block instanceof DoorBlock && blockState.getMaterial() == Material.WOOD ? (DoorBlock)block : null;
+        return blockState.getBlock() instanceof DoorBlock && blockState.getMaterial() == Material.WOOD;
     }
 }
 

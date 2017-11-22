@@ -124,11 +124,14 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     protected void channelRead0(ChannelHandlerContext channelHandlerContext, Packet<?> packet) throws Exception {
         if (this.channel.isOpen()) {
             try {
-                Packet packet2 = packet;
-                packet2.handle(this.listener);
+                handlePacket(packet, this.listener);
             } catch (DifferentThreadException var4) {
             }
         }
+    }
+
+    private static <T extends PacketHandler> void handlePacket(Packet<T> packet, PacketHandler packetHandler) {
+        packet.handle((T)packetHandler);
     }
 
     public void setListener(PacketHandler packetHandler) {

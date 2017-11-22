@@ -37,7 +37,7 @@ public class SavedScoreboardData extends SavedData {
             this.nbt = nbtCompound;
         } else {
             this.readObjectivesFromNbt(nbtCompound.getList("Objectives", 10));
-            this.readScoresFromNbt(nbtCompound.getList("PlayerScores", 10));
+            this.scoreboard.scoresFromNbt(nbtCompound.getList("PlayerScores", 10));
             if (nbtCompound.contains("DisplaySlots", 10)) {
                 this.readDisplaySlotsFromNbt(nbtCompound.getCompound("DisplaySlots"));
             }
@@ -121,33 +121,14 @@ public class SavedScoreboardData extends SavedData {
     protected void readObjectivesFromNbt(NbtList nbtList) {
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            ScoreboardCriterion scoreboardCriterion = ScoreboardCriterion.BY_NAME.get(nbtCompound.getString("CriteriaName"));
+            ScoreboardCriterion scoreboardCriterion = ScoreboardCriterion.byName(nbtCompound.getString("CriteriaName"));
             if (scoreboardCriterion != null) {
                 String string = nbtCompound.getString("Name");
                 if (string.length() > 16) {
                     string = string.substring(0, 16);
                 }
 
-                ScoreboardObjective scoreboardObjective = this.scoreboard.createObjective(string, scoreboardCriterion);
-                scoreboardObjective.setDisplayName(nbtCompound.getString("DisplayName"));
-                scoreboardObjective.setRenderType(ScoreboardCriterion.RenderType.byKey(nbtCompound.getString("RenderType")));
-            }
-        }
-    }
-
-    protected void readScoresFromNbt(NbtList nbtList) {
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.getCompound(i);
-            ScoreboardObjective scoreboardObjective = this.scoreboard.getObjective(nbtCompound.getString("Objective"));
-            String string = nbtCompound.getString("Name");
-            if (string.length() > 40) {
-                string = string.substring(0, 40);
-            }
-
-            ScoreboardScore scoreboardScore = this.scoreboard.getScore(string, scoreboardObjective);
-            scoreboardScore.set(nbtCompound.getInt("Score"));
-            if (nbtCompound.contains("Locked")) {
-                scoreboardScore.setLocked(nbtCompound.getBoolean("Locked"));
+                this.scoreboard.createObjective(string, scoreboardCriterion, nbtCompound.getString("DisplayName"));
             }
         }
     }
@@ -159,7 +140,7 @@ public class SavedScoreboardData extends SavedData {
             return nbtCompound;
         } else {
             nbtCompound.put("Objectives", this.objectivesToNbt());
-            nbtCompound.put("PlayerScores", this.scoresToNbt());
+            nbtCompound.put("PlayerScores", this.scoreboard.scoresToNbt());
             nbtCompound.put("Teams", this.teamsToNbt());
             this.writeDisplaySlots(nbtCompound);
             return nbtCompound;
@@ -223,24 +204,6 @@ public class SavedScoreboardData extends SavedData {
                 nbtCompound.putString("Name", scoreboardObjective.getName());
                 nbtCompound.putString("CriteriaName", scoreboardObjective.getCriterion().getName());
                 nbtCompound.putString("DisplayName", scoreboardObjective.getDisplayName());
-                nbtCompound.putString("RenderType", scoreboardObjective.getRenderType().getKey());
-                nbtList.addElement(nbtCompound);
-            }
-        }
-
-        return nbtList;
-    }
-
-    protected NbtList scoresToNbt() {
-        NbtList nbtList = new NbtList();
-
-        for (ScoreboardScore scoreboardScore : this.scoreboard.getScores()) {
-            if (scoreboardScore.getObjective() != null) {
-                NbtCompound nbtCompound = new NbtCompound();
-                nbtCompound.putString("Name", scoreboardScore.getOwner());
-                nbtCompound.putString("Objective", scoreboardScore.getObjective().getName());
-                nbtCompound.putInt("Score", scoreboardScore.get());
-                nbtCompound.putBoolean("Locked", scoreboardScore.isLocked());
                 nbtList.addElement(nbtCompound);
             }
         }

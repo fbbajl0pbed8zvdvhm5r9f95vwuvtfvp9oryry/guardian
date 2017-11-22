@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,19 +15,19 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class CobwebBlock extends Block {
     public CobwebBlock() {
-        super(Material.COBWEB);
+        super(Material.COBWEB, false);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+        this.useNeighborLight = false;
     }
 
     @Override
-    public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         entity.onCobwebCollision();
     }
 
@@ -37,19 +36,13 @@ public class CobwebBlock extends Block {
         return false;
     }
 
-    @Nullable
-    @Override
-    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return EMPTY_BLOCK_SHAPE;
-    }
-
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.STRING;
     }
 
@@ -69,8 +62,8 @@ public class CobwebBlock extends Block {
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
         if (!world.isClient && itemStack.getItem() == Items.SHEARS) {
-            playerEntity.incrementStat(Stats.blockMined(this));
-            dropItem(world, blockPos, new ItemStack(Item.byBlock(this), 1));
+            playerEntity.incrementStat(Stats.MINED.get(this));
+            dropItem(world, blockPos, new ItemStack(Item.byBlock(this)));
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
         }

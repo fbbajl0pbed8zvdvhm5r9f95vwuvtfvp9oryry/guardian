@@ -2,6 +2,8 @@ package net.minecraft.client.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -18,7 +20,7 @@ import net.minecraft.resource.Identifier;
 public class ClientSuggestionProvider implements SuggestionProvider {
     private final ClientPlayNetworkHandler networkHandler;
     private int pendingSuggestionsId = -1;
-    private CompletableFuture<Collection<String>> pendingSuggestions;
+    private CompletableFuture<Suggestions> pendingSuggestions;
 
     public ClientSuggestionProvider(ClientPlayNetworkHandler clientPlayNetworkHandler) {
         this.networkHandler = clientPlayNetworkHandler;
@@ -46,7 +48,7 @@ public class ClientSuggestionProvider implements SuggestionProvider {
     }
 
     @Override
-    public CompletableFuture<Collection<String>> suggest(CommandContext<SuggestionProvider> commandContext, String string) {
+    public CompletableFuture<Suggestions> suggest(CommandContext<SuggestionProvider> commandContext, SuggestionsBuilder suggestionsBuilder) {
         if (this.pendingSuggestions != null) {
             this.pendingSuggestions.cancel(false);
         }
@@ -57,9 +59,9 @@ public class ClientSuggestionProvider implements SuggestionProvider {
         return this.pendingSuggestions;
     }
 
-    public void completeSuggestions(int i, Collection<String> collection) {
+    public void completeSuggestions(int i, Suggestions suggestions) {
         if (i == this.pendingSuggestionsId) {
-            this.pendingSuggestions.complete(collection);
+            this.pendingSuggestions.complete(suggestions);
             this.pendingSuggestions = null;
             this.pendingSuggestionsId = -1;
         }

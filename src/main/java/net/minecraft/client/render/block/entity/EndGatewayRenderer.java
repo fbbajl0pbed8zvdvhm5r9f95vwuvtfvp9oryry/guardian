@@ -14,22 +14,22 @@ public class EndGatewayRenderer extends EndPortalRenderer {
     private static final Identifier END_GATEWAY_BEAM_LOCATION = new Identifier("textures/entity/end_gateway_beam.png");
 
     @Override
-    public void render(EndPortalBlockEntity endPortalBlockEntity, double d, double e, double f, float g, int i, float h) {
+    public void render(EndPortalBlockEntity endPortalBlockEntity, double d, double e, double f, float g, int i) {
         GlStateManager.disableFog();
         EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)endPortalBlockEntity;
         if (endGatewayBlockEntity.isSpawning() || endGatewayBlockEntity.isOnCooldown()) {
             GlStateManager.alphaFunc(516, 0.1F);
             this.bindTexture(END_GATEWAY_BEAM_LOCATION);
-            float j = endGatewayBlockEntity.isSpawning() ? endGatewayBlockEntity.getSpawningBeamHeight(g) : endGatewayBlockEntity.getCooldownBeamHeight(g);
-            double k = endGatewayBlockEntity.isSpawning() ? 256.0 - e : 50.0;
-            j = MathHelper.sin(j * (float) Math.PI);
-            int l = MathHelper.floor(j * k);
+            float h = endGatewayBlockEntity.isSpawning() ? endGatewayBlockEntity.getSpawningBeamHeight(g) : endGatewayBlockEntity.getCooldownBeamHeight(g);
+            double j = endGatewayBlockEntity.isSpawning() ? 256.0 - e : 50.0;
+            h = MathHelper.sin(h * (float) Math.PI);
+            int k = MathHelper.floor(h * j);
             float[] fs = endGatewayBlockEntity.isSpawning() ? DyeColor.MAGENTA.getTextureDiffuseColors() : DyeColor.PURPLE.getTextureDiffuseColors();
-            BeaconRenderer.renderSection(d, e, f, g, j, endGatewayBlockEntity.getWorld().getTime(), 0, l, fs, 0.15, 0.175);
-            BeaconRenderer.renderSection(d, e, f, g, j, endGatewayBlockEntity.getWorld().getTime(), 0, -l, fs, 0.15, 0.175);
+            BeaconRenderer.renderSection(d, e, f, g, h, endGatewayBlockEntity.getWorld().getTime(), 0, k, fs, 0.15, 0.175);
+            BeaconRenderer.renderSection(d, e, f, g, h, endGatewayBlockEntity.getWorld().getTime(), 0, -k, fs, 0.15, 0.175);
         }
 
-        super.render(endPortalBlockEntity, d, e, f, g, i, h);
+        super.render(endPortalBlockEntity, d, e, f, g, i);
         GlStateManager.enableFog();
     }
 

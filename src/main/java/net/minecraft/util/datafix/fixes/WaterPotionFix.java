@@ -3,10 +3,9 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class WaterPotionFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 806;
+public class WaterPotionFix extends DataFix {
+    public WaterPotionFix(int i) {
+        super(i);
     }
 
     @Override

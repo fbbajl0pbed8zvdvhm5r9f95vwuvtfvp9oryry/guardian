@@ -1,0 +1,89 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.block.state.property.DirectionProperty;
+import net.minecraft.entity.particle.DustParticleOptions;
+import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
+    public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
+    public static final BooleanProperty LIT = RedstoneTorchBlock.LIT;
+
+    protected RedstoneWallTorchBlock() {
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(LIT, true));
+        this.setCreativeModeTab(null);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return Blocks.WALL_TORCH.getShape(blockState, worldView, blockPos);
+    }
+
+    @Override
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+        return Blocks.WALL_TORCH.canBePlaced(blockState, world, blockPos);
+    }
+
+    @Override
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return Blocks.WALL_TORCH.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+    }
+
+    @Nullable
+    @Override
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        BlockState blockState = Blocks.WALL_TORCH.getPlacementState(blockPlaceContext);
+        return blockState == null ? null : this.defaultState().set(FACING, blockState.get(FACING));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        if (blockState.get(LIT)) {
+            Direction direction = blockState.get(FACING).getOpposite();
+            double d = 0.27;
+            double e = blockPos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getOffsetX();
+            double f = blockPos.getY() + 0.7 + (random.nextDouble() - 0.5) * 0.2 + 0.22;
+            double g = blockPos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getOffsetZ();
+            world.addParticle(DustParticleOptions.REDSTONE, e, f, g, 0.0, 0.0, 0.0);
+        }
+    }
+
+    @Override
+    protected boolean hasNeighborSignal(World world, BlockPos blockPos, BlockState blockState) {
+        Direction direction = blockState.get(FACING).getOpposite();
+        return world.hasSignal(blockPos.offset(direction), direction);
+    }
+
+    @Override
+    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return blockState.get(LIT) && blockState.get(FACING) != direction ? 15 : 0;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return Blocks.WALL_TORCH.rotate(blockState, blockRotation);
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return Blocks.WALL_TORCH.mirror(blockState, blockMirror);
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, FACING, LIT);
+    }
+}
+

@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
@@ -30,7 +31,13 @@ public class ServerScoreboard extends Scoreboard {
     public void onScoreUpdated(ScoreboardScore scoreboardScore) {
         super.onScoreUpdated(scoreboardScore);
         if (this.displayedObjectives.contains(scoreboardScore.getObjective())) {
-            this.server.getPlayerManager().sendPacket(new ScoreboardScoreS2CPacket(scoreboardScore));
+            this.server
+                .getPlayerManager()
+                .sendPacket(
+                    new ScoreboardScoreS2CPacket(
+                        ServerScoreboard.UpdateMode.CHANGE, scoreboardScore.getObjective().getName(), scoreboardScore.getOwner(), scoreboardScore.get()
+                    )
+                );
         }
 
         this.markDirty();
@@ -39,19 +46,19 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void onScoresRemoved(String string) {
         super.onScoresRemoved(string);
-        this.server.getPlayerManager().sendPacket(new ScoreboardScoreS2CPacket(string));
+        this.server.getPlayerManager().sendPacket(new ScoreboardScoreS2CPacket(ServerScoreboard.UpdateMode.REMOVE, null, string, 0));
         this.markDirty();
     }
 
     @Override
     public void onScoreRemoved(String string, ScoreboardObjective scoreboardObjective) {
         super.onScoreRemoved(string, scoreboardObjective);
-        this.server.getPlayerManager().sendPacket(new ScoreboardScoreS2CPacket(string, scoreboardObjective));
+        this.server.getPlayerManager().sendPacket(new ScoreboardScoreS2CPacket(ServerScoreboard.UpdateMode.REMOVE, scoreboardObjective.getName(), string, 0));
         this.markDirty();
     }
 
     @Override
-    public void setDisplayObjective(int i, ScoreboardObjective scoreboardObjective) {
+    public void setDisplayObjective(int i, @Nullable ScoreboardObjective scoreboardObjective) {
         ScoreboardObjective scoreboardObjective2 = this.getDisplayObjective(i);
         super.setDisplayObjective(i, scoreboardObjective);
         if (scoreboardObjective2 != scoreboardObjective && scoreboardObjective2 != null) {
@@ -94,16 +101,6 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void onObjectiveCreated(ScoreboardObjective scoreboardObjective) {
         super.onObjectiveCreated(scoreboardObjective);
-        this.markDirty();
-    }
-
-    @Override
-    public void onObjectiveUpdated(ScoreboardObjective scoreboardObjective) {
-        super.onObjectiveUpdated(scoreboardObjective);
-        if (this.displayedObjectives.contains(scoreboardObjective)) {
-            this.server.getPlayerManager().sendPacket(new ScoreboardObjectiveS2CPacket(scoreboardObjective, 2));
-        }
-
         this.markDirty();
     }
 
@@ -160,7 +157,11 @@ public class ServerScoreboard extends Scoreboard {
         }
 
         for (ScoreboardScore scoreboardScore : this.getScores(scoreboardObjective)) {
-            list.add(new ScoreboardScoreS2CPacket(scoreboardScore));
+            list.add(
+                new ScoreboardScoreS2CPacket(
+                    ServerScoreboard.UpdateMode.CHANGE, scoreboardScore.getObjective().getName(), scoreboardScore.getOwner(), scoreboardScore.get()
+                )
+            );
         }
 
         return list;
@@ -213,6 +214,11 @@ public class ServerScoreboard extends Scoreboard {
         }
 
         return i;
+    }
+
+    public enum UpdateMode {
+        CHANGE,
+        REMOVE;
     }
 }
 

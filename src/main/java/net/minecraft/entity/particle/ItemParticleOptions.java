@@ -13,7 +13,7 @@ public class ItemParticleOptions implements ParticleOptions<ItemParticleOptions>
     public static final ParticleOptions.Deserializer<ItemParticleOptions> DESERIALIZER = new ParticleOptions.Deserializer<ItemParticleOptions>() {
         public ItemParticleOptions fromCommand(ParticleType<ItemParticleOptions> particleType, StringReader stringReader) throws CommandSyntaxException {
             stringReader.expect(' ');
-            ItemParser itemParser = ItemParser.parse(stringReader);
+            ItemParser itemParser = new ItemParser(stringReader).parse();
             ItemStack itemStack = new ItemInput(itemParser.getItem(), itemParser.getNbt()).createItem(1, false);
             return new ItemParticleOptions(particleType, itemStack);
         }

@@ -5,7 +5,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
@@ -13,10 +12,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -27,13 +23,10 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
-    private Block inBlock;
     protected boolean inGround;
     public int shake;
     protected LivingEntity thrower;
     private String throwerName;
-    private int ticksInBlock;
-    private int ticksInAir;
     public Entity collidedEntity;
     private int collidedEntityTime;
 
@@ -100,7 +93,6 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0F / (float)Math.PI);
         this.lastYaw = this.yaw;
         this.lastPitch = this.pitch;
-        this.ticksInBlock = 0;
     }
 
     @Environment(EnvType.CLIENT)
@@ -129,23 +121,10 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         }
 
         if (this.inGround) {
-            if (this.world.getBlockState(new BlockPos(this.blockX, this.blockY, this.blockZ)).getBlock() == this.inBlock) {
-                this.ticksInBlock++;
-                if (this.ticksInBlock == 1200) {
-                    this.remove();
-                }
-
-                return;
-            }
-
             this.inGround = false;
             this.velocityX = this.velocityX * (this.random.nextFloat() * 0.2F);
             this.velocityY = this.velocityY * (this.random.nextFloat() * 0.2F);
             this.velocityZ = this.velocityZ * (this.random.nextFloat() * 0.2F);
-            this.ticksInBlock = 0;
-            this.ticksInAir = 0;
-        } else {
-            this.ticksInAir++;
         }
 
         Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
@@ -266,16 +245,11 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
     protected abstract void onCollision(HitResult hitResult);
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
-    }
-
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         nbtCompound.putInt("xTile", this.blockX);
         nbtCompound.putInt("yTile", this.blockY);
         nbtCompound.putInt("zTile", this.blockZ);
-        Identifier identifier = Block.REGISTRY.getKey(this.inBlock);
-        nbtCompound.putString("inTile", identifier == null ? "" : identifier.toString());
         nbtCompound.putByte("shake", (byte)this.shake);
         nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         if ((this.throwerName == null || this.throwerName.isEmpty()) && this.thrower instanceof PlayerEntity) {
@@ -290,12 +264,6 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.blockX = nbtCompound.getInt("xTile");
         this.blockY = nbtCompound.getInt("yTile");
         this.blockZ = nbtCompound.getInt("zTile");
-        if (nbtCompound.contains("inTile", 8)) {
-            this.inBlock = Block.byKey(nbtCompound.getString("inTile"));
-        } else {
-            this.inBlock = Block.byId(nbtCompound.getByte("inTile") & 255);
-        }
-
         this.shake = nbtCompound.getByte("shake") & 255;
         this.inGround = nbtCompound.getByte("inGround") == 1;
         this.thrower = null;

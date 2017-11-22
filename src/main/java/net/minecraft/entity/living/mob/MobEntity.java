@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.SkullBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -39,6 +40,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -516,7 +518,7 @@ public abstract class MobEntity extends LivingEntity {
                     SwordItem swordItem = (SwordItem)itemStack.getItem();
                     SwordItem swordItem2 = (SwordItem)itemStack2.getItem();
                     if (swordItem.getAttackDamage() == swordItem2.getAttackDamage()) {
-                        bl = itemStack.getMetadata() > itemStack2.getMetadata() || itemStack.hasNbt() && !itemStack2.hasNbt();
+                        bl = itemStack.getDamage() > itemStack2.getDamage() || itemStack.hasNbt() && !itemStack2.hasNbt();
                     } else {
                         bl = swordItem.getAttackDamage() > swordItem2.getAttackDamage();
                     }
@@ -533,7 +535,7 @@ public abstract class MobEntity extends LivingEntity {
                 ArmorItem armorItem = (ArmorItem)itemStack.getItem();
                 ArmorItem armorItem2 = (ArmorItem)itemStack2.getItem();
                 if (armorItem.protection == armorItem2.protection) {
-                    bl = itemStack.getMetadata() > itemStack2.getMetadata() || itemStack.hasNbt() && !itemStack2.hasNbt();
+                    bl = itemStack.getDamage() > itemStack2.getDamage() || itemStack.hasNbt() && !itemStack2.hasNbt();
                 } else {
                     bl = armorItem.protection > armorItem2.protection;
                 }
@@ -692,8 +694,8 @@ public abstract class MobEntity extends LivingEntity {
 
     public boolean isUnobstructed() {
         return !this.world.containsLiquid(this.getShape())
-            && this.world.getCollisions(this, this.getShape()).isEmpty()
-            && this.world.isUnobstructed(this.getShape(), this);
+            && this.world.getCollisions(this, this.getShape())
+            && this.world.isUnobstructed(this, this.getShape());
     }
 
     public int getLimitPerChunk() {
@@ -818,14 +820,17 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public static EquipmentSlot getEquipmentSlot(ItemStack itemStack) {
-        if (itemStack.getItem() == Item.byBlock(Blocks.PUMPKIN) || itemStack.getItem() == Items.SKULL) {
-            return EquipmentSlot.HEAD;
-        } else if (itemStack.getItem() instanceof ArmorItem) {
-            return ((ArmorItem)itemStack.getItem()).slot;
-        } else if (itemStack.getItem() == Items.ELYTRA) {
-            return EquipmentSlot.CHEST;
+        Item item = itemStack.getItem();
+        if (item != Item.byBlock(Blocks.CARVED_PUMPKIN) && (!(item instanceof BlockItem) || !(((BlockItem)item).getBlock() instanceof SkullBlock))) {
+            if (item instanceof ArmorItem) {
+                return ((ArmorItem)item).slot;
+            } else if (item == Items.ELYTRA) {
+                return EquipmentSlot.CHEST;
+            } else {
+                return item == Items.SHIELD ? EquipmentSlot.OFF_HAND : EquipmentSlot.MAIN_HAND;
+            }
         } else {
-            return itemStack.getItem() == Items.SHIELD ? EquipmentSlot.OFF_HAND : EquipmentSlot.MAIN_HAND;
+            return EquipmentSlot.HEAD;
         }
     }
 

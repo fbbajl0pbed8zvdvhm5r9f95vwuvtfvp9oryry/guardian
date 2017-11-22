@@ -3,10 +3,9 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class TotemIdFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 820;
+public class TotemIdFix extends DataFix {
+    public TotemIdFix(int i) {
+        super(i);
     }
 
     @Override

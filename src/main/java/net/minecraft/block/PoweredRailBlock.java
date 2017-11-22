@@ -7,6 +7,7 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.block.state.property.Property;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -26,7 +27,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     protected PoweredRailBlock() {
-        super(true);
+        super(false);
         this.setDefaultState(this.stateDefinition.any().set(SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH).set(POWERED, false));
     }
 
@@ -134,39 +135,33 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        BlockState blockState = super.getPlacementState(blockPlaceContext);
+        return blockState.set(POWERED, this.shouldBePowered(blockState, blockPlaceContext.getWorld(), blockPlaceContext.getPos()));
+    }
+
+    @Override
     protected void updateState(BlockState blockState, World world, BlockPos blockPos, Block block) {
         boolean bl = blockState.get(POWERED);
-        boolean bl2 = world.hasNeighborSignal(blockPos)
-            || this.isPoweredByConnectedRails(world, blockPos, blockState, true, 0)
-            || this.isPoweredByConnectedRails(world, blockPos, blockState, false, 0);
+        boolean bl2 = this.shouldBePowered(blockState, world, blockPos);
         if (bl2 != bl) {
             world.setBlockState(blockPos, blockState.set(POWERED, bl2), 3);
-            world.updateNeighbors(blockPos.down(), this, false);
+            world.updateNeighbors(blockPos.down(), this);
             if (blockState.get(SHAPE).isAscending()) {
-                world.updateNeighbors(blockPos.up(), this, false);
+                world.updateNeighbors(blockPos.up(), this);
             }
         }
+    }
+
+    private boolean shouldBePowered(BlockState blockState, World world, BlockPos blockPos) {
+        return world.hasNeighborSignal(blockPos)
+            || this.isPoweredByConnectedRails(world, blockPos, blockState, true, 0)
+            || this.isPoweredByConnectedRails(world, blockPos, blockState, false, 0);
     }
 
     @Override
     public Property<AbstractRailBlock.Shape> getShapeProperty() {
         return SHAPE;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(SHAPE, AbstractRailBlock.Shape.byId(i & 7)).set(POWERED, (i & 8) > 0);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        int i = 0;
-        i |= blockState.get(SHAPE).getId();
-        if (blockState.get(POWERED)) {
-            i |= 8;
-        }
-
-        return i;
     }
 
     @Override

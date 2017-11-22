@@ -63,9 +63,5 @@ public class AssetIndex {
         String string = identifier.toString();
         return this.index.get(string);
     }
-
-    public File getMetaFile() {
-        return this.index.get("pack.mcmeta");
-    }
 }
 

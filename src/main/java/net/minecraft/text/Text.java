@@ -46,7 +46,7 @@ public interface Text extends Iterable<Text> {
 
     class Serializer implements JsonDeserializer<Text>, JsonSerializer<Text> {
         private static final Gson GSON;
-        private static Field POS_FIELD;
+        private static final Field POS_FIELD;
 
         public Text deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             if (jsonElement.isJsonPrimitive()) {

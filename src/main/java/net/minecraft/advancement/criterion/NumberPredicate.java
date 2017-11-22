@@ -68,12 +68,12 @@ public class NumberPredicate {
         }
 
         int i = stringReader.getCursor();
-        Float float_ = function.apply(valueFromString(stringReader, bl));
+        Float float_ = process(valueFromString(stringReader, bl), function);
         Float float_2;
         if (stringReader.canRead(2) && stringReader.peek() == '.' && stringReader.peek(1) == '.') {
             stringReader.skip();
             stringReader.skip();
-            float_2 = function.apply(valueFromString(stringReader, bl));
+            float_2 = process(valueFromString(stringReader, bl), function);
             if (float_ == null && float_2 == null) {
                 stringReader.setCursor(i);
                 throw EMPTY_EXCEPTION.createWithContext(stringReader);
@@ -90,6 +90,9 @@ public class NumberPredicate {
         if (float_ != null && float_2 != null && float_ > float_2) {
             stringReader.setCursor(i);
             throw RANGE_SWAPPED_EXCEPTION.createWithContext(stringReader);
+        } else if (float_ == null && float_2 == null) {
+            stringReader.setCursor(i);
+            throw EMPTY_EXCEPTION.createWithContext(stringReader);
         } else {
             return new NumberPredicate(float_, float_2);
         }
@@ -126,6 +129,11 @@ public class NumberPredicate {
         } else {
             return true;
         }
+    }
+
+    @Nullable
+    private static Float process(@Nullable Float float_, Function<Float, Float> function) {
+        return float_ == null ? null : function.apply(float_);
     }
 }
 

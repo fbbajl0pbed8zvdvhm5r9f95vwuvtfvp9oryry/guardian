@@ -112,8 +112,8 @@ public class BeaconScreen extends InventoryMenuScreen {
     @Override
     protected void renderLabels(int i, int j) {
         Lighting.turnOff();
-        this.drawCenteredString(this.textRenderer, I18n.translate("tile.beacon.primary"), 62, 10, 14737632);
-        this.drawCenteredString(this.textRenderer, I18n.translate("tile.beacon.secondary"), 169, 10, 14737632);
+        this.drawCenteredString(this.textRenderer, I18n.translate("block.minecraft.beacon.primary"), 62, 10, 14737632);
+        this.drawCenteredString(this.textRenderer, I18n.translate("block.minecraft.beacon.secondary"), 169, 10, 14737632);
 
         for (ButtonWidget buttonWidget : this.buttons) {
             if (buttonWidget.isHovered()) {

@@ -7,11 +7,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.TheEndDimension;
@@ -19,42 +16,33 @@ import net.minecraft.world.dimension.end.DragonFight;
 
 public class EndCrystalItem extends Item {
     public EndCrystalItem() {
-        this.setKey("end_crystal");
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        World world = itemUseContext.getWorld();
+        BlockPos blockPos = itemUseContext.getPos();
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() != Blocks.OBSIDIAN && blockState.getBlock() != Blocks.BEDROCK) {
             return InteractionResult.FAIL;
         }
 
         BlockPos blockPos2 = blockPos.up();
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (!playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
-            return InteractionResult.FAIL;
-        }
-
-        BlockPos blockPos3 = blockPos2.up();
-        boolean bl = !world.isAir(blockPos2) && !world.getBlockState(blockPos2).getBlock().canBeReplaced(world, blockPos2);
-        bl |= !world.isAir(blockPos3) && !world.getBlockState(blockPos3).getBlock().canBeReplaced(world, blockPos3);
-        if (bl) {
+        if (!world.isAir(blockPos2)) {
             return InteractionResult.FAIL;
         }
 
         double d = blockPos2.getX();
         double e = blockPos2.getY();
-        double i = blockPos2.getZ();
-        List<Entity> list = world.getEntities(null, new Box(d, e, i, d + 1.0, e + 2.0, i + 1.0));
+        double f = blockPos2.getZ();
+        List<Entity> list = world.getEntities(null, new Box(d, e, f, d + 1.0, e + 2.0, f + 1.0));
         if (!list.isEmpty()) {
             return InteractionResult.FAIL;
         }
 
         if (!world.isClient) {
-            EnderCrystalEntity enderCrystalEntity = new EnderCrystalEntity(world, blockPos.getX() + 0.5F, blockPos.getY() + 1, blockPos.getZ() + 0.5F);
+            EnderCrystalEntity enderCrystalEntity = new EnderCrystalEntity(world, d + 0.5, e, f + 0.5);
             enderCrystalEntity.setShowBottom(false);
             world.addEntity(enderCrystalEntity);
             if (world.dimension instanceof TheEndDimension) {
@@ -63,7 +51,7 @@ public class EndCrystalItem extends Item {
             }
         }
 
-        itemStack.decrease(1);
+        itemUseContext.getItem().decrease(1);
         return InteractionResult.SUCCESS;
     }
 

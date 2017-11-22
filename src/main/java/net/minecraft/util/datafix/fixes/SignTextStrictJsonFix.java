@@ -15,7 +15,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.datafix.DataFix;
 
-public class SignTextStrictJsonFix implements DataFix {
+public class SignTextStrictJsonFix extends DataFix {
     public static final Gson GSON = new GsonBuilder().registerTypeAdapter(Text.class, new JsonDeserializer<Text>() {
         public Text deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             if (jsonElement.isJsonPrimitive()) {
@@ -42,9 +42,8 @@ public class SignTextStrictJsonFix implements DataFix {
         }
     }).create();
 
-    @Override
-    public int getVersion() {
-        return 101;
+    public SignTextStrictJsonFix(int i) {
+        super(i);
     }
 
     @Override

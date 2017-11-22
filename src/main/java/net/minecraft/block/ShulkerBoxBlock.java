@@ -9,9 +9,10 @@ import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
@@ -19,6 +20,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
@@ -37,7 +39,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class ShulkerBoxBlock extends BlockWithBlockEntity {
-    public static final EnumProperty<Direction> FACING = DirectionProperty.of("facing");
+    public static final EnumProperty<Direction> FACING = FacingBlock.FACING;
     private final DyeColor color;
 
     public ShulkerBoxBlock(DyeColor dyeColor) {
@@ -48,7 +50,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockEntity createBlockEntity(World world) {
         return new ShulkerBoxBlockEntity(this.color);
     }
 
@@ -80,9 +82,9 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -103,9 +105,10 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
             Direction direction2 = blockState.get(FACING);
             boolean bl;
             if (((ShulkerBoxBlockEntity)blockEntity).getAnimationStage() == ShulkerBoxBlockEntity.AnimationStage.CLOSED) {
-                Box box = FULL_BLOCK_SHAPE.expanded(0.5F * direction2.getOffsetX(), 0.5F * direction2.getOffsetY(), 0.5F * direction2.getOffsetZ())
+                Box box = FULL_BLOCK_SHAPE.bounds()
+                    .expanded(0.5F * direction2.getOffsetX(), 0.5F * direction2.getOffsetY(), 0.5F * direction2.getOffsetZ())
                     .shrink(direction2.getOffsetX(), direction2.getOffsetY(), direction2.getOffsetZ());
-                bl = !world.getCollisions(box.move(blockPos.offset(direction2)));
+                bl = world.getCollisions(null, box.move(blockPos.offset(direction2)));
             } else {
                 bl = true;
             }
@@ -122,24 +125,13 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, direction);
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return this.defaultState().set(FACING, blockPlaceContext.getFace());
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(FACING).getId();
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        Direction direction = Direction.byId(i);
-        return this.defaultState().set(FACING, direction);
     }
 
     @Override
@@ -149,10 +141,12 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
             shulkerBoxBlockEntity.setBrokenInCreativeMode(playerEntity.abilities.creativeMode);
             shulkerBoxBlockEntity.unpackLoot(playerEntity);
         }
+
+        super.beforeMinedByPlayer(world, blockPos, blockState, playerEntity);
     }
 
     @Override
-    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
     }
 
     @Override
@@ -166,44 +160,42 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof ShulkerBoxBlockEntity) {
-            ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
-            if (!shulkerBoxBlockEntity.isCleared() && shulkerBoxBlockEntity.shouldSave()) {
-                ItemStack itemStack = new ItemStack(Item.byBlock(this));
-                NbtCompound nbtCompound = new NbtCompound();
-                NbtCompound nbtCompound2 = new NbtCompound();
-                nbtCompound.put("BlockEntityTag", ((ShulkerBoxBlockEntity)blockEntity).saveNbt(nbtCompound2));
-                itemStack.setNbt(nbtCompound);
-                if (shulkerBoxBlockEntity.hasCustomName()) {
-                    itemStack.setHoverName(shulkerBoxBlockEntity.getName());
-                    shulkerBoxBlockEntity.setCustomName("");
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof ShulkerBoxBlockEntity) {
+                ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
+                if (!shulkerBoxBlockEntity.isCleared() && shulkerBoxBlockEntity.shouldSave()) {
+                    ItemStack itemStack = new ItemStack(Item.byBlock(this));
+                    itemStack.getOrCreateNbt().put("BlockEntityTag", ((ShulkerBoxBlockEntity)blockEntity).saveNbt(new NbtCompound()));
+                    if (shulkerBoxBlockEntity.hasCustomName()) {
+                        itemStack.setHoverName(shulkerBoxBlockEntity.getName());
+                        shulkerBoxBlockEntity.setCustomName("");
+                    }
+
+                    dropItem(world, blockPos, itemStack);
                 }
 
-                dropItem(world, blockPos, itemStack);
+                world.updateNeighborComparators(blockPos, blockState.getBlock());
             }
 
-            world.updateNeighborComparators(blockPos, blockState.getBlock());
+            super.onRemoved(blockState, world, blockPos, blockState2);
         }
-
-        super.onRemoved(world, blockPos, blockState);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
         super.addHoverText(itemStack, world, list, tooltipFlag);
-        NbtCompound nbtCompound = itemStack.getNbt();
-        if (nbtCompound != null && nbtCompound.contains("BlockEntityTag", 10)) {
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("BlockEntityTag");
-            if (nbtCompound2.contains("LootTable", 8)) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
+        if (nbtCompound != null) {
+            if (nbtCompound.contains("LootTable", 8)) {
                 list.add("???????");
             }
 
-            if (nbtCompound2.contains("Items", 9)) {
+            if (nbtCompound.contains("Items", 9)) {
                 DefaultedList<ItemStack> defaultedList = DefaultedList.of(27, ItemStack.EMPTY);
-                InventoryHelper.fromNbt(nbtCompound2, defaultedList);
+                InventoryHelper.fromNbt(nbtCompound, defaultedList);
                 int i = 0;
                 int j = 0;
 
@@ -230,9 +222,9 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
-        return blockEntity instanceof ShulkerBoxBlockEntity ? ((ShulkerBoxBlockEntity)blockEntity).getShape(blockState) : FULL_BLOCK_SHAPE;
+        return blockEntity instanceof ShulkerBoxBlockEntity ? VoxelShapes.block(((ShulkerBoxBlockEntity)blockEntity).getShape(blockState)) : FULL_BLOCK_SHAPE;
     }
 
     @Override
@@ -326,7 +318,6 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
     @Override
     public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
         Direction direction2 = blockState.get(FACING);
         ShulkerBoxBlockEntity.AnimationStage animationStage = ((ShulkerBoxBlockEntity)worldView.getBlockEntity(blockPos)).getAnimationStage();
         return animationStage != ShulkerBoxBlockEntity.AnimationStage.CLOSED

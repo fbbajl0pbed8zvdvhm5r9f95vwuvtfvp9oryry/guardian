@@ -9,8 +9,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DirtBlock;
-import net.minecraft.block.StoneBlock;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -26,47 +24,41 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.map.SavedMapData;
 
 public class FilledMapItem extends NetworkSyncedItem {
-    protected FilledMapItem() {
-        this.setHasCustomData(true);
-    }
-
-    public static ItemStack of(World world, double d, double e, byte b, boolean bl, boolean bl2) {
-        ItemStack itemStack = new ItemStack(Items.FILLED_MAP, 1, world.getSavedDataCount("map"));
-        String string = "map_" + itemStack.getMetadata();
-        SavedMapData savedMapData = new SavedMapData(string);
-        world.setSavedData(string, savedMapData);
-        savedMapData.scale = b;
-        savedMapData.updateCenter(d, e, savedMapData.scale);
-        savedMapData.dimension = (byte)world.dimension.getType().getId();
-        savedMapData.trackingPosition = bl;
-        savedMapData.unlimitedTracking = bl2;
-        savedMapData.markDirty();
+    public static ItemStack of(World world, int i, int j, byte b, boolean bl, boolean bl2) {
+        ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
+        create(itemStack, world, i, j, b, bl, bl2, world.dimension.getType().getId());
         return itemStack;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
-    public static SavedMapData getMapData(int i, World world) {
-        String string = "map_" + i;
-        return (SavedMapData)world.loadSavedData(SavedMapData.class, string);
-    }
-
-    @Nullable
-    public SavedMapData getSavedMapData(ItemStack itemStack, World world) {
-        String string = "map_" + itemStack.getMetadata();
-        SavedMapData savedMapData = (SavedMapData)world.loadSavedData(SavedMapData.class, string);
+    public static SavedMapData getSavedMapData(ItemStack itemStack, World world) {
+        SavedMapData savedMapData = loadMapData(world, "map_" + getMapId(itemStack));
         if (savedMapData == null && !world.isClient) {
-            itemStack.setDamage(world.getSavedDataCount("map"));
-            string = "map_" + itemStack.getMetadata();
-            savedMapData = new SavedMapData(string);
-            savedMapData.scale = 3;
-            savedMapData.updateCenter(world.getData().getSpawnX(), world.getData().getSpawnZ(), savedMapData.scale);
-            savedMapData.dimension = (byte)world.dimension.getType().getId();
-            savedMapData.markDirty();
-            world.setSavedData(string, savedMapData);
+            savedMapData = create(
+                itemStack, world, world.getData().getSpawnX(), world.getData().getSpawnZ(), 3, false, false, world.dimension.getType().getId()
+            );
         }
 
         return savedMapData;
+    }
+
+    public static int getMapId(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt();
+        return nbtCompound != null && nbtCompound.contains("map", 99) ? nbtCompound.getInt("map") : 0;
+    }
+
+    private static SavedMapData create(ItemStack itemStack, World world, int i, int j, int k, boolean bl, boolean bl2, int l) {
+        int m = world.getSavedDataCount("map");
+        SavedMapData savedMapData = new SavedMapData("map_" + m);
+        savedMapData.update(i, j, k, bl, bl2, l);
+        world.setSavedData(savedMapData.getId(), savedMapData);
+        itemStack.getOrCreateNbt().putInt("map", m);
+        return savedMapData;
+    }
+
+    @Nullable
+    public static SavedMapData loadMapData(World world, String string) {
+        return world.loadSavedData(SavedMapData.class, string);
     }
 
     public void update(World world, Entity entity, SavedMapData savedMapData) {
@@ -108,14 +100,9 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     int x = s + t * 231871;
                                     x = x * x * 31287121 + x * 11;
                                     if ((x >> 20 & 1) == 0) {
-                                        multiset.add(
-                                            Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT).getMapColor(world, BlockPos.ORIGIN), 10
-                                        );
+                                        multiset.add(Blocks.DIRT.defaultState().getMapColor(world, BlockPos.ORIGIN), 10);
                                     } else {
-                                        multiset.add(
-                                            Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock.Variant.STONE).getMapColor(world, BlockPos.ORIGIN),
-                                            100
-                                        );
+                                        multiset.add(Blocks.STONE.defaultState().getMapColor(world, BlockPos.ORIGIN), 100);
                                     }
 
                                     e = 100.0;
@@ -125,16 +112,16 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     for (int y = 0; y < i; y++) {
                                         for (int z = 0; z < i; z++) {
                                             int ab = worldChunk.getHeight(y + u, z + v) + 1;
-                                            BlockState blockState = Blocks.AIR.defaultState();
+                                            BlockState blockState3;
                                             if (ab <= 1) {
-                                                blockState = Blocks.BEDROCK.defaultState();
+                                                blockState3 = Blocks.BEDROCK.defaultState();
                                             } else {
                                                 do {
-                                                    blockState = worldChunk.getBlockState(y + u, --ab, z + v);
+                                                    blockState3 = worldChunk.getBlockState(y + u, --ab, z + v);
                                                     mutable.set((worldChunk.chunkX << 4) + y + u, ab, (worldChunk.chunkZ << 4) + z + v);
-                                                } while (blockState.getMapColor(world, mutable) == MapColor.AIR && ab > 0);
+                                                } while (blockState3.getMapColor(world, mutable) == MapColor.AIR && ab > 0);
 
-                                                if (ab > 0 && blockState.getMaterial().isLiquid()) {
+                                                if (ab > 0 && blockState3.getMaterial().isLiquid()) {
                                                     int bb = ab - 1;
 
                                                     BlockState blockState2;
@@ -146,7 +133,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                             }
 
                                             e += (double)ab / (i * i);
-                                            multiset.add(blockState.getMapColor(world, mutable));
+                                            multiset.add(blockState3.getMapColor(world, mutable));
                                         }
                                     }
                                 }
@@ -193,87 +180,87 @@ public class FilledMapItem extends NetworkSyncedItem {
         }
     }
 
+    private static boolean isLand(Biome[] biomes, int i, int j, int k) {
+        return biomes[j * i + k * i * 128 * i].getDepth() >= 0.0F;
+    }
+
     public static void updateExplorationMap(World world, ItemStack itemStack) {
-        if (itemStack.getItem() == Items.FILLED_MAP) {
-            SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, world);
-            if (savedMapData != null) {
-                if (world.dimension.getType().getId() == savedMapData.dimension) {
-                    int i = 1 << savedMapData.scale;
-                    int j = savedMapData.centerX;
-                    int k = savedMapData.centerZ;
-                    Biome[] biomes = world.getBiomeSource().getBiomes(null, (j / i - 64) * i, (k / i - 64) * i, 128 * i, 128 * i, false);
+        SavedMapData savedMapData = getSavedMapData(itemStack, world);
+        if (savedMapData != null) {
+            if (world.dimension.getType().getId() == savedMapData.dimension) {
+                int i = 1 << savedMapData.scale;
+                int j = savedMapData.centerX;
+                int k = savedMapData.centerZ;
+                Biome[] biomes = world.getBiomeSource().getBiomes(null, (j / i - 64) * i, (k / i - 64) * i, 128 * i, 128 * i, false);
 
-                    for (int l = 0; l < 128; l++) {
-                        for (int m = 0; m < 128; m++) {
-                            int n = l * i;
-                            int o = m * i;
-                            Biome biome = biomes[n + o * 128 * i];
+                for (int l = 0; l < 128; l++) {
+                    for (int m = 0; m < 128; m++) {
+                        if (l > 0 && m > 0 && l < 127 && m < 127) {
+                            Biome biome = biomes[l * i + m * i * 128 * i];
+                            int n = 8;
+                            if (isLand(biomes, i, l - 1, m - 1)) {
+                                n--;
+                            }
+
+                            if (isLand(biomes, i, l - 1, m + 1)) {
+                                n--;
+                            }
+
+                            if (isLand(biomes, i, l - 1, m)) {
+                                n--;
+                            }
+
+                            if (isLand(biomes, i, l + 1, m - 1)) {
+                                n--;
+                            }
+
+                            if (isLand(biomes, i, l + 1, m + 1)) {
+                                n--;
+                            }
+
+                            if (isLand(biomes, i, l + 1, m)) {
+                                n--;
+                            }
+
+                            if (isLand(biomes, i, l, m - 1)) {
+                                n--;
+                            }
+
+                            if (isLand(biomes, i, l, m + 1)) {
+                                n--;
+                            }
+
+                            int o = 3;
                             MapColor mapColor = MapColor.AIR;
-                            int p = 3;
-                            int q = 8;
-                            if (l > 0 && m > 0 && l < 127 && m < 127) {
-                                if (biomes[(l - 1) * i + (m - 1) * i * 128 * i].getDepth() >= 0.0F) {
-                                    q--;
-                                }
-
-                                if (biomes[(l - 1) * i + (m + 1) * i * 128 * i].getDepth() >= 0.0F) {
-                                    q--;
-                                }
-
-                                if (biomes[(l - 1) * i + m * i * 128 * i].getDepth() >= 0.0F) {
-                                    q--;
-                                }
-
-                                if (biomes[(l + 1) * i + (m - 1) * i * 128 * i].getDepth() >= 0.0F) {
-                                    q--;
-                                }
-
-                                if (biomes[(l + 1) * i + (m + 1) * i * 128 * i].getDepth() >= 0.0F) {
-                                    q--;
-                                }
-
-                                if (biomes[(l + 1) * i + m * i * 128 * i].getDepth() >= 0.0F) {
-                                    q--;
-                                }
-
-                                if (biomes[l * i + (m - 1) * i * 128 * i].getDepth() >= 0.0F) {
-                                    q--;
-                                }
-
-                                if (biomes[l * i + (m + 1) * i * 128 * i].getDepth() >= 0.0F) {
-                                    q--;
-                                }
-
-                                if (biome.getDepth() < 0.0F) {
-                                    mapColor = MapColor.ORANGE;
-                                    if (q > 7 && m % 2 == 0) {
-                                        p = (l + (int)(MathHelper.sin(m + 0.0F) * 7.0F)) / 8 % 5;
-                                        if (p == 3) {
-                                            p = 1;
-                                        } else if (p == 4) {
-                                            p = 0;
-                                        }
-                                    } else if (q > 7) {
-                                        mapColor = MapColor.AIR;
-                                    } else if (q > 5) {
-                                        p = 1;
-                                    } else if (q > 3) {
-                                        p = 0;
-                                    } else if (q > 1) {
-                                        p = 0;
+                            if (biome.getDepth() < 0.0F) {
+                                mapColor = MapColor.ORANGE;
+                                if (n > 7 && m % 2 == 0) {
+                                    o = (l + (int)(MathHelper.sin(m + 0.0F) * 7.0F)) / 8 % 5;
+                                    if (o == 3) {
+                                        o = 1;
+                                    } else if (o == 4) {
+                                        o = 0;
                                     }
-                                } else if (q > 0) {
-                                    mapColor = MapColor.BROWN;
-                                    if (q > 3) {
-                                        p = 1;
-                                    } else {
-                                        p = 3;
-                                    }
+                                } else if (n > 7) {
+                                    mapColor = MapColor.AIR;
+                                } else if (n > 5) {
+                                    o = 1;
+                                } else if (n > 3) {
+                                    o = 0;
+                                } else if (n > 1) {
+                                    o = 0;
+                                }
+                            } else if (n > 0) {
+                                mapColor = MapColor.BROWN;
+                                if (n > 3) {
+                                    o = 1;
+                                } else {
+                                    o = 3;
                                 }
                             }
 
                             if (mapColor != MapColor.AIR) {
-                                savedMapData.colors[l + m * 128] = (byte)(mapColor.id * 4 + p);
+                                savedMapData.colors[l + m * 128] = (byte)(mapColor.id * 4 + o);
                                 savedMapData.markDirty(l, m);
                             }
                         }
@@ -286,7 +273,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     @Override
     public void tick(ItemStack itemStack, World world, Entity entity, int i, boolean bl) {
         if (!world.isClient) {
-            SavedMapData savedMapData = this.getSavedMapData(itemStack, world);
+            SavedMapData savedMapData = getSavedMapData(itemStack, world);
             if (entity instanceof PlayerEntity) {
                 PlayerEntity playerEntity = (PlayerEntity)entity;
                 savedMapData.tickHolder(playerEntity, itemStack);
@@ -301,49 +288,31 @@ public class FilledMapItem extends NetworkSyncedItem {
     @Nullable
     @Override
     public Packet<?> getUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
-        return this.getSavedMapData(itemStack, world).createUpdatePacket(itemStack, world, playerEntity);
+        return getSavedMapData(itemStack, world).createUpdatePacket(itemStack, world, playerEntity);
     }
 
     @Override
     public void onResult(ItemStack itemStack, World world, PlayerEntity playerEntity) {
         NbtCompound nbtCompound = itemStack.getNbt();
-        if (nbtCompound != null) {
-            if (nbtCompound.contains("map_scale_direction", 99)) {
-                scale(itemStack, world, nbtCompound.getInt("map_scale_direction"));
-                nbtCompound.remove("map_scale_direction");
-            } else if (nbtCompound.getBoolean("map_tracking_position")) {
-                trackPosition(itemStack, world);
-                nbtCompound.remove("map_tracking_position");
-            }
+        if (nbtCompound != null && nbtCompound.contains("map_scale_direction", 99)) {
+            scale(itemStack, world, nbtCompound.getInt("map_scale_direction"));
+            nbtCompound.remove("map_scale_direction");
         }
     }
 
     protected static void scale(ItemStack itemStack, World world, int i) {
-        SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, world);
-        itemStack.setDamage(world.getSavedDataCount("map"));
-        SavedMapData savedMapData2 = new SavedMapData("map_" + itemStack.getMetadata());
+        SavedMapData savedMapData = getSavedMapData(itemStack, world);
         if (savedMapData != null) {
-            savedMapData2.scale = (byte)MathHelper.clamp(savedMapData.scale + i, 0, 4);
-            savedMapData2.trackingPosition = savedMapData.trackingPosition;
-            savedMapData2.updateCenter(savedMapData.centerX, savedMapData.centerZ, savedMapData2.scale);
-            savedMapData2.dimension = savedMapData.dimension;
-            savedMapData2.markDirty();
-            world.setSavedData("map_" + itemStack.getMetadata(), savedMapData2);
-        }
-    }
-
-    protected static void trackPosition(ItemStack itemStack, World world) {
-        SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, world);
-        itemStack.setDamage(world.getSavedDataCount("map"));
-        SavedMapData savedMapData2 = new SavedMapData("map_" + itemStack.getMetadata());
-        savedMapData2.trackingPosition = true;
-        if (savedMapData != null) {
-            savedMapData2.centerX = savedMapData.centerX;
-            savedMapData2.centerZ = savedMapData.centerZ;
-            savedMapData2.scale = savedMapData.scale;
-            savedMapData2.dimension = savedMapData.dimension;
-            savedMapData2.markDirty();
-            world.setSavedData("map_" + itemStack.getMetadata(), savedMapData2);
+            create(
+                itemStack,
+                world,
+                savedMapData.centerX,
+                savedMapData.centerZ,
+                MathHelper.clamp(savedMapData.scale + i, 0, 4),
+                savedMapData.trackingPosition,
+                savedMapData.unlimitedTracking,
+                savedMapData.dimension
+            );
         }
     }
 
@@ -351,7 +320,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
         if (tooltipFlag.isAdvanced()) {
-            SavedMapData savedMapData = world == null ? null : this.getSavedMapData(itemStack, world);
+            SavedMapData savedMapData = world == null ? null : getSavedMapData(itemStack, world);
             if (savedMapData != null) {
                 list.add(I18n.translate("filled_map.scale", 1 << savedMapData.scale));
                 list.add(I18n.translate("filled_map.level", savedMapData.scale, 4));

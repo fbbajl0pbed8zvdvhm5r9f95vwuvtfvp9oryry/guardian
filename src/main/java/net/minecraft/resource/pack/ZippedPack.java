@@ -12,6 +12,7 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import net.minecraft.resource.Identifier;
@@ -100,7 +101,7 @@ public class ZippedPack extends CustomPack {
     }
 
     @Override
-    public Collection<Identifier> findResources(PackType packType, String string, int i) {
+    public Collection<Identifier> findResources(PackType packType, String string, int i, Predicate<String> predicate) {
         ZipFile zipFile;
         try {
             zipFile = this.openZip();

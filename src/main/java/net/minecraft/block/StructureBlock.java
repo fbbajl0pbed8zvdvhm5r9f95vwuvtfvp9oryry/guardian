@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.material.MapColor;
@@ -11,6 +12,7 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -26,15 +28,15 @@ public class StructureBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockEntity createBlockEntity(World world) {
         return new StructureBlockEntity();
     }
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -47,18 +49,19 @@ public class StructureBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
+    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
         if (!world.isClient) {
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
-            if (blockEntity instanceof StructureBlockEntity) {
-                StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity;
-                structureBlockEntity.setAuthor(livingEntity);
+            if (livingEntity != null) {
+                BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                if (blockEntity instanceof StructureBlockEntity) {
+                    ((StructureBlockEntity)blockEntity).setAuthor(livingEntity);
+                }
             }
         }
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
+    public int getBaseDropCount(BlockState blockState, Random random) {
         return 0;
     }
 
@@ -68,18 +71,8 @@ public class StructureBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         return this.defaultState().set(MODE, StructureBlockEntity.Mode.DATA);
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(MODE, StructureBlockEntity.Mode.byId(i));
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(MODE).getId();
     }
 
     @Override

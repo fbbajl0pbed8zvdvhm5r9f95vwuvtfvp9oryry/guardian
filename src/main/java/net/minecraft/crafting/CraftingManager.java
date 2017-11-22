@@ -18,17 +18,20 @@ import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.Iterator;
 import javax.annotation.Nullable;
-import net.minecraft.crafting.recipe.BannerRecipes;
+import net.minecraft.crafting.recipe.BannerAddPatternRecipe;
+import net.minecraft.crafting.recipe.BannerDuplicateRecipe;
 import net.minecraft.crafting.recipe.CloneBookRecipe;
 import net.minecraft.crafting.recipe.CloneMapRecipe;
 import net.minecraft.crafting.recipe.DyeArmorRecipe;
 import net.minecraft.crafting.recipe.FireworksRecipe;
+import net.minecraft.crafting.recipe.FireworksStarFadeRecipe;
+import net.minecraft.crafting.recipe.FireworksStarRecipe;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RepairRecipe;
 import net.minecraft.crafting.recipe.ShapedRecipe;
 import net.minecraft.crafting.recipe.ShapelessRecipe;
-import net.minecraft.crafting.recipe.ShieldRecipes;
-import net.minecraft.crafting.recipe.ShulkerBoxRecipes;
+import net.minecraft.crafting.recipe.ShieldDecorationRecipe;
+import net.minecraft.crafting.recipe.ShulkerBoxColoringRecipe;
 import net.minecraft.crafting.recipe.TippedArrowRecipe;
 import net.minecraft.crafting.recipe.UpscaleMapRecipe;
 import net.minecraft.inventory.CraftingInventory;
@@ -45,7 +48,6 @@ import org.apache.logging.log4j.Logger;
 
 public class CraftingManager {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static int nextId;
     public static final IdRegistry<Identifier, Recipe> REGISTRY = new IdRegistry<>();
 
     public static boolean init() {
@@ -54,13 +56,15 @@ public class CraftingManager {
             register("bookcloning", new CloneBookRecipe());
             register("mapcloning", new CloneMapRecipe());
             register("mapextending", new UpscaleMapRecipe());
-            register("fireworks", new FireworksRecipe());
+            register("firework_rocket", new FireworksRecipe());
+            register("firework_star", new FireworksStarRecipe());
+            register("firework_star_fade", new FireworksStarFadeRecipe());
             register("repairitem", new RepairRecipe());
             register("tippedarrow", new TippedArrowRecipe());
-            register("bannerduplicate", new BannerRecipes.DuplicatePattern());
-            register("banneraddpattern", new BannerRecipes.AddPattern());
-            register("shielddecoration", new ShieldRecipes.Decoration());
-            register("shulkerboxcoloring", new ShulkerBoxRecipes.Coloring());
+            register("bannerduplicate", new BannerDuplicateRecipe());
+            register("banneraddpattern", new BannerAddPatternRecipe());
+            register("shielddecoration", new ShieldDecorationRecipe());
+            register("shulkerboxcoloring", new ShulkerBoxColoringRecipe());
             return load();
         } catch (Throwable throwable) {
             return false;
@@ -98,7 +102,7 @@ public class CraftingManager {
                 Path path4 = iterator.next();
                 if ("json".equals(FilenameUtils.getExtension(path4.toString()))) {
                     Path path5 = path.relativize(path4);
-                    String string = FilenameUtils.removeExtension(path5.toString()).replaceAll("\\\\", "/");
+                    String string = FilenameUtils.removeExtension(path5.toString()).replace('\\', '/');
                     Identifier identifier = new Identifier(string);
                     BufferedReader bufferedReader = null;
 
@@ -106,7 +110,7 @@ public class CraftingManager {
                         bufferedReader = Files.newBufferedReader(path4);
                         register(string, parseRecipe(JsonUtils.fromJson(gson, bufferedReader, JsonObject.class)));
                     } catch (JsonParseException jsonParseException) {
-                        LOGGER.error("Parsing error loading recipe " + identifier, jsonParseException);
+                        LOGGER.error("Parsing error loading recipe {}: {}", identifier, jsonParseException.getMessage());
                         return false;
                     } catch (IOException iOException) {
                         LOGGER.error("Couldn't read recipe " + identifier + " from " + path4, iOException);
@@ -146,7 +150,7 @@ public class CraftingManager {
             throw new IllegalStateException("Duplicate recipe ignored with ID " + identifier);
         }
 
-        REGISTRY.register(nextId++, identifier, recipe);
+        REGISTRY.put(identifier, recipe);
     }
 
     public static ItemStack getResult(CraftingInventory craftingInventory, World world) {

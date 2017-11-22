@@ -4,27 +4,31 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class DiodeBlock extends HorizontalFacingBlock {
-    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0);
-    protected final boolean powered;
+    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.125, 1.0);
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
-    protected DiodeBlock(boolean bl) {
+    protected DiodeBlock() {
         super(Material.DECORATION);
-        this.powered = bl;
+        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPE;
     }
 
@@ -34,41 +38,28 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean canBePlaced(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos.down()).isFullBlock() ? super.canBePlaced(world, blockPos) : false;
-    }
-
-    public boolean canSurvive(World world, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
         return world.getBlockState(blockPos.down()).isFullBlock();
     }
 
     @Override
-    public void randomTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!this.isLocked(world, blockPos, blockState)) {
-            boolean bl = this.shouldBePowered(world, blockPos, blockState);
-            if (this.powered && !bl) {
-                world.setBlockState(blockPos, this.setPowered(blockState), 2);
-            } else if (!this.powered) {
-                world.setBlockState(blockPos, this.setUnpowered(blockState), 2);
-                if (!bl) {
-                    world.scheduleTick(blockPos, this.setUnpowered(blockState).getBlock(), this.getTickingDelay(blockState), -1);
+            boolean bl = blockState.get(POWERED);
+            boolean bl2 = this.shouldBePowered(world, blockPos, blockState);
+            if (bl && !bl2) {
+                world.setBlockState(blockPos, blockState.set(POWERED, false), 2);
+            } else if (!bl) {
+                world.setBlockState(blockPos, blockState.set(POWERED, true), 2);
+                if (!bl2) {
+                    world.scheduleTick(blockPos, this, this.getDelay(blockState), -1);
                 }
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return direction.getAxis() != Direction.Axis.Y;
-    }
-
-    protected boolean isPowered(BlockState blockState) {
-        return this.powered;
     }
 
     @Override
@@ -78,7 +69,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
 
     @Override
     public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        if (!this.isPowered(blockState)) {
+        if (!blockState.get(POWERED)) {
             return 0;
         } else {
             return blockState.get(FACING) == direction ? this.getOutputSignal(worldView, blockPos, blockState) : 0;
@@ -87,26 +78,27 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (this.canSurvive(world, blockPos)) {
+        if (blockState.getOutlineShape(world, blockPos)) {
             this.checkOutputState(world, blockPos, blockState);
         } else {
-            this.dropItems(world, blockPos, blockState, 0);
+            blockState.dropItems(world, blockPos, 0);
             world.removeBlock(blockPos);
 
             for (Direction direction : Direction.values()) {
-                world.updateNeighbors(blockPos.offset(direction), this, false);
+                world.updateNeighbors(blockPos.offset(direction), this);
             }
         }
     }
 
     protected void checkOutputState(World world, BlockPos blockPos, BlockState blockState) {
         if (!this.isLocked(world, blockPos, blockState)) {
-            boolean bl = this.shouldBePowered(world, blockPos, blockState);
-            if (this.powered != bl && !world.willTickThisTick(blockPos, this)) {
+            boolean bl = blockState.get(POWERED);
+            boolean bl2 = this.shouldBePowered(world, blockPos, blockState);
+            if (bl != bl2 && !world.willTickThisTick(blockPos, this)) {
                 int i = -1;
                 if (this.shouldPrioritize(world, blockPos, blockState)) {
                     i = -3;
-                } else if (this.powered) {
+                } else if (bl) {
                     i = -2;
                 }
 
@@ -165,8 +157,8 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, livingEntity.getHorizontalFacing().getOpposite());
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return this.defaultState().set(FACING, blockPlaceContext.getFacing().getOpposite());
     }
 
     @Override
@@ -177,8 +169,16 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         this.updateNeighbors(world, blockPos, blockState);
+    }
+
+    @Override
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            super.onRemoved(blockState, world, blockPos, blockState2);
+            this.updateNeighbors(world, blockPos, blockState);
+        }
     }
 
     protected void updateNeighbors(World world, BlockPos blockPos, BlockState blockState) {
@@ -186,17 +186,6 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
         world.neighborChanged(blockPos2, this, blockPos);
         world.updateNeighborsExcept(blockPos2, this, direction);
-    }
-
-    @Override
-    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
-        if (this.powered) {
-            for (Direction direction : Direction.values()) {
-                world.updateNeighbors(blockPos.offset(direction), this, false);
-            }
-        }
-
-        super.onBroken(world, blockPos, blockState);
     }
 
     @Override
@@ -213,44 +202,32 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     public static boolean isDiode(BlockState blockState) {
-        return Blocks.REPEATER.isSameDiode(blockState) || Blocks.COMPARATOR.isSameDiode(blockState);
-    }
-
-    public boolean isSameDiode(BlockState blockState) {
-        Block block = blockState.getBlock();
-        return block == this.setUnpowered(this.defaultState()).getBlock() || block == this.setPowered(this.defaultState()).getBlock();
+        return blockState.getBlock() instanceof DiodeBlock;
     }
 
     public boolean shouldPrioritize(World world, BlockPos blockPos, BlockState blockState) {
         Direction direction = blockState.get(FACING).getOpposite();
-        BlockPos blockPos2 = blockPos.offset(direction);
-        return isDiode(world.getBlockState(blockPos2)) ? world.getBlockState(blockPos2).get(FACING) != direction : false;
-    }
-
-    protected int getTickingDelay(BlockState blockState) {
-        return this.getDelay(blockState);
+        BlockState blockState2 = world.getBlockState(blockPos.offset(direction));
+        return isDiode(blockState2) && blockState2.get(FACING) != direction;
     }
 
     protected abstract int getDelay(BlockState blockState);
-
-    protected abstract BlockState setUnpowered(BlockState blockState);
-
-    protected abstract BlockState setPowered(BlockState blockState);
-
-    @Override
-    public boolean is(Block block) {
-        return this.isSameDiode(block.defaultState());
-    }
-
-    @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
-    }
 
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.getShape(worldView, blockPos);
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
     }
 }
 

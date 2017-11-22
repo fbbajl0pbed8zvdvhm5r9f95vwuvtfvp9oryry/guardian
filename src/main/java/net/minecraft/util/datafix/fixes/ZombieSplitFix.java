@@ -3,10 +3,9 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class ZombieSplitFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 702;
+public class ZombieSplitFix extends DataFix {
+    public ZombieSplitFix(int i) {
+        super(i);
     }
 
     @Override

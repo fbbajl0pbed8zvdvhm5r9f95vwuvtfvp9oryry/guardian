@@ -65,7 +65,7 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
             CreeperEntity creeperEntity = (CreeperEntity)damageSource.getAttacker();
             if (creeperEntity.isCharged() && creeperEntity.shouldDropMobHead()) {
                 creeperEntity.addMobHeadDrop();
-                this.dropItem(new ItemStack(Items.SKULL, 1, 1), 0.0F);
+                this.dropItem(new ItemStack(Items.WITHER_SKELETON_SKULL), 0.0F);
             }
         }
     }

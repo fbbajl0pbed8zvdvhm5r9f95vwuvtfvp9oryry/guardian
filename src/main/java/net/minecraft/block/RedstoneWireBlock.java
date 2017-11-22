@@ -1,27 +1,28 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.entity.particle.DustParticleOptions;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -33,29 +34,30 @@ public class RedstoneWireBlock extends Block {
     public static final EnumProperty<RedstoneWireBlock.ConnectionSide> SOUTH = EnumProperty.of("south", RedstoneWireBlock.ConnectionSide.class);
     public static final EnumProperty<RedstoneWireBlock.ConnectionSide> WEST = EnumProperty.of("west", RedstoneWireBlock.ConnectionSide.class);
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
-    protected static final Box[] SHAPES = new Box[]{
-        new Box(0.1875, 0.0, 0.1875, 0.8125, 0.0625, 0.8125),
-        new Box(0.1875, 0.0, 0.1875, 0.8125, 0.0625, 1.0),
-        new Box(0.0, 0.0, 0.1875, 0.8125, 0.0625, 0.8125),
-        new Box(0.0, 0.0, 0.1875, 0.8125, 0.0625, 1.0),
-        new Box(0.1875, 0.0, 0.0, 0.8125, 0.0625, 0.8125),
-        new Box(0.1875, 0.0, 0.0, 0.8125, 0.0625, 1.0),
-        new Box(0.0, 0.0, 0.0, 0.8125, 0.0625, 0.8125),
-        new Box(0.0, 0.0, 0.0, 0.8125, 0.0625, 1.0),
-        new Box(0.1875, 0.0, 0.1875, 1.0, 0.0625, 0.8125),
-        new Box(0.1875, 0.0, 0.1875, 1.0, 0.0625, 1.0),
-        new Box(0.0, 0.0, 0.1875, 1.0, 0.0625, 0.8125),
-        new Box(0.0, 0.0, 0.1875, 1.0, 0.0625, 1.0),
-        new Box(0.1875, 0.0, 0.0, 1.0, 0.0625, 0.8125),
-        new Box(0.1875, 0.0, 0.0, 1.0, 0.0625, 1.0),
-        new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 0.8125),
-        new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0)
+    public static final Map<Direction, EnumProperty<RedstoneWireBlock.ConnectionSide>> CONNECTION_PROPERTIES = Maps.newEnumMap(Direction.class);
+    protected static final VoxelShape[] SHAPES = new VoxelShape[]{
+        VoxelShapes.block(0.1875, 0.0, 0.1875, 0.8125, 0.0625, 0.8125),
+        VoxelShapes.block(0.1875, 0.0, 0.1875, 0.8125, 0.0625, 1.0),
+        VoxelShapes.block(0.0, 0.0, 0.1875, 0.8125, 0.0625, 0.8125),
+        VoxelShapes.block(0.0, 0.0, 0.1875, 0.8125, 0.0625, 1.0),
+        VoxelShapes.block(0.1875, 0.0, 0.0, 0.8125, 0.0625, 0.8125),
+        VoxelShapes.block(0.1875, 0.0, 0.0, 0.8125, 0.0625, 1.0),
+        VoxelShapes.block(0.0, 0.0, 0.0, 0.8125, 0.0625, 0.8125),
+        VoxelShapes.block(0.0, 0.0, 0.0, 0.8125, 0.0625, 1.0),
+        VoxelShapes.block(0.1875, 0.0, 0.1875, 1.0, 0.0625, 0.8125),
+        VoxelShapes.block(0.1875, 0.0, 0.1875, 1.0, 0.0625, 1.0),
+        VoxelShapes.block(0.0, 0.0, 0.1875, 1.0, 0.0625, 0.8125),
+        VoxelShapes.block(0.0, 0.0, 0.1875, 1.0, 0.0625, 1.0),
+        VoxelShapes.block(0.1875, 0.0, 0.0, 1.0, 0.0625, 0.8125),
+        VoxelShapes.block(0.1875, 0.0, 0.0, 1.0, 0.0625, 1.0),
+        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.0625, 0.8125),
+        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0)
     };
     private boolean shouldSignal = true;
     private final Set<BlockPos> neighborsToUpdate = Sets.newHashSet();
 
     public RedstoneWireBlock() {
-        super(Material.DECORATION);
+        super(Material.DECORATION, false);
         this.setDefaultState(
             this.stateDefinition
                 .any()
@@ -68,8 +70,8 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return SHAPES[getShapeIndex(blockState.resolveVirtualProperties(worldView, blockPos))];
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPES[getShapeIndex(blockState)];
     }
 
     private static int getShapeIndex(BlockState blockState) {
@@ -98,11 +100,54 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        blockState = blockState.set(WEST, this.getConnection(worldView, blockPos, Direction.WEST));
-        blockState = blockState.set(EAST, this.getConnection(worldView, blockPos, Direction.EAST));
-        blockState = blockState.set(NORTH, this.getConnection(worldView, blockPos, Direction.NORTH));
-        return blockState.set(SOUTH, this.getConnection(worldView, blockPos, Direction.SOUTH));
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        World world = blockPlaceContext.getWorld();
+        BlockPos blockPos = blockPlaceContext.getPos();
+        return this.defaultState()
+            .set(WEST, this.getConnection(world, blockPos, Direction.WEST))
+            .set(EAST, this.getConnection(world, blockPos, Direction.EAST))
+            .set(NORTH, this.getConnection(world, blockPos, Direction.NORTH))
+            .set(SOUTH, this.getConnection(world, blockPos, Direction.SOUTH));
+    }
+
+    @Override
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        if (direction == Direction.DOWN) {
+            return blockState;
+        } else {
+            return direction == Direction.UP
+                ? blockState.set(WEST, this.getConnection(world, blockPos, Direction.WEST))
+                    .set(EAST, this.getConnection(world, blockPos, Direction.EAST))
+                    .set(NORTH, this.getConnection(world, blockPos, Direction.NORTH))
+                    .set(SOUTH, this.getConnection(world, blockPos, Direction.SOUTH))
+                : blockState.set(CONNECTION_PROPERTIES.get(direction), this.getConnection(world, blockPos, direction));
+        }
+    }
+
+    @Override
+    public void updateIndirectNeighborShapes(BlockState blockState, World world, BlockPos blockPos, int i) {
+        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
+
+        try {
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                RedstoneWireBlock.ConnectionSide connectionSide = blockState.get(CONNECTION_PROPERTIES.get(direction));
+                if (connectionSide != RedstoneWireBlock.ConnectionSide.NONE) {
+                    pooledMutable.set(blockPos).move(direction).move(Direction.DOWN);
+                    BlockState blockState2 = world.getBlockState(pooledMutable);
+                    BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, world, pooledMutable, blockPos);
+                    updateOrBreak(blockState2, blockState3, world, pooledMutable, i);
+                }
+
+                if (connectionSide == RedstoneWireBlock.ConnectionSide.UP) {
+                    pooledMutable.set(blockPos).move(direction).move(Direction.UP);
+                    BlockState blockState4 = world.getBlockState(pooledMutable);
+                    BlockState blockState5 = blockState4.updateShape(direction.getOpposite(), blockState, world, pooledMutable, blockPos);
+                    updateOrBreak(blockState4, blockState5, world, pooledMutable, i);
+                }
+            }
+        } finally {
+            pooledMutable.release();
+        }
     }
 
     private RedstoneWireBlock.ConnectionSide getConnection(WorldView worldView, BlockPos blockPos, Direction direction) {
@@ -128,12 +173,6 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    @Nullable
-    @Override
-    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return EMPTY_BLOCK_SHAPE;
-    }
-
     @Override
     public boolean isSolidRender(BlockState blockState) {
         return false;
@@ -145,8 +184,9 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos.down()).isFullBlock() || world.getBlockState(blockPos.down()).getBlock() == Blocks.GLOWSTONE;
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+        BlockState blockState2 = world.getBlockState(blockPos.down());
+        return blockState2.isFullBlock() || blockState2.getBlock() == Blocks.GLOWSTONE;
     }
 
     private BlockState updatePower(World world, BlockPos blockPos, BlockState blockState) {
@@ -155,7 +195,7 @@ public class RedstoneWireBlock extends Block {
         this.neighborsToUpdate.clear();
 
         for (BlockPos blockPos2 : list) {
-            world.updateNeighbors(blockPos2, this, false);
+            world.updateNeighbors(blockPos2, this);
         }
 
         return blockState;
@@ -221,21 +261,21 @@ public class RedstoneWireBlock extends Block {
 
     private void updateNeighborsOfWire(World world, BlockPos blockPos) {
         if (world.getBlockState(blockPos).getBlock() == this) {
-            world.updateNeighbors(blockPos, this, false);
+            world.updateNeighbors(blockPos, this);
 
             for (Direction direction : Direction.values()) {
-                world.updateNeighbors(blockPos.offset(direction), this, false);
+                world.updateNeighbors(blockPos.offset(direction), this);
             }
         }
     }
 
     @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        if (!world.isClient) {
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState2.getBlock() != blockState.getBlock() && !world.isClient) {
             this.updatePower(world, blockPos, blockState);
 
             for (Direction direction : Direction.Plane.VERTICAL) {
-                world.updateNeighbors(blockPos.offset(direction), this, false);
+                world.updateNeighbors(blockPos.offset(direction), this);
             }
 
             for (Direction direction2 : Direction.Plane.HORIZONTAL) {
@@ -254,25 +294,27 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        super.onRemoved(world, blockPos, blockState);
-        if (!world.isClient) {
-            for (Direction direction : Direction.values()) {
-                world.updateNeighbors(blockPos.offset(direction), this, false);
-            }
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            super.onRemoved(blockState, world, blockPos, blockState2);
+            if (!world.isClient) {
+                for (Direction direction : Direction.values()) {
+                    world.updateNeighbors(blockPos.offset(direction), this);
+                }
 
-            this.updatePower(world, blockPos, blockState);
+                this.updatePower(world, blockPos, blockState);
 
-            for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-                this.updateNeighborsOfWire(world, blockPos.offset(direction2));
-            }
+                for (Direction direction2 : Direction.Plane.HORIZONTAL) {
+                    this.updateNeighborsOfWire(world, blockPos.offset(direction2));
+                }
 
-            for (Direction direction3 : Direction.Plane.HORIZONTAL) {
-                BlockPos blockPos2 = blockPos.offset(direction3);
-                if (world.getBlockState(blockPos2).isSolid()) {
-                    this.updateNeighborsOfWire(world, blockPos2.up());
-                } else {
-                    this.updateNeighborsOfWire(world, blockPos2.down());
+                for (Direction direction3 : Direction.Plane.HORIZONTAL) {
+                    BlockPos blockPos2 = blockPos.offset(direction3);
+                    if (world.getBlockState(blockPos2).isSolid()) {
+                        this.updateNeighborsOfWire(world, blockPos2.up());
+                    } else {
+                        this.updateNeighborsOfWire(world, blockPos2.down());
+                    }
                 }
             }
         }
@@ -290,18 +332,13 @@ public class RedstoneWireBlock extends Block {
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient) {
-            if (this.canBePlaced(world, blockPos)) {
+            if (blockState.getOutlineShape(world, blockPos)) {
                 this.updatePower(world, blockPos, blockState);
             } else {
-                this.dropItems(world, blockPos, blockState, 0);
+                blockState.dropItems(world, blockPos, 0);
                 world.removeBlock(blockPos);
             }
         }
-    }
-
-    @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
-        return Items.REDSTONE;
     }
 
     @Override
@@ -349,7 +386,7 @@ public class RedstoneWireBlock extends Block {
         } else if (shouldConnectTo(blockState, direction)) {
             return true;
         } else {
-            return blockState.getBlock() == Blocks.POWERED_REPEATER && blockState.get(DiodeBlock.FACING) == direction
+            return blockState.getBlock() == Blocks.REPEATER && blockState.get(DiodeBlock.POWERED) && blockState.get(DiodeBlock.FACING) == direction
                 ? true
                 : !bl && shouldConnectTo(worldView, blockPos2.down());
         }
@@ -367,7 +404,7 @@ public class RedstoneWireBlock extends Block {
         Block block = blockState.getBlock();
         if (block == Blocks.REDSTONE_WIRE) {
             return true;
-        } else if (Blocks.REPEATER.isSameDiode(blockState)) {
+        } else if (blockState.getBlock() == Blocks.REPEATER) {
             Direction direction2 = blockState.get(RepeaterBlock.FACING);
             return direction2 == direction || direction2.getOpposite() == direction;
         } else {
@@ -418,29 +455,14 @@ public class RedstoneWireBlock extends Block {
             float h = g * 0.6F + 0.4F;
             float j = Math.max(0.0F, g * g * 0.7F - 0.5F);
             float k = Math.max(0.0F, g * g * 0.6F - 0.7F);
-            world.addParticle(ParticleTypes.DUST, d, e, f, h, j, k);
+            world.addParticle(new DustParticleOptions(h, j, k, 1.0F), d, e, f, 0.0, 0.0, 0.0);
         }
-    }
-
-    @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Items.REDSTONE);
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(POWER, i);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(POWER);
     }
 
     @Override
@@ -486,6 +508,13 @@ public class RedstoneWireBlock extends Block {
     @Override
     public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
+    }
+
+    static {
+        CONNECTION_PROPERTIES.put(Direction.NORTH, NORTH);
+        CONNECTION_PROPERTIES.put(Direction.EAST, EAST);
+        CONNECTION_PROPERTIES.put(Direction.SOUTH, SOUTH);
+        CONNECTION_PROPERTIES.put(Direction.WEST, WEST);
     }
 
     public enum ConnectionSide implements StringSerializable {

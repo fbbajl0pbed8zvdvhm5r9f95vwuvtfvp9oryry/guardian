@@ -1,25 +1,24 @@
 package net.minecraft;
 
-import com.mojang.authlib.GameProfile;
 import java.io.PrintStream;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.CarvedPumpkinBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.FireBlock;
+import net.minecraft.block.FloorSkullBlock;
 import net.minecraft.block.LiquidBlock;
-import net.minecraft.block.PumpkinBlock;
 import net.minecraft.block.ShulkerBoxBlock;
-import net.minecraft.block.SkullBlock;
 import net.minecraft.block.TntBlock;
+import net.minecraft.block.WitherFloorSkullBlock;
 import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.dispenser.DispenseProjectileBehavior;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
-import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -29,10 +28,8 @@ import net.minecraft.crafting.CraftingManager;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entities;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.PrimedTntEntity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
@@ -45,15 +42,15 @@ import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.SpectralArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.item.BoneMealItem;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
 import net.minecraft.resource.manager.SimpleReloadableResourceManager;
@@ -63,14 +60,13 @@ import net.minecraft.server.AdvancementManager;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.Stats;
-import net.minecraft.text.StringUtils;
 import net.minecraft.util.DebugPrintStreamLogger;
 import net.minecraft.util.PrintStreamLogger;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
 import net.minecraft.world.IBlockSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -183,23 +179,21 @@ public class Bootstrap {
                 }).dispense(iBlockSource, itemStack);
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.SPAWN_EGG, new DispenseItemBehavior() {
+        DispenseItemBehavior dispenseItemBehavior = new DispenseItemBehavior() {
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
-                double d = iBlockSource.getX() + direction.getOffsetX();
-                double e = iBlockSource.getPos().getY() + direction.getOffsetY() + 0.2F;
-                double f = iBlockSource.getZ() + direction.getOffsetZ();
-                Entity entity = SpawnEggItem.spawnEntity(iBlockSource.getWorld(), SpawnEggItem.readTypeFromNbt(itemStack), d, e, f);
-                if (entity instanceof LivingEntity && itemStack.hasCustomHoverName()) {
-                    entity.setCustomName(itemStack.getHoverName());
-                }
-
-                SpawnEggItem.updateEntityNbt(iBlockSource.getWorld(), null, itemStack, entity);
+                ((SpawnEggItem)itemStack.getItem())
+                    .spawnEntity(iBlockSource.getWorld(), itemStack, null, iBlockSource.getPos().offset(direction), false, false);
                 itemStack.decrease(1);
                 return itemStack;
             }
-        });
+        };
+
+        for (SpawnEggItem spawnEggItem : SpawnEggItem.getAll()) {
+            DispenserBlock.BEHAVIORS.put(spawnEggItem, dispenseItemBehavior);
+        }
+
         DispenserBlock.BEHAVIORS.put(Items.FIREWORKS, new DispenseItemBehavior() {
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
@@ -241,7 +235,7 @@ public class Bootstrap {
                 iBlockSource.getWorld().doEvent(1018, iBlockSource.getPos(), 0);
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.OAK));
+        DispenserBlock.BEHAVIORS.put(Items.OAK_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.OAK));
         DispenserBlock.BEHAVIORS.put(Items.SPRUCE_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.SPRUCE));
         DispenserBlock.BEHAVIORS.put(Items.BIRCH_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.BIRCH));
         DispenserBlock.BEHAVIORS.put(Items.JUNGLE_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.JUNGLE));
@@ -272,10 +266,10 @@ public class Bootstrap {
                 Block block = blockState.getBlock();
                 Material material = blockState.getMaterial();
                 Item item;
-                if (Material.WATER.equals(material) && block instanceof LiquidBlock && blockState.get(LiquidBlock.LEVEL) == 0) {
+                if (material == Material.WATER && block instanceof LiquidBlock && blockState.get(LiquidBlock.LEVEL) == 0) {
                     item = Items.WATER_BUCKET;
                 } else {
-                    if (!Material.LAVA.equals(material) || !(block instanceof LiquidBlock) || blockState.get(LiquidBlock.LEVEL) != 0) {
+                    if (material != Material.LAVA || !(block instanceof LiquidBlock) || blockState.get(LiquidBlock.LEVEL) != 0) {
                         return super.dispenseItem(iBlockSource, itemStack);
                     }
 
@@ -306,35 +300,34 @@ public class Bootstrap {
                     if (itemStack.takeDamage(1, world.random, null)) {
                         itemStack.setSize(0);
                     }
-                } else if (world.getBlockState(blockPos).getBlock() == Blocks.TNT) {
-                    Blocks.TNT.onBroken(world, blockPos, Blocks.TNT.defaultState().set(TntBlock.EXPLODE, true));
-                    world.removeBlock(blockPos);
                 } else {
-                    this.success = false;
+                    Block block = world.getBlockState(blockPos).getBlock();
+                    if (block instanceof TntBlock) {
+                        ((TntBlock)block).ignite(world, blockPos);
+                        world.removeBlock(blockPos);
+                    } else {
+                        this.success = false;
+                    }
                 }
 
                 return itemStack;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.DYE, new Bootstrap.OptionalDispenseBehavior() {
+        DispenserBlock.BEHAVIORS.put(Items.BONE_MEAL, new Bootstrap.OptionalDispenseBehavior() {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 this.success = true;
-                if (DyeColor.WHITE == DyeColor.byMetadata(itemStack.getMetadata())) {
-                    World world = iBlockSource.getWorld();
-                    BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
-                    if (DyeItem.fertilize(itemStack, world, blockPos)) {
-                        if (!world.isClient) {
-                            world.doEvent(2005, blockPos, 0);
-                        }
-                    } else {
-                        this.success = false;
+                World world = iBlockSource.getWorld();
+                BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
+                if (BoneMealItem.growPlant(itemStack, world, blockPos)) {
+                    if (!world.isClient) {
+                        world.doEvent(2005, blockPos, 0);
                     }
-
-                    return itemStack;
                 } else {
-                    return super.dispenseItem(iBlockSource, itemStack);
+                    this.success = false;
                 }
+
+                return itemStack;
             }
         });
         DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.TNT), new DispenseItemBehavior() {
@@ -349,61 +342,58 @@ public class Bootstrap {
                 return itemStack;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.SKULL, new Bootstrap.OptionalDispenseBehavior() {
+        Bootstrap.OptionalDispenseBehavior optionalDispenseBehavior = new Bootstrap.OptionalDispenseBehavior() {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-                World world = iBlockSource.getWorld();
-                Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
-                BlockPos blockPos = iBlockSource.getPos().offset(direction);
-                SkullBlock skullBlock = Blocks.SKULL;
-                this.success = true;
-                if (world.isAir(blockPos) && skullBlock.canSpawn(world, blockPos, itemStack)) {
-                    if (!world.isClient) {
-                        world.setBlockState(blockPos, skullBlock.defaultState().set(SkullBlock.FACING, Direction.UP), 3);
-                        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-                        if (blockEntity instanceof SkullBlockEntity) {
-                            if (itemStack.getMetadata() == 3) {
-                                GameProfile gameProfile = null;
-                                if (itemStack.hasNbt()) {
-                                    NbtCompound nbtCompound = itemStack.getNbt();
-                                    if (nbtCompound.contains("SkullOwner", 10)) {
-                                        gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
-                                    } else if (nbtCompound.contains("SkullOwner", 8)) {
-                                        String string = nbtCompound.getString("SkullOwner");
-                                        if (!StringUtils.isStringEmpty(string)) {
-                                            gameProfile = new GameProfile(null, string);
-                                        }
-                                    }
-                                }
-
-                                ((SkullBlockEntity)blockEntity).setProfile(gameProfile);
-                            } else {
-                                ((SkullBlockEntity)blockEntity).setSkullType(itemStack.getMetadata());
-                            }
-
-                            ((SkullBlockEntity)blockEntity).setRotation(direction.getOpposite().getIdHorizontal() * 4);
-                            Blocks.SKULL.trySpawn(world, blockPos, (SkullBlockEntity)blockEntity);
-                        }
-
-                        itemStack.decrease(1);
-                    }
-                } else if (ArmorItem.dispense(iBlockSource, itemStack).isEmpty()) {
-                    this.success = false;
-                }
-
+                this.success = !ArmorItem.dispense(iBlockSource, itemStack).isEmpty();
                 return itemStack;
             }
-        });
-        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.PUMPKIN), new Bootstrap.OptionalDispenseBehavior() {
+        };
+        DispenserBlock.BEHAVIORS.put(Items.CREEPER_HEAD, optionalDispenseBehavior);
+        DispenserBlock.BEHAVIORS.put(Items.ZOMBIE_HEAD, optionalDispenseBehavior);
+        DispenserBlock.BEHAVIORS.put(Items.DRAGON_HEAD, optionalDispenseBehavior);
+        DispenserBlock.BEHAVIORS.put(Items.SKELETON_SKULL, optionalDispenseBehavior);
+        DispenserBlock.BEHAVIORS.put(Items.PLAYER_HEAD, optionalDispenseBehavior);
+        DispenserBlock.BEHAVIORS
+            .put(
+                Items.WITHER_SKELETON_SKULL,
+                new Bootstrap.OptionalDispenseBehavior() {
+                    @Override
+                    protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                        World world = iBlockSource.getWorld();
+                        Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
+                        BlockPos blockPos = iBlockSource.getPos().offset(direction);
+                        this.success = true;
+                        if (world.isAir(blockPos) && WitherFloorSkullBlock.canSpawn(world, blockPos, itemStack)) {
+                            world.setBlockState(
+                                blockPos,
+                                Blocks.WITHER_SKELETON_SKULL.defaultState().set(FloorSkullBlock.ROTATION, direction.getOpposite().getIdHorizontal() * 4),
+                                3
+                            );
+                            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                            if (blockEntity instanceof SkullBlockEntity) {
+                                WitherFloorSkullBlock.trySpawn(world, blockPos, (SkullBlockEntity)blockEntity);
+                            }
+
+                            itemStack.decrease(1);
+                        } else if (ArmorItem.dispense(iBlockSource, itemStack).isEmpty()) {
+                            this.success = false;
+                        }
+
+                        return itemStack;
+                    }
+                }
+            );
+        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.CARVED_PUMPKIN), new Bootstrap.OptionalDispenseBehavior() {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
-                PumpkinBlock pumpkinBlock = (PumpkinBlock)Blocks.PUMPKIN;
+                CarvedPumpkinBlock carvedPumpkinBlock = (CarvedPumpkinBlock)Blocks.CARVED_PUMPKIN;
                 this.success = true;
-                if (world.isAir(blockPos) && pumpkinBlock.canSpawnGolem(world, blockPos)) {
+                if (world.isAir(blockPos) && carvedPumpkinBlock.canSpawnGolem(world, blockPos)) {
                     if (!world.isClient) {
-                        world.setBlockState(blockPos, pumpkinBlock.defaultState(), 3);
+                        world.setBlockState(blockPos, carvedPumpkinBlock.defaultState(), 3);
                     }
 
                     itemStack.decrease(1);
@@ -445,11 +435,10 @@ public class Bootstrap {
                 LOGGER.error("Errors with built-in recipes!");
             }
 
-            Stats.init();
             ArgumentSerializers.init();
             if (LOGGER.isDebugEnabled()) {
                 SimpleReloadableResourceManager simpleReloadableResourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
-                simpleReloadableResourceManager.add(new BuiltInPack());
+                simpleReloadableResourceManager.add(new BuiltInPack("minecraft"));
                 AdvancementManager advancementManager = new AdvancementManager(simpleReloadableResourceManager);
                 if (advancementManager.hasError()) {
                     error = true;
@@ -500,12 +489,12 @@ public class Bootstrap {
             double e = iBlockSource.getY() + direction.getOffsetY() * 1.125F;
             double f = iBlockSource.getZ() + direction.getOffsetZ() * 1.125F;
             BlockPos blockPos = iBlockSource.getPos().offset(direction);
-            Material material = world.getBlockState(blockPos).getMaterial();
+            BlockState blockState = world.getBlockState(blockPos);
             double g;
-            if (Material.WATER.equals(material)) {
+            if (blockState.getMaterial() == Material.WATER) {
                 g = 1.0;
             } else {
-                if (!Material.AIR.equals(material) || !Material.WATER.equals(world.getBlockState(blockPos.down()).getMaterial())) {
+                if (!blockState.isAir() || world.getBlockState(blockPos.down()).getMaterial() != Material.WATER) {
                     return this.fallback.dispense(iBlockSource, itemStack);
                 }
 
@@ -532,26 +521,18 @@ public class Bootstrap {
 
         @Override
         protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-            Block block = Block.byItem(itemStack.getItem());
-            World world = iBlockSource.getWorld();
-            Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
-            BlockPos blockPos = iBlockSource.getPos().offset(direction);
-            this.success = world.canPlace(block, blockPos, false, Direction.DOWN, null);
-            if (this.success) {
-                Direction direction2 = world.isAir(blockPos.down()) ? direction : Direction.UP;
-                BlockState blockState = block.defaultState().set(ShulkerBoxBlock.FACING, direction2);
-                world.setBlockState(blockPos, blockState);
-                BlockEntity blockEntity = world.getBlockEntity(blockPos);
-                ItemStack itemStack2 = itemStack.split(1);
-                if (itemStack2.hasNbt()) {
-                    ((ShulkerBoxBlockEntity)blockEntity).loadNbt(itemStack2.getNbt().getCompound("BlockEntityTag"));
+            this.success = false;
+            Item item = itemStack.getItem();
+            if (item instanceof BlockItem) {
+                Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
+                BlockPos blockPos = iBlockSource.getPos().offset(direction);
+                Direction direction2 = iBlockSource.getWorld().isAir(blockPos.down()) ? direction : Direction.UP;
+                this.success = ((BlockItem)item)
+                        .place(new Bootstrap.ShulkerBoxPlaceContext(iBlockSource.getWorld(), blockPos, direction, itemStack, direction2))
+                    == InteractionResult.SUCCESS;
+                if (this.success) {
+                    itemStack.decrease(1);
                 }
-
-                if (itemStack2.hasCustomHoverName()) {
-                    ((ShulkerBoxBlockEntity)blockEntity).setCustomName(itemStack2.getHoverName());
-                }
-
-                world.updateNeighborComparators(blockPos, blockState.getBlock());
             }
 
             return itemStack;
@@ -564,6 +545,69 @@ public class Bootstrap {
         @Override
         protected void playSound(IBlockSource iBlockSource) {
             iBlockSource.getWorld().doEvent(this.success ? 1000 : 1001, iBlockSource.getPos(), 0);
+        }
+    }
+
+    static class ShulkerBoxPlaceContext extends BlockPlaceContext {
+        private final Direction facing;
+
+        public ShulkerBoxPlaceContext(World world, BlockPos blockPos, Direction direction, ItemStack itemStack, Direction direction2) {
+            super(world, null, itemStack, blockPos, direction2, 0.5F, 0.0F, 0.5F);
+            this.facing = direction;
+        }
+
+        @Override
+        public BlockPos getPos() {
+            return this.pos;
+        }
+
+        @Override
+        public boolean canPlace() {
+            return this.world.getBlockState(this.pos).canBeReplaced(this);
+        }
+
+        @Override
+        public boolean canReplace() {
+            return this.canPlace();
+        }
+
+        @Override
+        public Direction getNearestLookingDirection() {
+            return Direction.DOWN;
+        }
+
+        @Override
+        public Direction[] getNearestLookingDirections() {
+            switch (this.facing) {
+                case DOWN:
+                default:
+                    return new Direction[]{Direction.DOWN, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP};
+                case UP:
+                    return new Direction[]{Direction.DOWN, Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+                case NORTH:
+                    return new Direction[]{Direction.DOWN, Direction.NORTH, Direction.EAST, Direction.WEST, Direction.UP, Direction.SOUTH};
+                case SOUTH:
+                    return new Direction[]{Direction.DOWN, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP, Direction.NORTH};
+                case WEST:
+                    return new Direction[]{Direction.DOWN, Direction.WEST, Direction.SOUTH, Direction.UP, Direction.NORTH, Direction.EAST};
+                case EAST:
+                    return new Direction[]{Direction.DOWN, Direction.EAST, Direction.SOUTH, Direction.UP, Direction.NORTH, Direction.WEST};
+            }
+        }
+
+        @Override
+        public Direction getFacing() {
+            return this.facing.getAxis() == Direction.Axis.Y ? Direction.NORTH : this.facing;
+        }
+
+        @Override
+        public boolean isSneaking() {
+            return false;
+        }
+
+        @Override
+        public float getRotation() {
+            return this.facing.getIdHorizontal() * 90;
         }
     }
 }

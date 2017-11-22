@@ -127,11 +127,6 @@ public class SyncedData {
         }
     }
 
-    public <T> void markDirty(DataAttribute<T> dataAttribute) {
-        this.getEntry(dataAttribute).dirty = true;
-        this.dirty = true;
-    }
-
     public boolean isDirty() {
         return this.dirty;
     }
@@ -229,10 +224,14 @@ public class SyncedData {
                 throw new DecoderException("Unknown serializer type " + j);
             }
 
-            list.add(new SyncedData.Entry<>(dataSerializer.createAttribute(i), dataSerializer.read(packetByteBuf)));
+            list.add(m_34539936(packetByteBuf, i, dataSerializer));
         }
 
         return list;
+    }
+
+    private static <T> SyncedData.Entry<T> m_34539936(PacketByteBuf packetByteBuf, int i, DataSerializer<T> dataSerializer) {
+        return new SyncedData.Entry<>(dataSerializer.createAttribute(i), dataSerializer.read(packetByteBuf));
     }
 
     @Environment(EnvType.CLIENT)

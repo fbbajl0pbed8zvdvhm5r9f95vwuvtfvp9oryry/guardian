@@ -1,33 +1,35 @@
 package net.minecraft.item;
 
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class CropItem extends FoodItem {
-    private final Block plant;
-    private final Block soil;
+    private final BlockState plant;
 
-    public CropItem(int i, float f, Block block, Block block2) {
+    public CropItem(int i, float f, Block block) {
         super(i, f, false);
-        this.plant = block;
-        this.soil = block2;
+        this.plant = block.defaultState();
     }
 
     @Override
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (direction == Direction.UP
-            && playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)
-            && world.getBlockState(blockPos).getBlock() == this.soil
-            && world.isAir(blockPos.up())) {
-            world.setBlockState(blockPos.up(), this.plant.defaultState(), 11);
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        World world = itemUseContext.getWorld();
+        BlockPos blockPos = itemUseContext.getPos().up();
+        if (itemUseContext.getFace() == Direction.UP && world.isAir(blockPos) && this.plant.getOutlineShape(world, blockPos)) {
+            world.setBlockState(blockPos, this.plant, 11);
+            PlayerEntity playerEntity = itemUseContext.getPlayer();
+            ItemStack itemStack = itemUseContext.getItem();
+            if (playerEntity instanceof ServerPlayerEntity) {
+                CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
+            }
+
             itemStack.decrease(1);
             return InteractionResult.SUCCESS;
         } else {

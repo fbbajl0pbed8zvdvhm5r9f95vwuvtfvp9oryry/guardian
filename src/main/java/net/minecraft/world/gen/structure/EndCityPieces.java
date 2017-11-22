@@ -5,8 +5,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.LootInventoryBlockEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.item.ItemStack;
@@ -363,10 +362,7 @@ public class EndCityPieces {
             if (string.startsWith("Chest")) {
                 BlockPos blockPos2 = blockPos.down();
                 if (structureBox.contains(blockPos2)) {
-                    BlockEntity blockEntity = world.getBlockEntity(blockPos2);
-                    if (blockEntity instanceof ChestBlockEntity) {
-                        ((ChestBlockEntity)blockEntity).setLootTable(BuiltInLootTables.END_CITY_TREASURE, random.nextLong());
-                    }
+                    LootInventoryBlockEntity.setLootTable(world, random, blockPos2, BuiltInLootTables.END_CITY_TREASURE);
                 }
             } else if (string.startsWith("Sentry")) {
                 ShulkerEntity shulkerEntity = new ShulkerEntity(world);

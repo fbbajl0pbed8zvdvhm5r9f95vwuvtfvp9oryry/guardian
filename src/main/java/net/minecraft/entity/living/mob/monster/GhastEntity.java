@@ -266,7 +266,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
             for (int k = 1; k < g; k++) {
                 box = box.moved(h, i, j);
-                if (!this.ghast.world.getCollisions(this.ghast, box).isEmpty()) {
+                if (!this.ghast.world.getCollisions(this.ghast, box)) {
                     return false;
                 }
             }

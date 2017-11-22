@@ -6,6 +6,12 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 
 public class MaterialPredicate implements Predicate<BlockState> {
+    private static final MaterialPredicate AIR = new MaterialPredicate(Material.AIR) {
+        @Override
+        public boolean apply(@Nullable BlockState blockState) {
+            return blockState != null && blockState.isAir();
+        }
+    };
     private final Material material;
 
     private MaterialPredicate(Material material) {
@@ -13,7 +19,7 @@ public class MaterialPredicate implements Predicate<BlockState> {
     }
 
     public static MaterialPredicate of(Material material) {
-        return new MaterialPredicate(material);
+        return material == Material.AIR ? AIR : new MaterialPredicate(material);
     }
 
     public boolean apply(@Nullable BlockState blockState) {

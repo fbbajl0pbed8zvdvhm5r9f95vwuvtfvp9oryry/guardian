@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.WheatBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.inventory.SimpleInventory;
@@ -56,7 +55,7 @@ public class VillagerFarmGoal extends GoToBlockGoal {
             Block block = blockState.getBlock();
             if (this.harvestDelay == 0 && block instanceof WheatBlock && ((WheatBlock)block).isMaxAge(blockState)) {
                 world.breakBlock(blockPos, true);
-            } else if (this.harvestDelay == 1 && blockState.getMaterial() == Material.AIR) {
+            } else if (this.harvestDelay == 1 && blockState.isAir()) {
                 SimpleInventory simpleInventory = this.villager.getVillagerInventory();
 
                 for (int i = 0; i < simpleInventory.getSize(); i++) {
@@ -108,7 +107,7 @@ public class VillagerFarmGoal extends GoToBlockGoal {
                 return true;
             }
 
-            if (blockState.getMaterial() == Material.AIR && this.hasPlantableItems && (this.harvestDelay == 1 || this.harvestDelay < 0)) {
+            if (blockState.isAir() && this.hasPlantableItems && (this.harvestDelay == 1 || this.harvestDelay < 0)) {
                 this.harvestDelay = 1;
                 return true;
             }

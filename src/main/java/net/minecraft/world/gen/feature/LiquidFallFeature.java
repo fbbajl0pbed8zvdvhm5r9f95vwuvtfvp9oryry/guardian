@@ -2,8 +2,6 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -17,33 +15,33 @@ public class LiquidFallFeature extends Feature {
 
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
-        if (world.getBlockState(blockPos.up()).getBlock() != Blocks.STONE) {
+        if (!Block.isStone(world.getBlockState(blockPos.up()).getBlock())) {
             return false;
         }
 
-        if (world.getBlockState(blockPos.down()).getBlock() != Blocks.STONE) {
+        if (!Block.isStone(world.getBlockState(blockPos.down()).getBlock())) {
             return false;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
-        if (blockState.getMaterial() != Material.AIR && blockState.getBlock() != Blocks.STONE) {
+        if (!blockState.isAir() && !Block.isStone(blockState.getBlock())) {
             return false;
         }
 
         int i = 0;
-        if (world.getBlockState(blockPos.west()).getBlock() == Blocks.STONE) {
+        if (Block.isStone(world.getBlockState(blockPos.west()).getBlock())) {
             i++;
         }
 
-        if (world.getBlockState(blockPos.east()).getBlock() == Blocks.STONE) {
+        if (Block.isStone(world.getBlockState(blockPos.east()).getBlock())) {
             i++;
         }
 
-        if (world.getBlockState(blockPos.north()).getBlock() == Blocks.STONE) {
+        if (Block.isStone(world.getBlockState(blockPos.north()).getBlock())) {
             i++;
         }
 
-        if (world.getBlockState(blockPos.south()).getBlock() == Blocks.STONE) {
+        if (Block.isStone(world.getBlockState(blockPos.south()).getBlock())) {
             i++;
         }
 

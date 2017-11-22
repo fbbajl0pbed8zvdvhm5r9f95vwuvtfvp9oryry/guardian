@@ -63,16 +63,6 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(POWER, i);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(POWER);
-    }
-
-    @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, POWER);
     }

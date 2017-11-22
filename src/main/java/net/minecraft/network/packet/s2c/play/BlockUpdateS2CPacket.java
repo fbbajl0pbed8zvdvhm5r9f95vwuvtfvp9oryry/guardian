@@ -32,7 +32,7 @@ public class BlockUpdateS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeBlockPos(this.pos);
-        packetByteBuf.writeVarInt(Block.STATE_REGISTRY.getId(this.state));
+        packetByteBuf.writeVarInt(Block.serialize(this.state));
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {

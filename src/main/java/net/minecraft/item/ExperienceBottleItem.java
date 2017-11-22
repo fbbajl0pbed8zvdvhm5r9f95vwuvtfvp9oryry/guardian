@@ -46,7 +46,7 @@ public class ExperienceBottleItem extends Item {
             world.addEntity(experienceBottleEntity);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(this));
+        playerEntity.incrementStat(Stats.USED.get(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

@@ -3,9 +3,11 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StandingSignBlock;
+import net.minecraft.block.WallSignBlock;
 import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
@@ -110,30 +112,16 @@ public class SignEditScreen extends Screen {
         float g = 93.75F;
         GlStateManager.scalef(-93.75F, -93.75F, -93.75F);
         GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-        Block block = this.sign.getBlock();
-        if (block == Blocks.STANDING_SIGN) {
-            float h = this.sign.getBlockMetadata() * 360 / 16.0F;
-            GlStateManager.rotatef(h, 0.0F, 1.0F, 0.0F);
-            GlStateManager.translatef(0.0F, -1.0625F, 0.0F);
+        BlockState blockState = this.sign.getBlockState();
+        float h;
+        if (blockState.getBlock() == Blocks.STANDING_SIGN) {
+            h = blockState.get(StandingSignBlock.ROTATION) * 360 / 16.0F;
         } else {
-            int k = this.sign.getBlockMetadata();
-            float l = 0.0F;
-            if (k == 2) {
-                l = 180.0F;
-            }
-
-            if (k == 4) {
-                l = 90.0F;
-            }
-
-            if (k == 5) {
-                l = -90.0F;
-            }
-
-            GlStateManager.rotatef(l, 0.0F, 1.0F, 0.0F);
-            GlStateManager.translatef(0.0F, -1.0625F, 0.0F);
+            h = blockState.get(WallSignBlock.FACING).getRotation();
         }
 
+        GlStateManager.rotatef(h, 0.0F, 1.0F, 0.0F);
+        GlStateManager.translatef(0.0F, -1.0625F, 0.0F);
         if (this.ticks / 6 % 2 == 0) {
             this.sign.currentRow = this.row;
         }

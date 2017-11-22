@@ -120,6 +120,7 @@ public class GameOptions {
     public boolean realmsNotifications = true;
     public boolean autoJump = true;
     public TutorialSteps tutorialStep = TutorialSteps.MOVEMENT;
+    public boolean autoSuggestions = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 87, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 65, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 83, "key.categories.movement");
@@ -401,6 +402,10 @@ public class GameOptions {
             this.autoJump = !this.autoJump;
         }
 
+        if (option == GameOptions.Option.AUTO_SUGGESTIONS) {
+            this.autoSuggestions = !this.autoSuggestions;
+        }
+
         if (option == GameOptions.Option.NARRATOR) {
             if (NarratorChatListener.INSTANCE.isActive()) {
                 this.narrator = (this.narrator + i) % NARRATOR_SETTINGS.length;
@@ -482,6 +487,8 @@ public class GameOptions {
                 return this.enableWeakAttacks;
             case AUTO_JUMP:
                 return this.autoJump;
+            case AUTO_SUGGESTIONS:
+                return this.autoSuggestions;
             default:
                 return false;
         }
@@ -857,6 +864,10 @@ public class GameOptions {
                         this.narrator = Integer.parseInt(string3);
                     }
 
+                    if ("autoSuggestions".equals(string2)) {
+                        this.autoSuggestions = "true".equals(string3);
+                    }
+
                     for (KeyBinding keyBinding : this.keyBindings) {
                         if (string2.equals("key_" + keyBinding.getName())) {
                             keyBinding.setKey(InputConstants.getKey(string3));
@@ -909,7 +920,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1449");
+            printWriter.println("version:1451");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0) / 40.0);
@@ -976,6 +987,7 @@ public class GameOptions {
             printWriter.println("autoJump:" + this.autoJump);
             printWriter.println("narrator:" + this.narrator);
             printWriter.println("tutorialStep:" + this.tutorialStep.getId());
+            printWriter.println("autoSuggestions:" + this.autoSuggestions);
 
             for (KeyBinding keyBinding : this.keyBindings) {
                 printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.saveString());
@@ -1123,7 +1135,8 @@ public class GameOptions {
         SHOW_SUBTITLES("options.showSubtitles", false, true),
         REALMS_NOTIFICATIONS("options.realmsNotifications", false, true),
         AUTO_JUMP("options.autoJump", false, true),
-        NARRATOR("options.narrator", false, false);
+        NARRATOR("options.narrator", false, false),
+        AUTO_SUGGESTIONS("options.autoSuggestCommands", false, true);
 
         private final boolean isFloat;
         private final boolean isBoolean;

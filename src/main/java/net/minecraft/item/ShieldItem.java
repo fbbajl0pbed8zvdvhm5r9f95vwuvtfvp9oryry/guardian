@@ -6,10 +6,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DispenserBlock;
-import net.minecraft.block.entity.BannerBlockEntity;
+import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,13 +31,10 @@ public class ShieldItem extends Item {
     }
 
     @Override
-    public String getName(ItemStack itemStack) {
-        if (itemStack.getNbt("BlockEntityTag") != null) {
-            DyeColor dyeColor = BannerBlockEntity.getBaseColor(itemStack);
-            return I18n.translate("item.shield." + dyeColor.getName() + ".name");
-        } else {
-            return I18n.translate("item.shield.name");
-        }
+    public String getTranslationKey(ItemStack itemStack) {
+        return itemStack.getNbt("BlockEntityTag") != null
+            ? this.getTranslationKey() + '.' + getBaseColor(itemStack).getKey()
+            : super.getTranslationKey(itemStack);
     }
 
     @Environment(EnvType.CLIENT)
@@ -66,7 +62,13 @@ public class ShieldItem extends Item {
 
     @Override
     public boolean isRepairable(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack2.getItem() == Item.byBlock(Blocks.PLANKS) ? true : super.isRepairable(itemStack, itemStack2);
+        return Ingredient.of(Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.BIRCH_PLANKS, Blocks.JUNGLE_PLANKS, Blocks.ACACIA_PLANKS, Blocks.DARK_OAK_PLANKS)
+                .apply(itemStack2)
+            || super.isRepairable(itemStack, itemStack2);
+    }
+
+    public static DyeColor getBaseColor(ItemStack itemStack) {
+        return DyeColor.byId(itemStack.getOrCreateNbt("BlockEntityTag").getInt("Base"));
     }
 }
 

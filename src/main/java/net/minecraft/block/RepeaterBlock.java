@@ -8,11 +8,8 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.locale.I18n;
+import net.minecraft.entity.particle.DustParticleOptions;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -23,37 +20,15 @@ public class RepeaterBlock extends DiodeBlock {
     public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
     public static final IntegerProperty DELAY = IntegerProperty.of("delay", 1, 4);
 
-    protected RepeaterBlock(boolean bl) {
-        super(bl);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(DELAY, 1).set(LOCKED, false));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getName() {
-        return I18n.translate("item.diode.name");
-    }
-
-    @Override
-    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.set(LOCKED, this.isLocked(worldView, blockPos, blockState));
-    }
-
-    @Override
-    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
-        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
-    }
-
-    @Override
-    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
-        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
+    protected RepeaterBlock() {
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(DELAY, 1).set(LOCKED, false).set(POWERED, false));
     }
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -75,29 +50,16 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    protected BlockState setUnpowered(BlockState blockState) {
-        Integer integer = blockState.get(DELAY);
-        Boolean boolean_ = blockState.get(LOCKED);
-        Direction direction = blockState.get(FACING);
-        return Blocks.POWERED_REPEATER.defaultState().set(FACING, direction).set(DELAY, integer).set(LOCKED, boolean_);
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        BlockState blockState = super.getPlacementState(blockPlaceContext);
+        return blockState.set(LOCKED, this.isLocked(blockPlaceContext.getWorld(), blockPlaceContext.getPos(), blockState));
     }
 
     @Override
-    protected BlockState setPowered(BlockState blockState) {
-        Integer integer = blockState.get(DELAY);
-        Boolean boolean_ = blockState.get(LOCKED);
-        Direction direction = blockState.get(FACING);
-        return Blocks.REPEATER.defaultState().set(FACING, direction).set(DELAY, integer).set(LOCKED, boolean_);
-    }
-
-    @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
-        return Items.REPEATER;
-    }
-
-    @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Items.REPEATER);
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return direction.getAxis() != blockState.get(FACING).getAxis()
+            ? blockState.set(LOCKED, this.isLocked(world, blockPos, blockState))
+            : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
 
     @Override
@@ -110,16 +72,10 @@ public class RepeaterBlock extends DiodeBlock {
         return isDiode(blockState);
     }
 
-    @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        super.onRemoved(world, blockPos, blockState);
-        this.updateNeighbors(world, blockPos, blockState);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (this.powered) {
+        if (blockState.get(POWERED)) {
             Direction direction = blockState.get(FACING);
             double d = blockPos.getX() + 0.5F + (random.nextFloat() - 0.5F) * 0.2;
             double e = blockPos.getY() + 0.4F + (random.nextFloat() - 0.5F) * 0.2;
@@ -132,25 +88,13 @@ public class RepeaterBlock extends DiodeBlock {
             g /= 16.0F;
             double h = g * direction.getOffsetX();
             double i = g * direction.getOffsetZ();
-            world.addParticle(ParticleTypes.DUST, d + h, e, f + i, 0.0, 0.0, 0.0);
+            world.addParticle(DustParticleOptions.REDSTONE, d + h, e, f + i, 0.0, 0.0, 0.0);
         }
     }
 
     @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(i)).set(LOCKED, false).set(DELAY, 1 + (i >> 2));
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        int i = 0;
-        i |= blockState.get(FACING).getIdHorizontal();
-        return i | blockState.get(DELAY) - 1 << 2;
-    }
-
-    @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, DELAY, LOCKED);
+        return new StateDefinition(this, FACING, DELAY, LOCKED, POWERED);
     }
 }
 

@@ -11,6 +11,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -28,6 +29,11 @@ public class SwordItem extends Item {
 
     public float getAttackDamage() {
         return this.tier.getAttackDamage();
+    }
+
+    @Override
+    public boolean canMineBlock(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity) {
+        return !playerEntity.isCreative();
     }
 
     @Override
@@ -84,7 +90,7 @@ public class SwordItem extends Item {
 
     @Override
     public boolean isRepairable(ItemStack itemStack, ItemStack itemStack2) {
-        return this.tier.getRepairIngredient() == itemStack2.getItem() ? true : super.isRepairable(itemStack, itemStack2);
+        return this.tier.getRepairIngredient().apply(itemStack2) || super.isRepairable(itemStack, itemStack2);
     }
 
     @Override

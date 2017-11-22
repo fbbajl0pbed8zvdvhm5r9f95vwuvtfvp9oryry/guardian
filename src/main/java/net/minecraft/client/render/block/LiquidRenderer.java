@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
+import net.minecraft.block.StainedGlassBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -167,7 +168,7 @@ public class LiquidRenderer {
             TextureAtlasSprite textureAtlasSprite2 = textureAtlasSprites[1];
             if (!bl) {
                 Block block = worldView.getBlockState(blockPos2).getBlock();
-                if (block == Blocks.GLASS || block == Blocks.STAINED_GLASS) {
+                if (block == Blocks.GLASS || block instanceof StainedGlassBlock) {
                     textureAtlasSprite2 = this.waterOverlay;
                 }
             }
@@ -253,11 +254,11 @@ public class LiquidRenderer {
             if (material2 == material) {
                 int k = blockState.get(LiquidBlock.LEVEL);
                 if (k >= 8 || k == 0) {
-                    f += LiquidBlock.getHeightLoss(k) * 10.0F;
+                    f += LiquidBlock.getHeightLoss(blockState) * 10.0F;
                     i += 10;
                 }
 
-                f += LiquidBlock.getHeightLoss(k);
+                f += LiquidBlock.getHeightLoss(blockState);
                 i++;
             } else if (!material2.isSolid()) {
                 f++;

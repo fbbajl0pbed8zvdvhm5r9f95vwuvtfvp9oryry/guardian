@@ -10,11 +10,19 @@ public class BitStorage {
     private final int size;
 
     public BitStorage(int i, int j) {
+        this(i, j, new long[MathHelper.roundUp(j * i, 64) / 64]);
+    }
+
+    public BitStorage(int i, int j, long[] ls) {
         Validate.inclusiveBetween(1L, 32L, i);
         this.size = j;
         this.bits = i;
+        this.data = ls;
         this.mask = (1L << i) - 1L;
-        this.data = new long[MathHelper.roundUp(j * i, 64) / 64];
+        int k = MathHelper.roundUp(j * i, 64) / 64;
+        if (ls.length != k) {
+            throw new RuntimeException("Invalid length given for storage, got: " + ls.length + " but expected: " + k);
+        }
     }
 
     public void set(int i, int j) {

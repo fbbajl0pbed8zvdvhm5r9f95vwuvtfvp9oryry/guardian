@@ -36,7 +36,7 @@ public class CriterionTriggers {
     public static final UsedTotemTrigger USED_TOTEM = register(new UsedTotemTrigger());
     public static final NetherTravelTrigger NETHER_TRAVEL = register(new NetherTravelTrigger());
 
-    private static <T extends CriterionTrigger> T register(T criterionTrigger) {
+    private static <T extends CriterionTrigger<?>> T register(T criterionTrigger) {
         if (ALL.containsKey(criterionTrigger.getId())) {
             throw new IllegalArgumentException("Duplicate criterion id " + criterionTrigger.getId());
         }

@@ -11,7 +11,6 @@ import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -19,16 +18,20 @@ import net.minecraft.world.World;
 
 public class FireworksItem extends Item {
     @Override
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        World world = itemUseContext.getWorld();
         if (!world.isClient) {
-            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-            FireworksEntity fireworksEntity = new FireworksEntity(world, blockPos.getX() + f, blockPos.getY() + g, blockPos.getZ() + h, itemStack);
+            BlockPos blockPos = itemUseContext.getPos();
+            ItemStack itemStack = itemUseContext.getItem();
+            FireworksEntity fireworksEntity = new FireworksEntity(
+                world,
+                blockPos.getX() + itemUseContext.getFaceX(),
+                blockPos.getY() + itemUseContext.getFaceY(),
+                blockPos.getZ() + itemUseContext.getFaceZ(),
+                itemStack
+            );
             world.addEntity(fireworksEntity);
-            if (!playerEntity.abilities.creativeMode) {
-                itemStack.decrease(1);
-            }
+            itemStack.decrease(1);
         }
 
         return InteractionResult.SUCCESS;
@@ -58,7 +61,7 @@ public class FireworksItem extends Item {
         NbtCompound nbtCompound = itemStack.getNbt("Fireworks");
         if (nbtCompound != null) {
             if (nbtCompound.contains("Flight", 99)) {
-                list.add(I18n.translate("item.fireworks.flight") + " " + nbtCompound.getByte("Flight"));
+                list.add(I18n.translate("item.minecraft.firework_rocket.flight") + " " + nbtCompound.getByte("Flight"));
             }
 
             NbtList nbtList = nbtCompound.getList("Explosions", 10);
@@ -75,6 +78,46 @@ public class FireworksItem extends Item {
                         list.addAll(list2);
                     }
                 }
+            }
+        }
+    }
+
+    public enum Shape {
+        SMALL_BALL(0, "small_ball"),
+        LARGE_BALL(1, "large_ball"),
+        STAR(2, "star"),
+        CREEPER(3, "creeper"),
+        BURST(4, "burst");
+
+        private static final FireworksItem.Shape[] BY_ID;
+        private final int id;
+        private final String key;
+
+        Shape(int i, String string) {
+            this.id = i;
+            this.key = string;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public String getKey() {
+            return this.key;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public static FireworksItem.Shape byIdOrDefault(int i) {
+            return i >= 0 && i < BY_ID.length ? BY_ID[i] : SMALL_BALL;
+        }
+
+        static {
+            FireworksItem.Shape[] shapes = values();
+            BY_ID = new FireworksItem.Shape[shapes.length];
+
+            for (FireworksItem.Shape shape : shapes) {
+                BY_ID[shape.id] = shape;
             }
         }
     }

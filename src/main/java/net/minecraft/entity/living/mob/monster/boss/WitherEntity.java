@@ -8,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -339,7 +338,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
                                 BlockPos blockPos = new BlockPos(s, t, u);
                                 BlockState blockState = this.world.getBlockState(blockPos);
                                 Block block = blockState.getBlock();
-                                if (blockState.getMaterial() != Material.AIR && canDestroy(block)) {
+                                if (!blockState.isAir() && canDestroy(block)) {
                                     bl = this.world.breakBlock(blockPos, true) || bl;
                                 }
                             }

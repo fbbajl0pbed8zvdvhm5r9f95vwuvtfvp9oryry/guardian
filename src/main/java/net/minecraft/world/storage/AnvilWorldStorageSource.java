@@ -6,6 +6,8 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FilenameFilter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -34,8 +36,8 @@ import org.apache.logging.log4j.Logger;
 public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public AnvilWorldStorageSource(File file, DataFixerUpper dataFixerUpper) {
-        super(file, dataFixerUpper);
+    public AnvilWorldStorageSource(Path path, Path path2, DataFixerUpper dataFixerUpper) {
+        super(path, path2, dataFixerUpper);
     }
 
     @Environment(EnvType.CLIENT)
@@ -47,31 +49,31 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     @Environment(EnvType.CLIENT)
     @Override
     public List<WorldSaveInfo> getAll() throws WorldStorageException {
-        if (this.dir != null && this.dir.exists() && this.dir.isDirectory()) {
-            List<WorldSaveInfo> list = Lists.newArrayList();
-            File[] files = this.dir.listFiles();
-
-            for (File file : files) {
-                if (file.isDirectory()) {
-                    String string = file.getName();
-                    WorldData worldData = this.getData(string);
-                    if (worldData != null && (worldData.getVersion() == 19132 || worldData.getVersion() == 19133)) {
-                        boolean bl = worldData.getVersion() != this.getVersion();
-                        String string2 = worldData.getName();
-                        if (StringUtils.isEmpty(string2)) {
-                            string2 = string;
-                        }
-
-                        long l = 0L;
-                        list.add(new WorldSaveInfo(worldData, string, string2, 0L, bl));
-                    }
-                }
-            }
-
-            return list;
-        } else {
+        if (!Files.isDirectory(this.dir)) {
             throw new WorldStorageException(I18n.translate("selectWorld.load_folder_access"));
         }
+
+        List<WorldSaveInfo> list = Lists.newArrayList();
+        File[] files = this.dir.toFile().listFiles();
+
+        for (File file : files) {
+            if (file.isDirectory()) {
+                String string = file.getName();
+                WorldData worldData = this.getData(string);
+                if (worldData != null && (worldData.getVersion() == 19132 || worldData.getVersion() == 19133)) {
+                    boolean bl = worldData.getVersion() != this.getVersion();
+                    String string2 = worldData.getName();
+                    if (StringUtils.isEmpty(string2)) {
+                        string2 = string;
+                    }
+
+                    long l = 0L;
+                    list.add(new WorldSaveInfo(worldData, string, string2, 0L, bl));
+                }
+            }
+        }
+
+        return list;
     }
 
     protected int getVersion() {
@@ -80,7 +82,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
 
     @Override
     public WorldStorage get(String string, @Nullable MinecraftServer minecraftServer) {
-        return new AnvilWorldStorage(this.dir, string, minecraftServer, this.datafixer);
+        return new AnvilWorldStorage(this.dir.toFile(), string, minecraftServer, this.datafixer);
     }
 
     @Environment(EnvType.CLIENT)
@@ -108,7 +110,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         List<File> list = Lists.newArrayList();
         List<File> list2 = Lists.newArrayList();
         List<File> list3 = Lists.newArrayList();
-        File file = new File(this.dir, string);
+        File file = new File(this.dir.toFile(), string);
         File file2 = new File(file, "DIM-1");
         File file3 = new File(file, "DIM1");
         LOGGER.info("Scanning folders...");
@@ -146,7 +148,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     }
 
     private void createRegionDataBackup(String string) {
-        File file = new File(this.dir, string);
+        File file = new File(this.dir.toFile(), string);
         if (!file.exists()) {
             LOGGER.warn("Unable to create level.dat_mcr backup");
         } else {

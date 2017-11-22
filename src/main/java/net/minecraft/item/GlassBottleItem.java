@@ -48,7 +48,7 @@ public class GlassBottleItem extends Item {
 
         if (hitResult.type == HitResult.Type.BLOCK) {
             BlockPos blockPos = hitResult.getPos();
-            if (!world.canModify(playerEntity, blockPos) || !playerEntity.canUseItemOn(blockPos.offset(hitResult.face), hitResult.face, itemStack)) {
+            if (!world.canModify(playerEntity, blockPos)) {
                 return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
             }
 
@@ -65,7 +65,7 @@ public class GlassBottleItem extends Item {
 
     protected ItemStack fill(ItemStack itemStack, PlayerEntity playerEntity, ItemStack itemStack2) {
         itemStack.decrease(1);
-        playerEntity.incrementStat(Stats.itemUsed(this));
+        playerEntity.incrementStat(Stats.USED.get(this));
         if (itemStack.isEmpty()) {
             return itemStack2;
         }

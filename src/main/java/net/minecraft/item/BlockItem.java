@@ -1,12 +1,12 @@
 package net.minecraft.item;
 
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
@@ -17,8 +17,6 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
@@ -30,45 +28,63 @@ public class BlockItem extends Item {
     }
 
     @Override
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
-        BlockState blockState = world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        if (!block.canBeReplaced(world, blockPos)) {
-            blockPos = blockPos.offset(direction);
-        }
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        return this.place(new BlockPlaceContext(itemUseContext));
+    }
 
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (!itemStack.isEmpty() && playerEntity.canUseItemOn(blockPos, direction, itemStack) && world.canPlace(this.block, blockPos, false, direction, null)) {
-            int i = this.getBlockMetadata(itemStack.getMetadata());
-            BlockState blockState2 = this.block.getPlacementState(world, blockPos, direction, f, g, h, i, playerEntity);
-            if (world.setBlockState(blockPos, blockState2, 11)) {
-                blockState2 = world.getBlockState(blockPos);
-                if (blockState2.getBlock() == this.block) {
-                    setBlockNbt(world, playerEntity, blockPos, itemStack);
-                    this.block.onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
-                    if (playerEntity instanceof ServerPlayerEntity) {
-                        CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
-                    }
-                }
-
-                BlockSounds blockSounds = this.block.getSounds();
-                world.playSound(
-                    playerEntity,
-                    blockPos,
-                    blockSounds.getPlacing(),
-                    SoundCategory.BLOCKS,
-                    (blockSounds.getVolume() + 1.0F) / 2.0F,
-                    blockSounds.getPitch() * 0.8F
-                );
-                itemStack.decrease(1);
-            }
-
-            return InteractionResult.SUCCESS;
-        } else {
+    public InteractionResult place(BlockPlaceContext blockPlaceContext) {
+        if (!blockPlaceContext.canPlace()) {
             return InteractionResult.FAIL;
         }
+
+        BlockState blockState = this.getPlacementState(blockPlaceContext);
+        if (blockState == null) {
+            return InteractionResult.FAIL;
+        }
+
+        if (!this.placeBlock(blockPlaceContext, blockState)) {
+            return InteractionResult.FAIL;
+        }
+
+        BlockPos blockPos = blockPlaceContext.getPos();
+        World world = blockPlaceContext.getWorld();
+        PlayerEntity playerEntity = blockPlaceContext.getPlayer();
+        ItemStack itemStack = blockPlaceContext.getItem();
+        BlockState blockState2 = world.getBlockState(blockPos);
+        Block block = blockState2.getBlock();
+        if (block == blockState.getBlock()) {
+            this.setBlockNbt(blockPos, world, playerEntity, itemStack, blockState2);
+            block.onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
+            if (playerEntity instanceof ServerPlayerEntity) {
+                CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
+            }
+        }
+
+        BlockSounds blockSounds = block.getSounds();
+        world.playSound(
+            playerEntity, blockPos, blockSounds.getPlacing(), SoundCategory.BLOCKS, (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
+        );
+        itemStack.decrease(1);
+        return InteractionResult.SUCCESS;
+    }
+
+    protected boolean setBlockNbt(BlockPos blockPos, World world, @Nullable PlayerEntity playerEntity, ItemStack itemStack, BlockState blockState) {
+        return setBlockNbt(world, playerEntity, blockPos, itemStack);
+    }
+
+    @Nullable
+    protected BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        BlockState blockState = this.getBlock().getPlacementState(blockPlaceContext);
+        return blockState != null && this.canPlace(blockPlaceContext, blockState) ? blockState : null;
+    }
+
+    protected boolean canPlace(BlockPlaceContext blockPlaceContext, BlockState blockState) {
+        return blockState.getOutlineShape(blockPlaceContext.getWorld(), blockPlaceContext.getPos())
+            && blockPlaceContext.getWorld().canBuildIn(blockState, blockPlaceContext.getPos());
+    }
+
+    protected boolean placeBlock(BlockPlaceContext blockPlaceContext, BlockState blockState) {
+        return blockPlaceContext.getWorld().setBlockState(blockPlaceContext.getPos(), blockState, 11);
     }
 
     public static boolean setBlockNbt(World world, @Nullable PlayerEntity playerEntity, BlockPos blockPos, ItemStack itemStack) {
@@ -102,23 +118,6 @@ public class BlockItem extends Item {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean onPlace(World world, BlockPos blockPos, Direction direction, PlayerEntity playerEntity, ItemStack itemStack) {
-        Block block = world.getBlockState(blockPos).getBlock();
-        if (block == Blocks.SNOW_LAYER) {
-            direction = Direction.UP;
-        } else if (!block.canBeReplaced(world, blockPos)) {
-            blockPos = blockPos.offset(direction);
-        }
-
-        return world.canPlace(this.block, blockPos, false, direction, null);
-    }
-
-    @Override
-    public String getTranslationKey(ItemStack itemStack) {
-        return this.block.getTranslationKey();
-    }
-
     @Override
     public String getTranslationKey() {
         return this.block.getTranslationKey();
@@ -145,6 +144,10 @@ public class BlockItem extends Item {
 
     public Block getBlock() {
         return this.block;
+    }
+
+    public void register(Map<Block, Item> map, Item item) {
+        map.put(this.block, item);
     }
 }
 

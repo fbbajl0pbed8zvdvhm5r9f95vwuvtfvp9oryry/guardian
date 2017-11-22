@@ -30,15 +30,15 @@ public class BeaconBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockEntity createBlockEntity(World world) {
         return new BeaconBlockEntity();
     }
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -76,21 +76,11 @@ public class BeaconBlock extends BlockWithBlockEntity {
 
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        super.onPlaced(world, blockPos, blockState, livingEntity, itemStack);
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof BeaconBlockEntity) {
                 ((BeaconBlockEntity)blockEntity).setCustomName(itemStack.getHoverName());
             }
-        }
-    }
-
-    @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof BeaconBlockEntity) {
-            ((BeaconBlockEntity)blockEntity).update();
-            world.addBlockEvent(blockPos, this, 1, 0);
         }
     }
 

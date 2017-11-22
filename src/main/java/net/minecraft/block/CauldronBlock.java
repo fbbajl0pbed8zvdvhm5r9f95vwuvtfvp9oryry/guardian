@@ -1,11 +1,13 @@
 package net.minecraft.block;
 
-import java.util.List;
-import java.util.Random;
-import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.BooleanOp;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
@@ -23,7 +25,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -32,11 +33,8 @@ import net.minecraft.world.WorldView;
 
 public class CauldronBlock extends Block {
     public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 3);
-    protected static final Box BASE_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.3125, 1.0);
-    protected static final Box WALL_NORTH_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.125);
-    protected static final Box WALL_SOUTH_SHAPE = new Box(0.0, 0.0, 0.875, 1.0, 1.0, 1.0);
-    protected static final Box WALL_EAST_SHAPE = new Box(0.875, 0.0, 0.0, 1.0, 1.0, 1.0);
-    protected static final Box WALL_WEST_SHAPE = new Box(0.0, 0.0, 0.0, 0.125, 1.0, 1.0);
+    protected static final VoxelShape INSIDE_SHAPE = VoxelShapes.block(0.125, 0.3125, 0.125, 0.875, 1.0, 0.875);
+    protected static final VoxelShape SHAPE = VoxelShapes.join(FULL_BLOCK_SHAPE, INSIDE_SHAPE, BooleanOp.ONLY_FIRST);
 
     public CauldronBlock() {
         super(Material.IRON, MapColor.STONE);
@@ -44,17 +42,14 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
-        addCollision(blockPos, box, list, BASE_SHAPE);
-        addCollision(blockPos, box, list, WALL_WEST_SHAPE);
-        addCollision(blockPos, box, list, WALL_NORTH_SHAPE);
-        addCollision(blockPos, box, list, WALL_EAST_SHAPE);
-        addCollision(blockPos, box, list, WALL_SOUTH_SHAPE);
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return FULL_BLOCK_SHAPE;
+    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return VoxelShapes.empty();
     }
 
     @Override
@@ -68,7 +63,7 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         int i = blockState.get(LEVEL);
         float f = blockPos.getY() + (6.0F + 3 * i) / 16.0F;
         if (!world.isClient && entity.isOnFire() && i > 0 && entity.getShape().minY <= f) {
@@ -79,9 +74,9 @@ public class CauldronBlock extends Block {
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -218,16 +213,6 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
-        return Items.CAULDRON;
-    }
-
-    @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Items.CAULDRON);
-    }
-
-    @Override
     public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
@@ -238,22 +223,12 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(LEVEL, i);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(LEVEL);
-    }
-
-    @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, LEVEL);
     }
 
     @Override
-    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return true;
     }
 

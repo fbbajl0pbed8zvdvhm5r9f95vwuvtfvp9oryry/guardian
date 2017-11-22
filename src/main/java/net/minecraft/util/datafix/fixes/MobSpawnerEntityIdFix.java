@@ -4,10 +4,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.datafix.DataFix;
 
-public class MobSpawnerEntityIdFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 107;
+public class MobSpawnerEntityIdFix extends DataFix {
+    public MobSpawnerEntityIdFix(int i) {
+        super(i);
     }
 
     @Override

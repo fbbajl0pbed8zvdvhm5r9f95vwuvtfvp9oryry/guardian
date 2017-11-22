@@ -17,10 +17,10 @@ public class GameRuleCommand {
         for (Entry<String, GameRules.Value> entry : GameRules.getAll().entrySet()) {
             literalArgumentBuilder.then(
                 CommandManager.literal(entry.getKey())
-                    .executes(commandContext -> query(commandContext.getSource(), entry.getKey(), entry.getValue()))
+                    .executes(commandContext -> query(commandContext.getSource(), entry.getKey()))
                     .then(
                         CommandManager.argument("value", entry.getValue().getType().m_02013011())
-                            .executes(commandContext -> set(commandContext.getSource(), entry.getKey(), entry.getValue(), commandContext))
+                            .executes(commandContext -> set(commandContext.getSource(), entry.getKey(), commandContext))
                     )
             );
         }
@@ -28,13 +28,15 @@ public class GameRuleCommand {
         commandDispatcher.register(literalArgumentBuilder);
     }
 
-    private static int set(CommandSourceStack commandSourceStack, String string, GameRules.Value value, CommandContext<CommandSourceStack> commandContext) {
+    private static int set(CommandSourceStack commandSourceStack, String string, CommandContext<CommandSourceStack> commandContext) {
+        GameRules.Value value = commandSourceStack.getWorld().getGameRules().getValue(string);
         value.getType().set(commandContext, "value", value);
         commandSourceStack.sendSuccess(new TranslatableText("commands.gamerule.set", string, value.get()), true);
         return value.getInt();
     }
 
-    private static int query(CommandSourceStack commandSourceStack, String string, GameRules.Value value) {
+    private static int query(CommandSourceStack commandSourceStack, String string) {
+        GameRules.Value value = commandSourceStack.getWorld().getGameRules().getValue(string);
         commandSourceStack.sendSuccess(new TranslatableText("commands.gamerule.query", string, value.get()), false);
         return value.getInt();
     }

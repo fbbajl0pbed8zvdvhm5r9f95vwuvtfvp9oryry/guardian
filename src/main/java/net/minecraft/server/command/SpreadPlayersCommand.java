@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.Vec2fArgument;
 import net.minecraft.entity.Entity;
@@ -270,7 +271,7 @@ public class SpreadPlayersCommand {
 
             while (blockPos.getY() > 0) {
                 blockPos = blockPos.down();
-                if (world.getBlockState(blockPos).getMaterial() != Material.AIR) {
+                if (!world.getBlockState(blockPos).isAir()) {
                     return blockPos.getY() + 1;
                 }
             }
@@ -283,8 +284,9 @@ public class SpreadPlayersCommand {
 
             while (blockPos.getY() > 0) {
                 blockPos = blockPos.down();
-                Material material = world.getBlockState(blockPos).getMaterial();
-                if (material != Material.AIR) {
+                BlockState blockState = world.getBlockState(blockPos);
+                if (!blockState.isAir()) {
+                    Material material = blockState.getMaterial();
                     return !material.isLiquid() && material != Material.FIRE;
                 }
             }

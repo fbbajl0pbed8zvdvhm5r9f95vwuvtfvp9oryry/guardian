@@ -65,7 +65,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
 
     public void render(ItemEntity itemEntity, double d, double e, double f, float g, float h) {
         ItemStack itemStack = itemEntity.getItem();
-        int i = itemStack.isEmpty() ? 187 : Item.getId(itemStack.getItem()) + itemStack.getMetadata();
+        int i = itemStack.isEmpty() ? 187 : Item.getId(itemStack.getItem()) + itemStack.getDamage();
         this.random.setSeed(i);
         boolean bl = false;
         if (this.bindTexture(itemEntity)) {

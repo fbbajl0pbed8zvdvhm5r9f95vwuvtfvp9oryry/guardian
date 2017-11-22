@@ -4,7 +4,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AnvilBlock;
-import net.minecraft.block.Blocks;
+import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -88,14 +88,14 @@ public class AnvilMenu extends InventoryMenu {
                     BlockState blockState = world.getBlockState(blockPos);
                     if (!playerEntity.abilities.creativeMode
                         && !world.isClient
-                        && blockState.getBlock() == Blocks.ANVIL
+                        && Block.isAnvil(blockState.getBlock())
                         && playerEntity.getRandom().nextFloat() < 0.12F) {
-                        int i = blockState.get(AnvilBlock.DAMAGE);
-                        if (++i > 2) {
+                        BlockState blockState2 = AnvilBlock.damage(blockState);
+                        if (blockState2 == null) {
                             world.removeBlock(blockPos);
                             world.doEvent(1029, blockPos, 0);
                         } else {
-                            world.setBlockState(blockPos, blockState.set(AnvilBlock.DAMAGE, i), 2);
+                            world.setBlockState(blockPos, blockState2, 2);
                             world.doEvent(1030, blockPos, 0);
                         }
                     } else if (!world.isClient) {
@@ -177,7 +177,7 @@ public class AnvilMenu extends InventoryMenu {
                             s = 0;
                         }
 
-                        if (s < itemStack2.getMetadata()) {
+                        if (s < itemStack2.getDamage()) {
                             itemStack2.setDamage(s);
                             i += 2;
                         }
@@ -316,7 +316,7 @@ public class AnvilMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return this.world.getBlockState(this.pos).getBlock() != Blocks.ANVIL
+        return !Block.isAnvil(this.world.getBlockState(this.pos).getBlock())
             ? false
             : playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
     }

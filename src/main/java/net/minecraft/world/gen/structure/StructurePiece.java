@@ -8,10 +8,10 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -222,7 +222,7 @@ public abstract class StructurePiece {
         for (int o = j; o <= m; o++) {
             for (int p = i; p <= l; p++) {
                 for (int q = k; q <= n; q++) {
-                    if (!bl || this.getBlockState(world, p, o, q, structureBox).getMaterial() != Material.AIR) {
+                    if (!bl || !this.getBlockState(world, p, o, q, structureBox).isAir()) {
                         if (o != j && o != m && p != i && p != l && q != k && q != n) {
                             this.setBlockState(world, blockState2, p, o, q, structureBox);
                         } else {
@@ -240,7 +240,7 @@ public abstract class StructurePiece {
         for (int o = j; o <= m; o++) {
             for (int p = i; p <= l; p++) {
                 for (int q = k; q <= n; q++) {
-                    if (!bl || this.getBlockState(world, p, o, q, structureBox).getMaterial() != Material.AIR) {
+                    if (!bl || !this.getBlockState(world, p, o, q, structureBox).isAir()) {
                         blockPicker.pick(random, p, o, q, o == j || o == m || p == i || p == l || q == k || q == n);
                         this.setBlockState(world, blockPicker.getBlockState(), p, o, q, structureBox);
                     }
@@ -269,7 +269,7 @@ public abstract class StructurePiece {
             for (int q = i; q <= l; q++) {
                 for (int r = k; r <= n; r++) {
                     if (!(random.nextFloat() > f)
-                        && (!bl || this.getBlockState(world, q, p, r, structureBox).getMaterial() != Material.AIR)
+                        && (!bl || !this.getBlockState(world, q, p, r, structureBox).isAir())
                         && (o <= 0 || this.getLight(world, q, p, r, structureBox) < o)) {
                         if (p != j && p != m && q != i && q != l && r != k && r != n) {
                             this.setBlockState(world, blockState2, q, p, r, structureBox);
@@ -303,7 +303,7 @@ public abstract class StructurePiece {
 
                 for (int u = k; u <= n; u++) {
                     float v = (u - p) / (h * 0.5F);
-                    if (!bl || this.getBlockState(world, s, q, u, structureBox).getMaterial() != Material.AIR) {
+                    if (!bl || !this.getBlockState(world, s, q, u, structureBox).isAir()) {
                         float w = t * t + r * r + v * v;
                         if (w <= 1.05F) {
                             this.setBlockState(world, blockState, s, q, u, structureBox);
@@ -341,12 +341,51 @@ public abstract class StructurePiece {
         return this.placeChestWithLoot(world, structureBox, random, blockPos, identifier, null);
     }
 
+    public static BlockState orientBonusChest(World world, BlockPos blockPos, BlockState blockState) {
+        Direction direction = null;
+
+        for (Direction direction2 : Direction.Plane.HORIZONTAL) {
+            BlockState blockState2 = world.getBlockState(blockPos.offset(direction2));
+            if (blockState2.getBlock() == Blocks.CHEST) {
+                return blockState;
+            }
+
+            if (blockState2.isOpaque()) {
+                if (direction != null) {
+                    direction = null;
+                    break;
+                }
+
+                direction = direction2;
+            }
+        }
+
+        if (direction != null) {
+            return blockState.set(HorizontalFacingBlock.FACING, direction.getOpposite());
+        }
+
+        Direction direction3 = blockState.get(HorizontalFacingBlock.FACING);
+        if (world.getBlockState(blockPos.offset(direction3)).isOpaque()) {
+            direction3 = direction3.getOpposite();
+        }
+
+        if (world.getBlockState(blockPos.offset(direction3)).isOpaque()) {
+            direction3 = direction3.clockwiseY();
+        }
+
+        if (world.getBlockState(blockPos.offset(direction3)).isOpaque()) {
+            direction3 = direction3.getOpposite();
+        }
+
+        return blockState.set(HorizontalFacingBlock.FACING, direction3);
+    }
+
     protected boolean placeChestWithLoot(
         World world, StructureBox structureBox, Random random, BlockPos blockPos, Identifier identifier, @Nullable BlockState blockState
     ) {
         if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getBlock() != Blocks.CHEST) {
             if (blockState == null) {
-                blockState = Blocks.CHEST.updateFacing(world, blockPos, Blocks.CHEST.defaultState());
+                blockState = orientBonusChest(world, blockPos, Blocks.CHEST.defaultState());
             }
 
             world.setBlockState(blockPos, blockState, 2);

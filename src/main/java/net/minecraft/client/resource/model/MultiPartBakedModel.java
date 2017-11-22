@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -35,12 +36,12 @@ public class MultiPartBakedModel implements BakedModel {
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, long l) {
+    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random) {
         List<BakedQuad> list = Lists.newArrayList();
         if (blockState != null) {
             for (Entry<Predicate<BlockState>, BakedModel> entry : this.selectors.entrySet()) {
                 if (entry.getKey().apply(blockState)) {
-                    list.addAll(entry.getValue().getQuads(blockState, direction, l++));
+                    list.addAll(entry.getValue().getQuads(blockState, direction, random));
                 }
             }
         }

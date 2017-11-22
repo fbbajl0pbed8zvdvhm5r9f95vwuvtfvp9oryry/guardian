@@ -1,7 +1,5 @@
 package net.minecraft.block.state;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockMirror;
@@ -10,11 +8,12 @@ import net.minecraft.block.FaceShape;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
@@ -35,6 +34,8 @@ public interface BlockProperties {
     @Environment(EnvType.CLIENT)
     boolean isTranslucent();
 
+    boolean isAir();
+
     boolean usesNeighborLight();
 
     MapColor getMapColor(WorldView worldView, BlockPos blockPos);
@@ -45,18 +46,18 @@ public interface BlockProperties {
 
     boolean isCube();
 
-    RenderType getRenderType();
-
     @Environment(EnvType.CLIENT)
     boolean hasCustomMiningProgress();
+
+    RenderType getRenderType();
+
+    boolean blocksAmbientLight();
 
     @Environment(EnvType.CLIENT)
     int getLightColor(WorldView worldView, BlockPos blockPos);
 
     @Environment(EnvType.CLIENT)
     float getAmbientOcclusionLight();
-
-    boolean blocksAmbientLight();
 
     boolean isSolid();
 
@@ -76,22 +77,17 @@ public interface BlockProperties {
 
     PistonMoveBehavior getPistonMoveBehavior();
 
-    BlockState resolveVirtualProperties(WorldView worldView, BlockPos blockPos);
-
-    boolean isSolidRender();
-
-    @Environment(EnvType.CLIENT)
-    Box getOutlineShape(World world, BlockPos blockPos);
+    VoxelShape getShape(WorldView worldView, BlockPos blockPos);
 
     @Environment(EnvType.CLIENT)
     boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction);
 
-    @Nullable
-    Box getCollisionShape(WorldView worldView, BlockPos blockPos);
+    boolean isSolidRender();
 
-    void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl);
+    VoxelShape getCollisionShape(WorldView worldView, BlockPos blockPos);
 
-    Box getShape(WorldView worldView, BlockPos blockPos);
+    @Environment(EnvType.CLIENT)
+    VoxelShape getOcclusionShape(WorldView worldView, BlockPos blockPos);
 
     HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2);
 
@@ -102,5 +98,13 @@ public interface BlockProperties {
     boolean isViewBlocking();
 
     FaceShape getFaceShape(WorldView worldView, BlockPos blockPos, Direction direction);
+
+    BlockState updateShape(Direction direction, BlockState blockState, World world, BlockPos blockPos, BlockPos blockPos2);
+
+    boolean canWalkThrough(WorldView worldView, BlockPos blockPos);
+
+    boolean canBeReplaced(BlockPlaceContext blockPlaceContext);
+
+    boolean getOutlineShape(World world, BlockPos blockPos);
 }
 

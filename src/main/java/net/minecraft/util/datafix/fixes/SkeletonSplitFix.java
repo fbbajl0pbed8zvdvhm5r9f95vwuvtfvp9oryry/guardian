@@ -3,10 +3,9 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class SkeletonSplitFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 701;
+public class SkeletonSplitFix extends DataFix {
+    public SkeletonSplitFix(int i) {
+        super(i);
     }
 
     @Override

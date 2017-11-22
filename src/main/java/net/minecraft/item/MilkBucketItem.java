@@ -21,7 +21,7 @@ public class MilkBucketItem extends Item {
         if (livingEntity instanceof ServerPlayerEntity) {
             ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)livingEntity;
             CriterionTriggers.CONSUME_ITEM.run(serverPlayerEntity, itemStack);
-            serverPlayerEntity.incrementStat(Stats.itemUsed(this));
+            serverPlayerEntity.incrementStat(Stats.USED.get(this));
         }
 
         if (livingEntity instanceof PlayerEntity && !((PlayerEntity)livingEntity).abilities.creativeMode) {

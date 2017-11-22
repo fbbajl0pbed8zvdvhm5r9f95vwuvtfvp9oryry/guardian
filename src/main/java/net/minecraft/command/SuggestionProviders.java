@@ -1,10 +1,10 @@
 package net.minecraft.command;
 
 import com.google.common.collect.Maps;
-import com.mojang.brigadier.CommandSuggestions.Provider;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Collection;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.crafting.CraftingManager;
@@ -13,55 +13,61 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class SuggestionProviders {
-    private static final Map<Identifier, Provider<SuggestionProvider>> BY_NAME = Maps.newHashMap();
+    private static final Map<Identifier, com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider>> BY_NAME = Maps.newHashMap();
     private static final Identifier DEFAULT_NAME = new Identifier("minecraft:ask_server");
-    public static final Provider<SuggestionProvider> ASK_SERVER = register(
-        DEFAULT_NAME, (commandContext, string) -> commandContext.getSource().suggest(commandContext, string)
+    public static final com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider> ASK_SERVER = register(
+        DEFAULT_NAME, (commandContext, suggestionsBuilder) -> commandContext.getSource().suggest(commandContext, suggestionsBuilder)
     );
-    public static final Provider<CommandSourceStack> ALL_RECIPES = register(
-        new Identifier("minecraft:all_recipes"), (commandContext, string) -> SuggestionProvider.suggestResource(CraftingManager.REGISTRY.keySet(), string)
+    public static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> ALL_RECIPES = register(
+        new Identifier("minecraft:all_recipes"),
+        (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(CraftingManager.REGISTRY.m_64981899(), suggestionsBuilder)
     );
-    public static final Provider<CommandSourceStack> AVAILABLE_SOUNDS = register(
+    public static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> AVAILABLE_SOUNDS = register(
         new Identifier("minecraft:available_sounds"),
-        (commandContext, string) -> SuggestionProvider.suggestResource(commandContext.getSource().getAvailableSounds(), string)
+        (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(commandContext.getSource().getAvailableSounds(), suggestionsBuilder)
     );
-    public static final Provider<CommandSourceStack> SUMMONABLE_ENTITIES = register(
-        new Identifier("minecraft:summonable_entities"), (commandContext, string) -> SuggestionProvider.suggestResource(Entities.getKeys(), string)
+    public static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES = register(
+        new Identifier("minecraft:summonable_entities"),
+        (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(Entities.getKeys(), suggestionsBuilder)
     );
 
-    public static <S extends SuggestionProvider> Provider<S> register(Identifier identifier, Provider<SuggestionProvider> provider) {
+    public static <S extends SuggestionProvider> com.mojang.brigadier.suggestion.SuggestionProvider<S> register(
+        Identifier identifier, com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider> suggestionProvider
+    ) {
         if (BY_NAME.containsKey(identifier)) {
             throw new IllegalArgumentException("A command suggestion provider is already registered with the name " + identifier);
         }
 
-        BY_NAME.put(identifier, provider);
-        return new SuggestionProviders.Wrapper(identifier, provider);
+        BY_NAME.put(identifier, suggestionProvider);
+        return new SuggestionProviders.Wrapper(identifier, suggestionProvider);
     }
 
-    public static Provider<SuggestionProvider> get(Identifier identifier) {
+    public static com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider> get(Identifier identifier) {
         return BY_NAME.getOrDefault(identifier, ASK_SERVER);
     }
 
-    public static Identifier getName(Provider<SuggestionProvider> provider) {
-        return provider instanceof SuggestionProviders.Wrapper ? ((SuggestionProviders.Wrapper)provider).name : DEFAULT_NAME;
+    public static Identifier getName(com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider> suggestionProvider) {
+        return suggestionProvider instanceof SuggestionProviders.Wrapper ? ((SuggestionProviders.Wrapper)suggestionProvider).name : DEFAULT_NAME;
     }
 
-    public static Provider<SuggestionProvider> orDefault(Provider<SuggestionProvider> provider) {
-        return provider instanceof SuggestionProviders.Wrapper ? provider : ASK_SERVER;
+    public static com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider> orDefault(
+        com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider> suggestionProvider
+    ) {
+        return suggestionProvider instanceof SuggestionProviders.Wrapper ? suggestionProvider : ASK_SERVER;
     }
 
-    public static class Wrapper implements Provider<SuggestionProvider> {
-        private final Provider<SuggestionProvider> provider;
+    public static class Wrapper implements com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider> {
+        private final com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider> provider;
         private final Identifier name;
 
-        public Wrapper(Identifier identifier, Provider<SuggestionProvider> provider) {
-            this.provider = provider;
+        public Wrapper(Identifier identifier, com.mojang.brigadier.suggestion.SuggestionProvider<SuggestionProvider> suggestionProvider) {
+            this.provider = suggestionProvider;
             this.name = identifier;
         }
 
         @Override
-        public CompletableFuture<Collection<String>> getSuggestions(CommandContext<SuggestionProvider> commandContext, String string) throws CommandSyntaxException {
-            return this.provider.getSuggestions(commandContext, string);
+        public CompletableFuture<Suggestions> getSuggestions(CommandContext<SuggestionProvider> commandContext, SuggestionsBuilder suggestionsBuilder) throws CommandSyntaxException {
+            return this.provider.getSuggestions(commandContext, suggestionsBuilder);
         }
     }
 }

@@ -2,11 +2,16 @@ package net.minecraft.block.state;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Collection;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
 
 public interface BlockState extends BlockBehaviors, BlockProperties {
     Collection<Property<?>> properties();
+
+    @Environment(EnvType.CLIENT)
+    <T extends Comparable<T>> boolean has(Property<T> property);
 
     <T extends Comparable<T>> T get(Property<T> property);
 

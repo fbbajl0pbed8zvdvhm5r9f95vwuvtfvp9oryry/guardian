@@ -85,13 +85,13 @@ public class FlatChunkGenerator implements ChunkGenerator {
         for (FlatWorldLayer flatWorldLayer : this.settings.getLayers()) {
             for (int k = flatWorldLayer.getY(); k < flatWorldLayer.getY() + flatWorldLayer.getSize(); k++) {
                 BlockState blockState = flatWorldLayer.getBlockState();
-                if (blockState.getBlock() != Blocks.AIR) {
+                if (!blockState.isAir()) {
                     bl2 = false;
                     this.blocks[k] = blockState;
                 }
             }
 
-            if (flatWorldLayer.getBlockState().getBlock() == Blocks.AIR) {
+            if (flatWorldLayer.getBlockState().isAir()) {
                 j += flatWorldLayer.getSize();
             } else {
                 i += flatWorldLayer.getSize() + j;

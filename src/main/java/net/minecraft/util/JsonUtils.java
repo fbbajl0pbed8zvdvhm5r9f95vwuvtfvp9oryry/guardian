@@ -18,6 +18,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.Item;
+import net.minecraft.resource.Identifier;
 import org.apache.commons.lang3.StringUtils;
 
 public class JsonUtils {
@@ -74,7 +75,7 @@ public class JsonUtils {
     public static Item asItem(JsonElement jsonElement, String string) {
         if (jsonElement.isJsonPrimitive()) {
             String string2 = jsonElement.getAsString();
-            Item item = Item.byKey(string2);
+            Item item = Item.REGISTRY.get(new Identifier(string2));
             if (item == null) {
                 throw new JsonSyntaxException("Expected " + string + " to be an item, was unknown string '" + string2 + "'");
             } else {

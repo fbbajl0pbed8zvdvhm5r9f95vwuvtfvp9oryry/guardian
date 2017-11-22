@@ -2,9 +2,6 @@ package net.minecraft.world.biome;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DirtBlock;
-import net.minecraft.block.DoublePlantBlock;
-import net.minecraft.block.TallPlantBlock;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.util.math.BlockPos;
@@ -53,7 +50,7 @@ public class TaigaBiome extends Biome {
 
     @Override
     public Feature pickPlant(Random random) {
-        return random.nextInt(5) > 0 ? new TallPlantFeature(TallPlantBlock.Type.FERN) : new TallPlantFeature(TallPlantBlock.Type.GRASS);
+        return random.nextInt(5) > 0 ? new TallPlantFeature(Blocks.FERN.defaultState()) : new TallPlantFeature(Blocks.GRASS.defaultState());
     }
 
     @Override
@@ -69,7 +66,7 @@ public class TaigaBiome extends Biome {
             }
         }
 
-        DOUBLE_PLANT.setVariant(DoublePlantBlock.Variant.FERN);
+        DOUBLE_PLANT.setVariant(Blocks.LARGE_FERN);
 
         for (int m = 0; m < 7; m++) {
             int n = random.nextInt(16) + 8;
@@ -84,12 +81,12 @@ public class TaigaBiome extends Biome {
     @Override
     public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
         if (this.variant == TaigaBiome.Variant.MEGA || this.variant == TaigaBiome.Variant.MEGA_SPRUCE) {
-            this.surfaceBlock = Blocks.GRASS.defaultState();
+            this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
             this.subsurfaceBlock = Blocks.DIRT.defaultState();
             if (d > 1.75) {
-                this.surfaceBlock = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.COARSE_DIRT);
+                this.surfaceBlock = Blocks.COARSE_DIRT.defaultState();
             } else if (d > -0.95) {
-                this.surfaceBlock = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.PODZOL);
+                this.surfaceBlock = Blocks.PODZOL.defaultState();
             }
         }
 

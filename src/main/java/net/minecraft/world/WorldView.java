@@ -8,7 +8,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.WorldGeneratorType;
 
 public interface WorldView {
     @Nullable
@@ -19,14 +18,9 @@ public interface WorldView {
 
     BlockState getBlockState(BlockPos blockPos);
 
-    boolean isAir(BlockPos blockPos);
-
-    @Environment(EnvType.CLIENT)
-    Biome getBiome(BlockPos blockPos);
-
     int getDirectSignal(BlockPos blockPos, Direction direction);
 
     @Environment(EnvType.CLIENT)
-    WorldGeneratorType getGeneratorType();
+    Biome getBiome(BlockPos blockPos);
 }
 

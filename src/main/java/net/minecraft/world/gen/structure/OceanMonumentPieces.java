@@ -5,8 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.PrismarineBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -1270,9 +1268,9 @@ public class OceanMonumentPieces {
     }
 
     public abstract static class OceanMonumentPiece extends StructurePiece {
-        protected static final BlockState BASE = Blocks.PRISMARINE.getStateFromMetadata(PrismarineBlock.ROUGH_VARIANT);
-        protected static final BlockState BASE_LIGHT = Blocks.PRISMARINE.getStateFromMetadata(PrismarineBlock.BRICKS_VARIANT);
-        protected static final BlockState BASE_DARK = Blocks.PRISMARINE.getStateFromMetadata(PrismarineBlock.DARK_VARIANT);
+        protected static final BlockState BASE = Blocks.PRISMARINE.defaultState();
+        protected static final BlockState BASE_LIGHT = Blocks.PRISMARINE_BRICKS.defaultState();
+        protected static final BlockState BASE_DARK = Blocks.DARK_PRISMARINE.defaultState();
         protected static final BlockState BASE_DECO = BASE_LIGHT;
         protected static final BlockState LIGHT_SOURCE = Blocks.SEA_LANTERN.defaultState();
         protected static final BlockState FILLER = Blocks.WATER.defaultState();
@@ -1341,7 +1339,7 @@ public class OceanMonumentPieces {
             for (int o = j; o <= m; o++) {
                 for (int p = i; p <= l; p++) {
                     for (int q = k; q <= n; q++) {
-                        if (!bl || this.getBlockState(world, p, o, q, structureBox).getMaterial() != Material.AIR) {
+                        if (!bl || !this.getBlockState(world, p, o, q, structureBox).isAir()) {
                             if (this.transformY(o) >= world.getSeaLevel()) {
                                 this.setBlockState(world, Blocks.AIR.defaultState(), p, o, q, structureBox);
                             } else {
@@ -1730,9 +1728,8 @@ public class OceanMonumentPieces {
                 for (int j = 1; j <= 6; j++) {
                     if (random.nextInt(3) != 0) {
                         int k = 2 + (random.nextInt(4) == 0 ? 0 : 1);
-                        this.fillWithOutline(
-                            world, structureBox, i, k, j, i, 3, j, Blocks.SPONGE.getStateFromMetadata(1), Blocks.SPONGE.getStateFromMetadata(1), false
-                        );
+                        BlockState blockState = Blocks.WET_SPONGE.defaultState();
+                        this.fillWithOutline(world, structureBox, i, k, j, i, 3, j, blockState, blockState, false);
                     }
                 }
             }

@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PistonBaseBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -61,7 +60,7 @@ public class PistonMoveStructureResolver {
     private boolean addColumn(BlockPos blockPos, Direction direction) {
         BlockState blockState = this.world.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (blockState.getMaterial() == Material.AIR) {
+        if (blockState.isAir()) {
             return true;
         }
 
@@ -86,7 +85,7 @@ public class PistonMoveStructureResolver {
             BlockPos blockPos2 = blockPos.offset(this.moveDir.getOpposite(), i);
             blockState = this.world.getBlockState(blockPos2);
             block = blockState.getBlock();
-            if (blockState.getMaterial() == Material.AIR
+            if (blockState.isAir()
                 || !PistonBaseBlock.canMoveBlock(blockState, this.world, blockPos2, this.moveDir, false, this.moveDir.getOpposite())
                 || blockPos2.equals(this.pistonPos)) {
                 break;
@@ -123,7 +122,7 @@ public class PistonMoveStructureResolver {
             }
 
             blockState = this.world.getBlockState(blockPos3);
-            if (blockState.getMaterial() == Material.AIR) {
+            if (blockState.isAir()) {
                 return true;
             }
 

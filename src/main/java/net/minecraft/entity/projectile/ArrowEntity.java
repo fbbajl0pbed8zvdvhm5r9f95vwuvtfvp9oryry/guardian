@@ -134,7 +134,7 @@ public class ArrowEntity extends AbstractArrowEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        AbstractArrowEntity.registerSchema(dataFixerUpper, "TippedArrow");
+        AbstractArrowEntity.registerSchema(dataFixerUpper, ArrowEntity.class);
     }
 
     @Override
@@ -210,13 +210,7 @@ public class ArrowEntity extends AbstractArrowEntity {
         PotionUtils.setPotion(itemStack, this.potion);
         PotionUtils.setCustomPotionEffects(itemStack, this.effects);
         if (this.fixedColor) {
-            NbtCompound nbtCompound = itemStack.getNbt();
-            if (nbtCompound == null) {
-                nbtCompound = new NbtCompound();
-                itemStack.setNbt(nbtCompound);
-            }
-
-            nbtCompound.putInt("CustomPotionColor", this.getColor());
+            itemStack.getOrCreateNbt().putInt("CustomPotionColor", this.getColor());
         }
 
         return itemStack;

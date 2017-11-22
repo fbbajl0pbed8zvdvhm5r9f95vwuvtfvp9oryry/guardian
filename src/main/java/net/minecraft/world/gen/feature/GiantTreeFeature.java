@@ -60,7 +60,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
     private boolean checkAndPlaceDirtUnderneath(BlockPos blockPos, World world) {
         BlockPos blockPos2 = blockPos.down();
         Block block = world.getBlockState(blockPos2).getBlock();
-        if ((block == Blocks.GRASS || block == Blocks.DIRT) && blockPos.getY() >= 2) {
+        if ((block == Blocks.GRASS_BLOCK || Block.isDirt(block)) && blockPos.getY() >= 2) {
             this.placeDirt(world, blockPos2);
             this.placeDirt(world, blockPos2.east());
             this.placeDirt(world, blockPos2.south());
@@ -84,8 +84,8 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
                 int n = l - 1;
                 if (k * k + l * l <= j || m * m + n * n <= j || k * k + n * n <= j || m * m + l * l <= j) {
                     BlockPos blockPos2 = blockPos.add(k, 0, l);
-                    Material material = world.getBlockState(blockPos2).getMaterial();
-                    if (material == Material.AIR || material == Material.LEAVES) {
+                    BlockState blockState = world.getBlockState(blockPos2);
+                    if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
                         this.setBlockState(world, blockPos2, this.leaves);
                     }
                 }
@@ -100,8 +100,8 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
             for (int l = -i; l <= i; l++) {
                 if (k * k + l * l <= j) {
                     BlockPos blockPos2 = blockPos.add(k, 0, l);
-                    Material material = world.getBlockState(blockPos2).getMaterial();
-                    if (material == Material.AIR || material == Material.LEAVES) {
+                    BlockState blockState = world.getBlockState(blockPos2);
+                    if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
                         this.setBlockState(world, blockPos2, this.leaves);
                     }
                 }

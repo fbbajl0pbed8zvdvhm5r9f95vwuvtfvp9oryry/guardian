@@ -1,97 +1,38 @@
 package net.minecraft.stat;
 
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
-import java.util.Locale;
+import java.util.Objects;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
-import net.minecraft.scoreboard.criterion.StatCriterion;
-import net.minecraft.text.Formatting;
-import net.minecraft.text.Text;
 
-public class Stat {
-    public final String key;
-    private final Text name;
-    public boolean local;
+public class Stat<T> extends ScoreboardCriterion {
     private final StatFormatter formatter;
-    private final ScoreboardCriterion criterion;
-    private Class<? extends StatProgress> progressType;
-    private static final NumberFormat NUMBER_FORMAT = NumberFormat.getIntegerInstance(Locale.US);
-    public static StatFormatter NUMBER_FORMATTER = new StatFormatter() {
-        @Environment(EnvType.CLIENT)
-        @Override
-        public String format(int i) {
-            return Stat.NUMBER_FORMAT.format(i);
-        }
-    };
-    private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("########0.00");
-    public static StatFormatter TIME_FORMATTER = new StatFormatter() {
-        @Environment(EnvType.CLIENT)
-        @Override
-        public String format(int i) {
-            double d = i / 20.0;
-            double e = d / 60.0;
-            double f = e / 60.0;
-            double g = f / 24.0;
-            double h = g / 365.0;
-            if (h > 0.5) {
-                return Stat.DECIMAL_FORMAT.format(h) + " y";
-            } else if (g > 0.5) {
-                return Stat.DECIMAL_FORMAT.format(g) + " d";
-            } else if (f > 0.5) {
-                return Stat.DECIMAL_FORMAT.format(f) + " h";
-            } else {
-                return e > 0.5 ? Stat.DECIMAL_FORMAT.format(e) + " m" : d + " s";
-            }
-        }
-    };
-    public static StatFormatter DISTANCE_FORMATTER = new StatFormatter() {
-        @Environment(EnvType.CLIENT)
-        @Override
-        public String format(int i) {
-            double d = i / 100.0;
-            double e = d / 1000.0;
-            if (e > 0.5) {
-                return Stat.DECIMAL_FORMAT.format(e) + " km";
-            } else {
-                return d > 0.5 ? Stat.DECIMAL_FORMAT.format(d) + " m" : i + " cm";
-            }
-        }
-    };
-    public static StatFormatter DIVIDE_BY_TEN_FORMATTER = new StatFormatter() {
-        @Environment(EnvType.CLIENT)
-        @Override
-        public String format(int i) {
-            return Stat.DECIMAL_FORMAT.format(i * 0.1);
-        }
-    };
+    private final T value;
+    private final StatType<T> type;
 
-    public Stat(String string, Text text, StatFormatter statFormatter) {
-        this.key = string;
-        this.name = text;
+    protected Stat(StatType<T> statType, T object, StatFormatter statFormatter) {
+        super(buildName(statType, object));
+        this.type = statType;
         this.formatter = statFormatter;
-        this.criterion = new StatCriterion(this);
-        ScoreboardCriterion.BY_NAME.put(this.criterion.getName(), this.criterion);
+        this.value = object;
     }
 
-    public Stat(String string, Text text) {
-        this(string, text, NUMBER_FORMATTER);
+    protected static <T> String buildName(StatType<T> statType, T object) {
+        return getName(Stats.BY_KEY.getKey(statType)) + ":" + getName(statType.getRegistry().getKey(object));
     }
 
-    public Stat setLocal() {
-        this.local = true;
-        return this;
+    private static <T> String getName(@Nullable Identifier identifier) {
+        return identifier.toString().replace(':', '.');
     }
 
-    public Stat register() {
-        if (Stats.BY_KEY.containsKey(this.key)) {
-            throw new RuntimeException("Duplicate stat id: \"" + Stats.BY_KEY.get(this.key).name + "\" and \"" + this.name + "\" at id " + this.key);
-        }
+    public StatType<T> getType() {
+        return this.type;
+    }
 
-        Stats.ALL.add(this);
-        Stats.BY_KEY.put(this.key, this);
-        return this;
+    public T getValue() {
+        return this.value;
     }
 
     @Environment(EnvType.CLIENT)
@@ -99,50 +40,19 @@ public class Stat {
         return this.formatter.format(i);
     }
 
-    public Text getNameForChat() {
-        Text text = this.name.copy();
-        text.getStyle().setColor(Formatting.GRAY);
-        return text;
-    }
-
     @Override
     public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            Stat stat = (Stat)object;
-            return this.key.equals(stat.key);
-        } else {
-            return false;
-        }
+        return this == object || object instanceof Stat && Objects.equals(this.getName(), ((Stat)object).getName());
     }
 
     @Override
     public int hashCode() {
-        return this.key.hashCode();
+        return this.getName().hashCode();
     }
 
     @Override
     public String toString() {
-        return "Stat{id="
-            + this.key
-            + ", nameId="
-            + this.name
-            + ", awardLocallyOnly="
-            + this.local
-            + ", formatter="
-            + this.formatter
-            + ", objectiveCriteria="
-            + this.criterion
-            + '}';
-    }
-
-    public ScoreboardCriterion getCriterion() {
-        return this.criterion;
-    }
-
-    public Class<? extends StatProgress> getProgressType() {
-        return this.progressType;
+        return "Stat{name=" + this.getName() + ", formatter=" + this.formatter + '}';
     }
 }
 

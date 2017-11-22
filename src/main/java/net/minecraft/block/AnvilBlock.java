@@ -1,25 +1,22 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
-import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.FallingBlockEntity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.ItemStack;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -29,16 +26,20 @@ import org.apache.logging.log4j.Logger;
 
 public class AnvilBlock extends FallingBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    public static final IntegerProperty DAMAGE = IntegerProperty.of("damage", 0, 2);
-    protected static final Box SHAPE_X = new Box(0.0, 0.0, 0.125, 1.0, 1.0, 0.875);
-    protected static final Box SHAPE_Z = new Box(0.125, 0.0, 0.0, 0.875, 1.0, 1.0);
-    protected static final Logger LOGGER = LogManager.getLogger();
+    private static final VoxelShape BASE_SHAPE = VoxelShapes.block(0.125, 0.0, 0.125, 0.875, 0.25, 0.875);
+    private static final VoxelShape LEG_1_SHAPE_X = VoxelShapes.block(0.1875, 0.25, 0.25, 0.8125, 0.3125, 0.75);
+    private static final VoxelShape LEG_2_SHAPE_X = VoxelShapes.block(0.25, 0.3125, 0.375, 0.75, 0.625, 0.625);
+    private static final VoxelShape TOP_SHAPE_X = VoxelShapes.block(0.0, 0.625, 0.1875, 1.0, 1.0, 0.8125);
+    private static final VoxelShape LEG_1_SHAPE_Z = VoxelShapes.block(0.25, 0.25, 0.1875, 0.75, 0.3125, 0.8125);
+    private static final VoxelShape LEG_2_SHAPE_Z = VoxelShapes.block(0.375, 0.3125, 0.25, 0.625, 0.625, 0.75);
+    private static final VoxelShape TOP_SHAPE_Z = VoxelShapes.block(0.1875, 0.625, 0.0, 0.8125, 1.0, 1.0);
+    private static final VoxelShape SHAPE_X = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_X, VoxelShapes.or(LEG_2_SHAPE_X, TOP_SHAPE_X)));
+    private static final VoxelShape SHAPE_Z = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_Z, VoxelShapes.or(LEG_2_SHAPE_Z, TOP_SHAPE_Z)));
+    private static final Logger LOGGER = LogManager.getLogger();
 
-    protected AnvilBlock() {
-        super(Material.ANVIL);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(DAMAGE, 0));
-        this.setOpacity(0);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    public AnvilBlock() {
+        super(Material.ANVIL, MapColor.IRON);
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
     }
 
     @Override
@@ -57,28 +58,15 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        Direction direction2 = livingEntity.getHorizontalFacing().clockwiseY();
-
-        try {
-            return super.getPlacementState(world, blockPos, direction, f, g, h, i, livingEntity).set(FACING, direction2).set(DAMAGE, i >> 2);
-        } catch (IllegalArgumentException illegalArgumentException) {
-            if (!world.isClient) {
-                LOGGER.warn(String.format("Invalid damage property for anvil at %s. Found %d, must be in [0, 1, 2]", blockPos, i >> 2));
-                if (livingEntity instanceof PlayerEntity) {
-                    livingEntity.sendMessage(new TranslatableText("Invalid damage property. Please pick in [0, 1, 2]"));
-                }
-            }
-
-            return super.getPlacementState(world, blockPos, direction, f, g, h, 0, livingEntity).set(FACING, direction2).set(DAMAGE, 0);
-        }
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return this.defaultState().set(FACING, blockPlaceContext.getFacing().clockwiseY());
     }
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -94,21 +82,9 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public int getDropItemMetadata(BlockState blockState) {
-        return blockState.get(DAMAGE);
-    }
-
-    @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         return direction.getAxis() == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
-    }
-
-    @Override
-    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        defaultedList.add(new ItemStack(this));
-        defaultedList.add(new ItemStack(this, 1, 1));
-        defaultedList.add(new ItemStack(this, 1, 2));
     }
 
     @Override
@@ -126,32 +102,24 @@ public class AnvilBlock extends FallingBlock {
         world.doEvent(1029, blockPos, 0);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return true;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(i & 3)).set(DAMAGE, (i & 15) >> 2);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        int i = 0;
-        i |= blockState.get(FACING).getIdHorizontal();
-        return i | blockState.get(DAMAGE) << 2;
+    @Nullable
+    public static BlockState damage(BlockState blockState) {
+        Block block = blockState.getBlock();
+        if (block == Blocks.ANVIL) {
+            return Blocks.CHIPPED_ANVIL.defaultState();
+        } else {
+            return block == Blocks.CHIPPED_ANVIL ? Blocks.DAMAGED_ANVIL.defaultState() : null;
+        }
     }
 
     @Override
     public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, DAMAGE);
+        return new StateDefinition(this, FACING);
     }
 
     public static class MenuProvider implements net.minecraft.inventory.menu.MenuProvider {
@@ -175,7 +143,7 @@ public class AnvilBlock extends FallingBlock {
 
         @Override
         public Text getDisplayName() {
-            return new TranslatableText(Blocks.ANVIL.getTranslationKey() + ".name");
+            return new TranslatableText(Blocks.ANVIL.getTranslationKey());
         }
 
         @Override

@@ -9,7 +9,7 @@ public class TickTimer {
     public float partialTick;
     public float tickDelta;
     private long lastTickTime;
-    private float mspt;
+    private final float mspt;
 
     public TickTimer(float f) {
         this.mspt = 1000.0F / f;

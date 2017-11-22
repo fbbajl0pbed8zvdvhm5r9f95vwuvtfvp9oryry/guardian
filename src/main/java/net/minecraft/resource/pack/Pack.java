@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collection;
 import java.util.Set;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,7 +18,7 @@ public interface Pack extends Closeable {
 
     InputStream getResource(PackType packType, Identifier identifier) throws IOException;
 
-    Collection<Identifier> findResources(PackType packType, String string, int i);
+    Collection<Identifier> findResources(PackType packType, String string, int i, Predicate<String> predicate);
 
     boolean hasResource(PackType packType, Identifier identifier);
 

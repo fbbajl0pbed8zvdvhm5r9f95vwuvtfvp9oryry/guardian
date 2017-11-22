@@ -20,7 +20,7 @@ public class SugarcaneFeature extends Feature {
                     int j = 2 + random.nextInt(random.nextInt(3) + 1);
 
                     for (int k = 0; k < j; k++) {
-                        if (Blocks.REEDS.canSurvive(world, blockPos2)) {
+                        if (Blocks.REEDS.defaultState().getOutlineShape(world, blockPos2)) {
                             world.setBlockState(blockPos2.up(k), Blocks.REEDS.defaultState(), 2);
                         }
                     }

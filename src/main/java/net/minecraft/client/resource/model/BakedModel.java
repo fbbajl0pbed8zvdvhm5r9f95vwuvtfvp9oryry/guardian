@@ -1,6 +1,7 @@
 package net.minecraft.client.resource.model;
 
 import java.util.List;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,7 +13,7 @@ import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public interface BakedModel {
-    List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, long l);
+    List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random);
 
     boolean useAmbientOcclusion();
 

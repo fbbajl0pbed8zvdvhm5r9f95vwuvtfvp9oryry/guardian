@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.player;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
@@ -30,7 +29,7 @@ public class PlayerInventory implements Inventory {
     public final DefaultedList<ItemStack> items = DefaultedList.of(36, ItemStack.EMPTY);
     public final DefaultedList<ItemStack> armor = DefaultedList.of(4, ItemStack.EMPTY);
     public final DefaultedList<ItemStack> offhand = DefaultedList.of(1, ItemStack.EMPTY);
-    private final List<DefaultedList<ItemStack>> compartments = Arrays.asList(this.items, this.armor, this.offhand);
+    private final DefaultedList<ItemStack>[] compartments = new DefaultedList[]{this.items, this.armor, this.offhand};
     public int selectedSlot;
     public PlayerEntity player;
     private ItemStack cursorItem = ItemStack.EMPTY;
@@ -57,9 +56,7 @@ public class PlayerInventory implements Inventory {
     }
 
     private boolean areItemsTheSame(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack.getItem() == itemStack2.getItem()
-            && (!itemStack.hasCustomData() || itemStack.getMetadata() == itemStack2.getMetadata())
-            && ItemStack.matchesNbt(itemStack, itemStack2);
+        return itemStack.getItem() == itemStack2.getItem() && ItemStack.matchesNbt(itemStack, itemStack2);
     }
 
     public int getEmptySlot() {
@@ -223,7 +220,7 @@ public class PlayerInventory implements Inventory {
         int j = itemStack.getSize();
         ItemStack itemStack2 = this.getItem(i);
         if (itemStack2.isEmpty()) {
-            itemStack2 = new ItemStack(item, 0, itemStack.getMetadata());
+            itemStack2 = new ItemStack(item, 0);
             if (itemStack.hasNbt()) {
                 itemStack2.setNbt(itemStack.getNbt().copy());
             }
@@ -326,7 +323,7 @@ public class PlayerInventory implements Inventory {
             CrashReport crashReport = CrashReport.of(throwable, "Adding item to inventory");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Item being added");
             crashReportCategory.add("Item ID", Item.getId(itemStack.getItem()));
-            crashReportCategory.add("Item data", itemStack.getMetadata());
+            crashReportCategory.add("Item data", itemStack.getDamage());
             crashReportCategory.add("Item name", new CrashReportDetail<String>() {
                 public String call() throws Exception {
                     return itemStack.getHoverName();
@@ -425,12 +422,7 @@ public class PlayerInventory implements Inventory {
     }
 
     public float getMiningSpeed(BlockState blockState) {
-        float f = 1.0F;
-        if (!this.items.get(this.selectedSlot).isEmpty()) {
-            f *= this.items.get(this.selectedSlot).getMiningSpeed(blockState);
-        }
-
-        return f;
+        return this.items.get(this.selectedSlot).getMiningSpeed(blockState);
     }
 
     public NbtList writeNbt(NbtList nbtList) {
@@ -550,12 +542,7 @@ public class PlayerInventory implements Inventory {
     }
 
     public boolean canMineBlock(BlockState blockState) {
-        if (blockState.getMaterial().isToolNotRequired()) {
-            return true;
-        }
-
-        ItemStack itemStack = this.getItem(this.selectedSlot);
-        return !itemStack.isEmpty() ? itemStack.canMineBlock(blockState) : false;
+        return this.getItem(this.selectedSlot).canMineBlock(blockState);
     }
 
     public void damageArmor(float f) {
@@ -613,8 +600,11 @@ public class PlayerInventory implements Inventory {
     }
 
     public boolean contains(ItemStack itemStack) {
-        for (List<ItemStack> list : this.compartments) {
-            for (ItemStack itemStack2 : list) {
+        DefaultedList[] var2 = this.compartments;
+        int var3 = var2.length;
+
+        for (int var4 = 0; var4 < var3; var4++) {
+            for (ItemStack itemStack2 : var2[var4]) {
                 if (!itemStack2.isEmpty() && itemStack2.matchesItem(itemStack)) {
                     return true;
                 }

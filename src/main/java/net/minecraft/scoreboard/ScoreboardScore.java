@@ -35,15 +35,15 @@ public class ScoreboardScore {
     }
 
     public void increment() {
-        if (this.objective.getCriterion().isReadOnly()) {
-            throw new IllegalStateException("Cannot modify read-only score");
-        }
-
         this.increase(1);
     }
 
     public int get() {
         return this.score;
+    }
+
+    public void clearScore() {
+        this.set(0);
     }
 
     public void set(int i) {

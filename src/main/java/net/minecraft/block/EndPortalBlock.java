@@ -1,50 +1,40 @@
 package net.minecraft.block;
 
-import java.util.List;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.BooleanOp;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class EndPortalBlock extends BlockWithBlockEntity {
-    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
+    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
 
     protected EndPortalBlock(Material material) {
-        super(material);
+        super(material, material.getColor(), false);
         this.setLight(1.0F);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockEntity createBlockEntity(World world) {
         return new EndPortalBlockEntity();
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPE;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return direction == Direction.DOWN ? super.shouldRenderFace(blockState, worldView, blockPos, direction) : false;
-    }
-
-    @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
     }
 
     @Override
@@ -58,24 +48,23 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
+    public int getBaseDropCount(BlockState blockState, Random random) {
         return 0;
     }
 
     @Override
-    public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         if (!world.isClient
             && !entity.isRiding()
             && !entity.hasPassengers()
             && entity.canUsePortals()
-            && entity.getShape().intersects(blockState.getShape(world, blockPos).move(blockPos))) {
+            && VoxelShapes.overlap(
+                VoxelShapes.block(entity.getShape().moved(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ())),
+                blockState.getShape(world, blockPos),
+                BooleanOp.AND
+            )) {
             entity.changeDimension(1);
         }
-    }
-
-    @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return ItemStack.EMPTY;
     }
 
     @Environment(EnvType.CLIENT)
@@ -88,6 +77,11 @@ public class EndPortalBlock extends BlockWithBlockEntity {
         double h = 0.0;
         double i = 0.0;
         world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
+    }
+
+    @Override
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return ItemStack.EMPTY;
     }
 
     @Override

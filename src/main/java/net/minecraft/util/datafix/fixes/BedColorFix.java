@@ -4,10 +4,9 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class BedColorFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 1125;
+public class BedColorFix extends DataFix {
+    public BedColorFix(int i) {
+        super(i);
     }
 
     @Override

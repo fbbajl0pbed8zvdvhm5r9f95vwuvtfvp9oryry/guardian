@@ -27,6 +27,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
+import net.minecraft.world.chunk.UpgradeData;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.chunk.storage.io.ChunkIo;
@@ -106,7 +107,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 1449);
+            nbtCompound.putInt("DataVersion", 1451);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
@@ -198,6 +199,21 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                             nbtList2.setElement(k, dataFixer.run(References.BLOCK_ENTITY, (NbtCompound)nbtList2.getElement(k), i));
                         }
                     }
+
+                    if (nbtCompound2.contains("Sections", 9)) {
+                        NbtList nbtList3 = nbtCompound2.getList("Sections", 10);
+
+                        for (int l = 0; l < nbtList3.size(); l++) {
+                            NbtCompound nbtCompound3 = nbtList3.getCompound(l);
+                            if (nbtCompound3.contains("Palette")) {
+                                NbtList nbtList4 = nbtCompound3.getList("Palette", 10);
+
+                                for (int m = 0; m < nbtList4.size(); m++) {
+                                    nbtList4.setElement(m, dataFixer.run(References.BLOCK_STATE_PALETTE, nbtList4.getCompound(m), i));
+                                }
+                            }
+                        }
+                    }
                 }
 
                 return nbtCompound;
@@ -213,6 +229,11 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         nbtCompound.putBoolean("TerrainPopulated", worldChunk.isTerrainPopulated());
         nbtCompound.putBoolean("LightPopulated", worldChunk.isLightPopulated());
         nbtCompound.putLong("InhabitedTime", worldChunk.getInhabitedTime());
+        UpgradeData upgradeData = worldChunk.getUpgradeData();
+        if (!upgradeData.isEmpty()) {
+            nbtCompound.put("UpgradeData", upgradeData.toNbt());
+        }
+
         WorldChunkSection[] worldChunkSections = worldChunk.getSections();
         NbtList nbtList = new NbtList();
         boolean bl = world.dimension.hasSkyLight();
@@ -221,15 +242,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             if (worldChunkSection != WorldChunk.EMPTY) {
                 NbtCompound nbtCompound2 = new NbtCompound();
                 nbtCompound2.putByte("Y", (byte)(worldChunkSection.getOffsetY() >> 4 & 0xFF));
-                byte[] bs = new byte[4096];
-                ChunkNibbleStorage chunkNibbleStorage = new ChunkNibbleStorage();
-                ChunkNibbleStorage chunkNibbleStorage2 = worldChunkSection.getBlockStateStorage().write(bs, chunkNibbleStorage);
-                nbtCompound2.putByteArray("Blocks", bs);
-                nbtCompound2.putByteArray("Data", chunkNibbleStorage.getData());
-                if (chunkNibbleStorage2 != null) {
-                    nbtCompound2.putByteArray("Add", chunkNibbleStorage2.getData());
-                }
-
+                worldChunkSection.getBlockStateStorage().write(nbtCompound2);
                 nbtCompound2.putByteArray("BlockLight", worldChunkSection.getBlockLightStorage().getData());
                 if (bl) {
                     nbtCompound2.putByteArray("SkyLight", worldChunkSection.getSkyLightStorage().getData());
@@ -273,7 +286,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             for (ScheduledTick scheduledTick : list) {
                 NbtCompound nbtCompound5 = new NbtCompound();
                 Identifier identifier = Block.REGISTRY.getKey(scheduledTick.getBlock());
-                nbtCompound5.putString("i", identifier == null ? "" : identifier.toString());
+                nbtCompound5.putString("i", identifier.toString());
                 nbtCompound5.putInt("x", scheduledTick.pos.getX());
                 nbtCompound5.putInt("y", scheduledTick.pos.getY());
                 nbtCompound5.putInt("z", scheduledTick.pos.getZ());
@@ -289,7 +302,8 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     private WorldChunk createChunkFromNbt(World world, NbtCompound nbtCompound) {
         int i = nbtCompound.getInt("xPos");
         int j = nbtCompound.getInt("zPos");
-        WorldChunk worldChunk = new WorldChunk(world, i, j);
+        UpgradeData upgradeData = nbtCompound.contains("UpgradeData", 10) ? new UpgradeData(nbtCompound.getCompound("UpgradeData")) : UpgradeData.EMPTY;
+        WorldChunk worldChunk = new WorldChunk(world, i, j, upgradeData);
         worldChunk.setHeightMap(nbtCompound.getIntArray("HeightMap"));
         worldChunk.setTerrainPopulated(nbtCompound.getBoolean("TerrainPopulated"));
         worldChunk.setLightPopulated(nbtCompound.getBoolean("LightPopulated"));
@@ -303,10 +317,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound2 = nbtList.getCompound(l);
             int m = nbtCompound2.getByte("Y");
             WorldChunkSection worldChunkSection = new WorldChunkSection(m << 4, bl);
-            byte[] bs = nbtCompound2.getByteArray("Blocks");
-            ChunkNibbleStorage chunkNibbleStorage = new ChunkNibbleStorage(nbtCompound2.getByteArray("Data"));
-            ChunkNibbleStorage chunkNibbleStorage2 = nbtCompound2.contains("Add", 7) ? new ChunkNibbleStorage(nbtCompound2.getByteArray("Add")) : null;
-            worldChunkSection.getBlockStateStorage().read(bs, chunkNibbleStorage, chunkNibbleStorage2);
+            worldChunkSection.getBlockStateStorage().read(nbtCompound2);
             worldChunkSection.setBlockLightStorage(new ChunkNibbleStorage(nbtCompound2.getByteArray("BlockLight")));
             if (bl) {
                 worldChunkSection.setSkyLightStorage(new ChunkNibbleStorage(nbtCompound2.getByteArray("SkyLight")));
@@ -344,19 +355,15 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
             for (int p = 0; p < nbtList4.size(); p++) {
                 NbtCompound nbtCompound5 = nbtList4.getCompound(p);
-                Block block;
-                if (nbtCompound5.contains("i", 8)) {
-                    block = Block.byKey(nbtCompound5.getString("i"));
-                } else {
-                    block = Block.byId(nbtCompound5.getInt("i"));
+                Block block = Block.byKey(nbtCompound5.getString("i"));
+                if (block != null) {
+                    world.loadScheduledTick(
+                        new BlockPos(nbtCompound5.getInt("x"), nbtCompound5.getInt("y"), nbtCompound5.getInt("z")),
+                        block,
+                        nbtCompound5.getInt("t"),
+                        nbtCompound5.getInt("p")
+                    );
                 }
-
-                world.loadScheduledTick(
-                    new BlockPos(nbtCompound5.getInt("x"), nbtCompound5.getInt("y"), nbtCompound5.getInt("z")),
-                    block,
-                    nbtCompound5.getInt("t"),
-                    nbtCompound5.getInt("p")
-                );
             }
         }
 

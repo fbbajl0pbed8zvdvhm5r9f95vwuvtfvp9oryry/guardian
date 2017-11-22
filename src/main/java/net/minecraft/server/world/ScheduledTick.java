@@ -7,14 +7,20 @@ public class ScheduledTick implements Comparable<ScheduledTick> {
     private static long idCounter;
     private final Block block;
     public final BlockPos pos;
-    public long time;
-    public int priority;
+    public final long time;
+    public final int priority;
     private final long id;
 
     public ScheduledTick(BlockPos blockPos, Block block) {
+        this(blockPos, block, 0L, 0);
+    }
+
+    public ScheduledTick(BlockPos blockPos, Block block, long l, int i) {
         this.id = idCounter++;
         this.pos = blockPos.immutable();
         this.block = block;
+        this.time = l;
+        this.priority = i;
     }
 
     @Override
@@ -30,15 +36,6 @@ public class ScheduledTick implements Comparable<ScheduledTick> {
     @Override
     public int hashCode() {
         return this.pos.hashCode();
-    }
-
-    public ScheduledTick setTime(long l) {
-        this.time = l;
-        return this;
-    }
-
-    public void setPriority(int i) {
-        this.priority = i;
     }
 
     public int compareTo(ScheduledTick scheduledTick) {
@@ -57,7 +54,7 @@ public class ScheduledTick implements Comparable<ScheduledTick> {
 
     @Override
     public String toString() {
-        return Block.getId(this.block) + ": " + this.pos + ", " + this.time + ", " + this.priority + ", " + this.id;
+        return Block.REGISTRY.getKey(this.block) + ": " + this.pos + ", " + this.time + ", " + this.priority + ", " + this.id;
     }
 
     public Block getBlock() {

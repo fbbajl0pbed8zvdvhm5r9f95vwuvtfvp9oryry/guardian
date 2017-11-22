@@ -22,7 +22,7 @@ public class DropperBlock extends DispenserBlock {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockEntity createBlockEntity(World world) {
         return new DropperBlockEntity();
     }
 
@@ -38,8 +38,7 @@ public class DropperBlock extends DispenserBlock {
                 ItemStack itemStack = dispenserBlockEntity.getItem(i);
                 if (!itemStack.isEmpty()) {
                     Direction direction = world.getBlockState(blockPos).get(FACING);
-                    BlockPos blockPos2 = blockPos.offset(direction);
-                    Inventory inventory = HopperBlockEntity.getInventoryAt(world, blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
+                    Inventory inventory = HopperBlockEntity.getInventory(world, blockPos.offset(direction));
                     ItemStack itemStack2;
                     if (inventory == null) {
                         itemStack2 = this.dispenseBehavior.dispense(blockSource, itemStack);

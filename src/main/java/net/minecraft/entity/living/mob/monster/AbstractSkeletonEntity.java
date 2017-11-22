@@ -161,7 +161,7 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
         if (this.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
             Calendar calendar = this.world.getCalendar();
             if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31 && this.random.nextFloat() < 0.25F) {
-                this.setEquipment(EquipmentSlot.HEAD, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.LIT_PUMPKIN : Blocks.PUMPKIN));
+                this.setEquipment(EquipmentSlot.HEAD, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.LIT_PUMPKIN : Blocks.CARVED_PUMPKIN));
                 this.armorDropChances[EquipmentSlot.HEAD.getId()] = 0.0F;
             }
         }

@@ -77,7 +77,7 @@ public abstract class Dimension {
 
     public boolean isValidSpawnPoint(int i, int j) {
         BlockPos blockPos = new BlockPos(i, 0, j);
-        return this.world.getBiome(blockPos).isValidSpawnBiome() ? true : this.world.getTopBlockState(blockPos).getBlock() == Blocks.GRASS;
+        return this.world.getBiome(blockPos).isValidSpawnBiome() ? true : this.world.getTopBlockState(blockPos).getBlock() == Blocks.GRASS_BLOCK;
     }
 
     public float getTimeOfDay(long l, float f) {

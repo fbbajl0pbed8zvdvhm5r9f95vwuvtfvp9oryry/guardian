@@ -20,17 +20,17 @@ public class BlockEventS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     public BlockEventS2CPacket(BlockPos blockPos, Block block, int i, int j) {
         this.pos = blockPos;
+        this.block = block;
         this.type = i;
         this.data = j;
-        this.block = block;
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.pos = packetByteBuf.readBlockPos();
+        this.block = Block.byId(packetByteBuf.readVarInt());
         this.type = packetByteBuf.readUnsignedByte();
         this.data = packetByteBuf.readUnsignedByte();
-        this.block = Block.byId(packetByteBuf.readVarInt() & 4095);
     }
 
     @Override
@@ -38,7 +38,7 @@ public class BlockEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeBlockPos(this.pos);
         packetByteBuf.writeByte(this.type);
         packetByteBuf.writeByte(this.data);
-        packetByteBuf.writeVarInt(Block.getId(this.block) & 4095);
+        packetByteBuf.writeVarInt(Block.getId(this.block));
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {

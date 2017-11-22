@@ -1,12 +1,9 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.AbstractLeavesBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.Leaves2Block;
-import net.minecraft.block.Log2Block;
-import net.minecraft.block.PlanksBlock;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -14,11 +11,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class AcaciaTreeFeature extends AbstractTreeFeature {
-    private static final BlockState LOG = Blocks.LOG2.defaultState().set(Log2Block.VARIANT, PlanksBlock.Variant.ACACIA);
-    private static final BlockState LEAVES = Blocks.LEAVES2
-        .defaultState()
-        .set(Leaves2Block.VARIANT, PlanksBlock.Variant.ACACIA)
-        .set(AbstractLeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LOG = Blocks.ACACIA_LOG.defaultState();
+    private static final BlockState LEAVES = Blocks.ACACIA_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
 
     public AcaciaTreeFeature(boolean bl) {
         super(bl);
@@ -57,7 +51,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
             }
 
             Block block = world.getBlockState(blockPos.down()).getBlock();
-            if ((block == Blocks.GRASS || block == Blocks.DIRT) && blockPos.getY() < 256 - i - 1) {
+            if ((block == Blocks.GRASS_BLOCK || Block.isDirt(block)) && blockPos.getY() < 256 - i - 1) {
                 this.placeDirt(world, blockPos.down());
                 Direction direction = Direction.Plane.HORIZONTAL.pick(random);
                 int n = i - random.nextInt(4) - 1;
@@ -75,8 +69,8 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                     }
 
                     BlockPos blockPos2 = new BlockPos(p, t, q);
-                    Material material = world.getBlockState(blockPos2).getMaterial();
-                    if (material == Material.AIR || material == Material.LEAVES) {
+                    BlockState blockState = world.getBlockState(blockPos2);
+                    if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
                         this.placeLog(world, blockPos2);
                         r = t;
                     }
@@ -118,8 +112,8 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                             p += direction2.getOffsetX();
                             q += direction2.getOffsetZ();
                             BlockPos blockPos4 = new BlockPos(p, bb, q);
-                            Material material2 = world.getBlockState(blockPos4).getMaterial();
-                            if (material2 == Material.AIR || material2 == Material.LEAVES) {
+                            BlockState blockState2 = world.getBlockState(blockPos4);
+                            if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES) {
                                 this.placeLog(world, blockPos4);
                                 r = bb;
                             }
@@ -163,8 +157,8 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
     }
 
     private void placeLeaves(World world, BlockPos blockPos) {
-        Material material = world.getBlockState(blockPos).getMaterial();
-        if (material == Material.AIR || material == Material.LEAVES) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
             this.setBlockState(world, blockPos, LEAVES);
         }
     }

@@ -11,16 +11,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.LayeredColorMaskTexture;
+import net.minecraft.client.render.texture.MissingTextureAtlasSprite;
 import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class BannerTextures {
     public static final BannerTextures.Cache BANNER_CACHE = new BannerTextures.Cache(
-        "B", new Identifier("textures/entity/banner_base.png"), "textures/entity/banner/"
+        "banner_", new Identifier("textures/entity/banner_base.png"), "textures/entity/banner/"
     );
     public static final BannerTextures.Cache SHIELD_CACHE = new BannerTextures.Cache(
-        "S", new Identifier("textures/entity/shield_base.png"), "textures/entity/shield/"
+        "shield_", new Identifier("textures/entity/shield_base.png"), "textures/entity/shield/"
     );
     public static final Identifier NO_PATTERN_SHIELD = new Identifier("textures/entity/shield_base_nopattern.png");
     public static final Identifier DEFAULT_PATTERN_BANNER = new Identifier("textures/entity/banner/base.png");
@@ -44,27 +45,31 @@ public class BannerTextures {
                 return null;
             }
 
-            string = this.prefix + string;
-            BannerTextures.CachedTexture cachedTexture = this.textures.get(string);
-            if (cachedTexture == null) {
-                if (this.textures.size() >= 256 && !this.freeCacheSlot()) {
-                    return BannerTextures.DEFAULT_PATTERN_BANNER;
+            if (!list.isEmpty() && !list2.isEmpty()) {
+                string = this.prefix + string;
+                BannerTextures.CachedTexture cachedTexture = this.textures.get(string);
+                if (cachedTexture == null) {
+                    if (this.textures.size() >= 256 && !this.freeCacheSlot()) {
+                        return BannerTextures.DEFAULT_PATTERN_BANNER;
+                    }
+
+                    List<String> list3 = Lists.newArrayList();
+
+                    for (BannerPattern bannerPattern : list) {
+                        list3.add(this.basePatternName + bannerPattern.getName() + ".png");
+                    }
+
+                    cachedTexture = new BannerTextures.CachedTexture();
+                    cachedTexture.location = new Identifier(string);
+                    Minecraft.getInstance().getTextureManager().register(cachedTexture.location, new LayeredColorMaskTexture(this.baseLocation, list3, list2));
+                    this.textures.put(string, cachedTexture);
                 }
 
-                List<String> list3 = Lists.newArrayList();
-
-                for (BannerPattern bannerPattern : list) {
-                    list3.add(this.basePatternName + bannerPattern.getName() + ".png");
-                }
-
-                cachedTexture = new BannerTextures.CachedTexture();
-                cachedTexture.location = new Identifier(string);
-                Minecraft.getInstance().getTextureManager().register(cachedTexture.location, new LayeredColorMaskTexture(this.baseLocation, list3, list2));
-                this.textures.put(string, cachedTexture);
+                cachedTexture.timestamp = System.currentTimeMillis();
+                return cachedTexture.location;
+            } else {
+                return MissingTextureAtlasSprite.getLocation();
             }
-
-            cachedTexture.timestamp = System.currentTimeMillis();
-            return cachedTexture.location;
         }
 
         private boolean freeCacheSlot() {

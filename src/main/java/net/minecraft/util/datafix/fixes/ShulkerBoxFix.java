@@ -3,7 +3,7 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class ShulkerBoxFix implements DataFix {
+public class ShulkerBoxFix extends DataFix {
     public static final String[] IDS = new String[]{
         "minecraft:white_shulker_box",
         "minecraft:orange_shulker_box",
@@ -23,9 +23,8 @@ public class ShulkerBoxFix implements DataFix {
         "minecraft:black_shulker_box"
     };
 
-    @Override
-    public int getVersion() {
-        return 813;
+    public ShulkerBoxFix(int i) {
+        super(i);
     }
 
     @Override

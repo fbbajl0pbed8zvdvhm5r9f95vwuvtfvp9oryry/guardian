@@ -14,8 +14,8 @@ public class ClientSavedDataStorage extends SavedDataStorage {
 
     @Nullable
     @Override
-    public SavedData load(Class<? extends SavedData> class_, String string) {
-        return this.savedDataById.get(string);
+    public <T extends SavedData> T load(Class<T> class_, String string) {
+        return (T)this.savedDataById.get(string);
     }
 
     @Override

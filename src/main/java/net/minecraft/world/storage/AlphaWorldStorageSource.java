@@ -4,6 +4,9 @@ import com.google.common.collect.Lists;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -21,16 +24,22 @@ import org.apache.logging.log4j.Logger;
 
 public class AlphaWorldStorageSource implements WorldStorageSource {
     private static final Logger LOGGER = LogManager.getLogger();
-    protected final File dir;
+    protected final Path dir;
+    protected final Path backupDir;
     protected final DataFixerUpper datafixer;
 
-    public AlphaWorldStorageSource(File file, DataFixerUpper dataFixerUpper) {
+    public AlphaWorldStorageSource(Path path, Path path2, DataFixerUpper dataFixerUpper) {
         this.datafixer = dataFixerUpper;
-        if (!file.exists()) {
-            file.mkdirs();
+
+        try {
+            Files.createDirectories(path);
+            Files.createDirectories(path2);
+        } catch (IOException iOException) {
+            throw new RuntimeException(iOException);
         }
 
-        this.dir = file;
+        this.dir = path;
+        this.backupDir = path2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -63,7 +72,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     @Nullable
     @Override
     public WorldData getData(String string) {
-        File file = new File(this.dir, string);
+        File file = new File(this.dir.toFile(), string);
         if (!file.exists()) {
             return null;
         }
@@ -95,7 +104,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     @Environment(EnvType.CLIENT)
     @Override
     public void rename(String string, String string2) {
-        File file = new File(this.dir, string);
+        File file = new File(this.dir.toFile(), string);
         if (file.exists()) {
             File file2 = new File(file, "level.dat");
             if (file2.exists()) {
@@ -114,7 +123,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean canCreate(String string) {
-        File file = new File(this.dir, string);
+        File file = new File(this.dir.toFile(), string);
         if (file.exists()) {
             return false;
         }
@@ -132,7 +141,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean delete(String string) {
-        File file = new File(this.dir, string);
+        File file = new File(this.dir.toFile(), string);
         if (!file.exists()) {
             return true;
         }
@@ -177,7 +186,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
     @Override
     public WorldStorage get(String string, @Nullable MinecraftServer minecraftServer) {
-        return new AlphaWorldStorage(this.dir, string, minecraftServer, this.datafixer);
+        return new AlphaWorldStorage(this.dir.toFile(), string, minecraftServer, this.datafixer);
     }
 
     @Override
@@ -198,14 +207,25 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
     @Override
     public File getFile(String string, String string2) {
-        return new File(new File(this.dir, string), string2);
+        return this.dir.resolve(string).resolve(string2).toFile();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public boolean exists(String string) {
-        File file = new File(this.dir, string);
-        return file.isDirectory();
+        return Files.isDirectory(this.dir.resolve(string));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Path getPath(String string) {
+        return this.dir.resolve(string);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Path getBackupDir() {
+        return this.backupDir;
     }
 }
 

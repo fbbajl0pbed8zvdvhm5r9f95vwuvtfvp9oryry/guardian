@@ -1,58 +1,49 @@
 package net.minecraft.block;
 
-import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class GrassPathBlock extends Block {
-    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.9375, 1.0);
+    protected static final VoxelShape SHAPE = FarmlandBlock.SHAPE;
 
     protected GrassPathBlock() {
         super(Material.DIRT);
         this.setOpacity(255);
+        this.useNeighborLight = true;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        switch (direction) {
-            case UP:
-                return true;
-            case NORTH:
-            case SOUTH:
-            case WEST:
-            case EAST:
-                BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
-                Block block = blockState2.getBlock();
-                return !blockState2.isSolidRender() && block != Blocks.FARMLAND && block != Blocks.GRASS_PATH;
-            default:
-                return super.shouldRenderFace(blockState, worldView, blockPos, direction);
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        if (!this.defaultState().getOutlineShape(blockPlaceContext.getWorld(), blockPlaceContext.getPos())) {
+            FarmlandBlock.pushEntitiesUp(blockPlaceContext.getWorld(), blockPlaceContext.getPos());
+            return Blocks.DIRT.defaultState();
+        } else {
+            return super.getPlacementState(blockPlaceContext);
         }
     }
 
     @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        super.onAdded(world, blockPos, blockState);
-        this.setDirtIfBlockAbove(world, blockPos);
-    }
-
-    private void setDirtIfBlockAbove(World world, BlockPos blockPos) {
-        if (world.getBlockState(blockPos.up()).getMaterial().isSolid()) {
-            FarmlandBlock.setDirt(world, blockPos);
-        }
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return direction == Direction.UP && !blockState.getOutlineShape(world, blockPos)
+            ? Blocks.DIRT.defaultState()
+            : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+        BlockState blockState2 = world.getBlockState(blockPos.up());
+        return !blockState2.getMaterial().isSolid() || blockState2.getBlock() instanceof FenceGateBlock;
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPE;
     }
 
@@ -67,19 +58,8 @@ public class GrassPathBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
-        return Blocks.DIRT.getDropItem(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT), random, i);
-    }
-
-    @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(this);
-    }
-
-    @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        super.neighborChanged(blockState, world, blockPos, block, blockPos2);
-        this.setDirtIfBlockAbove(world, blockPos);
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return Item.byBlock(Blocks.DIRT);
     }
 
     @Override

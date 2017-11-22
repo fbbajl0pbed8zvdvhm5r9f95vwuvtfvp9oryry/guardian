@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.JukeboxBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -12,11 +13,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntitySlotFix;
+import net.minecraft.item.MusicDiscItem;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -24,10 +21,6 @@ import net.minecraft.world.World;
 
 public class JukeboxBlock extends BlockWithBlockEntity {
     public static final BooleanProperty HAS_RECORD = BooleanProperty.of("has_record");
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntitySlotFix(JukeboxBlock.JukeboxBlockEntity.class, "RecordItem"));
-    }
 
     protected JukeboxBlock() {
         super(Material.WOOD, MapColor.DIRT);
@@ -37,9 +30,9 @@ public class JukeboxBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -59,8 +52,8 @@ public class JukeboxBlock extends BlockWithBlockEntity {
 
     public void setRecord(World world, BlockPos blockPos, BlockState blockState, ItemStack itemStack) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof JukeboxBlock.JukeboxBlockEntity) {
-            ((JukeboxBlock.JukeboxBlockEntity)blockEntity).setRecord(itemStack.copy());
+        if (blockEntity instanceof JukeboxBlockEntity) {
+            ((JukeboxBlockEntity)blockEntity).setRecord(itemStack.copy());
             world.setBlockState(blockPos, blockState.set(HAS_RECORD, true), 2);
         }
     }
@@ -68,8 +61,8 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     private void removeRecord(World world, BlockPos blockPos, BlockState blockState) {
         if (!world.isClient) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
-            if (blockEntity instanceof JukeboxBlock.JukeboxBlockEntity) {
-                JukeboxBlock.JukeboxBlockEntity jukeboxBlockEntity = (JukeboxBlock.JukeboxBlockEntity)blockEntity;
+            if (blockEntity instanceof JukeboxBlockEntity) {
+                JukeboxBlockEntity jukeboxBlockEntity = (JukeboxBlockEntity)blockEntity;
                 ItemStack itemStack = jukeboxBlockEntity.getRecord();
                 if (!itemStack.isEmpty()) {
                     world.doEvent(1010, blockPos, 0);
@@ -89,21 +82,23 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        this.removeRecord(world, blockPos, blockState);
-        super.onRemoved(world, blockPos, blockState);
-    }
-
-    @Override
-    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
-        if (!world.isClient) {
-            super.dropItems(world, blockPos, blockState, f, 0);
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            this.removeRecord(world, blockPos, blockState);
+            super.onRemoved(blockState, world, blockPos, blockState2);
         }
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
-        return new JukeboxBlock.JukeboxBlockEntity();
+    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
+        if (!world.isClient) {
+            super.dropItems(blockState, world, blockPos, f, 0);
+        }
+    }
+
+    @Override
+    public BlockEntity createBlockEntity(World world) {
+        return new JukeboxBlockEntity();
     }
 
     @Override
@@ -114,10 +109,10 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     @Override
     public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof JukeboxBlock.JukeboxBlockEntity) {
-            ItemStack itemStack = ((JukeboxBlock.JukeboxBlockEntity)blockEntity).getRecord();
-            if (!itemStack.isEmpty()) {
-                return Item.getId(itemStack.getItem()) + 1 - Item.getId(Items.RECORD_13);
+        if (blockEntity instanceof JukeboxBlockEntity) {
+            Item item = ((JukeboxBlockEntity)blockEntity).getRecord().getItem();
+            if (item instanceof MusicDiscItem) {
+                return ((MusicDiscItem)item).getAnalogSignal();
             }
         }
 
@@ -130,51 +125,8 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(HAS_RECORD, i > 0);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(HAS_RECORD) ? 1 : 0;
-    }
-
-    @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, HAS_RECORD);
-    }
-
-    public static class JukeboxBlockEntity extends BlockEntity {
-        private ItemStack record = ItemStack.EMPTY;
-
-        @Override
-        public void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
-            if (nbtCompound.contains("RecordItem", 10)) {
-                this.setRecord(new ItemStack(nbtCompound.getCompound("RecordItem")));
-            } else if (nbtCompound.getInt("Record") > 0) {
-                this.setRecord(new ItemStack(Item.byId(nbtCompound.getInt("Record"))));
-            }
-        }
-
-        @Override
-        public NbtCompound writeNbt(NbtCompound nbtCompound) {
-            super.writeNbt(nbtCompound);
-            if (!this.getRecord().isEmpty()) {
-                nbtCompound.put("RecordItem", this.getRecord().writeNbt(new NbtCompound()));
-            }
-
-            return nbtCompound;
-        }
-
-        public ItemStack getRecord() {
-            return this.record;
-        }
-
-        public void setRecord(ItemStack itemStack) {
-            this.record = itemStack;
-            this.markDirty();
-        }
     }
 }
 

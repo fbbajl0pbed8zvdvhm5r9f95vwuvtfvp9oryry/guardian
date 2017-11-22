@@ -11,30 +11,23 @@ public class RailBlock extends AbstractRailBlock {
     public static final EnumProperty<AbstractRailBlock.Shape> SHAPE = EnumProperty.of("shape", AbstractRailBlock.Shape.class);
 
     protected RailBlock() {
-        super(false);
+        super(true);
         this.setDefaultState(this.stateDefinition.any().set(SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH));
     }
 
     @Override
     protected void updateState(BlockState blockState, World world, BlockPos blockPos, Block block) {
-        if (block.defaultState().isSignalSource() && new AbstractRailBlock.RailNode(world, blockPos, blockState).countConnections() == 3) {
-            this.updateShape(world, blockPos, blockState, false);
+        if (new RailNode(world, blockPos, blockState).countConnections() == 3) {
+            BlockState blockState2 = new RailNode(world, blockPos, blockState).updateState(world.hasNeighborSignal(blockPos), false).getState();
+            if (blockState2 != blockState) {
+                world.setBlockState(blockPos, blockState2, 3);
+            }
         }
     }
 
     @Override
     public Property<AbstractRailBlock.Shape> getShapeProperty() {
         return SHAPE;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(SHAPE, AbstractRailBlock.Shape.byId(i));
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(SHAPE).getId();
     }
 
     @Override

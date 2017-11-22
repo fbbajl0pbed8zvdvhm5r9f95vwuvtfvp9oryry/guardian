@@ -7,8 +7,6 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
@@ -18,19 +16,20 @@ public class LeadItem extends Item {
     }
 
     @Override
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        World world = itemUseContext.getWorld();
+        BlockPos blockPos = itemUseContext.getPos();
         Block block = world.getBlockState(blockPos).getBlock();
-        if (!(block instanceof FenceBlock)) {
+        if (block instanceof FenceBlock) {
+            PlayerEntity playerEntity = itemUseContext.getPlayer();
+            if (!world.isClient && playerEntity != null) {
+                attachLead(playerEntity, world, blockPos);
+            }
+
+            return InteractionResult.SUCCESS;
+        } else {
             return InteractionResult.PASS;
         }
-
-        if (!world.isClient) {
-            attachLead(playerEntity, world, blockPos);
-        }
-
-        return InteractionResult.SUCCESS;
     }
 
     public static boolean attachLead(PlayerEntity playerEntity, World world, BlockPos blockPos) {

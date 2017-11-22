@@ -1,7 +1,7 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
-import net.minecraft.block.DoublePlantBlock;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.passive.animal.DonkeyEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
@@ -33,7 +33,7 @@ public class SavannaBiome extends Biome {
 
     @Override
     public void decorate(World world, Random random, BlockPos blockPos) {
-        DOUBLE_PLANT.setVariant(DoublePlantBlock.Variant.GRASS);
+        DOUBLE_PLANT.setVariant(Blocks.TALL_GRASS);
 
         for (int i = 0; i < 7; i++) {
             int j = random.nextInt(16) + 8;

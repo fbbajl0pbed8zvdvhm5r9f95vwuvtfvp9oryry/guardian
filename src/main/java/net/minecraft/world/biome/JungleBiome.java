@@ -1,12 +1,8 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
-import net.minecraft.block.AbstractLeavesBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.LogBlock;
-import net.minecraft.block.PlanksBlock;
-import net.minecraft.block.TallPlantBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
@@ -24,15 +20,9 @@ import net.minecraft.world.gen.feature.VineFeature;
 
 public class JungleBiome extends Biome {
     private final boolean edge;
-    private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.JUNGLE);
-    private static final BlockState JUNGLE_LEAVES = Blocks.LEAVES
-        .defaultState()
-        .set(LeavesBlock.VARIANT, PlanksBlock.Variant.JUNGLE)
-        .set(AbstractLeavesBlock.CHECK_DECAY, false);
-    private static final BlockState OAK_LEAVES = Blocks.LEAVES
-        .defaultState()
-        .set(LeavesBlock.VARIANT, PlanksBlock.Variant.OAK)
-        .set(AbstractLeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LOG = Blocks.JUNGLE_LOG.defaultState();
+    private static final BlockState JUNGLE_LEAVES = Blocks.JUNGLE_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
+    private static final BlockState OAK_LEAVES = Blocks.OAK_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
 
     public JungleBiome(boolean bl, Biome.Settings settings) {
         super(settings);
@@ -68,7 +58,7 @@ public class JungleBiome extends Biome {
 
     @Override
     public Feature pickPlant(Random random) {
-        return random.nextInt(4) == 0 ? new TallPlantFeature(TallPlantBlock.Type.FERN) : new TallPlantFeature(TallPlantBlock.Type.GRASS);
+        return random.nextInt(4) == 0 ? new TallPlantFeature(Blocks.FERN.defaultState()) : new TallPlantFeature(Blocks.GRASS.defaultState());
     }
 
     @Override

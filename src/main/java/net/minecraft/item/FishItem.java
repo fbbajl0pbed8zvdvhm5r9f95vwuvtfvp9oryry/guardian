@@ -1,18 +1,17 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Maps;
-import java.util.Map;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class FishItem extends FoodItem {
     private final boolean cooked;
+    private final FishItem.Type type;
 
-    public FishItem(boolean bl) {
+    public FishItem(FishItem.Type type, boolean bl) {
         super(0, 0.0F, false);
+        this.type = type;
         this.cooked = bl;
     }
 
@@ -24,8 +23,7 @@ public class FishItem extends FoodItem {
 
     @Override
     public float getSaturation(ItemStack itemStack) {
-        FishItem.Type type = FishItem.Type.byItem(itemStack);
-        return this.cooked && type.canBeCooked() ? type.getSaturationForCooked() : type.getSaturationForRaw();
+        return this.cooked && this.type.canBeCooked() ? this.type.getSaturationForCooked() : this.type.getSaturationForRaw();
     }
 
     @Override
@@ -40,31 +38,12 @@ public class FishItem extends FoodItem {
         super.addEatEffects(itemStack, world, playerEntity);
     }
 
-    @Override
-    public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
-        if (this.isInCreativeModeTab(creativeModeTab)) {
-            for (FishItem.Type type : FishItem.Type.values()) {
-                if (!this.cooked || type.canBeCooked()) {
-                    defaultedList.add(new ItemStack(this, 1, type.getId()));
-                }
-            }
-        }
-    }
-
-    @Override
-    public String getTranslationKey(ItemStack itemStack) {
-        FishItem.Type type = FishItem.Type.byItem(itemStack);
-        return this.getTranslationKey() + "." + type.getKey() + "." + (this.cooked && type.canBeCooked() ? "cooked" : "raw");
-    }
-
     public enum Type {
-        COD(0, "cod", 2, 0.1F, 5, 0.6F),
-        SALMON(1, "salmon", 2, 0.1F, 6, 0.8F),
-        CLOWNFISH(2, "clownfish", 1, 0.1F),
-        PUFFERFISH(3, "pufferfish", 1, 0.1F);
+        COD("cod", 2, 0.1F, 5, 0.6F),
+        SALMON("salmon", 2, 0.1F, 6, 0.8F),
+        CLOWNFISH("clownfish", 1, 0.1F),
+        PUFFERFISH("pufferfish", 1, 0.1F);
 
-        private static final Map<Integer, FishItem.Type> BY_ID = Maps.newHashMap();
-        private final int id;
         private final String key;
         private final int hungerPointsForRaw;
         private final float saturationForRaw;
@@ -72,32 +51,17 @@ public class FishItem extends FoodItem {
         private final float saturationForCooked;
         private final boolean canBeCooked;
 
-        Type(int i, String string, int j, float f, int k, float g) {
-            this.id = i;
+        Type(String string, int i, float f, int j, float g) {
             this.key = string;
-            this.hungerPointsForRaw = j;
+            this.hungerPointsForRaw = i;
             this.saturationForRaw = f;
-            this.hungerPointsForCooked = k;
+            this.hungerPointsForCooked = j;
             this.saturationForCooked = g;
-            this.canBeCooked = true;
+            this.canBeCooked = j != 0;
         }
 
-        Type(int i, String string, int j, float f) {
-            this.id = i;
-            this.key = string;
-            this.hungerPointsForRaw = j;
-            this.saturationForRaw = f;
-            this.hungerPointsForCooked = 0;
-            this.saturationForCooked = 0.0F;
-            this.canBeCooked = false;
-        }
-
-        public int getId() {
-            return this.id;
-        }
-
-        public String getKey() {
-            return this.key;
+        Type(String string, int i, float f) {
+            this(string, i, f, 0, 0.0F);
         }
 
         public int getHungerPointsForRaw() {
@@ -120,19 +84,9 @@ public class FishItem extends FoodItem {
             return this.canBeCooked;
         }
 
-        public static FishItem.Type byId(int i) {
-            FishItem.Type type = BY_ID.get(i);
-            return type == null ? COD : type;
-        }
-
         public static FishItem.Type byItem(ItemStack itemStack) {
-            return itemStack.getItem() instanceof FishItem ? byId(itemStack.getMetadata()) : COD;
-        }
-
-        static {
-            for (FishItem.Type type : values()) {
-                BY_ID.put(type.getId(), type);
-            }
+            Item item = itemStack.getItem();
+            return item instanceof FishItem ? ((FishItem)item).type : COD;
         }
     }
 }

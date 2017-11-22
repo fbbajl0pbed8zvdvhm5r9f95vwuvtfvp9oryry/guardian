@@ -49,7 +49,7 @@ public class FoodItem extends Item {
                 world.random.nextFloat() * 0.1F + 0.9F
             );
             this.addEatEffects(itemStack, world, playerEntity);
-            playerEntity.incrementStat(Stats.itemUsed(this));
+            playerEntity.incrementStat(Stats.USED.get(this));
             if (playerEntity instanceof ServerPlayerEntity) {
                 CriterionTriggers.CONSUME_ITEM.run((ServerPlayerEntity)playerEntity, itemStack);
             }

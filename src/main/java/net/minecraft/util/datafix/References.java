@@ -8,6 +8,10 @@ public enum References implements TypeReference {
     ENTITY,
     ITEM_INSTANCE,
     OPTIONS,
-    STRUCTURE;
+    STRUCTURE,
+    BLOCK_STATE,
+    BLOCK_STATE_PALETTE,
+    STATS,
+    SAVED_DATA;
 }
 

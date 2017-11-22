@@ -127,7 +127,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
         boolean bl2 = this.auto;
         this.auto = bl;
         if (!bl2 && bl && !this.powered && this.world != null && this.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
-            Block block = this.getBlock();
+            Block block = this.getBlockState().getBlock();
             if (block instanceof CommandBlock) {
                 this.markConditionMet();
                 this.world.scheduleTick(this.pos, block, block.getTickRate(this.world));
@@ -164,7 +164,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
     }
 
     public CommandBlockBlockEntity.Mode getMode() {
-        Block block = this.getBlock();
+        Block block = this.getBlockState().getBlock();
         if (block == Blocks.COMMAND_BLOCK) {
             return CommandBlockBlockEntity.Mode.REDSTONE;
         } else if (block == Blocks.REPEATING_COMMAND_BLOCK) {
@@ -181,7 +181,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
 
     @Override
     public void cancelRemoval() {
-        this.block = null;
+        this.blockState = null;
         super.cancelRemoval();
     }
 

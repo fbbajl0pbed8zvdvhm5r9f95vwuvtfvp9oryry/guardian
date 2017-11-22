@@ -4,12 +4,11 @@ import java.util.Random;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class ZombieVillagerTypeFix implements DataFix {
+public class ZombieVillagerTypeFix extends DataFix {
     private static final Random RANDOM = new Random();
 
-    @Override
-    public int getVersion() {
-        return 502;
+    public ZombieVillagerTypeFix(int i) {
+        super(i);
     }
 
     @Override

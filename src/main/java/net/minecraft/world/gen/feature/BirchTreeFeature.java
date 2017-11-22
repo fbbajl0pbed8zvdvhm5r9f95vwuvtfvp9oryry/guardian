@@ -4,19 +4,14 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.LogBlock;
-import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class BirchTreeFeature extends AbstractTreeFeature {
-    private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.BIRCH);
-    private static final BlockState LEAVES = Blocks.LEAVES
-        .defaultState()
-        .set(LeavesBlock.VARIANT, PlanksBlock.Variant.BIRCH)
-        .set(LeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LOG = Blocks.BIRCH_LOG.defaultState();
+    private static final BlockState LEAVES = Blocks.BIRCH_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
     private final boolean tall;
 
     public BirchTreeFeature(boolean bl, boolean bl2) {
@@ -61,7 +56,7 @@ public class BirchTreeFeature extends AbstractTreeFeature {
             }
 
             Block block = world.getBlockState(blockPos.down()).getBlock();
-            if ((block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.FARMLAND) && blockPos.getY() < 256 - i - 1) {
+            if ((block == Blocks.GRASS_BLOCK || Block.isDirt(block) || block == Blocks.FARMLAND) && blockPos.getY() < 256 - i - 1) {
                 this.placeDirt(world, blockPos.down());
 
                 for (int n = blockPos.getY() - 3 + i; n <= blockPos.getY() + i; n++) {
@@ -75,8 +70,8 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                             int t = s - blockPos.getZ();
                             if (Math.abs(r) != p || Math.abs(t) != p || random.nextInt(2) != 0 && o != 0) {
                                 BlockPos blockPos2 = new BlockPos(q, n, s);
-                                Material material = world.getBlockState(blockPos2).getMaterial();
-                                if (material == Material.AIR || material == Material.LEAVES) {
+                                BlockState blockState = world.getBlockState(blockPos2);
+                                if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
                                     this.setBlockState(world, blockPos2, LEAVES);
                                 }
                             }
@@ -85,8 +80,8 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                 }
 
                 for (int u = 0; u < i; u++) {
-                    Material material2 = world.getBlockState(blockPos.up(u)).getMaterial();
-                    if (material2 == Material.AIR || material2 == Material.LEAVES) {
+                    BlockState blockState2 = world.getBlockState(blockPos.up(u));
+                    if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES) {
                         this.setBlockState(world, blockPos.up(u), LOG);
                     }
                 }

@@ -1,25 +1,27 @@
 package net.minecraft.network.packet.s2c.play;
 
-import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.io.IOException;
 import java.util.Map;
-import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.stat.Stat;
+import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
 
 public class StatsS2CPacket implements Packet<ClientPlayPacketHandler> {
-    private Map<Stat, Integer> stats;
+    private Object2IntMap<Stat<?>> stats;
 
     public StatsS2CPacket() {
     }
 
-    public StatsS2CPacket(Map<Stat, Integer> map) {
-        this.stats = map;
+    public StatsS2CPacket(Object2IntMap<Stat<?>> object2IntMap) {
+        this.stats = object2IntMap;
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
@@ -29,29 +31,37 @@ public class StatsS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         int i = packetByteBuf.readVarInt();
-        this.stats = Maps.newHashMap();
+        this.stats = new Object2IntOpenHashMap<>(i);
 
         for (int j = 0; j < i; j++) {
-            Stat stat = Stats.byKey(packetByteBuf.readString(32767));
-            int k = packetByteBuf.readVarInt();
-            if (stat != null) {
-                this.stats.put(stat, k);
-            }
+            this.readStat(Stats.BY_KEY.get(packetByteBuf.readVarInt()), packetByteBuf);
         }
+    }
+
+    private <T> void readStat(StatType<T> statType, PacketByteBuf packetByteBuf) {
+        int i = packetByteBuf.readVarInt();
+        int j = packetByteBuf.readVarInt();
+        this.stats.put(statType.get(statType.getRegistry().get(i)), j);
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(this.stats.size());
 
-        for (Entry<Stat, Integer> entry : this.stats.entrySet()) {
-            packetByteBuf.writeString(entry.getKey().key);
-            packetByteBuf.writeVarInt(entry.getValue());
+        for (Entry<Stat<?>> entry : this.stats.object2IntEntrySet()) {
+            Stat<?> stat = entry.getKey();
+            packetByteBuf.writeVarInt(Stats.BY_KEY.getId(stat.getType()));
+            packetByteBuf.writeVarInt(this.getId(stat));
+            packetByteBuf.writeVarInt(entry.getIntValue());
         }
     }
 
+    private <T> int getId(Stat<T> stat) {
+        return stat.getType().getRegistry().getId(stat.getValue());
+    }
+
     @Environment(EnvType.CLIENT)
-    public Map<Stat, Integer> getStats() {
+    public Map<Stat<?>, Integer> getStats() {
         return this.stats;
     }
 }

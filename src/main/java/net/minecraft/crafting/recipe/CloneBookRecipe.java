@@ -6,10 +6,11 @@ import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.WrittenBookItem;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class CloneBookRecipe implements Recipe {
+public class CloneBookRecipe implements CustomRecipe {
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
@@ -63,21 +64,13 @@ public class CloneBookRecipe implements Recipe {
 
         if (!itemStack.isEmpty() && itemStack.hasNbt() && i >= 1 && WrittenBookItem.getGeneration(itemStack) < 2) {
             ItemStack itemStack3 = new ItemStack(Items.WRITTEN_BOOK, i);
-            itemStack3.setNbt(itemStack.getNbt().copy());
-            itemStack3.getNbt().putInt("generation", WrittenBookItem.getGeneration(itemStack) + 1);
-            if (itemStack.hasCustomHoverName()) {
-                itemStack3.setHoverName(itemStack.getHoverName());
-            }
-
+            NbtCompound nbtCompound = itemStack.getNbt().copy();
+            nbtCompound.putInt("generation", WrittenBookItem.getGeneration(itemStack) + 1);
+            itemStack3.setNbt(nbtCompound);
             return itemStack3;
         } else {
             return ItemStack.EMPTY;
         }
-    }
-
-    @Override
-    public ItemStack getResult() {
-        return ItemStack.EMPTY;
     }
 
     @Override
@@ -86,7 +79,9 @@ public class CloneBookRecipe implements Recipe {
 
         for (int i = 0; i < defaultedList.size(); i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack.getItem() instanceof WrittenBookItem) {
+            if (itemStack.getItem().hasRecipeRemainder()) {
+                defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
+            } else if (itemStack.getItem() instanceof WrittenBookItem) {
                 ItemStack itemStack2 = itemStack.copy();
                 itemStack2.setSize(1);
                 defaultedList.set(i, itemStack2);
@@ -95,11 +90,6 @@ public class CloneBookRecipe implements Recipe {
         }
 
         return defaultedList;
-    }
-
-    @Override
-    public boolean isSpecial() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)

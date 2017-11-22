@@ -63,7 +63,7 @@ public class ReadOnlyServerWorld extends ServerWorld {
         this.lootTables = this.delegate.getLootTables();
         this.advancements = this.delegate.getAdvancements();
         String string = SavedVillageData.getId(this.dimension);
-        SavedVillageData savedVillageData = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, string);
+        SavedVillageData savedVillageData = this.savedDataStorage.load(SavedVillageData.class, string);
         if (savedVillageData == null) {
             this.villages = new SavedVillageData(this);
             this.savedDataStorage.set(string, this.villages);

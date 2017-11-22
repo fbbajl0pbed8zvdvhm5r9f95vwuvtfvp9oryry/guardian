@@ -363,6 +363,7 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_PORTAL_AMBIENT;
     public static final SoundEvent BLOCK_PORTAL_TRAVEL;
     public static final SoundEvent BLOCK_PORTAL_TRIGGER;
+    public static final SoundEvent BLOCK_PUMPKIN_CARVE;
     public static final SoundEvent ENTITY_RABBIT_AMBIENT;
     public static final SoundEvent ENTITY_RABBIT_ATTACK;
     public static final SoundEvent ENTITY_RABBIT_DEATH;
@@ -927,6 +928,7 @@ public class SoundEvents {
         BLOCK_PORTAL_AMBIENT = getOrThrow("block.portal.ambient");
         BLOCK_PORTAL_TRAVEL = getOrThrow("block.portal.travel");
         BLOCK_PORTAL_TRIGGER = getOrThrow("block.portal.trigger");
+        BLOCK_PUMPKIN_CARVE = getOrThrow("block.pumpkin.carve");
         ENTITY_RABBIT_AMBIENT = getOrThrow("entity.rabbit.ambient");
         ENTITY_RABBIT_ATTACK = getOrThrow("entity.rabbit.attack");
         ENTITY_RABBIT_DEATH = getOrThrow("entity.rabbit.death");

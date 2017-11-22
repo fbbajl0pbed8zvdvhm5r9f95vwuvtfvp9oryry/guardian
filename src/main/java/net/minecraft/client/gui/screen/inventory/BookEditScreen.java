@@ -188,13 +188,7 @@ public class BookEditScreen extends Screen {
                     this.pagesNbt.removeElement(this.pagesNbt.size() - 1);
                 }
 
-                if (this.book.hasNbt()) {
-                    NbtCompound nbtCompound = this.book.getNbt();
-                    nbtCompound.put("pages", this.pagesNbt);
-                } else {
-                    this.book.addToNbt("pages", this.pagesNbt);
-                }
-
+                this.book.addToNbt("pages", this.pagesNbt);
                 String string2 = "MC|BEdit";
                 if (bl) {
                     string2 = "MC|BSign";

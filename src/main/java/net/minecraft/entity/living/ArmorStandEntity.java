@@ -75,6 +75,7 @@ public class ArmorStandEntity extends LivingEntity {
         super(world);
         this.noClip = this.isNoGravity();
         this.setSize(0.5F, 1.975F);
+        this.stepHeight = 0.0F;
     }
 
     public ArmorStandEntity(World world, double d, double e, double f) {
@@ -487,7 +488,7 @@ public class ArmorStandEntity extends LivingEntity {
         if (this.world instanceof ServerWorld) {
             ((ServerWorld)this.world)
                 .addParticle(
-                    new BlockParticleOptions(ParticleTypes.BLOCK, Blocks.PLANKS.defaultState()),
+                    new BlockParticleOptions(ParticleTypes.BLOCK, Blocks.OAK_PLANKS.defaultState()),
                     this.x,
                     this.y + this.height / 1.5,
                     this.z,

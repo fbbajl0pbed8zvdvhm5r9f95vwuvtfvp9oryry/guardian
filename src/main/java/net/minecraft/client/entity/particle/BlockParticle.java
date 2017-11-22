@@ -31,7 +31,7 @@ public class BlockParticle extends Particle {
 
     public BlockParticle init(BlockPos blockPos) {
         this.pos = blockPos;
-        if (this.state.getBlock() == Blocks.GRASS) {
+        if (this.state.getBlock() == Blocks.GRASS_BLOCK) {
             return this;
         }
 
@@ -42,7 +42,7 @@ public class BlockParticle extends Particle {
     public BlockParticle updateColor() {
         this.pos = new BlockPos(this.x, this.y, this.z);
         Block block = this.state.getBlock();
-        if (block == Blocks.GRASS) {
+        if (block == Blocks.GRASS_BLOCK) {
             return this;
         }
 
@@ -118,7 +118,10 @@ public class BlockParticle extends Particle {
     @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory<BlockParticleOptions> {
         public Particle create(BlockParticleOptions blockParticleOptions, World world, double d, double e, double f, double g, double h, double i) {
-            return new BlockParticle(world, d, e, f, g, h, i, blockParticleOptions.getBlockState()).updateColor();
+            BlockState blockState = blockParticleOptions.getBlockState();
+            return !blockState.isAir() && blockState.getBlock() != Blocks.MOVING_BLOCK
+                ? new BlockParticle(world, d, e, f, g, h, i, blockState).updateColor()
+                : null;
         }
     }
 }

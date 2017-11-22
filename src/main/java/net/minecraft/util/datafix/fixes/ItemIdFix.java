@@ -1,22 +1,27 @@
 package net.minecraft.util.datafix.fixes;
 
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class ItemIdFix implements DataFix {
+public class ItemIdFix extends DataFix {
     private static final String[] IDS = new String[2268];
 
-    @Override
-    public int getVersion() {
-        return 102;
+    public ItemIdFix(int i) {
+        super(i);
+    }
+
+    @Nullable
+    public static String m_54831254(int i) {
+        return i > 0 && i < IDS.length ? IDS[i] : null;
     }
 
     @Override
     public NbtCompound run(NbtCompound nbtCompound) {
         if (nbtCompound.contains("id", 99)) {
-            short s = nbtCompound.getShort("id");
-            if (s > 0 && s < IDS.length && IDS[s] != null) {
-                nbtCompound.putString("id", IDS[s]);
+            String string = m_54831254(nbtCompound.getShort("id"));
+            if (string != null) {
+                nbtCompound.putString("id", string);
             }
         }
 

@@ -11,11 +11,9 @@ import net.minecraft.util.registry.DefaultedIdRegistry;
 public class Potion {
     private static final Identifier EMPTY_ID = new Identifier("empty");
     public static final DefaultedIdRegistry<Identifier, Potion> REGISTRY = new DefaultedIdRegistry<>(EMPTY_ID);
-    private static int nextId;
     private final String name;
     private final ImmutableList<StatusEffectInstance> effects;
 
-    @Nullable
     public static Potion get(String string) {
         return REGISTRY.get(new Identifier(string));
     }
@@ -30,7 +28,7 @@ public class Potion {
     }
 
     public String getName(String string) {
-        return this.name == null ? string + REGISTRY.getKey(this).getPath() : string + this.name;
+        return string + (this.name == null ? REGISTRY.getKey(this).getPath() : this.name);
     }
 
     public List<StatusEffectInstance> getEffects() {
@@ -79,7 +77,7 @@ public class Potion {
     }
 
     protected static void register(String string, Potion potion) {
-        REGISTRY.register(nextId++, new Identifier(string), potion);
+        REGISTRY.put(new Identifier(string), potion);
     }
 
     public boolean hasInstantEffects() {

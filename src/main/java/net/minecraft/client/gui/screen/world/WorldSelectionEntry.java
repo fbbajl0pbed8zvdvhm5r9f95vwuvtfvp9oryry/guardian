@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.world;
 
+import com.google.common.hash.Hashing;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
@@ -53,7 +54,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
         this.screen = worldSelectionList.getScreen();
         this.info = worldSaveInfo;
         this.minecraft = Minecraft.getInstance();
-        this.iconLocation = new Identifier("worlds/" + worldSaveInfo.getSaveName() + "/icon");
+        this.iconLocation = new Identifier("worlds/" + Hashing.sha1().hashUnencodedChars(worldSaveInfo.getSaveName()) + "/icon");
         this.iconFile = worldStorageSource.getFile(worldSaveInfo.getSaveName(), "icon.png");
         if (!this.iconFile.isFile()) {
             this.iconFile = null;
@@ -87,7 +88,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
 
             String string4 = this.info.getVersionName();
             if (this.info.markInWorldList()) {
-                if (this.info.isOutdated()) {
+                if (this.info.isTooNew()) {
                     string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.RED + string4 + Formatting.RESET;
                 } else {
                     string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.ITALIC + string4 + Formatting.RESET;
@@ -113,7 +114,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
             int p = o < 32 ? 32 : 0;
             if (this.info.markInWorldList()) {
                 GuiElement.drawTexture(n, m, 32.0F, p, 32, 32, 256.0F, 256.0F);
-                if (this.info.isOutdated()) {
+                if (this.info.isTooNew()) {
                     GuiElement.drawTexture(n, m, 96.0F, p, 32, 32, 256.0F, 256.0F);
                     if (o < 32) {
                         this.screen
@@ -164,14 +165,30 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
             this.minecraft
                 .openScreen(
                     new ConfirmScreen(
-                        new ConfirmationListener() {
-                            @Override
-                            public void confirmResult(boolean bl, int i) {
-                                if (bl) {
-                                    WorldSelectionEntry.this.join();
-                                } else {
-                                    WorldSelectionEntry.this.minecraft.openScreen(WorldSelectionEntry.this.screen);
-                                }
+                        (bl, i) -> {
+                            if (bl) {
+                                String string = this.info.getSaveName();
+                                EditWorldScreen.m_32128473(string, this.minecraft.getWorldStorageSource().makeBackup(string));
+                            }
+
+                            this.join();
+                        },
+                        I18n.translate("selectWorld.backupQuestion"),
+                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName(), "17w47a"),
+                        I18n.translate("selectWorld.backupJoinConfirmButton"),
+                        I18n.translate("selectWorld.backupJoinSkipButton"),
+                        0
+                    )
+                );
+        } else if (this.info.isTooNew()) {
+            this.minecraft
+                .openScreen(
+                    new ConfirmScreen(
+                        (bl, i) -> {
+                            if (bl) {
+                                this.join();
+                            } else {
+                                this.minecraft.openScreen(this.screen);
                             }
                         },
                         I18n.translate("selectWorld.versionQuestion"),

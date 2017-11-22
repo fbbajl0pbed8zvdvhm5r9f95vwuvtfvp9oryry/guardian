@@ -4,10 +4,9 @@ import java.util.UUID;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class StringUuidFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 108;
+public class StringUuidFix extends DataFix {
+    public StringUuidFix(int i) {
+        super(i);
     }
 
     @Override

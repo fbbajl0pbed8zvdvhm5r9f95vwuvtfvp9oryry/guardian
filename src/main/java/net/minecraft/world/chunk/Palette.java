@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.network.PacketByteBuf;
 
 public interface Palette {
@@ -18,5 +19,7 @@ public interface Palette {
     void write(PacketByteBuf packetByteBuf);
 
     int getSerializedSize();
+
+    void read(NbtList nbtList);
 }
 

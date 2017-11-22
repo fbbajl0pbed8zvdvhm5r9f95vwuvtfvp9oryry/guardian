@@ -27,8 +27,8 @@ public class PardonCommand {
                 .then(
                     CommandManager.argument("targets", GameProfileArgument.gameProfiles())
                         .suggests(
-                            (commandContext, string) -> SuggestionProvider.suggestMatching(
-                                commandContext.getSource().getServer().getPlayerManager().getBans().getNames(), string
+                            (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestMatching(
+                                commandContext.getSource().getServer().getPlayerManager().getBans().getNames(), suggestionsBuilder
                             )
                         )
                         .executes(commandContext -> pardon(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))

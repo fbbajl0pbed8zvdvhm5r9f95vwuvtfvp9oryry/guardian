@@ -11,10 +11,10 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.AbstractLeavesBlock;
 import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -278,7 +278,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
         Block block = this.world.getBlockState(blockPos.down()).getBlock();
-        return block instanceof AbstractLeavesBlock
+        return block instanceof LeavesBlock
             || block == Blocks.GRASS
             || block instanceof AbstractLogBlock
             || block == Blocks.AIR && this.world.getActualLight(blockPos) > 8 && super.canSpawn();

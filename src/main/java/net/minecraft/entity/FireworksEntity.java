@@ -59,9 +59,7 @@ public class FireworksEntity extends Entity {
         int i = 1;
         if (!itemStack.isEmpty() && itemStack.hasNbt()) {
             this.syncedData.set(FIREWORKS_ITEM, itemStack.copy());
-            NbtCompound nbtCompound = itemStack.getNbt();
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("Fireworks");
-            i += nbtCompound2.getByte("Flight");
+            i += itemStack.getOrCreateNbt("Fireworks").getByte("Flight");
         }
 
         this.velocityX = this.random.nextGaussian() * 0.001;

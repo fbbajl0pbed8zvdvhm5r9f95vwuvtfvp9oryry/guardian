@@ -1,35 +1,46 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.block.state.property.Property;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public abstract class SlabBlock extends Block {
-    public static final EnumProperty<SlabBlock.Half> HALF = EnumProperty.of("half", SlabBlock.Half.class);
-    protected static final Box BOTTOM_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
-    protected static final Box TOP_SHAPE = new Box(0.0, 0.5, 0.0, 1.0, 1.0, 1.0);
-
-    public SlabBlock(Material material) {
-        this(material, material.getColor());
-    }
+public class SlabBlock extends Block {
+    public static final EnumProperty<SlabBlock.Half> HALF = EnumProperty.of("type", SlabBlock.Half.class);
+    protected static final VoxelShape BOTTOM_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
+    protected static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.5, 0.0, 1.0, 1.0, 1.0);
 
     public SlabBlock(Material material, MapColor mapColor) {
         super(material, mapColor);
-        this.opaqueCube = this.isDouble();
+        this.setDefaultState(this.defaultState().set(HALF, SlabBlock.Half.BOTTOM));
         this.setOpacity(255);
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, HALF);
+    }
+
+    @Override
+    public boolean isOpaque(BlockState blockState) {
+        return blockState.get(HALF) == SlabBlock.Half.DOUBLE;
+    }
+
+    @Override
+    public boolean usesNeighborLight(BlockState blockState) {
+        return blockState.get(HALF) != SlabBlock.Half.DOUBLE;
     }
 
     @Override
@@ -38,101 +49,86 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        if (this.isDouble()) {
-            return FULL_BLOCK_SHAPE;
-        } else {
-            return blockState.get(HALF) == SlabBlock.Half.TOP ? TOP_SHAPE : BOTTOM_SHAPE;
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        SlabBlock.Half half = blockState.get(HALF);
+        switch (half) {
+            case DOUBLE:
+                return FULL_BLOCK_SHAPE;
+            case TOP:
+                return TOP_SHAPE;
+            default:
+                return BOTTOM_SHAPE;
         }
     }
 
     @Override
     public boolean isFullBlock(BlockState blockState) {
-        return ((SlabBlock)blockState.getBlock()).isDouble() || blockState.get(HALF) == SlabBlock.Half.TOP;
+        return blockState.get(HALF) == SlabBlock.Half.DOUBLE || blockState.get(HALF) == SlabBlock.Half.TOP;
     }
 
     @Override
     public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        if (((SlabBlock)blockState.getBlock()).isDouble()) {
+        SlabBlock.Half half = blockState.get(HALF);
+        if (half == SlabBlock.Half.DOUBLE) {
             return FaceShape.SOLID;
-        } else if (direction == Direction.UP && blockState.get(HALF) == SlabBlock.Half.TOP) {
+        } else if (direction == Direction.UP && half == SlabBlock.Half.TOP) {
             return FaceShape.SOLID;
         } else {
-            return direction == Direction.DOWN && blockState.get(HALF) == SlabBlock.Half.BOTTOM ? FaceShape.SOLID : FaceShape.UNDEFINED;
+            return direction == Direction.DOWN && half == SlabBlock.Half.BOTTOM ? FaceShape.SOLID : FaceShape.UNDEFINED;
         }
     }
 
     @Override
     public boolean isSolidRender(BlockState blockState) {
-        return this.isDouble();
+        return blockState.get(HALF) == SlabBlock.Half.DOUBLE;
     }
 
+    @Nullable
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        BlockState blockState = super.getPlacementState(world, blockPos, direction, f, g, h, i, livingEntity).set(HALF, SlabBlock.Half.BOTTOM);
-        if (this.isDouble()) {
-            return blockState;
-        } else {
-            return direction != Direction.DOWN && (direction == Direction.UP || !(g > 0.5)) ? blockState : blockState.set(HALF, SlabBlock.Half.TOP);
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        BlockState blockState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos());
+        if (blockState.getBlock() == this) {
+            return blockState.set(HALF, SlabBlock.Half.DOUBLE);
         }
+
+        BlockState blockState2 = this.defaultState().set(HALF, SlabBlock.Half.BOTTOM);
+        Direction direction = blockPlaceContext.getFace();
+        return direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getFaceY() > 0.5))
+            ? blockState2
+            : blockState2.set(HALF, SlabBlock.Half.TOP);
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
-        return this.isDouble() ? 2 : 1;
+    public int getBaseDropCount(BlockState blockState, Random random) {
+        return blockState.get(HALF) == SlabBlock.Half.DOUBLE ? 2 : 1;
     }
 
     @Override
     public boolean isCube(BlockState blockState) {
-        return this.isDouble();
+        return blockState.get(HALF) == SlabBlock.Half.DOUBLE;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        if (this.isDouble()) {
-            return super.shouldRenderFace(blockState, worldView, blockPos, direction);
-        }
-
-        if (direction != Direction.UP && direction != Direction.DOWN && !super.shouldRenderFace(blockState, worldView, blockPos, direction)) {
+    public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
+        ItemStack itemStack = blockPlaceContext.getItem();
+        SlabBlock.Half half = blockState.get(HALF);
+        if (half == SlabBlock.Half.DOUBLE || itemStack.getItem() != Item.byBlock(this)) {
             return false;
-        }
-
-        BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
-        boolean bl = isSingleSlab(blockState2) && blockState2.get(HALF) == SlabBlock.Half.TOP;
-        boolean bl2 = isSingleSlab(blockState) && blockState.get(HALF) == SlabBlock.Half.TOP;
-        if (bl2) {
-            if (direction == Direction.DOWN) {
-                return true;
-            } else {
-                return direction == Direction.UP && super.shouldRenderFace(blockState, worldView, blockPos, direction)
-                    ? true
-                    : !isSingleSlab(blockState2) || !bl;
-            }
-        } else if (direction == Direction.UP) {
-            return true;
+        } else if (blockPlaceContext.canReplace()) {
+            boolean bl = blockPlaceContext.getFaceY() > 0.5;
+            Direction direction = blockPlaceContext.getFace();
+            return half == SlabBlock.Half.BOTTOM
+                ? direction == Direction.UP || bl && direction.getAxis().isHorizontal()
+                : direction == Direction.DOWN || !bl && direction.getAxis().isHorizontal();
         } else {
-            return direction == Direction.DOWN && super.shouldRenderFace(blockState, worldView, blockPos, direction) ? true : !isSingleSlab(blockState2) || bl;
+            return true;
         }
     }
-
-    @Environment(EnvType.CLIENT)
-    protected static boolean isSingleSlab(BlockState blockState) {
-        Block block = blockState.getBlock();
-        return block == Blocks.STONE_SLAB || block == Blocks.WOODEN_SLAB || block == Blocks.RED_SANDSTONE_SLAB || block == Blocks.PURPUR_SLAB;
-    }
-
-    public abstract String getName(int i);
-
-    public abstract boolean isDouble();
-
-    public abstract Property<?> getVariantProperty();
-
-    public abstract Comparable<?> getVariant(ItemStack itemStack);
 
     public enum Half implements StringSerializable {
         TOP("top"),
-        BOTTOM("bottom");
+        BOTTOM("bottom"),
+        DOUBLE("double");
 
         private final String key;
 

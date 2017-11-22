@@ -2,6 +2,7 @@ package net.minecraft.world.gen.carver;
 
 import com.google.common.base.MoreObjects;
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -13,9 +14,7 @@ import net.minecraft.world.gen.Generator;
 
 public class CaveWorldCarver extends Generator {
     protected static final BlockState LAVA = Blocks.LAVA.defaultState();
-    protected static final BlockState AIR = Blocks.AIR.defaultState();
-    protected static final BlockState SANDSTONE = Blocks.SANDSTONE.defaultState();
-    protected static final BlockState RED_SANDSTONE = Blocks.RED_SANDSTONE.defaultState();
+    protected static final BlockState RED_SANDSTONE = Blocks.AIR.defaultState();
 
     protected void carveRoom(long l, int i, int j, BlockStateStorage blockStateStorage, double d, double e, double f) {
         this.carveTunnel(l, i, j, blockStateStorage, d, e, f, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
@@ -146,8 +145,8 @@ public class CaveWorldCarver extends Generator {
                                         double rb = (qb - 1 + 0.5 - e) / w;
                                         if (rb > -0.7 && nb * nb + rb * rb + pb * pb < 1.0) {
                                             BlockState blockState2 = blockStateStorage.get(mb, qb, ob);
-                                            BlockState blockState3 = MoreObjects.firstNonNull(blockStateStorage.get(mb, qb + 1, ob), AIR);
-                                            if (blockState2.getBlock() == Blocks.GRASS || blockState2.getBlock() == Blocks.MYCELIUM) {
+                                            BlockState blockState3 = MoreObjects.firstNonNull(blockStateStorage.get(mb, qb + 1, ob), RED_SANDSTONE);
+                                            if (blockState2.getBlock() == Blocks.GRASS_BLOCK || blockState2.getBlock() == Blocks.MYCELIUM) {
                                                 bl4 = true;
                                             }
 
@@ -155,12 +154,10 @@ public class CaveWorldCarver extends Generator {
                                                 if (qb - 1 < 10) {
                                                     blockStateStorage.set(mb, qb, ob, LAVA);
                                                 } else {
-                                                    blockStateStorage.set(mb, qb, ob, AIR);
-                                                    if (bl4 && blockStateStorage.get(mb, qb - 1, ob).getBlock() == Blocks.DIRT) {
+                                                    blockStateStorage.set(mb, qb, ob, RED_SANDSTONE);
+                                                    if (bl4 && Block.isDirt(blockStateStorage.get(mb, qb - 1, ob).getBlock())) {
                                                         mutable.set(mb + i * 16, 0, ob + j * 16);
-                                                        blockStateStorage.set(
-                                                            mb, qb - 1, ob, this.world.getBiome(mutable).surfaceBlock.getBlock().defaultState()
-                                                        );
+                                                        blockStateStorage.set(mb, qb - 1, ob, this.world.getBiome(mutable).surfaceBlock);
                                                     }
                                                 }
                                             }
@@ -182,26 +179,42 @@ public class CaveWorldCarver extends Generator {
     }
 
     protected boolean canReplace(BlockState blockState, BlockState blockState2) {
-        if (blockState.getBlock() == Blocks.STONE) {
+        Block block = blockState.getBlock();
+        if (Block.isStone(block)) {
             return true;
-        } else if (blockState.getBlock() == Blocks.DIRT) {
+        } else if (Block.isDirt(block)) {
             return true;
-        } else if (blockState.getBlock() == Blocks.GRASS) {
+        } else if (block == Blocks.GRASS_BLOCK) {
             return true;
-        } else if (blockState.getBlock() == Blocks.HARDENED_CLAY) {
+        } else if (block == Blocks.HARDENED_CLAY) {
             return true;
-        } else if (blockState.getBlock() == Blocks.STAINED_HARDENED_CLAY) {
+        } else if (block == Blocks.WHITE_TERRACOTTA
+            || block == Blocks.ORANGE_TERRACOTTA
+            || block == Blocks.MAGENTA_TERRACOTTA
+            || block == Blocks.LIGHT_BLUE_TERRACOTTA
+            || block == Blocks.YELLOW_TERRACOTTA
+            || block == Blocks.LIME_TERRACOTTA
+            || block == Blocks.PINK_TERRACOTTA
+            || block == Blocks.GRAY_TERRACOTTA
+            || block == Blocks.LIGHT_GRAY_TERRACOTTA
+            || block == Blocks.CYAN_TERRACOTTA
+            || block == Blocks.PURPLE_TERRACOTTA
+            || block == Blocks.BLUE_TERRACOTTA
+            || block == Blocks.BROWN_TERRACOTTA
+            || block == Blocks.GREEN_TERRACOTTA
+            || block == Blocks.RED_TERRACOTTA
+            || block == Blocks.BLACK_TERRACOTTA) {
             return true;
-        } else if (blockState.getBlock() == Blocks.SANDSTONE) {
+        } else if (block == Blocks.SANDSTONE || block == Blocks.CHISELED_SANDSTONE || block == Blocks.CUT_SANDSTONE) {
             return true;
-        } else if (blockState.getBlock() == Blocks.RED_SANDSTONE) {
+        } else if (block == Blocks.RED_SANDSTONE || block == Blocks.CHISELED_RED_SANDSTONE || block == Blocks.CUT_RED_SANDSTONE) {
             return true;
-        } else if (blockState.getBlock() == Blocks.MYCELIUM) {
+        } else if (block == Blocks.MYCELIUM) {
             return true;
         } else {
-            return blockState.getBlock() == Blocks.SNOW_LAYER
+            return block == Blocks.SNOW_LAYER
                 ? true
-                : (blockState.getBlock() == Blocks.SAND || blockState.getBlock() == Blocks.GRAVEL) && blockState2.getMaterial() != Material.WATER;
+                : (block == Blocks.SAND || block == Blocks.RED_SAND || block == Blocks.GRAVEL) && blockState2.getMaterial() != Material.WATER;
         }
     }
 

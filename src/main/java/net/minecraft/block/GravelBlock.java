@@ -1,23 +1,30 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class GravelBlock extends FallingBlock {
+    public GravelBlock() {
+        super(Material.SAND, MapColor.STONE);
+        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         if (i > 3) {
             i = 3;
         }
 
-        return random.nextInt(10 - i * 3) == 0 ? Items.FLINT : super.getDropItem(blockState, random, i);
+        return world.random.nextInt(10 - i * 3) == 0 ? Items.FLINT : super.getDropItem(blockState, world, blockPos, i);
     }
 
     @Override

@@ -5,10 +5,9 @@ import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.datafix.DataFix;
 
-public class EquipmentToArmorAndHandFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 100;
+public class EquipmentToArmorAndHandFix extends DataFix {
+    public EquipmentToArmorAndHandFix(int i) {
+        super(i);
     }
 
     @Override

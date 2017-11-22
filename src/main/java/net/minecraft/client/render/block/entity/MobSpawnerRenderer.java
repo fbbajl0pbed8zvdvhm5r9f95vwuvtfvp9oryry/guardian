@@ -10,7 +10,7 @@ import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class MobSpawnerRenderer extends BlockEntityRenderer<MobSpawnerBlockEntity> {
-    public void render(MobSpawnerBlockEntity mobSpawnerBlockEntity, double d, double e, double f, float g, int i, float h) {
+    public void render(MobSpawnerBlockEntity mobSpawnerBlockEntity, double d, double e, double f, float g, int i) {
         GlStateManager.pushMatrix();
         GlStateManager.translatef((float)d + 0.5F, (float)e, (float)f + 0.5F);
         render(mobSpawnerBlockEntity.getSpawner(), d, e, f, g);

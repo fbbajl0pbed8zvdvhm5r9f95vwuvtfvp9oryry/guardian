@@ -10,8 +10,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class FlowingLiquidBlock extends LiquidBlock {
-    int adjacentSources;
-
     protected FlowingLiquidBlock(Material material) {
         super(material);
     }
@@ -21,7 +19,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         int i = blockState.get(LEVEL);
         int j = 1;
         if (this.material == Material.LAVA && !world.dimension.yeetsWater()) {
@@ -31,50 +29,61 @@ public class FlowingLiquidBlock extends LiquidBlock {
         int k = this.getTickRate(world);
         if (i > 0) {
             int l = -100;
-            this.adjacentSources = 0;
+            int m = 0;
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                l = this.getLowestDepth(world, blockPos.offset(direction), l);
-            }
+                int n = this.getLiquidState(world.getBlockState(blockPos.offset(direction)));
+                if (n >= 0) {
+                    if (n == 0) {
+                        m++;
+                    }
 
-            int m = l + j;
-            if (m >= 8 || l < 0) {
-                m = -1;
-            }
+                    if (n >= 8) {
+                        n = 0;
+                    }
 
-            int n = this.getLiquidState(world.getBlockState(blockPos.up()));
-            if (n >= 0) {
-                if (n >= 8) {
-                    m = n;
-                } else {
-                    m = n + 8;
+                    l = l >= 0 && n >= l ? l : n;
                 }
             }
 
-            if (this.adjacentSources >= 2 && this.material == Material.WATER) {
+            int o = l + j;
+            if (o >= 8 || l < 0) {
+                o = -1;
+            }
+
+            int p = this.getLiquidState(world.getBlockState(blockPos.up()));
+            if (p >= 0) {
+                if (p >= 8) {
+                    o = p;
+                } else {
+                    o = p + 8;
+                }
+            }
+
+            if (m >= 2 && this.material == Material.WATER) {
                 BlockState blockState2 = world.getBlockState(blockPos.down());
                 if (blockState2.getMaterial().isSolid()) {
-                    m = 0;
+                    o = 0;
                 } else if (blockState2.getMaterial() == this.material && blockState2.get(LEVEL) == 0) {
-                    m = 0;
+                    o = 0;
                 }
             }
 
-            if (this.material == Material.LAVA && i < 8 && m < 8 && m > i && random.nextInt(4) != 0) {
+            if (this.material == Material.LAVA && i < 8 && o < 8 && o > i && random.nextInt(4) != 0) {
                 k *= 4;
             }
 
-            if (m == i) {
+            if (o == i) {
                 this.convertToSource(world, blockPos, blockState);
             } else {
-                i = m;
+                i = o;
                 if (i < 0) {
                     world.removeBlock(blockPos);
                 } else {
                     blockState = blockState.set(LEVEL, i);
                     world.setBlockState(blockPos, blockState, 2);
                     world.scheduleTick(blockPos, this, k);
-                    world.updateNeighbors(blockPos, this, false);
+                    world.updateNeighbors(blockPos, this);
                 }
             }
         } else {
@@ -96,28 +105,28 @@ public class FlowingLiquidBlock extends LiquidBlock {
             }
         } else if (i >= 0 && (i == 0 || this.isLiquidBlocking(world, blockPos.down(), blockState3))) {
             Set<Direction> set = this.getSpread(world, blockPos);
-            int o = i + j;
+            int q = i + j;
             if (i >= 8) {
-                o = 1;
+                q = 1;
             }
 
-            if (o >= 8) {
+            if (q >= 8) {
                 return;
             }
 
             for (Direction direction2 : set) {
-                this.spreadTo(world, blockPos.offset(direction2), world.getBlockState(blockPos.offset(direction2)), o);
+                this.spreadTo(world, blockPos.offset(direction2), world.getBlockState(blockPos.offset(direction2)), q);
             }
         }
     }
 
     private void spreadTo(World world, BlockPos blockPos, BlockState blockState, int i) {
         if (this.canSpreadTo(world, blockPos, blockState)) {
-            if (blockState.getMaterial() != Material.AIR) {
+            if (!blockState.isAir()) {
                 if (this.material == Material.LAVA) {
                     this.fizz(world, blockPos);
                 } else {
-                    blockState.getBlock().dropItems(world, blockPos, blockState, 0);
+                    blockState.dropItems(world, blockPos, 0);
                 }
             }
 
@@ -192,32 +201,17 @@ public class FlowingLiquidBlock extends LiquidBlock {
         }
     }
 
-    protected int getLowestDepth(World world, BlockPos blockPos, int i) {
-        int j = this.getLiquidState(world.getBlockState(blockPos));
-        if (j < 0) {
-            return i;
-        }
-
-        if (j == 0) {
-            this.adjacentSources++;
-        }
-
-        if (j >= 8) {
-            j = 0;
-        }
-
-        return i >= 0 && j >= i ? i : j;
-    }
-
     private boolean canSpreadTo(World world, BlockPos blockPos, BlockState blockState) {
         Material material = blockState.getMaterial();
         return material != this.material && material != Material.LAVA && !this.isLiquidBlocking(world, blockPos, blockState);
     }
 
     @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        if (!this.checkSpreadCollisions(world, blockPos, blockState)) {
-            world.scheduleTick(blockPos, this, this.getTickRate(world));
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState2.getBlock() != blockState.getBlock()) {
+            if (!this.checkSpreadCollisions(world, blockPos, blockState)) {
+                world.scheduleTick(blockPos, this, this.getTickRate(world));
+            }
         }
     }
 }

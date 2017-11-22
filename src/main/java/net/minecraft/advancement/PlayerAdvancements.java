@@ -246,7 +246,7 @@ public class PlayerAdvancements {
     }
 
     public void tick(ServerPlayerEntity serverPlayerEntity) {
-        if (!this.visibilityChanged.isEmpty() || !this.progressChanged.isEmpty()) {
+        if (this.dirty || !this.visibilityChanged.isEmpty() || !this.progressChanged.isEmpty()) {
             Map<Identifier, AdvancementProgress> map = Maps.newHashMap();
             Set<Advancement> set = Sets.newLinkedHashSet();
             Set<Identifier> set2 = Sets.newLinkedHashSet();
@@ -265,7 +265,7 @@ public class PlayerAdvancements {
                 }
             }
 
-            if (!map.isEmpty() || !set.isEmpty() || !set2.isEmpty()) {
+            if (this.dirty || !map.isEmpty() || !set.isEmpty() || !set2.isEmpty()) {
                 serverPlayerEntity.networkHandler.sendPacket(new UpdateAdvancementsS2CPacket(this.dirty, set, set2, map));
                 this.visibilityChanged.clear();
                 this.progressChanged.clear();

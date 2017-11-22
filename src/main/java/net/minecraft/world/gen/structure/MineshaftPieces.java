@@ -6,12 +6,11 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.PlanksBlock;
+import net.minecraft.block.FenceBlock;
 import net.minecraft.block.RailBlock;
-import net.minecraft.block.TorchBlock;
+import net.minecraft.block.WallTorchBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
@@ -303,9 +302,7 @@ public class MineshaftPieces {
         @Override
         protected boolean placeChestWithLoot(World world, StructureBox structureBox, Random random, int i, int j, int k, Identifier identifier) {
             BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
-            if (structureBox.contains(blockPos)
-                && world.getBlockState(blockPos).getMaterial() == Material.AIR
-                && world.getBlockState(blockPos.down()).getMaterial() != Material.AIR) {
+            if (structureBox.contains(blockPos) && world.getBlockState(blockPos).isAir() && !world.getBlockState(blockPos.down()).isAir()) {
                 BlockState blockState = Blocks.RAIL
                     .defaultState()
                     .set(RailBlock.SHAPE, random.nextBoolean() ? AbstractRailBlock.Shape.NORTH_SOUTH : AbstractRailBlock.Shape.EAST_WEST);
@@ -379,7 +376,7 @@ public class MineshaftPieces {
                 for (int u = 0; u <= m; u++) {
                     int v = -1;
                     BlockState blockState2 = this.getBlockState(world, t, -1, u, structureBox);
-                    if (blockState2.getMaterial() == Material.AIR && this.getLight(world, t, -1, u, structureBox) < 8) {
+                    if (blockState2.isAir() && this.getLight(world, t, -1, u, structureBox) < 8) {
                         int w = -1;
                         this.setBlockState(world, blockState, t, -1, u, structureBox);
                     }
@@ -391,7 +388,7 @@ public class MineshaftPieces {
 
                 for (int x = 0; x <= m; x++) {
                     BlockState blockState4 = this.getBlockState(world, 1, -1, x, structureBox);
-                    if (blockState4.getMaterial() != Material.AIR && blockState4.isOpaque()) {
+                    if (!blockState4.isAir() && blockState4.isOpaque()) {
                         float f = this.getLight(world, 1, 0, x, structureBox) > 8 ? 0.9F : 0.7F;
                         this.setBlockStateWithThreshold(world, structureBox, random, f, 1, 0, x, blockState3);
                     }
@@ -406,18 +403,18 @@ public class MineshaftPieces {
                 BlockState blockState = this.getPlanks();
                 BlockState blockState2 = this.getFence();
                 BlockState blockState3 = Blocks.AIR.defaultState();
-                this.fillWithOutline(world, structureBox, i, j, k, i, l - 1, k, blockState2, blockState3, false);
-                this.fillWithOutline(world, structureBox, m, j, k, m, l - 1, k, blockState2, blockState3, false);
+                this.fillWithOutline(world, structureBox, i, j, k, i, l - 1, k, blockState2.set(FenceBlock.WEST, true), blockState3, false);
+                this.fillWithOutline(world, structureBox, m, j, k, m, l - 1, k, blockState2.set(FenceBlock.EAST, true), blockState3, false);
                 if (random.nextInt(4) == 0) {
                     this.fillWithOutline(world, structureBox, i, l, k, i, l, k, blockState, blockState3, false);
                     this.fillWithOutline(world, structureBox, m, l, k, m, l, k, blockState, blockState3, false);
                 } else {
                     this.fillWithOutline(world, structureBox, i, l, k, m, l, k, blockState, blockState3, false);
                     this.setBlockStateWithThreshold(
-                        world, structureBox, random, 0.05F, i + 1, l, k - 1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH)
+                        world, structureBox, random, 0.05F, i + 1, l, k - 1, Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, Direction.NORTH)
                     );
                     this.setBlockStateWithThreshold(
-                        world, structureBox, random, 0.05F, i + 1, l, k + 1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.SOUTH)
+                        world, structureBox, random, 0.05F, i + 1, l, k + 1, Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, Direction.SOUTH)
                     );
                 }
             }
@@ -676,7 +673,7 @@ public class MineshaftPieces {
 
             for (int i = this.bounds.minX; i <= this.bounds.maxX; i++) {
                 for (int j = this.bounds.minZ; j <= this.bounds.maxZ; j++) {
-                    if (this.getBlockState(world, i, this.bounds.minY - 1, j, structureBox).getMaterial() == Material.AIR
+                    if (this.getBlockState(world, i, this.bounds.minY - 1, j, structureBox).isAir()
                         && this.getLight(world, i, this.bounds.minY - 1, j, structureBox) < 8) {
                         this.setBlockState(world, blockState, i, this.bounds.minY - 1, j, structureBox);
                     }
@@ -687,7 +684,7 @@ public class MineshaftPieces {
         }
 
         private void placeSupportPillar(World world, StructureBox structureBox, int i, int j, int k, int l) {
-            if (this.getBlockState(world, i, l + 1, k, structureBox).getMaterial() != Material.AIR) {
+            if (!this.getBlockState(world, i, l + 1, k, structureBox).isAir()) {
                 this.fillWithOutline(world, structureBox, i, j, k, i, l, k, this.getPlanks(), Blocks.AIR.defaultState(), false);
             }
         }
@@ -718,9 +715,9 @@ public class MineshaftPieces {
             switch (this.variant) {
                 case NORMAL:
                 default:
-                    return Blocks.PLANKS.defaultState();
+                    return Blocks.OAK_PLANKS.defaultState();
                 case MESA:
-                    return Blocks.PLANKS.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.DARK_OAK);
+                    return Blocks.DARK_OAK_PLANKS.defaultState();
             }
         }
 
@@ -736,7 +733,7 @@ public class MineshaftPieces {
 
         protected boolean canPlaceSupport(World world, StructureBox structureBox, int i, int j, int k, int l) {
             for (int m = i; m <= j; m++) {
-                if (this.getBlockState(world, m, k + 1, l, structureBox).getMaterial() == Material.AIR) {
+                if (this.getBlockState(world, m, k + 1, l, structureBox).isAir()) {
                     return false;
                 }
             }

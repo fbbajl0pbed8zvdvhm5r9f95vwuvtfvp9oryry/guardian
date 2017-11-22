@@ -199,7 +199,7 @@ public class GuardianEntity extends MonsterEntity {
                     this.world.playSound(this.x, this.y, this.z, this.getFlopSoundEvent(), this.getSoundCategory(), 1.0F, 1.0F, false);
                 }
 
-                this.flopping = this.velocityY < 0.0 && this.world.isSolidBlockingCube(new BlockPos(this).down(), false);
+                this.flopping = this.velocityY < 0.0 && this.world.isSolidBlockingCube(new BlockPos(this).down());
             } else if (this.isMoving()) {
                 if (this.spikesExtensionRate < 0.5F) {
                     this.spikesExtensionRate = 4.0F;
@@ -313,7 +313,7 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     public boolean isUnobstructed() {
-        return this.world.isUnobstructed(this.getShape(), this) && this.world.getCollisions(this, this.getShape()).isEmpty();
+        return this.world.isUnobstructed(this, this.getShape()) && this.world.getCollisions(this, this.getShape());
     }
 
     @Override

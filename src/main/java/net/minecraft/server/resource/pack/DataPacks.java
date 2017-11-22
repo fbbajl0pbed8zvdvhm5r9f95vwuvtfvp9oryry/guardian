@@ -6,7 +6,7 @@ import net.minecraft.resource.pack.repository.RepositorySource;
 import net.minecraft.resource.pack.repository.UnopenedPack;
 
 public class DataPacks implements RepositorySource {
-    private final BuiltInPack defaultPack = new BuiltInPack();
+    private final BuiltInPack defaultPack = new BuiltInPack("minecraft");
 
     @Override
     public <T extends UnopenedPack> void loadPacks(Map<String, T> map, UnopenedPack.Factory<T> factory) {

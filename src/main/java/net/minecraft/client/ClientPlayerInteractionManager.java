@@ -7,7 +7,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CommandBlock;
 import net.minecraft.block.StructureBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
@@ -20,9 +19,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.ActionType;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.SwordItem;
+import net.minecraft.item.ItemUseContext;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.c2s.play.CreativeMenuSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
@@ -112,24 +110,21 @@ public class ClientPlayerInteractionManager {
             }
         }
 
-        if (this.gameMode.isCreative()
-            && !this.minecraft.player.getItemInMainHand().isEmpty()
-            && this.minecraft.player.getItemInMainHand().getItem() instanceof SwordItem) {
+        World world = this.minecraft.world;
+        BlockState blockState = world.getBlockState(blockPos);
+        if (!this.minecraft.player.getItemInMainHand().getItem().canMineBlock(blockState, world, blockPos, this.minecraft.player)) {
             return false;
         }
 
-        World world = this.minecraft.world;
-        BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
         if ((block instanceof CommandBlock || block instanceof StructureBlock) && !this.minecraft.player.canUseMasterBlocks()) {
             return false;
         }
 
-        if (blockState.getMaterial() == Material.AIR) {
+        if (blockState.isAir()) {
             return false;
         }
 
-        world.doEvent(2001, blockPos, Block.serialize(blockState));
         block.beforeMinedByPlayer(world, blockPos, blockState, this.minecraft.player);
         boolean bl = world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
         if (bl) {
@@ -185,9 +180,9 @@ public class ClientPlayerInteractionManager {
             BlockState blockState = this.minecraft.world.getBlockState(blockPos);
             this.minecraft.getTutorial().onMineBlock(this.minecraft.world, blockPos, blockState, 0.0F);
             this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction));
-            boolean bl = blockState.getMaterial() != Material.AIR;
+            boolean bl = !blockState.isAir();
             if (bl && this.miningProgress == 0.0F) {
-                blockState.getBlock().startMining(this.minecraft.world, blockPos, this.minecraft.player);
+                blockState.startMining(this.minecraft.world, blockPos, this.minecraft.player);
             }
 
             if (bl && blockState.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, blockPos) >= 1.0F) {
@@ -234,7 +229,7 @@ public class ClientPlayerInteractionManager {
         if (this.isMiningBlock(blockPos)) {
             BlockState blockState = this.minecraft.world.getBlockState(blockPos);
             Block block = blockState.getBlock();
-            if (blockState.getMaterial() == Material.AIR) {
+            if (blockState.isAir()) {
                 this.isMiningBlock = false;
                 return false;
             }
@@ -288,7 +283,7 @@ public class ClientPlayerInteractionManager {
         if (!this.miningTool.isEmpty() && !itemStack.isEmpty()) {
             bl = itemStack.getItem() == this.miningTool.getItem()
                 && ItemStack.matchesNbt(itemStack, this.miningTool)
-                && (itemStack.isDamageable() || itemStack.getMetadata() == this.miningTool.getMetadata());
+                && (itemStack.isDamageable() || itemStack.getDamage() == this.miningTool.getDamage());
         }
 
         return blockPos.equals(this.target) && bl;
@@ -311,62 +306,43 @@ public class ClientPlayerInteractionManager {
         InteractionHand interactionHand
     ) {
         this.updateSelectedHotbarSlot();
-        ItemStack itemStack = localClientPlayerEntity.getItemInHand(interactionHand);
-        float f = (float)(vec3d.x - blockPos.getX());
-        float g = (float)(vec3d.y - blockPos.getY());
-        float h = (float)(vec3d.z - blockPos.getZ());
-        boolean bl = false;
         if (!this.minecraft.world.getWorldBorder().contains(blockPos)) {
             return InteractionResult.FAIL;
         }
 
-        if (this.gameMode != GameMode.SPECTATOR) {
-            BlockState blockState = clientWorld.getBlockState(blockPos);
-            if ((
-                    !localClientPlayerEntity.isSneaking()
-                        || localClientPlayerEntity.getItemInMainHand().isEmpty() && localClientPlayerEntity.getItemInOffHand().isEmpty()
-                )
-                && blockState.getBlock().use(clientWorld, blockPos, blockState, localClientPlayerEntity, interactionHand, direction, f, g, h)) {
-                bl = true;
-            }
-
-            if (!bl && itemStack.getItem() instanceof BlockItem) {
-                BlockItem blockItem = (BlockItem)itemStack.getItem();
-                if (!blockItem.onPlace(clientWorld, blockPos, direction, localClientPlayerEntity, itemStack)) {
-                    return InteractionResult.FAIL;
-                }
-            }
-        }
-
-        this.networkHandler.sendPacket(new PlayerUseBlockC2SPacket(blockPos, direction, interactionHand, f, g, h));
-        if (bl || this.gameMode == GameMode.SPECTATOR) {
+        ItemStack itemStack = localClientPlayerEntity.getItemInHand(interactionHand);
+        float f = (float)(vec3d.x - blockPos.getX());
+        float g = (float)(vec3d.y - blockPos.getY());
+        float h = (float)(vec3d.z - blockPos.getZ());
+        if (this.gameMode == GameMode.SPECTATOR) {
+            this.networkHandler.sendPacket(new PlayerUseBlockC2SPacket(blockPos, direction, interactionHand, f, g, h));
             return InteractionResult.SUCCESS;
         }
 
-        if (itemStack.isEmpty()) {
-            return InteractionResult.PASS;
+        boolean bl = !localClientPlayerEntity.getItemInMainHand().isEmpty() || !localClientPlayerEntity.getItemInOffHand().isEmpty();
+        boolean bl2 = localClientPlayerEntity.isSneaking() && bl;
+        if (!bl2 && clientWorld.getBlockState(blockPos).use(clientWorld, blockPos, localClientPlayerEntity, interactionHand, direction, f, g, h)) {
+            this.networkHandler.sendPacket(new PlayerUseBlockC2SPacket(blockPos, direction, interactionHand, f, g, h));
+            return InteractionResult.SUCCESS;
         }
 
-        if (localClientPlayerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
-            return InteractionResult.PASS;
-        }
-
-        if (itemStack.getItem() instanceof BlockItem && !localClientPlayerEntity.canUseMasterBlocks()) {
-            Block block = ((BlockItem)itemStack.getItem()).getBlock();
-            if (block instanceof CommandBlock || block instanceof StructureBlock) {
-                return InteractionResult.FAIL;
+        this.networkHandler.sendPacket(new PlayerUseBlockC2SPacket(blockPos, direction, interactionHand, f, g, h));
+        if (!itemStack.isEmpty() && !localClientPlayerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
+            ItemUseContext itemUseContext = new ItemUseContext(
+                localClientPlayerEntity, localClientPlayerEntity.getItemInHand(interactionHand), blockPos, direction, f, g, h
+            );
+            InteractionResult interactionResult;
+            if (this.gameMode.isCreative()) {
+                int i = itemStack.getSize();
+                interactionResult = itemStack.useOn(itemUseContext);
+                itemStack.setSize(i);
+            } else {
+                interactionResult = itemStack.useOn(itemUseContext);
             }
-        }
 
-        if (this.gameMode.isCreative()) {
-            int i = itemStack.getMetadata();
-            int j = itemStack.getSize();
-            InteractionResult interactionResult = itemStack.useOn(localClientPlayerEntity, clientWorld, blockPos, interactionHand, direction, f, g, h);
-            itemStack.setDamage(i);
-            itemStack.setSize(j);
             return interactionResult;
         } else {
-            return itemStack.useOn(localClientPlayerEntity, clientWorld, blockPos, interactionHand, direction, f, g, h);
+            return InteractionResult.PASS;
         }
     }
 

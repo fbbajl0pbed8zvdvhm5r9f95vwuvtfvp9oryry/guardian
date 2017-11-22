@@ -3,6 +3,8 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
@@ -10,17 +12,16 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class NetherWartBlock extends PlantBlock {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
-    private static final Box[] SHAPES = new Box[]{
-        new Box(0.0, 0.0, 0.0, 1.0, 0.3125, 1.0),
-        new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0),
-        new Box(0.0, 0.0, 0.0, 1.0, 0.6875, 1.0),
-        new Box(0.0, 0.0, 0.0, 1.0, 0.875, 1.0)
+    private static final VoxelShape[] SHAPES = new VoxelShape[]{
+        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.3125, 1.0),
+        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0),
+        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.6875, 1.0),
+        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.875, 1.0)
     };
 
     protected NetherWartBlock() {
@@ -31,7 +32,7 @@ public class NetherWartBlock extends PlantBlock {
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPES[blockState.get(AGE)];
     }
 
@@ -41,23 +42,18 @@ public class NetherWartBlock extends PlantBlock {
     }
 
     @Override
-    public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
-        return this.canBePlacedOn(world.getBlockState(blockPos.down()));
-    }
-
-    @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         int i = blockState.get(AGE);
         if (i < 3 && random.nextInt(10) == 0) {
             blockState = blockState.set(AGE, i + 1);
             world.setBlockState(blockPos, blockState, 2);
         }
 
-        super.tick(world, blockPos, blockState, random);
+        super.tick(blockState, world, blockPos, random);
     }
 
     @Override
-    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
         if (!world.isClient) {
             int j = 1;
             if (blockState.get(AGE) >= 3) {
@@ -74,28 +70,13 @@ public class NetherWartBlock extends PlantBlock {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
-    }
-
-    @Override
-    public int getBaseDropCount(Random random) {
-        return 0;
     }
 
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Items.NETHER_WART);
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(AGE, i);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(AGE);
     }
 
     @Override

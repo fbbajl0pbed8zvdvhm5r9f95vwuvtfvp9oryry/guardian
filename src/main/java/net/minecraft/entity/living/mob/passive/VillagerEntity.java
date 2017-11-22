@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
@@ -52,7 +53,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.DyeColor;
 import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
@@ -117,97 +117,70 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         {
                 {
                         {
-                                new VillagerEntity.EmeraldForItems(Items.WHEAT, new VillagerEntity.RandomAmount(18, 22)),
-                                new VillagerEntity.EmeraldForItems(Items.POTATO, new VillagerEntity.RandomAmount(15, 19)),
-                                new VillagerEntity.EmeraldForItems(Items.CARROT, new VillagerEntity.RandomAmount(15, 19)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.BREAD, new VillagerEntity.RandomAmount(-4, -2))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.WHEAT, new VillagerEntity.RandomAmount(18, 22)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.POTATO, new VillagerEntity.RandomAmount(15, 19)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.CARROT, new VillagerEntity.RandomAmount(15, 19)),
+                                new VillagerEntity.EmeraldForItems(Items.BREAD, new VillagerEntity.RandomAmount(-4, -2))
                         },
                         {
-                                new VillagerEntity.EmeraldForItems(Item.byBlock(Blocks.PUMPKIN), new VillagerEntity.RandomAmount(8, 13)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.PUMPKIN_PIE, new VillagerEntity.RandomAmount(-3, -2))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Blocks.PUMPKIN, new VillagerEntity.RandomAmount(8, 13)),
+                                new VillagerEntity.EmeraldForItems(Items.PUMPKIN_PIE, new VillagerEntity.RandomAmount(-3, -2))
                         },
                         {
-                                new VillagerEntity.EmeraldForItems(Item.byBlock(Blocks.MELON_BLOCK), new VillagerEntity.RandomAmount(7, 12)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.APPLE, new VillagerEntity.RandomAmount(-7, -5))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Blocks.MELON_BLOCK, new VillagerEntity.RandomAmount(7, 12)),
+                                new VillagerEntity.EmeraldForItems(Items.APPLE, new VillagerEntity.RandomAmount(-7, -5))
                         },
                         {
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COOKIE, new VillagerEntity.RandomAmount(-10, -6)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.CAKE, new VillagerEntity.RandomAmount(1, 1))
+                                new VillagerEntity.EmeraldForItems(Items.COOKIE, new VillagerEntity.RandomAmount(-10, -6)),
+                                new VillagerEntity.EmeraldForItems(Blocks.CAKE, new VillagerEntity.RandomAmount(1, 1))
                         }
                 },
                 {
                         {
-                                new VillagerEntity.EmeraldForItems(Items.STRING, new VillagerEntity.RandomAmount(15, 20)),
-                                new VillagerEntity.EmeraldForItems(Items.COAL, new VillagerEntity.RandomAmount(16, 24)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.STRING, new VillagerEntity.RandomAmount(15, 20)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COAL, new VillagerEntity.RandomAmount(16, 24)),
                                 new VillagerEntity.ItemsForItemsAndEmeralds(
-                                    Items.FISH, new VillagerEntity.RandomAmount(6, 6), Items.COOKED_FISH, new VillagerEntity.RandomAmount(6, 6)
+                                    Items.COD, new VillagerEntity.RandomAmount(6, 6), Items.COOKED_COD, new VillagerEntity.RandomAmount(6, 6)
+                                ),
+                                new VillagerEntity.ItemsForItemsAndEmeralds(
+                                    Items.SALMON, new VillagerEntity.RandomAmount(6, 6), Items.COOKED_SALMON, new VillagerEntity.RandomAmount(6, 6)
                                 )
                         },
                         {new VillagerEntity.ItemsForEmeralds(Items.FISHING_ROD, new VillagerEntity.RandomAmount(7, 8))}
                 },
                 {
                         {
-                                new VillagerEntity.EmeraldForItems(Item.byBlock(Blocks.WOOL), new VillagerEntity.RandomAmount(16, 22)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.SHEARS, new VillagerEntity.RandomAmount(3, 4))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Blocks.WHITE_WOOL, new VillagerEntity.RandomAmount(16, 22)),
+                                new VillagerEntity.EmeraldForItems(Items.SHEARS, new VillagerEntity.RandomAmount(3, 4))
                         },
                         {
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(new ItemStack(Item.byBlock(Blocks.WOOL)), new VillagerEntity.RandomAmount(1, 2)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 1), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 2), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 3), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 4), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 5), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 6), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 7), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 8), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 9), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 10), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 11), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 12), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 13), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 14), new VillagerEntity.RandomAmount(1, 2)
-                                ),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 15), new VillagerEntity.RandomAmount(1, 2)
-                                )
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.WHITE_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.ORANGE_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.MAGENTA_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.LIGHT_BLUE_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.YELLOW_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.LIME_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.PINK_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.GRAY_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.LIGHT_GRAY_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.CYAN_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.PURPLE_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.BLUE_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.BROWN_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.GREEN_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.RED_WOOL), new VillagerEntity.RandomAmount(1, 2)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Blocks.BLACK_WOOL), new VillagerEntity.RandomAmount(1, 2))
                         }
                 },
                 {
                         {
-                                new VillagerEntity.EmeraldForItems(Items.STRING, new VillagerEntity.RandomAmount(15, 20)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.ARROW, new VillagerEntity.RandomAmount(-12, -8))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.STRING, new VillagerEntity.RandomAmount(15, 20)),
+                                new VillagerEntity.EmeraldForItems(Items.ARROW, new VillagerEntity.RandomAmount(-12, -8))
                         },
                         {
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.BOW, new VillagerEntity.RandomAmount(2, 3)),
+                                new VillagerEntity.EmeraldForItems(Items.BOW, new VillagerEntity.RandomAmount(2, 3)),
                                 new VillagerEntity.ItemsForItemsAndEmeralds(
-                                    Item.byBlock(Blocks.GRAVEL), new VillagerEntity.RandomAmount(10, 10), Items.FLINT, new VillagerEntity.RandomAmount(6, 10)
+                                    Blocks.GRAVEL, new VillagerEntity.RandomAmount(10, 10), Items.FLINT, new VillagerEntity.RandomAmount(6, 10)
                                 )
                         }
                 }
@@ -215,27 +188,27 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         {
                 {
                         {
-                                new VillagerEntity.EmeraldForItems(Items.PAPER, new VillagerEntity.RandomAmount(24, 36)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.PAPER, new VillagerEntity.RandomAmount(24, 36)),
                                 new VillagerEntity.EnchantedItemForEmeralds()
                         },
                         {
-                                new VillagerEntity.EmeraldForItems(Items.BOOK, new VillagerEntity.RandomAmount(8, 10)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COMPASS, new VillagerEntity.RandomAmount(10, 12)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Item.byBlock(Blocks.BOOKSHELF), new VillagerEntity.RandomAmount(3, 4))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.BOOK, new VillagerEntity.RandomAmount(8, 10)),
+                                new VillagerEntity.EmeraldForItems(Items.COMPASS, new VillagerEntity.RandomAmount(10, 12)),
+                                new VillagerEntity.EmeraldForItems(Blocks.BOOKSHELF, new VillagerEntity.RandomAmount(3, 4))
                         },
                         {
-                                new VillagerEntity.EmeraldForItems(Items.WRITTEN_BOOK, new VillagerEntity.RandomAmount(2, 2)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.CLOCK, new VillagerEntity.RandomAmount(10, 12)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Item.byBlock(Blocks.GLASS), new VillagerEntity.RandomAmount(-5, -3))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.WRITTEN_BOOK, new VillagerEntity.RandomAmount(2, 2)),
+                                new VillagerEntity.EmeraldForItems(Items.CLOCK, new VillagerEntity.RandomAmount(10, 12)),
+                                new VillagerEntity.EmeraldForItems(Blocks.GLASS, new VillagerEntity.RandomAmount(-5, -3))
                         },
                         {new VillagerEntity.EnchantedItemForEmeralds()},
                         {new VillagerEntity.EnchantedItemForEmeralds()},
-                        {new VillagerEntity.EmeraldsForVillagerTypeItem(Items.NAME_TAG, new VillagerEntity.RandomAmount(20, 22))}
+                        {new VillagerEntity.EmeraldForItems(Items.NAME_TAG, new VillagerEntity.RandomAmount(20, 22))}
                 },
                 {
-                        {new VillagerEntity.EmeraldForItems(Items.PAPER, new VillagerEntity.RandomAmount(24, 36))},
-                        {new VillagerEntity.EmeraldForItems(Items.COMPASS, new VillagerEntity.RandomAmount(1, 1))},
-                        {new VillagerEntity.EmeraldsForVillagerTypeItem(Items.EMPTY_MAP, new VillagerEntity.RandomAmount(7, 11))},
+                        {new VillagerEntity.EmeraldsForVillagerTypeItem(Items.PAPER, new VillagerEntity.RandomAmount(24, 36))},
+                        {new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COMPASS, new VillagerEntity.RandomAmount(1, 1))},
+                        {new VillagerEntity.EmeraldForItems(Items.EMPTY_MAP, new VillagerEntity.RandomAmount(7, 11))},
                         {
                                 new VillagerEntity.MapForEmeralds(new VillagerEntity.RandomAmount(12, 20), "Monument", MapDecoration.Type.MONUMENT),
                                 new VillagerEntity.MapForEmeralds(new VillagerEntity.RandomAmount(16, 28), "Mansion", MapDecoration.Type.MANSION)
@@ -245,69 +218,67 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         {
                 {
                         {
-                                new VillagerEntity.EmeraldForItems(Items.ROTTEN_FLESH, new VillagerEntity.RandomAmount(36, 40)),
-                                new VillagerEntity.EmeraldForItems(Items.GOLD_INGOT, new VillagerEntity.RandomAmount(8, 10))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.ROTTEN_FLESH, new VillagerEntity.RandomAmount(36, 40)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.GOLD_INGOT, new VillagerEntity.RandomAmount(8, 10))
                         },
                         {
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.REDSTONE, new VillagerEntity.RandomAmount(-4, -1)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Items.DYE, 1, DyeColor.BLUE.getMetadata()), new VillagerEntity.RandomAmount(-2, -1)
-                                )
+                                new VillagerEntity.EmeraldForItems(Items.REDSTONE, new VillagerEntity.RandomAmount(-4, -1)),
+                                new VillagerEntity.EmeraldForItems(new ItemStack(Items.LAPIS_LAZULI), new VillagerEntity.RandomAmount(-2, -1))
                         },
                         {
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.ENDER_PEARL, new VillagerEntity.RandomAmount(4, 7)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Item.byBlock(Blocks.GLOWSTONE), new VillagerEntity.RandomAmount(-3, -1))
+                                new VillagerEntity.EmeraldForItems(Items.ENDER_PEARL, new VillagerEntity.RandomAmount(4, 7)),
+                                new VillagerEntity.EmeraldForItems(Blocks.GLOWSTONE, new VillagerEntity.RandomAmount(-3, -1))
                         },
-                        {new VillagerEntity.EmeraldsForVillagerTypeItem(Items.EXPERIENCE_BOTTLE, new VillagerEntity.RandomAmount(3, 11))}
+                        {new VillagerEntity.EmeraldForItems(Items.EXPERIENCE_BOTTLE, new VillagerEntity.RandomAmount(3, 11))}
                 }
         },
         {
                 {
                         {
-                                new VillagerEntity.EmeraldForItems(Items.COAL, new VillagerEntity.RandomAmount(16, 24)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.IRON_HELMET, new VillagerEntity.RandomAmount(4, 6))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COAL, new VillagerEntity.RandomAmount(16, 24)),
+                                new VillagerEntity.EmeraldForItems(Items.IRON_HELMET, new VillagerEntity.RandomAmount(4, 6))
                         },
                         {
-                                new VillagerEntity.EmeraldForItems(Items.IRON_INGOT, new VillagerEntity.RandomAmount(7, 9)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.IRON_CHESTPLATE, new VillagerEntity.RandomAmount(10, 14))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.IRON_INGOT, new VillagerEntity.RandomAmount(7, 9)),
+                                new VillagerEntity.EmeraldForItems(Items.IRON_CHESTPLATE, new VillagerEntity.RandomAmount(10, 14))
                         },
                         {
-                                new VillagerEntity.EmeraldForItems(Items.DIAMOND, new VillagerEntity.RandomAmount(3, 4)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.DIAMOND, new VillagerEntity.RandomAmount(3, 4)),
                                 new VillagerEntity.ItemsForEmeralds(Items.DIAMOND_CHESTPLATE, new VillagerEntity.RandomAmount(16, 19))
                         },
                         {
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.CHAINMAIL_BOOTS, new VillagerEntity.RandomAmount(5, 7)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.CHAINMAIL_LEGGINGS, new VillagerEntity.RandomAmount(9, 11)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.CHAINMAIL_HELMET, new VillagerEntity.RandomAmount(5, 7)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.CHAINMAIL_CHESTPLATE, new VillagerEntity.RandomAmount(11, 15))
+                                new VillagerEntity.EmeraldForItems(Items.CHAINMAIL_BOOTS, new VillagerEntity.RandomAmount(5, 7)),
+                                new VillagerEntity.EmeraldForItems(Items.CHAINMAIL_LEGGINGS, new VillagerEntity.RandomAmount(9, 11)),
+                                new VillagerEntity.EmeraldForItems(Items.CHAINMAIL_HELMET, new VillagerEntity.RandomAmount(5, 7)),
+                                new VillagerEntity.EmeraldForItems(Items.CHAINMAIL_CHESTPLATE, new VillagerEntity.RandomAmount(11, 15))
                         }
                 },
                 {
                         {
-                                new VillagerEntity.EmeraldForItems(Items.COAL, new VillagerEntity.RandomAmount(16, 24)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.IRON_AXE, new VillagerEntity.RandomAmount(6, 8))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COAL, new VillagerEntity.RandomAmount(16, 24)),
+                                new VillagerEntity.EmeraldForItems(Items.IRON_AXE, new VillagerEntity.RandomAmount(6, 8))
                         },
                         {
-                                new VillagerEntity.EmeraldForItems(Items.IRON_INGOT, new VillagerEntity.RandomAmount(7, 9)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.IRON_INGOT, new VillagerEntity.RandomAmount(7, 9)),
                                 new VillagerEntity.ItemsForEmeralds(Items.IRON_SWORD, new VillagerEntity.RandomAmount(9, 10))
                         },
                         {
-                                new VillagerEntity.EmeraldForItems(Items.DIAMOND, new VillagerEntity.RandomAmount(3, 4)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.DIAMOND, new VillagerEntity.RandomAmount(3, 4)),
                                 new VillagerEntity.ItemsForEmeralds(Items.DIAMOND_SWORD, new VillagerEntity.RandomAmount(12, 15)),
                                 new VillagerEntity.ItemsForEmeralds(Items.DIAMOND_AXE, new VillagerEntity.RandomAmount(9, 12))
                         }
                 },
                 {
                         {
-                                new VillagerEntity.EmeraldForItems(Items.COAL, new VillagerEntity.RandomAmount(16, 24)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COAL, new VillagerEntity.RandomAmount(16, 24)),
                                 new VillagerEntity.ItemsForEmeralds(Items.IRON_SHOVEL, new VillagerEntity.RandomAmount(5, 7))
                         },
                         {
-                                new VillagerEntity.EmeraldForItems(Items.IRON_INGOT, new VillagerEntity.RandomAmount(7, 9)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.IRON_INGOT, new VillagerEntity.RandomAmount(7, 9)),
                                 new VillagerEntity.ItemsForEmeralds(Items.IRON_PICKAXE, new VillagerEntity.RandomAmount(9, 11))
                         },
                         {
-                                new VillagerEntity.EmeraldForItems(Items.DIAMOND, new VillagerEntity.RandomAmount(3, 4)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.DIAMOND, new VillagerEntity.RandomAmount(3, 4)),
                                 new VillagerEntity.ItemsForEmeralds(Items.DIAMOND_PICKAXE, new VillagerEntity.RandomAmount(12, 15))
                         }
                 }
@@ -315,22 +286,22 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         {
                 {
                         {
-                                new VillagerEntity.EmeraldForItems(Items.PORKCHOP, new VillagerEntity.RandomAmount(14, 18)),
-                                new VillagerEntity.EmeraldForItems(Items.CHICKEN, new VillagerEntity.RandomAmount(14, 18))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.PORKCHOP, new VillagerEntity.RandomAmount(14, 18)),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.CHICKEN, new VillagerEntity.RandomAmount(14, 18))
                         },
                         {
-                                new VillagerEntity.EmeraldForItems(Items.COAL, new VillagerEntity.RandomAmount(16, 24)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COOKED_PORKCHOP, new VillagerEntity.RandomAmount(-7, -5)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COOKED_CHICKEN, new VillagerEntity.RandomAmount(-8, -6))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.COAL, new VillagerEntity.RandomAmount(16, 24)),
+                                new VillagerEntity.EmeraldForItems(Items.COOKED_PORKCHOP, new VillagerEntity.RandomAmount(-7, -5)),
+                                new VillagerEntity.EmeraldForItems(Items.COOKED_CHICKEN, new VillagerEntity.RandomAmount(-8, -6))
                         }
                 },
                 {
                         {
-                                new VillagerEntity.EmeraldForItems(Items.LEATHER, new VillagerEntity.RandomAmount(9, 12)),
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.LEATHER_LEGGINGS, new VillagerEntity.RandomAmount(2, 4))
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(Items.LEATHER, new VillagerEntity.RandomAmount(9, 12)),
+                                new VillagerEntity.EmeraldForItems(Items.LEATHER_LEGGINGS, new VillagerEntity.RandomAmount(2, 4))
                         },
                         {new VillagerEntity.ItemsForEmeralds(Items.LEATHER_CHESTPLATE, new VillagerEntity.RandomAmount(7, 12))},
-                        {new VillagerEntity.EmeraldsForVillagerTypeItem(Items.SADDLE, new VillagerEntity.RandomAmount(8, 10))}
+                        {new VillagerEntity.EmeraldForItems(Items.SADDLE, new VillagerEntity.RandomAmount(8, 10))}
                 }
         },
         {new VillagerEntity.TradeSource[0][]}
@@ -448,7 +419,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
             return true;
         }
 
-        if (!this.isSpawnEggSameType(itemStack, (Class<? extends Entity>)this.getClass()) && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
+        if (itemStack.getItem() != Items.VILLAGER_SPAWN_EGG && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (this.traderOffers == null) {
                 this.levelUp();
             }
@@ -985,17 +956,17 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
         for (int j = 0; j < this.inventory.getSize(); j++) {
             ItemStack itemStack = this.inventory.getItem(j);
-            if (!itemStack.isEmpty()) {
-                if (itemStack.getItem() == Items.BREAD && itemStack.getSize() >= 3 * i
-                    || itemStack.getItem() == Items.POTATO && itemStack.getSize() >= 12 * i
-                    || itemStack.getItem() == Items.CARROT && itemStack.getSize() >= 12 * i
-                    || itemStack.getItem() == Items.BEETROOT && itemStack.getSize() >= 12 * i) {
-                    return true;
-                }
+            Item item = itemStack.getItem();
+            int k = itemStack.getSize();
+            if (item == Items.BREAD && k >= 3 * i
+                || item == Items.POTATO && k >= 12 * i
+                || item == Items.CARROT && k >= 12 * i
+                || item == Items.BEETROOT && k >= 12 * i) {
+                return true;
+            }
 
-                if (bl && itemStack.getItem() == Items.WHEAT && itemStack.getSize() >= 9 * i) {
-                    return true;
-                }
+            if (bl && item == Items.WHEAT && k >= 9 * i) {
+                return true;
             }
         }
 
@@ -1004,14 +975,8 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
     public boolean hasPlantableItems() {
         for (int i = 0; i < this.inventory.getSize(); i++) {
-            ItemStack itemStack = this.inventory.getItem(i);
-            if (!itemStack.isEmpty()
-                && (
-                    itemStack.getItem() == Items.WHEAT_SEEDS
-                        || itemStack.getItem() == Items.POTATO
-                        || itemStack.getItem() == Items.CARROT
-                        || itemStack.getItem() == Items.BEETROOT_SEEDS
-                )) {
+            Item item = this.inventory.getItem(i).getItem();
+            if (item == Items.WHEAT_SEEDS || item == Items.POTATO || item == Items.CARROT || item == Items.BEETROOT_SEEDS) {
                 return true;
             }
         }
@@ -1035,35 +1000,18 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     static class EmeraldForItems implements VillagerEntity.TradeSource {
-        public Item item;
-        public VillagerEntity.RandomAmount cost;
-
-        public EmeraldForItems(Item item, VillagerEntity.RandomAmount randomAmount) {
-            this.item = item;
-            this.cost = randomAmount;
-        }
-
-        @Override
-        public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
-            int i = 1;
-            if (this.cost != null) {
-                i = this.cost.pick(random);
-            }
-
-            tradeOffers.add(new TradeOffer(new ItemStack(this.item, i, 0), Items.EMERALD));
-        }
-    }
-
-    static class EmeraldsForVillagerTypeItem implements VillagerEntity.TradeSource {
         public ItemStack item;
         public VillagerEntity.RandomAmount cost;
 
-        public EmeraldsForVillagerTypeItem(Item item, VillagerEntity.RandomAmount randomAmount) {
-            this.item = new ItemStack(item);
-            this.cost = randomAmount;
+        public EmeraldForItems(Block block, VillagerEntity.RandomAmount randomAmount) {
+            this(new ItemStack(block), randomAmount);
         }
 
-        public EmeraldsForVillagerTypeItem(ItemStack itemStack, VillagerEntity.RandomAmount randomAmount) {
+        public EmeraldForItems(Item item, VillagerEntity.RandomAmount randomAmount) {
+            this(new ItemStack(item), randomAmount);
+        }
+
+        public EmeraldForItems(ItemStack itemStack, VillagerEntity.RandomAmount randomAmount) {
             this.item = itemStack;
             this.cost = randomAmount;
         }
@@ -1079,13 +1027,37 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
             ItemStack itemStack2;
             if (i < 0) {
                 itemStack = new ItemStack(Items.EMERALD);
-                itemStack2 = new ItemStack(this.item.getItem(), -i, this.item.getMetadata());
+                itemStack2 = new ItemStack(this.item.getItem(), -i);
             } else {
-                itemStack = new ItemStack(Items.EMERALD, i, 0);
-                itemStack2 = new ItemStack(this.item.getItem(), 1, this.item.getMetadata());
+                itemStack = new ItemStack(Items.EMERALD, i);
+                itemStack2 = new ItemStack(this.item.getItem());
             }
 
             tradeOffers.add(new TradeOffer(itemStack, itemStack2));
+        }
+    }
+
+    static class EmeraldsForVillagerTypeItem implements VillagerEntity.TradeSource {
+        public Item item;
+        public VillagerEntity.RandomAmount cost;
+
+        public EmeraldsForVillagerTypeItem(Block block, VillagerEntity.RandomAmount randomAmount) {
+            this(Item.byBlock(block), randomAmount);
+        }
+
+        public EmeraldsForVillagerTypeItem(Item item, VillagerEntity.RandomAmount randomAmount) {
+            this.item = item;
+            this.cost = randomAmount;
+        }
+
+        @Override
+        public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
+            int i = 1;
+            if (this.cost != null) {
+                i = this.cost.pick(random);
+            }
+
+            tradeOffers.add(new TradeOffer(new ItemStack(this.item, i), Items.EMERALD));
         }
     }
 
@@ -1127,10 +1099,8 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                 i = this.emeralds.pick(random);
             }
 
-            ItemStack itemStack = new ItemStack(Items.EMERALD, i, 0);
-            ItemStack itemStack2 = EnchantmentHelper.addRandomEnchantment(
-                random, new ItemStack(this.item.getItem(), 1, this.item.getMetadata()), 5 + random.nextInt(15), false
-            );
+            ItemStack itemStack = new ItemStack(Items.EMERALD, i);
+            ItemStack itemStack2 = EnchantmentHelper.addRandomEnchantment(random, new ItemStack(this.item.getItem()), 5 + random.nextInt(15), false);
             tradeOffers.add(new TradeOffer(itemStack, itemStack2));
         }
     }
@@ -1140,6 +1110,10 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         public VillagerEntity.RandomAmount cost;
         public ItemStack result;
         public VillagerEntity.RandomAmount amount;
+
+        public ItemsForItemsAndEmeralds(Block block, VillagerEntity.RandomAmount randomAmount, Item item, VillagerEntity.RandomAmount randomAmount2) {
+            this(Item.byBlock(block), randomAmount, item, randomAmount2);
+        }
 
         public ItemsForItemsAndEmeralds(Item item, VillagerEntity.RandomAmount randomAmount, Item item2, VillagerEntity.RandomAmount randomAmount2) {
             this.item = new ItemStack(item);
@@ -1152,13 +1126,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
             int i = this.cost.pick(random);
             int j = this.amount.pick(random);
-            tradeOffers.add(
-                new TradeOffer(
-                    new ItemStack(this.item.getItem(), i, this.item.getMetadata()),
-                    new ItemStack(Items.EMERALD),
-                    new ItemStack(this.result.getItem(), j, this.result.getMetadata())
-                )
-            );
+            tradeOffers.add(new TradeOffer(new ItemStack(this.item.getItem(), i), new ItemStack(Items.EMERALD), new ItemStack(this.result.getItem(), j)));
         }
     }
 

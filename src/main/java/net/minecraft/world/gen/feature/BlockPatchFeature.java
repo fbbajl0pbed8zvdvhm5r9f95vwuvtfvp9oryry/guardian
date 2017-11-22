@@ -33,7 +33,7 @@ public class BlockPatchFeature extends Feature {
                     for (int o = blockPos.getY() - 2; o <= blockPos.getY() + 2; o++) {
                         BlockPos blockPos2 = new BlockPos(k, o, l);
                         Block block = world.getBlockState(blockPos2).getBlock();
-                        if (block == Blocks.DIRT || block == Blocks.GRASS) {
+                        if (Block.isDirt(block) || block == Blocks.GRASS_BLOCK) {
                             world.setBlockState(blockPos2, this.block.defaultState(), 2);
                         }
                     }

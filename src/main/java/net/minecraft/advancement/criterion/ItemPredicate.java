@@ -3,6 +3,7 @@ package net.minecraft.advancement.criterion;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -18,7 +19,6 @@ import net.minecraft.util.JsonUtils;
 public class ItemPredicate {
     public static final ItemPredicate ANY = new ItemPredicate();
     private final Item item;
-    private final Integer metadata;
     private final NumberPredicate count;
     private final NumberPredicate durability;
     private final EnchantmentPredicate[] enchantments;
@@ -27,7 +27,6 @@ public class ItemPredicate {
 
     public ItemPredicate() {
         this.item = null;
-        this.metadata = null;
         this.potion = null;
         this.count = NumberPredicate.ANY;
         this.durability = NumberPredicate.ANY;
@@ -37,7 +36,6 @@ public class ItemPredicate {
 
     public ItemPredicate(
         @Nullable Item item,
-        @Nullable Integer integer,
         NumberPredicate numberPredicate,
         NumberPredicate numberPredicate2,
         EnchantmentPredicate[] enchantmentPredicates,
@@ -45,7 +43,6 @@ public class ItemPredicate {
         NbtPredicate nbtPredicate
     ) {
         this.item = item;
-        this.metadata = integer;
         this.count = numberPredicate;
         this.durability = numberPredicate2;
         this.enchantments = enchantmentPredicates;
@@ -55,10 +52,6 @@ public class ItemPredicate {
 
     public boolean matches(ItemStack itemStack) {
         if (this.item != null && itemStack.getItem() != this.item) {
-            return false;
-        }
-
-        if (this.metadata != null && itemStack.getMetadata() != this.metadata) {
             return false;
         }
 
@@ -95,7 +88,10 @@ public class ItemPredicate {
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "item");
             NumberPredicate numberPredicate = NumberPredicate.fromJson(jsonObject.get("count"));
             NumberPredicate numberPredicate2 = NumberPredicate.fromJson(jsonObject.get("durability"));
-            Integer integer = jsonObject.has("data") ? JsonUtils.getInteger(jsonObject, "data") : null;
+            if (jsonObject.has("data")) {
+                throw new JsonParseException("Disallowed data tag found");
+            }
+
             NbtPredicate nbtPredicate = NbtPredicate.fromJson(jsonObject.get("nbt"));
             Item item = null;
             if (jsonObject.has("item")) {
@@ -117,7 +113,7 @@ public class ItemPredicate {
                 potion = Potion.REGISTRY.get(identifier2);
             }
 
-            return new ItemPredicate(item, integer, numberPredicate, numberPredicate2, enchantmentPredicates, potion, nbtPredicate);
+            return new ItemPredicate(item, numberPredicate, numberPredicate2, enchantmentPredicates, potion, nbtPredicate);
         } else {
             return ANY;
         }

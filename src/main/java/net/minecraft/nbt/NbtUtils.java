@@ -2,6 +2,7 @@ package net.minecraft.nbt;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Optional;
+import com.google.common.collect.ImmutableMap;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import java.util.Map.Entry;
@@ -218,10 +219,11 @@ public final class NbtUtils {
 
     public static NbtCompound writeBlockState(NbtCompound nbtCompound, BlockState blockState) {
         nbtCompound.putString("Name", Block.REGISTRY.getKey(blockState.getBlock()).toString());
-        if (!blockState.values().isEmpty()) {
+        ImmutableMap<Property<?>, Comparable<?>> immutableMap = blockState.values();
+        if (!immutableMap.isEmpty()) {
             NbtCompound nbtCompound2 = new NbtCompound();
 
-            for (Entry<Property<?>, Comparable<?>> entry : blockState.values().entrySet()) {
+            for (Entry<Property<?>, Comparable<?>> entry : immutableMap.entrySet()) {
                 Property<?> property = entry.getKey();
                 nbtCompound2.putString(property.getName(), writeProperty(property, entry.getValue()));
             }

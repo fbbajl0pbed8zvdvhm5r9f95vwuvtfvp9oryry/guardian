@@ -43,12 +43,12 @@ public class TradeWithVillagerGoal extends GoToEntityGoal {
                         if ((item == Items.BREAD || item == Items.POTATO || item == Items.CARROT || item == Items.BEETROOT) && itemStack.getSize() > 3) {
                             int j = itemStack.getSize() / 2;
                             itemStack.decrease(j);
-                            itemStack2 = new ItemStack(item, j, itemStack.getMetadata());
+                            itemStack2 = new ItemStack(item, j);
                         } else if (item == Items.WHEAT && itemStack.getSize() > 5) {
                             int k = itemStack.getSize() / 2 / 3 * 3;
                             int l = k / 3;
                             itemStack.decrease(k);
-                            itemStack2 = new ItemStack(Items.BREAD, l, 0);
+                            itemStack2 = new ItemStack(Items.BREAD, l);
                         }
 
                         if (itemStack.isEmpty()) {

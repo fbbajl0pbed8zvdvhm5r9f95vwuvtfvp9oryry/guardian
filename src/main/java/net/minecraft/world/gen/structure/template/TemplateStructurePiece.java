@@ -49,7 +49,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     @Override
     public boolean postProcess(World world, Random random, StructureBox structureBox) {
         this.settings.setBox(structureBox);
-        this.template.place(world, this.pos, this.settings, 18);
+        this.template.place(world, this.pos, this.settings, 2);
         Map<BlockPos, String> map = this.template.filterBlocks(this.pos, this.settings);
 
         for (Entry<BlockPos, String> entry : map.entrySet()) {

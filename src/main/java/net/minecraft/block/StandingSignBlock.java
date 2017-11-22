@@ -3,7 +3,10 @@ package net.minecraft.block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class StandingSignBlock extends SignBlock {
@@ -14,23 +17,18 @@ public class StandingSignBlock extends SignBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (!world.getBlockState(blockPos.down()).getMaterial().isSolid()) {
-            this.dropItems(world, blockPos, blockState, 0);
-            world.removeBlock(blockPos);
-        }
-
-        super.neighborChanged(blockState, world, blockPos, block, blockPos2);
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+        return world.getBlockState(blockPos.down()).getMaterial().isSolid();
     }
 
     @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(ROTATION, i);
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return this.defaultState().set(ROTATION, MathHelper.floor((180.0F + blockPlaceContext.getRotation()) * 16.0F / 360.0F + 0.5) & 15);
     }
 
     @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(ROTATION);
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return direction == Direction.DOWN && !this.canBePlaced(blockState, world, blockPos) ? Blocks.AIR.defaultState() : blockState;
     }
 
     @Override

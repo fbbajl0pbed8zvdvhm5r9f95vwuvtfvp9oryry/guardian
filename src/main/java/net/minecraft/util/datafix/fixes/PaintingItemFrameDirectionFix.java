@@ -4,10 +4,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 import net.minecraft.util.math.Direction;
 
-public class PaintingItemFrameDirectionFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 111;
+public class PaintingItemFrameDirectionFix extends DataFix {
+    public PaintingItemFrameDirectionFix(int i) {
+        super(i);
     }
 
     @Override

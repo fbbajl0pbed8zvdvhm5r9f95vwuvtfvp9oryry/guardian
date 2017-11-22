@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
@@ -37,10 +38,7 @@ public class Ingredient implements Predicate<ItemStack> {
 
         for (ItemStack itemStack2 : this.items) {
             if (itemStack2.getItem() == itemStack.getItem()) {
-                int i = itemStack2.getMetadata();
-                if (i == 32767 || i == itemStack.getMetadata()) {
-                    return true;
-                }
+                return true;
             }
         }
 
@@ -61,15 +59,21 @@ public class Ingredient implements Predicate<ItemStack> {
         return this.ids;
     }
 
-    public static Ingredient of(Item item) {
-        return of(new ItemStack[]{new ItemStack(item, 1, 32767)});
-    }
-
     public static Ingredient of(Item... items) {
         ItemStack[] itemStacks = new ItemStack[items.length];
 
         for (int i = 0; i < items.length; i++) {
             itemStacks[i] = new ItemStack(items[i]);
+        }
+
+        return of(itemStacks);
+    }
+
+    public static Ingredient of(Block... blocks) {
+        ItemStack[] itemStacks = new ItemStack[blocks.length];
+
+        for (int i = 0; i < blocks.length; i++) {
+            itemStacks[i] = new ItemStack(blocks[i]);
         }
 
         return of(itemStacks);

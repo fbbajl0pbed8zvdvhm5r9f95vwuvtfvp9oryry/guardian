@@ -9,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -252,7 +251,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
             BlockState blockState = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.lastYaw, this.z));
             Block block = blockState.getBlock();
-            if (blockState.getMaterial() != Material.AIR && !this.isSilent()) {
+            if (!blockState.isAir() && !this.isSilent()) {
                 BlockSounds blockSounds = block.getSounds();
                 this.world
                     .playSound(
@@ -458,7 +457,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
                 bl = true;
                 this.lovePlayer(playerEntity);
             }
-        } else if (item == Items.GOLDEN_APPLE) {
+        } else if (item == Items.GOLDEN_APPLE || item == Items.ENCHANTED_GOLDEN_APPLE) {
             f = 10.0F;
             i = 240;
             j = 10;
@@ -559,7 +558,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
                     && !this.hasPassengers()
                     && this.random.nextInt(300) == 0
                     && this.world.getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.y) - 1, MathHelper.floor(this.z))).getBlock()
-                        == Blocks.GRASS) {
+                        == Blocks.GRASS_BLOCK) {
                     this.setEatingHay(true);
                 }
 

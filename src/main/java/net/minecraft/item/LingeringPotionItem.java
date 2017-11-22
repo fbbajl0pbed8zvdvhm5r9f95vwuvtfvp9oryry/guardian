@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.PotionEntity;
-import net.minecraft.locale.I18n;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -17,11 +16,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class LingeringPotionItem extends PotionItem {
-    @Override
-    public String getName(ItemStack itemStack) {
-        return I18n.translate(PotionUtils.getPotion(itemStack).getName("lingering_potion.effect."));
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
@@ -48,7 +42,7 @@ public class LingeringPotionItem extends PotionItem {
             world.addEntity(potionEntity);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(this));
+        playerEntity.incrementStat(Stats.USED.get(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

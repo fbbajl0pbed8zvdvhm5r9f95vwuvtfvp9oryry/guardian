@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
@@ -36,10 +35,10 @@ public class GroundPathNavigation extends PathNavigation {
 
     @Override
     public Path findPath(BlockPos blockPos) {
-        if (this.world.getBlockState(blockPos).getMaterial() == Material.AIR) {
+        if (this.world.getBlockState(blockPos).isAir()) {
             BlockPos blockPos2 = blockPos.down();
 
-            while (blockPos2.getY() > 0 && this.world.getBlockState(blockPos2).getMaterial() == Material.AIR) {
+            while (blockPos2.getY() > 0 && this.world.getBlockState(blockPos2).isAir()) {
                 blockPos2 = blockPos2.down();
             }
 
@@ -47,7 +46,7 @@ public class GroundPathNavigation extends PathNavigation {
                 return super.findPath(blockPos2.up());
             }
 
-            while (blockPos2.getY() < this.world.getHeight() && this.world.getBlockState(blockPos2).getMaterial() == Material.AIR) {
+            while (blockPos2.getY() < this.world.getHeight() && this.world.getBlockState(blockPos2).isAir()) {
                 blockPos2 = blockPos2.up();
             }
 
@@ -218,11 +217,8 @@ public class GroundPathNavigation extends PathNavigation {
         for (BlockPos blockPos : BlockPos.iterateRegion(new BlockPos(i, j, k), new BlockPos(i + l - 1, j + m - 1, k + n - 1))) {
             double f = blockPos.getX() + 0.5 - vec3d.x;
             double g = blockPos.getZ() + 0.5 - vec3d.z;
-            if (!(f * d + g * e < 0.0)) {
-                Block block = this.world.getBlockState(blockPos).getBlock();
-                if (!block.canWalkThrough(this.world, blockPos)) {
-                    return false;
-                }
+            if (!(f * d + g * e < 0.0) && !this.world.getBlockState(blockPos).canWalkThrough(this.world, blockPos)) {
+                return false;
             }
         }
 

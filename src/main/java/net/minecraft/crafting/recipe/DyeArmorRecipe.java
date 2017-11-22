@@ -6,13 +6,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.DyeColor;
+import net.minecraft.item.DyeItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class DyeArmorRecipe implements Recipe {
+public class DyeArmorRecipe implements CustomRecipe {
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         ItemStack itemStack = ItemStack.EMPTY;
@@ -29,7 +28,7 @@ public class DyeArmorRecipe implements Recipe {
 
                     itemStack = itemStack2;
                 } else {
-                    if (itemStack2.getItem() != Items.DYE) {
+                    if (!(itemStack2.getItem() instanceof DyeItem)) {
                         return false;
                     }
 
@@ -52,8 +51,9 @@ public class DyeArmorRecipe implements Recipe {
         for (int k = 0; k < craftingInventory.getSize(); k++) {
             ItemStack itemStack2 = craftingInventory.getItem(k);
             if (!itemStack2.isEmpty()) {
-                if (itemStack2.getItem() instanceof ArmorItem) {
-                    armorItem = (ArmorItem)itemStack2.getItem();
+                Item item = itemStack2.getItem();
+                if (item instanceof ArmorItem) {
+                    armorItem = (ArmorItem)item;
                     if (armorItem.getTier() != ArmorItem.Tier.CLOTH || !itemStack.isEmpty()) {
                         return ItemStack.EMPTY;
                     }
@@ -72,11 +72,11 @@ public class DyeArmorRecipe implements Recipe {
                         j++;
                     }
                 } else {
-                    if (itemStack2.getItem() != Items.DYE) {
+                    if (!(item instanceof DyeItem)) {
                         return ItemStack.EMPTY;
                     }
 
-                    float[] fs = DyeColor.byMetadata(itemStack2.getMetadata()).getTextureDiffuseColors();
+                    float[] fs = ((DyeItem)item).getColor().getTextureDiffuseColors();
                     int m = (int)(fs[0] * 255.0F);
                     int n = (int)(fs[1] * 255.0F);
                     int o = (int)(fs[2] * 255.0F);
@@ -106,30 +106,6 @@ public class DyeArmorRecipe implements Recipe {
         u = (u << 8) + r;
         armorItem.setColor(itemStack, u);
         return itemStack;
-    }
-
-    @Override
-    public ItemStack getResult() {
-        return ItemStack.EMPTY;
-    }
-
-    @Override
-    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
-        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
-
-        for (int i = 0; i < defaultedList.size(); i++) {
-            ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack.getItem().hasRecipeRemainder()) {
-                defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
-            }
-        }
-
-        return defaultedList;
-    }
-
-    @Override
-    public boolean isSpecial() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)

@@ -1,11 +1,20 @@
 package net.minecraft.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.living.player.PlayerEntity;
 
 public class ShulkerBoxItem extends BlockItem {
     public ShulkerBoxItem(Block block) {
         super(block);
-        this.setMaxStackSize(1);
+    }
+
+    @Nullable
+    @Override
+    protected BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        PlayerEntity playerEntity = blockPlaceContext.getPlayer();
+        return playerEntity != null && !playerEntity.canUseMasterBlocks() ? null : super.getPlacementState(blockPlaceContext);
     }
 }
 

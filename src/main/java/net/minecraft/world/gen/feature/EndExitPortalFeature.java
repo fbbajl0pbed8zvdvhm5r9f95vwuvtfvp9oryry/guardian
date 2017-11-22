@@ -2,7 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.TorchBlock;
+import net.minecraft.block.WallTorchBlock;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -49,7 +49,7 @@ public class EndExitPortalFeature extends Feature {
         BlockPos blockPos2 = blockPos.up(2);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            this.setBlockState(world, blockPos2.offset(direction), Blocks.TORCH.defaultState().set(TorchBlock.FACING, direction));
+            this.setBlockState(world, blockPos2.offset(direction), Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, direction));
         }
 
         return true;

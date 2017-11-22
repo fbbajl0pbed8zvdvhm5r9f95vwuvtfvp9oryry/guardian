@@ -52,6 +52,7 @@ public class WorldChunk {
     public final int chunkX;
     public final int chunkZ;
     private boolean recheckGaps;
+    private final UpgradeData upgradeData;
     private final Map<BlockPos, BlockEntity> blockEntities = Maps.newHashMap();
     private final TypeInstanceMultiMap<Entity>[] entities;
     private boolean terrainPopulated;
@@ -67,10 +68,15 @@ public class WorldChunk {
     public boolean removed;
 
     public WorldChunk(World world, int i, int j) {
+        this(world, i, j, UpgradeData.EMPTY);
+    }
+
+    public WorldChunk(World world, int i, int j, UpgradeData upgradeData) {
         this.entities = new TypeInstanceMultiMap[16];
         this.world = world;
         this.chunkX = i;
         this.chunkZ = j;
+        this.upgradeData = upgradeData;
         this.heightMap = new int[256];
 
         for (int k = 0; k < this.entities.length; k++) {
@@ -90,7 +96,7 @@ public class WorldChunk {
             for (int m = 0; m < 16; m++) {
                 for (int n = 0; n < 256; n++) {
                     BlockState blockState = blockStateStorage.get(l, n, m);
-                    if (blockState.getMaterial() != Material.AIR) {
+                    if (!blockState.isAir()) {
                         int o = n >> 4;
                         if (this.sections[o] == EMPTY) {
                             this.sections[o] = new WorldChunkSection(o << 4, bl);
@@ -416,7 +422,7 @@ public class WorldChunk {
         WorldChunkSection worldChunkSection = this.sections[j >> 4];
         boolean bl = false;
         if (worldChunkSection == EMPTY) {
-            if (block == Blocks.AIR) {
+            if (blockState.isAir()) {
                 return null;
             }
 
@@ -426,12 +432,10 @@ public class WorldChunk {
         }
 
         worldChunkSection.setBlockState(i, j & 15, k, blockState);
-        if (block2 != block) {
-            if (!this.world.isClient) {
-                block2.onRemoved(this.world, blockPos, blockState2);
-            } else if (block2 instanceof BlockEntityProvider) {
-                this.world.removeBlockEntity(blockPos);
-            }
+        if (!this.world.isClient) {
+            blockState2.onRemoved(this.world, blockPos, blockState);
+        } else if (block2 != block && block2 instanceof BlockEntityProvider) {
+            this.world.removeBlockEntity(blockPos);
         }
 
         if (worldChunkSection.getBlockState(i, j & 15, k).getBlock() != block) {
@@ -463,18 +467,16 @@ public class WorldChunk {
             }
         }
 
-        if (!this.world.isClient && block2 != block) {
-            block.onAdded(this.world, blockPos, blockState);
+        if (!this.world.isClient) {
+            blockState.onAdded(this.world, blockPos, blockState2);
         }
 
         if (block instanceof BlockEntityProvider) {
             BlockEntity blockEntity2 = this.getBlockEntity(blockPos, WorldChunk.BlockEntityCreationType.CHECK);
             if (blockEntity2 == null) {
-                blockEntity2 = ((BlockEntityProvider)block).createBlockEntity(this.world, block.getMetadataFromState(blockState));
+                blockEntity2 = ((BlockEntityProvider)block).createBlockEntity(this.world);
                 this.world.setBlockEntity(blockPos, blockEntity2);
-            }
-
-            if (blockEntity2 != null) {
+            } else {
                 blockEntity2.clearBlockCache();
             }
         }
@@ -589,9 +591,7 @@ public class WorldChunk {
     private BlockEntity createBlockEntity(BlockPos blockPos) {
         BlockState blockState = this.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        return !block.hasBlockEntity()
-            ? null
-            : ((BlockEntityProvider)block).createBlockEntity(this.world, blockState.getBlock().getMetadataFromState(blockState));
+        return !block.hasBlockEntity() ? null : ((BlockEntityProvider)block).createBlockEntity(this.world);
     }
 
     @Nullable
@@ -756,6 +756,8 @@ public class WorldChunk {
                 worldChunk5.populate(chunkGenerator);
             }
         }
+
+        this.upgradeData.upgrade(this, chunkSource);
     }
 
     protected void populate(ChunkGenerator chunkGenerator) {
@@ -945,7 +947,7 @@ public class WorldChunk {
                 for (int m = 0; m < 16; m++) {
                     BlockPos blockPos2 = blockPos.add(k, (j << 4) + m, l);
                     boolean bl = m == 0 || m == 15 || k == 0 || k == 15 || l == 0 || l == 15;
-                    if (this.sections[j] == EMPTY && bl || this.sections[j] != EMPTY && this.sections[j].getBlockState(k, m, l).getMaterial() == Material.AIR) {
+                    if (this.sections[j] == EMPTY && bl || this.sections[j] != EMPTY && this.sections[j].getBlockState(k, m, l).isAir()) {
                         for (Direction direction : Direction.values()) {
                             BlockPos blockPos3 = blockPos2.offset(direction);
                             if (this.world.getBlockState(blockPos3).getLight() > 0) {
@@ -1121,6 +1123,10 @@ public class WorldChunk {
 
     public void setInhabitedTime(long l) {
         this.inhabitedTime = l;
+    }
+
+    public UpgradeData getUpgradeData() {
+        return this.upgradeData;
     }
 
     public enum BlockEntityCreationType {

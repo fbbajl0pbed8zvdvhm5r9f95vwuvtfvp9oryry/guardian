@@ -2,12 +2,12 @@ package net.minecraft.client.tutorial;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.toast.TutorialToast;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -34,12 +34,22 @@ public class CraftPlanksTutorialStep implements TutorialStep {
             if (this.ticks == 1) {
                 LocalClientPlayerEntity localClientPlayerEntity = this.tutorial.getMinecraft().player;
                 if (localClientPlayerEntity != null) {
-                    if (localClientPlayerEntity.inventory.contains(new ItemStack(Blocks.PLANKS))) {
+                    if (localClientPlayerEntity.inventory.contains(new ItemStack(Blocks.OAK_PLANKS))
+                        || localClientPlayerEntity.inventory.contains(new ItemStack(Blocks.SPRUCE_PLANKS))
+                        || localClientPlayerEntity.inventory.contains(new ItemStack(Blocks.BIRCH_PLANKS))
+                        || localClientPlayerEntity.inventory.contains(new ItemStack(Blocks.JUNGLE_PLANKS))
+                        || localClientPlayerEntity.inventory.contains(new ItemStack(Blocks.ACACIA_PLANKS))
+                        || localClientPlayerEntity.inventory.contains(new ItemStack(Blocks.DARK_OAK_PLANKS))) {
                         this.tutorial.setStep(TutorialSteps.NONE);
                         return;
                     }
 
-                    if (wasPreviouslyCompleted(localClientPlayerEntity)) {
+                    if (wasPreviouslyCompleted(localClientPlayerEntity, Blocks.OAK_PLANKS)
+                        || wasPreviouslyCompleted(localClientPlayerEntity, Blocks.SPRUCE_PLANKS)
+                        || wasPreviouslyCompleted(localClientPlayerEntity, Blocks.BIRCH_PLANKS)
+                        || wasPreviouslyCompleted(localClientPlayerEntity, Blocks.JUNGLE_PLANKS)
+                        || wasPreviouslyCompleted(localClientPlayerEntity, Blocks.ACACIA_PLANKS)
+                        || wasPreviouslyCompleted(localClientPlayerEntity, Blocks.DARK_OAK_PLANKS)) {
                         this.tutorial.setStep(TutorialSteps.NONE);
                         return;
                     }
@@ -63,14 +73,18 @@ public class CraftPlanksTutorialStep implements TutorialStep {
 
     @Override
     public void onPickUpItem(ItemStack itemStack) {
-        if (itemStack.getItem() == Item.byBlock(Blocks.PLANKS)) {
+        if (itemStack.getItem() == Item.byBlock(Blocks.OAK_PLANKS)
+            || itemStack.getItem() == Item.byBlock(Blocks.SPRUCE_PLANKS)
+            || itemStack.getItem() == Item.byBlock(Blocks.BIRCH_PLANKS)
+            || itemStack.getItem() == Item.byBlock(Blocks.JUNGLE_PLANKS)
+            || itemStack.getItem() == Item.byBlock(Blocks.ACACIA_PLANKS)
+            || itemStack.getItem() == Item.byBlock(Blocks.DARK_OAK_PLANKS)) {
             this.tutorial.setStep(TutorialSteps.NONE);
         }
     }
 
-    public static boolean wasPreviouslyCompleted(LocalClientPlayerEntity localClientPlayerEntity) {
-        Stat stat = Stats.itemCrafted(Item.byBlock(Blocks.PLANKS));
-        return stat != null && localClientPlayerEntity.getStats().get(stat) > 0;
+    public static boolean wasPreviouslyCompleted(LocalClientPlayerEntity localClientPlayerEntity, Block block) {
+        return localClientPlayerEntity.getStats().get(Stats.CRAFTED.get(Item.byBlock(block))) > 0;
     }
 }
 

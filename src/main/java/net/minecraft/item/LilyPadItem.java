@@ -18,9 +18,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
-public class LilyPadItem extends PlantBlockItem {
+public class LilyPadItem extends BlockItem {
     public LilyPadItem(Block block) {
-        super(block, false);
+        super(block);
     }
 
     @Override
@@ -49,7 +49,7 @@ public class LilyPadItem extends PlantBlockItem {
                     itemStack.decrease(1);
                 }
 
-                playerEntity.incrementStat(Stats.itemUsed(this));
+                playerEntity.incrementStat(Stats.USED.get(this));
                 world.playSound(playerEntity, blockPos, SoundEvents.BLOCK_WATERLILY_PLACE, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
             }

@@ -10,13 +10,13 @@ import org.apache.commons.lang3.StringUtils;
 public class ModelIdentifier extends Identifier {
     private final String variant;
 
-    protected ModelIdentifier(int i, String... strings) {
-        super(0, strings[0], strings[1]);
+    protected ModelIdentifier(String[] strings) {
+        super(strings);
         this.variant = StringUtils.isEmpty(strings[2]) ? "normal" : strings[2].toLowerCase(Locale.ROOT);
     }
 
     public ModelIdentifier(String string) {
-        this(0, splitModelIdentifier(string));
+        this(splitModelIdentifier(string));
     }
 
     public ModelIdentifier(Identifier identifier, String string) {
@@ -24,7 +24,7 @@ public class ModelIdentifier extends Identifier {
     }
 
     public ModelIdentifier(String string, String string2) {
-        this(0, splitModelIdentifier(string + '#' + (string2 == null ? "normal" : string2)));
+        this(splitModelIdentifier(string + '#' + (string2 == null ? "normal" : string2)));
     }
 
     protected static String[] splitModelIdentifier(String string) {
@@ -38,7 +38,7 @@ public class ModelIdentifier extends Identifier {
             }
         }
 
-        System.arraycopy(Identifier.splitIdentifier(string2), 0, strings, 0, 2);
+        System.arraycopy(Identifier.splitIdentifier(string2, ':'), 0, strings, 0, 2);
         return strings;
     }
 

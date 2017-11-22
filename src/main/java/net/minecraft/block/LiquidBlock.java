@@ -1,10 +1,11 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
@@ -17,7 +18,6 @@ import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -26,30 +26,24 @@ import net.minecraft.world.WorldView;
 
 public abstract class LiquidBlock extends Block {
     public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 15);
+    public static final VoxelShape FULL_LIQUID_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.8888889F, 1.0);
 
     protected LiquidBlock(Material material) {
-        super(material);
+        super(material, material.getColor(), false);
         this.setDefaultState(this.stateDefinition.any().set(LEVEL, 0));
         this.setTicksRandomly(true);
+        if (material == Material.WATER) {
+            this.useNeighborLight = false;
+        }
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return FULL_BLOCK_SHAPE;
-    }
-
-    @Nullable
-    @Override
-    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return EMPTY_BLOCK_SHAPE;
-    }
-
-    @Override
-    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return this.material != Material.LAVA;
     }
 
-    public static float getHeightLoss(int i) {
+    public static float getHeightLoss(BlockState blockState) {
+        int i = blockState.get(LEVEL);
         if (i >= 8) {
             i = 0;
         }
@@ -103,12 +97,15 @@ public abstract class LiquidBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        if (worldView.getBlockState(blockPos.offset(direction)).getMaterial() == this.material) {
+    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
+        if (blockState2.getBlock() instanceof LiquidBlock && blockState2.getMaterial() == blockState.getMaterial()) {
             return false;
-        } else {
-            return direction == Direction.UP ? true : super.shouldRenderFace(blockState, worldView, blockPos, direction);
         }
+
+        BlockPos blockPos2 = blockPos.offset(direction);
+        VoxelShape voxelShape = worldView.getBlockState(blockPos2).getOcclusionShape(worldView, blockPos2);
+        return !VoxelShapes.isSideCovered(FULL_LIQUID_SHAPE, voxelShape, direction);
     }
 
     @Environment(EnvType.CLIENT)
@@ -131,13 +128,8 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
-    }
-
-    @Override
-    public int getBaseDropCount(Random random) {
-        return 0;
     }
 
     protected Vec3d getFlow(WorldView worldView, BlockPos blockPos, BlockState blockState) {
@@ -199,6 +191,13 @@ public abstract class LiquidBlock extends Block {
         }
     }
 
+    @Override
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState2.getBlock() != blockState.getBlock()) {
+            this.checkSpreadCollisions(world, blockPos, blockState);
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
@@ -243,12 +242,10 @@ public abstract class LiquidBlock extends Block {
             }
         }
 
-        if (this.material == Material.LAVA
-            && world.getBlockState(blockPos.up()).getMaterial() == Material.AIR
-            && !world.getBlockState(blockPos.up()).isSolidRender()) {
+        if (this.material == Material.LAVA && world.getBlockState(blockPos.up()).isAir() && !world.getBlockState(blockPos.up()).isSolidRender()) {
             if (random.nextInt(100) == 0) {
                 double g = d + random.nextFloat();
-                double h = e + blockState.getShape(world, blockPos).maxY;
+                double h = e + 1.0;
                 double j = f + random.nextFloat();
                 world.addParticle(ParticleTypes.LAVA, g, h, j, 0.0, 0.0, 0.0);
                 world.playSound(
@@ -282,11 +279,6 @@ public abstract class LiquidBlock extends Block {
     public static float getFlowAngle(WorldView worldView, BlockPos blockPos, Material material, BlockState blockState) {
         Vec3d vec3d = getFlowing(material).getFlow(worldView, blockPos, blockState);
         return vec3d.x == 0.0 && vec3d.z == 0.0 ? -1000.0F : (float)MathHelper.fastAtan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
-    }
-
-    @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        this.checkSpreadCollisions(world, blockPos, blockState);
     }
 
     @Override
@@ -338,25 +330,15 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(LEVEL, i);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(LEVEL);
-    }
-
-    @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, LEVEL);
     }
 
     public static FlowingLiquidBlock getFlowing(Material material) {
         if (material == Material.WATER) {
-            return Blocks.FLOWING_WATER;
+            return (FlowingLiquidBlock)Blocks.FLOWING_WATER;
         } else if (material == Material.LAVA) {
-            return Blocks.FLOWING_LAVA;
+            return (FlowingLiquidBlock)Blocks.FLOWING_LAVA;
         } else {
             throw new IllegalArgumentException("Invalid material");
         }
@@ -364,9 +346,9 @@ public abstract class LiquidBlock extends Block {
 
     public static LiquidSourceBlock getSource(Material material) {
         if (material == Material.WATER) {
-            return Blocks.WATER;
+            return (LiquidSourceBlock)Blocks.WATER;
         } else if (material == Material.LAVA) {
-            return Blocks.LAVA;
+            return (LiquidSourceBlock)Blocks.LAVA;
         } else {
             throw new IllegalArgumentException("Invalid material");
         }
@@ -374,7 +356,7 @@ public abstract class LiquidBlock extends Block {
 
     public static float getHeight(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         int i = blockState.get(LEVEL);
-        return (i & 7) == 0 && worldView.getBlockState(blockPos.up()).getMaterial() == Material.WATER ? 1.0F : 1.0F - getHeightLoss(i);
+        return (i & 7) == 0 && worldView.getBlockState(blockPos.up()).getMaterial() == Material.WATER ? 1.0F : 1.0F - getHeightLoss(blockState);
     }
 
     public static float getHeightY(BlockState blockState, WorldView worldView, BlockPos blockPos) {

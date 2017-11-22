@@ -63,7 +63,7 @@ public class WorldData {
     private int borderWarningBlocks = 5;
     private int borderWarningTime = 15;
     private Set<String> disabledDataPacks = Sets.newHashSet();
-    private Set<String> enabledDataPacks = Sets.newHashSet();
+    private Set<String> enabledDataPacks = Sets.newLinkedHashSet();
     private final Map<DimensionType, NbtCompound> dimensionData = Maps.newEnumMap(DimensionType.class);
     private GameRules gameRules = new GameRules();
 
@@ -296,11 +296,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "17w46a");
-        nbtCompound3.putInt("Id", 1449);
+        nbtCompound3.putString("Name", "17w47a");
+        nbtCompound3.putInt("Id", 1451);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1449);
+        nbtCompound.putInt("DataVersion", 1451);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());

@@ -7,11 +7,8 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FlowerBlock;
-import net.minecraft.block.SandBlock;
-import net.minecraft.block.TallPlantBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
@@ -79,7 +76,7 @@ public abstract class Biome {
     private final boolean rainy;
     @Nullable
     private final String parent;
-    public BlockState surfaceBlock = Blocks.GRASS.defaultState();
+    public BlockState surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
     public BlockState subsurfaceBlock = Blocks.DIRT.defaultState();
     public FeatureDecorator decorator;
     protected List<Biome.SpawnEntry> monsterEntries = Lists.newArrayList();
@@ -141,11 +138,11 @@ public abstract class Biome {
     }
 
     public Feature pickPlant(Random random) {
-        return new TallPlantFeature(TallPlantBlock.Type.GRASS);
+        return new TallPlantFeature(Blocks.GRASS.defaultState());
     }
 
-    public FlowerBlock.Type getRandomFlower(Random random, BlockPos blockPos) {
-        return random.nextInt(3) > 0 ? FlowerBlock.Type.DANDELION : FlowerBlock.Type.POPPY;
+    public BlockState getRandomFlower(Random random, BlockPos blockPos) {
+        return random.nextInt(3) > 0 ? Blocks.DANDELION.defaultState() : Blocks.POPPY.defaultState();
     }
 
     @Environment(EnvType.CLIENT)
@@ -232,9 +229,9 @@ public abstract class Biome {
                 blockStateStorage.set(o, p, n, BEDROCK);
             } else {
                 BlockState blockState3 = blockStateStorage.get(o, p, n);
-                if (blockState3.getMaterial() == Material.AIR) {
+                if (blockState3.isAir()) {
                     l = -1;
-                } else if (blockState3.getBlock() == Blocks.STONE) {
+                } else if (Block.isStone(blockState3.getBlock())) {
                     if (l == -1) {
                         if (m <= 0) {
                             blockState = AIR;
@@ -244,7 +241,7 @@ public abstract class Biome {
                             blockState2 = this.subsurfaceBlock;
                         }
 
-                        if (p < k && (blockState == null || blockState.getMaterial() == Material.AIR)) {
+                        if (p < k && (blockState == null || blockState.isAir())) {
                             if (this.getTemperature(mutable.set(i, p, j)) < 0.15F) {
                                 blockState = ICE;
                             } else {
@@ -265,9 +262,9 @@ public abstract class Biome {
                     } else if (l > 0) {
                         l--;
                         blockStateStorage.set(o, p, n, blockState2);
-                        if (l == 0 && blockState2.getBlock() == Blocks.SAND && m > 1) {
+                        if (l == 0 && m > 1 && blockState2.getBlock() == Blocks.SAND || blockState2.getBlock() == Blocks.RED_SAND) {
                             l = random.nextInt(4) + Math.max(0, p - 63);
-                            blockState2 = blockState2.get(SandBlock.VARIANT) == SandBlock.Variant.RED_SAND ? RED_SANDSTONE : SANDSTONE;
+                            blockState2 = blockState2.getBlock() == Blocks.RED_SAND ? RED_SANDSTONE : SANDSTONE;
                         }
                     }
                 }

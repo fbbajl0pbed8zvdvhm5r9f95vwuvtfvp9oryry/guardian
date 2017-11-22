@@ -10,10 +10,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.datafix.DataFix;
 
-public class WrittenBookPagesStrictJsonFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 165;
+public class WrittenBookPagesStrictJsonFix extends DataFix {
+    public WrittenBookPagesStrictJsonFix(int i) {
+        super(i);
     }
 
     @Override

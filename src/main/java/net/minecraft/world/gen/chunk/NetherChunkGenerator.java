@@ -5,7 +5,6 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.predicate.BlockPredicate;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -57,8 +56,8 @@ public class NetherChunkGenerator implements ChunkGenerator {
     private final Feature magmaVein = new VeinFeature(Blocks.MAGMA.defaultState(), 33, BlockPredicate.of(Blocks.NETHERRACK));
     private final LiquidPocketFeature exposedLavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, true);
     private final LiquidPocketFeature lavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, false);
-    private final PlantFeature brownMushroom = new PlantFeature(Blocks.BROWN_MUSHROOM);
-    private final PlantFeature redMushroom = new PlantFeature(Blocks.RED_MUSHROOM);
+    private final PlantFeature brownMushroom = new PlantFeature(Blocks.BROWN_MUSHROOM.defaultState());
+    private final PlantFeature redMushroom = new PlantFeature(Blocks.RED_MUSHROOM.defaultState());
     private final FortressStructure fortress = new FortressStructure();
     private final Generator cave = new NetherCaveCarver();
     double[] perlinNoiseBuffer;
@@ -164,41 +163,43 @@ public class NetherChunkGenerator implements ChunkGenerator {
                 for (int p = 127; p >= 0; p--) {
                     if (p < 127 - this.random.nextInt(5) && p > this.random.nextInt(5)) {
                         BlockState blockState3 = blockStateStorage.get(m, p, l);
-                        if (blockState3.getBlock() == null || blockState3.getMaterial() == Material.AIR) {
-                            o = -1;
-                        } else if (blockState3.getBlock() == Blocks.NETHERRACK) {
-                            if (o == -1) {
-                                if (n <= 0) {
-                                    blockState = AIR;
-                                    blockState2 = NETHERRACK;
-                                } else if (p >= k - 4 && p <= k + 1) {
-                                    blockState = NETHERRACK;
-                                    blockState2 = NETHERRACK;
-                                    if (bl2) {
-                                        blockState = GRAVEL;
+                        if (blockState3.getBlock() != null && !blockState3.isAir()) {
+                            if (blockState3.getBlock() == Blocks.NETHERRACK) {
+                                if (o == -1) {
+                                    if (n <= 0) {
+                                        blockState = AIR;
                                         blockState2 = NETHERRACK;
+                                    } else if (p >= k - 4 && p <= k + 1) {
+                                        blockState = NETHERRACK;
+                                        blockState2 = NETHERRACK;
+                                        if (bl2) {
+                                            blockState = GRAVEL;
+                                            blockState2 = NETHERRACK;
+                                        }
+
+                                        if (bl) {
+                                            blockState = SOUL_SAND;
+                                            blockState2 = SOUL_SAND;
+                                        }
                                     }
 
-                                    if (bl) {
-                                        blockState = SOUL_SAND;
-                                        blockState2 = SOUL_SAND;
+                                    if (p < k && (blockState == null || blockState.isAir())) {
+                                        blockState = LAVA;
                                     }
-                                }
 
-                                if (p < k && (blockState == null || blockState.getMaterial() == Material.AIR)) {
-                                    blockState = LAVA;
-                                }
-
-                                o = n;
-                                if (p >= k - 1) {
-                                    blockStateStorage.set(m, p, l, blockState);
-                                } else {
+                                    o = n;
+                                    if (p >= k - 1) {
+                                        blockStateStorage.set(m, p, l, blockState);
+                                    } else {
+                                        blockStateStorage.set(m, p, l, blockState2);
+                                    }
+                                } else if (o > 0) {
+                                    o--;
                                     blockStateStorage.set(m, p, l, blockState2);
                                 }
-                            } else if (o > 0) {
-                                o--;
-                                blockStateStorage.set(m, p, l, blockState2);
                             }
+                        } else {
+                            o = -1;
                         }
                     } else {
                         blockStateStorage.set(m, p, l, BEDROCK);

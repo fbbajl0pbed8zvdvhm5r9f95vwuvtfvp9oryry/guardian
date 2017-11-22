@@ -22,7 +22,7 @@ public class PrimedTntEntity extends Entity {
         this.setSize(0.98F, 0.98F);
     }
 
-    public PrimedTntEntity(World world, double d, double e, double f, LivingEntity livingEntity) {
+    public PrimedTntEntity(World world, double d, double e, double f, @Nullable LivingEntity livingEntity) {
         this(world);
         this.setPosition(d, e, f);
         float g = (float)(Math.random() * (float) (Math.PI * 2));

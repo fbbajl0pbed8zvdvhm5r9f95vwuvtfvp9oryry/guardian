@@ -1,11 +1,9 @@
 package net.minecraft.entity.ai.goal;
 
-import com.google.common.collect.Sets;
-import java.util.Set;
+import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class TemptGoal extends Goal {
@@ -19,17 +17,17 @@ public class TemptGoal extends Goal {
     private PlayerEntity player;
     private int delay;
     private boolean active;
-    private final Set<Item> temptingItems;
+    private final Ingredient temptingItems;
     private final boolean scaredByMovement;
 
-    public TemptGoal(PathFinderMobEntity pathFinderMobEntity, double d, Item item, boolean bl) {
-        this(pathFinderMobEntity, d, bl, Sets.newHashSet(item));
+    public TemptGoal(PathFinderMobEntity pathFinderMobEntity, double d, Ingredient ingredient, boolean bl) {
+        this(pathFinderMobEntity, d, bl, ingredient);
     }
 
-    public TemptGoal(PathFinderMobEntity pathFinderMobEntity, double d, boolean bl, Set<Item> set) {
+    public TemptGoal(PathFinderMobEntity pathFinderMobEntity, double d, boolean bl, Ingredient ingredient) {
         this.mob = pathFinderMobEntity;
         this.speed = d;
-        this.temptingItems = set;
+        this.temptingItems = ingredient;
         this.scaredByMovement = bl;
         this.setControls(3);
         if (!(pathFinderMobEntity.getNavigation() instanceof GroundPathNavigation)) {
@@ -49,7 +47,7 @@ public class TemptGoal extends Goal {
     }
 
     protected boolean isTempting(ItemStack itemStack) {
-        return this.temptingItems.contains(itemStack.getItem());
+        return this.temptingItems.apply(itemStack);
     }
 
     @Override

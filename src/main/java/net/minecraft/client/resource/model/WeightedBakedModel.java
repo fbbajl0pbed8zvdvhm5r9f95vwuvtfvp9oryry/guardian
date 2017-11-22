@@ -4,6 +4,7 @@ import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -26,13 +27,9 @@ public class WeightedBakedModel implements BakedModel {
         this.defaultModel = list.get(0).model;
     }
 
-    private BakedModel pick(long l) {
-        return WeightedPicker.pick(this.entries, Math.abs((int)l >> 16) % this.totalWeight).model;
-    }
-
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, long l) {
-        return this.pick(l).getQuads(blockState, direction, l);
+    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random) {
+        return WeightedPicker.pick(this.entries, random.nextInt(this.totalWeight)).model.getQuads(blockState, direction, random);
     }
 
     @Override

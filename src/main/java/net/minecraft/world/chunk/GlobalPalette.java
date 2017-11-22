@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.network.PacketByteBuf;
 
 public class GlobalPalette implements Palette {
@@ -23,17 +24,19 @@ public class GlobalPalette implements Palette {
     @Environment(EnvType.CLIENT)
     @Override
     public void read(PacketByteBuf packetByteBuf) {
-        packetByteBuf.readVarInt();
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) {
-        packetByteBuf.writeVarInt(0);
     }
 
     @Override
     public int getSerializedSize() {
         return PacketByteBuf.getVarIntSizeBytes(0);
+    }
+
+    @Override
+    public void read(NbtList nbtList) {
     }
 }
 

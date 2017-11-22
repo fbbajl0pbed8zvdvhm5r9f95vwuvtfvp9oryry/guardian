@@ -56,11 +56,7 @@ public class EnchantedBookItem extends Item {
             nbtList.addElement(nbtCompound2);
         }
 
-        if (!itemStack.hasNbt()) {
-            itemStack.setNbt(new NbtCompound());
-        }
-
-        itemStack.getNbt().put("StoredEnchantments", nbtList);
+        itemStack.getOrCreateNbt().put("StoredEnchantments", nbtList);
     }
 
     @Environment(EnvType.CLIENT)

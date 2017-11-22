@@ -2,16 +2,15 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -19,44 +18,28 @@ import net.minecraft.world.WorldView;
 
 public class StemBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
-    public static final DirectionProperty FACING = TorchBlock.FACING;
-    private final Block plant;
-    protected static final Box[] SHAPES = new Box[]{
-        new Box(0.375, 0.0, 0.375, 0.625, 0.125, 0.625),
-        new Box(0.375, 0.0, 0.375, 0.625, 0.25, 0.625),
-        new Box(0.375, 0.0, 0.375, 0.625, 0.375, 0.625),
-        new Box(0.375, 0.0, 0.375, 0.625, 0.5, 0.625),
-        new Box(0.375, 0.0, 0.375, 0.625, 0.625, 0.625),
-        new Box(0.375, 0.0, 0.375, 0.625, 0.75, 0.625),
-        new Box(0.375, 0.0, 0.375, 0.625, 0.875, 0.625),
-        new Box(0.375, 0.0, 0.375, 0.625, 1.0, 0.625)
+    protected static final VoxelShape[] SHAPES = new VoxelShape[]{
+        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.125, 0.625),
+        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.25, 0.625),
+        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.375, 0.625),
+        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.5, 0.625),
+        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.625, 0.625),
+        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.75, 0.625),
+        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.875, 0.625),
+        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 1.0, 0.625)
     };
+    private final GrowableBlock plant;
 
-    protected StemBlock(Block block) {
-        this.setDefaultState(this.stateDefinition.any().set(AGE, 0).set(FACING, Direction.UP));
-        this.plant = block;
+    protected StemBlock(GrowableBlock growableBlock) {
+        this.plant = growableBlock;
+        this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(null);
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPES[blockState.get(AGE)];
-    }
-
-    @Override
-    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        int i = blockState.get(AGE);
-        blockState = blockState.set(FACING, Direction.UP);
-
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (worldView.getBlockState(blockPos.offset(direction)).getBlock() == this.plant && i == 7) {
-                blockState = blockState.set(FACING, direction);
-                break;
-            }
-        }
-
-        return blockState;
     }
 
     @Override
@@ -65,8 +48,8 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        super.tick(world, blockPos, blockState, random);
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        super.tick(blockState, world, blockPos, random);
         if (world.getRawBrightness(blockPos.up()) >= 9) {
             float f = WheatBlock.getGrowthSpeed(this, world, blockPos);
             if (random.nextInt((int)(25.0F / f) + 1) == 0) {
@@ -75,31 +58,21 @@ public class StemBlock extends PlantBlock implements Fertilizable {
                     blockState = blockState.set(AGE, i + 1);
                     world.setBlockState(blockPos, blockState, 2);
                 } else {
-                    for (Direction direction : Direction.Plane.HORIZONTAL) {
-                        if (world.getBlockState(blockPos.offset(direction)).getBlock() == this.plant) {
-                            return;
-                        }
-                    }
-
-                    blockPos = blockPos.offset(Direction.Plane.HORIZONTAL.pick(random));
-                    Block block = world.getBlockState(blockPos.down()).getBlock();
-                    if (world.getBlockState(blockPos).getBlock().material == Material.AIR
-                        && (block == Blocks.FARMLAND || block == Blocks.DIRT || block == Blocks.GRASS)) {
-                        world.setBlockState(blockPos, this.plant.defaultState());
+                    Direction direction = Direction.Plane.HORIZONTAL.pick(random);
+                    BlockPos blockPos2 = blockPos.offset(direction);
+                    Block block = world.getBlockState(blockPos2.down()).getBlock();
+                    if (world.getBlockState(blockPos2).isAir() && (block == Blocks.FARMLAND || Block.isDirt(block) || block == Blocks.GRASS_BLOCK)) {
+                        world.setBlockState(blockPos2, this.plant.defaultState());
+                        world.setBlockState(blockPos, this.plant.getAttachedPlantStem().defaultState().set(HorizontalFacingBlock.FACING, direction));
                     }
                 }
             }
         }
     }
 
-    public void grow(World world, BlockPos blockPos, BlockState blockState) {
-        int i = blockState.get(AGE) + MathHelper.nextInt(world.random, 2, 5);
-        world.setBlockState(blockPos, blockState.set(AGE, Math.min(7, i)), 2);
-    }
-
     @Override
-    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
-        super.dropItems(world, blockPos, blockState, f, i);
+    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
+        super.dropItems(blockState, world, blockPos, f, i);
         if (!world.isClient) {
             Item item = this.getSeedsItem();
             if (item != null) {
@@ -124,7 +97,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
     }
 
@@ -146,22 +119,17 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
-        this.grow(world, blockPos, blockState);
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(AGE, i);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(AGE);
+        int i = Math.min(7, blockState.get(AGE) + MathHelper.nextInt(world.random, 2, 5));
+        BlockState blockState2 = blockState.set(AGE, i);
+        world.setBlockState(blockPos, blockState2, 2);
+        if (i == 7) {
+            blockState2.tick(world, blockPos, world.random);
+        }
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, AGE, FACING);
+        return new StateDefinition(this, AGE);
     }
 }
 

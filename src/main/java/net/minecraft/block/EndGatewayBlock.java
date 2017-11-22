@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -12,34 +11,19 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class EndGatewayBlock extends BlockWithBlockEntity {
     protected EndGatewayBlock(Material material) {
-        super(material);
+        super(material, material.getColor(), false);
         this.setLight(1.0F);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockEntity createBlockEntity(World world) {
         return new EndGatewayBlockEntity();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
-        Block block = blockState2.getBlock();
-        return !blockState2.isSolidRender() && block != Blocks.END_GATEWAY;
-    }
-
-    @Nullable
-    @Override
-    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -53,7 +37,7 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
+    public int getBaseDropCount(BlockState blockState, Random random) {
         return 0;
     }
 

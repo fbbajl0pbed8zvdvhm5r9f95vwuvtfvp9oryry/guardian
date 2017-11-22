@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.mob.passive;
 
 import javax.annotation.Nullable;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -9,8 +8,8 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.InteractionHand;
@@ -34,22 +33,20 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (itemStack.getItem() == Items.SPAWN_EGG) {
-            if (!this.world.isClient) {
-                Class<? extends Entity> class_ = Entities.REGISTRY.get(SpawnEggItem.readTypeFromNbt(itemStack));
-                if (class_ != null && this.getClass() == class_) {
-                    PassiveEntity passiveEntity = this.makeChild(this);
-                    if (passiveEntity != null) {
-                        passiveEntity.setBreedingAge(-24000);
-                        passiveEntity.setPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
-                        this.world.addEntity(passiveEntity);
-                        if (itemStack.hasCustomHoverName()) {
-                            passiveEntity.setCustomName(itemStack.getHoverName());
-                        }
+        Item item = itemStack.getItem();
+        if (!this.world.isClient) {
+            if (item instanceof SpawnEggItem && ((SpawnEggItem)item).isType((Class<? extends Entity>)this.getClass())) {
+                PassiveEntity passiveEntity = this.makeChild(this);
+                if (passiveEntity != null) {
+                    passiveEntity.setBreedingAge(-24000);
+                    passiveEntity.setPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
+                    this.world.addEntity(passiveEntity);
+                    if (itemStack.hasCustomHoverName()) {
+                        passiveEntity.setCustomName(itemStack.getHoverName());
+                    }
 
-                        if (!playerEntity.abilities.creativeMode) {
-                            itemStack.decrease(1);
-                        }
+                    if (!playerEntity.abilities.creativeMode) {
+                        itemStack.decrease(1);
                     }
                 }
             }
@@ -58,15 +55,6 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
         } else {
             return false;
         }
-    }
-
-    protected boolean isSpawnEggSameType(ItemStack itemStack, Class<? extends Entity> class_) {
-        if (itemStack.getItem() != Items.SPAWN_EGG) {
-            return false;
-        }
-
-        Class<? extends Entity> class_2 = Entities.REGISTRY.get(SpawnEggItem.readTypeFromNbt(itemStack));
-        return class_2 != null && class_ == class_2;
     }
 
     @Override

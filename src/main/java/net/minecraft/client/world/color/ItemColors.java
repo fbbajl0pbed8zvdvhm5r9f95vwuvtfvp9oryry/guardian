@@ -4,19 +4,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entities;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.FilledMapItem;
-import net.minecraft.item.FireworksChargeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtIntArray;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.util.Id2ObjectBiMap;
 
@@ -35,10 +31,9 @@ public class ItemColors {
         itemColors.register(new ItemColor() {
             @Override
             public int getColor(ItemStack itemStack, int i) {
-                DoublePlantBlock.Variant variant = DoublePlantBlock.Variant.byId(itemStack.getMetadata());
-                return variant != DoublePlantBlock.Variant.GRASS && variant != DoublePlantBlock.Variant.FERN ? -1 : GrassColors.getColor(0.5, 1.0);
+                return GrassColors.getColor(0.5, 1.0);
             }
-        }, Blocks.DOUBLE_PLANT);
+        }, Blocks.TALL_GRASS, Blocks.LARGE_FERN);
         itemColors.register(new ItemColor() {
             @Override
             public int getColor(ItemStack itemStack, int i) {
@@ -46,12 +41,12 @@ public class ItemColors {
                     return -1;
                 }
 
-                NbtElement nbtElement = FireworksChargeItem.getExplosionNbt(itemStack, "Colors");
-                if (!(nbtElement instanceof NbtIntArray)) {
+                NbtCompound nbtCompound = itemStack.getNbt("Explosion");
+                int[] is = nbtCompound != null && nbtCompound.contains("Colors", 11) ? nbtCompound.getIntArray("Colors") : null;
+                if (is == null) {
                     return 9079434;
                 }
 
-                int[] is = ((NbtIntArray)nbtElement).getIntArray();
                 if (is.length == 1) {
                     return is[0];
                 }
@@ -78,24 +73,31 @@ public class ItemColors {
                 return i > 0 ? -1 : PotionUtils.getColor(itemStack);
             }
         }, Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION);
-        itemColors.register(new ItemColor() {
-            @Override
-            public int getColor(ItemStack itemStack, int i) {
-                Entities.SpawnEggData spawnEggData = Entities.SPAWN_EGG_DATA.get(SpawnEggItem.readTypeFromNbt(itemStack));
-                if (spawnEggData == null) {
-                    return -1;
-                } else {
-                    return i == 0 ? spawnEggData.baseColor : spawnEggData.spotsColor;
+
+        for (SpawnEggItem spawnEggItem : SpawnEggItem.getAll()) {
+            itemColors.register((itemStack, i) -> spawnEggItem.getColor(i), spawnEggItem);
+        }
+
+        itemColors.register(
+            new ItemColor() {
+                @Override
+                public int getColor(ItemStack itemStack, int i) {
+                    BlockState blockState = ((BlockItem)itemStack.getItem()).getBlock().defaultState();
+                    return blockColors.get(blockState, null, null, i);
                 }
-            }
-        }, Items.SPAWN_EGG);
-        itemColors.register(new ItemColor() {
-            @Override
-            public int getColor(ItemStack itemStack, int i) {
-                BlockState blockState = ((BlockItem)itemStack.getItem()).getBlock().getStateFromMetadata(itemStack.getMetadata());
-                return blockColors.get(blockState, null, null, i);
-            }
-        }, Blocks.GRASS, Blocks.TALLGRASS, Blocks.VINE, Blocks.LEAVES, Blocks.LEAVES2, Blocks.LILY_PAD);
+            },
+            Blocks.GRASS_BLOCK,
+            Blocks.GRASS,
+            Blocks.FERN,
+            Blocks.VINE,
+            Blocks.OAK_LEAVES,
+            Blocks.SPRUCE_LEAVES,
+            Blocks.BIRCH_LEAVES,
+            Blocks.JUNGLE_LEAVES,
+            Blocks.ACACIA_LEAVES,
+            Blocks.DARK_OAK_LEAVES,
+            Blocks.LILY_PAD
+        );
         itemColors.register(new ItemColor() {
             @Override
             public int getColor(ItemStack itemStack, int i) {

@@ -1,97 +1,40 @@
 package net.minecraft.block;
 
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.item.CreativeModeTab;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
-public abstract class AbstractLogBlock extends AxisBlock {
-    public static final EnumProperty<AbstractLogBlock.LogAxis> LOG_AXIS = EnumProperty.of("axis", AbstractLogBlock.LogAxis.class);
+public class AbstractLogBlock extends AxisBlock {
+    private final MapColor color;
 
-    public AbstractLogBlock() {
-        super(Material.WOOD);
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-        this.setStrength(2.0F);
-        this.setSounds(BlockSounds.WOOD);
+    public AbstractLogBlock(Material material, MapColor mapColor, MapColor mapColor2) {
+        super(material, mapColor);
+        this.color = mapColor2;
     }
 
     @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        int i = 4;
-        int j = 5;
-        if (world.isAreaLoaded(blockPos.add(-5, -5, -5), blockPos.add(5, 5, 5))) {
-            for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-4, -4, -4), blockPos.add(4, 4, 4))) {
-                BlockState blockState2 = world.getBlockState(blockPos2);
-                if (blockState2.getMaterial() == Material.LEAVES && !blockState2.get(AbstractLeavesBlock.CHECK_DECAY)) {
-                    world.setBlockState(blockPos2, blockState2.set(AbstractLeavesBlock.CHECK_DECAY, true), 4);
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            int i = 4;
+            int j = 5;
+            if (world.isAreaLoaded(blockPos.add(-5, -5, -5), blockPos.add(5, 5, 5))) {
+                for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-4, -4, -4), blockPos.add(4, 4, 4))) {
+                    BlockState blockState3 = world.getBlockState(blockPos2);
+                    if (blockState3.getMaterial() == Material.LEAVES && !blockState3.get(LeavesBlock.CHECK_DECAY)) {
+                        world.setBlockState(blockPos2, blockState3.set(LeavesBlock.CHECK_DECAY, true), 4);
+                    }
                 }
             }
         }
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.getStateFromMetadata(i).set(LOG_AXIS, AbstractLogBlock.LogAxis.byAxis(direction.getAxis()));
-    }
-
-    @Override
-    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
-        switch (blockRotation) {
-            case COUNTERCLOCKWISE_90:
-            case CLOCKWISE_90:
-                switch ((AbstractLogBlock.LogAxis)blockState.get(LOG_AXIS)) {
-                    case X:
-                        return blockState.set(LOG_AXIS, AbstractLogBlock.LogAxis.Z);
-                    case Z:
-                        return blockState.set(LOG_AXIS, AbstractLogBlock.LogAxis.X);
-                    default:
-                        return blockState;
-                }
-            default:
-                return blockState;
-        }
-    }
-
-    public enum LogAxis implements StringSerializable {
-        X("x"),
-        Y("y"),
-        Z("z"),
-        NONE("none");
-
-        private final String key;
-
-        LogAxis(String string) {
-            this.key = string;
-        }
-
-        @Override
-        public String toString() {
-            return this.key;
-        }
-
-        public static AbstractLogBlock.LogAxis byAxis(Direction.Axis axis) {
-            switch (axis) {
-                case X:
-                    return X;
-                case Y:
-                    return Y;
-                case Z:
-                    return Z;
-                default:
-                    return NONE;
-            }
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.key;
-        }
+    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.get(AXIS) == Direction.Axis.Y ? this.color : this.mapColor;
     }
 }
 

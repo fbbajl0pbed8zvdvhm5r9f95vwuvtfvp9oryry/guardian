@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.carver;
 
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -133,18 +134,18 @@ public class RavineWorldCarver extends Generator {
                                         double sb = (rb - 1 + 0.5 - e) / x;
                                         if ((ob * ob + qb * qb) * this.buffer[rb - 1] + sb * sb / 6.0 < 1.0) {
                                             BlockState blockState2 = blockStateStorage.get(nb, rb, pb);
-                                            if (blockState2.getBlock() == Blocks.GRASS) {
+                                            if (blockState2.getBlock() == Blocks.GRASS_BLOCK) {
                                                 bl3 = true;
                                             }
 
-                                            if (blockState2.getBlock() == Blocks.STONE
-                                                || blockState2.getBlock() == Blocks.DIRT
-                                                || blockState2.getBlock() == Blocks.GRASS) {
+                                            if (Block.isStone(blockState2.getBlock())
+                                                || Block.isDirt(blockState2.getBlock())
+                                                || blockState2.getBlock() == Blocks.GRASS_BLOCK) {
                                                 if (rb - 1 < 10) {
                                                     blockStateStorage.set(nb, rb, pb, FLOWING_LAVA);
                                                 } else {
                                                     blockStateStorage.set(nb, rb, pb, AIR);
-                                                    if (bl3 && blockStateStorage.get(nb, rb - 1, pb).getBlock() == Blocks.DIRT) {
+                                                    if (bl3 && Block.isDirt(blockStateStorage.get(nb, rb - 1, pb).getBlock())) {
                                                         mutable.set(nb + i * 16, 0, pb + j * 16);
                                                         blockStateStorage.set(nb, rb - 1, pb, this.world.getBiome(mutable).surfaceBlock);
                                                     }

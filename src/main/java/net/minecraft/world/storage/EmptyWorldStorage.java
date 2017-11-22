@@ -1,9 +1,11 @@
 package net.minecraft.world.storage;
 
 import java.io.File;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
@@ -43,6 +45,7 @@ public class EmptyWorldStorage implements WorldStorage {
     public void forceSave() {
     }
 
+    @Nullable
     @Override
     public File getDataFile(String string) {
         return null;
@@ -55,6 +58,11 @@ public class EmptyWorldStorage implements WorldStorage {
 
     @Override
     public StructureManager getStructureManager() {
+        return null;
+    }
+
+    @Override
+    public DataFixerUpper getDataFixer() {
         return null;
     }
 }

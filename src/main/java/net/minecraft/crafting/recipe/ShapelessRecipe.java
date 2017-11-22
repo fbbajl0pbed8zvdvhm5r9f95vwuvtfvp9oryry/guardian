@@ -29,6 +29,7 @@ public class ShapelessRecipe implements Recipe {
         return this.group;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getResult() {
         return this.result;
@@ -37,20 +38,6 @@ public class ShapelessRecipe implements Recipe {
     @Override
     public DefaultedList<Ingredient> getIngredients() {
         return this.ingredients;
-    }
-
-    @Override
-    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
-        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
-
-        for (int i = 0; i < defaultedList.size(); i++) {
-            ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack.getItem().hasRecipeRemainder()) {
-                defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
-            }
-        }
-
-        return defaultedList;
     }
 
     @Override
@@ -63,7 +50,7 @@ public class ShapelessRecipe implements Recipe {
                 ItemStack itemStack = craftingInventory.getItem(k, j);
                 if (!itemStack.isEmpty()) {
                     i++;
-                    stackedContents.addUnenchantedInput(itemStack);
+                    stackedContents.addInput(itemStack);
                 }
             }
         }

@@ -21,14 +21,18 @@ public class DataFixerUpper implements DataFixer {
 
     public NbtCompound run(TypeReference typeReference, NbtCompound nbtCompound) {
         int i = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : -1;
-        return i >= 1449 ? nbtCompound : this.run(typeReference, nbtCompound, i);
+        return i >= 1451 ? nbtCompound : this.run(typeReference, nbtCompound, i);
     }
 
     @Override
     public NbtCompound run(TypeReference typeReference, NbtCompound nbtCompound, int i) {
-        if (i < this.version) {
-            nbtCompound = this.runFixes(typeReference, nbtCompound, i);
-            nbtCompound = this.runSchemas(typeReference, nbtCompound, i);
+        try {
+            if (i < this.version) {
+                nbtCompound = this.runFixes(typeReference, nbtCompound, i);
+                nbtCompound = this.runSchemas(typeReference, nbtCompound, i);
+            }
+        } catch (Throwable throwable) {
+            LOGGER.error("Something went wrong upgrading!", throwable);
         }
 
         return nbtCompound;

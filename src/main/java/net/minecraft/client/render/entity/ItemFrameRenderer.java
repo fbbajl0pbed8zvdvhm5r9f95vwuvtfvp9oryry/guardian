@@ -13,6 +13,7 @@ import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -89,7 +90,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
                 float f = 0.0078125F;
                 GlStateManager.scalef(0.0078125F, 0.0078125F, 0.0078125F);
                 GlStateManager.translatef(-64.0F, -64.0F, 0.0F);
-                SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, itemFrameEntity.world);
+                SavedMapData savedMapData = FilledMapItem.getSavedMapData(itemStack, itemFrameEntity.world);
                 GlStateManager.translatef(0.0F, 0.0F, -1.0F);
                 if (savedMapData != null) {
                     this.minecraft.gameRenderer.getMapRenderer().draw(savedMapData, true);

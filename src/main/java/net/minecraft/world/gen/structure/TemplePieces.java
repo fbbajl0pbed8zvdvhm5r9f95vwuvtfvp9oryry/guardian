@@ -5,23 +5,18 @@ import java.util.Random;
 import java.util.Map.Entry;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FlowerPotBlock;
+import net.minecraft.block.FaceAttachedHorizontalFacingBlock;
+import net.minecraft.block.FenceBlock;
 import net.minecraft.block.LeverBlock;
 import net.minecraft.block.PistonBaseBlock;
-import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.RepeaterBlock;
-import net.minecraft.block.SandstoneBlock;
 import net.minecraft.block.StairsBlock;
-import net.minecraft.block.StoneSlabBlock;
-import net.minecraft.block.StonebrickBlock;
 import net.minecraft.block.TripwireBlock;
 import net.minecraft.block.TripwireHookBlock;
 import net.minecraft.block.VineBlock;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.LootInventoryBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
-import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -115,8 +110,6 @@ public class TemplePieces {
             BlockState blockState2 = Blocks.SANDSTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.SOUTH);
             BlockState blockState3 = Blocks.SANDSTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.EAST);
             BlockState blockState4 = Blocks.SANDSTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.WEST);
-            int m = ~DyeColor.ORANGE.getMetadata() & 15;
-            int n = ~DyeColor.BLUE.getMetadata() & 15;
             this.fillWithOutline(world, structureBox, 0, 0, 0, 4, 9, 4, Blocks.SANDSTONE.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 1, 10, 1, 3, 10, 3, Blocks.SANDSTONE.defaultState(), Blocks.SANDSTONE.defaultState(), false);
             this.setBlockState(world, blockState, 2, 10, 0, structureBox);
@@ -135,13 +128,13 @@ public class TemplePieces {
             this.setBlockState(world, blockState4, this.width - 1, 10, 2, structureBox);
             this.fillWithOutline(world, structureBox, 8, 0, 0, 12, 4, 4, Blocks.SANDSTONE.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 9, 1, 0, 11, 3, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 9, 1, 1, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 9, 2, 1, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 9, 3, 1, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 10, 3, 1, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 11, 3, 1, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 11, 2, 1, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 11, 1, 1, structureBox);
+            this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 9, 1, 1, structureBox);
+            this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 9, 2, 1, structureBox);
+            this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 9, 3, 1, structureBox);
+            this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 10, 3, 1, structureBox);
+            this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 11, 3, 1, structureBox);
+            this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 11, 2, 1, structureBox);
+            this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 11, 1, 1, structureBox);
             this.fillWithOutline(world, structureBox, 4, 1, 1, 8, 3, 3, Blocks.SANDSTONE.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 4, 1, 2, 8, 2, 2, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 12, 1, 1, 16, 3, 3, Blocks.SANDSTONE.defaultState(), Blocks.AIR.defaultState(), false);
@@ -150,58 +143,10 @@ public class TemplePieces {
                 world, structureBox, 5, 4, 5, this.width - 6, 4, this.depth - 6, Blocks.SANDSTONE.defaultState(), Blocks.SANDSTONE.defaultState(), false
             );
             this.fillWithOutline(world, structureBox, 9, 4, 9, 11, 4, 11, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
-            this.fillWithOutline(
-                world,
-                structureBox,
-                8,
-                1,
-                8,
-                8,
-                3,
-                8,
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                12,
-                1,
-                8,
-                12,
-                3,
-                8,
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                8,
-                1,
-                12,
-                8,
-                3,
-                12,
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                12,
-                1,
-                12,
-                12,
-                3,
-                12,
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                false
-            );
+            this.fillWithOutline(world, structureBox, 8, 1, 8, 8, 3, 8, Blocks.CUT_SANDSTONE.defaultState(), Blocks.CUT_SANDSTONE.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 12, 1, 8, 12, 3, 8, Blocks.CUT_SANDSTONE.defaultState(), Blocks.CUT_SANDSTONE.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 8, 1, 12, 8, 3, 12, Blocks.CUT_SANDSTONE.defaultState(), Blocks.CUT_SANDSTONE.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 12, 1, 12, 12, 3, 12, Blocks.CUT_SANDSTONE.defaultState(), Blocks.CUT_SANDSTONE.defaultState(), false);
             this.fillWithOutline(world, structureBox, 1, 1, 5, 4, 4, 11, Blocks.SANDSTONE.defaultState(), Blocks.SANDSTONE.defaultState(), false);
             this.fillWithOutline(
                 world, structureBox, this.width - 5, 1, 5, this.width - 2, 4, 11, Blocks.SANDSTONE.defaultState(), Blocks.SANDSTONE.defaultState(), false
@@ -210,19 +155,7 @@ public class TemplePieces {
             this.fillWithOutline(
                 world, structureBox, this.width - 7, 7, 9, this.width - 7, 7, 11, Blocks.SANDSTONE.defaultState(), Blocks.SANDSTONE.defaultState(), false
             );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                5,
-                5,
-                9,
-                5,
-                7,
-                11,
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                false
-            );
+            this.fillWithOutline(world, structureBox, 5, 5, 9, 5, 7, 11, Blocks.CUT_SANDSTONE.defaultState(), Blocks.CUT_SANDSTONE.defaultState(), false);
             this.fillWithOutline(
                 world,
                 structureBox,
@@ -232,8 +165,8 @@ public class TemplePieces {
                 this.width - 6,
                 7,
                 11,
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
+                Blocks.CUT_SANDSTONE.defaultState(),
+                Blocks.CUT_SANDSTONE.defaultState(),
                 false
             );
             this.setBlockState(world, Blocks.AIR.defaultState(), 5, 5, 10, structureBox);
@@ -254,8 +187,8 @@ public class TemplePieces {
             );
             this.setBlockState(world, Blocks.SANDSTONE.defaultState(), 1, 1, 2, structureBox);
             this.setBlockState(world, Blocks.SANDSTONE.defaultState(), this.width - 2, 1, 2, structureBox);
-            this.setBlockState(world, Blocks.STONE_SLAB.getStateFromMetadata(StoneSlabBlock.Variant.SAND.getId()), 1, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.STONE_SLAB.getStateFromMetadata(StoneSlabBlock.Variant.SAND.getId()), this.width - 2, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.SANDSTONE_SLAB.defaultState(), 1, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.SANDSTONE_SLAB.defaultState(), this.width - 2, 2, 2, structureBox);
             this.setBlockState(world, blockState4, 2, 1, 2, structureBox);
             this.setBlockState(world, blockState3, this.width - 3, 1, 2, structureBox);
             this.fillWithOutline(world, structureBox, 4, 3, 5, 4, 3, 18, Blocks.SANDSTONE.defaultState(), Blocks.SANDSTONE.defaultState(), false);
@@ -265,159 +198,113 @@ public class TemplePieces {
             this.fillWithOutline(world, structureBox, 3, 1, 5, 4, 2, 16, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, this.width - 6, 1, 5, this.width - 5, 2, 16, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
 
-            for (int o = 5; o <= 17; o += 2) {
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 4, 1, o, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()), 4, 2, o, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), this.width - 5, 1, o, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()), this.width - 5, 2, o, structureBox);
+            for (int m = 5; m <= 17; m += 2) {
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 4, 1, m, structureBox);
+                this.setBlockState(world, Blocks.CHISELED_SANDSTONE.defaultState(), 4, 2, m, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), this.width - 5, 1, m, structureBox);
+                this.setBlockState(world, Blocks.CHISELED_SANDSTONE.defaultState(), this.width - 5, 2, m, structureBox);
             }
 
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 10, 0, 7, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 10, 0, 8, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 9, 0, 9, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 11, 0, 9, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 8, 0, 10, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 12, 0, 10, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 7, 0, 10, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 13, 0, 10, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 9, 0, 11, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 11, 0, 11, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 10, 0, 12, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 10, 0, 13, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(n), 10, 0, 10, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 10, 0, 7, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 10, 0, 8, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 9, 0, 9, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 11, 0, 9, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 8, 0, 10, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 12, 0, 10, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 7, 0, 10, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 13, 0, 10, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 9, 0, 11, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 11, 0, 11, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 10, 0, 12, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 10, 0, 13, structureBox);
+            this.setBlockState(world, Blocks.BLUE_TERRACOTTA.defaultState(), 10, 0, 10, structureBox);
 
-            for (int p = 0; p <= this.width - 1; p += this.width - 1) {
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), p, 2, 1, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), p, 2, 2, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), p, 2, 3, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), p, 3, 1, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), p, 3, 2, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), p, 3, 3, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), p, 4, 1, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()), p, 4, 2, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), p, 4, 3, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), p, 5, 1, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), p, 5, 2, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), p, 5, 3, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), p, 6, 1, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()), p, 6, 2, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), p, 6, 3, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), p, 7, 1, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), p, 7, 2, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), p, 7, 3, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), p, 8, 1, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), p, 8, 2, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), p, 8, 3, structureBox);
+            for (int n = 0; n <= this.width - 1; n += this.width - 1) {
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), n, 2, 1, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), n, 2, 2, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), n, 2, 3, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), n, 3, 1, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), n, 3, 2, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), n, 3, 3, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), n, 4, 1, structureBox);
+                this.setBlockState(world, Blocks.CHISELED_SANDSTONE.defaultState(), n, 4, 2, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), n, 4, 3, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), n, 5, 1, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), n, 5, 2, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), n, 5, 3, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), n, 6, 1, structureBox);
+                this.setBlockState(world, Blocks.CHISELED_SANDSTONE.defaultState(), n, 6, 2, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), n, 6, 3, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), n, 7, 1, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), n, 7, 2, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), n, 7, 3, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), n, 8, 1, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), n, 8, 2, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), n, 8, 3, structureBox);
             }
 
-            for (int q = 2; q <= this.width - 3; q += this.width - 3 - 2) {
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), q - 1, 2, 0, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), q, 2, 0, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), q + 1, 2, 0, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), q - 1, 3, 0, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), q, 3, 0, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), q + 1, 3, 0, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), q - 1, 4, 0, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()), q, 4, 0, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), q + 1, 4, 0, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), q - 1, 5, 0, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), q, 5, 0, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), q + 1, 5, 0, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), q - 1, 6, 0, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()), q, 6, 0, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), q + 1, 6, 0, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), q - 1, 7, 0, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), q, 7, 0, structureBox);
-                this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), q + 1, 7, 0, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), q - 1, 8, 0, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), q, 8, 0, structureBox);
-                this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), q + 1, 8, 0, structureBox);
+            for (int o = 2; o <= this.width - 3; o += this.width - 3 - 2) {
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), o - 1, 2, 0, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), o, 2, 0, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), o + 1, 2, 0, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), o - 1, 3, 0, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), o, 3, 0, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), o + 1, 3, 0, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), o - 1, 4, 0, structureBox);
+                this.setBlockState(world, Blocks.CHISELED_SANDSTONE.defaultState(), o, 4, 0, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), o + 1, 4, 0, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), o - 1, 5, 0, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), o, 5, 0, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), o + 1, 5, 0, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), o - 1, 6, 0, structureBox);
+                this.setBlockState(world, Blocks.CHISELED_SANDSTONE.defaultState(), o, 6, 0, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), o + 1, 6, 0, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), o - 1, 7, 0, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), o, 7, 0, structureBox);
+                this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), o + 1, 7, 0, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), o - 1, 8, 0, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), o, 8, 0, structureBox);
+                this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), o + 1, 8, 0, structureBox);
             }
 
-            this.fillWithOutline(
-                world,
-                structureBox,
-                8,
-                4,
-                0,
-                12,
-                6,
-                0,
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                false
-            );
+            this.fillWithOutline(world, structureBox, 8, 4, 0, 12, 6, 0, Blocks.CUT_SANDSTONE.defaultState(), Blocks.CUT_SANDSTONE.defaultState(), false);
             this.setBlockState(world, Blocks.AIR.defaultState(), 8, 6, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 12, 6, 0, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 9, 5, 0, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()), 10, 5, 0, structureBox);
-            this.setBlockState(world, Blocks.STAINED_HARDENED_CLAY.getStateFromMetadata(m), 11, 5, 0, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 9, 5, 0, structureBox);
+            this.setBlockState(world, Blocks.CHISELED_SANDSTONE.defaultState(), 10, 5, 0, structureBox);
+            this.setBlockState(world, Blocks.ORANGE_TERRACOTTA.defaultState(), 11, 5, 0, structureBox);
+            this.fillWithOutline(world, structureBox, 8, -14, 8, 12, -11, 12, Blocks.CUT_SANDSTONE.defaultState(), Blocks.CUT_SANDSTONE.defaultState(), false);
             this.fillWithOutline(
-                world,
-                structureBox,
-                8,
-                -14,
-                8,
-                12,
-                -11,
-                12,
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                false
+                world, structureBox, 8, -10, 8, 12, -10, 12, Blocks.CHISELED_SANDSTONE.defaultState(), Blocks.CHISELED_SANDSTONE.defaultState(), false
             );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                8,
-                -10,
-                8,
-                12,
-                -10,
-                12,
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()),
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                8,
-                -9,
-                8,
-                12,
-                -9,
-                12,
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()),
-                false
-            );
+            this.fillWithOutline(world, structureBox, 8, -9, 8, 12, -9, 12, Blocks.CUT_SANDSTONE.defaultState(), Blocks.CUT_SANDSTONE.defaultState(), false);
             this.fillWithOutline(world, structureBox, 8, -8, 8, 12, -1, 12, Blocks.SANDSTONE.defaultState(), Blocks.SANDSTONE.defaultState(), false);
             this.fillWithOutline(world, structureBox, 9, -11, 9, 11, -1, 11, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.setBlockState(world, Blocks.STONE_PRESSURE_PLATE.defaultState(), 10, -11, 10, structureBox);
             this.fillWithOutline(world, structureBox, 9, -13, 9, 11, -13, 11, Blocks.TNT.defaultState(), Blocks.AIR.defaultState(), false);
             this.setBlockState(world, Blocks.AIR.defaultState(), 8, -11, 10, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 8, -10, 10, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()), 7, -10, 10, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 7, -11, 10, structureBox);
+            this.setBlockState(world, Blocks.CHISELED_SANDSTONE.defaultState(), 7, -10, 10, structureBox);
+            this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 7, -11, 10, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 12, -11, 10, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 12, -10, 10, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()), 13, -10, 10, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 13, -11, 10, structureBox);
+            this.setBlockState(world, Blocks.CHISELED_SANDSTONE.defaultState(), 13, -10, 10, structureBox);
+            this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 13, -11, 10, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 10, -11, 8, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 10, -10, 8, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()), 10, -10, 7, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 10, -11, 7, structureBox);
+            this.setBlockState(world, Blocks.CHISELED_SANDSTONE.defaultState(), 10, -10, 7, structureBox);
+            this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 10, -11, 7, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 10, -11, 12, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 10, -10, 12, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.CHISELED.getId()), 10, -10, 13, structureBox);
-            this.setBlockState(world, Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId()), 10, -11, 13, structureBox);
+            this.setBlockState(world, Blocks.CHISELED_SANDSTONE.defaultState(), 10, -10, 13, structureBox);
+            this.setBlockState(world, Blocks.CUT_SANDSTONE.defaultState(), 10, -11, 13, structureBox);
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 if (!this.hasChest[direction.getIdHorizontal()]) {
-                    int r = direction.getOffsetX() * 2;
-                    int s = direction.getOffsetZ() * 2;
+                    int p = direction.getOffsetX() * 2;
+                    int q = direction.getOffsetZ() * 2;
                     this.hasChest[direction.getIdHorizontal()] = this.placeChestWithLoot(
-                        world, structureBox, random, 10 + r, -11, 10 + s, BuiltInLootTables.DESERT_PYRAMID
+                        world, structureBox, random, 10 + p, -11, 10 + q, BuiltInLootTables.DESERT_PYRAMID
                     );
                 }
             }
@@ -477,10 +364,7 @@ public class TemplePieces {
                     if ("chest".equals(entry.getValue())) {
                         BlockPos blockPos4 = entry.getKey();
                         world.setBlockState(blockPos4, Blocks.AIR.defaultState(), 3);
-                        BlockEntity blockEntity = world.getBlockEntity(blockPos4.down());
-                        if (blockEntity instanceof ChestBlockEntity) {
-                            ((ChestBlockEntity)blockEntity).setLootTable(BuiltInLootTables.IGLOO, random.nextLong());
-                        }
+                        LootInventoryBlockEntity.setLootTable(world, random, blockPos4.down(), BuiltInLootTables.IGLOO);
                     }
                 }
             } else {
@@ -584,10 +468,10 @@ public class TemplePieces {
             this.fill(world, structureBox, 4, 9, 10, 4, 9, 10, false, random, COBBLESTONE_PICKER);
             this.fill(world, structureBox, 7, 9, 10, 7, 9, 10, false, random, COBBLESTONE_PICKER);
             this.fill(world, structureBox, 5, 9, 7, 6, 9, 7, false, random, COBBLESTONE_PICKER);
-            BlockState blockState = Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.EAST);
-            BlockState blockState2 = Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.WEST);
-            BlockState blockState3 = Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.SOUTH);
-            BlockState blockState4 = Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH);
+            BlockState blockState = Blocks.COBBLESTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.EAST);
+            BlockState blockState2 = Blocks.COBBLESTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.WEST);
+            BlockState blockState3 = Blocks.COBBLESTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.SOUTH);
+            BlockState blockState4 = Blocks.COBBLESTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH);
             this.setBlockState(world, blockState4, 5, 9, 6, structureBox);
             this.setBlockState(world, blockState4, 6, 9, 6, structureBox);
             this.setBlockState(world, blockState3, 5, 9, 8, structureBox);
@@ -712,10 +596,13 @@ public class TemplePieces {
             this.setBlockState(world, Blocks.MOSSY_COBBLESTONE.defaultState(), 8, -3, 5, structureBox);
             this.fill(world, structureBox, 9, -1, 1, 9, -1, 5, false, random, COBBLESTONE_PICKER);
             this.fillAir(world, structureBox, 8, -3, 8, 10, -1, 10);
-            this.setBlockState(world, Blocks.STONE_BRICKS.getStateFromMetadata(StonebrickBlock.CHISELED_ID), 8, -2, 11, structureBox);
-            this.setBlockState(world, Blocks.STONE_BRICKS.getStateFromMetadata(StonebrickBlock.CHISELED_ID), 9, -2, 11, structureBox);
-            this.setBlockState(world, Blocks.STONE_BRICKS.getStateFromMetadata(StonebrickBlock.CHISELED_ID), 10, -2, 11, structureBox);
-            BlockState blockState5 = Blocks.LEVER.defaultState().set(LeverBlock.FACING, LeverBlock.Facing.NORTH);
+            this.setBlockState(world, Blocks.CHISELED_STONE_BRICKS.defaultState(), 8, -2, 11, structureBox);
+            this.setBlockState(world, Blocks.CHISELED_STONE_BRICKS.defaultState(), 9, -2, 11, structureBox);
+            this.setBlockState(world, Blocks.CHISELED_STONE_BRICKS.defaultState(), 10, -2, 11, structureBox);
+            BlockState blockState5 = Blocks.LEVER
+                .defaultState()
+                .set(LeverBlock.FACING, Direction.NORTH)
+                .set(LeverBlock.FACE, FaceAttachedHorizontalFacingBlock.AttachmentFace.WALL);
             this.setBlockState(world, blockState5, 8, -2, 12, structureBox);
             this.setBlockState(world, blockState5, 9, -2, 12, structureBox);
             this.setBlockState(world, blockState5, 10, -2, 12, structureBox);
@@ -846,125 +733,43 @@ public class TemplePieces {
                 return false;
             }
 
-            this.fillWithOutline(
-                world,
-                structureBox,
-                1,
-                1,
-                1,
-                5,
-                1,
-                7,
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                1,
-                4,
-                2,
-                5,
-                4,
-                7,
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                2,
-                1,
-                0,
-                4,
-                1,
-                0,
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                2,
-                2,
-                2,
-                3,
-                3,
-                2,
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                1,
-                2,
-                3,
-                1,
-                3,
-                6,
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                5,
-                2,
-                3,
-                5,
-                3,
-                6,
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                false
-            );
-            this.fillWithOutline(
-                world,
-                structureBox,
-                2,
-                2,
-                7,
-                4,
-                3,
-                7,
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                Blocks.PLANKS.getStateFromMetadata(PlanksBlock.Variant.SPRUCE.getId()),
-                false
-            );
-            this.fillWithOutline(world, structureBox, 1, 0, 2, 1, 3, 2, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
-            this.fillWithOutline(world, structureBox, 5, 0, 2, 5, 3, 2, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
-            this.fillWithOutline(world, structureBox, 1, 0, 7, 1, 3, 7, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
-            this.fillWithOutline(world, structureBox, 5, 0, 7, 5, 3, 7, Blocks.LOG.defaultState(), Blocks.LOG.defaultState(), false);
-            this.setBlockState(world, Blocks.FENCE.defaultState(), 2, 3, 2, structureBox);
-            this.setBlockState(world, Blocks.FENCE.defaultState(), 3, 3, 7, structureBox);
+            this.fillWithOutline(world, structureBox, 1, 1, 1, 5, 1, 7, Blocks.SPRUCE_PLANKS.defaultState(), Blocks.SPRUCE_PLANKS.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 1, 4, 2, 5, 4, 7, Blocks.SPRUCE_PLANKS.defaultState(), Blocks.SPRUCE_PLANKS.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 2, 1, 0, 4, 1, 0, Blocks.SPRUCE_PLANKS.defaultState(), Blocks.SPRUCE_PLANKS.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 2, 2, 2, 3, 3, 2, Blocks.SPRUCE_PLANKS.defaultState(), Blocks.SPRUCE_PLANKS.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 1, 2, 3, 1, 3, 6, Blocks.SPRUCE_PLANKS.defaultState(), Blocks.SPRUCE_PLANKS.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 5, 2, 3, 5, 3, 6, Blocks.SPRUCE_PLANKS.defaultState(), Blocks.SPRUCE_PLANKS.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 2, 2, 7, 4, 3, 7, Blocks.SPRUCE_PLANKS.defaultState(), Blocks.SPRUCE_PLANKS.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 1, 0, 2, 1, 3, 2, Blocks.OAK_LOG.defaultState(), Blocks.OAK_LOG.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 5, 0, 2, 5, 3, 2, Blocks.OAK_LOG.defaultState(), Blocks.OAK_LOG.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 1, 0, 7, 1, 3, 7, Blocks.OAK_LOG.defaultState(), Blocks.OAK_LOG.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 5, 0, 7, 5, 3, 7, Blocks.OAK_LOG.defaultState(), Blocks.OAK_LOG.defaultState(), false);
+            this.setBlockState(world, Blocks.FENCE.defaultState().set(FenceBlock.EAST, true).set(FenceBlock.WEST, true), 2, 3, 2, structureBox);
+            this.setBlockState(world, Blocks.FENCE.defaultState().set(FenceBlock.EAST, true).set(FenceBlock.WEST, true), 3, 3, 7, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 3, 4, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 5, 3, 4, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 5, 3, 5, structureBox);
-            this.setBlockState(
-                world, Blocks.FLOWER_POT.defaultState().set(FlowerPotBlock.CONTENTS, FlowerPotBlock.Contents.MUSHROOM_RED), 1, 3, 5, structureBox
-            );
+            this.setBlockState(world, Blocks.POTTED_RED_MUSHROOM.defaultState(), 1, 3, 5, structureBox);
             this.setBlockState(world, Blocks.CRAFTING_TABLE.defaultState(), 3, 2, 6, structureBox);
             this.setBlockState(world, Blocks.CAULDRON.defaultState(), 4, 2, 6, structureBox);
-            this.setBlockState(world, Blocks.FENCE.defaultState(), 1, 2, 1, structureBox);
-            this.setBlockState(world, Blocks.FENCE.defaultState(), 5, 2, 1, structureBox);
+            this.setBlockState(world, Blocks.FENCE.defaultState().set(FenceBlock.NORTH, true), 1, 2, 1, structureBox);
+            this.setBlockState(world, Blocks.FENCE.defaultState().set(FenceBlock.NORTH, true), 5, 2, 1, structureBox);
             BlockState blockState = Blocks.SPRUCE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH);
             BlockState blockState2 = Blocks.SPRUCE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.EAST);
             BlockState blockState3 = Blocks.SPRUCE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.WEST);
             BlockState blockState4 = Blocks.SPRUCE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.SOUTH);
-            this.fillWithOutline(world, structureBox, 0, 4, 1, 6, 4, 1, blockState, blockState, false);
+            this.fillWithOutline(world, structureBox, 1, 4, 1, 5, 4, 1, blockState, blockState, false);
             this.fillWithOutline(world, structureBox, 0, 4, 2, 0, 4, 7, blockState2, blockState2, false);
             this.fillWithOutline(world, structureBox, 6, 4, 2, 6, 4, 7, blockState3, blockState3, false);
-            this.fillWithOutline(world, structureBox, 0, 4, 8, 6, 4, 8, blockState4, blockState4, false);
+            this.fillWithOutline(world, structureBox, 1, 4, 8, 5, 4, 8, blockState4, blockState4, false);
+            this.setBlockState(world, blockState.set(StairsBlock.SHAPE, StairsBlock.Shape.OUTER_RIGHT), 0, 4, 1, structureBox);
+            this.setBlockState(world, blockState.set(StairsBlock.SHAPE, StairsBlock.Shape.OUTER_LEFT), 6, 4, 1, structureBox);
+            this.setBlockState(world, blockState4.set(StairsBlock.SHAPE, StairsBlock.Shape.OUTER_LEFT), 0, 4, 8, structureBox);
+            this.setBlockState(world, blockState4.set(StairsBlock.SHAPE, StairsBlock.Shape.OUTER_RIGHT), 6, 4, 8, structureBox);
 
             for (int i = 2; i <= 7; i += 5) {
                 for (int j = 1; j <= 5; j += 4) {
-                    this.fillColumnDown(world, Blocks.LOG.defaultState(), j, -1, i, structureBox);
+                    this.fillColumnDown(world, Blocks.OAK_LOG.defaultState(), j, -1, i, structureBox);
                 }
             }
 

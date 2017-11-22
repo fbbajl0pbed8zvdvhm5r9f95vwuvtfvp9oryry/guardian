@@ -2,36 +2,36 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.piston.PistonMoveStructureResolver;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PistonBaseBlock extends FacingBlock {
     public static final BooleanProperty EXTENDED = BooleanProperty.of("extended");
-    protected static final Box EAST_SHAPE = new Box(0.0, 0.0, 0.0, 0.75, 1.0, 1.0);
-    protected static final Box WEST_SHAPE = new Box(0.25, 0.0, 0.0, 1.0, 1.0, 1.0);
-    protected static final Box SOUTH_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.75);
-    protected static final Box NORTH_SHAPE = new Box(0.0, 0.0, 0.25, 1.0, 1.0, 1.0);
-    protected static final Box UP_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
-    protected static final Box DOWN_SHAPE = new Box(0.0, 0.25, 0.0, 1.0, 1.0, 1.0);
+    protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.75, 1.0, 1.0);
+    protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.25, 0.0, 0.0, 1.0, 1.0, 1.0);
+    protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 0.75);
+    protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.25, 1.0, 1.0, 1.0);
+    protected static final VoxelShape UP_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
+    protected static final VoxelShape DOWN_SHAPE = VoxelShapes.block(0.0, 0.25, 0.0, 1.0, 1.0, 1.0);
     private final boolean sticky;
 
     public PistonBaseBlock(boolean bl) {
@@ -49,7 +49,7 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         if (blockState.get(EXTENDED)) {
             switch ((Direction)blockState.get(FACING)) {
                 case DOWN:
@@ -77,18 +77,12 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
-        addCollision(blockPos, box, list, blockState.getShape(world, blockPos));
-    }
-
-    @Override
     public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        world.setBlockState(blockPos, blockState.set(FACING, Direction.nearest(blockPos, livingEntity)), 2);
         if (!world.isClient) {
             this.checkExtended(world, blockPos, blockState);
         }
@@ -102,15 +96,17 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        if (!world.isClient && world.getBlockEntity(blockPos) == null) {
-            this.checkExtended(world, blockPos, blockState);
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState2.getBlock() != blockState.getBlock()) {
+            if (!world.isClient && world.getBlockEntity(blockPos) == null) {
+                this.checkExtended(world, blockPos, blockState);
+            }
         }
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, Direction.nearest(blockPos, livingEntity)).set(EXTENDED, false);
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return this.defaultState().set(FACING, blockPlaceContext.getNearestLookingDirection().getOpposite()).set(EXTENDED, false);
     }
 
     private void checkExtended(World world, BlockPos blockPos, BlockState blockState) {
@@ -181,9 +177,9 @@ public class PistonBaseBlock extends FacingBlock {
                     .defaultState()
                     .set(MovingBlock.FACING, direction)
                     .set(MovingBlock.TYPE, this.sticky ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT),
-                3
+                19
             );
-            world.setBlockEntity(blockPos, MovingBlock.createMovingBlockEntity(this.getStateFromMetadata(j), direction, false, true));
+            world.setBlockEntity(blockPos, MovingBlock.createMovingBlockEntity(this.defaultState().set(FACING, Direction.byId(j)), direction, false, true));
             if (this.sticky) {
                 BlockPos blockPos2 = blockPos.add(direction.getOffsetX() * 2, direction.getOffsetY() * 2, direction.getOffsetZ() * 2);
                 BlockState blockState2 = world.getBlockState(blockPos2);
@@ -201,7 +197,7 @@ public class PistonBaseBlock extends FacingBlock {
                 }
 
                 if (!bl2
-                    && blockState2.getMaterial() != Material.AIR
+                    && !blockState2.isAir()
                     && canMoveBlock(blockState2, world, blockPos2, direction.getOpposite(), false, direction)
                     && (blockState2.getPistonMoveBehavior() == PistonMoveBehavior.NORMAL || block == Blocks.PISTON || block == Blocks.STICKY_PISTON)) {
                     this.move(world, blockPos, direction, false);
@@ -219,12 +215,6 @@ public class PistonBaseBlock extends FacingBlock {
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
-    }
-
-    @Nullable
-    public static Direction getFacing(int i) {
-        int j = i & 7;
-        return j > 5 ? null : Direction.byId(j);
     }
 
     public static boolean canMoveBlock(BlockState blockState, World world, BlockPos blockPos, Direction direction, boolean bl, Direction direction2) {
@@ -280,7 +270,7 @@ public class PistonBaseBlock extends FacingBlock {
 
         for (int i = 0; i < list.size(); i++) {
             BlockPos blockPos2 = list.get(i);
-            list2.add(world.getBlockState(blockPos2).resolveVirtualProperties(world, blockPos2));
+            list2.add(world.getBlockState(blockPos2));
         }
 
         List<BlockPos> list3 = pistonMoveStructureResolver.getToBreak();
@@ -291,7 +281,7 @@ public class PistonBaseBlock extends FacingBlock {
         for (int k = list3.size() - 1; k >= 0; k--) {
             BlockPos blockPos3 = list3.get(k);
             BlockState blockState = world.getBlockState(blockPos3);
-            blockState.getBlock().dropItems(world, blockPos3, blockState, 0);
+            blockState.dropItems(world, blockPos3, 0);
             world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 4);
             blockStates[--j] = blockState;
         }
@@ -319,34 +309,18 @@ public class PistonBaseBlock extends FacingBlock {
         }
 
         for (int m = list3.size() - 1; m >= 0; m--) {
-            world.updateNeighbors(list3.get(m), blockStates[j++].getBlock(), false);
+            world.updateNeighbors(list3.get(m), blockStates[j++].getBlock());
         }
 
         for (int n = list.size() - 1; n >= 0; n--) {
-            world.updateNeighbors(list.get(n), blockStates[j++].getBlock(), false);
+            world.updateNeighbors(list.get(n), blockStates[j++].getBlock());
         }
 
         if (bl) {
-            world.updateNeighbors(blockPos5, Blocks.PISTON_HEAD, false);
+            world.updateNeighbors(blockPos5, Blocks.PISTON_HEAD);
         }
 
         return true;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, getFacing(i)).set(EXTENDED, (i & 8) > 0);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        int i = 0;
-        i |= blockState.get(FACING).getId();
-        if (blockState.get(EXTENDED)) {
-            i |= 8;
-        }
-
-        return i;
     }
 
     @Override
@@ -366,7 +340,6 @@ public class PistonBaseBlock extends FacingBlock {
 
     @Override
     public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
         return blockState.get(FACING) != direction.getOpposite() && blockState.get(EXTENDED) ? FaceShape.UNDEFINED : FaceShape.SOLID;
     }
 }

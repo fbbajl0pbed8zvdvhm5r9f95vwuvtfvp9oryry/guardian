@@ -62,7 +62,8 @@ public class SystemToast implements Toast {
     @Environment(EnvType.CLIENT)
     public enum Type {
         TUTORIAL_HINT,
-        NARRATOR_TOGGLE;
+        NARRATOR_TOGGLE,
+        BACKUP_CREATED;
     }
 }
 

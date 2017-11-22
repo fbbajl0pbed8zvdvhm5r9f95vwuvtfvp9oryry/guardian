@@ -22,7 +22,10 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
     }
 
     public <S> MessageArgument.Message parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
-        return MessageArgument.Message.parseText(stringReader);
+        return MessageArgument.Message.parseText(
+            stringReader,
+            commandContextBuilder.getSource() instanceof CommandSourceStack && ((CommandSourceStack)commandContextBuilder.getSource()).hasPermissions(2)
+        );
     }
 
     public static class Message {
@@ -62,10 +65,15 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
             return literalText;
         }
 
-        public static MessageArgument.Message parseText(StringReader stringReader) throws CommandSyntaxException {
+        public static MessageArgument.Message parseText(StringReader stringReader, boolean bl) throws CommandSyntaxException {
+            String string = stringReader.getString().substring(stringReader.getCursor(), stringReader.getTotalLength());
+            if (!bl) {
+                stringReader.setCursor(stringReader.getTotalLength());
+                return new MessageArgument.Message(string, new MessageArgument.Part[0]);
+            }
+
             List<MessageArgument.Part> list = Lists.newArrayList();
             int i = stringReader.getCursor();
-            String string = stringReader.getString().substring(stringReader.getCursor(), stringReader.getTotalLength());
 
             while (true) {
                 int j;

@@ -18,7 +18,13 @@ public class StackedContents {
     public final Int2IntMap contents = new Int2IntOpenHashMap();
 
     public void addUnenchantedInput(ItemStack itemStack) {
-        if (!itemStack.isEmpty() && !itemStack.isDamaged() && !itemStack.hasEnchantments() && !itemStack.hasCustomHoverName()) {
+        if (!itemStack.isDamaged() && !itemStack.hasEnchantments() && !itemStack.hasCustomHoverName()) {
+            this.addInput(itemStack);
+        }
+    }
+
+    public void addInput(ItemStack itemStack) {
+        if (!itemStack.isEmpty()) {
             int i = getStackingIndex(itemStack);
             int j = itemStack.getSize();
             this.addInput(i, j);
@@ -26,9 +32,7 @@ public class StackedContents {
     }
 
     public static int getStackingIndex(ItemStack itemStack) {
-        Item item = itemStack.getItem();
-        int i = item.hasCustomData() ? itemStack.getMetadata() : 0;
-        return Item.REGISTRY.getId(item) << 16 | i & 65535;
+        return Item.REGISTRY.getId(itemStack.getItem());
     }
 
     public boolean contains(int i) {
@@ -66,7 +70,7 @@ public class StackedContents {
     }
 
     public static ItemStack fromStackingIndex(int i) {
-        return i == 0 ? ItemStack.EMPTY : new ItemStack(Item.byId(i >> 16 & 65535), 1, i & 65535);
+        return i == 0 ? ItemStack.EMPTY : new ItemStack(Item.byId(i));
     }
 
     public void clear() {
@@ -80,7 +84,7 @@ public class StackedContents {
         private final int[] requiredItems;
         private final int totalRequiredItems;
         private final BitSet requirementsMatrix;
-        private IntList ingredientItemLookup = new IntArrayList();
+        private final IntList ingredientItemLookup = new IntArrayList();
 
         public Matcher(Recipe recipe) {
             this.recipe = recipe;

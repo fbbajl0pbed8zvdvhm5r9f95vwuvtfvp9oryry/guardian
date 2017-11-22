@@ -1,14 +1,14 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.PumpkinBlock;
+import net.minecraft.block.SkullBlock;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.ElytraItem;
 import net.minecraft.item.FishingRodItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.SkullItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
 
@@ -88,8 +88,8 @@ public enum EnchantmentCategory {
     WEARABLE {
         @Override
         public boolean canEnchant(Item item) {
-            boolean bl = item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof PumpkinBlock;
-            return item instanceof ArmorItem || item instanceof ElytraItem || item instanceof SkullItem || bl;
+            Block block = Block.byItem(item);
+            return item instanceof ArmorItem || item instanceof ElytraItem || block instanceof SkullBlock || block instanceof PumpkinBlock;
         }
     };
 

@@ -10,6 +10,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.SpawnEggItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundEvent;
@@ -146,7 +147,7 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (itemStack.getItem() == Items.SPAWN_EGG) {
+        if (itemStack.getItem() instanceof SpawnEggItem) {
             return super.interactMob(playerEntity, interactionHand);
         }
 

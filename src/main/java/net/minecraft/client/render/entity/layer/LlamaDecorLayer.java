@@ -18,7 +18,7 @@ public class LlamaDecorLayer implements EntityRenderLayer<LlamaEntity> {
         new Identifier("textures/entity/llama/decor/decor_lime.png"),
         new Identifier("textures/entity/llama/decor/decor_pink.png"),
         new Identifier("textures/entity/llama/decor/decor_gray.png"),
-        new Identifier("textures/entity/llama/decor/decor_silver.png"),
+        new Identifier("textures/entity/llama/decor/decor_light_gray.png"),
         new Identifier("textures/entity/llama/decor/decor_cyan.png"),
         new Identifier("textures/entity/llama/decor/decor_purple.png"),
         new Identifier("textures/entity/llama/decor/decor_blue.png"),

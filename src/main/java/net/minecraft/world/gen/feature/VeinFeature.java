@@ -2,8 +2,8 @@ package net.minecraft.world.gen.feature;
 
 import com.google.common.base.Predicate;
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.StoneBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -78,12 +78,12 @@ public class VeinFeature extends Feature {
         }
 
         public boolean apply(BlockState blockState) {
-            if (blockState != null && blockState.getBlock() == Blocks.STONE) {
-                StoneBlock.Variant variant = blockState.get(StoneBlock.VARIANT);
-                return variant.isReplacable();
-            } else {
+            if (blockState == null) {
                 return false;
             }
+
+            Block block = blockState.getBlock();
+            return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
         }
     }
 }

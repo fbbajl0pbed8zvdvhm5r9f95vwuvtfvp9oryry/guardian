@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
@@ -76,11 +77,11 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     @Override
-    public Collection<Identifier> listResources(String string) {
+    public Collection<Identifier> listResources(String string, Predicate<String> predicate) {
         List<Identifier> list = Lists.newArrayList();
 
         for (Pack pack : this.fallbacks) {
-            list.addAll(pack.findResources(this.type, string, Integer.MAX_VALUE));
+            list.addAll(pack.findResources(this.type, string, Integer.MAX_VALUE, predicate));
         }
 
         Collections.sort(list);

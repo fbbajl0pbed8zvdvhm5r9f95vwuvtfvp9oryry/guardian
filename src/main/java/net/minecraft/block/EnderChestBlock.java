@@ -6,20 +6,20 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.RenderType;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.EnderChestInventory;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -27,7 +27,7 @@ import net.minecraft.world.WorldView;
 
 public class EnderChestBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    protected static final Box SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
+    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
 
     protected EnderChestBlock() {
         super(Material.STONE);
@@ -36,7 +36,7 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPE;
     }
 
@@ -62,12 +62,12 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Item.byBlock(Blocks.OBSIDIAN);
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
+    public int getBaseDropCount(BlockState blockState, Random random) {
         return 8;
     }
 
@@ -77,20 +77,15 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, livingEntity.getHorizontalFacing().getOpposite());
-    }
-
-    @Override
-    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        world.setBlockState(blockPos, blockState.set(FACING, livingEntity.getHorizontalFacing().getOpposite()), 2);
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return this.defaultState().set(FACING, blockPlaceContext.getFacing().getOpposite());
     }
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -119,8 +114,13 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockEntity createBlockEntity(World world) {
         return new EnderChestBlockEntity();
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Environment(EnvType.CLIENT)
@@ -137,26 +137,6 @@ public class EnderChestBlock extends BlockWithBlockEntity {
             double l = random.nextFloat() * k;
             world.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, l);
         }
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        Direction direction = Direction.byId(i);
-        if (direction.getAxis() == Direction.Axis.Y) {
-            direction = Direction.NORTH;
-        }
-
-        return this.defaultState().set(FACING, direction);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(FACING).getId();
-    }
-
-    @Override
-    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
-        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override

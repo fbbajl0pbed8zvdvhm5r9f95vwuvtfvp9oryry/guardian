@@ -11,10 +11,19 @@ import net.minecraft.util.IdObjectIterable;
 public class IdRegistry<K, V> extends MappedRegistry<K, V> implements IdObjectIterable<V> {
     protected final CrudeIncrementalIntIdentityHashMap<V> ids = new CrudeIncrementalIntIdentityHashMap(256);
     protected final Map<V, K> keys = ((BiMap)this.entries).inverse();
+    private int nextId;
 
     public void register(int i, K object, V object2) {
         this.ids.put(object2, i);
-        this.put(object, object2);
+        super.put(object, object2);
+        if (this.nextId <= i) {
+            this.nextId = i + 1;
+        }
+    }
+
+    @Override
+    public void put(K object, V object2) {
+        this.register(this.nextId, object, object2);
     }
 
     @Override

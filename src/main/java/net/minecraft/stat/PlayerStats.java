@@ -1,29 +1,34 @@
 package net.minecraft.stat;
 
-import com.google.common.collect.Maps;
-import java.util.Map;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMaps;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 
 public class PlayerStats {
-    protected final Map<Stat, StatCounter> counters = Maps.newConcurrentMap();
+    protected final Object2IntMap<Stat<?>> stats = Object2IntMaps.synchronize(new Object2IntOpenHashMap<>());
 
-    public void increment(PlayerEntity playerEntity, Stat stat, int i) {
+    public PlayerStats() {
+        this.stats.defaultReturnValue(0);
+    }
+
+    public void increment(PlayerEntity playerEntity, Stat<?> stat, int i) {
         this.set(playerEntity, stat, this.get(stat) + i);
     }
 
-    public void set(PlayerEntity playerEntity, Stat stat, int i) {
-        StatCounter statCounter = this.counters.get(stat);
-        if (statCounter == null) {
-            statCounter = new StatCounter();
-            this.counters.put(stat, statCounter);
-        }
-
-        statCounter.setValue(i);
+    public void set(PlayerEntity playerEntity, Stat<?> stat, int i) {
+        this.stats.put(stat, i);
     }
 
-    public int get(Stat stat) {
-        StatCounter statCounter = this.counters.get(stat);
-        return statCounter == null ? 0 : statCounter.getValue();
+    @Environment(EnvType.CLIENT)
+    public <T> int get(StatType<T> statType, T object) {
+        return statType.contains(object) ? this.get(statType.get(object)) : 0;
+    }
+
+    public int get(Stat<?> stat) {
+        return this.stats.getInt(stat);
     }
 }
 

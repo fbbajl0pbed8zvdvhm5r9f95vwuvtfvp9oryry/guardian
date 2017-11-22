@@ -1,0 +1,78 @@
+package net.minecraft.item;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Fertilizable;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.World;
+
+public class BoneMealItem extends DyeItem {
+    public BoneMealItem(DyeColor dyeColor) {
+        super(dyeColor);
+    }
+
+    @Override
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        World world = itemUseContext.getWorld();
+        BlockPos blockPos = itemUseContext.getPos();
+        if (growPlant(itemUseContext.getItem(), world, blockPos)) {
+            if (!world.isClient) {
+                world.doEvent(2005, blockPos, 0);
+            }
+
+            return InteractionResult.SUCCESS;
+        } else {
+            return InteractionResult.PASS;
+        }
+    }
+
+    public static boolean growPlant(ItemStack itemStack, World world, BlockPos blockPos) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getBlock() instanceof Fertilizable) {
+            Fertilizable fertilizable = (Fertilizable)blockState.getBlock();
+            if (fertilizable.canGrow(world, blockPos, blockState, world.isClient)) {
+                if (!world.isClient) {
+                    if (fertilizable.canBeFertilized(world, world.random, blockPos, blockState)) {
+                        fertilizable.grow(world, world.random, blockPos, blockState);
+                    }
+
+                    itemStack.decrease(1);
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void addGrowthParticles(World world, BlockPos blockPos, int i) {
+        if (i == 0) {
+            i = 15;
+        }
+
+        BlockState blockState = world.getBlockState(blockPos);
+        if (!blockState.isAir()) {
+            for (int j = 0; j < i; j++) {
+                double d = random.nextGaussian() * 0.02;
+                double e = random.nextGaussian() * 0.02;
+                double f = random.nextGaussian() * 0.02;
+                world.addParticle(
+                    ParticleTypes.HAPPY_VILLAGER,
+                    blockPos.getX() + random.nextFloat(),
+                    blockPos.getY() + random.nextFloat() * blockState.getShape(world, blockPos).max(Direction.Axis.Y),
+                    blockPos.getZ() + random.nextFloat(),
+                    d,
+                    e,
+                    f
+                );
+            }
+        }
+    }
+}
+

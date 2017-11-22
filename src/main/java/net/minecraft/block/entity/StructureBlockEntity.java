@@ -496,37 +496,20 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public enum Mode implements StringSerializable {
-        SAVE("save", 0),
-        LOAD("load", 1),
-        CORNER("corner", 2),
-        DATA("data", 3);
+        SAVE("save"),
+        LOAD("load"),
+        CORNER("corner"),
+        DATA("data");
 
-        private static final StructureBlockEntity.Mode[] BY_ID = new StructureBlockEntity.Mode[values().length];
         private final String name;
-        private final int id;
 
-        Mode(String string, int i) {
+        Mode(String string) {
             this.name = string;
-            this.id = i;
         }
 
         @Override
         public String serializeToString() {
             return this.name;
-        }
-
-        public int getId() {
-            return this.id;
-        }
-
-        public static StructureBlockEntity.Mode byId(int i) {
-            return i >= 0 && i < BY_ID.length ? BY_ID[i] : BY_ID[0];
-        }
-
-        static {
-            for (StructureBlockEntity.Mode mode : values()) {
-                BY_ID[mode.getId()] = mode;
-            }
         }
     }
 }

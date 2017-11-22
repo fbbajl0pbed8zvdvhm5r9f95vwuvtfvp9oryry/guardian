@@ -96,12 +96,12 @@ public class LakeFeature extends Feature {
                 for (int ab = 4; ab < 8; ab++) {
                     if (bls[(y * 16 + z) * 8 + ab]) {
                         BlockPos blockPos2 = blockPos.add(y, ab - 1, z);
-                        if (world.getBlockState(blockPos2).getBlock() == Blocks.DIRT && world.getLight(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
+                        if (Block.isDirt(world.getBlockState(blockPos2).getBlock()) && world.getLight(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
                             Biome biome = world.getBiome(blockPos2);
                             if (biome.surfaceBlock.getBlock() == Blocks.MYCELIUM) {
                                 world.setBlockState(blockPos2, Blocks.MYCELIUM.defaultState(), 2);
                             } else {
-                                world.setBlockState(blockPos2, Blocks.GRASS.defaultState(), 2);
+                                world.setBlockState(blockPos2, Blocks.GRASS_BLOCK.defaultState(), 2);
                             }
                         }
                     }

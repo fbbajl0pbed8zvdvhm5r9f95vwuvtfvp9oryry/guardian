@@ -337,6 +337,10 @@ public class BlockPos extends Vec3i {
             return this.set(this.posX + direction.getOffsetX() * i, this.posY + direction.getOffsetY() * i, this.posZ + direction.getOffsetZ() * i);
         }
 
+        public BlockPos.Mutable move(int i, int j, int k) {
+            return this.set(this.posX + i, this.posY + j, this.posZ + k);
+        }
+
         public void setY(int i) {
             this.posY = i;
         }
@@ -347,7 +351,7 @@ public class BlockPos extends Vec3i {
         }
     }
 
-    public static final class PooledMutable extends BlockPos.Mutable {
+    public static final class PooledMutable extends BlockPos.Mutable implements AutoCloseable {
         private boolean released;
         private static final List<BlockPos.PooledMutable> POOL = Lists.newArrayList();
 
@@ -421,6 +425,15 @@ public class BlockPos extends Vec3i {
 
         public BlockPos.PooledMutable move(Direction direction, int i) {
             return (BlockPos.PooledMutable)super.move(direction, i);
+        }
+
+        public BlockPos.PooledMutable move(int i, int j, int k) {
+            return (BlockPos.PooledMutable)super.move(i, j, k);
+        }
+
+        @Override
+        public void close() {
+            this.release();
         }
     }
 }

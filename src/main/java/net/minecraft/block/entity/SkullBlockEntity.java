@@ -7,23 +7,22 @@ import com.mojang.authlib.properties.Property;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BlockMirror;
-import net.minecraft.block.BlockRotation;
-import net.minecraft.block.SkullBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.GameProfileCache;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.Tickable;
-import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public class SkullBlockEntity extends BlockEntity implements Tickable {
-    private int skullType;
-    private int rotation;
     private GameProfile profile;
     private int animationTicks;
     private boolean isAnimating;
+    private boolean dropWhenMined = true;
     private static GameProfileCache playerCache;
     private static MinecraftSessionService sessionService;
 
@@ -38,8 +37,6 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        nbtCompound.putByte("SkullType", (byte)(this.skullType & 0xFF));
-        nbtCompound.putByte("Rot", (byte)(this.rotation & 0xFF));
         if (this.profile != null) {
             NbtCompound nbtCompound2 = new NbtCompound();
             NbtUtils.writeProfile(nbtCompound2, this.profile);
@@ -52,24 +49,21 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
-        this.skullType = nbtCompound.getByte("SkullType");
-        this.rotation = nbtCompound.getByte("Rot");
-        if (this.skullType == 3) {
-            if (nbtCompound.contains("Owner", 10)) {
-                this.profile = NbtUtils.readProfile(nbtCompound.getCompound("Owner"));
-            } else if (nbtCompound.contains("ExtraType", 8)) {
-                String string = nbtCompound.getString("ExtraType");
-                if (!StringUtils.isStringEmpty(string)) {
-                    this.profile = new GameProfile(null, string);
-                    this.updateProfile();
-                }
+        if (nbtCompound.contains("Owner", 10)) {
+            this.profile = NbtUtils.readProfile(nbtCompound.getCompound("Owner"));
+        } else if (nbtCompound.contains("ExtraType", 8)) {
+            String string = nbtCompound.getString("ExtraType");
+            if (!StringUtils.isStringEmpty(string)) {
+                this.profile = new GameProfile(null, string);
+                this.updateProfile();
             }
         }
     }
 
     @Override
     public void tick() {
-        if (this.skullType == 5) {
+        Block block = this.getBlockState().getBlock();
+        if (block == Blocks.DRAGON_HEAD || block == Blocks.DRAGON_WALL_HEAD) {
             if (this.world.hasNeighborSignal(this.pos)) {
                 this.isAnimating = true;
                 this.animationTicks++;
@@ -100,13 +94,7 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
         return this.writeNbt(new NbtCompound());
     }
 
-    public void setSkullType(int i) {
-        this.skullType = i;
-        this.profile = null;
-    }
-
     public void setProfile(@Nullable GameProfile gameProfile) {
-        this.skullType = 3;
         this.profile = gameProfile;
         this.updateProfile();
     }
@@ -142,31 +130,16 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
         }
     }
 
-    public int getType() {
-        return this.skullType;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getRotation() {
-        return this.rotation;
-    }
-
-    public void setRotation(int i) {
-        this.rotation = i;
-    }
-
-    @Override
-    public void mirror(BlockMirror blockMirror) {
-        if (this.world != null && this.world.getBlockState(this.getPos()).get(SkullBlock.FACING) == Direction.UP) {
-            this.rotation = blockMirror.apply(this.rotation, 16);
+    public static void doNotDrop(World world, BlockPos blockPos) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof SkullBlockEntity) {
+            SkullBlockEntity skullBlockEntity = (SkullBlockEntity)blockEntity;
+            skullBlockEntity.dropWhenMined = false;
         }
     }
 
-    @Override
-    public void rotate(BlockRotation blockRotation) {
-        if (this.world != null && this.world.getBlockState(this.getPos()).get(SkullBlock.FACING) == Direction.UP) {
-            this.rotation = blockRotation.apply(this.rotation, 16);
-        }
+    public boolean shouldDropWhenMined() {
+        return this.dropWhenMined;
     }
 }
 

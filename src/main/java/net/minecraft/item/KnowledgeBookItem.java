@@ -48,7 +48,7 @@ public class KnowledgeBookItem extends Item {
                 }
 
                 playerEntity.unlockRecipes(list);
-                playerEntity.incrementStat(Stats.itemUsed(this));
+                playerEntity.incrementStat(Stats.USED.get(this));
             }
 
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);

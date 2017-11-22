@@ -39,7 +39,7 @@ public class EggItem extends Item {
             world.addEntity(eggEntity);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(this));
+        playerEntity.incrementStat(Stats.USED.get(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

@@ -7,6 +7,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.SpawnEggItem;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -65,7 +66,7 @@ public class ZombieHorseEntity extends HorseBaseEntity {
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         boolean bl = !itemStack.isEmpty();
-        if (bl && itemStack.getItem() == Items.SPAWN_EGG) {
+        if (bl && itemStack.getItem() instanceof SpawnEggItem) {
             return super.interactMob(playerEntity, interactionHand);
         }
 

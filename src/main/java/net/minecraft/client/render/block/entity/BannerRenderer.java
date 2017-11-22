@@ -3,8 +3,10 @@ package net.minecraft.client.render.block.entity;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
+import net.minecraft.block.StandingBannerBlock;
+import net.minecraft.block.WallBannerBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.BannerTextures;
 import net.minecraft.client.render.model.block.entity.BannerModel;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -16,42 +18,33 @@ import net.minecraft.util.math.MathHelper;
 public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
     private final BannerModel model = new BannerModel();
 
-    public void render(BannerBlockEntity bannerBlockEntity, double d, double e, double f, float g, int i, float h) {
-        boolean bl = bannerBlockEntity.getWorld() != null;
-        boolean bl2 = !bl || bannerBlockEntity.getBlock() == Blocks.STANDING_BANNER;
-        int j = bl ? bannerBlockEntity.getBlockMetadata() : 0;
-        long l = bl ? bannerBlockEntity.getWorld().getTime() : 0L;
+    public void render(BannerBlockEntity bannerBlockEntity, double d, double e, double f, float g, int i) {
+        float h = 0.6666667F;
+        boolean bl = bannerBlockEntity.getWorld() == null;
         GlStateManager.pushMatrix();
-        float k = 0.6666667F;
-        if (bl2) {
+        long l;
+        if (bl) {
+            l = 0L;
             GlStateManager.translatef((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
-            float m = j * 360 / 16.0F;
-            GlStateManager.rotatef(-m, 0.0F, 1.0F, 0.0F);
             this.model.pole.visible = true;
         } else {
-            int n = j;
-            float o = 0.0F;
-            if (n == 2) {
-                o = 180.0F;
+            l = bannerBlockEntity.getWorld().getTime();
+            BlockState blockState = bannerBlockEntity.getBlockState();
+            if (blockState.getBlock() instanceof StandingBannerBlock) {
+                GlStateManager.translatef((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
+                GlStateManager.rotatef(-blockState.get(StandingBannerBlock.ROTATION) * 360 / 16.0F, 0.0F, 1.0F, 0.0F);
+                this.model.pole.visible = true;
+            } else {
+                GlStateManager.translatef((float)d + 0.5F, (float)e - 0.16666667F, (float)f + 0.5F);
+                GlStateManager.rotatef(-blockState.get(WallBannerBlock.FACING).getRotation(), 0.0F, 1.0F, 0.0F);
+                GlStateManager.translatef(0.0F, -0.3125F, -0.4375F);
+                this.model.pole.visible = false;
             }
-
-            if (n == 4) {
-                o = 90.0F;
-            }
-
-            if (n == 5) {
-                o = -90.0F;
-            }
-
-            GlStateManager.translatef((float)d + 0.5F, (float)e - 0.16666667F, (float)f + 0.5F);
-            GlStateManager.rotatef(-o, 0.0F, 1.0F, 0.0F);
-            GlStateManager.translatef(0.0F, -0.3125F, -0.4375F);
-            this.model.pole.visible = false;
         }
 
         BlockPos blockPos = bannerBlockEntity.getPos();
-        float p = blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + (float)l + g;
-        this.model.flag.rotationX = (-0.0125F + 0.01F * MathHelper.cos(p * (float) Math.PI * 0.02F)) * (float) Math.PI;
+        float j = (float)(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l) + g;
+        this.model.flag.rotationX = (-0.0125F + 0.01F * MathHelper.cos(j * (float) Math.PI * 0.02F)) * (float) Math.PI;
         GlStateManager.enableRescaleNormal();
         Identifier identifier = this.getTexture(bannerBlockEntity);
         if (identifier != null) {
@@ -62,7 +55,7 @@ public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
             GlStateManager.popMatrix();
         }
 
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, h);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.popMatrix();
     }
 

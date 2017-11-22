@@ -214,5 +214,10 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     public StructureManager getStructureManager() {
         return this.structureManager;
     }
+
+    @Override
+    public DataFixerUpper getDataFixer() {
+        return this.datafixer;
+    }
 }
 

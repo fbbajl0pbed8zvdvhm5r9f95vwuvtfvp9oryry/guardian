@@ -24,8 +24,8 @@ public class DeOpCommand {
                 .then(
                     CommandManager.argument("targets", GameProfileArgument.gameProfiles())
                         .suggests(
-                            (commandContext, string) -> SuggestionProvider.suggestMatching(
-                                commandContext.getSource().getServer().getPlayerManager().getOpNames(), string
+                            (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestMatching(
+                                commandContext.getSource().getServer().getPlayerManager().getOpNames(), suggestionsBuilder
                             )
                         )
                         .executes(commandContext -> deop(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))

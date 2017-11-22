@@ -12,8 +12,8 @@ import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
@@ -35,7 +35,7 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockEntity createBlockEntity(World world) {
         CommandBlockBlockEntity commandBlockBlockEntity = new CommandBlockBlockEntity();
         commandBlockBlockEntity.setAuto(this == Blocks.CHAIN_COMMAND_BLOCK);
         return commandBlockBlockEntity;
@@ -61,7 +61,11 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    }
+
+    @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof CommandBlockBlockEntity) {
@@ -111,9 +115,9 @@ public class CommandBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -152,8 +156,7 @@ public class CommandBlock extends BlockWithBlockEntity {
             }
 
             if (!world.isClient) {
-                NbtCompound nbtCompound = itemStack.getNbt();
-                if (nbtCompound == null || !nbtCompound.contains("BlockEntityTag", 10)) {
+                if (itemStack.getNbt("BlockEntityTag") == null) {
                     commandExecutor.setTrackOutput(world.getGameRules().getBoolean("sendCommandFeedback"));
                     commandBlockBlockEntity.setAuto(this == Blocks.CHAIN_COMMAND_BLOCK);
                 }
@@ -167,23 +170,13 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
+    public int getBaseDropCount(BlockState blockState, Random random) {
         return 0;
     }
 
     @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.MODEL;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byId(i & 7)).set(CONDITIONAL, (i & 8) != 0);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(FACING).getId() | (blockState.get(CONDITIONAL) ? 8 : 0);
     }
 
     @Override
@@ -202,8 +195,8 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, Direction.nearest(blockPos, livingEntity)).set(CONDITIONAL, false);
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return this.defaultState().set(FACING, blockPlaceContext.getNearestLookingDirection().getOpposite());
     }
 
     private static void runChain(World world, BlockPos blockPos, Direction direction) {

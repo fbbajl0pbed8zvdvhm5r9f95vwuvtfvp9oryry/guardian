@@ -5,55 +5,33 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.AbstractLeavesBlock;
+import net.minecraft.block.BannerBlock;
+import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CactusBlock;
-import net.minecraft.block.ColoredBlock;
-import net.minecraft.block.DirtBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.DropperBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.FireBlock;
-import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.HopperBlock;
-import net.minecraft.block.InfestedBlock;
 import net.minecraft.block.JukeboxBlock;
-import net.minecraft.block.Leaves2Block;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.Log2Block;
-import net.minecraft.block.LogBlock;
-import net.minecraft.block.PlanksBlock;
-import net.minecraft.block.PrismarineBlock;
-import net.minecraft.block.QuartzBlock;
-import net.minecraft.block.RedSandstoneBlock;
-import net.minecraft.block.RedSandstoneSlab;
+import net.minecraft.block.NoteBlock;
 import net.minecraft.block.RedstoneWireBlock;
-import net.minecraft.block.SandBlock;
-import net.minecraft.block.SandstoneBlock;
-import net.minecraft.block.SaplingBlock;
-import net.minecraft.block.StemBlock;
-import net.minecraft.block.StoneBlock;
-import net.minecraft.block.StoneSlabBlock;
-import net.minecraft.block.StonebrickBlock;
+import net.minecraft.block.SkullBlock;
 import net.minecraft.block.SugarCaneBlock;
-import net.minecraft.block.TallPlantBlock;
-import net.minecraft.block.TntBlock;
+import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.block.TripwireBlock;
-import net.minecraft.block.WallBlock;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.ModelIdentifier;
-import net.minecraft.client.resource.model.AbstractBlockModelProvider;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.client.resource.model.BlockModels;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.client.resource.model.VariantBlockModelProvider;
-import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelShaper {
@@ -71,110 +49,103 @@ public class BlockModelShaper {
     }
 
     public TextureAtlasSprite getParticleIcon(BlockState blockState) {
-        Block block = blockState.getBlock();
         BakedModel bakedModel = this.getModel(blockState);
-        if (bakedModel == null || bakedModel == this.manager.getMissingModel()) {
+        if (bakedModel == this.manager.getMissingModel()) {
+            Block block = blockState.getBlock();
             if (block == Blocks.WALL_SIGN
                 || block == Blocks.STANDING_SIGN
                 || block == Blocks.CHEST
                 || block == Blocks.TRAPPED_CHEST
-                || block == Blocks.STANDING_BANNER
-                || block == Blocks.WALL_BANNER
-                || block == Blocks.BED) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/planks_oak");
-            }
+                || block instanceof BannerBlock
+                || block instanceof BedBlock) {
+                bakedModel = this.getModel(Blocks.OAK_PLANKS.defaultState());
+            } else if (block == Blocks.ENDER_CHEST) {
+                bakedModel = this.getModel(Blocks.OBSIDIAN.defaultState());
+            } else {
+                if (block == Blocks.FLOWING_LAVA || block == Blocks.LAVA) {
+                    return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/lava_still");
+                }
 
-            if (block == Blocks.ENDER_CHEST) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/obsidian");
-            }
+                if (block == Blocks.FLOWING_WATER || block == Blocks.WATER) {
+                    return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/water_still");
+                }
 
-            if (block == Blocks.FLOWING_LAVA || block == Blocks.LAVA) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/lava_still");
-            }
+                if (block instanceof SkullBlock) {
+                    bakedModel = this.getModel(Blocks.SOUL_SAND.defaultState());
+                } else {
+                    if (block == Blocks.BARRIER) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:items/barrier");
+                    }
 
-            if (block == Blocks.FLOWING_WATER || block == Blocks.WATER) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/water_still");
-            }
+                    if (block == Blocks.STRUCTURE_VOID) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:items/structure_void");
+                    }
 
-            if (block == Blocks.SKULL) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/soul_sand");
-            }
+                    if (block == Blocks.WHITE_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_white");
+                    }
 
-            if (block == Blocks.BARRIER) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:items/barrier");
-            }
+                    if (block == Blocks.ORANGE_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_orange");
+                    }
 
-            if (block == Blocks.STRUCTURE_VOID) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:items/structure_void");
-            }
+                    if (block == Blocks.MAGENTA_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_magenta");
+                    }
 
-            if (block == Blocks.WHITE_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_white");
-            }
+                    if (block == Blocks.LIGHT_BLUE_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_light_blue");
+                    }
 
-            if (block == Blocks.ORANGE_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_orange");
-            }
+                    if (block == Blocks.YELLOW_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_yellow");
+                    }
 
-            if (block == Blocks.MAGENTA_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_magenta");
-            }
+                    if (block == Blocks.LIME_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_lime");
+                    }
 
-            if (block == Blocks.LIGHT_BLUE_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_light_blue");
-            }
+                    if (block == Blocks.PINK_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_pink");
+                    }
 
-            if (block == Blocks.YELLOW_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_yellow");
-            }
+                    if (block == Blocks.GRAY_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_gray");
+                    }
 
-            if (block == Blocks.LIME_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_lime");
-            }
+                    if (block == Blocks.SILVER_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_light_gray");
+                    }
 
-            if (block == Blocks.PINK_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_pink");
-            }
+                    if (block == Blocks.CYAN_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_cyan");
+                    }
 
-            if (block == Blocks.GRAY_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_gray");
-            }
+                    if (block == Blocks.PURPLE_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_purple");
+                    }
 
-            if (block == Blocks.SILVER_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_silver");
-            }
+                    if (block == Blocks.BLUE_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_blue");
+                    }
 
-            if (block == Blocks.CYAN_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_cyan");
-            }
+                    if (block == Blocks.BROWN_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_brown");
+                    }
 
-            if (block == Blocks.PURPLE_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_purple");
-            }
+                    if (block == Blocks.GREEN_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_green");
+                    }
 
-            if (block == Blocks.BLUE_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_blue");
-            }
+                    if (block == Blocks.RED_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_red");
+                    }
 
-            if (block == Blocks.BROWN_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_brown");
+                    if (block == Blocks.BLACK_SHULKER_BOX) {
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_black");
+                    }
+                }
             }
-
-            if (block == Blocks.GREEN_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_green");
-            }
-
-            if (block == Blocks.RED_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_red");
-            }
-
-            if (block == Blocks.BLACK_SHULKER_BOX) {
-                return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_black");
-            }
-        }
-
-        if (bakedModel == null) {
-            bakedModel = this.manager.getMissingModel();
         }
 
         return bakedModel.getParticleIcon();
@@ -221,12 +192,53 @@ public class BlockModelShaper {
             Blocks.ENDER_CHEST,
             Blocks.TRAPPED_CHEST,
             Blocks.STANDING_SIGN,
-            Blocks.SKULL,
+            Blocks.SKELETON_WALL_SKULL,
+            Blocks.SKELETON_SKULL,
+            Blocks.WITHER_SKELETON_WALL_SKULL,
+            Blocks.WITHER_SKELETON_SKULL,
+            Blocks.ZOMBIE_WALL_HEAD,
+            Blocks.ZOMBIE_HEAD,
+            Blocks.PLAYER_WALL_HEAD,
+            Blocks.PLAYER_HEAD,
+            Blocks.CREEPER_WALL_HEAD,
+            Blocks.CREEPER_HEAD,
+            Blocks.DRAGON_WALL_HEAD,
+            Blocks.DRAGON_HEAD,
             Blocks.END_PORTAL,
             Blocks.BARRIER,
             Blocks.WALL_SIGN,
-            Blocks.WALL_BANNER,
-            Blocks.STANDING_BANNER,
+            Blocks.WHITE_BANNER,
+            Blocks.ORANGE_BANNER,
+            Blocks.MAGENTA_BANNER,
+            Blocks.LIGHT_BLUE_BANNER,
+            Blocks.YELLOW_BANNER,
+            Blocks.LIME_BANNER,
+            Blocks.PINK_BANNER,
+            Blocks.GRAY_BANNER,
+            Blocks.LIGHT_GRAY_BANNER,
+            Blocks.CYAN_BANNER,
+            Blocks.PURPLE_BANNER,
+            Blocks.BLUE_BANNER,
+            Blocks.BROWN_BANNER,
+            Blocks.GREEN_BANNER,
+            Blocks.RED_BANNER,
+            Blocks.BLACK_BANNER,
+            Blocks.WHITE_WALL_BANNER,
+            Blocks.ORANGE_WALL_BANNER,
+            Blocks.MAGENTA_WALL_BANNER,
+            Blocks.LIGHT_BLUE_WALL_BANNER,
+            Blocks.YELLOW_WALL_BANNER,
+            Blocks.LIME_WALL_BANNER,
+            Blocks.PINK_WALL_BANNER,
+            Blocks.GRAY_WALL_BANNER,
+            Blocks.LIGHT_GRAY_WALL_BANNER,
+            Blocks.CYAN_WALL_BANNER,
+            Blocks.PURPLE_WALL_BANNER,
+            Blocks.BLUE_WALL_BANNER,
+            Blocks.BROWN_WALL_BANNER,
+            Blocks.GREEN_WALL_BANNER,
+            Blocks.RED_WALL_BANNER,
+            Blocks.BLACK_WALL_BANNER,
             Blocks.END_GATEWAY,
             Blocks.STRUCTURE_VOID,
             Blocks.WHITE_SHULKER_BOX,
@@ -245,34 +257,34 @@ public class BlockModelShaper {
             Blocks.GREEN_SHULKER_BOX,
             Blocks.RED_SHULKER_BOX,
             Blocks.BLACK_SHULKER_BOX,
-            Blocks.BED
+            Blocks.WHITE_BED,
+            Blocks.ORANGE_BED,
+            Blocks.MAGENTA_BED,
+            Blocks.LIGHT_BLUE_BED,
+            Blocks.YELLOW_BED,
+            Blocks.LIME_BED,
+            Blocks.PINK_BED,
+            Blocks.GRAY_BED,
+            Blocks.LIGHT_GRAY_BED,
+            Blocks.CYAN_BED,
+            Blocks.PURPLE_BED,
+            Blocks.BLUE_BED,
+            Blocks.BROWN_BED,
+            Blocks.GREEN_BED,
+            Blocks.RED_BED,
+            Blocks.BLACK_BED
         );
-        this.register(Blocks.STONE, new VariantBlockModelProvider.Builder().setProperty(StoneBlock.VARIANT).build());
-        this.register(Blocks.PRISMARINE, new VariantBlockModelProvider.Builder().setProperty(PrismarineBlock.VARIANT).build());
+        this.register(Blocks.OAK_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());
+        this.register(Blocks.SPRUCE_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());
+        this.register(Blocks.BIRCH_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());
+        this.register(Blocks.JUNGLE_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());
+        this.register(Blocks.ACACIA_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());
         this.register(
-            Blocks.LEAVES,
-            new VariantBlockModelProvider.Builder()
-                .setProperty(LeavesBlock.VARIANT)
-                .setVariant("_leaves")
-                .setUnusedProperties(AbstractLeavesBlock.CHECK_DECAY, AbstractLeavesBlock.DECAYABLE)
-                .build()
-        );
-        this.register(
-            Blocks.LEAVES2,
-            new VariantBlockModelProvider.Builder()
-                .setProperty(Leaves2Block.VARIANT)
-                .setVariant("_leaves")
-                .setUnusedProperties(AbstractLeavesBlock.CHECK_DECAY, AbstractLeavesBlock.DECAYABLE)
-                .build()
+            Blocks.DARK_OAK_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build()
         );
         this.register(Blocks.CACTUS, new VariantBlockModelProvider.Builder().setUnusedProperties(CactusBlock.AGE).build());
         this.register(Blocks.REEDS, new VariantBlockModelProvider.Builder().setUnusedProperties(SugarCaneBlock.AGE).build());
         this.register(Blocks.JUKEBOX, new VariantBlockModelProvider.Builder().setUnusedProperties(JukeboxBlock.HAS_RECORD).build());
-        this.register(Blocks.COBBLESTONE_WALL, new VariantBlockModelProvider.Builder().setProperty(WallBlock.VARIANT).setVariant("_wall").build());
-        this.register(
-            Blocks.DOUBLE_PLANT,
-            new VariantBlockModelProvider.Builder().setProperty(DoublePlantBlock.VARIANT).setUnusedProperties(DoublePlantBlock.FACING).build()
-        );
         this.register(Blocks.FENCE_GATE, new VariantBlockModelProvider.Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
         this.register(Blocks.SPRUCE_FENCE_GATE, new VariantBlockModelProvider.Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
         this.register(Blocks.BIRCH_FENCE_GATE, new VariantBlockModelProvider.Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
@@ -280,9 +292,6 @@ public class BlockModelShaper {
         this.register(Blocks.DARK_OAK_FENCE_GATE, new VariantBlockModelProvider.Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
         this.register(Blocks.ACACIA_FENCE_GATE, new VariantBlockModelProvider.Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
         this.register(Blocks.TRIPWIRE, new VariantBlockModelProvider.Builder().setUnusedProperties(TripwireBlock.DISARMED, TripwireBlock.POWERED).build());
-        this.register(Blocks.DOUBLE_WOODEN_SLAB, new VariantBlockModelProvider.Builder().setProperty(PlanksBlock.VARIANT).setVariant("_double_slab").build());
-        this.register(Blocks.WOODEN_SLAB, new VariantBlockModelProvider.Builder().setProperty(PlanksBlock.VARIANT).setVariant("_slab").build());
-        this.register(Blocks.TNT, new VariantBlockModelProvider.Builder().setUnusedProperties(TntBlock.EXPLODE).build());
         this.register(Blocks.FIRE, new VariantBlockModelProvider.Builder().setUnusedProperties(FireBlock.AGE).build());
         this.register(Blocks.REDSTONE_WIRE, new VariantBlockModelProvider.Builder().setUnusedProperties(RedstoneWireBlock.POWER).build());
         this.register(Blocks.WOODEN_DOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(DoorBlock.POWERED).build());
@@ -292,114 +301,33 @@ public class BlockModelShaper {
         this.register(Blocks.ACACIA_DOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(DoorBlock.POWERED).build());
         this.register(Blocks.DARK_OAK_DOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(DoorBlock.POWERED).build());
         this.register(Blocks.IRON_DOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(DoorBlock.POWERED).build());
-        this.register(Blocks.WOOL, new VariantBlockModelProvider.Builder().setProperty(ColoredBlock.COLOR).setVariant("_wool").build());
-        this.register(Blocks.CARPET, new VariantBlockModelProvider.Builder().setProperty(ColoredBlock.COLOR).setVariant("_carpet").build());
-        this.register(
-            Blocks.STAINED_HARDENED_CLAY, new VariantBlockModelProvider.Builder().setProperty(ColoredBlock.COLOR).setVariant("_stained_hardened_clay").build()
-        );
-        this.register(
-            Blocks.STAINED_GLASS_PANE, new VariantBlockModelProvider.Builder().setProperty(ColoredBlock.COLOR).setVariant("_stained_glass_pane").build()
-        );
-        this.register(Blocks.STAINED_GLASS, new VariantBlockModelProvider.Builder().setProperty(ColoredBlock.COLOR).setVariant("_stained_glass").build());
-        this.register(Blocks.SANDSTONE, new VariantBlockModelProvider.Builder().setProperty(SandstoneBlock.TYPE).build());
-        this.register(Blocks.RED_SANDSTONE, new VariantBlockModelProvider.Builder().setProperty(RedSandstoneBlock.TYPE).build());
-        this.register(Blocks.TALLGRASS, new VariantBlockModelProvider.Builder().setProperty(TallPlantBlock.TYPE).build());
-        this.register(Blocks.YELLOW_FLOWER, new VariantBlockModelProvider.Builder().setProperty(Blocks.YELLOW_FLOWER.getTypeProperty()).build());
-        this.register(Blocks.RED_FLOWER, new VariantBlockModelProvider.Builder().setProperty(Blocks.RED_FLOWER.getTypeProperty()).build());
-        this.register(Blocks.STONE_SLAB, new VariantBlockModelProvider.Builder().setProperty(StoneSlabBlock.VARIANT).setVariant("_slab").build());
-        this.register(Blocks.RED_SANDSTONE_SLAB, new VariantBlockModelProvider.Builder().setProperty(RedSandstoneSlab.VARIANT).setVariant("_slab").build());
-        this.register(Blocks.MONSTER_EGG, new VariantBlockModelProvider.Builder().setProperty(InfestedBlock.VARIANT).setVariant("_monster_egg").build());
-        this.register(Blocks.STONE_BRICKS, new VariantBlockModelProvider.Builder().setProperty(StonebrickBlock.VARIANT).build());
+        this.register(Blocks.WHITE_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.ORANGE_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.MAGENTA_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.LIGHT_BLUE_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.YELLOW_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.LIME_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.PINK_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.GRAY_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.LIGHT_GRAY_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.CYAN_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.PURPLE_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.BLUE_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.BROWN_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.GREEN_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.RED_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
+        this.register(Blocks.BLACK_BED, new VariantBlockModelProvider.Builder().setUnusedProperties(BedBlock.OCCUPIED).build());
         this.register(Blocks.DISPENSER, new VariantBlockModelProvider.Builder().setUnusedProperties(DispenserBlock.TRIGGERED).build());
         this.register(Blocks.DROPPER, new VariantBlockModelProvider.Builder().setUnusedProperties(DropperBlock.TRIGGERED).build());
-        this.register(Blocks.LOG, new VariantBlockModelProvider.Builder().setProperty(LogBlock.VARIANT).setVariant("_log").build());
-        this.register(Blocks.LOG2, new VariantBlockModelProvider.Builder().setProperty(Log2Block.VARIANT).setVariant("_log").build());
-        this.register(Blocks.PLANKS, new VariantBlockModelProvider.Builder().setProperty(PlanksBlock.VARIANT).setVariant("_planks").build());
-        this.register(Blocks.SAPLING, new VariantBlockModelProvider.Builder().setProperty(SaplingBlock.TYPE).setVariant("_sapling").build());
-        this.register(Blocks.SAND, new VariantBlockModelProvider.Builder().setProperty(SandBlock.VARIANT).build());
         this.register(Blocks.HOPPER, new VariantBlockModelProvider.Builder().setUnusedProperties(HopperBlock.ENABLED).build());
-        this.register(Blocks.FLOWER_POT, new VariantBlockModelProvider.Builder().setUnusedProperties(FlowerPotBlock.LEGACY_DATA).build());
-        this.register(Blocks.CONCRETE, new VariantBlockModelProvider.Builder().setProperty(ColoredBlock.COLOR).setVariant("_concrete").build());
-        this.register(Blocks.CONCRETE_POWDER, new VariantBlockModelProvider.Builder().setProperty(ColoredBlock.COLOR).setVariant("_concrete_powder").build());
-        this.register(Blocks.QUARTZ_BLOCK, new AbstractBlockModelProvider() {
-            @Override
-            protected ModelIdentifier provide(BlockState blockState) {
-                QuartzBlock.Variant variant = blockState.get(QuartzBlock.VARIANT);
-                switch (variant) {
-                    case DEFAULT:
-                    default:
-                        return new ModelIdentifier("quartz_block", "normal");
-                    case CHISELED:
-                        return new ModelIdentifier("chiseled_quartz_block", "normal");
-                    case LINES_Y:
-                        return new ModelIdentifier("quartz_column", "axis=y");
-                    case LINES_X:
-                        return new ModelIdentifier("quartz_column", "axis=x");
-                    case LINES_Z:
-                        return new ModelIdentifier("quartz_column", "axis=z");
-                }
-            }
-        });
-        this.register(Blocks.DEADBUSH, new AbstractBlockModelProvider() {
-            @Override
-            protected ModelIdentifier provide(BlockState blockState) {
-                return new ModelIdentifier("dead_bush", "normal");
-            }
-        });
-        this.register(Blocks.PUMPKIN_STEM, new AbstractBlockModelProvider() {
-            @Override
-            protected ModelIdentifier provide(BlockState blockState) {
-                Map<Property<?>, Comparable<?>> map = Maps.newLinkedHashMap(blockState.values());
-                if (blockState.get(StemBlock.FACING) != Direction.UP) {
-                    map.remove(StemBlock.AGE);
-                }
-
-                return new ModelIdentifier(Block.REGISTRY.getKey(blockState.getBlock()), this.propertiesAsString(map));
-            }
-        });
-        this.register(Blocks.MELON_STEM, new AbstractBlockModelProvider() {
-            @Override
-            protected ModelIdentifier provide(BlockState blockState) {
-                Map<Property<?>, Comparable<?>> map = Maps.newLinkedHashMap(blockState.values());
-                if (blockState.get(StemBlock.FACING) != Direction.UP) {
-                    map.remove(StemBlock.AGE);
-                }
-
-                return new ModelIdentifier(Block.REGISTRY.getKey(blockState.getBlock()), this.propertiesAsString(map));
-            }
-        });
-        this.register(Blocks.DIRT, new AbstractBlockModelProvider() {
-            @Override
-            protected ModelIdentifier provide(BlockState blockState) {
-                Map<Property<?>, Comparable<?>> map = Maps.newLinkedHashMap(blockState.values());
-                String string = DirtBlock.VARIANT.getName((DirtBlock.Variant)map.remove(DirtBlock.VARIANT));
-                if (DirtBlock.Variant.PODZOL != blockState.get(DirtBlock.VARIANT)) {
-                    map.remove(DirtBlock.SNOWY);
-                }
-
-                return new ModelIdentifier(string, this.propertiesAsString(map));
-            }
-        });
-        this.register(Blocks.DOUBLE_STONE_SLAB, new AbstractBlockModelProvider() {
-            @Override
-            protected ModelIdentifier provide(BlockState blockState) {
-                Map<Property<?>, Comparable<?>> map = Maps.newLinkedHashMap(blockState.values());
-                String string = StoneSlabBlock.VARIANT.getName((StoneSlabBlock.Variant)map.remove(StoneSlabBlock.VARIANT));
-                map.remove(StoneSlabBlock.SEAMLESS);
-                String string2 = blockState.get(StoneSlabBlock.SEAMLESS) ? "all" : "normal";
-                return new ModelIdentifier(string + "_double_slab", string2);
-            }
-        });
-        this.register(Blocks.DOUBLE_RED_SANDSTONE_SLAB, new AbstractBlockModelProvider() {
-            @Override
-            protected ModelIdentifier provide(BlockState blockState) {
-                Map<Property<?>, Comparable<?>> map = Maps.newLinkedHashMap(blockState.values());
-                String string = RedSandstoneSlab.VARIANT.getName((RedSandstoneSlab.Variant)map.remove(RedSandstoneSlab.VARIANT));
-                map.remove(StoneSlabBlock.SEAMLESS);
-                String string2 = blockState.get(RedSandstoneSlab.SEAMLESS) ? "all" : "normal";
-                return new ModelIdentifier(string + "_double_slab", string2);
-            }
-        });
+        this.register(Blocks.IRON_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
+        this.register(Blocks.OAK_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
+        this.register(Blocks.SPRUCE_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
+        this.register(Blocks.BIRCH_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
+        this.register(Blocks.JUNGLE_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
+        this.register(Blocks.ACACIA_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
+        this.register(Blocks.DARK_OAK_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
+        this.register(Blocks.NOTE_BLOCK, new VariantBlockModelProvider.Builder().setUnusedProperties(NoteBlock.POWERED).build());
     }
 }
 

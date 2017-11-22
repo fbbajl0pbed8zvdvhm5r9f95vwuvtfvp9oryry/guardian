@@ -21,7 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public abstract class AnimalEntity extends PassiveEntity implements SpawnableEntity {
-    protected Block spawnableBlock = Blocks.GRASS;
+    protected Block spawnableBlock = Blocks.GRASS_BLOCK;
     private int inLoveTimer;
     private UUID loveCausingPlayer;
 

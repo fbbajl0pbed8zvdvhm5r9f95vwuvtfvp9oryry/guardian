@@ -47,7 +47,7 @@ public class LootTables implements ResourceReloadListener {
     public void reload(ResourceManager resourceManager) {
         this.tables.clear();
 
-        for (Identifier identifier : resourceManager.listResources("loot_tables")) {
+        for (Identifier identifier : resourceManager.listResources("loot_tables", stringx -> stringx.endsWith(".json"))) {
             String string = identifier.getPath();
             Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(RESOURCE_PATH, string.length() - EXTENSION));
 

@@ -2,6 +2,7 @@ package net.minecraft.client.render.block;
 
 import java.util.BitSet;
 import java.util.List;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,7 +20,6 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.WorldView;
@@ -32,17 +32,15 @@ public class BlockModelRenderer {
         this.colors = blockColors;
     }
 
-    public boolean render(WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl) {
-        return this.render(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl, MathHelper.hashCode(blockPos));
-    }
-
-    public boolean render(WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, long l) {
+    public boolean render(
+        WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, Random random
+    ) {
         boolean bl2 = Minecraft.isAmbientOcclusionEnabled() && blockState.getLight() == 0 && bakedModel.useAmbientOcclusion();
 
         try {
             return bl2
-                ? this.tesselateWithAmbientOcclusion(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl, l)
-                : this.tesselateWithoutAmbientOcclusion(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl, l);
+                ? this.tesselateWithAmbientOcclusion(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl, random)
+                : this.tesselateWithoutAmbientOcclusion(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl, random);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Tesselating block model");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block model being tesselated");
@@ -53,7 +51,7 @@ public class BlockModelRenderer {
     }
 
     public boolean tesselateWithAmbientOcclusion(
-        WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, long l
+        WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, Random random
     ) {
         boolean bl2 = false;
         float[] fs = new float[Direction.values().length * 2];
@@ -61,14 +59,14 @@ public class BlockModelRenderer {
         BlockModelRenderer.AmbientOcclusionFace ambientOcclusionFace = new BlockModelRenderer.AmbientOcclusionFace();
 
         for (Direction direction : Direction.values()) {
-            List<BakedQuad> list = bakedModel.getQuads(blockState, direction, l);
+            List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
             if (!list.isEmpty() && (!bl || blockState.shouldRenderFace(worldView, blockPos, direction))) {
                 this.tesselateFaceWithAmbientOcclusion(worldView, blockState, blockPos, bufferBuilder, list, fs, bitSet, ambientOcclusionFace);
                 bl2 = true;
             }
         }
 
-        List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, l);
+        List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random);
         if (!list2.isEmpty()) {
             this.tesselateFaceWithAmbientOcclusion(worldView, blockState, blockPos, bufferBuilder, list2, fs, bitSet, ambientOcclusionFace);
             bl2 = true;
@@ -78,13 +76,13 @@ public class BlockModelRenderer {
     }
 
     public boolean tesselateWithoutAmbientOcclusion(
-        WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, long l
+        WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, Random random
     ) {
         boolean bl2 = false;
         BitSet bitSet = new BitSet(3);
 
         for (Direction direction : Direction.values()) {
-            List<BakedQuad> list = bakedModel.getQuads(blockState, direction, l);
+            List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
             if (!list.isEmpty() && (!bl || blockState.shouldRenderFace(worldView, blockPos, direction))) {
                 int i = blockState.getLightColor(worldView, blockPos.offset(direction));
                 this.tesselateFaceWithoutAmbientOcclusion(worldView, blockState, blockPos, i, false, bufferBuilder, list, bitSet);
@@ -92,7 +90,7 @@ public class BlockModelRenderer {
             }
         }
 
-        List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, l);
+        List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random);
         if (!list2.isEmpty()) {
             this.tesselateFaceWithoutAmbientOcclusion(worldView, blockState, blockPos, -1, true, bufferBuilder, list2, bitSet);
             bl2 = true;
@@ -256,12 +254,14 @@ public class BlockModelRenderer {
         this.render(null, bakedModel, f, g, h, i);
     }
 
-    public void render(BlockState blockState, BakedModel bakedModel, float f, float g, float h, float i) {
+    public void render(@Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, float i) {
+        Random random = new Random(42L);
+
         for (Direction direction : Direction.values()) {
-            this.renderQuads(f, g, h, i, bakedModel.getQuads(blockState, direction, 0L));
+            this.renderQuads(f, g, h, i, bakedModel.getQuads(blockState, direction, random));
         }
 
-        this.renderQuads(f, g, h, i, bakedModel.getQuads(blockState, null, 0L));
+        this.renderQuads(f, g, h, i, bakedModel.getQuads(blockState, null, random));
     }
 
     public void render(BakedModel bakedModel, BlockState blockState, float f, boolean bl) {

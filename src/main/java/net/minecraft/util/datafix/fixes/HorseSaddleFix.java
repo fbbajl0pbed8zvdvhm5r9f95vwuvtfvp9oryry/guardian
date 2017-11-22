@@ -3,10 +3,9 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class HorseSaddleFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 110;
+public class HorseSaddleFix extends DataFix {
+    public HorseSaddleFix(int i) {
+        super(i);
     }
 
     @Override

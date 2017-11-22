@@ -40,7 +40,7 @@ public class EnderPearlItem extends Item {
             world.addEntity(enderPearlEntity);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(this));
+        playerEntity.incrementStat(Stats.USED.get(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

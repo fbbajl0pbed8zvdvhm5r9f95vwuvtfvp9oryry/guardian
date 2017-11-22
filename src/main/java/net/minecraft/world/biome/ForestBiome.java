@@ -3,8 +3,9 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.DoublePlantBlock;
-import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.util.math.BlockPos;
@@ -13,9 +14,22 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.BirchTreeFeature;
 import net.minecraft.world.gen.feature.DarkOakTreeFeature;
-import net.minecraft.world.gen.feature.HugeMushroomFeature;
+import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.HugeBrownMushroomFeature;
+import net.minecraft.world.gen.feature.HugeRedMushroomFeature;
 
 public class ForestBiome extends Biome {
+    private static final Block[] FLOWERS = new Block[]{
+        Blocks.POPPY,
+        Blocks.POPPY,
+        Blocks.ALLIUM,
+        Blocks.AZURE_BLUET,
+        Blocks.RED_TULIP,
+        Blocks.ORANGE_TULIP,
+        Blocks.WHITE_TULIP,
+        Blocks.PINK_TULIP,
+        Blocks.OXEYE_DAISY
+    };
     protected static final BirchTreeFeature TALL_BIRCH_TREE = new BirchTreeFeature(false, true);
     protected static final BirchTreeFeature BIRCH_TREE = new BirchTreeFeature(false, false);
     protected static final DarkOakTreeFeature DARK_OAK_TREE = new DarkOakTreeFeature(false);
@@ -54,11 +68,10 @@ public class ForestBiome extends Biome {
     }
 
     @Override
-    public FlowerBlock.Type getRandomFlower(Random random, BlockPos blockPos) {
+    public BlockState getRandomFlower(Random random, BlockPos blockPos) {
         if (this.variant == ForestBiome.Variant.FLOWER) {
             double d = MathHelper.clamp((1.0 + FOLIAGE_NOISE.getValue(blockPos.getX() / 48.0, blockPos.getZ() / 48.0)) / 2.0, 0.0, 0.9999);
-            FlowerBlock.Type type = FlowerBlock.Type.values()[(int)(d * FlowerBlock.Type.values().length)];
-            return type == FlowerBlock.Type.BLUE_ORCHID ? FlowerBlock.Type.POPPY : type;
+            return FLOWERS[(int)(d * FLOWERS.length)].defaultState();
         } else {
             return super.getRandomFlower(random, blockPos);
         }
@@ -86,8 +99,8 @@ public class ForestBiome extends Biome {
                 int l = j * 4 + 1 + 8 + random.nextInt(3);
                 BlockPos blockPos2 = world.getHeight(blockPos.add(k, 0, l));
                 if (random.nextInt(20) == 0) {
-                    HugeMushroomFeature hugeMushroomFeature = new HugeMushroomFeature();
-                    hugeMushroomFeature.place(world, random, blockPos2);
+                    Feature feature = random.nextBoolean() ? new HugeRedMushroomFeature(false) : new HugeBrownMushroomFeature(false);
+                    feature.place(world, random, blockPos2);
                 } else {
                     AbstractTreeFeature abstractTreeFeature = this.pickTree(random);
                     abstractTreeFeature.prepare();
@@ -103,11 +116,11 @@ public class ForestBiome extends Biome {
         for (int j = 0; j < i; j++) {
             int k = random.nextInt(3);
             if (k == 0) {
-                DOUBLE_PLANT.setVariant(DoublePlantBlock.Variant.SYRINGA);
+                DOUBLE_PLANT.setVariant(Blocks.LILAC);
             } else if (k == 1) {
-                DOUBLE_PLANT.setVariant(DoublePlantBlock.Variant.ROSE);
+                DOUBLE_PLANT.setVariant(Blocks.ROSE_BUSH);
             } else if (k == 2) {
-                DOUBLE_PLANT.setVariant(DoublePlantBlock.Variant.PAEONIA);
+                DOUBLE_PLANT.setVariant(Blocks.PEONY);
             }
 
             for (int l = 0; l < 5; l++) {

@@ -3,7 +3,6 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -39,14 +38,14 @@ public class IceSpikeFeature extends Feature {
                     if ((m == 0 && n == 0 || !(g * g + h * h > f * f)) && (m != -l && m != l && n != -l && n != l || !(random.nextFloat() > 0.75F))) {
                         BlockState blockState = world.getBlockState(blockPos.add(m, k, n));
                         Block block = blockState.getBlock();
-                        if (blockState.getMaterial() == Material.AIR || block == Blocks.DIRT || block == Blocks.SNOW || block == Blocks.ICE) {
+                        if (blockState.isAir() || Block.isDirt(block) || block == Blocks.SNOW || block == Blocks.ICE) {
                             this.setBlockState(world, blockPos.add(m, k, n), Blocks.PACKED_ICE.defaultState());
                         }
 
                         if (k != 0 && l > 1) {
                             blockState = world.getBlockState(blockPos.add(m, -k, n));
                             block = blockState.getBlock();
-                            if (blockState.getMaterial() == Material.AIR || block == Blocks.DIRT || block == Blocks.SNOW || block == Blocks.ICE) {
+                            if (blockState.isAir() || Block.isDirt(block) || block == Blocks.SNOW || block == Blocks.ICE) {
                                 this.setBlockState(world, blockPos.add(m, -k, n), Blocks.PACKED_ICE.defaultState());
                             }
                         }
@@ -73,11 +72,7 @@ public class IceSpikeFeature extends Feature {
                 while (blockPos2.getY() > 50) {
                     BlockState blockState2 = world.getBlockState(blockPos2);
                     Block block2 = blockState2.getBlock();
-                    if (blockState2.getMaterial() != Material.AIR
-                        && block2 != Blocks.DIRT
-                        && block2 != Blocks.SNOW
-                        && block2 != Blocks.ICE
-                        && block2 != Blocks.PACKED_ICE) {
+                    if (!blockState2.isAir() && !Block.isDirt(block2) && block2 != Blocks.SNOW && block2 != Blocks.ICE && block2 != Blocks.PACKED_ICE) {
                         break;
                     }
 

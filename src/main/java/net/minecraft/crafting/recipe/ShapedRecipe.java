@@ -49,22 +49,14 @@ public class ShapedRecipe implements Recipe {
     }
 
     @Override
-    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
-        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
-
-        for (int i = 0; i < defaultedList.size(); i++) {
-            ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack.getItem().hasRecipeRemainder()) {
-                defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
-            }
-        }
-
-        return defaultedList;
-    }
-
-    @Override
     public DefaultedList<Ingredient> getIngredients() {
         return this.ingredients;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean fits(int i, int j) {
+        return i >= this.width && j >= this.height;
     }
 
     @Override
@@ -82,12 +74,6 @@ public class ShapedRecipe implements Recipe {
         }
 
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean fits(int i, int j) {
-        return i >= this.width && j >= this.height;
     }
 
     private boolean matches(CraftingInventory craftingInventory, int i, int j, boolean bl) {
@@ -269,7 +255,7 @@ public class ShapedRecipe implements Recipe {
         }
 
         if (jsonElement.isJsonObject()) {
-            return Ingredient.of(new ItemStack[]{stackFromJson(jsonElement.getAsJsonObject(), false)});
+            return Ingredient.of(stackFromJson(jsonElement.getAsJsonObject(), false));
         }
 
         if (!jsonElement.isJsonArray()) {
@@ -297,13 +283,12 @@ public class ShapedRecipe implements Recipe {
             throw new JsonSyntaxException("Unknown item '" + string + "'");
         }
 
-        if (item.hasCustomData() && !jsonObject.has("data")) {
-            throw new JsonParseException("Missing data for item '" + string + "'");
+        if (jsonObject.has("data")) {
+            throw new JsonParseException("Disallowed data tag found");
         }
 
-        int i = JsonUtils.getIntegerOrDefault(jsonObject, "data", 0);
-        int j = bl ? JsonUtils.getIntegerOrDefault(jsonObject, "count", 1) : 1;
-        return new ItemStack(item, j, i);
+        int i = bl ? JsonUtils.getIntegerOrDefault(jsonObject, "count", 1) : 1;
+        return new ItemStack(item, i);
     }
 }
 

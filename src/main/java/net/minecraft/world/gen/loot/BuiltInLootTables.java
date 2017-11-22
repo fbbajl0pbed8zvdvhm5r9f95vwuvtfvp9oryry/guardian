@@ -62,7 +62,7 @@ public class BuiltInLootTables {
     public static final Identifier LIME_SHEEP = register("entities/sheep/lime");
     public static final Identifier PINK_SHEEP = register("entities/sheep/pink");
     public static final Identifier GRAY_SHEEP = register("entities/sheep/gray");
-    public static final Identifier LIGHT_GRAY_SHEEP = register("entities/sheep/silver");
+    public static final Identifier LIGHT_GRAY_SHEEP = register("entities/sheep/light_gray");
     public static final Identifier CYAN_SHEEP = register("entities/sheep/cyan");
     public static final Identifier PURPLE_SHEEP = register("entities/sheep/purple");
     public static final Identifier BLUE_SHEEP = register("entities/sheep/blue");
@@ -96,7 +96,7 @@ public class BuiltInLootTables {
     public static final Identifier FISHING_FISH_GAMEPLAY = register("gameplay/fishing/fish");
 
     private static Identifier register(String string) {
-        return register(new Identifier("minecraft", string));
+        return register(new Identifier(string));
     }
 
     public static Identifier register(Identifier identifier) {

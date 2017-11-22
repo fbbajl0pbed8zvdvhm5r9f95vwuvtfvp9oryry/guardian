@@ -28,20 +28,9 @@ public class TransparentBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
-        Block block = blockState2.getBlock();
-        if (this == Blocks.GLASS || this == Blocks.STAINED_GLASS) {
-            if (blockState != blockState2) {
-                return true;
-            }
-
-            if (block == this) {
-                return false;
-            }
-        }
-
-        return !this.culling && block == this ? false : super.shouldRenderFace(blockState, worldView, blockPos, direction);
+        return !this.culling && blockState2.getBlock() == this ? false : super.shouldNotRender(blockState, worldView, blockPos, direction);
     }
 }
 

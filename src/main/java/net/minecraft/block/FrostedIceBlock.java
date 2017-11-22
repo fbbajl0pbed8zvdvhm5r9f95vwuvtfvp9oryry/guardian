@@ -9,73 +9,67 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class FrostedIceBlock extends IceBlock {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
 
     public FrostedIceBlock() {
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
+        this.setTicksRandomly(true);
     }
 
     @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(AGE);
-    }
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        if ((random.nextInt(3) == 0 || this.hasFewerNeighborsThan(world, blockPos))
+            && world.getRawBrightness(blockPos) > 11 - blockState.get(AGE) - blockState.getOpacity()
+            && this.melt(blockState, world, blockPos)) {
+            BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(AGE, MathHelper.clamp(i, 0, 3));
-    }
-
-    @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        if ((random.nextInt(3) == 0 || this.countNeighbors(world, blockPos) < 4)
-            && world.getRawBrightness(blockPos) > 11 - blockState.get(AGE) - blockState.getOpacity()) {
-            this.melt(world, blockPos, blockState, random, true);
+            try {
+                for (Direction direction : Direction.values()) {
+                    pooledMutable.set(blockPos).move(direction);
+                    BlockState blockState2 = world.getBlockState(pooledMutable);
+                    if (blockState2.getBlock() == this && !this.melt(blockState2, world, pooledMutable)) {
+                        world.scheduleTick(pooledMutable, this, MathHelper.nextInt(random, 20, 40));
+                    }
+                }
+            } finally {
+                pooledMutable.release();
+            }
         } else {
             world.scheduleTick(blockPos, this, MathHelper.nextInt(random, 20, 40));
         }
     }
 
-    @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (block == this) {
-            int i = this.countNeighbors(world, blockPos);
-            if (i < 2) {
-                this.melt(world, blockPos);
-            }
-        }
-    }
-
-    private int countNeighbors(World world, BlockPos blockPos) {
-        int i = 0;
-
-        for (Direction direction : Direction.values()) {
-            if (world.getBlockState(blockPos.offset(direction)).getBlock() == this && ++i >= 4) {
-                return i;
-            }
-        }
-
-        return i;
-    }
-
-    protected void melt(World world, BlockPos blockPos, BlockState blockState, Random random, boolean bl) {
+    private boolean melt(BlockState blockState, World world, BlockPos blockPos) {
         int i = blockState.get(AGE);
         if (i < 3) {
             world.setBlockState(blockPos, blockState.set(AGE, i + 1), 2);
-            world.scheduleTick(blockPos, this, MathHelper.nextInt(random, 20, 40));
+            return false;
         } else {
-            this.melt(world, blockPos);
-            if (bl) {
-                for (Direction direction : Direction.values()) {
-                    BlockPos blockPos2 = blockPos.offset(direction);
-                    BlockState blockState2 = world.getBlockState(blockPos2);
-                    if (blockState2.getBlock() == this) {
-                        this.melt(world, blockPos2, blockState2, random, false);
-                    }
+            this.melt(blockState, world, blockPos);
+            return true;
+        }
+    }
+
+    private boolean hasFewerNeighborsThan(WorldView worldView, BlockPos blockPos) {
+        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
+
+        try {
+            int i = 0;
+
+            for (Direction direction : Direction.values()) {
+                pooledMutable.set(blockPos).move(direction);
+                if (worldView.getBlockState(pooledMutable).getBlock() == this && ++i >= 4) {
+                    return false;
                 }
             }
+        } finally {
+            pooledMutable.release();
         }
+
+        return true;
     }
 
     @Override

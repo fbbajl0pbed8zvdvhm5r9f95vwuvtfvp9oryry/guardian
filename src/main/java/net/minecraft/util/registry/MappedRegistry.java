@@ -8,6 +8,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -39,9 +41,14 @@ public class MappedRegistry<K, V> implements Registry<K, V> {
         this.entries.put(object, object2);
     }
 
-    @Override
-    public Set<K> keySet() {
+    public Set<K> m_64981899() {
         return Collections.unmodifiableSet(this.entries.keySet());
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isEmpty() {
+        return this.entries.isEmpty();
     }
 
     @Nullable

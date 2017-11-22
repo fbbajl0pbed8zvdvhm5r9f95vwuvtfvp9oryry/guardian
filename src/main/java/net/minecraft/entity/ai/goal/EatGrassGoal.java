@@ -1,10 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
 import com.google.common.base.Predicate;
-import com.google.common.base.Predicates;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.TallPlantBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -12,8 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class EatGrassGoal extends Goal {
-    private static final Predicate<BlockState> IS_TALLGRASS = BlockStatePredicate.of(Blocks.TALLGRASS)
-        .with(TallPlantBlock.TYPE, Predicates.equalTo(TallPlantBlock.Type.GRASS));
+    private static final Predicate<BlockState> IS_TALLGRASS = BlockStatePredicate.of(Blocks.GRASS);
     private final MobEntity mob;
     private final World world;
     int timer;
@@ -31,7 +28,7 @@ public class EatGrassGoal extends Goal {
         }
 
         BlockPos blockPos = new BlockPos(this.mob.x, this.mob.y, this.mob.z);
-        return IS_TALLGRASS.apply(this.world.getBlockState(blockPos)) ? true : this.world.getBlockState(blockPos.down()).getBlock() == Blocks.GRASS;
+        return IS_TALLGRASS.apply(this.world.getBlockState(blockPos)) ? true : this.world.getBlockState(blockPos.down()).getBlock() == Blocks.GRASS_BLOCK;
     }
 
     @Override
@@ -68,9 +65,9 @@ public class EatGrassGoal extends Goal {
                 this.mob.onEatingGrass();
             } else {
                 BlockPos blockPos2 = blockPos.down();
-                if (this.world.getBlockState(blockPos2).getBlock() == Blocks.GRASS) {
+                if (this.world.getBlockState(blockPos2).getBlock() == Blocks.GRASS_BLOCK) {
                     if (this.world.getGameRules().getBoolean("mobGriefing")) {
-                        this.world.doEvent(2001, blockPos2, Block.getId(Blocks.GRASS));
+                        this.world.doEvent(2001, blockPos2, Block.serialize(Blocks.GRASS_BLOCK.defaultState()));
                         this.world.setBlockState(blockPos2, Blocks.DIRT.defaultState(), 2);
                     }
 

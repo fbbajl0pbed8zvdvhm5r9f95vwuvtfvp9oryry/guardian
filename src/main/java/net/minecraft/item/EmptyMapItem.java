@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -14,7 +15,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        ItemStack itemStack = FilledMapItem.of(world, playerEntity.x, playerEntity.z, (byte)0, true, false);
+        ItemStack itemStack = FilledMapItem.of(world, MathHelper.floor(playerEntity.x), MathHelper.floor(playerEntity.z), (byte)0, true, false);
         ItemStack itemStack2 = playerEntity.getItemInHand(interactionHand);
         itemStack2.decrease(1);
         if (itemStack2.isEmpty()) {
@@ -25,7 +26,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
             playerEntity.dropItem(itemStack, false);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(this));
+        playerEntity.incrementStat(Stats.USED.get(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack2);
     }
 }

@@ -1,10 +1,11 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
@@ -15,35 +16,24 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
-    protected static final Box PRESSED_SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.03125, 0.9375);
-    protected static final Box UNPRESSED_SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.0625, 0.9375);
+    protected static final VoxelShape PRESSED_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.03125, 0.9375);
+    protected static final VoxelShape UNPRESSED_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.0625, 0.9375);
     protected static final Box COLLISION_SHAPE = new Box(0.125, 0.0, 0.125, 0.875, 0.25, 0.875);
 
-    protected AbstractPressurePlateBlock(Material material) {
-        this(material, material.getColor());
-    }
-
     protected AbstractPressurePlateBlock(Material material, MapColor mapColor) {
-        super(material, mapColor);
+        super(material, mapColor, false);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setTicksRandomly(true);
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        boolean bl = this.getOutputSignal(blockState) > 0;
-        return bl ? PRESSED_SHAPE : UNPRESSED_SHAPE;
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return this.getOutputSignal(blockState) > 0 ? PRESSED_SHAPE : UNPRESSED_SHAPE;
     }
 
     @Override
     public int getTickRate(World world) {
         return 20;
-    }
-
-    @Nullable
-    @Override
-    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -57,7 +47,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return true;
     }
 
@@ -67,28 +57,22 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World world, BlockPos blockPos) {
-        return this.canSitOnTop(world, blockPos.down());
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return direction == Direction.DOWN && !blockState.getOutlineShape(world, blockPos) ? Blocks.AIR.defaultState() : blockState;
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (!this.canSitOnTop(world, blockPos.down())) {
-            this.dropItems(world, blockPos, blockState, 0);
-            world.removeBlock(blockPos);
-        }
-    }
-
-    private boolean canSitOnTop(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos).isFullBlock() || world.getBlockState(blockPos).getBlock() instanceof FenceBlock;
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+        BlockState blockState2 = world.getBlockState(blockPos.down());
+        return blockState2.isFullBlock() || blockState2.getBlock() instanceof FenceBlock;
     }
 
     @Override
-    public void randomTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient) {
             int i = this.getOutputSignal(blockState);
             if (i > 0) {
@@ -98,7 +82,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         if (!world.isClient) {
             int i = this.getOutputSignal(blockState);
             if (i == 0) {
@@ -134,17 +118,19 @@ public abstract class AbstractPressurePlateBlock extends Block {
     protected abstract void playUnpressSound(World world, BlockPos blockPos);
 
     @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        if (this.getOutputSignal(blockState) > 0) {
-            this.updateNeighbors(world, blockPos);
-        }
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            if (this.getOutputSignal(blockState) > 0) {
+                this.updateNeighbors(world, blockPos);
+            }
 
-        super.onRemoved(world, blockPos, blockState);
+            super.onRemoved(blockState, world, blockPos, blockState2);
+        }
     }
 
     protected void updateNeighbors(World world, BlockPos blockPos) {
-        world.updateNeighbors(blockPos, this, false);
-        world.updateNeighbors(blockPos.down(), this, false);
+        world.updateNeighbors(blockPos, this);
+        world.updateNeighbors(blockPos.down(), this);
     }
 
     @Override

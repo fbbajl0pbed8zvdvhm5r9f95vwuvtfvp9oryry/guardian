@@ -2,7 +2,6 @@ package net.minecraft.client.render.debug;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
@@ -45,7 +44,7 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         for (BlockPos blockPos2 : iterable) {
             int i = world.getHeight(blockPos2.getX(), blockPos2.getZ());
-            if (world.getBlockState(blockPos2.add(0, i, 0).down()) == Blocks.AIR.defaultState()) {
+            if (world.getBlockState(blockPos2.add(0, i, 0).down()).isAir()) {
                 WorldRenderer.addVerticesForShape(
                     bufferBuilder,
                     blockPos2.getX() + 0.25F - d,

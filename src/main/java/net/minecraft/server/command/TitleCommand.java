@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Collection;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.TextArgument;
@@ -10,6 +11,7 @@ import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
 
 public class TitleCommand {
@@ -126,11 +128,9 @@ public class TitleCommand {
         return collection.size();
     }
 
-    private static int show(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, Text text, TitlesS2CPacket.Type type) {
-        TitlesS2CPacket titlesS2CPacket = new TitlesS2CPacket(type, text);
-
+    private static int show(CommandSourceStack commandSourceStack, Collection<ServerPlayerEntity> collection, Text text, TitlesS2CPacket.Type type) throws CommandSyntaxException {
         for (ServerPlayerEntity serverPlayerEntity : collection) {
-            serverPlayerEntity.networkHandler.sendPacket(titlesS2CPacket);
+            serverPlayerEntity.networkHandler.sendPacket(new TitlesS2CPacket(type, TextUtils.updateForEntity(commandSourceStack, text, serverPlayerEntity)));
         }
 
         if (collection.size() == 1) {

@@ -6,7 +6,6 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.BlazeEntity;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -21,10 +20,6 @@ public class SnowballEntity extends ThrownEntity {
 
     public SnowballEntity(World world, double d, double e, double f) {
         super(world, d, e, f);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        ThrownEntity.registerSchema(dataFixerUpper, "Snowball");
     }
 
     @Environment(EnvType.CLIENT)

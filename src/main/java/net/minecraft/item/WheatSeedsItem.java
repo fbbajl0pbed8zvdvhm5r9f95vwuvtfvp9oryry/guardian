@@ -1,44 +1,46 @@
 package net.minecraft.item;
 
-import net.minecraft.advancement.criterion.CriterionTriggers;
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
-public class WheatSeedsItem extends Item {
-    private final Block plantBlock;
-    private final Block soilBlock;
+public class WheatSeedsItem extends BlockItem {
+    protected final Block plantBlock;
 
     public WheatSeedsItem(Block block, Block block2) {
-        this.plantBlock = block;
-        this.soilBlock = block2;
-        this.setCreativeModeTab(CreativeModeTab.MATERIALS);
+        super(block);
+        this.plantBlock = block2;
+    }
+
+    @Nullable
+    @Override
+    protected BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        BlockState blockState = this.plantBlock.getPlacementState(blockPlaceContext);
+        BlockState blockState2 = null;
+        World world = blockPlaceContext.getWorld();
+        BlockPos blockPos = blockPlaceContext.getPos();
+
+        for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {
+            if (direction != Direction.UP) {
+                BlockState blockState3 = direction == Direction.DOWN ? this.block.getPlacementState(blockPlaceContext) : blockState;
+                if (blockState3 != null && blockState3.getOutlineShape(world, blockPos)) {
+                    blockState2 = blockState3;
+                    break;
+                }
+            }
+        }
+
+        return blockState2 != null && world.canBuildIn(blockState2, blockPos) ? blockState2 : null;
     }
 
     @Override
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (direction == Direction.UP
-            && playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)
-            && world.getBlockState(blockPos).getBlock() == this.soilBlock
-            && world.isAir(blockPos.up())) {
-            world.setBlockState(blockPos.up(), this.plantBlock.defaultState());
-            if (playerEntity instanceof ServerPlayerEntity) {
-                CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos.up(), itemStack);
-            }
-
-            itemStack.decrease(1);
-            return InteractionResult.SUCCESS;
-        } else {
-            return InteractionResult.FAIL;
-        }
+    public void register(Map<Block, Item> map, Item item) {
+        super.register(map, item);
+        map.put(this.plantBlock, item);
     }
 }
 

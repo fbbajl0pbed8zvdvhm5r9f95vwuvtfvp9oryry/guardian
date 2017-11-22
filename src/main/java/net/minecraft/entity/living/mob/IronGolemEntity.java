@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -133,10 +132,10 @@ public class IronGolemEntity extends GolemEntity {
             int j = MathHelper.floor(this.y - 0.2F);
             int k = MathHelper.floor(this.z);
             BlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
-            if (blockState.getMaterial() != Material.AIR) {
+            if (!blockState.isAir()) {
                 this.world
                     .addParticle(
-                        new BlockParticleOptions(ParticleTypes.BLOCKCRACK, blockState),
+                        new BlockParticleOptions(ParticleTypes.BLOCK, blockState),
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
                         this.getShape().minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,

@@ -355,7 +355,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
             }
 
             if (this.renderSelectionHighlight && this.isEntrySelected(n)) {
-                int q = this.minX + (this.width / 2 - this.getRowWidth() / 2);
+                int q = this.minX + this.width / 2 - this.getRowWidth() / 2;
                 int r = this.minX + this.width / 2 + this.getRowWidth() / 2;
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.disableTexture();

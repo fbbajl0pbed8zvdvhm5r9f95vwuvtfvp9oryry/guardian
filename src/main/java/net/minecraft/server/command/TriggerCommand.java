@@ -5,7 +5,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.Collection;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
@@ -32,7 +33,7 @@ public class TriggerCommand {
             CommandManager.literal("trigger")
                 .then(
                     CommandManager.argument("objective", ObjectiveArgument.objective())
-                        .suggests((commandContext, string) -> suggestObjectives(commandContext.getSource(), string))
+                        .suggests((commandContext, suggestionsBuilder) -> suggestObjectives(commandContext.getSource(), suggestionsBuilder))
                         .executes(
                             commandContext -> addValue(
                                 getScore(commandContext.getSource().getPlayerOrThrow(), ObjectiveArgument.getObjective(commandContext, "objective")), 1
@@ -70,16 +71,16 @@ public class TriggerCommand {
         );
     }
 
-    public static CompletableFuture<Collection<String>> suggestObjectives(CommandSourceStack commandSourceStack, String string) {
+    public static CompletableFuture<Suggestions> suggestObjectives(CommandSourceStack commandSourceStack, SuggestionsBuilder suggestionsBuilder) {
         Entity entity = commandSourceStack.getEntity();
         List<String> list = Lists.newArrayList();
         if (entity != null) {
             Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
-            String string2 = entity.getScoreboardName();
+            String string = entity.getScoreboardName();
 
             for (ScoreboardObjective scoreboardObjective : scoreboard.getObjectives()) {
-                if (scoreboardObjective.getCriterion() == ScoreboardCriterion.TRIGGER && scoreboard.hasScore(string2, scoreboardObjective)) {
-                    ScoreboardScore scoreboardScore = scoreboard.getScore(string2, scoreboardObjective);
+                if (scoreboardObjective.getCriterion() == ScoreboardCriterion.TRIGGER && scoreboard.hasScore(string, scoreboardObjective)) {
+                    ScoreboardScore scoreboardScore = scoreboard.getScore(string, scoreboardObjective);
                     if (!scoreboardScore.isLocked()) {
                         list.add(scoreboardObjective.getName());
                     }
@@ -87,7 +88,7 @@ public class TriggerCommand {
             }
         }
 
-        return SuggestionProvider.suggestMatching(list, string);
+        return SuggestionProvider.suggestMatching(list, suggestionsBuilder);
     }
 
     private static int addValue(ScoreboardScore scoreboardScore, int i) {

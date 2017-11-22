@@ -456,7 +456,7 @@ public abstract class PlayerManager {
 
         serverWorld.getChunkSource().getChunk((int)serverPlayerEntity2.x >> 4, (int)serverPlayerEntity2.z >> 4);
 
-        while (!serverWorld.getCollisions(serverPlayerEntity2, serverPlayerEntity2.getShape()).isEmpty() && serverPlayerEntity2.y < 256.0) {
+        while (!serverWorld.getCollisions(serverPlayerEntity2, serverPlayerEntity2.getShape()) && serverPlayerEntity2.y < 256.0) {
             serverPlayerEntity2.setPosition(serverPlayerEntity2.x, serverPlayerEntity2.y + 1.0, serverPlayerEntity2.z);
         }
 
@@ -857,7 +857,6 @@ public abstract class PlayerManager {
             }
 
             serverPlayerStats = new ServerPlayerStats(this.server, file2);
-            serverPlayerStats.load();
             this.stats.put(uUID, serverPlayerStats);
         }
 

@@ -23,7 +23,6 @@ public class BoatItem extends Item {
         this.type = type;
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
-        this.setKey("boat." + type.getKey());
     }
 
     @Override
@@ -77,7 +76,7 @@ public class BoatItem extends Item {
         BoatEntity boatEntity = new BoatEntity(world, hitResult.facePos.x, bl2 ? hitResult.facePos.y - 0.12 : hitResult.facePos.y, hitResult.facePos.z);
         boatEntity.setType(this.type);
         boatEntity.yaw = playerEntity.yaw;
-        if (!world.getCollisions(boatEntity, boatEntity.getShape().expand(-0.1)).isEmpty()) {
+        if (!world.getCollisions(boatEntity, boatEntity.getShape().expand(-0.1))) {
             return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
 
@@ -89,7 +88,7 @@ public class BoatItem extends Item {
             itemStack.decrease(1);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(this));
+        playerEntity.incrementStat(Stats.USED.get(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

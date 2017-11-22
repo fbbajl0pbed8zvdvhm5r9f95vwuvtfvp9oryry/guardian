@@ -2,6 +2,7 @@ package net.minecraft.client.render.world;
 
 import com.google.common.collect.Sets;
 import java.nio.FloatBuffer;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 import javax.annotation.Nullable;
@@ -124,6 +125,7 @@ public class RenderChunk {
         if (!this.region.isEmpty()) {
             updateCounter++;
             boolean[] bls = new boolean[BlockLayer.values().length];
+            Random random = new Random();
             BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
 
             for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
@@ -155,7 +157,7 @@ public class RenderChunk {
                         this.beginLayer(bufferBuilder, blockPos);
                     }
 
-                    bls[j] |= blockRenderDispatcher.render(blockState, mutable, this.region, bufferBuilder);
+                    bls[j] |= blockRenderDispatcher.render(blockState, mutable, this.region, bufferBuilder, random);
                 }
             }
 

@@ -1,10 +1,8 @@
 package net.minecraft.entity;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -89,8 +87,6 @@ import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
-import net.minecraft.stat.Stat;
-import net.minecraft.stat.Stats;
 import net.minecraft.util.registry.IdRegistry;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
@@ -101,7 +97,6 @@ public class Entities {
     public static final Identifier PLAYER_ID = new Identifier("player");
     private static final Logger LOGGER = LogManager.getLogger();
     public static final IdRegistry<Identifier, Class<? extends Entity>> REGISTRY = new IdRegistry<>();
-    public static final Map<Identifier, Entities.SpawnEggData> SPAWN_EGG_DATA = Maps.newLinkedHashMap();
     public static final Set<Identifier> IDS = Sets.newHashSet();
     private static final List<String> NAMES = Lists.newArrayList();
 
@@ -122,6 +117,7 @@ public class Entities {
     }
 
     @Nullable
+    @Environment(EnvType.CLIENT)
     public static String getName(@Nullable Identifier identifier) {
         int i = REGISTRY.getId(REGISTRY.get(identifier));
         return i == -1 ? null : NAMES.get(i);
@@ -291,49 +287,6 @@ public class Entities {
         register(105, "parrot", ParrotEntity.class, "Parrot");
         register(120, "villager", VillagerEntity.class, "Villager");
         register(200, "ender_crystal", EnderCrystalEntity.class, "EnderCrystal");
-        registerWithSpawnEgg("bat", 4996656, 986895);
-        registerWithSpawnEgg("blaze", 16167425, 16775294);
-        registerWithSpawnEgg("cave_spider", 803406, 11013646);
-        registerWithSpawnEgg("chicken", 10592673, 16711680);
-        registerWithSpawnEgg("cow", 4470310, 10592673);
-        registerWithSpawnEgg("creeper", 894731, 0);
-        registerWithSpawnEgg("donkey", 5457209, 8811878);
-        registerWithSpawnEgg("elder_guardian", 13552826, 7632531);
-        registerWithSpawnEgg("enderman", 1447446, 0);
-        registerWithSpawnEgg("endermite", 1447446, 7237230);
-        registerWithSpawnEgg("evocation_illager", 9804699, 1973274);
-        registerWithSpawnEgg("ghast", 16382457, 12369084);
-        registerWithSpawnEgg("guardian", 5931634, 15826224);
-        registerWithSpawnEgg("horse", 12623485, 15656192);
-        registerWithSpawnEgg("husk", 7958625, 15125652);
-        registerWithSpawnEgg("llama", 12623485, 10051392);
-        registerWithSpawnEgg("magma_cube", 3407872, 16579584);
-        registerWithSpawnEgg("mooshroom", 10489616, 12040119);
-        registerWithSpawnEgg("mule", 1769984, 5321501);
-        registerWithSpawnEgg("ocelot", 15720061, 5653556);
-        registerWithSpawnEgg("parrot", 894731, 16711680);
-        registerWithSpawnEgg("pig", 15771042, 14377823);
-        registerWithSpawnEgg("polar_bear", 15921906, 9803152);
-        registerWithSpawnEgg("rabbit", 10051392, 7555121);
-        registerWithSpawnEgg("sheep", 15198183, 16758197);
-        registerWithSpawnEgg("shulker", 9725844, 5060690);
-        registerWithSpawnEgg("silverfish", 7237230, 3158064);
-        registerWithSpawnEgg("skeleton", 12698049, 4802889);
-        registerWithSpawnEgg("skeleton_horse", 6842447, 15066584);
-        registerWithSpawnEgg("slime", 5349438, 8306542);
-        registerWithSpawnEgg("spider", 3419431, 11013646);
-        registerWithSpawnEgg("squid", 2243405, 7375001);
-        registerWithSpawnEgg("stray", 6387319, 14543594);
-        registerWithSpawnEgg("vex", 8032420, 15265265);
-        registerWithSpawnEgg("villager", 5651507, 12422002);
-        registerWithSpawnEgg("vindication_illager", 9804699, 2580065);
-        registerWithSpawnEgg("witch", 3407872, 5349438);
-        registerWithSpawnEgg("wither_skeleton", 1315860, 4672845);
-        registerWithSpawnEgg("wolf", 14144467, 13545366);
-        registerWithSpawnEgg("zombie", 44975, 7969893);
-        registerWithSpawnEgg("zombie_horse", 3232308, 9945732);
-        registerWithSpawnEgg("zombie_pigman", 15373203, 5009705);
-        registerWithSpawnEgg("zombie_villager", 5651507, 7969893);
         IDS.add(LIGHTNING_BOLT_ID);
     }
 
@@ -357,27 +310,6 @@ public class Entities {
         }
 
         NAMES.set(i, string2);
-    }
-
-    protected static Entities.SpawnEggData registerWithSpawnEgg(String string, int i, int j) {
-        Identifier identifier = new Identifier(string);
-        return SPAWN_EGG_DATA.put(identifier, new Entities.SpawnEggData(identifier, i, j));
-    }
-
-    public static class SpawnEggData {
-        public final Identifier id;
-        public final int baseColor;
-        public final int spotsColor;
-        public final Stat killEntityStat;
-        public final Stat entityKilledByStat;
-
-        public SpawnEggData(Identifier identifier, int i, int j) {
-            this.id = identifier;
-            this.baseColor = i;
-            this.spotsColor = j;
-            this.killEntityStat = Stats.createEntityKillStat(this);
-            this.entityKilledByStat = Stats.createKilledByEntityStat(this);
-        }
     }
 }
 

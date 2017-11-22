@@ -1,5 +1,6 @@
 package net.minecraft.util;
 
+import com.google.common.collect.Iterators;
 import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -9,6 +10,7 @@ import java.net.URL;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
 import java.security.PrivilegedExceptionAction;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
@@ -56,6 +58,46 @@ public class Utils {
 
     public static <T> T getLast(List<T> list) {
         return list.get(list.size() - 1);
+    }
+
+    public static <T> T findNext(Iterable<T> iterable, @Nullable T object) {
+        Iterator<T> iterator = iterable.iterator();
+        T object2 = iterator.next();
+        if (object != null) {
+            T object3 = object2;
+
+            while (object3 != object) {
+                if (iterator.hasNext()) {
+                    object3 = iterator.next();
+                }
+            }
+
+            if (iterator.hasNext()) {
+                return iterator.next();
+            }
+        }
+
+        return object2;
+    }
+
+    public static <T> T findPrevious(Iterable<T> iterable, @Nullable T object) {
+        Iterator<T> iterator = iterable.iterator();
+        T object2 = null;
+
+        while (iterator.hasNext()) {
+            T object3 = iterator.next();
+            if (object3 == object) {
+                if (object2 == null) {
+                    return Iterators.getLast(iterator);
+                }
+
+                return object2;
+            }
+
+            object2 = object3;
+        }
+
+        return object2;
     }
 
     public enum OperatingSystem {

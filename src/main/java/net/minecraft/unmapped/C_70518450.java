@@ -4,12 +4,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.datafix.DataFix;
 
-public class C_70518450 implements DataFix {
+public class C_70518450 extends DataFix {
     private static final Int2ObjectHashMap<String> f_52810482 = new Int2ObjectHashMap<>();
 
-    @Override
-    public int getVersion() {
-        return 1344;
+    public C_70518450(int i) {
+        super(i);
     }
 
     @Override

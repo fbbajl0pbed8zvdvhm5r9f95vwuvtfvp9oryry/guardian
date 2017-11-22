@@ -17,10 +17,5 @@ public class DirectAssetIndex extends AssetIndex {
     public File getFile(Identifier identifier) {
         return new File(this.dir, identifier.toString().replace(':', '/'));
     }
-
-    @Override
-    public File getMetaFile() {
-        return new File(this.dir, "pack.mcmeta");
-    }
 }
 

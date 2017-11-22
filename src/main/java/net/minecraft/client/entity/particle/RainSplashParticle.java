@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -55,9 +56,10 @@ public class RainSplashParticle extends Particle {
         if (material.isLiquid() || material.isSolid()) {
             double d;
             if (blockState.getBlock() instanceof LiquidBlock) {
-                d = 1.0F - LiquidBlock.getHeightLoss(blockState.get(LiquidBlock.LEVEL));
+                d = 1.0F - LiquidBlock.getHeightLoss(blockState);
             } else {
-                d = blockState.getShape(this.world, blockPos).maxY;
+                d = blockState.getCollisionShape(this.world, blockPos)
+                    .getEndingCoord(Direction.Axis.Y, this.x - Math.floor(this.x), this.z - Math.floor(this.z));
             }
 
             double f = MathHelper.floor(this.y) + d;

@@ -1,11 +1,10 @@
 package net.minecraft.command;
 
-import com.google.common.collect.Sets;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Collection;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.resource.Identifier;
 
@@ -16,50 +15,58 @@ public interface SuggestionProvider {
 
     Collection<Identifier> getAvailableSounds();
 
-    CompletableFuture<Collection<String>> suggest(CommandContext<SuggestionProvider> commandContext, String string);
+    CompletableFuture<Suggestions> suggest(CommandContext<SuggestionProvider> commandContext, SuggestionsBuilder suggestionsBuilder);
 
-    static CompletableFuture<Collection<String>> suggestResource(Iterable<Identifier> iterable, String string) {
-        Set<String> set = Sets.newHashSet();
-        String string2 = string.toLowerCase();
+    static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder) {
+        return suggestResource(iterable, suggestionsBuilder, suggestionsBuilder.getRemaining());
+    }
+
+    static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder, String string) {
+        String string2 = suggestionsBuilder.getRemaining().toLowerCase();
+        boolean bl = suggestionsBuilder.getRemaining().indexOf(58) > -1;
 
         for (Identifier identifier : iterable) {
-            if (identifier.toString().startsWith(string2)) {
-                set.add(identifier.toString());
+            if (bl) {
+                if (identifier.toString().startsWith(string2)) {
+                    suggestionsBuilder.suggest(identifier.toString());
+                }
+            } else if (identifier.getNamespace().startsWith(string2)
+                || identifier.getNamespace().equals("minecraft") && identifier.getPath().startsWith(string2)) {
+                suggestionsBuilder.suggest(identifier.toString());
             }
         }
 
-        return CompletableFuture.completedFuture(set);
+        return suggestionsBuilder.buildFuture();
     }
 
-    static CompletableFuture<Collection<String>> suggestMatching(Iterable<String> iterable, String string) {
-        Set<String> set = Sets.newHashSet();
-        String string2 = string.toLowerCase();
+    static CompletableFuture<Suggestions> suggestMatching(Iterable<String> iterable, SuggestionsBuilder suggestionsBuilder) {
+        String string = suggestionsBuilder.getRemaining().toLowerCase();
 
-        for (String string3 : iterable) {
-            if (string3.toLowerCase().startsWith(string2)) {
-                set.add(string3);
+        for (String string2 : iterable) {
+            if (string2.toLowerCase().startsWith(string)) {
+                suggestionsBuilder.suggest(string2);
             }
         }
 
-        return CompletableFuture.completedFuture(set);
+        return suggestionsBuilder.buildFuture();
     }
 
-    static CompletableFuture<Collection<String>> suggestMatching(Stream<String> stream, String string) {
-        String string2 = string.toLowerCase();
-        return CompletableFuture.completedFuture(stream.filter(string2x -> string2x.startsWith(string2)).collect(Collectors.toList()));
+    static CompletableFuture<Suggestions> suggestMatching(Stream<String> stream, SuggestionsBuilder suggestionsBuilder) {
+        String string = suggestionsBuilder.getRemaining().toLowerCase();
+        stream.filter(string2 -> string2.startsWith(string)).forEach(suggestionsBuilder::suggest);
+        return suggestionsBuilder.buildFuture();
     }
 
-    static CompletableFuture<Collection<String>> suggestMatching(String[] strings, String string) {
-        Set<String> set = Sets.newHashSet();
-        String string2 = string.toLowerCase();
+    static CompletableFuture<Suggestions> suggestMatching(String[] strings, SuggestionsBuilder suggestionsBuilder) {
+        String string = suggestionsBuilder.getRemaining().toLowerCase();
 
-        for (String string3 : strings) {
-            if (string3.toLowerCase().startsWith(string2)) {
-                set.add(string3);
+        for (String string2 : strings) {
+            if (string2.toLowerCase().startsWith(string)) {
+                suggestionsBuilder.suggest(string2);
             }
         }
 
-        return CompletableFuture.completedFuture(set);
+        return suggestionsBuilder.buildFuture();
     }
 }
 

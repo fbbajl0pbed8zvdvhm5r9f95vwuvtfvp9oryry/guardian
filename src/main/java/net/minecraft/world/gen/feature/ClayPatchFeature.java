@@ -32,7 +32,7 @@ public class ClayPatchFeature extends Feature {
                     for (int o = blockPos.getY() - 1; o <= blockPos.getY() + 1; o++) {
                         BlockPos blockPos2 = new BlockPos(k, o, l);
                         Block block = world.getBlockState(blockPos2).getBlock();
-                        if (block == Blocks.DIRT || block == Blocks.CLAY) {
+                        if (Block.isDirt(block) || block == Blocks.CLAY) {
                             world.setBlockState(blockPos2, this.clay.defaultState(), 2);
                         }
                     }
