@@ -21,7 +21,7 @@ public class BlockVeinFeature extends Feature {
         while (blockPos.getY() > 3) {
             if (!world.isAir(blockPos.down())) {
                 Block block = world.getBlockState(blockPos.down()).getBlock();
-                if (block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.STONE) {
+                if (block == Blocks.GRASS_BLOCK || Block.isDirt(block) || Block.isStone(block)) {
                     break;
                 }
             }

@@ -1,44 +1,45 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.item.DyeColor;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 2);
-    protected static final Box[] EAST_SHAPE = new Box[]{
-        new Box(0.6875, 0.4375, 0.375, 0.9375, 0.75, 0.625),
-        new Box(0.5625, 0.3125, 0.3125, 0.9375, 0.75, 0.6875),
-        new Box(0.4375, 0.1875, 0.25, 0.9375, 0.75, 0.75)
+    protected static final VoxelShape[] EAST_SHAPE = new VoxelShape[]{
+        VoxelShapes.block(0.6875, 0.4375, 0.375, 0.9375, 0.75, 0.625),
+        VoxelShapes.block(0.5625, 0.3125, 0.3125, 0.9375, 0.75, 0.6875),
+        VoxelShapes.block(0.4375, 0.1875, 0.25, 0.9375, 0.75, 0.75)
     };
-    protected static final Box[] WEST_SHAPE = new Box[]{
-        new Box(0.0625, 0.4375, 0.375, 0.3125, 0.75, 0.625),
-        new Box(0.0625, 0.3125, 0.3125, 0.4375, 0.75, 0.6875),
-        new Box(0.0625, 0.1875, 0.25, 0.5625, 0.75, 0.75)
+    protected static final VoxelShape[] WEST_SHAPE = new VoxelShape[]{
+        VoxelShapes.block(0.0625, 0.4375, 0.375, 0.3125, 0.75, 0.625),
+        VoxelShapes.block(0.0625, 0.3125, 0.3125, 0.4375, 0.75, 0.6875),
+        VoxelShapes.block(0.0625, 0.1875, 0.25, 0.5625, 0.75, 0.75)
     };
-    protected static final Box[] NORTH_SHAPE = new Box[]{
-        new Box(0.375, 0.4375, 0.0625, 0.625, 0.75, 0.3125),
-        new Box(0.3125, 0.3125, 0.0625, 0.6875, 0.75, 0.4375),
-        new Box(0.25, 0.1875, 0.0625, 0.75, 0.75, 0.5625)
+    protected static final VoxelShape[] NORTH_SHAPE = new VoxelShape[]{
+        VoxelShapes.block(0.375, 0.4375, 0.0625, 0.625, 0.75, 0.3125),
+        VoxelShapes.block(0.3125, 0.3125, 0.0625, 0.6875, 0.75, 0.4375),
+        VoxelShapes.block(0.25, 0.1875, 0.0625, 0.75, 0.75, 0.5625)
     };
-    protected static final Box[] SOUTH_SHAPE = new Box[]{
-        new Box(0.375, 0.4375, 0.6875, 0.625, 0.75, 0.9375),
-        new Box(0.3125, 0.3125, 0.5625, 0.6875, 0.75, 0.9375),
-        new Box(0.25, 0.1875, 0.4375, 0.75, 0.75, 0.9375)
+    protected static final VoxelShape[] SOUTH_SHAPE = new VoxelShape[]{
+        VoxelShapes.block(0.375, 0.4375, 0.6875, 0.625, 0.75, 0.9375),
+        VoxelShapes.block(0.3125, 0.3125, 0.5625, 0.6875, 0.75, 0.9375),
+        VoxelShapes.block(0.25, 0.1875, 0.4375, 0.75, 0.75, 0.9375)
     };
 
     public CocoaBlock() {
@@ -48,10 +49,8 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        if (!this.isSupported(world, blockPos, blockState)) {
-            this.breakCocao(world, blockPos, blockState);
-        } else if (world.random.nextInt(5) == 0) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        if (world.random.nextInt(5) == 0) {
             int i = blockState.get(AGE);
             if (i < 2) {
                 world.setBlockState(blockPos, blockState.set(AGE, i + 1), 2);
@@ -59,10 +58,10 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         }
     }
 
-    public boolean isSupported(World world, BlockPos blockPos, BlockState blockState) {
-        blockPos = blockPos.offset(blockState.get(FACING));
-        BlockState blockState2 = world.getBlockState(blockPos);
-        return blockState2.getBlock() == Blocks.LOG && blockState2.get(LogBlock.VARIANT) == PlanksBlock.Variant.JUNGLE;
+    @Override
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+        Block block = world.getBlockState(blockPos.offset(blockState.get(FACING))).getBlock();
+        return block == Blocks.JUNGLE_LOG || block == Blocks.JUNGLE_WOOD;
     }
 
     @Override
@@ -76,7 +75,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         int i = blockState.get(AGE);
         switch ((Direction)blockState.get(FACING)) {
             case SOUTH:
@@ -91,45 +90,34 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         }
     }
 
+    @Nullable
     @Override
-    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
-        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
-    }
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        BlockState blockState = this.defaultState();
+        World world = blockPlaceContext.getWorld();
+        BlockPos blockPos = blockPlaceContext.getPos();
 
-    @Override
-    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
-        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
-    }
-
-    @Override
-    public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        Direction direction = Direction.byRotation(livingEntity.yaw);
-        world.setBlockState(blockPos, blockState.set(FACING, direction), 2);
-    }
-
-    @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        if (!direction.getAxis().isHorizontal()) {
-            direction = Direction.NORTH;
+        for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {
+            if (direction.getAxis().isHorizontal()) {
+                blockState = blockState.set(FACING, direction);
+                if (blockState.getOutlineShape(world, blockPos)) {
+                    return blockState;
+                }
+            }
         }
 
-        return this.defaultState().set(FACING, direction.getOpposite()).set(AGE, 0);
+        return null;
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (!this.isSupported(world, blockPos, blockState)) {
-            this.breakCocao(world, blockPos, blockState);
-        }
-    }
-
-    private void breakCocao(World world, BlockPos blockPos, BlockState blockState) {
-        world.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
-        this.dropItems(world, blockPos, blockState, 0);
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return direction == blockState.get(FACING) && !blockState.getOutlineShape(world, blockPos)
+            ? Blocks.AIR.defaultState()
+            : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
 
     @Override
-    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
         int j = blockState.get(AGE);
         int k = 1;
         if (j >= 2) {
@@ -137,13 +125,13 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         }
 
         for (int l = 0; l < k; l++) {
-            dropItem(world, blockPos, new ItemStack(Items.DYE, 1, DyeColor.BROWN.getMetadata()));
+            dropItem(world, blockPos, new ItemStack(Items.COCOA_BEANS));
         }
     }
 
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Items.DYE, 1, DyeColor.BROWN.getMetadata());
+        return new ItemStack(Items.COCOA_BEANS);
     }
 
     @Override
@@ -165,18 +153,6 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(i)).set(AGE, (i & 15) >> 2);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        int i = 0;
-        i |= blockState.get(FACING).getIdHorizontal();
-        return i | blockState.get(AGE) << 2;
     }
 
     @Override

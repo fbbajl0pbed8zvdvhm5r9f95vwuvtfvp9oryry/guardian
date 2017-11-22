@@ -13,7 +13,7 @@ public class BlockParticleOptions implements ParticleOptions<BlockParticleOption
     public static final ParticleOptions.Deserializer<BlockParticleOptions> DESERIALIZER = new ParticleOptions.Deserializer<BlockParticleOptions>() {
         public BlockParticleOptions fromCommand(ParticleType<BlockParticleOptions> particleType, StringReader stringReader) throws CommandSyntaxException {
             stringReader.expect(' ');
-            return new BlockParticleOptions(particleType, BlockStateParser.parse(stringReader, false).getState());
+            return new BlockParticleOptions(particleType, new BlockStateParser(stringReader).parse(false).getState());
         }
 
         public BlockParticleOptions fromPacket(ParticleType<BlockParticleOptions> particleType, PacketByteBuf packetByteBuf) {

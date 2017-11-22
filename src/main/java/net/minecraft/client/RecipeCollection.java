@@ -12,7 +12,7 @@ import net.minecraft.item.StackedContents;
 
 @Environment(EnvType.CLIENT)
 public class RecipeCollection {
-    private List<Recipe> recipes = Lists.newArrayList();
+    private final List<Recipe> recipes = Lists.newArrayList();
     private final BitSet craftable = new BitSet();
     private final BitSet fitting = new BitSet();
     private final BitSet known = new BitSet();

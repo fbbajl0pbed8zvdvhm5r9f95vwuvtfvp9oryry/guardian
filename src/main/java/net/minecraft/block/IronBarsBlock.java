@@ -1,0 +1,153 @@
+package net.minecraft.block;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+public class IronBarsBlock extends PaneBlock {
+    protected IronBarsBlock(Material material) {
+        super(material, 0.0625F, 0.0625F, 1.0F, 1.0F, 1.0F);
+        this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
+        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Override
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        World world = blockPlaceContext.getWorld();
+        BlockPos blockPos = blockPlaceContext.getPos();
+        BlockPos blockPos2 = blockPos.north();
+        BlockPos blockPos3 = blockPos.south();
+        BlockPos blockPos4 = blockPos.west();
+        BlockPos blockPos5 = blockPos.east();
+        BlockState blockState = world.getBlockState(blockPos2);
+        BlockState blockState2 = world.getBlockState(blockPos3);
+        BlockState blockState3 = world.getBlockState(blockPos4);
+        BlockState blockState4 = world.getBlockState(blockPos5);
+        return this.defaultState()
+            .set(NORTH, this.shouldConnectTo(blockState, blockState.getFaceShape(world, blockPos2, Direction.SOUTH)))
+            .set(SOUTH, this.shouldConnectTo(blockState2, blockState2.getFaceShape(world, blockPos3, Direction.NORTH)))
+            .set(WEST, this.shouldConnectTo(blockState3, blockState3.getFaceShape(world, blockPos4, Direction.EAST)))
+            .set(EAST, this.shouldConnectTo(blockState4, blockState4.getFaceShape(world, blockPos5, Direction.WEST)));
+    }
+
+    @Override
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return direction.getAxis().isHorizontal()
+            ? blockState.set(
+                PROPERTIES_BY_DIRECTION.get(direction), this.shouldConnectTo(blockState2, blockState2.getFaceShape(world, blockPos2, direction.getOpposite()))
+            )
+            : blockState;
+    }
+
+    @Override
+    public boolean isSolidRender(BlockState blockState) {
+        return false;
+    }
+
+    @Override
+    public boolean isCube(BlockState blockState) {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        if (blockState.get(PROPERTIES_BY_DIRECTION.get(direction))) {
+            BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
+            if (blockState2.getBlock() == this && blockState2.get(PROPERTIES_BY_DIRECTION.get(direction.getOpposite()))) {
+                return false;
+            }
+        }
+
+        return super.shouldNotRender(blockState, worldView, blockPos, direction);
+    }
+
+    public final boolean shouldConnectTo(BlockState blockState, FaceShape faceShape) {
+        Block block = blockState.getBlock();
+        return !isExceptionForConnection(block) && faceShape == FaceShape.SOLID || faceShape == FaceShape.MIDDLE_POLE_THIN;
+    }
+
+    protected static boolean isExceptionForConnection(Block block) {
+        return block instanceof ShulkerBoxBlock
+            || block instanceof LeavesBlock
+            || block == Blocks.BEACON
+            || block == Blocks.CAULDRON
+            || block == Blocks.GLOWSTONE
+            || block == Blocks.ICE
+            || block == Blocks.SEA_LANTERN
+            || block == Blocks.PISTON
+            || block == Blocks.STICKY_PISTON
+            || block == Blocks.PISTON_HEAD
+            || block == Blocks.MELON_BLOCK
+            || block == Blocks.PUMPKIN
+            || block == Blocks.CARVED_PUMPKIN
+            || block == Blocks.LIT_PUMPKIN
+            || block == Blocks.BARRIER;
+    }
+
+    @Override
+    protected boolean hasSilkTouchDrops() {
+        return true;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
+            case CLOCKWISE_180:
+                return blockState.set(NORTH, blockState.get(SOUTH))
+                    .set(EAST, blockState.get(WEST))
+                    .set(SOUTH, blockState.get(NORTH))
+                    .set(WEST, blockState.get(EAST));
+            case COUNTERCLOCKWISE_90:
+                return blockState.set(NORTH, blockState.get(EAST))
+                    .set(EAST, blockState.get(SOUTH))
+                    .set(SOUTH, blockState.get(WEST))
+                    .set(WEST, blockState.get(NORTH));
+            case CLOCKWISE_90:
+                return blockState.set(NORTH, blockState.get(WEST))
+                    .set(EAST, blockState.get(NORTH))
+                    .set(SOUTH, blockState.get(EAST))
+                    .set(WEST, blockState.get(SOUTH));
+            default:
+                return blockState;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT_MIPPED;
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        switch (blockMirror) {
+            case LEFT_RIGHT:
+                return blockState.set(NORTH, blockState.get(SOUTH)).set(SOUTH, blockState.get(NORTH));
+            case FRONT_BACK:
+                return blockState.set(EAST, blockState.get(WEST)).set(WEST, blockState.get(EAST));
+            default:
+                return super.mirror(blockState, blockMirror);
+        }
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH);
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return direction != Direction.UP && direction != Direction.DOWN ? FaceShape.MIDDLE_POLE_THIN : FaceShape.CENTER_SMALL;
+    }
+}
+

@@ -7,10 +7,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class RepairRecipe implements Recipe {
+public class RepairRecipe implements CustomRecipe {
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         List<ItemStack> list = Lists.newArrayList();
@@ -67,35 +66,13 @@ public class RepairRecipe implements Recipe {
                     m = 0;
                 }
 
-                return new ItemStack(itemStack3.getItem(), 1, m);
+                ItemStack itemStack5 = new ItemStack(itemStack3.getItem());
+                itemStack5.setDamage(m);
+                return itemStack5;
             }
         }
 
         return ItemStack.EMPTY;
-    }
-
-    @Override
-    public ItemStack getResult() {
-        return ItemStack.EMPTY;
-    }
-
-    @Override
-    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
-        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
-
-        for (int i = 0; i < defaultedList.size(); i++) {
-            ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack.getItem().hasRecipeRemainder()) {
-                defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
-            }
-        }
-
-        return defaultedList;
-    }
-
-    @Override
-    public boolean isSpecial() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)

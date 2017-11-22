@@ -2,9 +2,17 @@ package net.minecraft.util.datafix;
 
 import net.minecraft.nbt.NbtCompound;
 
-public interface DataFix {
-    int getVersion();
+public abstract class DataFix {
+    private final int f_4219703;
 
-    NbtCompound run(NbtCompound nbtCompound);
+    public DataFix(int i) {
+        this.f_4219703 = i;
+    }
+
+    public final int getVersion() {
+        return this.f_4219703;
+    }
+
+    public abstract NbtCompound run(NbtCompound nbtCompound);
 }
 

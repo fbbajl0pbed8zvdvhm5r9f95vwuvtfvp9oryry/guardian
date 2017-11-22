@@ -3,6 +3,7 @@ package net.minecraft.entity.vehicle;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -24,6 +25,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     private int fuel;
     public double pushX;
     public double pushZ;
+    private static final Ingredient ACCEPTABLE_FUEL = Ingredient.of(Items.COAL, Items.CHARCOAL);
 
     public FurnaceMinecartEntity(World world) {
         super(world);
@@ -75,7 +77,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     public void dropItems(DamageSource damageSource) {
         super.dropItems(damageSource);
         if (!damageSource.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {
-            this.dropItem(new ItemStack(Blocks.FURNACE, 1), 0.0F);
+            this.dropItem(new ItemStack(Blocks.FURNACE), 0.0F);
         }
     }
 
@@ -123,7 +125,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     @Override
     public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (itemStack.getItem() == Items.COAL && this.fuel + 3600 <= 32000) {
+        if (ACCEPTABLE_FUEL.apply(itemStack) && this.fuel + 3600 <= 32000) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.decrease(1);
             }
@@ -162,7 +164,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
 
     @Override
     public BlockState getDefaultDisplayBlock() {
-        return (this.isLit() ? Blocks.LIT_FURNACE : Blocks.FURNACE).defaultState().set(FurnaceBlock.FACING, Direction.NORTH);
+        return Blocks.FURNACE.defaultState().set(FurnaceBlock.FACING, Direction.NORTH).set(FurnaceBlock.LIT, this.isLit());
     }
 }
 

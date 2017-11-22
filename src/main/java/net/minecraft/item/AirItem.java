@@ -15,11 +15,6 @@ public class AirItem extends Item {
     }
 
     @Override
-    public String getTranslationKey(ItemStack itemStack) {
-        return this.air.getTranslationKey();
-    }
-
-    @Override
     public String getTranslationKey() {
         return this.air.getTranslationKey();
     }

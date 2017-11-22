@@ -9,7 +9,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -36,10 +35,13 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_9103438;
 import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -138,6 +140,7 @@ public class EndermanEntity extends MonsterEntity {
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
         MobEntity.registerSchema(dataFixerUpper, EndermanEntity.class);
+        dataFixerUpper.register(References.ENTITY, new C_9103438(EndermanEntity.class, "carriedBlockState"));
     }
 
     @Override
@@ -145,23 +148,19 @@ public class EndermanEntity extends MonsterEntity {
         super.writeCustomNbt(nbtCompound);
         BlockState blockState = this.getCarriedBlock();
         if (blockState != null) {
-            nbtCompound.putShort("carried", (short)Block.getId(blockState.getBlock()));
-            nbtCompound.putShort("carriedData", (short)blockState.getBlock().getMetadataFromState(blockState));
+            nbtCompound.put("carriedBlockState", NbtUtils.writeBlockState(new NbtCompound(), blockState));
         }
     }
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        BlockState blockState;
-        if (nbtCompound.contains("carried", 8)) {
-            blockState = Block.byKey(nbtCompound.getString("carried")).getStateFromMetadata(nbtCompound.getShort("carriedData") & 65535);
-        } else {
-            blockState = Block.byId(nbtCompound.getShort("carried")).getStateFromMetadata(nbtCompound.getShort("carriedData") & 65535);
-        }
-
-        if (blockState == null || blockState.getBlock() == null || blockState.getMaterial() == Material.AIR) {
-            blockState = null;
+        BlockState blockState = null;
+        if (nbtCompound.contains("carriedBlockState", 10)) {
+            blockState = NbtUtils.readBlockState(nbtCompound.getCompound("carriedBlockState"));
+            if (blockState.isAir()) {
+                blockState = null;
+            }
         }
 
         this.setCarriedBlock(blockState);
@@ -169,7 +168,7 @@ public class EndermanEntity extends MonsterEntity {
 
     private boolean isLookedAtBy(PlayerEntity playerEntity) {
         ItemStack itemStack = playerEntity.inventory.armor.get(3);
-        if (itemStack.getItem() == Item.byBlock(Blocks.PUMPKIN)) {
+        if (itemStack.getItem() == Item.byBlock(Blocks.CARVED_PUMPKIN)) {
             return false;
         }
 
@@ -273,9 +272,7 @@ public class EndermanEntity extends MonsterEntity {
         super.dropEquipment(bl, i);
         BlockState blockState = this.getCarriedBlock();
         if (blockState != null) {
-            Item item = Item.byBlock(blockState.getBlock());
-            int j = item.hasCustomData() ? blockState.getBlock().getMetadataFromState(blockState) : 0;
-            this.dropItem(new ItemStack(item, 1, j), 0.0F);
+            this.dropItem(new ItemStack(Item.byBlock(blockState.getBlock())), 0.0F);
         }
     }
 
@@ -323,18 +320,30 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     static {
-        HOLDABLE_BLOCKS.add(Blocks.GRASS);
+        HOLDABLE_BLOCKS.add(Blocks.GRASS_BLOCK);
         HOLDABLE_BLOCKS.add(Blocks.DIRT);
+        HOLDABLE_BLOCKS.add(Blocks.COARSE_DIRT);
+        HOLDABLE_BLOCKS.add(Blocks.PODZOL);
         HOLDABLE_BLOCKS.add(Blocks.SAND);
+        HOLDABLE_BLOCKS.add(Blocks.RED_SAND);
         HOLDABLE_BLOCKS.add(Blocks.GRAVEL);
-        HOLDABLE_BLOCKS.add(Blocks.YELLOW_FLOWER);
-        HOLDABLE_BLOCKS.add(Blocks.RED_FLOWER);
+        HOLDABLE_BLOCKS.add(Blocks.DANDELION);
+        HOLDABLE_BLOCKS.add(Blocks.POPPY);
+        HOLDABLE_BLOCKS.add(Blocks.BLUE_ORCHID);
+        HOLDABLE_BLOCKS.add(Blocks.ALLIUM);
+        HOLDABLE_BLOCKS.add(Blocks.AZURE_BLUET);
+        HOLDABLE_BLOCKS.add(Blocks.RED_TULIP);
+        HOLDABLE_BLOCKS.add(Blocks.ORANGE_TULIP);
+        HOLDABLE_BLOCKS.add(Blocks.WHITE_TULIP);
+        HOLDABLE_BLOCKS.add(Blocks.PINK_TULIP);
+        HOLDABLE_BLOCKS.add(Blocks.OXEYE_DAISY);
         HOLDABLE_BLOCKS.add(Blocks.BROWN_MUSHROOM);
         HOLDABLE_BLOCKS.add(Blocks.RED_MUSHROOM);
         HOLDABLE_BLOCKS.add(Blocks.TNT);
         HOLDABLE_BLOCKS.add(Blocks.CACTUS);
         HOLDABLE_BLOCKS.add(Blocks.CLAY);
         HOLDABLE_BLOCKS.add(Blocks.PUMPKIN);
+        HOLDABLE_BLOCKS.add(Blocks.CARVED_PUMPKIN);
         HOLDABLE_BLOCKS.add(Blocks.MELON_BLOCK);
         HOLDABLE_BLOCKS.add(Blocks.MYCELIUM);
         HOLDABLE_BLOCKS.add(Blocks.NETHERRACK);
@@ -486,20 +495,14 @@ public class EndermanEntity extends MonsterEntity {
             BlockState blockState = world.getBlockState(blockPos);
             BlockState blockState2 = world.getBlockState(blockPos.down());
             BlockState blockState3 = this.enderman.getCarriedBlock();
-            if (blockState3 != null && this.canPlaceBlock(world, blockPos, blockState3.getBlock(), blockState, blockState2)) {
+            if (blockState3 != null && this.canPlaceBlock(world, blockPos, blockState3, blockState, blockState2)) {
                 world.setBlockState(blockPos, blockState3, 3);
                 this.enderman.setCarriedBlock(null);
             }
         }
 
-        private boolean canPlaceBlock(World world, BlockPos blockPos, Block block, BlockState blockState, BlockState blockState2) {
-            if (!block.canBePlaced(world, blockPos)) {
-                return false;
-            } else if (blockState.getMaterial() != Material.AIR) {
-                return false;
-            } else {
-                return blockState2.getMaterial() == Material.AIR ? false : blockState2.isCube();
-            }
+        private boolean canPlaceBlock(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, BlockState blockState3) {
+            return blockState2.isAir() && !blockState3.isAir() && blockState3.isCube() && blockState.getOutlineShape(world, blockPos);
         }
     }
 }

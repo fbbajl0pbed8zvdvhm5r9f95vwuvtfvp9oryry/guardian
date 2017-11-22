@@ -24,33 +24,33 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
     private static final FloatBuffer PROJECTION = MemoryTracker.createFloatBuffer(16);
     private final FloatBuffer buffer = MemoryTracker.createFloatBuffer(16);
 
-    public void render(EndPortalBlockEntity endPortalBlockEntity, double d, double e, double f, float g, int i, float h) {
+    public void render(EndPortalBlockEntity endPortalBlockEntity, double d, double e, double f, float g, int i) {
         GlStateManager.disableLighting();
         RANDOM.setSeed(31100L);
         GlStateManager.getFloat(2982, MODELVIEW);
         GlStateManager.getFloat(2983, PROJECTION);
-        double j = d * d + e * e + f * f;
-        int k = this.getPasses(j);
-        float l = this.getOffset();
+        double h = d * d + e * e + f * f;
+        int j = this.getPasses(h);
+        float k = this.getOffset();
         boolean bl = false;
 
-        for (int m = 0; m < k; m++) {
+        for (int l = 0; l < j; l++) {
             GlStateManager.pushMatrix();
-            float n = 2.0F / (18 - m);
-            if (m == 0) {
+            float m = 2.0F / (18 - l);
+            if (l == 0) {
                 this.bindTexture(END_SKY_LOCATION);
-                n = 0.15F;
+                m = 0.15F;
                 GlStateManager.enableBlend();
                 GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             }
 
-            if (m >= 1) {
+            if (l >= 1) {
                 this.bindTexture(END_PORTAL_LOCATION);
                 bl = true;
                 Minecraft.getInstance().gameRenderer.resetFogColor(true);
             }
 
-            if (m == 1) {
+            if (l == 1) {
                 GlStateManager.enableBlend();
                 GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
             }
@@ -70,58 +70,58 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
             GlStateManager.loadIdentity();
             GlStateManager.translatef(0.5F, 0.5F, 0.0F);
             GlStateManager.scalef(0.5F, 0.5F, 1.0F);
-            float o = m + 1;
-            GlStateManager.translatef(17.0F / o, (2.0F + o / 1.5F) * ((float)Minecraft.getTime() % 800000.0F / 800000.0F), 0.0F);
-            GlStateManager.rotatef((o * o * 4321.0F + o * 9.0F) * 2.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.scalef(4.5F - o / 4.0F, 4.5F - o / 4.0F, 1.0F);
+            float n = l + 1;
+            GlStateManager.translatef(17.0F / n, (2.0F + n / 1.5F) * ((float)Minecraft.getTime() % 800000.0F / 800000.0F), 0.0F);
+            GlStateManager.rotatef((n * n * 4321.0F + n * 9.0F) * 2.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.scalef(4.5F - n / 4.0F, 4.5F - n / 4.0F, 1.0F);
             GlStateManager.multMatrix(PROJECTION);
             GlStateManager.multMatrix(MODELVIEW);
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-            float p = (RANDOM.nextFloat() * 0.5F + 0.1F) * n;
-            float q = (RANDOM.nextFloat() * 0.5F + 0.4F) * n;
-            float r = (RANDOM.nextFloat() * 0.5F + 0.5F) * n;
+            float o = (RANDOM.nextFloat() * 0.5F + 0.1F) * m;
+            float p = (RANDOM.nextFloat() * 0.5F + 0.4F) * m;
+            float q = (RANDOM.nextFloat() * 0.5F + 0.5F) * m;
             if (endPortalBlockEntity.shouldRenderFace(Direction.SOUTH)) {
-                bufferBuilder.vertex(d, e, f + 1.0).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e, f + 1.0).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e + 1.0, f + 1.0).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d, e + 1.0, f + 1.0).color(p, q, r, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + 1.0, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e + 1.0, f + 1.0).color(o, p, q, 1.0F).nextVertex();
             }
 
             if (endPortalBlockEntity.shouldRenderFace(Direction.NORTH)) {
-                bufferBuilder.vertex(d, e + 1.0, f).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e + 1.0, f).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e, f).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d, e, f).color(p, q, r, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e + 1.0, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + 1.0, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e, f).color(o, p, q, 1.0F).nextVertex();
             }
 
             if (endPortalBlockEntity.shouldRenderFace(Direction.EAST)) {
-                bufferBuilder.vertex(d + 1.0, e + 1.0, f).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e + 1.0, f + 1.0).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e, f + 1.0).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e, f).color(p, q, r, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + 1.0, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + 1.0, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f).color(o, p, q, 1.0F).nextVertex();
             }
 
             if (endPortalBlockEntity.shouldRenderFace(Direction.WEST)) {
-                bufferBuilder.vertex(d, e, f).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d, e, f + 1.0).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d, e + 1.0, f + 1.0).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d, e + 1.0, f).color(p, q, r, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e + 1.0, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e + 1.0, f).color(o, p, q, 1.0F).nextVertex();
             }
 
             if (endPortalBlockEntity.shouldRenderFace(Direction.DOWN)) {
-                bufferBuilder.vertex(d, e, f).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e, f).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e, f + 1.0).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d, e, f + 1.0).color(p, q, r, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e, f + 1.0).color(o, p, q, 1.0F).nextVertex();
             }
 
             if (endPortalBlockEntity.shouldRenderFace(Direction.UP)) {
-                bufferBuilder.vertex(d, e + l, f + 1.0).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e + l, f + 1.0).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d + 1.0, e + l, f).color(p, q, r, 1.0F).nextVertex();
-                bufferBuilder.vertex(d, e + l, f).color(p, q, r, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e + k, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + k, f + 1.0).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d + 1.0, e + k, f).color(o, p, q, 1.0F).nextVertex();
+                bufferBuilder.vertex(d, e + k, f).color(o, p, q, 1.0F).nextVertex();
             }
 
             tesselator.end();

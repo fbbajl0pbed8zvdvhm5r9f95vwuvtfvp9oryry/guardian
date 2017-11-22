@@ -79,9 +79,7 @@ public class EnchantmentHelper {
         }
 
         if (nbtList.isEmpty()) {
-            if (itemStack.hasNbt()) {
-                itemStack.getNbt().remove("ench");
-            }
+            itemStack.removeNbt("ench");
         } else if (itemStack.getItem() != Items.ENCHANTED_BOOK) {
             itemStack.addToNbt("ench", nbtList);
         }

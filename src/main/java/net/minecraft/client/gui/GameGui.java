@@ -147,7 +147,7 @@ public class GameGui extends GuiElement {
         }
 
         ItemStack itemStack = this.minecraft.player.inventory.getArmor(3);
-        if (this.minecraft.options.perspective == 0 && itemStack.getItem() == Item.byBlock(Blocks.PUMPKIN)) {
+        if (this.minecraft.options.perspective == 0 && itemStack.getItem() == Item.byBlock(Blocks.CARVED_PUMPKIN)) {
             this.renderPumpkinOverlay();
         }
 
@@ -189,13 +189,13 @@ public class GameGui extends GuiElement {
             this.minecraft.profiler.push("sleep");
             GlStateManager.disableDepthTest();
             GlStateManager.disableAlphaTest();
-            int i = this.minecraft.player.getSleepingTime();
-            float h = i / 100.0F;
-            if (h > 1.0F) {
-                h = 1.0F - (i - 100) / 10.0F;
+            float h = this.minecraft.player.getSleepingTime();
+            float i = h / 100.0F;
+            if (i > 1.0F) {
+                i = 1.0F - (h - 100.0F) / 10.0F;
             }
 
-            int j = (int)(220.0F * h) << 24 | 1052704;
+            int j = (int)(220.0F * i) << 24 | 1052704;
             fill(0, 0, this.f_2748637, this.f_0390887, j);
             GlStateManager.enableAlphaTest();
             GlStateManager.enableDepthTest();
@@ -440,7 +440,9 @@ public class GameGui extends GuiElement {
                     }
 
                     GlStateManager.color4f(1.0F, 1.0F, 1.0F, f);
-                    this.drawTexture(k + 3, l + 3, m % 8 * 18, 198 + m / 8 * 18, 18, 18);
+                    int o = m % 8;
+                    int p = m / 8;
+                    this.drawTexture(k + 3, l + 3, o * 18, 198 + p * 18, 18, 18);
                 }
             }
         }
@@ -1026,7 +1028,7 @@ public class GameGui extends GuiElement {
             } else if (!this.itemInMainHand.isEmpty()
                 && itemStack.getItem() == this.itemInMainHand.getItem()
                 && ItemStack.matchesNbt(itemStack, this.itemInMainHand)
-                && (itemStack.isDamageable() || itemStack.getMetadata() == this.itemInMainHand.getMetadata())) {
+                && (itemStack.isDamageable() || itemStack.getDamage() == this.itemInMainHand.getDamage())) {
                 if (this.mainHandMessageTimer > 0) {
                     this.mainHandMessageTimer--;
                 }

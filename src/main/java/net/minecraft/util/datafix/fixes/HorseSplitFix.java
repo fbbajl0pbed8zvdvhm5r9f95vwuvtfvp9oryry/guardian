@@ -3,10 +3,9 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class HorseSplitFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 703;
+public class HorseSplitFix extends DataFix {
+    public HorseSplitFix(int i) {
+        super(i);
     }
 
     @Override

@@ -24,14 +24,7 @@ public class SetNbtFunction extends LootItemFunction {
 
     @Override
     public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
-        NbtCompound nbtCompound = itemStack.getNbt();
-        if (nbtCompound == null) {
-            nbtCompound = this.nbt.copy();
-        } else {
-            nbtCompound.merge(this.nbt);
-        }
-
-        itemStack.setNbt(nbtCompound);
+        this.nbt.merge(itemStack.getOrCreateNbt());
         return itemStack;
     }
 

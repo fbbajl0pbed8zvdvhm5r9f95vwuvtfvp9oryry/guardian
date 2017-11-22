@@ -1,8 +1,12 @@
 package net.minecraft.block.entity;
 
-import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.api.EnvironmentInterface;
+import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.DoubleInventory;
@@ -13,6 +17,7 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
@@ -22,26 +27,15 @@ import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.WorldView;
 
-public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickable {
+@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Animated.class))
+public class ChestBlockEntity extends LootInventoryBlockEntity implements Animated, Tickable {
     private DefaultedList<ItemStack> inventory = DefaultedList.of(27, ItemStack.EMPTY);
-    public boolean doubleChest;
-    public ChestBlockEntity northNeighbor;
-    public ChestBlockEntity eastNeighbor;
-    public ChestBlockEntity westNeighbor;
-    public ChestBlockEntity southNeighbor;
-    public float animationProgress;
-    public float lastAnimationProgress;
-    public int viewerCount;
+    protected float animationProgress;
+    protected float lastAnimationProgress;
+    protected int viewerCount;
     private int ticks;
-    private ChestBlock.Type type;
-
-    public ChestBlockEntity() {
-    }
-
-    public ChestBlockEntity(ChestBlock.Type type) {
-        this.type = type;
-    }
 
     @Override
     public int getSize() {
@@ -101,76 +95,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
     }
 
     @Override
-    public void clearBlockCache() {
-        super.clearBlockCache();
-        this.doubleChest = false;
-    }
-
-    private void combineWithNeighbor(ChestBlockEntity chestBlockEntity, Direction direction) {
-        if (chestBlockEntity.isRemoved()) {
-            this.doubleChest = false;
-        } else if (this.doubleChest) {
-            switch (direction) {
-                case NORTH:
-                    if (this.northNeighbor != chestBlockEntity) {
-                        this.doubleChest = false;
-                    }
-                    break;
-                case SOUTH:
-                    if (this.southNeighbor != chestBlockEntity) {
-                        this.doubleChest = false;
-                    }
-                    break;
-                case EAST:
-                    if (this.eastNeighbor != chestBlockEntity) {
-                        this.doubleChest = false;
-                    }
-                    break;
-                case WEST:
-                    if (this.westNeighbor != chestBlockEntity) {
-                        this.doubleChest = false;
-                    }
-            }
-        }
-    }
-
-    public void updateShape() {
-        if (!this.doubleChest) {
-            this.doubleChest = true;
-            this.westNeighbor = this.findNeighborChest(Direction.WEST);
-            this.eastNeighbor = this.findNeighborChest(Direction.EAST);
-            this.northNeighbor = this.findNeighborChest(Direction.NORTH);
-            this.southNeighbor = this.findNeighborChest(Direction.SOUTH);
-        }
-    }
-
-    @Nullable
-    protected ChestBlockEntity findNeighborChest(Direction direction) {
-        BlockPos blockPos = this.pos.offset(direction);
-        if (this.isChestOfSameType(blockPos)) {
-            BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
-            if (blockEntity instanceof ChestBlockEntity) {
-                ChestBlockEntity chestBlockEntity = (ChestBlockEntity)blockEntity;
-                chestBlockEntity.combineWithNeighbor(this, direction.getOpposite());
-                return chestBlockEntity;
-            }
-        }
-
-        return null;
-    }
-
-    private boolean isChestOfSameType(BlockPos blockPos) {
-        if (this.world == null) {
-            return false;
-        }
-
-        Block block = this.world.getBlockState(blockPos).getBlock();
-        return block instanceof ChestBlock && ((ChestBlock)block).type == this.getType();
-    }
-
-    @Override
     public void tick() {
-        this.updateShape();
         int i = this.pos.getX();
         int j = this.pos.getY();
         int k = this.pos.getZ();
@@ -192,18 +117,8 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
 
         this.lastAnimationProgress = this.animationProgress;
         float g = 0.1F;
-        if (this.viewerCount > 0 && this.animationProgress == 0.0F && this.northNeighbor == null && this.westNeighbor == null) {
-            double d = i + 0.5;
-            double e = k + 0.5;
-            if (this.southNeighbor != null) {
-                e += 0.5;
-            }
-
-            if (this.eastNeighbor != null) {
-                d += 0.5;
-            }
-
-            this.world.playSound(null, d, j + 0.5, e, SoundEvents.BLOCK_CHEST_OPEN, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+        if (this.viewerCount > 0 && this.animationProgress == 0.0F) {
+            this.playSound(SoundEvents.BLOCK_CHEST_OPEN);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
@@ -219,25 +134,29 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
             }
 
             float l = 0.5F;
-            if (this.animationProgress < 0.5F && h >= 0.5F && this.northNeighbor == null && this.westNeighbor == null) {
-                double m = i + 0.5;
-                double n = k + 0.5;
-                if (this.southNeighbor != null) {
-                    n += 0.5;
-                }
-
-                if (this.eastNeighbor != null) {
-                    m += 0.5;
-                }
-
-                this.world
-                    .playSound(null, m, j + 0.5, n, SoundEvents.BLOCK_CHEST_CLOSE, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            if (this.animationProgress < 0.5F && h >= 0.5F) {
+                this.playSound(SoundEvents.BLOCK_CHEST_CLOSE);
             }
 
             if (this.animationProgress < 0.0F) {
                 this.animationProgress = 0.0F;
             }
         }
+    }
+
+    private void playSound(SoundEvent soundEvent) {
+        int i = this.pos.getX();
+        int j = this.pos.getY();
+        int k = this.pos.getZ();
+        double d = i + 0.5;
+        double e = k + 0.5;
+        if (this.getBlockState().get(ChestBlock.TYPE) != ChestBlock.C_5106905.f_7299590) {
+            Direction direction = ChestBlock.getConnectedDirection(this.getBlockState());
+            d += direction.getOffsetX() * 0.5;
+            e += direction.getOffsetZ() * 0.5;
+        }
+
+        this.world.playSound(null, d, j + 0.5, e, soundEvent, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
     }
 
     @Override
@@ -258,43 +177,24 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
             }
 
             this.viewerCount++;
-            this.world.addBlockEvent(this.pos, this.getBlock(), 1, this.viewerCount);
-            this.world.updateNeighbors(this.pos, this.getBlock(), false);
-            if (this.getType() == ChestBlock.Type.TRAP) {
-                this.world.updateNeighbors(this.pos.down(), this.getBlock(), false);
-            }
+            this.notifyViewerCountChange();
         }
     }
 
     @Override
     public void onClose(PlayerEntity playerEntity) {
-        if (!playerEntity.isSpectator() && this.getBlock() instanceof ChestBlock) {
+        if (!playerEntity.isSpectator()) {
             this.viewerCount--;
-            this.world.addBlockEvent(this.pos, this.getBlock(), 1, this.viewerCount);
-            this.world.updateNeighbors(this.pos, this.getBlock(), false);
-            if (this.getType() == ChestBlock.Type.TRAP) {
-                this.world.updateNeighbors(this.pos.down(), this.getBlock(), false);
-            }
+            this.notifyViewerCountChange();
         }
     }
 
-    @Override
-    public void markRemoved() {
-        super.markRemoved();
-        this.clearBlockCache();
-        this.updateShape();
-    }
-
-    public ChestBlock.Type getType() {
-        if (this.type == null) {
-            if (this.world == null || !(this.getBlock() instanceof ChestBlock)) {
-                return ChestBlock.Type.BASIC;
-            }
-
-            this.type = ((ChestBlock)this.getBlock()).type;
+    protected void notifyViewerCountChange() {
+        Block block = this.getBlockState().getBlock();
+        if (block instanceof ChestBlock) {
+            this.world.addBlockEvent(this.pos, block, 1, this.viewerCount);
+            this.world.updateNeighbors(this.pos, block);
         }
-
-        return this.type;
     }
 
     @Override
@@ -311,6 +211,24 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickab
     @Override
     protected DefaultedList<ItemStack> getInventory() {
         return this.inventory;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public float getAnimationProgress(float f) {
+        return this.lastAnimationProgress + (this.animationProgress - this.lastAnimationProgress) * f;
+    }
+
+    public static int getViewerCount(WorldView worldView, BlockPos blockPos) {
+        BlockState blockState = worldView.getBlockState(blockPos);
+        if (blockState.getBlock().hasBlockEntity()) {
+            BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
+            if (blockEntity instanceof ChestBlockEntity) {
+                return ((ChestBlockEntity)blockEntity).viewerCount;
+            }
+        }
+
+        return 0;
     }
 }
 

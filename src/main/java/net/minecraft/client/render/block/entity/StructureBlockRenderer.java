@@ -16,67 +16,67 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEntity> {
-    public void render(StructureBlockEntity structureBlockEntity, double d, double e, double f, float g, int i, float h) {
+    public void render(StructureBlockEntity structureBlockEntity, double d, double e, double f, float g, int i) {
         if (Minecraft.getInstance().player.canUseMasterBlocks() || Minecraft.getInstance().player.isSpectator()) {
-            super.render(structureBlockEntity, d, e, f, g, i, h);
+            super.render(structureBlockEntity, d, e, f, g, i);
             BlockPos blockPos = structureBlockEntity.getStructurePos();
             BlockPos blockPos2 = structureBlockEntity.getSize();
             if (blockPos2.getX() >= 1 && blockPos2.getY() >= 1 && blockPos2.getZ() >= 1) {
                 if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE || structureBlockEntity.getMode() == StructureBlockEntity.Mode.LOAD) {
-                    double j = 0.01;
-                    double k = blockPos.getX();
-                    double l = blockPos.getZ();
-                    double m = e + blockPos.getY() - 0.01;
-                    double n = m + blockPos2.getY() + 0.02;
+                    double h = 0.01;
+                    double j = blockPos.getX();
+                    double k = blockPos.getZ();
+                    double l = e + blockPos.getY() - 0.01;
+                    double m = l + blockPos2.getY() + 0.02;
+                    double n;
                     double o;
-                    double p;
                     switch (structureBlockEntity.getMirror()) {
                         case LEFT_RIGHT:
-                            o = blockPos2.getX() + 0.02;
-                            p = -(blockPos2.getZ() + 0.02);
+                            n = blockPos2.getX() + 0.02;
+                            o = -(blockPos2.getZ() + 0.02);
                             break;
                         case FRONT_BACK:
-                            o = -(blockPos2.getX() + 0.02);
-                            p = blockPos2.getZ() + 0.02;
+                            n = -(blockPos2.getX() + 0.02);
+                            o = blockPos2.getZ() + 0.02;
                             break;
                         default:
-                            o = blockPos2.getX() + 0.02;
-                            p = blockPos2.getZ() + 0.02;
+                            n = blockPos2.getX() + 0.02;
+                            o = blockPos2.getZ() + 0.02;
                     }
 
+                    double fb;
                     double gb;
                     double hb;
                     double ib;
-                    double jb;
                     switch (structureBlockEntity.getRotation()) {
                         case CLOCKWISE_90:
-                            gb = d + (p < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
-                            hb = f + (o < 0.0 ? l + 1.0 + 0.01 : l - 0.01);
-                            ib = gb - p;
-                            jb = hb + o;
+                            fb = d + (o < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
+                            gb = f + (n < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
+                            hb = fb - o;
+                            ib = gb + n;
                             break;
                         case CLOCKWISE_180:
-                            gb = d + (o < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
-                            hb = f + (p < 0.0 ? l - 0.01 : l + 1.0 + 0.01);
+                            fb = d + (n < 0.0 ? j - 0.01 : j + 1.0 + 0.01);
+                            gb = f + (o < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
+                            hb = fb - n;
                             ib = gb - o;
-                            jb = hb - p;
                             break;
                         case COUNTERCLOCKWISE_90:
-                            gb = d + (p < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
-                            hb = f + (o < 0.0 ? l - 0.01 : l + 1.0 + 0.01);
-                            ib = gb + p;
-                            jb = hb - o;
+                            fb = d + (o < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
+                            gb = f + (n < 0.0 ? k - 0.01 : k + 1.0 + 0.01);
+                            hb = fb + o;
+                            ib = gb - n;
                             break;
                         default:
-                            gb = d + (o < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
-                            hb = f + (p < 0.0 ? l + 1.0 + 0.01 : l - 0.01);
+                            fb = d + (n < 0.0 ? j + 1.0 + 0.01 : j - 0.01);
+                            gb = f + (o < 0.0 ? k + 1.0 + 0.01 : k - 0.01);
+                            hb = fb + n;
                             ib = gb + o;
-                            jb = hb + p;
                     }
 
-                    int kb = 255;
-                    int lb = 223;
-                    int mb = 127;
+                    int jb = 255;
+                    int kb = 223;
+                    int lb = 127;
                     Tesselator tesselator = Tesselator.getInstance();
                     BufferBuilder bufferBuilder = tesselator.getBuffer();
                     GlStateManager.disableFog();
@@ -91,7 +91,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                     );
                     this.glTexture(true);
                     if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE || structureBlockEntity.showBoundingBox()) {
-                        this.renderBounds(tesselator, bufferBuilder, gb, m, hb, ib, n, jb, 255, 223, 127);
+                        this.renderBounds(tesselator, bufferBuilder, fb, l, gb, hb, m, ib, 255, 223, 127);
                     }
 
                     if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE && structureBlockEntity.showAir()) {
@@ -129,7 +129,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
 
         for (BlockPos blockPos4 : BlockPos.iterateRegion(blockPos3, blockPos3.add(structureBlockEntity.getSize()).add(-1, -1, -1))) {
             BlockState blockState = world.getBlockState(blockPos4);
-            boolean bl2 = blockState == Blocks.AIR.defaultState();
+            boolean bl2 = blockState.isAir();
             boolean bl3 = blockState == Blocks.STRUCTURE_VOID.defaultState();
             if (bl2 || bl3) {
                 float g = bl2 ? 0.05F : 0.0F;

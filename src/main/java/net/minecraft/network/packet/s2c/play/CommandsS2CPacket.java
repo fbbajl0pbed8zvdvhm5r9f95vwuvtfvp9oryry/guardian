@@ -151,7 +151,7 @@ public class CommandsS2CPacket implements Packet<ClientPlayPacketHandler> {
             b = (byte)(b | 1);
         }
 
-        packetByteBuf.writeVarInt(b);
+        packetByteBuf.writeByte(b);
         packetByteBuf.writeVarInt(commandNode.getChildren().size());
 
         for (CommandNode<SuggestionProvider> commandNode2 : commandNode.getChildren()) {

@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -44,6 +45,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class OcelotEntity extends TameableEntity {
+    private static final Ingredient TAMING_INGREDIENT = Ingredient.of(Items.COD, Items.SALMON, Items.TROPICAL_FISH, Items.PUFFERFISH);
     private static final DataAttribute<Integer> COLLAR_COLOR = SyncedData.registerSerializer(OcelotEntity.class, DataSerializers.INTEGER);
     private FleeEntityGoal<PlayerEntity> fleeGoal;
     private TemptGoal temptGoal;
@@ -56,7 +58,7 @@ public class OcelotEntity extends TameableEntity {
     @Override
     protected void initGoals() {
         this.sitGoal = new SitGoal(this);
-        this.temptGoal = new TemptGoal(this, 0.6, Items.FISH, true);
+        this.temptGoal = new TemptGoal(this, 0.6, TAMING_INGREDIENT, true);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, this.sitGoal);
         this.goalSelector.addGoal(3, this.temptGoal);
@@ -188,7 +190,7 @@ public class OcelotEntity extends TameableEntity {
             if (this.isOwner(playerEntity) && !this.world.isClient && !this.isBreedingItem(itemStack)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
-        } else if ((this.temptGoal == null || this.temptGoal.isActive()) && itemStack.getItem() == Items.FISH && playerEntity.squaredDistanceTo(this) < 9.0) {
+        } else if ((this.temptGoal == null || this.temptGoal.isActive()) && TAMING_INGREDIENT.apply(itemStack) && playerEntity.squaredDistanceTo(this) < 9.0) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.decrease(1);
             }
@@ -225,7 +227,7 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
-        return itemStack.getItem() == Items.FISH;
+        return TAMING_INGREDIENT.apply(itemStack);
     }
 
     @Override
@@ -261,9 +263,7 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public boolean isUnobstructed() {
-        if (this.world.isUnobstructed(this.getShape(), this)
-            && this.world.getCollisions(this, this.getShape()).isEmpty()
-            && !this.world.containsLiquid(this.getShape())) {
+        if (this.world.isUnobstructed(this, this.getShape()) && this.world.getCollisions(this, this.getShape()) && !this.world.containsLiquid(this.getShape())) {
             BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
             if (blockPos.getY() < this.world.getSeaLevel()) {
                 return false;
@@ -271,7 +271,7 @@ public class OcelotEntity extends TameableEntity {
 
             BlockState blockState = this.world.getBlockState(blockPos.down());
             Block block = blockState.getBlock();
-            if (block == Blocks.GRASS || blockState.getMaterial() == Material.LEAVES) {
+            if (block == Blocks.GRASS_BLOCK || blockState.getMaterial() == Material.LEAVES) {
                 return true;
             }
         }

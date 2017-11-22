@@ -1,23 +1,23 @@
 package net.minecraft.block;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class StructureVoidBlock extends Block {
-    private static final Box SHAPE = new Box(0.3, 0.3, 0.3, 0.7, 0.7, 0.7);
+    private static final VoxelShape SHAPE = VoxelShapes.block(0.3, 0.3, 0.3, 0.7, 0.7, 0.7);
 
     protected StructureVoidBlock() {
-        super(Material.STRUCTURE_VOID);
+        super(Material.STRUCTURE_VOID, false);
     }
 
     @Override
@@ -25,14 +25,8 @@ public class StructureVoidBlock extends Block {
         return RenderType.INVISIBLE;
     }
 
-    @Nullable
     @Override
-    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return EMPTY_BLOCK_SHAPE;
-    }
-
-    @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPE;
     }
 
@@ -53,7 +47,7 @@ public class StructureVoidBlock extends Block {
     }
 
     @Override
-    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
     }
 
     @Override

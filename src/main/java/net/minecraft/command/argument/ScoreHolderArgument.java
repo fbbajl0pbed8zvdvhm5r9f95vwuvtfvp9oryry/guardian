@@ -6,41 +6,36 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.command.serdes.ArgumentSerializer;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Result> {
-    private static final ParameterizedCommandExceptionType EMPTY_EXCEPTION = new ParameterizedCommandExceptionType(
-        "scoreHolder.notFound", "Unknown score holder '${name}'", "name"
+    private static final SimpleCommandExceptionType EMPTY_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.scoreHolder.empty", "No relevant score holders could be found"
     );
-    @Nullable
-    private final Supplier<Collection<String>> f_5657717;
     private final boolean multiple;
 
-    public ScoreHolderArgument(@Nullable Supplier<Collection<String>> supplier, boolean bl) {
-        this.f_5657717 = supplier;
+    public ScoreHolderArgument(boolean bl) {
         this.multiple = bl;
     }
 
     public static String getName(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        Collection<String> collection = commandContext.getArgument(string, ScoreHolderArgument.Result.class).getNames(commandContext.getSource());
-        if (collection.isEmpty()) {
-            throw EntityArgument.ENTITY_NOT_FOUND_EXCEPTION.create();
-        } else {
-            return collection.iterator().next();
-        }
+        return getNames(commandContext, string).iterator().next();
     }
 
     public static Collection<String> getNames(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        Collection<String> collection = commandContext.getArgument(string, ScoreHolderArgument.Result.class).getNames(commandContext.getSource());
+        return getNames(commandContext, string, Collections::emptyList);
+    }
+
+    public static Collection<String> getNames(CommandContext<CommandSourceStack> commandContext, String string, Supplier<Collection<String>> supplier) throws CommandSyntaxException {
+        Collection<String> collection = commandContext.getArgument(string, ScoreHolderArgument.Result.class).getNames(commandContext.getSource(), supplier);
         if (collection.isEmpty()) {
             throw EntityArgument.ENTITY_NOT_FOUND_EXCEPTION.create();
         } else {
@@ -49,11 +44,11 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
     }
 
     public static ScoreHolderArgument scoreHolder() {
-        return new ScoreHolderArgument(null, false);
+        return new ScoreHolderArgument(false);
     }
 
     public static ScoreHolderArgument scoreHolders() {
-        return new ScoreHolderArgument(null, true);
+        return new ScoreHolderArgument(true);
     }
 
     public <S> ScoreHolderArgument.Result parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
@@ -72,18 +67,25 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
             }
 
             String string = stringReader.getString().substring(i, stringReader.getCursor());
-            if (!string.equals("*") || this.multiple && this.f_5657717 != null) {
-                Collection<String> collection = Collections.singleton(string);
-                return commandSourceStack -> collection;
-            } else {
-                throw EMPTY_EXCEPTION.create(string);
+            if (string.equals("*")) {
+                return (commandSourceStack, supplier) -> {
+                    Collection<String> collectionx = supplier.get();
+                    if (collectionx.isEmpty()) {
+                        throw EMPTY_EXCEPTION.create();
+                    } else {
+                        return collectionx;
+                    }
+                };
             }
+
+            Collection<String> collection = Collections.singleton(string);
+            return (commandSourceStack, supplier) -> collection;
         }
     }
 
     @FunctionalInterface
     public interface Result {
-        Collection<String> getNames(CommandSourceStack commandSourceStack) throws CommandSyntaxException;
+        Collection<String> getNames(CommandSourceStack commandSourceStack, Supplier<Collection<String>> supplier) throws CommandSyntaxException;
     }
 
     public static class SelectorResult implements ScoreHolderArgument.Result {
@@ -94,7 +96,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         }
 
         @Override
-        public Collection<String> getNames(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        public Collection<String> getNames(CommandSourceStack commandSourceStack, Supplier<Collection<String>> supplier) throws CommandSyntaxException {
             List<? extends Entity> list = this.selector.findEntities(commandSourceStack);
             if (list.isEmpty()) {
                 throw EntityArgument.ENTITY_NOT_FOUND_EXCEPTION.create();
@@ -113,12 +115,8 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
     public static class Serializer implements ArgumentSerializer<ScoreHolderArgument> {
         public void serialize(ScoreHolderArgument scoreHolderArgument, PacketByteBuf packetByteBuf) {
             byte b = 0;
-            if (scoreHolderArgument.f_5657717 != null) {
-                b = (byte)(b | 1);
-            }
-
             if (scoreHolderArgument.multiple) {
-                b = (byte)(b | 2);
+                b = (byte)(b | 1);
             }
 
             packetByteBuf.writeByte(b);
@@ -126,9 +124,8 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
 
         public ScoreHolderArgument deserialize(PacketByteBuf packetByteBuf) {
             byte b = packetByteBuf.readByte();
-            Supplier<Collection<String>> supplier = (b & 1) != 0 ? Collections::emptyList : null;
-            boolean bl = (b & 2) != 0;
-            return new ScoreHolderArgument(supplier, bl);
+            boolean bl = (b & 1) != 0;
+            return new ScoreHolderArgument(bl);
         }
     }
 }

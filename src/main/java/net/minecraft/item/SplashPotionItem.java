@@ -2,8 +2,6 @@ package net.minecraft.item;
 
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.PotionEntity;
-import net.minecraft.locale.I18n;
-import net.minecraft.potion.PotionUtils;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -13,11 +11,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class SplashPotionItem extends PotionItem {
-    @Override
-    public String getName(ItemStack itemStack) {
-        return I18n.translate(PotionUtils.getPotion(itemStack).getName("splash_potion.effect."));
-    }
-
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
@@ -38,7 +31,7 @@ public class SplashPotionItem extends PotionItem {
             world.addEntity(potionEntity);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(this));
+        playerEntity.incrementStat(Stats.USED.get(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

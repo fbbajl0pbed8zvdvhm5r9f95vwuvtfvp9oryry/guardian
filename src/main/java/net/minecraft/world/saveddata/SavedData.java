@@ -3,7 +3,7 @@ package net.minecraft.world.saveddata;
 import net.minecraft.nbt.NbtCompound;
 
 public abstract class SavedData {
-    public final String id;
+    private final String id;
     private boolean dirty;
 
     public SavedData(String string) {
@@ -24,6 +24,10 @@ public abstract class SavedData {
 
     public boolean isDirty() {
         return this.dirty;
+    }
+
+    public String getId() {
+        return this.id;
     }
 }
 

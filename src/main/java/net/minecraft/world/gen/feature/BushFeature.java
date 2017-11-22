@@ -21,14 +21,14 @@ public class BushFeature extends TreeFeature {
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
         for (BlockState blockState = world.getBlockState(blockPos);
-            (blockState.getMaterial() == Material.AIR || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 0;
+            (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 0;
             blockState = world.getBlockState(blockPos)
         ) {
             blockPos = blockPos.down();
         }
 
         Block block = world.getBlockState(blockPos).getBlock();
-        if (block == Blocks.DIRT || block == Blocks.GRASS) {
+        if (Block.isDirt(block) || block == Blocks.GRASS_BLOCK) {
             blockPos = blockPos.up();
             this.setBlockState(world, blockPos, this.log);
 
@@ -43,8 +43,8 @@ public class BushFeature extends TreeFeature {
                         int o = n - blockPos.getZ();
                         if (Math.abs(m) != k || Math.abs(o) != k || random.nextInt(2) != 0) {
                             BlockPos blockPos2 = new BlockPos(l, i, n);
-                            Material material = world.getBlockState(blockPos2).getMaterial();
-                            if (material == Material.AIR || material == Material.LEAVES) {
+                            BlockState blockState2 = world.getBlockState(blockPos2);
+                            if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES) {
                                 this.setBlockState(world, blockPos2, this.leaves);
                             }
                         }

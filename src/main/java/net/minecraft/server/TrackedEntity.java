@@ -47,7 +47,6 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddExperienceOrbS2CPacket;
@@ -145,12 +144,12 @@ public class TrackedEntity {
             ItemFrameEntity itemFrameEntity = (ItemFrameEntity)this.entity;
             ItemStack itemStack = itemFrameEntity.getDisplayItem();
             if (itemStack.getItem() instanceof FilledMapItem) {
-                SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, this.entity.world);
+                SavedMapData savedMapData = FilledMapItem.getSavedMapData(itemStack, this.entity.world);
 
                 for (PlayerEntity playerEntity : list) {
                     ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)playerEntity;
                     savedMapData.tickHolder(serverPlayerEntity, itemStack);
-                    Packet<?> packet = Items.FILLED_MAP.getUpdatePacket(itemStack, this.entity.world, serverPlayerEntity);
+                    Packet<?> packet = ((FilledMapItem)itemStack.getItem()).getUpdatePacket(itemStack, this.entity.world, serverPlayerEntity);
                     if (packet != null) {
                         serverPlayerEntity.networkHandler.sendPacket(packet);
                     }

@@ -119,7 +119,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
     public void startCooldown() {
         if (!this.world.isClient) {
             this.teleportCooldown = 40;
-            this.world.addBlockEvent(this.getPos(), this.getBlock(), 1, 0);
+            this.world.addBlockEvent(this.getPos(), this.getBlockState().getBlock(), 1, 0);
             this.markDirty();
         }
     }
@@ -250,7 +250,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(Direction direction) {
-        return this.getBlock().defaultState().shouldRenderFace(this.world, this.getPos(), direction);
+        return this.getBlockState().shouldRenderFace(this.world, this.getPos(), direction);
     }
 
     @Environment(EnvType.CLIENT)

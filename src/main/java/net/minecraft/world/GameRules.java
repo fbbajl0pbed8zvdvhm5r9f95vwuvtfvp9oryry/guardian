@@ -63,6 +63,10 @@ public class GameRules {
         }
     }
 
+    public GameRules.Value getValue(String string) {
+        return this.values.get(string);
+    }
+
     public static TreeMap<String, GameRules.Value> getAll() {
         return BY_NAME;
     }

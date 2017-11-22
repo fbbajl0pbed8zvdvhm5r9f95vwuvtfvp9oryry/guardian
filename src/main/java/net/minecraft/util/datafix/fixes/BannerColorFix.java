@@ -4,10 +4,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.datafix.DataFix;
 
-public class BannerColorFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 804;
+public class BannerColorFix extends DataFix {
+    public BannerColorFix(int i) {
+        super(i);
     }
 
     @Override

@@ -449,7 +449,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                     BlockPos blockPos = new BlockPos(o, p, q);
                     BlockState blockState = this.world.getBlockState(blockPos);
                     Block block = blockState.getBlock();
-                    if (blockState.getMaterial() != Material.AIR && blockState.getMaterial() != Material.FIRE) {
+                    if (!blockState.isAir() && blockState.getMaterial() != Material.FIRE) {
                         if (!this.world.getGameRules().getBoolean("mobGriefing")) {
                             bl = true;
                         } else if (block == Blocks.BARRIER

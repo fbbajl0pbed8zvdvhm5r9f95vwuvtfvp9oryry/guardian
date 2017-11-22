@@ -5,8 +5,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BannerBlock;
+import net.minecraft.block.StandingBannerBlock;
 import net.minecraft.block.banner.BannerPattern;
-import net.minecraft.item.BannerItem;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -16,24 +17,32 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.Nameable;
+import net.minecraft.world.World;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
     private String customName;
-    private DyeColor baseColor = DyeColor.BLACK;
+    private DyeColor baseColor = DyeColor.WHITE;
     private NbtList patternsNbt;
     private boolean hasPatternData;
     private List<BannerPattern> patterns;
     private List<DyeColor> colors;
     private String texture;
 
-    public void set(ItemStack itemStack, boolean bl) {
+    public BannerBlockEntity() {
+    }
+
+    public BannerBlockEntity(DyeColor dyeColor) {
+        this.baseColor = dyeColor;
+    }
+
+    public void set(ItemStack itemStack, DyeColor dyeColor) {
         this.patternsNbt = null;
         NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
             this.patternsNbt = nbtCompound.getList("Patterns", 10).copy();
         }
 
-        this.baseColor = bl ? getBaseColor(itemStack) : BannerItem.getBaseColor(itemStack);
+        this.baseColor = dyeColor;
         this.patterns = null;
         this.colors = null;
         this.texture = "";
@@ -59,7 +68,6 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        nbtCompound.putInt("Base", this.baseColor.getMetadata());
         if (this.patternsNbt != null) {
             nbtCompound.put("Patterns", this.patternsNbt);
         }
@@ -78,7 +86,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
             this.customName = nbtCompound.getString("CustomName");
         }
 
-        this.baseColor = DyeColor.byMetadata(nbtCompound.getInt("Base"));
+        this.baseColor = null;
         this.patternsNbt = nbtCompound.getList("Patterns", 10);
         this.patterns = null;
         this.colors = null;
@@ -120,31 +128,9 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return this.texture;
     }
 
-    @Environment(EnvType.CLIENT)
-    private void setPatterns() {
-        if (this.patterns == null || this.colors == null || this.texture == null) {
-            if (!this.hasPatternData) {
-                this.texture = "";
-            } else {
-                this.patterns = Lists.newArrayList();
-                this.colors = Lists.newArrayList();
-                this.patterns.add(BannerPattern.BASE);
-                this.colors.add(this.baseColor);
-                this.texture = "b" + this.baseColor.getMetadata();
-                if (this.patternsNbt != null) {
-                    for (int i = 0; i < this.patternsNbt.size(); i++) {
-                        NbtCompound nbtCompound = this.patternsNbt.getCompound(i);
-                        BannerPattern bannerPattern = BannerPattern.byId(nbtCompound.getString("Pattern"));
-                        if (bannerPattern != null) {
-                            this.patterns.add(bannerPattern);
-                            int j = nbtCompound.getInt("Color");
-                            this.colors.add(DyeColor.byMetadata(j));
-                            this.texture = this.texture + bannerPattern.getId() + j;
-                        }
-                    }
-                }
-            }
-        }
+    @Override
+    protected void load(World world) {
+        this.setWorld(world);
     }
 
     public static void removeLastPattern(ItemStack itemStack) {
@@ -154,9 +140,37 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
             if (!nbtList.isEmpty()) {
                 nbtList.removeElement(nbtList.size() - 1);
                 if (nbtList.isEmpty()) {
-                    itemStack.getNbt().remove("BlockEntityTag");
-                    if (itemStack.getNbt().isEmpty()) {
-                        itemStack.setNbt(null);
+                    itemStack.removeNbt("BlockEntityTag");
+                }
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private void setPatterns() {
+        if (this.patterns == null || this.colors == null || this.texture == null) {
+            if (!this.hasPatternData) {
+                this.texture = "";
+            } else {
+                this.patterns = Lists.newArrayList();
+                this.colors = Lists.newArrayList();
+                if (this.getBaseColor() == null) {
+                    this.texture = "banner_missing";
+                } else {
+                    this.patterns.add(BannerPattern.BASE);
+                    this.colors.add(this.getBaseColor());
+                    this.texture = "b" + this.getBaseColor().getId();
+                    if (this.patternsNbt != null) {
+                        for (int i = 0; i < this.patternsNbt.size(); i++) {
+                            NbtCompound nbtCompound = this.patternsNbt.getCompound(i);
+                            BannerPattern bannerPattern = BannerPattern.byId(nbtCompound.getString("Pattern"));
+                            if (bannerPattern != null) {
+                                this.patterns.add(bannerPattern);
+                                int j = nbtCompound.getInt("Color");
+                                this.colors.add(DyeColor.byId(j));
+                                this.texture = this.texture + bannerPattern.getId() + j;
+                            }
+                        }
                     }
                 }
             }
@@ -164,7 +178,11 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     public ItemStack getPickItem() {
-        ItemStack itemStack = BannerItem.forColor(this.baseColor, this.patternsNbt);
+        ItemStack itemStack = new ItemStack(StandingBannerBlock.byColor(this.getBaseColor()));
+        if (this.patternsNbt != null && !this.patternsNbt.isEmpty()) {
+            itemStack.getOrCreateNbt("BlockEntityTag").put("Patterns", this.patternsNbt.copy());
+        }
+
         if (this.hasCustomName()) {
             itemStack.setHoverName(this.getName());
         }
@@ -172,9 +190,12 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return itemStack;
     }
 
-    public static DyeColor getBaseColor(ItemStack itemStack) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
-        return nbtCompound != null && nbtCompound.contains("Base") ? DyeColor.byMetadata(nbtCompound.getInt("Base")) : DyeColor.BLACK;
+    private DyeColor getBaseColor() {
+        if (this.baseColor == null) {
+            this.baseColor = ((BannerBlock)this.getBlockState().getBlock()).getColor();
+        }
+
+        return this.baseColor;
     }
 }
 

@@ -34,7 +34,6 @@ import net.minecraft.Bootstrap;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.entity.living.player.KeyboardInput;
@@ -119,6 +118,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.SkullItem;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.item.TooltipFlag;
 import net.minecraft.nbt.NbtCompound;
@@ -210,7 +210,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
     private Entity camera;
     public Entity targetEntity;
     public ParticleManager particleManager;
-    private SearchRegistry searchRegistry = new SearchRegistry();
+    private final SearchRegistry searchRegistry = new SearchRegistry();
     private final Session session;
     private boolean paused;
     private float pauseTickDelta;
@@ -393,7 +393,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
         this.openScreen(new C_9693979());
         this.m_4393690();
         this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
-        this.worldStorageSource = new AnvilWorldStorageSource(new File(this.gameDir, "saves"), this.dfu);
+        this.worldStorageSource = new AnvilWorldStorageSource(this.gameDir.toPath().resolve("saves"), this.gameDir.toPath().resolve("backups"), this.dfu);
         this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.addListener(this.soundManager);
         this.musicManager = new MusicManager(this);
@@ -950,8 +950,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
         if (this.attackCooldown <= 0 && !this.player.isUsingItem()) {
             if (bl && this.crosshairTarget != null && this.crosshairTarget.type == HitResult.Type.BLOCK) {
                 BlockPos blockPos = this.crosshairTarget.getPos();
-                if (this.world.getBlockState(blockPos).getMaterial() != Material.AIR
-                    && this.interactionManager.tickBlockMining(blockPos, this.crosshairTarget.face)) {
+                if (!this.world.getBlockState(blockPos).isAir() && this.interactionManager.tickBlockMining(blockPos, this.crosshairTarget.face)) {
                     this.particleManager.addBlockMiningParticles(blockPos, this.crosshairTarget.face);
                     this.player.swingArm(InteractionHand.MAIN_HAND);
                 }
@@ -975,7 +974,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
                         break;
                     case BLOCK:
                         BlockPos blockPos = this.crosshairTarget.getPos();
-                        if (this.world.getBlockState(blockPos).getMaterial() != Material.AIR) {
+                        if (!this.world.getBlockState(blockPos).isAir()) {
                             this.interactionManager.startMiningBlock(blockPos, this.crosshairTarget.face);
                             break;
                         }
@@ -1017,7 +1016,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
                                 break;
                             case BLOCK:
                                 BlockPos blockPos = this.crosshairTarget.getPos();
-                                if (this.world.getBlockState(blockPos).getMaterial() != Material.AIR) {
+                                if (!this.world.getBlockState(blockPos).isAir()) {
                                     int i = itemStack.getSize();
                                     InteractionResult interactionResult = this.interactionManager
                                         .useBlock(this.player, this.world, blockPos, this.crosshairTarget.face, this.crosshairTarget.facePos, interactionHand);
@@ -1352,6 +1351,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
         if (clientWorld == null) {
             ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
             if (clientPlayNetworkHandler != null) {
+                this.tasks.clear();
                 clientPlayNetworkHandler.closeWorld();
             }
 
@@ -1487,7 +1487,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
                 BlockPos blockPos = this.crosshairTarget.getPos();
                 BlockState blockState = this.world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
-                if (blockState.getMaterial() == Material.AIR) {
+                if (blockState.isAir()) {
                     return;
                 }
 
@@ -1547,13 +1547,12 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
                 } else if (this.crosshairTarget.entity instanceof EnderCrystalEntity) {
                     itemStack = new ItemStack(Items.END_CRYSTAL);
                 } else {
-                    Identifier identifier = Entities.getKey(this.crosshairTarget.entity);
-                    if (identifier == null || !Entities.SPAWN_EGG_DATA.containsKey(identifier)) {
+                    SpawnEggItem spawnEggItem = SpawnEggItem.byType(Entities.getKey(this.crosshairTarget.entity));
+                    if (spawnEggItem == null) {
                         return;
                     }
 
-                    itemStack = new ItemStack(Items.SPAWN_EGG);
-                    SpawnEggItem.writeTypeToNbt(itemStack, identifier);
+                    itemStack = new ItemStack(spawnEggItem);
                 }
             }
 
@@ -1589,19 +1588,17 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
 
     private ItemStack pickBlockEntity(ItemStack itemStack, BlockEntity blockEntity) {
         NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
-        if (itemStack.getItem() == Items.SKULL && nbtCompound.contains("Owner")) {
+        if (itemStack.getItem() instanceof SkullItem && nbtCompound.contains("Owner")) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Owner");
-            NbtCompound nbtCompound3 = new NbtCompound();
-            nbtCompound3.put("SkullOwner", nbtCompound2);
-            itemStack.setNbt(nbtCompound3);
+            itemStack.getOrCreateNbt().put("SkullOwner", nbtCompound2);
             return itemStack;
         } else {
             itemStack.addToNbt("BlockEntityTag", nbtCompound);
-            NbtCompound nbtCompound4 = new NbtCompound();
+            NbtCompound nbtCompound3 = new NbtCompound();
             NbtList nbtList = new NbtList();
             nbtList.addElement(new NbtString("(+NBT)"));
-            nbtCompound4.put("Lore", nbtList);
-            itemStack.addToNbt("display", nbtCompound4);
+            nbtCompound3.put("Lore", nbtList);
+            itemStack.addToNbt("display", nbtCompound3);
             return itemStack;
         }
     }

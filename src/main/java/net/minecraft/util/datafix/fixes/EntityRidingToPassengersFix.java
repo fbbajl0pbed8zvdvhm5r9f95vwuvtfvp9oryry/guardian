@@ -4,10 +4,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.datafix.DataFix;
 
-public class EntityRidingToPassengersFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 135;
+public class EntityRidingToPassengersFix extends DataFix {
+    public EntityRidingToPassengersFix(int i) {
+        super(i);
     }
 
     @Override

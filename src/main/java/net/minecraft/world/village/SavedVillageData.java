@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -125,18 +124,16 @@ public class SavedVillageData extends SavedData {
         int j = 4;
         int k = 16;
 
-        for (int l = -16; l < 16; l++) {
-            for (int m = -4; m < 4; m++) {
-                for (int n = -16; n < 16; n++) {
-                    BlockPos blockPos2 = blockPos.add(l, m, n);
-                    if (this.isWoodenDoor(blockPos2)) {
-                        VillageDoor villageDoor = this.getDoor(blockPos2);
-                        if (villageDoor == null) {
-                            this.addDoor(blockPos2);
-                        } else {
-                            villageDoor.setLastUpdateTick(this.ticks);
-                        }
-                    }
+        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
+            blockPos.getX() - 16, blockPos.getY() - 4, blockPos.getZ() - 16, blockPos.getX() + 16, blockPos.getY() + 4, blockPos.getZ() + 16
+        )) {
+            BlockState blockState = this.world.getBlockState(mutable);
+            if (this.isWoodenDoor(blockState)) {
+                VillageDoor villageDoor = this.getDoor(mutable);
+                if (villageDoor == null) {
+                    this.addDoor(blockState, mutable);
+                } else {
+                    villageDoor.setLastUpdateTick(this.ticks);
                 }
             }
         }
@@ -162,8 +159,8 @@ public class SavedVillageData extends SavedData {
         return null;
     }
 
-    private void addDoor(BlockPos blockPos) {
-        Direction direction = DoorBlock.getFacing(this.world, blockPos);
+    private void addDoor(BlockState blockState, BlockPos blockPos) {
+        Direction direction = blockState.get(DoorBlock.FACING);
         Direction direction2 = direction.getOpposite();
         int i = this.getDistanceToSkyAccess(blockPos, direction, 5);
         int j = this.getDistanceToSkyAccess(blockPos, direction2, i + 1);
@@ -194,10 +191,8 @@ public class SavedVillageData extends SavedData {
         return false;
     }
 
-    private boolean isWoodenDoor(BlockPos blockPos) {
-        BlockState blockState = this.world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        return block instanceof DoorBlock ? blockState.getMaterial() == Material.WOOD : false;
+    private boolean isWoodenDoor(BlockState blockState) {
+        return blockState.getBlock() instanceof DoorBlock && blockState.getMaterial() == Material.WOOD;
     }
 
     @Override

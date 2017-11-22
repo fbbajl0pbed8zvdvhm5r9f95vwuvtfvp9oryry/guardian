@@ -44,7 +44,6 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
@@ -63,6 +62,8 @@ public class ModelBakery {
         new Identifier("blocks/lava_flow"),
         new Identifier("blocks/lava_still"),
         new Identifier("blocks/water_overlay"),
+        new Identifier("blocks/fire_layer_0"),
+        new Identifier("blocks/fire_layer_1"),
         new Identifier("blocks/destroy_stage_0"),
         new Identifier("blocks/destroy_stage_1"),
         new Identifier("blocks/destroy_stage_2"),
@@ -86,7 +87,7 @@ public class ModelBakery {
         new Identifier("blocks/shulker_top_lime"),
         new Identifier("blocks/shulker_top_pink"),
         new Identifier("blocks/shulker_top_gray"),
-        new Identifier("blocks/shulker_top_silver"),
+        new Identifier("blocks/shulker_top_light_gray"),
         new Identifier("blocks/shulker_top_cyan"),
         new Identifier("blocks/shulker_top_purple"),
         new Identifier("blocks/shulker_top_blue"),
@@ -102,7 +103,7 @@ public class ModelBakery {
             + "',       'missingno': '"
             + MissingTextureAtlasSprite.getInstance().getName()
             + "'    },    'elements': [         {  'from': [ 0, 0, 0 ],            'to': [ 16, 16, 16 ],            'faces': {                'down':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'down',  'texture': '#missingno' },                'up':    { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'up',    'texture': '#missingno' },                'north': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'north', 'texture': '#missingno' },                'south': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'south', 'texture': '#missingno' },                'west':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'west',  'texture': '#missingno' },                'east':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'east',  'texture': '#missingno' }            }        }    ]}")
-        .replaceAll("'", "\"");
+        .replace('\'', '"');
     private static final Map<String, String> BUILT_IN = Maps.newHashMap();
     private static final Joiner PARENT_CHAIN_JOINER = Joiner.on(" -> ");
     private final ResourceManager resourceManager;
@@ -115,7 +116,7 @@ public class ModelBakery {
     private final ItemModelGenerator itemModelGenerator = new ItemModelGenerator();
     private final MappedRegistry<ModelIdentifier, BakedModel> bakedRegistry = new MappedRegistry<>();
     private static final String MARKER_MODEL_MESH = "{    'elements': [        {   'from': [0, 0, 0],            'to': [16, 16, 16],            'faces': {                'down': {'uv': [0, 0, 16, 16], 'texture': '' }            }        }    ]}"
-        .replaceAll("'", "\"");
+        .replace('\'', '"');
     private static final BlockModel GENERATION_MARKER = BlockModel.fromJson(MARKER_MODEL_MESH);
     private static final BlockModel BLOCK_ENTITY_MARKER = BlockModel.fromJson(MARKER_MODEL_MESH);
     private final Map<String, Identifier> itemModels = Maps.newLinkedHashMap();
@@ -360,255 +361,7 @@ public class ModelBakery {
     }
 
     private void registerItemVariants() {
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.STONE),
-                Lists.newArrayList("stone", "granite", "granite_smooth", "diorite", "diorite_smooth", "andesite", "andesite_smooth")
-            );
-        this.itemVariants.put(Item.byBlock(Blocks.DIRT), Lists.newArrayList("dirt", "coarse_dirt", "podzol"));
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.PLANKS),
-                Lists.newArrayList("oak_planks", "spruce_planks", "birch_planks", "jungle_planks", "acacia_planks", "dark_oak_planks")
-            );
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.SAPLING),
-                Lists.newArrayList("oak_sapling", "spruce_sapling", "birch_sapling", "jungle_sapling", "acacia_sapling", "dark_oak_sapling")
-            );
-        this.itemVariants.put(Item.byBlock(Blocks.SAND), Lists.newArrayList("sand", "red_sand"));
-        this.itemVariants.put(Item.byBlock(Blocks.LOG), Lists.newArrayList("oak_log", "spruce_log", "birch_log", "jungle_log"));
-        this.itemVariants.put(Item.byBlock(Blocks.LEAVES), Lists.newArrayList("oak_leaves", "spruce_leaves", "birch_leaves", "jungle_leaves"));
-        this.itemVariants.put(Item.byBlock(Blocks.SPONGE), Lists.newArrayList("sponge", "sponge_wet"));
-        this.itemVariants.put(Item.byBlock(Blocks.SANDSTONE), Lists.newArrayList("sandstone", "chiseled_sandstone", "smooth_sandstone"));
-        this.itemVariants.put(Item.byBlock(Blocks.RED_SANDSTONE), Lists.newArrayList("red_sandstone", "chiseled_red_sandstone", "smooth_red_sandstone"));
-        this.itemVariants.put(Item.byBlock(Blocks.TALLGRASS), Lists.newArrayList("dead_bush", "tall_grass", "fern"));
-        this.itemVariants.put(Item.byBlock(Blocks.DEADBUSH), Lists.newArrayList("dead_bush"));
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.WOOL),
-                Lists.newArrayList(
-                    "black_wool",
-                    "red_wool",
-                    "green_wool",
-                    "brown_wool",
-                    "blue_wool",
-                    "purple_wool",
-                    "cyan_wool",
-                    "silver_wool",
-                    "gray_wool",
-                    "pink_wool",
-                    "lime_wool",
-                    "yellow_wool",
-                    "light_blue_wool",
-                    "magenta_wool",
-                    "orange_wool",
-                    "white_wool"
-                )
-            );
-        this.itemVariants.put(Item.byBlock(Blocks.YELLOW_FLOWER), Lists.newArrayList("dandelion"));
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.RED_FLOWER),
-                Lists.newArrayList("poppy", "blue_orchid", "allium", "houstonia", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "oxeye_daisy")
-            );
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.STONE_SLAB),
-                Lists.newArrayList("stone_slab", "sandstone_slab", "cobblestone_slab", "brick_slab", "stone_brick_slab", "nether_brick_slab", "quartz_slab")
-            );
-        this.itemVariants.put(Item.byBlock(Blocks.RED_SANDSTONE_SLAB), Lists.newArrayList("red_sandstone_slab"));
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.STAINED_GLASS),
-                Lists.newArrayList(
-                    "black_stained_glass",
-                    "red_stained_glass",
-                    "green_stained_glass",
-                    "brown_stained_glass",
-                    "blue_stained_glass",
-                    "purple_stained_glass",
-                    "cyan_stained_glass",
-                    "silver_stained_glass",
-                    "gray_stained_glass",
-                    "pink_stained_glass",
-                    "lime_stained_glass",
-                    "yellow_stained_glass",
-                    "light_blue_stained_glass",
-                    "magenta_stained_glass",
-                    "orange_stained_glass",
-                    "white_stained_glass"
-                )
-            );
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.MONSTER_EGG),
-                Lists.newArrayList(
-                    "stone_monster_egg",
-                    "cobblestone_monster_egg",
-                    "stone_brick_monster_egg",
-                    "mossy_brick_monster_egg",
-                    "cracked_brick_monster_egg",
-                    "chiseled_brick_monster_egg"
-                )
-            );
-        this.itemVariants
-            .put(Item.byBlock(Blocks.STONE_BRICKS), Lists.newArrayList("stonebrick", "mossy_stonebrick", "cracked_stonebrick", "chiseled_stonebrick"));
-        this.itemVariants
-            .put(Item.byBlock(Blocks.WOODEN_SLAB), Lists.newArrayList("oak_slab", "spruce_slab", "birch_slab", "jungle_slab", "acacia_slab", "dark_oak_slab"));
-        this.itemVariants.put(Item.byBlock(Blocks.COBBLESTONE_WALL), Lists.newArrayList("cobblestone_wall", "mossy_cobblestone_wall"));
-        this.itemVariants.put(Item.byBlock(Blocks.ANVIL), Lists.newArrayList("anvil_intact", "anvil_slightly_damaged", "anvil_very_damaged"));
-        this.itemVariants.put(Item.byBlock(Blocks.QUARTZ_BLOCK), Lists.newArrayList("quartz_block", "chiseled_quartz_block", "quartz_column"));
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.STAINED_HARDENED_CLAY),
-                Lists.newArrayList(
-                    "black_stained_hardened_clay",
-                    "red_stained_hardened_clay",
-                    "green_stained_hardened_clay",
-                    "brown_stained_hardened_clay",
-                    "blue_stained_hardened_clay",
-                    "purple_stained_hardened_clay",
-                    "cyan_stained_hardened_clay",
-                    "silver_stained_hardened_clay",
-                    "gray_stained_hardened_clay",
-                    "pink_stained_hardened_clay",
-                    "lime_stained_hardened_clay",
-                    "yellow_stained_hardened_clay",
-                    "light_blue_stained_hardened_clay",
-                    "magenta_stained_hardened_clay",
-                    "orange_stained_hardened_clay",
-                    "white_stained_hardened_clay"
-                )
-            );
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.STAINED_GLASS_PANE),
-                Lists.newArrayList(
-                    "black_stained_glass_pane",
-                    "red_stained_glass_pane",
-                    "green_stained_glass_pane",
-                    "brown_stained_glass_pane",
-                    "blue_stained_glass_pane",
-                    "purple_stained_glass_pane",
-                    "cyan_stained_glass_pane",
-                    "silver_stained_glass_pane",
-                    "gray_stained_glass_pane",
-                    "pink_stained_glass_pane",
-                    "lime_stained_glass_pane",
-                    "yellow_stained_glass_pane",
-                    "light_blue_stained_glass_pane",
-                    "magenta_stained_glass_pane",
-                    "orange_stained_glass_pane",
-                    "white_stained_glass_pane"
-                )
-            );
-        this.itemVariants.put(Item.byBlock(Blocks.LEAVES2), Lists.newArrayList("acacia_leaves", "dark_oak_leaves"));
-        this.itemVariants.put(Item.byBlock(Blocks.LOG2), Lists.newArrayList("acacia_log", "dark_oak_log"));
-        this.itemVariants.put(Item.byBlock(Blocks.PRISMARINE), Lists.newArrayList("prismarine", "prismarine_bricks", "dark_prismarine"));
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.CARPET),
-                Lists.newArrayList(
-                    "black_carpet",
-                    "red_carpet",
-                    "green_carpet",
-                    "brown_carpet",
-                    "blue_carpet",
-                    "purple_carpet",
-                    "cyan_carpet",
-                    "silver_carpet",
-                    "gray_carpet",
-                    "pink_carpet",
-                    "lime_carpet",
-                    "yellow_carpet",
-                    "light_blue_carpet",
-                    "magenta_carpet",
-                    "orange_carpet",
-                    "white_carpet"
-                )
-            );
-        this.itemVariants
-            .put(Item.byBlock(Blocks.DOUBLE_PLANT), Lists.newArrayList("sunflower", "syringa", "double_grass", "double_fern", "double_rose", "paeonia"));
-        this.itemVariants.put(Items.COAL, Lists.newArrayList("coal", "charcoal"));
-        this.itemVariants.put(Items.FISH, Lists.newArrayList("cod", "salmon", "clownfish", "pufferfish"));
-        this.itemVariants.put(Items.COOKED_FISH, Lists.newArrayList("cooked_cod", "cooked_salmon"));
-        this.itemVariants
-            .put(
-                Items.DYE,
-                Lists.newArrayList(
-                    "dye_black",
-                    "dye_red",
-                    "dye_green",
-                    "dye_brown",
-                    "dye_blue",
-                    "dye_purple",
-                    "dye_cyan",
-                    "dye_silver",
-                    "dye_gray",
-                    "dye_pink",
-                    "dye_lime",
-                    "dye_yellow",
-                    "dye_light_blue",
-                    "dye_magenta",
-                    "dye_orange",
-                    "dye_white"
-                )
-            );
-        this.itemVariants.put(Items.POTION, Lists.newArrayList("bottle_drinkable"));
-        this.itemVariants.put(Items.SKULL, Lists.newArrayList("skull_skeleton", "skull_wither", "skull_zombie", "skull_char", "skull_creeper", "skull_dragon"));
-        this.itemVariants.put(Items.SPLASH_POTION, Lists.newArrayList("bottle_splash"));
-        this.itemVariants.put(Items.LINGERING_POTION, Lists.newArrayList("bottle_lingering"));
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.CONCRETE),
-                Lists.newArrayList(
-                    "black_concrete",
-                    "red_concrete",
-                    "green_concrete",
-                    "brown_concrete",
-                    "blue_concrete",
-                    "purple_concrete",
-                    "cyan_concrete",
-                    "silver_concrete",
-                    "gray_concrete",
-                    "pink_concrete",
-                    "lime_concrete",
-                    "yellow_concrete",
-                    "light_blue_concrete",
-                    "magenta_concrete",
-                    "orange_concrete",
-                    "white_concrete"
-                )
-            );
-        this.itemVariants
-            .put(
-                Item.byBlock(Blocks.CONCRETE_POWDER),
-                Lists.newArrayList(
-                    "black_concrete_powder",
-                    "red_concrete_powder",
-                    "green_concrete_powder",
-                    "brown_concrete_powder",
-                    "blue_concrete_powder",
-                    "purple_concrete_powder",
-                    "cyan_concrete_powder",
-                    "silver_concrete_powder",
-                    "gray_concrete_powder",
-                    "pink_concrete_powder",
-                    "lime_concrete_powder",
-                    "yellow_concrete_powder",
-                    "light_blue_concrete_powder",
-                    "magenta_concrete_powder",
-                    "orange_concrete_powder",
-                    "white_concrete_powder"
-                )
-            );
         this.itemVariants.put(Item.byBlock(Blocks.AIR), Collections.emptyList());
-        this.itemVariants.put(Item.byBlock(Blocks.FENCE_GATE), Lists.newArrayList("oak_fence_gate"));
-        this.itemVariants.put(Item.byBlock(Blocks.FENCE), Lists.newArrayList("oak_fence"));
-        this.itemVariants.put(Items.WOODEN_DOOR, Lists.newArrayList("oak_door"));
-        this.itemVariants.put(Items.BOAT, Lists.newArrayList("oak_boat"));
-        this.itemVariants.put(Items.TOTEM_OF_UNDYING, Lists.newArrayList("totem"));
     }
 
     private List<String> getItemVariants(Item item) {
@@ -918,16 +671,11 @@ public class ModelBakery {
     }
 
     private boolean isGeneration(@Nullable BlockModel blockModel) {
-        return blockModel == null ? false : blockModel.getRoot() == GENERATION_MARKER;
+        return blockModel != null && blockModel.getRoot() == GENERATION_MARKER;
     }
 
     private boolean isBlockEntity(@Nullable BlockModel blockModel) {
-        if (blockModel == null) {
-            return false;
-        }
-
-        BlockModel blockModel2 = blockModel.getRoot();
-        return blockModel2 == BLOCK_ENTITY_MARKER;
+        return blockModel != null && blockModel.getRoot() == BLOCK_ENTITY_MARKER;
     }
 
     private void generateItemModels() {

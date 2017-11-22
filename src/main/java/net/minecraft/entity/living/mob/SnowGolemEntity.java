@@ -2,7 +2,7 @@ package net.minecraft.entity.living.mob;
 
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -98,15 +98,17 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
                 return;
             }
 
+            BlockState blockState = Blocks.SNOW_LAYER.defaultState();
+
             for (int l = 0; l < 4; l++) {
                 i = MathHelper.floor(this.x + (l % 2 * 2 - 1) * 0.25F);
                 j = MathHelper.floor(this.y);
                 k = MathHelper.floor(this.z + (l / 2 % 2 * 2 - 1) * 0.25F);
                 BlockPos blockPos = new BlockPos(i, j, k);
-                if (this.world.getBlockState(blockPos).getMaterial() == Material.AIR
+                if (this.world.getBlockState(blockPos).isAir()
                     && this.world.getBiome(blockPos).getTemperature(blockPos) < 0.8F
-                    && Blocks.SNOW_LAYER.canBePlaced(this.world, blockPos)) {
-                    this.world.setBlockState(blockPos, Blocks.SNOW_LAYER.defaultState());
+                    && blockState.getOutlineShape(this.world, blockPos)) {
+                    this.world.setBlockState(blockPos, blockState);
                 }
             }
         }

@@ -227,8 +227,8 @@ public class ZombieEntity extends MonsterEntity {
                     if (this.world.getBlockState(new BlockPos(m, n - 1, o)).isFullBlock() && this.world.getRawBrightness(new BlockPos(m, n, o)) < 10) {
                         zombieEntity.setPosition(m, n, o);
                         if (!this.world.isPlayerWithinRange(m, n, o, 7.0)
-                            && this.world.isUnobstructed(zombieEntity.getShape(), zombieEntity)
-                            && this.world.getCollisions(zombieEntity, zombieEntity.getShape()).isEmpty()
+                            && this.world.isUnobstructed(zombieEntity, zombieEntity.getShape())
+                            && this.world.getCollisions(zombieEntity, zombieEntity.getShape())
                             && !this.world.containsLiquid(zombieEntity.getShape())) {
                             this.world.addEntity(zombieEntity);
                             zombieEntity.setAttackTarget(livingEntity);
@@ -412,7 +412,7 @@ public class ZombieEntity extends MonsterEntity {
         if (this.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
             Calendar calendar = this.world.getCalendar();
             if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31 && this.random.nextFloat() < 0.25F) {
-                this.setEquipment(EquipmentSlot.HEAD, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.LIT_PUMPKIN : Blocks.PUMPKIN));
+                this.setEquipment(EquipmentSlot.HEAD, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.LIT_PUMPKIN : Blocks.CARVED_PUMPKIN));
                 this.armorDropChances[EquipmentSlot.HEAD.getId()] = 0.0F;
             }
         }
@@ -471,7 +471,7 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     protected ItemStack getSkull() {
-        return new ItemStack(Items.SKULL, 1, 2);
+        return new ItemStack(Items.ZOMBIE_HEAD);
     }
 
     class Data implements EntityData {

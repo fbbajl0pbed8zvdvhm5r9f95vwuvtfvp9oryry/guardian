@@ -9,6 +9,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 public class Id2ObjectBiMap<T> implements IdObjectIterable<T> {
+    private int nextId;
     private final IdentityHashMap<T, Integer> ids;
     private final List<T> values;
 
@@ -29,6 +30,13 @@ public class Id2ObjectBiMap<T> implements IdObjectIterable<T> {
         }
 
         this.values.set(i, object);
+        if (this.nextId <= i) {
+            this.nextId = i + 1;
+        }
+    }
+
+    public void put(T object) {
+        this.put(object, this.nextId);
     }
 
     public int getId(T object) {

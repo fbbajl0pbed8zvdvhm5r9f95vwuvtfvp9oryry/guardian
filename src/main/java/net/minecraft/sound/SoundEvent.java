@@ -8,7 +8,6 @@ import net.minecraft.util.registry.IdRegistry;
 public class SoundEvent {
     public static final IdRegistry<Identifier, SoundEvent> REGISTRY = new IdRegistry<>();
     private final Identifier location;
-    private static int nextId;
 
     public SoundEvent(Identifier identifier) {
         this.location = identifier;
@@ -106,6 +105,7 @@ public class SoundEvent {
         register("block.portal.ambient");
         register("block.portal.travel");
         register("block.portal.trigger");
+        register("block.pumpkin.carve");
         register("block.redstone_torch.burnout");
         register("block.sand.break");
         register("block.sand.fall");
@@ -573,7 +573,7 @@ public class SoundEvent {
 
     private static void register(String string) {
         Identifier identifier = new Identifier(string);
-        REGISTRY.register(nextId++, identifier, new SoundEvent(identifier));
+        REGISTRY.put(identifier, new SoundEvent(identifier));
     }
 }
 

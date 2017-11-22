@@ -6,12 +6,11 @@ import net.minecraft.util.datafix.DataFix;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class BedBlockEntityFix implements DataFix {
+public class BedBlockEntityFix extends DataFix {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    @Override
-    public int getVersion() {
-        return 1125;
+    public BedBlockEntityFix(int i) {
+        super(i);
     }
 
     @Override

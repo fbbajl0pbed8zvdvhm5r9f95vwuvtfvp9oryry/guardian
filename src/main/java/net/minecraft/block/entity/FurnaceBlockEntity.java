@@ -16,7 +16,6 @@ import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.FurnaceFuelSlot;
 import net.minecraft.item.BoatItem;
-import net.minecraft.item.DoorItem;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -194,7 +193,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
 
             if (bl != this.hasFuel()) {
                 bl2 = true;
-                FurnaceBlock.updateLitState(this.hasFuel(), this.world, this.pos);
+                this.world.setBlockState(this.pos, this.world.getBlockState(this.pos).set(FurnaceBlock.LIT, this.hasFuel()), 3);
             }
         }
 
@@ -240,10 +239,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                 itemStack3.increase(1);
             }
 
-            if (itemStack.getItem() == Item.byBlock(Blocks.SPONGE)
-                && itemStack.getMetadata() == 1
-                && !this.inventory.get(1).isEmpty()
-                && this.inventory.get(1).getItem() == Items.BUCKET) {
+            if (itemStack.getItem() == Item.byBlock(Blocks.WET_SPONGE) && !this.inventory.get(1).isEmpty() && this.inventory.get(1).getItem() == Items.BUCKET) {
                 this.inventory.set(1, new ItemStack(Items.WATER_BUCKET));
             }
 
@@ -254,19 +250,67 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     public static int getFuelTime(ItemStack itemStack) {
         if (itemStack.isEmpty()) {
             return 0;
-        } else {
-            Item item = itemStack.getItem();
-            if (item == Item.byBlock(Blocks.WOODEN_SLAB)) {
-                return 150;
-            } else if (item == Item.byBlock(Blocks.WOOL)) {
-                return 100;
-            } else if (item == Item.byBlock(Blocks.CARPET)) {
-                return 67;
-            } else if (item == Item.byBlock(Blocks.LADDER)) {
-                return 300;
-            } else if (item == Item.byBlock(Blocks.WOODEN_BUTTON)) {
-                return 100;
-            } else if (Block.byItem(item).defaultState().getMaterial() == Material.WOOD) {
+        }
+
+        Item item = itemStack.getItem();
+        if (item == Item.byBlock(Blocks.OAK_SLAB)
+            || item == Item.byBlock(Blocks.SPRUCE_SLAB)
+            || item == Item.byBlock(Blocks.BIRCH_SLAB)
+            || item == Item.byBlock(Blocks.JUNGLE_SLAB)
+            || item == Item.byBlock(Blocks.ACACIA_SLAB)
+            || item == Item.byBlock(Blocks.DARK_OAK_SLAB)) {
+            return 150;
+        }
+
+        if (item == Item.byBlock(Blocks.WHITE_WOOL)
+            || item == Item.byBlock(Blocks.ORANGE_WOOL)
+            || item == Item.byBlock(Blocks.MAGENTA_WOOL)
+            || item == Item.byBlock(Blocks.LIGHT_BLUE_WOOL)
+            || item == Item.byBlock(Blocks.YELLOW_WOOL)
+            || item == Item.byBlock(Blocks.LIME_WOOL)
+            || item == Item.byBlock(Blocks.PINK_WOOL)
+            || item == Item.byBlock(Blocks.GRAY_WOOL)
+            || item == Item.byBlock(Blocks.LIGHT_GRAY_WOOL)
+            || item == Item.byBlock(Blocks.CYAN_WOOL)
+            || item == Item.byBlock(Blocks.PURPLE_WOOL)
+            || item == Item.byBlock(Blocks.BLUE_WOOL)
+            || item == Item.byBlock(Blocks.BROWN_WOOL)
+            || item == Item.byBlock(Blocks.GREEN_WOOL)
+            || item == Item.byBlock(Blocks.RED_WOOL)
+            || item == Item.byBlock(Blocks.BLACK_WOOL)) {
+            return 100;
+        }
+
+        if (item == Item.byBlock(Blocks.WHITE_CARPET)
+            || item == Item.byBlock(Blocks.ORANGE_CARPET)
+            || item == Item.byBlock(Blocks.MAGENTA_CARPET)
+            || item == Item.byBlock(Blocks.LIGHT_BLUE_CARPET)
+            || item == Item.byBlock(Blocks.YELLOW_CARPET)
+            || item == Item.byBlock(Blocks.LIME_CARPET)
+            || item == Item.byBlock(Blocks.PINK_CARPET)
+            || item == Item.byBlock(Blocks.GRAY_CARPET)
+            || item == Item.byBlock(Blocks.LIGHT_GRAY_CARPET)
+            || item == Item.byBlock(Blocks.CYAN_CARPET)
+            || item == Item.byBlock(Blocks.PURPLE_CARPET)
+            || item == Item.byBlock(Blocks.BLUE_CARPET)
+            || item == Item.byBlock(Blocks.BROWN_CARPET)
+            || item == Item.byBlock(Blocks.GREEN_CARPET)
+            || item == Item.byBlock(Blocks.RED_CARPET)
+            || item == Item.byBlock(Blocks.BLACK_CARPET)) {
+            return 67;
+        }
+
+        if (item == Item.byBlock(Blocks.LADDER)) {
+            return 300;
+        }
+
+        if (item != Item.byBlock(Blocks.OAK_BUTTON)
+            && item != Item.byBlock(Blocks.SPRUCE_BUTTON)
+            && item != Item.byBlock(Blocks.BIRCH_BUTTON)
+            && item != Item.byBlock(Blocks.JUNGLE_BUTTON)
+            && item != Item.byBlock(Blocks.ACACIA_BUTTON)
+            && item != Item.byBlock(Blocks.DARK_OAK_BUTTON)) {
+            if (Block.byItem(item).defaultState().getMaterial() == Material.WOOD) {
                 return 300;
             } else if (item == Item.byBlock(Blocks.COAL_BLOCK)) {
                 return 16000;
@@ -282,19 +326,32 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                 return 300;
             } else if (item == Items.SIGN) {
                 return 200;
-            } else if (item == Items.COAL) {
+            } else if (item == Items.COAL || item == Items.CHARCOAL) {
                 return 1600;
             } else if (item == Items.LAVA_BUCKET) {
                 return 20000;
-            } else if (item == Item.byBlock(Blocks.SAPLING) || item == Items.BOWL) {
+            } else if (item == Item.byBlock(Blocks.OAK_SAPLING)
+                || item == Item.byBlock(Blocks.POTTED_CORNFLOWER)
+                || item == Item.byBlock(Blocks.BIRCH_SAPLING)
+                || item == Item.byBlock(Blocks.JUNGLE_SAPLING)
+                || item == Item.byBlock(Blocks.ACACIA_SAPLING)
+                || item == Item.byBlock(Blocks.DARK_OAK_SAPLING)
+                || item == Items.BOWL) {
                 return 100;
             } else if (item == Items.BLAZE_ROD) {
                 return 2400;
-            } else if (item instanceof DoorItem && item != Items.IRON_DOOR) {
+            } else if (item == Item.byBlock(Blocks.WOODEN_DOOR)
+                || item == Item.byBlock(Blocks.SPRUCE_DOOR)
+                || item == Item.byBlock(Blocks.BIRCH_DOOR)
+                || item == Item.byBlock(Blocks.JUNGLE_DOOR)
+                || item == Item.byBlock(Blocks.ACACIA_DOOR)
+                || item == Item.byBlock(Blocks.DARK_OAK_DOOR)) {
                 return 200;
             } else {
                 return item instanceof BoatItem ? 400 : 0;
             }
+        } else {
+            return 100;
         }
     }
 

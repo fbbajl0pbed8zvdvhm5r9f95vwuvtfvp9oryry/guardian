@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -32,7 +33,7 @@ public class ParticleCommand {
                                 ParticleArgument.getParticle(commandContext, "name"),
                                 commandContext.getSource().getPos(),
                                 Vec3d.ZERO,
-                                0,
+                                0.0F,
                                 0,
                                 false,
                                 commandContext.getSource().getServer().getPlayerManager().getAll()
@@ -43,7 +44,7 @@ public class ParticleCommand {
                                 .then(
                                     CommandManager.argument("delta", Vec3dArgument.vec3d(false))
                                         .then(
-                                            CommandManager.argument("speed", IntegerArgumentType.integer(0))
+                                            CommandManager.argument("speed", FloatArgumentType.floatArg(0.0F))
                                                 .then(
                                                     CommandManager.argument("count", IntegerArgumentType.integer(0))
                                                         .executes(
@@ -52,7 +53,7 @@ public class ParticleCommand {
                                                                 ParticleArgument.getParticle(commandContext, "name"),
                                                                 Vec3dArgument.getVec3d(commandContext, "pos"),
                                                                 Vec3dArgument.getVec3d(commandContext, "delta"),
-                                                                IntegerArgumentType.getInteger(commandContext, "speed"),
+                                                                FloatArgumentType.getFloat(commandContext, "speed"),
                                                                 IntegerArgumentType.getInteger(commandContext, "count"),
                                                                 false,
                                                                 commandContext.getSource().getServer().getPlayerManager().getAll()
@@ -66,7 +67,7 @@ public class ParticleCommand {
                                                                         ParticleArgument.getParticle(commandContext, "name"),
                                                                         Vec3dArgument.getVec3d(commandContext, "pos"),
                                                                         Vec3dArgument.getVec3d(commandContext, "delta"),
-                                                                        IntegerArgumentType.getInteger(commandContext, "speed"),
+                                                                        FloatArgumentType.getFloat(commandContext, "speed"),
                                                                         IntegerArgumentType.getInteger(commandContext, "count"),
                                                                         true,
                                                                         commandContext.getSource().getServer().getPlayerManager().getAll()
@@ -80,7 +81,7 @@ public class ParticleCommand {
                                                                                 ParticleArgument.getParticle(commandContext, "name"),
                                                                                 Vec3dArgument.getVec3d(commandContext, "pos"),
                                                                                 Vec3dArgument.getVec3d(commandContext, "delta"),
-                                                                                IntegerArgumentType.getInteger(commandContext, "speed"),
+                                                                                FloatArgumentType.getFloat(commandContext, "speed"),
                                                                                 IntegerArgumentType.getInteger(commandContext, "count"),
                                                                                 true,
                                                                                 EntityArgument.getPlayers(commandContext, "viewers")
@@ -96,7 +97,7 @@ public class ParticleCommand {
                                                                         ParticleArgument.getParticle(commandContext, "name"),
                                                                         Vec3dArgument.getVec3d(commandContext, "pos"),
                                                                         Vec3dArgument.getVec3d(commandContext, "delta"),
-                                                                        IntegerArgumentType.getInteger(commandContext, "speed"),
+                                                                        FloatArgumentType.getFloat(commandContext, "speed"),
                                                                         IntegerArgumentType.getInteger(commandContext, "count"),
                                                                         false,
                                                                         commandContext.getSource().getServer().getPlayerManager().getAll()
@@ -110,7 +111,7 @@ public class ParticleCommand {
                                                                                 ParticleArgument.getParticle(commandContext, "name"),
                                                                                 Vec3dArgument.getVec3d(commandContext, "pos"),
                                                                                 Vec3dArgument.getVec3d(commandContext, "delta"),
-                                                                                IntegerArgumentType.getInteger(commandContext, "speed"),
+                                                                                FloatArgumentType.getFloat(commandContext, "speed"),
                                                                                 IntegerArgumentType.getInteger(commandContext, "count"),
                                                                                 false,
                                                                                 EntityArgument.getPlayers(commandContext, "viewers")
@@ -131,26 +132,26 @@ public class ParticleCommand {
         ParticleOptions particleOptions,
         Vec3d vec3d,
         Vec3d vec3d2,
+        float f,
         int i,
-        int j,
         boolean bl,
         Collection<ServerPlayerEntity> collection
     ) throws CommandSyntaxException {
-        int k = 0;
+        int j = 0;
 
         for (ServerPlayerEntity serverPlayerEntity : collection) {
             if (serverPlayerEntity.getServerWorld()
-                .addParticle(serverPlayerEntity, particleOptions, bl, vec3d.x, vec3d.y, vec3d.z, j, vec3d2.x, vec3d2.y, vec3d2.z, i)) {
-                k++;
+                .addParticle(serverPlayerEntity, particleOptions, bl, vec3d.x, vec3d.y, vec3d.z, i, vec3d2.x, vec3d2.y, vec3d2.z, f)) {
+                j++;
             }
         }
 
-        if (k == 0) {
+        if (j == 0) {
             throw NOTHING_HAPPENED_EXCEPTION.create();
         }
 
         commandSourceStack.sendSuccess(new TranslatableText("commands.particle.success", particleOptions.getType().getParameterCount()), true);
-        return k;
+        return j;
     }
 }
 

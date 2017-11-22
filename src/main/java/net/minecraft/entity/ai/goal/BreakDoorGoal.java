@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.world.Difficulty;
 
@@ -18,7 +17,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         if (!super.canStart()) {
             return false;
         } else {
-            return !this.mob.world.getGameRules().getBoolean("mobGriefing") ? false : !DoorBlock.isOpen(this.mob.world, this.doorPos);
+            return !this.mob.world.getGameRules().getBoolean("mobGriefing") ? false : this.m_7526704();
         }
     }
 
@@ -31,7 +30,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
     @Override
     public boolean shouldContinue() {
         double d = this.mob.getSquaredDistanceTo(this.doorPos);
-        return this.breakProgress <= 240 && !DoorBlock.isOpen(this.mob.world, this.doorPos) && d < 4.0;
+        return this.breakProgress <= 240 && !this.m_7526704() && d < 4.0;
     }
 
     @Override
@@ -57,7 +56,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         if (this.breakProgress == 240 && this.mob.world.getDifficulty() == Difficulty.HARD) {
             this.mob.world.removeBlock(this.doorPos);
             this.mob.world.doEvent(1021, this.doorPos, 0);
-            this.mob.world.doEvent(2001, this.doorPos, Block.getId(this.doorBlock));
+            this.mob.world.doEvent(2001, this.doorPos, Block.serialize(this.mob.world.getBlockState(this.doorPos)));
         }
     }
 }

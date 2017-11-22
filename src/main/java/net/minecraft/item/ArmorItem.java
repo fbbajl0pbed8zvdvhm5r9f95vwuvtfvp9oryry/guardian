@@ -106,8 +106,8 @@ public class ArmorItem extends Item {
             return false;
         }
 
-        NbtCompound nbtCompound = itemStack.getNbt();
-        return nbtCompound != null && nbtCompound.contains("display", 10) ? nbtCompound.getCompound("display").contains("color", 3) : false;
+        NbtCompound nbtCompound = itemStack.getNbt("display");
+        return nbtCompound != null && nbtCompound.contains("color", 99);
     }
 
     public int getColor(ItemStack itemStack) {
@@ -115,25 +115,15 @@ public class ArmorItem extends Item {
             return 16777215;
         }
 
-        NbtCompound nbtCompound = itemStack.getNbt();
-        if (nbtCompound != null) {
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("display");
-            if (nbtCompound2 != null && nbtCompound2.contains("color", 3)) {
-                return nbtCompound2.getInt("color");
-            }
-        }
-
-        return 10511680;
+        NbtCompound nbtCompound = itemStack.getNbt("display");
+        return nbtCompound != null && nbtCompound.contains("color", 99) ? nbtCompound.getInt("color") : 10511680;
     }
 
     public void removeColor(ItemStack itemStack) {
         if (this.tier == ArmorItem.Tier.CLOTH) {
-            NbtCompound nbtCompound = itemStack.getNbt();
-            if (nbtCompound != null) {
-                NbtCompound nbtCompound2 = nbtCompound.getCompound("display");
-                if (nbtCompound2.contains("color")) {
-                    nbtCompound2.remove("color");
-                }
+            NbtCompound nbtCompound = itemStack.getNbt("display");
+            if (nbtCompound != null && nbtCompound.contains("color")) {
+                nbtCompound.remove("color");
             }
         }
     }
@@ -143,18 +133,7 @@ public class ArmorItem extends Item {
             throw new UnsupportedOperationException("Can't dye non-leather!");
         }
 
-        NbtCompound nbtCompound = itemStack.getNbt();
-        if (nbtCompound == null) {
-            nbtCompound = new NbtCompound();
-            itemStack.setNbt(nbtCompound);
-        }
-
-        NbtCompound nbtCompound2 = nbtCompound.getCompound("display");
-        if (!nbtCompound.contains("display", 10)) {
-            nbtCompound.put("display", nbtCompound2);
-        }
-
-        nbtCompound2.putInt("color", i);
+        itemStack.getOrCreateNbt("display").putInt("color", i);
     }
 
     @Override

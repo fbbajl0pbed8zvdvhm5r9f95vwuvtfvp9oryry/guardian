@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FenceBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
@@ -136,20 +137,23 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 0, 5, 3, 0, 5, 8, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 6, 5, 3, 6, 5, 8, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 1, 5, 8, 5, 5, 8, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 1, 6, 3, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 5, 6, 3, structureBox);
-            this.fillWithOutline(
-                world, structureBox, 0, 6, 3, 0, 6, 8, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 6, 6, 3, 6, 6, 8, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 1, 6, 8, 5, 7, 8, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 2, 8, 8, 4, 8, 8, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
+            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true), 1, 6, 3, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.EAST, true), 5, 6, 3, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.EAST, true).set(FenceBlock.NORTH, true), 0, 6, 3, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.NORTH, true), 6, 6, 3, structureBox);
+            this.fillWithOutline(world, structureBox, 0, 6, 4, 0, 6, 7, blockState2, blockState2, false);
+            this.fillWithOutline(world, structureBox, 6, 6, 4, 6, 6, 7, blockState2, blockState2, false);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.EAST, true).set(FenceBlock.SOUTH, true), 0, 6, 8, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.SOUTH, true), 6, 6, 8, structureBox);
+            this.fillWithOutline(world, structureBox, 1, 6, 8, 5, 6, 8, blockState, blockState, false);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.EAST, true), 1, 7, 8, structureBox);
+            this.fillWithOutline(world, structureBox, 2, 7, 8, 4, 7, 8, blockState, blockState, false);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true), 5, 7, 8, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.EAST, true), 2, 8, 8, structureBox);
+            this.setBlockState(world, blockState, 3, 8, 8, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true), 4, 8, 8, structureBox);
             if (!this.shouldGenerateMobSpawner) {
                 BlockPos blockPos = new BlockPos(this.transformX(3, 5), this.transformY(5), this.transformZ(3, 5));
                 if (structureBox.contains(blockPos)) {
@@ -343,15 +347,11 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 0, 2, 1, 0, 8, 6, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 6, 2, 1, 6, 8, 6, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 1, 2, 6, 5, 8, 6, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 0, 3, 2, 0, 5, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 6, 3, 2, 6, 5, 2, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 6, 3, 4, 6, 5, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
+            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
+            this.fillWithOutline(world, structureBox, 0, 3, 2, 0, 5, 4, blockState2, blockState2, false);
+            this.fillWithOutline(world, structureBox, 6, 3, 2, 6, 5, 2, blockState2, blockState2, false);
+            this.fillWithOutline(world, structureBox, 6, 3, 4, 6, 5, 4, blockState2, blockState2, false);
             this.setBlockState(world, Blocks.NETHER_BRICKS.defaultState(), 5, 2, 5, structureBox);
             this.fillWithOutline(world, structureBox, 4, 2, 5, 4, 3, 5, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 3, 2, 5, 3, 4, 5, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
@@ -360,9 +360,7 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 1, 7, 1, 5, 7, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 6, 8, 2, 6, 8, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 2, 6, 0, 4, 8, 0, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 2, 5, 0, 4, 5, 0, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 2, 5, 0, 4, 5, 0, blockState, blockState, false);
 
             for (int i = 0; i <= 6; i++) {
                 for (int j = 0; j <= 6; j++) {
@@ -412,41 +410,37 @@ public class FortressPieces {
             this.fillWithOutline(
                 world, structureBox, 5, 8, 0, 7, 8, 0, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
             );
+            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
+            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
 
             for (int i = 1; i <= 11; i += 2) {
-                this.fillWithOutline(
-                    world, structureBox, i, 10, 0, i, 11, 0, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-                );
-                this.fillWithOutline(
-                    world, structureBox, i, 10, 12, i, 11, 12, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-                );
-                this.fillWithOutline(
-                    world, structureBox, 0, 10, i, 0, 11, i, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-                );
-                this.fillWithOutline(
-                    world, structureBox, 12, 10, i, 12, 11, i, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-                );
+                this.fillWithOutline(world, structureBox, i, 10, 0, i, 11, 0, blockState, blockState, false);
+                this.fillWithOutline(world, structureBox, i, 10, 12, i, 11, 12, blockState, blockState, false);
+                this.fillWithOutline(world, structureBox, 0, 10, i, 0, 11, i, blockState2, blockState2, false);
+                this.fillWithOutline(world, structureBox, 12, 10, i, 12, 11, i, blockState2, blockState2, false);
                 this.setBlockState(world, Blocks.NETHER_BRICKS.defaultState(), i, 13, 0, structureBox);
                 this.setBlockState(world, Blocks.NETHER_BRICKS.defaultState(), i, 13, 12, structureBox);
                 this.setBlockState(world, Blocks.NETHER_BRICKS.defaultState(), 0, 13, i, structureBox);
                 this.setBlockState(world, Blocks.NETHER_BRICKS.defaultState(), 12, 13, i, structureBox);
-                this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), i + 1, 13, 0, structureBox);
-                this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), i + 1, 13, 12, structureBox);
-                this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 0, 13, i + 1, structureBox);
-                this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 12, 13, i + 1, structureBox);
+                if (i != 11) {
+                    this.setBlockState(world, blockState, i + 1, 13, 0, structureBox);
+                    this.setBlockState(world, blockState, i + 1, 13, 12, structureBox);
+                    this.setBlockState(world, blockState2, 0, 13, i + 1, structureBox);
+                    this.setBlockState(world, blockState2, 12, 13, i + 1, structureBox);
+                }
             }
 
-            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 0, 13, 0, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 0, 13, 12, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 0, 13, 0, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 12, 13, 0, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.EAST, true), 0, 13, 0, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.SOUTH, true).set(FenceBlock.EAST, true), 0, 13, 12, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.SOUTH, true).set(FenceBlock.WEST, true), 12, 13, 12, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.WEST, true), 12, 13, 0, structureBox);
 
             for (int j = 3; j <= 9; j += 2) {
                 this.fillWithOutline(
-                    world, structureBox, 1, 7, j, 1, 8, j, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
+                    world, structureBox, 1, 7, j, 1, 8, j, blockState2.set(FenceBlock.WEST, true), blockState2.set(FenceBlock.WEST, true), false
                 );
                 this.fillWithOutline(
-                    world, structureBox, 11, 7, j, 11, 8, j, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
+                    world, structureBox, 11, 7, j, 11, 8, j, blockState2.set(FenceBlock.EAST, true), blockState2.set(FenceBlock.EAST, true), false
                 );
             }
 
@@ -474,11 +468,11 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 5, 5, 5, 7, 5, 7, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 6, 1, 6, 6, 4, 6, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.setBlockState(world, Blocks.NETHER_BRICKS.defaultState(), 6, 0, 6, structureBox);
-            BlockState blockState = Blocks.FLOWING_LAVA.defaultState();
-            this.setBlockState(world, blockState, 6, 5, 6, structureBox);
+            BlockState blockState3 = Blocks.FLOWING_LAVA.defaultState();
+            this.setBlockState(world, blockState3, 6, 5, 6, structureBox);
             BlockPos blockPos = new BlockPos(this.transformX(6, 6), this.transformY(5), this.transformZ(6, 6));
             if (structureBox.contains(blockPos)) {
-                world.tickBlockNow(blockPos, blockState, random);
+                world.tickBlockNow(blockPos, blockState3, random);
             }
 
             return true;
@@ -516,39 +510,29 @@ public class FortressPieces {
 
         @Override
         public boolean postProcess(World world, Random random, StructureBox structureBox) {
+            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
+            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
             this.fillWithOutline(world, structureBox, 0, 0, 0, 8, 1, 8, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 0, 2, 0, 8, 5, 8, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 0, 6, 0, 8, 6, 5, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 0, 2, 0, 2, 5, 0, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 6, 2, 0, 8, 5, 0, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 1, 3, 0, 1, 4, 0, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 7, 3, 0, 7, 4, 0, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 1, 3, 0, 1, 4, 0, blockState2, blockState2, false);
+            this.fillWithOutline(world, structureBox, 7, 3, 0, 7, 4, 0, blockState2, blockState2, false);
             this.fillWithOutline(world, structureBox, 0, 2, 4, 8, 2, 8, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 1, 1, 4, 2, 2, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 6, 1, 4, 7, 2, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 0, 3, 8, 8, 3, 8, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 0, 3, 6, 0, 3, 7, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 8, 3, 6, 8, 3, 7, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 1, 3, 8, 7, 3, 8, blockState2, blockState2, false);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.EAST, true).set(FenceBlock.SOUTH, true), 0, 3, 8, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.SOUTH, true), 8, 3, 8, structureBox);
+            this.fillWithOutline(world, structureBox, 0, 3, 6, 0, 3, 7, blockState, blockState, false);
+            this.fillWithOutline(world, structureBox, 8, 3, 6, 8, 3, 7, blockState, blockState, false);
             this.fillWithOutline(world, structureBox, 0, 3, 4, 0, 5, 5, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 8, 3, 4, 8, 5, 5, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 1, 3, 5, 2, 5, 5, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 6, 3, 5, 7, 5, 5, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 1, 4, 5, 1, 5, 5, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 7, 4, 5, 7, 5, 5, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 1, 4, 5, 1, 5, 5, blockState2, blockState2, false);
+            this.fillWithOutline(world, structureBox, 7, 4, 5, 7, 5, 5, blockState2, blockState2, false);
 
             for (int i = 0; i <= 5; i++) {
                 for (int j = 0; j <= 8; j++) {
@@ -868,22 +852,16 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 0, 2, 5, 0, 6, 6, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 6, 2, 0, 6, 6, 1, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 6, 2, 5, 6, 6, 6, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
+            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
+            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
             this.fillWithOutline(world, structureBox, 2, 6, 0, 4, 6, 0, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 2, 5, 0, 4, 5, 0, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 2, 5, 0, 4, 5, 0, blockState, blockState, false);
             this.fillWithOutline(world, structureBox, 2, 6, 6, 4, 6, 6, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 2, 5, 6, 4, 5, 6, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 2, 5, 6, 4, 5, 6, blockState, blockState, false);
             this.fillWithOutline(world, structureBox, 0, 6, 2, 0, 6, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 0, 5, 2, 0, 5, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 0, 5, 2, 0, 5, 4, blockState2, blockState2, false);
             this.fillWithOutline(world, structureBox, 6, 6, 2, 6, 6, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 6, 5, 2, 6, 5, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 6, 5, 2, 6, 5, 4, blockState2, blockState2, false);
 
             for (int i = 0; i <= 6; i++) {
                 for (int j = 0; j <= 6; j++) {
@@ -931,51 +909,45 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 8, 5, 0, 10, 12, 1, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 5, 9, 0, 7, 12, 1, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 2, 11, 2, 10, 12, 10, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
+            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
+            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
+            BlockState blockState3 = blockState2.set(FenceBlock.WEST, true);
+            BlockState blockState4 = blockState2.set(FenceBlock.EAST, true);
 
             for (int i = 1; i <= 11; i += 2) {
-                this.fillWithOutline(
-                    world, structureBox, i, 10, 0, i, 11, 0, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-                );
-                this.fillWithOutline(
-                    world, structureBox, i, 10, 12, i, 11, 12, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-                );
-                this.fillWithOutline(
-                    world, structureBox, 0, 10, i, 0, 11, i, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-                );
-                this.fillWithOutline(
-                    world, structureBox, 12, 10, i, 12, 11, i, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-                );
+                this.fillWithOutline(world, structureBox, i, 10, 0, i, 11, 0, blockState, blockState, false);
+                this.fillWithOutline(world, structureBox, i, 10, 12, i, 11, 12, blockState, blockState, false);
+                this.fillWithOutline(world, structureBox, 0, 10, i, 0, 11, i, blockState2, blockState2, false);
+                this.fillWithOutline(world, structureBox, 12, 10, i, 12, 11, i, blockState2, blockState2, false);
                 this.setBlockState(world, Blocks.NETHER_BRICKS.defaultState(), i, 13, 0, structureBox);
                 this.setBlockState(world, Blocks.NETHER_BRICKS.defaultState(), i, 13, 12, structureBox);
                 this.setBlockState(world, Blocks.NETHER_BRICKS.defaultState(), 0, 13, i, structureBox);
                 this.setBlockState(world, Blocks.NETHER_BRICKS.defaultState(), 12, 13, i, structureBox);
-                this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), i + 1, 13, 0, structureBox);
-                this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), i + 1, 13, 12, structureBox);
-                this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 0, 13, i + 1, structureBox);
-                this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 12, 13, i + 1, structureBox);
+                if (i != 11) {
+                    this.setBlockState(world, blockState, i + 1, 13, 0, structureBox);
+                    this.setBlockState(world, blockState, i + 1, 13, 12, structureBox);
+                    this.setBlockState(world, blockState2, 0, 13, i + 1, structureBox);
+                    this.setBlockState(world, blockState2, 12, 13, i + 1, structureBox);
+                }
             }
 
-            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 0, 13, 0, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 0, 13, 12, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 0, 13, 0, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState(), 12, 13, 0, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.EAST, true), 0, 13, 0, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.SOUTH, true).set(FenceBlock.EAST, true), 0, 13, 12, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.SOUTH, true).set(FenceBlock.WEST, true), 12, 13, 12, structureBox);
+            this.setBlockState(world, Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.WEST, true), 12, 13, 0, structureBox);
 
             for (int j = 3; j <= 9; j += 2) {
-                this.fillWithOutline(
-                    world, structureBox, 1, 7, j, 1, 8, j, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-                );
-                this.fillWithOutline(
-                    world, structureBox, 11, 7, j, 11, 8, j, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-                );
+                this.fillWithOutline(world, structureBox, 1, 7, j, 1, 8, j, blockState3, blockState3, false);
+                this.fillWithOutline(world, structureBox, 11, 7, j, 11, 8, j, blockState4, blockState4, false);
             }
 
-            BlockState blockState = Blocks.NETHER_BRICK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH);
+            BlockState blockState5 = Blocks.NETHER_BRICK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH);
 
             for (int k = 0; k <= 6; k++) {
                 int l = k + 4;
 
                 for (int m = 5; m <= 7; m++) {
-                    this.setBlockState(world, blockState, m, 5 + k, l, structureBox);
+                    this.setBlockState(world, blockState5, m, 5 + k, l, structureBox);
                 }
 
                 if (l >= 5 && l <= 8) {
@@ -994,15 +966,11 @@ public class FortressPieces {
             }
 
             for (int n = 5; n <= 7; n++) {
-                this.setBlockState(world, blockState, n, 12, 11, structureBox);
+                this.setBlockState(world, blockState5, n, 12, 11, structureBox);
             }
 
-            this.fillWithOutline(
-                world, structureBox, 5, 6, 7, 5, 7, 7, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 7, 6, 7, 7, 7, 7, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 5, 6, 7, 5, 7, 7, blockState4, blockState4, false);
+            this.fillWithOutline(world, structureBox, 7, 6, 7, 7, 7, 7, blockState3, blockState3, false);
             this.fillWithOutline(world, structureBox, 5, 13, 12, 7, 13, 12, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 2, 5, 2, 3, 5, 3, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 2, 5, 9, 3, 5, 10, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
@@ -1010,16 +978,16 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 9, 5, 2, 10, 5, 3, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 9, 5, 9, 10, 5, 10, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 10, 5, 4, 10, 5, 8, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            BlockState blockState2 = blockState.set(StairsBlock.FACING, Direction.EAST);
-            BlockState blockState3 = blockState.set(StairsBlock.FACING, Direction.WEST);
-            this.setBlockState(world, blockState3, 4, 5, 2, structureBox);
-            this.setBlockState(world, blockState3, 4, 5, 3, structureBox);
-            this.setBlockState(world, blockState3, 4, 5, 9, structureBox);
-            this.setBlockState(world, blockState3, 4, 5, 10, structureBox);
-            this.setBlockState(world, blockState2, 8, 5, 2, structureBox);
-            this.setBlockState(world, blockState2, 8, 5, 3, structureBox);
-            this.setBlockState(world, blockState2, 8, 5, 9, structureBox);
-            this.setBlockState(world, blockState2, 8, 5, 10, structureBox);
+            BlockState blockState6 = blockState5.set(StairsBlock.FACING, Direction.EAST);
+            BlockState blockState7 = blockState5.set(StairsBlock.FACING, Direction.WEST);
+            this.setBlockState(world, blockState7, 4, 5, 2, structureBox);
+            this.setBlockState(world, blockState7, 4, 5, 3, structureBox);
+            this.setBlockState(world, blockState7, 4, 5, 9, structureBox);
+            this.setBlockState(world, blockState7, 4, 5, 10, structureBox);
+            this.setBlockState(world, blockState6, 8, 5, 2, structureBox);
+            this.setBlockState(world, blockState6, 8, 5, 3, structureBox);
+            this.setBlockState(world, blockState6, 8, 5, 9, structureBox);
+            this.setBlockState(world, blockState6, 8, 5, 10, structureBox);
             this.fillWithOutline(world, structureBox, 3, 4, 4, 4, 4, 8, Blocks.SOUL_SAND.defaultState(), Blocks.SOUL_SAND.defaultState(), false);
             this.fillWithOutline(world, structureBox, 8, 4, 4, 9, 4, 8, Blocks.SOUL_SAND.defaultState(), Blocks.SOUL_SAND.defaultState(), false);
             this.fillWithOutline(world, structureBox, 3, 5, 4, 4, 5, 8, Blocks.NETHER_WART.defaultState(), Blocks.NETHER_WART.defaultState(), false);
@@ -1075,20 +1043,13 @@ public class FortressPieces {
         public boolean postProcess(World world, Random random, StructureBox structureBox) {
             this.fillWithOutline(world, structureBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
+            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
             this.fillWithOutline(world, structureBox, 0, 2, 0, 0, 5, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 4, 2, 0, 4, 5, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 0, 3, 1, 0, 4, 1, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 0, 3, 3, 0, 4, 3, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 4, 3, 1, 4, 4, 1, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 4, 3, 3, 4, 4, 3, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 0, 3, 1, 0, 4, 1, blockState, blockState, false);
+            this.fillWithOutline(world, structureBox, 0, 3, 3, 0, 4, 3, blockState, blockState, false);
+            this.fillWithOutline(world, structureBox, 4, 3, 1, 4, 4, 1, blockState, blockState, false);
+            this.fillWithOutline(world, structureBox, 4, 3, 3, 4, 4, 3, blockState, blockState, false);
             this.fillWithOutline(world, structureBox, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
 
             for (int i = 0; i <= 4; i++) {
@@ -1186,17 +1147,15 @@ public class FortressPieces {
         public boolean postProcess(World world, Random random, StructureBox structureBox) {
             this.fillWithOutline(world, structureBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
+            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
+            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
             this.fillWithOutline(world, structureBox, 4, 2, 0, 4, 5, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 4, 3, 1, 4, 4, 1, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 4, 3, 3, 4, 4, 3, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 4, 3, 1, 4, 4, 1, blockState2, blockState2, false);
+            this.fillWithOutline(world, structureBox, 4, 3, 3, 4, 4, 3, blockState2, blockState2, false);
             this.fillWithOutline(world, structureBox, 0, 2, 0, 0, 5, 0, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 0, 2, 4, 3, 5, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(world, structureBox, 1, 3, 4, 1, 4, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(world, structureBox, 3, 3, 4, 3, 4, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 1, 3, 4, 1, 4, 4, blockState, blockState, false);
+            this.fillWithOutline(world, structureBox, 3, 3, 4, 3, 4, 4, blockState, blockState, false);
             if (this.hasChest && structureBox.contains(new BlockPos(this.transformX(3, 3), this.transformY(2), this.transformZ(3, 3)))) {
                 this.hasChest = false;
                 this.placeChestWithLoot(world, structureBox, random, 3, 2, 3, BuiltInLootTables.NETHER_BRIDGE);
@@ -1255,17 +1214,15 @@ public class FortressPieces {
         public boolean postProcess(World world, Random random, StructureBox structureBox) {
             this.fillWithOutline(world, structureBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
+            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
+            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
             this.fillWithOutline(world, structureBox, 0, 2, 0, 0, 5, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(
-                world, structureBox, 0, 3, 1, 0, 4, 1, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 0, 3, 3, 0, 4, 3, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            this.fillWithOutline(world, structureBox, 0, 3, 1, 0, 4, 1, blockState2, blockState2, false);
+            this.fillWithOutline(world, structureBox, 0, 3, 3, 0, 4, 3, blockState2, blockState2, false);
             this.fillWithOutline(world, structureBox, 4, 2, 0, 4, 5, 0, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 1, 2, 4, 4, 5, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(world, structureBox, 1, 3, 4, 1, 4, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            this.fillWithOutline(world, structureBox, 3, 3, 4, 3, 4, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
+            this.fillWithOutline(world, structureBox, 1, 3, 4, 1, 4, 4, blockState, blockState, false);
+            this.fillWithOutline(world, structureBox, 3, 3, 4, 3, 4, 4, blockState, blockState, false);
             if (this.hasLootChest && structureBox.contains(new BlockPos(this.transformX(1, 3), this.transformY(2), this.transformZ(1, 3)))) {
                 this.hasLootChest = false;
                 this.placeChestWithLoot(world, structureBox, random, 1, 2, 3, BuiltInLootTables.NETHER_BRIDGE);
@@ -1308,6 +1265,7 @@ public class FortressPieces {
         @Override
         public boolean postProcess(World world, Random random, StructureBox structureBox) {
             BlockState blockState = Blocks.NETHER_BRICK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.SOUTH);
+            BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
 
             for (int i = 0; i <= 9; i++) {
                 int j = Math.max(1, 7 - i);
@@ -1329,32 +1287,8 @@ public class FortressPieces {
                     world, structureBox, 4, j + 1, l, 4, k - 1, l, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false
                 );
                 if ((i & 1) == 0) {
-                    this.fillWithOutline(
-                        world,
-                        structureBox,
-                        0,
-                        j + 2,
-                        l,
-                        0,
-                        j + 3,
-                        l,
-                        Blocks.NETHER_BRICK_FENCE.defaultState(),
-                        Blocks.NETHER_BRICK_FENCE.defaultState(),
-                        false
-                    );
-                    this.fillWithOutline(
-                        world,
-                        structureBox,
-                        4,
-                        j + 2,
-                        l,
-                        4,
-                        j + 3,
-                        l,
-                        Blocks.NETHER_BRICK_FENCE.defaultState(),
-                        Blocks.NETHER_BRICK_FENCE.defaultState(),
-                        false
-                    );
+                    this.fillWithOutline(world, structureBox, 0, j + 2, l, 0, j + 3, l, blockState2, blockState2, false);
+                    this.fillWithOutline(world, structureBox, 4, j + 2, l, 4, j + 3, l, blockState2, blockState2, false);
                 }
 
                 for (int m = 0; m <= 4; m++) {
@@ -1433,30 +1367,17 @@ public class FortressPieces {
                 }
             }
 
-            this.fillWithOutline(
-                world, structureBox, 0, 1, 1, 0, 4, 1, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 0, 3, 4, 0, 4, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 0, 3, 14, 0, 4, 14, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 0, 1, 17, 0, 4, 17, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 4, 1, 1, 4, 4, 1, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 4, 3, 4, 4, 4, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 4, 3, 14, 4, 4, 14, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
-            this.fillWithOutline(
-                world, structureBox, 4, 1, 17, 4, 4, 17, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICK_FENCE.defaultState(), false
-            );
+            BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
+            BlockState blockState2 = blockState.set(FenceBlock.EAST, true);
+            BlockState blockState3 = blockState.set(FenceBlock.WEST, true);
+            this.fillWithOutline(world, structureBox, 0, 1, 1, 0, 4, 1, blockState2, blockState2, false);
+            this.fillWithOutline(world, structureBox, 0, 3, 4, 0, 4, 4, blockState2, blockState2, false);
+            this.fillWithOutline(world, structureBox, 0, 3, 14, 0, 4, 14, blockState2, blockState2, false);
+            this.fillWithOutline(world, structureBox, 0, 1, 17, 0, 4, 17, blockState2, blockState2, false);
+            this.fillWithOutline(world, structureBox, 4, 1, 1, 4, 4, 1, blockState3, blockState3, false);
+            this.fillWithOutline(world, structureBox, 4, 3, 4, 4, 4, 4, blockState3, blockState3, false);
+            this.fillWithOutline(world, structureBox, 4, 3, 14, 4, 4, 14, blockState3, blockState3, false);
+            this.fillWithOutline(world, structureBox, 4, 1, 17, 4, 4, 17, blockState3, blockState3, false);
             return true;
         }
     }

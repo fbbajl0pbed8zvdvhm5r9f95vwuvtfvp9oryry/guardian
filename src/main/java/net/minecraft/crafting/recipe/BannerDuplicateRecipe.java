@@ -1,0 +1,94 @@
+package net.minecraft.crafting.recipe;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BannerBlockEntity;
+import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.item.BannerItem;
+import net.minecraft.item.DyeColor;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.DefaultedList;
+import net.minecraft.world.World;
+
+public class BannerDuplicateRecipe implements CustomRecipe {
+    @Override
+    public boolean matches(CraftingInventory craftingInventory, World world) {
+        DyeColor dyeColor = null;
+        ItemStack itemStack = null;
+        ItemStack itemStack2 = null;
+
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack3 = craftingInventory.getItem(i);
+            Item item = itemStack3.getItem();
+            if (!(item instanceof BannerItem)) {
+                return false;
+            }
+
+            BannerItem bannerItem = (BannerItem)item;
+            if (dyeColor == null) {
+                dyeColor = bannerItem.getBaseColor();
+            } else if (dyeColor != bannerItem.getBaseColor()) {
+                return false;
+            }
+
+            boolean bl = BannerBlockEntity.getPatternCount(itemStack3) > 0;
+            if (bl) {
+                if (itemStack != null) {
+                    return false;
+                }
+
+                itemStack = itemStack3;
+            } else {
+                if (itemStack2 != null) {
+                    return false;
+                }
+
+                itemStack2 = itemStack3;
+            }
+        }
+
+        return itemStack != null && itemStack2 != null;
+    }
+
+    @Override
+    public ItemStack getResult(CraftingInventory craftingInventory) {
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack = craftingInventory.getItem(i);
+            if (!itemStack.isEmpty() && BannerBlockEntity.getPatternCount(itemStack) > 0) {
+                ItemStack itemStack2 = itemStack.copy();
+                itemStack2.setSize(1);
+                return itemStack2;
+            }
+        }
+
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
+
+        for (int i = 0; i < defaultedList.size(); i++) {
+            ItemStack itemStack = craftingInventory.getItem(i);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.getItem().hasRecipeRemainder()) {
+                    defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
+                } else if (itemStack.hasNbt() && BannerBlockEntity.getPatternCount(itemStack) > 0) {
+                    ItemStack itemStack2 = itemStack.copy();
+                    itemStack2.setSize(1);
+                    defaultedList.set(i, itemStack2);
+                }
+            }
+        }
+
+        return defaultedList;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean fits(int i, int j) {
+        return i * j >= 2;
+    }
+}
+

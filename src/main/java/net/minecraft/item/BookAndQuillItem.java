@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -18,11 +19,11 @@ public class BookAndQuillItem extends Item {
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         playerEntity.openEditBookScreen(itemStack, interactionHand);
-        playerEntity.incrementStat(Stats.itemUsed(this));
+        playerEntity.incrementStat(Stats.USED.get(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 
-    public static boolean isValid(NbtCompound nbtCompound) {
+    public static boolean isValid(@Nullable NbtCompound nbtCompound) {
         if (nbtCompound == null) {
             return false;
         }

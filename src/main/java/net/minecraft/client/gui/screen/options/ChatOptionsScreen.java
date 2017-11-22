@@ -23,7 +23,8 @@ public class ChatOptionsScreen extends Screen {
         GameOptions.Option.CHAT_HEIGHT_UNFOCUSED,
         GameOptions.Option.CHAT_WIDTH,
         GameOptions.Option.REDUCED_DEBUG_INFO,
-        GameOptions.Option.NARRATOR
+        GameOptions.Option.NARRATOR,
+        GameOptions.Option.AUTO_SUGGESTIONS
     };
     private final Screen parent;
     private final GameOptions options;

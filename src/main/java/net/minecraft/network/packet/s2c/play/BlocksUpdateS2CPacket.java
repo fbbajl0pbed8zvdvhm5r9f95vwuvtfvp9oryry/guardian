@@ -46,7 +46,7 @@ public class BlocksUpdateS2CPacket implements Packet<ClientPlayPacketHandler> {
 
         for (BlocksUpdateS2CPacket.BlockUpdate blockUpdate : this.updates) {
             packetByteBuf.writeShort(blockUpdate.getPosition());
-            packetByteBuf.writeVarInt(Block.STATE_REGISTRY.getId(blockUpdate.getBlockState()));
+            packetByteBuf.writeVarInt(Block.serialize(blockUpdate.getBlockState()));
         }
     }
 

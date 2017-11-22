@@ -56,16 +56,6 @@ public class VariantBlockModelProvider extends AbstractBlockModelProvider {
         private String variant;
         private final List<Property<?>> unusedProperties = Lists.newArrayList();
 
-        public VariantBlockModelProvider.Builder setProperty(Property<?> property) {
-            this.property = property;
-            return this;
-        }
-
-        public VariantBlockModelProvider.Builder setVariant(String string) {
-            this.variant = string;
-            return this;
-        }
-
         public VariantBlockModelProvider.Builder setUnusedProperties(Property<?>... propertys) {
             Collections.addAll(this.unusedProperties, propertys);
             return this;

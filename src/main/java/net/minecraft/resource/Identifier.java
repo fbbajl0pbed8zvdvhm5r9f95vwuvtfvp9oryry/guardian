@@ -9,32 +9,40 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.mojang.brigadier.StringReader;
 import java.lang.reflect.Type;
-import java.util.Locale;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.Validate;
 
 public class Identifier implements Comparable<Identifier> {
     protected final String namespace;
     protected final String path;
 
-    protected Identifier(int i, String... strings) {
-        this.namespace = StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0].toLowerCase(Locale.ROOT);
-        this.path = strings[1].toLowerCase(Locale.ROOT);
-        Validate.notNull(this.path);
+    protected Identifier(String[] strings) {
+        this.namespace = StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0];
+        if (!this.namespace.chars().allMatch(i -> i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57)) {
+            throw new IllegalArgumentException("Non [a-z0-9_-] character in path");
+        }
+
+        this.path = strings[1];
+        if (!this.path.chars().allMatch(i -> i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 47 || i == 46)) {
+            throw new IllegalArgumentException("Non [a-z0-9/._-] character in path");
+        }
     }
 
     public Identifier(String string) {
-        this(0, splitIdentifier(string));
+        this(splitIdentifier(string, ':'));
+    }
+
+    public static Identifier split(String string, char c) {
+        return new Identifier(splitIdentifier(string, c));
     }
 
     public Identifier(String string, String string2) {
-        this(0, string, string2);
+        this(new String[]{string, string2});
     }
 
-    protected static String[] splitIdentifier(String string) {
+    protected static String[] splitIdentifier(String string, char c) {
         String[] strings = new String[]{"minecraft", string};
-        int i = string.indexOf(58);
+        int i = string.indexOf(c);
         if (i >= 0) {
             strings[1] = string.substring(i + 1, string.length());
             if (i > 1) {

@@ -28,7 +28,7 @@ public class WrittenBookItem extends Item {
         this.setMaxStackSize(1);
     }
 
-    public static boolean isValid(NbtCompound nbtCompound) {
+    public static boolean isValid(@Nullable NbtCompound nbtCompound) {
         if (!BookAndQuillItem.isValid(nbtCompound)) {
             return false;
         }
@@ -38,7 +38,7 @@ public class WrittenBookItem extends Item {
         }
 
         String string = nbtCompound.getString("title");
-        return string != null && string.length() <= 32 ? nbtCompound.contains("author", 8) : false;
+        return string.length() > 32 ? false : nbtCompound.contains("author", 8);
     }
 
     public static int getGeneration(ItemStack itemStack) {
@@ -80,37 +80,35 @@ public class WrittenBookItem extends Item {
         }
 
         playerEntity.openEditBookScreen(itemStack, interactionHand);
-        playerEntity.incrementStat(Stats.itemUsed(this));
+        playerEntity.incrementStat(Stats.USED.get(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 
     private void resolvePages(ItemStack itemStack, PlayerEntity playerEntity) {
-        if (itemStack.getNbt() != null) {
-            NbtCompound nbtCompound = itemStack.getNbt();
-            if (!nbtCompound.getBoolean("resolved")) {
-                nbtCompound.putBoolean("resolved", true);
-                if (isValid(nbtCompound)) {
-                    NbtList nbtList = nbtCompound.getList("pages", 8);
+        NbtCompound nbtCompound = itemStack.getNbt();
+        if (nbtCompound != null && !nbtCompound.getBoolean("resolved")) {
+            nbtCompound.putBoolean("resolved", true);
+            if (isValid(nbtCompound)) {
+                NbtList nbtList = nbtCompound.getList("pages", 8);
 
-                    for (int i = 0; i < nbtList.size(); i++) {
-                        String string = nbtList.getString(i);
+                for (int i = 0; i < nbtList.size(); i++) {
+                    String string = nbtList.getString(i);
 
-                        Text text2;
-                        try {
-                            text2 = Text.Serializer.fromJsonLenient(string);
-                            text2 = TextUtils.updateForEntity(playerEntity.createCommandSourceStack(), text2, playerEntity);
-                        } catch (Exception exception) {
-                            text2 = new LiteralText(string);
-                        }
-
-                        nbtList.setElement(i, new NbtString(Text.Serializer.toJson(text2)));
+                    Text text2;
+                    try {
+                        text2 = Text.Serializer.fromJsonLenient(string);
+                        text2 = TextUtils.updateForEntity(playerEntity.createCommandSourceStack(), text2, playerEntity);
+                    } catch (Exception exception) {
+                        text2 = new LiteralText(string);
                     }
 
-                    nbtCompound.put("pages", nbtList);
-                    if (playerEntity instanceof ServerPlayerEntity && playerEntity.getItemInMainHand() == itemStack) {
-                        InventorySlot inventorySlot = playerEntity.menu.getSlot(playerEntity.inventory, playerEntity.inventory.selectedSlot);
-                        ((ServerPlayerEntity)playerEntity).networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(0, inventorySlot.index, itemStack));
-                    }
+                    nbtList.setElement(i, new NbtString(Text.Serializer.toJson(text2)));
+                }
+
+                nbtCompound.put("pages", nbtList);
+                if (playerEntity instanceof ServerPlayerEntity && playerEntity.getItemInMainHand() == itemStack) {
+                    InventorySlot inventorySlot = playerEntity.menu.getSlot(playerEntity.inventory, playerEntity.inventory.selectedSlot);
+                    ((ServerPlayerEntity)playerEntity).networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(0, inventorySlot.index, itemStack));
                 }
             }
         }

@@ -15,6 +15,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -27,17 +28,19 @@ import net.minecraft.block.FaceShape;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.IterableBuilder;
 import net.minecraft.util.MapBuilder;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -86,7 +89,12 @@ public class StateDefinition {
             throw new IllegalArgumentException("Block: " + block.getClass() + " has invalidly named property: " + string);
         }
 
-        for (T comparable : property.values()) {
+        Collection<T> collection = property.values();
+        if (collection.size() <= 1) {
+            throw new IllegalArgumentException("Block: " + block.getClass() + " attempted use property " + string + " with <= 1 possible values");
+        }
+
+        for (T comparable : collection) {
             String string2 = property.getName(comparable);
             if (!NAME_PATTERN.matcher(string2).matches()) {
                 throw new IllegalArgumentException("Block: " + block.getClass() + " has property: " + string + " with invalidly named value: " + string2);
@@ -148,6 +156,12 @@ public class StateDefinition {
         @Override
         public Collection<Property<?>> properties() {
             return Collections.unmodifiableCollection(this.values.keySet());
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public <T extends Comparable<T>> boolean has(Property<T> property) {
+            return this.values.containsKey(property);
         }
 
         @Override
@@ -256,6 +270,11 @@ public class StateDefinition {
             return this.block.getLight(this);
         }
 
+        @Override
+        public boolean isAir() {
+            return this.block.isAir(this);
+        }
+
         @Environment(EnvType.CLIENT)
         @Override
         public boolean isTranslucent() {
@@ -361,8 +380,8 @@ public class StateDefinition {
         }
 
         @Override
-        public BlockState resolveVirtualProperties(WorldView worldView, BlockPos blockPos) {
-            return this.block.resolveVirtualProperties(this, worldView, blockPos);
+        public VoxelShape getShape(WorldView worldView, BlockPos blockPos) {
+            return this.block.getShape(this, worldView, blockPos);
         }
 
         @Override
@@ -372,35 +391,24 @@ public class StateDefinition {
 
         @Environment(EnvType.CLIENT)
         @Override
-        public Box getOutlineShape(World world, BlockPos blockPos) {
-            return this.block.getOutlineShape(this, world, blockPos);
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
         public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
-            return this.block.shouldRenderFace(this, worldView, blockPos, direction);
+            return this.block.shouldNotRender(this, worldView, blockPos, direction);
         }
 
-        @Nullable
         @Override
-        public Box getCollisionShape(WorldView worldView, BlockPos blockPos) {
+        public VoxelShape getCollisionShape(WorldView worldView, BlockPos blockPos) {
             return this.block.getCollisionShape(this, worldView, blockPos);
-        }
-
-        @Override
-        public void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
-            this.block.addCollisions(this, world, blockPos, box, list, entity, bl);
-        }
-
-        @Override
-        public Box getShape(WorldView worldView, BlockPos blockPos) {
-            return this.block.getShape(this, worldView, blockPos);
         }
 
         @Override
         public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
             return this.block.rayTrace(this, world, blockPos, vec3d, vec3d2);
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public VoxelShape getOcclusionShape(WorldView worldView, BlockPos blockPos) {
+            return this.block.getOcclusionShape(this, worldView, blockPos);
         }
 
         @Override
@@ -424,6 +432,63 @@ public class StateDefinition {
         }
 
         @Override
+        public void updateNeighborShapes(World world, BlockPos blockPos, int i) {
+            this.block.updateNeighborShapes(this, world, blockPos, i);
+        }
+
+        @Override
+        public void updateIndirectNeighborShapes(World world, BlockPos blockPos, int i) {
+            this.block.updateIndirectNeighborShapes(this, world, blockPos, i);
+        }
+
+        @Override
+        public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+            this.block.onAdded(this, world, blockPos, blockState);
+        }
+
+        @Override
+        public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
+            this.block.onRemoved(this, world, blockPos, blockState);
+        }
+
+        @Override
+        public void tick(World world, BlockPos blockPos, Random random) {
+            this.block.tick(this, world, blockPos, random);
+        }
+
+        @Override
+        public void randomTick(World world, BlockPos blockPos, Random random) {
+            this.block.randomTick(this, world, blockPos, random);
+        }
+
+        @Override
+        public void onEntityCollision(World world, BlockPos blockPos, Entity entity) {
+            this.block.onEntityCollision(this, world, blockPos, entity);
+        }
+
+        @Override
+        public void dropItems(World world, BlockPos blockPos, int i) {
+            this.dropItems(world, blockPos, 1.0F, i);
+        }
+
+        @Override
+        public void dropItems(World world, BlockPos blockPos, float f, int i) {
+            this.block.dropItems(this, world, blockPos, f, i);
+        }
+
+        @Override
+        public boolean use(
+            World world, BlockPos blockPos, PlayerEntity playerEntity, InteractionHand interactionHand, Direction direction, float f, float g, float h
+        ) {
+            return this.block.use(this, world, blockPos, playerEntity, interactionHand, direction, f, g, h);
+        }
+
+        @Override
+        public void startMining(World world, BlockPos blockPos, PlayerEntity playerEntity) {
+            this.block.startMining(this, world, blockPos, playerEntity);
+        }
+
+        @Override
         public boolean isViewBlocking() {
             return this.block.isViewBlocking(this);
         }
@@ -431,6 +496,26 @@ public class StateDefinition {
         @Override
         public FaceShape getFaceShape(WorldView worldView, BlockPos blockPos, Direction direction) {
             return this.block.getFaceShape(worldView, this, blockPos, direction);
+        }
+
+        @Override
+        public BlockState updateShape(Direction direction, BlockState blockState, World world, BlockPos blockPos, BlockPos blockPos2) {
+            return this.block.updateShape(this, direction, blockState, world, blockPos, blockPos2);
+        }
+
+        @Override
+        public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
+            return this.block.canWalkThrough(this, worldView, blockPos);
+        }
+
+        @Override
+        public boolean canBeReplaced(BlockPlaceContext blockPlaceContext) {
+            return this.block.canBeReplaced(this, blockPlaceContext);
+        }
+
+        @Override
+        public boolean getOutlineShape(World world, BlockPos blockPos) {
+            return this.block.canBePlaced(this, world, blockPos);
         }
     }
 }

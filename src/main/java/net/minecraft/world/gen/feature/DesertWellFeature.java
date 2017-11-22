@@ -1,11 +1,7 @@
 package net.minecraft.world.gen.feature;
 
-import com.google.common.base.Predicates;
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.SandBlock;
-import net.minecraft.block.SlabBlock;
-import net.minecraft.block.StoneSlabBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.util.math.BlockPos;
@@ -13,12 +9,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class DesertWellFeature extends Feature {
-    private static final BlockStatePredicate REPLACEABLE = BlockStatePredicate.of(Blocks.SAND)
-        .with(SandBlock.VARIANT, Predicates.equalTo(SandBlock.Variant.SAND));
-    private final BlockState base = Blocks.STONE_SLAB
-        .defaultState()
-        .set(StoneSlabBlock.VARIANT, StoneSlabBlock.Variant.SAND)
-        .set(SlabBlock.HALF, SlabBlock.Half.BOTTOM);
+    private static final BlockStatePredicate REPLACEABLE = BlockStatePredicate.of(Blocks.SAND);
+    private final BlockState base = Blocks.SANDSTONE_SLAB.defaultState();
     private final BlockState slab = Blocks.SANDSTONE.defaultState();
     private final BlockState liquid = Blocks.FLOWING_WATER.defaultState();
 

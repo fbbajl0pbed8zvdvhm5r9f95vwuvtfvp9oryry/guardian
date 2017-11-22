@@ -6,11 +6,14 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
@@ -24,37 +27,39 @@ public class Scoreboard {
     private final Map<String, Team> teamsByMember = Maps.newHashMap();
     private static String[] displayLocations;
 
-    @Nullable
-    public ScoreboardObjective getObjective(String string) {
+    @Environment(EnvType.CLIENT)
+    public boolean containsObjective(String string) {
+        return this.objectivesByName.containsKey(string);
+    }
+
+    public ScoreboardObjective getObjectiveByName(String string) {
         return this.objectivesByName.get(string);
     }
 
-    public ScoreboardObjective createObjective(String string, ScoreboardCriterion scoreboardCriterion) {
+    @Nullable
+    public ScoreboardObjective getObjective(@Nullable String string) {
+        return this.objectivesByName.get(string);
+    }
+
+    public void createObjective(String string, ScoreboardCriterion scoreboardCriterion, String string2) {
         if (string.length() > 16) {
             throw new IllegalArgumentException("The objective name '" + string + "' is too long!");
         }
 
-        ScoreboardObjective scoreboardObjective = this.getObjective(string);
-        if (scoreboardObjective != null) {
+        if (this.objectivesByName.containsKey(string)) {
             throw new IllegalArgumentException("An objective with the name '" + string + "' already exists!");
         }
 
-        scoreboardObjective = new ScoreboardObjective(this, string, scoreboardCriterion);
-        List<ScoreboardObjective> list = this.objectivesByCriterion.get(scoreboardCriterion);
-        if (list == null) {
-            list = Lists.newArrayList();
-            this.objectivesByCriterion.put(scoreboardCriterion, list);
-        }
-
-        list.add(scoreboardObjective);
+        ScoreboardObjective scoreboardObjective = new ScoreboardObjective(this, string, scoreboardCriterion, string2);
+        this.objectivesByCriterion.computeIfAbsent(scoreboardCriterion, scoreboardCriterionx -> Lists.newArrayList()).add(scoreboardObjective);
         this.objectivesByName.put(string, scoreboardObjective);
         this.onObjectiveCreated(scoreboardObjective);
-        return scoreboardObjective;
     }
 
-    public Collection<ScoreboardObjective> getObjectives(ScoreboardCriterion scoreboardCriterion) {
-        Collection<ScoreboardObjective> collection = this.objectivesByCriterion.get(scoreboardCriterion);
-        return collection == null ? Lists.newArrayList() : Lists.newArrayList(collection);
+    public final void forEachObjective(ScoreboardCriterion scoreboardCriterion, String string, Consumer<ScoreboardScore> consumer) {
+        this.objectivesByCriterion
+            .getOrDefault(scoreboardCriterion, Collections.emptyList())
+            .forEach(scoreboardObjective -> consumer.accept(this.getScore(string, scoreboardObjective)));
     }
 
     public boolean hasScore(String string, ScoreboardObjective scoreboardObjective) {
@@ -72,19 +77,12 @@ public class Scoreboard {
             throw new IllegalArgumentException("The player name '" + string + "' is too long!");
         }
 
-        Map<ScoreboardObjective, ScoreboardScore> map = this.scores.get(string);
-        if (map == null) {
-            map = Maps.newHashMap();
-            this.scores.put(string, map);
-        }
-
-        ScoreboardScore scoreboardScore = map.get(scoreboardObjective);
-        if (scoreboardScore == null) {
-            scoreboardScore = new ScoreboardScore(this, scoreboardObjective, string);
-            map.put(scoreboardObjective, scoreboardScore);
-        }
-
-        return scoreboardScore;
+        Map<ScoreboardObjective, ScoreboardScore> map = this.scores.computeIfAbsent(string, stringx -> Maps.newHashMap());
+        return map.computeIfAbsent(scoreboardObjective, scoreboardObjectivex -> {
+            ScoreboardScore scoreboardScore = new ScoreboardScore(this, scoreboardObjectivex, string);
+            scoreboardScore.set(0);
+            return scoreboardScore;
+        });
     }
 
     public Collection<ScoreboardScore> getScores(ScoreboardObjective scoreboardObjective) {
@@ -113,7 +111,7 @@ public class Scoreboard {
         return this.scores.keySet();
     }
 
-    public void removeScore(String string, ScoreboardObjective scoreboardObjective) {
+    public void removeScore(String string, @Nullable ScoreboardObjective scoreboardObjective) {
         if (scoreboardObjective == null) {
             Map<ScoreboardObjective, ScoreboardScore> map = this.scores.remove(string);
             if (map != null) {
@@ -133,17 +131,6 @@ public class Scoreboard {
                 }
             }
         }
-    }
-
-    public Collection<ScoreboardScore> getScores() {
-        Collection<Map<ScoreboardObjective, ScoreboardScore>> collection = this.scores.values();
-        List<ScoreboardScore> list = Lists.newArrayList();
-
-        for (Map<ScoreboardObjective, ScoreboardScore> map : collection) {
-            list.addAll(map.values());
-        }
-
-        return list;
     }
 
     public Map<ScoreboardObjective, ScoreboardScore> getScores(String string) {
@@ -176,7 +163,7 @@ public class Scoreboard {
         this.onObjectiveRemoved(scoreboardObjective);
     }
 
-    public void setDisplayObjective(int i, ScoreboardObjective scoreboardObjective) {
+    public void setDisplayObjective(int i, @Nullable ScoreboardObjective scoreboardObjective) {
         this.displayObjectives[i] = scoreboardObjective;
     }
 
@@ -247,13 +234,13 @@ public class Scoreboard {
         team.getMembers().remove(string);
     }
 
+    public Collection<Team> getTeams() {
+        return this.teamsByName.values();
+    }
+
     @Environment(EnvType.CLIENT)
     public Collection<String> getTeamNames() {
         return this.teamsByName.keySet();
-    }
-
-    public Collection<Team> getTeams() {
-        return this.teamsByName.values();
     }
 
     @Nullable
@@ -262,9 +249,6 @@ public class Scoreboard {
     }
 
     public void onObjectiveCreated(ScoreboardObjective scoreboardObjective) {
-    }
-
-    public void onObjectiveUpdated(ScoreboardObjective scoreboardObjective) {
     }
 
     public void onObjectiveRemoved(ScoreboardObjective scoreboardObjective) {
@@ -349,6 +333,36 @@ public class Scoreboard {
             String string = entity.getUuidString();
             this.removeScore(string, null);
             this.removeMemberFromTeam(string);
+        }
+    }
+
+    protected NbtList scoresToNbt() {
+        NbtList nbtList = new NbtList();
+        this.scores.values().stream().map(Map::values).forEach(collection -> collection.forEach(scoreboardScore -> {
+            NbtCompound nbtCompound = new NbtCompound();
+            nbtCompound.putString("Name", scoreboardScore.getOwner());
+            nbtCompound.putString("Objective", scoreboardScore.getObjective().getName());
+            nbtCompound.putInt("Score", scoreboardScore.get());
+            nbtCompound.putBoolean("Locked", scoreboardScore.isLocked());
+            nbtList.addElement(nbtCompound);
+        }));
+        return nbtList;
+    }
+
+    protected void scoresFromNbt(NbtList nbtList) {
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            ScoreboardObjective scoreboardObjective = this.getObjectiveByName(nbtCompound.getString("Objective"));
+            String string = nbtCompound.getString("Name");
+            if (string.length() > 40) {
+                string = string.substring(0, 40);
+            }
+
+            ScoreboardScore scoreboardScore = this.getScore(string, scoreboardObjective);
+            scoreboardScore.set(nbtCompound.getInt("Score"));
+            if (nbtCompound.contains("Locked")) {
+                scoreboardScore.setLocked(nbtCompound.getBoolean("Locked"));
+            }
         }
     }
 }

@@ -127,6 +127,24 @@ public class ItemBlockEntityTagFix implements Schema {
         map.put("minecraft:red_shulker_box", "minecraft:shulker_box");
         map.put("minecraft:black_shulker_box", "minecraft:shulker_box");
         map.put("minecraft:bed", "minecraft:bed");
+        map.put("minecraft:light_gray_shulker_box", "minecraft:shulker_box");
+        map.put("minecraft:banner", "minecraft:banner");
+        map.put("minecraft:white_banner", "minecraft:banner");
+        map.put("minecraft:orange_banner", "minecraft:banner");
+        map.put("minecraft:magenta_banner", "minecraft:banner");
+        map.put("minecraft:light_blue_banner", "minecraft:banner");
+        map.put("minecraft:yellow_banner", "minecraft:banner");
+        map.put("minecraft:lime_banner", "minecraft:banner");
+        map.put("minecraft:pink_banner", "minecraft:banner");
+        map.put("minecraft:gray_banner", "minecraft:banner");
+        map.put("minecraft:silver_banner", "minecraft:banner");
+        map.put("minecraft:cyan_banner", "minecraft:banner");
+        map.put("minecraft:purple_banner", "minecraft:banner");
+        map.put("minecraft:blue_banner", "minecraft:banner");
+        map.put("minecraft:brown_banner", "minecraft:banner");
+        map.put("minecraft:green_banner", "minecraft:banner");
+        map.put("minecraft:red_banner", "minecraft:banner");
+        map.put("minecraft:black_banner", "minecraft:banner");
         map.put("minecraft:standing_sign", "minecraft:sign");
         map.put("minecraft:wall_sign", "minecraft:sign");
         map.put("minecraft:piston_head", "minecraft:piston");
@@ -138,6 +156,7 @@ public class ItemBlockEntityTagFix implements Schema {
         map.put("minecraft:structure_block", "minecraft:structure_block");
         map.put("minecraft:end_portal", "minecraft:end_portal");
         map.put("minecraft:end_gateway", "minecraft:end_gateway");
+        map.put("minecraft:sign", "minecraft:sign");
         map.put("minecraft:shield", "minecraft:shield");
     }
 }

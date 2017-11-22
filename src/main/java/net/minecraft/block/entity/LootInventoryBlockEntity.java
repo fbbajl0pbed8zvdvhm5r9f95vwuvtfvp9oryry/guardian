@@ -9,7 +9,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.DefaultedList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Lootable;
+import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootTable;
 
@@ -17,6 +19,13 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
     protected Identifier lootTableId;
     protected long lootTableSeed;
     protected String customName;
+
+    public static void setLootTable(World world, Random random, BlockPos blockPos, Identifier identifier) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof LootInventoryBlockEntity) {
+            ((LootInventoryBlockEntity)blockEntity).setLootTable(identifier, random.nextLong());
+        }
+    }
 
     protected boolean readLootTable(NbtCompound nbtCompound) {
         if (nbtCompound.contains("LootTable", 8)) {
@@ -29,16 +38,16 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
     }
 
     protected boolean writeLootTable(NbtCompound nbtCompound) {
-        if (this.lootTableId != null) {
-            nbtCompound.putString("LootTable", this.lootTableId.toString());
-            if (this.lootTableSeed != 0L) {
-                nbtCompound.putLong("LootTableSeed", this.lootTableSeed);
-            }
-
-            return true;
-        } else {
+        if (this.lootTableId == null) {
             return false;
         }
+
+        nbtCompound.putString("LootTable", this.lootTableId.toString());
+        if (this.lootTableSeed != 0L) {
+            nbtCompound.putLong("LootTableSeed", this.lootTableSeed);
+        }
+
+        return true;
     }
 
     public void unpackLoot(@Nullable PlayerEntity playerEntity) {

@@ -235,9 +235,12 @@ public abstract class InventoryMenu {
                                 inventorySlot4.onItemRemoved(playerEntity, playerInventory.getCursorItem());
                             }
                         } else if (inventorySlot4.isItemAllowed(itemStack8)) {
-                            if (itemStack7.getItem() == itemStack8.getItem()
-                                && itemStack7.getMetadata() == itemStack8.getMetadata()
-                                && ItemStack.matchesNbt(itemStack7, itemStack8)) {
+                            if (!isSameItem(itemStack7, itemStack8)) {
+                                if (itemStack8.getSize() <= inventorySlot4.getMaxStackSize(itemStack8)) {
+                                    inventorySlot4.setItem(itemStack8);
+                                    playerInventory.setCursorItem(itemStack7);
+                                }
+                            } else {
                                 int q = j == 0 ? itemStack8.getSize() : 1;
                                 if (q > inventorySlot4.getMaxStackSize(itemStack8) - itemStack7.getSize()) {
                                     q = inventorySlot4.getMaxStackSize(itemStack8) - itemStack7.getSize();
@@ -249,15 +252,8 @@ public abstract class InventoryMenu {
 
                                 itemStack8.decrease(q);
                                 itemStack7.increase(q);
-                            } else if (itemStack8.getSize() <= inventorySlot4.getMaxStackSize(itemStack8)) {
-                                inventorySlot4.setItem(itemStack8);
-                                playerInventory.setCursorItem(itemStack7);
                             }
-                        } else if (itemStack7.getItem() == itemStack8.getItem()
-                            && itemStack8.getMaxSize() > 1
-                            && (!itemStack7.hasCustomData() || itemStack7.getMetadata() == itemStack8.getMetadata())
-                            && ItemStack.matchesNbt(itemStack7, itemStack8)
-                            && !itemStack7.isEmpty()) {
+                        } else if (itemStack8.getMaxSize() > 1 && isSameItem(itemStack7, itemStack8) && !itemStack7.isEmpty()) {
                             int r = itemStack7.getSize();
                             if (r + itemStack8.getSize() <= itemStack8.getMaxSize()) {
                                 itemStack8.increase(r);
@@ -361,6 +357,10 @@ public abstract class InventoryMenu {
         return itemStack;
     }
 
+    public static boolean isSameItem(ItemStack itemStack, ItemStack itemStack2) {
+        return itemStack.getItem() == itemStack2.getItem() && ItemStack.matchesNbt(itemStack, itemStack2);
+    }
+
     public boolean canRemoveForPickupAll(ItemStack itemStack, InventorySlot inventorySlot) {
         return true;
     }
@@ -393,6 +393,10 @@ public abstract class InventoryMenu {
         this.getSlot(i).setItem(itemStack);
     }
 
+    public boolean isSynced(PlayerEntity playerEntity) {
+        return !this.restrictedPlayers.contains(playerEntity);
+    }
+
     @Environment(EnvType.CLIENT)
     public void setItems(List<ItemStack> list) {
         for (int i = 0; i < list.size(); i++) {
@@ -408,10 +412,6 @@ public abstract class InventoryMenu {
     public short nextInteractionId(PlayerInventory playerInventory) {
         this.nextInteractionId++;
         return this.nextInteractionId;
-    }
-
-    public boolean isSynced(PlayerEntity playerEntity) {
-        return !this.restrictedPlayers.contains(playerEntity);
     }
 
     public void setSynced(PlayerEntity playerEntity, boolean bl) {
@@ -435,10 +435,7 @@ public abstract class InventoryMenu {
             while (!itemStack.isEmpty() && (bl ? k >= i : k < j)) {
                 InventorySlot inventorySlot = this.slots.get(k);
                 ItemStack itemStack2 = inventorySlot.getItem();
-                if (!itemStack2.isEmpty()
-                    && itemStack2.getItem() == itemStack.getItem()
-                    && (!itemStack.hasCustomData() || itemStack.getMetadata() == itemStack2.getMetadata())
-                    && ItemStack.matchesNbt(itemStack, itemStack2)) {
+                if (!itemStack2.isEmpty() && isSameItem(itemStack, itemStack2)) {
                     int l = itemStack2.getSize() + itemStack.getSize();
                     if (l <= itemStack.getMaxSize()) {
                         itemStack.setSize(0);
@@ -502,17 +499,17 @@ public abstract class InventoryMenu {
         return i & 3;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int packClickData(int i, int j) {
-        return i & 3 | (j & 3) << 2;
-    }
-
     public static boolean isValidClickDragMode(int i, PlayerEntity playerEntity) {
         if (i == 0) {
             return true;
         } else {
             return i == 1 ? true : i == 2 && playerEntity.abilities.creativeMode;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int packClickData(int i, int j) {
+        return i & 3 | (j & 3) << 2;
     }
 
     protected void dropClickDragging() {

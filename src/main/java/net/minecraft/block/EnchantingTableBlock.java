@@ -7,6 +7,8 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
@@ -15,23 +17,21 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class EnchantingTableBlock extends BlockWithBlockEntity {
-    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
+    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
 
     protected EnchantingTableBlock() {
         super(Material.STONE, MapColor.RED);
-        this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPE;
     }
 
@@ -86,15 +86,15 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockEntity createBlockEntity(World world) {
         return new EnchantingTableBlockEntity();
     }
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -116,7 +116,6 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
 
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        super.onPlaced(world, blockPos, blockState, livingEntity, itemStack);
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof EnchantingTableBlockEntity) {

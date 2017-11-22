@@ -4,8 +4,6 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.LogBlock;
-import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -14,8 +12,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SwampTreeFeature extends AbstractTreeFeature {
-    private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.OAK);
-    private static final BlockState LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock.Variant.OAK).set(LeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LOG = Blocks.OAK_LOG.defaultState();
+    private static final BlockState LEAVES = Blocks.OAK_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
 
     public SwampTreeFeature() {
         super(false);
@@ -48,7 +46,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                         if (j >= 0 && j < 256) {
                             BlockState blockState = world.getBlockState(mutable.set(l, j, m));
                             Block block = blockState.getBlock();
-                            if (blockState.getMaterial() != Material.AIR && blockState.getMaterial() != Material.LEAVES) {
+                            if (!blockState.isAir() && blockState.getMaterial() != Material.LEAVES) {
                                 if (block != Blocks.WATER && block != Blocks.FLOWING_WATER) {
                                     bl = false;
                                 } else if (j > blockPos.getY()) {
@@ -67,7 +65,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
             }
 
             Block block2 = world.getBlockState(blockPos.down()).getBlock();
-            if ((block2 == Blocks.GRASS || block2 == Blocks.DIRT) && blockPos.getY() < 256 - i - 1) {
+            if ((block2 == Blocks.GRASS_BLOCK || Block.isDirt(block2)) && blockPos.getY() < 256 - i - 1) {
                 this.placeDirt(world, blockPos.down());
 
                 for (int n = blockPos.getY() - 3 + i; n <= blockPos.getY() + i; n++) {
@@ -92,10 +90,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                 for (int u = 0; u < i; u++) {
                     BlockState blockState2 = world.getBlockState(blockPos.up(u));
                     Block block3 = blockState2.getBlock();
-                    if (blockState2.getMaterial() == Material.AIR
-                        || blockState2.getMaterial() == Material.LEAVES
-                        || block3 == Blocks.FLOWING_WATER
-                        || block3 == Blocks.WATER) {
+                    if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES || block3 == Blocks.FLOWING_WATER || block3 == Blocks.WATER) {
                         this.setBlockState(world, blockPos.up(u), LOG);
                     }
                 }
@@ -113,19 +108,19 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                                 BlockPos blockPos4 = mutable2.east();
                                 BlockPos blockPos5 = mutable2.north();
                                 BlockPos blockPos6 = mutable2.south();
-                                if (random.nextInt(4) == 0 && world.getBlockState(blockPos3).getMaterial() == Material.AIR) {
+                                if (random.nextInt(4) == 0 && world.getBlockState(blockPos3).isAir()) {
                                     this.placeVines(world, blockPos3, VineBlock.EAST);
                                 }
 
-                                if (random.nextInt(4) == 0 && world.getBlockState(blockPos4).getMaterial() == Material.AIR) {
+                                if (random.nextInt(4) == 0 && world.getBlockState(blockPos4).isAir()) {
                                     this.placeVines(world, blockPos4, VineBlock.WEST);
                                 }
 
-                                if (random.nextInt(4) == 0 && world.getBlockState(blockPos5).getMaterial() == Material.AIR) {
+                                if (random.nextInt(4) == 0 && world.getBlockState(blockPos5).isAir()) {
                                     this.placeVines(world, blockPos5, VineBlock.SOUTH);
                                 }
 
-                                if (random.nextInt(4) == 0 && world.getBlockState(blockPos6).getMaterial() == Material.AIR) {
+                                if (random.nextInt(4) == 0 && world.getBlockState(blockPos6).isAir()) {
                                     this.placeVines(world, blockPos6, VineBlock.NORTH);
                                 }
                             }
@@ -147,7 +142,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
         this.setBlockState(world, blockPos, blockState);
         int i = 4;
 
-        for (BlockPos var6 = blockPos.down(); world.getBlockState(var6).getMaterial() == Material.AIR && i > 0; i--) {
+        for (BlockPos var6 = blockPos.down(); world.getBlockState(var6).isAir() && i > 0; i--) {
             this.setBlockState(world, var6, blockState);
             var6 = var6.down();
         }

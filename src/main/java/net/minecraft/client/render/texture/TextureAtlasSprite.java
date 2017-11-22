@@ -88,18 +88,17 @@ public class TextureAtlasSprite {
                     NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth() >> 1, nativeImage.getHeight() >> 1, false);
                     int m = nativeImage2.getWidth();
                     int n = nativeImage2.getHeight();
-                    int o = m << 1;
 
-                    for (int p = 0; p < m; p++) {
-                        for (int q = 0; q < n; q++) {
+                    for (int o = 0; o < m; o++) {
+                        for (int p = 0; p < n; p++) {
                             nativeImage2.setPixelRGBA(
+                                o,
                                 p,
-                                q,
                                 m_1887083(
-                                    nativeImage.getPixelRGBA(p * 2 + 0, q * 2 + 0),
-                                    nativeImage.getPixelRGBA(p * 2 + 1, q * 2 + 0),
-                                    nativeImage.getPixelRGBA(p * 2 + 0, q * 2 + 1),
-                                    nativeImage.getPixelRGBA(p * 2 + 1, q * 2 + 1),
+                                    nativeImage.getPixelRGBA(o * 2 + 0, p * 2 + 0),
+                                    nativeImage.getPixelRGBA(o * 2 + 1, p * 2 + 0),
+                                    nativeImage.getPixelRGBA(o * 2 + 0, p * 2 + 1),
+                                    nativeImage.getPixelRGBA(o * 2 + 1, p * 2 + 1),
                                     bl
                                 )
                             );
@@ -110,9 +109,9 @@ public class TextureAtlasSprite {
                 }
             }
 
-            for (int r = i + 1; r < this.mainImage.length; r++) {
-                if (this.mainImage[r] != null) {
-                    this.mainImage[r].close();
+            for (int q = i + 1; q < this.mainImage.length; q++) {
+                if (this.mainImage[q] != null) {
+                    this.mainImage[q].close();
                 }
             }
         }

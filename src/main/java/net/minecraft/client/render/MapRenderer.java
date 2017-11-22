@@ -35,10 +35,10 @@ public class MapRenderer implements AutoCloseable {
     }
 
     private MapRenderer.Texture getMapTexture(SavedMapData savedMapData) {
-        MapRenderer.Texture texture = this.mapTextures.get(savedMapData.id);
+        MapRenderer.Texture texture = this.mapTextures.get(savedMapData.getId());
         if (texture == null) {
             texture = new MapRenderer.Texture(savedMapData);
-            this.mapTextures.put(savedMapData.id, texture);
+            this.mapTextures.put(savedMapData.getId(), texture);
         }
 
         return texture;
@@ -76,7 +76,7 @@ public class MapRenderer implements AutoCloseable {
         private Texture(SavedMapData savedMapData) {
             this.mapData = savedMapData;
             this.texture = new DynamicTexture(128, 128, true);
-            this.currentTexture = MapRenderer.this.textureManager.register("map/" + savedMapData.id, this.texture);
+            this.currentTexture = MapRenderer.this.textureManager.register("map/" + savedMapData.getId(), this.texture);
         }
 
         private void updateTexture() {

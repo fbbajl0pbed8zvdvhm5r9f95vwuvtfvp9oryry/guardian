@@ -36,10 +36,6 @@ public class BedModel extends Model {
         this.legs[3].rotationZ = (float) Math.PI;
     }
 
-    public int getVersion() {
-        return 51;
-    }
-
     public void render() {
         this.head.render(0.0625F);
         this.foot.render(0.0625F);

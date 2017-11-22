@@ -19,7 +19,7 @@ public class WorldEventS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     public WorldEventS2CPacket(int i, BlockPos blockPos, int j, boolean bl) {
         this.event = i;
-        this.pos = blockPos;
+        this.pos = blockPos.immutable();
         this.data = j;
         this.global = bl;
     }

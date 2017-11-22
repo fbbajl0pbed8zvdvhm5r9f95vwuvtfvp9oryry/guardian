@@ -1,26 +1,28 @@
 package net.minecraft.block;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LadderBlock extends Block {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    protected static final Box EAST_SHAPE = new Box(0.0, 0.0, 0.0, 0.1875, 1.0, 1.0);
-    protected static final Box WEST_SHAPE = new Box(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0);
-    protected static final Box SOUTH_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875);
-    protected static final Box NORTH_SHAPE = new Box(0.0, 0.0, 0.8125, 1.0, 1.0, 1.0);
+    protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.1875, 1.0, 1.0);
+    protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0);
+    protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875);
+    protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.8125, 1.0, 1.0, 1.0);
 
     protected LadderBlock() {
         super(Material.DECORATION);
@@ -29,7 +31,7 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         switch ((Direction)blockState.get(FACING)) {
             case NORTH:
                 return NORTH_SHAPE;
@@ -53,68 +55,53 @@ public class LadderBlock extends Block {
         return false;
     }
 
-    @Override
-    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
-        if (this.canAttach(world, blockPos.west(), direction)) {
-            return true;
-        } else if (this.canAttach(world, blockPos.east(), direction)) {
-            return true;
-        } else {
-            return this.canAttach(world, blockPos.north(), direction) ? true : this.canAttach(world, blockPos.south(), direction);
-        }
-    }
-
-    private boolean canAttach(World world, BlockPos blockPos, Direction direction) {
-        BlockState blockState = world.getBlockState(blockPos);
+    private boolean canAttach(WorldView worldView, BlockPos blockPos, Direction direction) {
+        BlockState blockState = worldView.getBlockState(blockPos);
         boolean bl = isExceptionForAttachment(blockState.getBlock());
-        return !bl && blockState.getFaceShape(world, blockPos, direction) == FaceShape.SOLID && !blockState.isSignalSource();
+        return !bl && blockState.getFaceShape(worldView, blockPos, direction) == FaceShape.SOLID && !blockState.isSignalSource();
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        if (direction.getAxis().isHorizontal() && this.canAttach(world, blockPos.offset(direction.getOpposite()), direction)) {
-            return this.defaultState().set(FACING, direction);
-        }
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+        Direction direction = blockState.get(FACING);
+        return this.canAttach(world, blockPos.offset(direction.getOpposite()), direction);
+    }
 
-        for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            if (this.canAttach(world, blockPos.offset(direction2.getOpposite()), direction2)) {
-                return this.defaultState().set(FACING, direction2);
+    @Override
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return direction.getOpposite() == blockState.get(FACING) && !blockState.getOutlineShape(world, blockPos) ? Blocks.AIR.defaultState() : blockState;
+    }
+
+    @Nullable
+    @Override
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        if (!blockPlaceContext.canReplace()) {
+            BlockState blockState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos().offset(blockPlaceContext.getFace().getOpposite()));
+            if (blockState.getBlock() == this && blockState.get(FACING) == blockPlaceContext.getFace()) {
+                return null;
             }
         }
 
-        return this.defaultState();
-    }
+        BlockState blockState2 = this.defaultState();
+        World world = blockPlaceContext.getWorld();
+        BlockPos blockPos = blockPlaceContext.getPos();
 
-    @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        Direction direction = blockState.get(FACING);
-        if (!this.canAttach(world, blockPos.offset(direction.getOpposite()), direction)) {
-            this.dropItems(world, blockPos, blockState, 0);
-            world.removeBlock(blockPos);
+        for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {
+            if (direction.getAxis().isHorizontal()) {
+                blockState2 = blockState2.set(FACING, direction.getOpposite());
+                if (blockState2.getOutlineShape(world, blockPos)) {
+                    return blockState2;
+                }
+            }
         }
 
-        super.neighborChanged(blockState, world, blockPos, block, blockPos2);
+        return null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        Direction direction = Direction.byId(i);
-        if (direction.getAxis() == Direction.Axis.Y) {
-            direction = Direction.NORTH;
-        }
-
-        return this.defaultState().set(FACING, direction);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(FACING).getId();
     }
 
     @Override

@@ -35,29 +35,10 @@ public enum BlockMirror {
     }
 
     public Direction apply(Direction direction) {
-        switch (this) {
-            case FRONT_BACK:
-                if (direction == Direction.WEST) {
-                    return Direction.EAST;
-                } else {
-                    if (direction == Direction.EAST) {
-                        return Direction.WEST;
-                    }
-
-                    return direction;
-                }
-            case LEFT_RIGHT:
-                if (direction == Direction.NORTH) {
-                    return Direction.SOUTH;
-                } else {
-                    if (direction == Direction.SOUTH) {
-                        return Direction.NORTH;
-                    }
-
-                    return direction;
-                }
-            default:
-                return direction;
+        if (this == FRONT_BACK && direction.getAxis() == Direction.Axis.X) {
+            return direction.getOpposite();
+        } else {
+            return this == LEFT_RIGHT && direction.getAxis() == Direction.Axis.Z ? direction.getOpposite() : direction;
         }
     }
 

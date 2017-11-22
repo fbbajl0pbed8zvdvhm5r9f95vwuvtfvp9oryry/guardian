@@ -36,8 +36,7 @@ public class ItemEntity extends Entity {
     public float bobOffset = (float)(Math.random() * Math.PI * 2.0);
 
     public ItemEntity(World world, double d, double e, double f) {
-        super(world);
-        this.setSize(0.25F, 0.25F);
+        this(world);
         this.setPosition(d, e, f);
         this.yaw = (float)(Math.random() * 360.0);
         this.velocityX = (float)(Math.random() * 0.2F - 0.1F);
@@ -58,7 +57,6 @@ public class ItemEntity extends Entity {
     public ItemEntity(World world) {
         super(world);
         this.setSize(0.25F, 0.25F);
-        this.setItem(ItemStack.EMPTY);
     }
 
     @Override
@@ -176,10 +174,6 @@ public class ItemEntity extends Entity {
                 }
 
                 if (itemStack2.getItem() == null) {
-                    return false;
-                }
-
-                if (itemStack2.getItem().hasCustomData() && itemStack2.getMetadata() != itemStack.getMetadata()) {
                     return false;
                 }
 
@@ -308,14 +302,14 @@ public class ItemEntity extends Entity {
                     itemStack.setSize(i);
                 }
 
-                playerEntity.incrementStat(Stats.itemPickedUp(item), i);
+                playerEntity.incrementStat(Stats.PICKED_UP.get(item), i);
             }
         }
     }
 
     @Override
     public String getName() {
-        return this.hasCustomName() ? this.getCustomName() : I18n.translate("item." + this.getItem().getTranslationKey());
+        return this.hasCustomName() ? this.getCustomName() : I18n.translate(this.getItem().getTranslationKey());
     }
 
     @Override
@@ -340,7 +334,6 @@ public class ItemEntity extends Entity {
 
     public void setItem(ItemStack itemStack) {
         this.getSyncedData().set(ITEM, itemStack);
-        this.getSyncedData().markDirty(ITEM);
     }
 
     public String getOwner() {

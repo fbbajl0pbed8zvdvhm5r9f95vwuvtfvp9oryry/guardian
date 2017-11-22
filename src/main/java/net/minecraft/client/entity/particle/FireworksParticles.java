@@ -8,7 +8,8 @@ import net.minecraft.client.ParticleManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.SimpleParticleType;
-import net.minecraft.item.DyeItem;
+import net.minecraft.item.DyeColor;
+import net.minecraft.item.FireworksItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundCategory;
@@ -182,7 +183,7 @@ public class FireworksParticles {
                 } else {
                     for (int i = 0; i < this.explosions.size(); i++) {
                         NbtCompound nbtCompound = this.explosions.getCompound(i);
-                        if (nbtCompound.getByte("Type") == 1) {
+                        if (FireworksItem.Shape.byIdOrDefault(nbtCompound.getByte("Type")) == FireworksItem.Shape.LARGE_BALL) {
                             bl2 = true;
                             break;
                         }
@@ -202,67 +203,73 @@ public class FireworksParticles {
             if (this.life % 2 == 0 && this.explosions != null && this.life / 2 < this.explosions.size()) {
                 int j = this.life / 2;
                 NbtCompound nbtCompound2 = this.explosions.getCompound(j);
-                int k = nbtCompound2.getByte("Type");
+                FireworksItem.Shape shape = FireworksItem.Shape.byIdOrDefault(nbtCompound2.getByte("Type"));
                 boolean bl3 = nbtCompound2.getBoolean("Trail");
                 boolean bl4 = nbtCompound2.getBoolean("Flicker");
                 int[] is = nbtCompound2.getIntArray("Colors");
                 int[] js = nbtCompound2.getIntArray("FadeColors");
                 if (is.length == 0) {
-                    is = new int[]{DyeItem.COLORS[0]};
+                    is = new int[]{DyeColor.BLACK.getFireworkColor()};
                 }
 
-                if (k == 1) {
-                    this.createBall(0.5, 4, is, js, bl3, bl4);
-                } else if (k == 2) {
-                    this.createShape(
-                        0.5,
-                        new double[][]{
-                            {0.0, 1.0},
-                            {0.3455, 0.309},
-                            {0.9511, 0.309},
-                            {0.3795918367346939, -0.12653061224489795},
-                            {0.6122448979591837, -0.8040816326530612},
-                            {0.0, -0.35918367346938773}
-                        },
-                        is,
-                        js,
-                        bl3,
-                        bl4,
-                        false
-                    );
-                } else if (k == 3) {
-                    this.createShape(
-                        0.5,
-                        new double[][]{
-                            {0.0, 0.2},
-                            {0.2, 0.2},
-                            {0.2, 0.6},
-                            {0.6, 0.6},
-                            {0.6, 0.2},
-                            {0.2, 0.2},
-                            {0.2, 0.0},
-                            {0.4, 0.0},
-                            {0.4, -0.6},
-                            {0.2, -0.6},
-                            {0.2, -0.4},
-                            {0.0, -0.4}
-                        },
-                        is,
-                        js,
-                        bl3,
-                        bl4,
-                        true
-                    );
-                } else if (k == 4) {
-                    this.createBurst(is, js, bl3, bl4);
-                } else {
-                    this.createBall(0.25, 2, is, js, bl3, bl4);
+                switch (shape) {
+                    case SMALL_BALL:
+                    default:
+                        this.createBall(0.25, 2, is, js, bl3, bl4);
+                        break;
+                    case LARGE_BALL:
+                        this.createBall(0.5, 4, is, js, bl3, bl4);
+                        break;
+                    case STAR:
+                        this.createShape(
+                            0.5,
+                            new double[][]{
+                                {0.0, 1.0},
+                                {0.3455, 0.309},
+                                {0.9511, 0.309},
+                                {0.3795918367346939, -0.12653061224489795},
+                                {0.6122448979591837, -0.8040816326530612},
+                                {0.0, -0.35918367346938773}
+                            },
+                            is,
+                            js,
+                            bl3,
+                            bl4,
+                            false
+                        );
+                        break;
+                    case CREEPER:
+                        this.createShape(
+                            0.5,
+                            new double[][]{
+                                {0.0, 0.2},
+                                {0.2, 0.2},
+                                {0.2, 0.6},
+                                {0.6, 0.6},
+                                {0.6, 0.2},
+                                {0.2, 0.2},
+                                {0.2, 0.0},
+                                {0.4, 0.0},
+                                {0.4, -0.6},
+                                {0.2, -0.6},
+                                {0.2, -0.4},
+                                {0.0, -0.4}
+                            },
+                            is,
+                            js,
+                            bl3,
+                            bl4,
+                            true
+                        );
+                        break;
+                    case BURST:
+                        this.createBurst(is, js, bl3, bl4);
                 }
 
-                int l = is[0];
-                float f = ((l & 0xFF0000) >> 16) / 255.0F;
-                float g = ((l & 0xFF00) >> 8) / 255.0F;
-                float h = ((l & 0xFF) >> 0) / 255.0F;
+                int k = is[0];
+                float f = ((k & 0xFF0000) >> 16) / 255.0F;
+                float g = ((k & 0xFF00) >> 8) / 255.0F;
+                float h = ((k & 0xFF) >> 0) / 255.0F;
                 FireworksParticles.Overlay overlay = new FireworksParticles.Overlay(this.world, this.x, this.y, this.z);
                 overlay.setColor(f, g, h);
                 this.manager.add(overlay);
@@ -282,7 +289,7 @@ public class FireworksParticles {
 
         private boolean isFarAway() {
             Minecraft minecraft = Minecraft.getInstance();
-            return minecraft == null || minecraft.getCamera() == null || !(minecraft.getCamera().squaredDistanceTo(this.x, this.y, this.z) < 256.0);
+            return minecraft.getCamera() == null || !(minecraft.getCamera().squaredDistanceTo(this.x, this.y, this.z) < 256.0);
         }
 
         private void create(double d, double e, double f, double g, double h, double i, int[] is, int[] js, boolean bl, boolean bl2) {
@@ -292,7 +299,7 @@ public class FireworksParticles {
             spark.setFlicker(bl2);
             int j = this.random.nextInt(is.length);
             spark.setColor(is[j]);
-            if (js != null && js.length > 0) {
+            if (js.length > 0) {
                 spark.setFadeColor(js[this.random.nextInt(js.length)]);
             }
 

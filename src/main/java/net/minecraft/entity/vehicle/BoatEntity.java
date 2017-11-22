@@ -1,14 +1,17 @@
 package net.minecraft.entity.vehicle;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LilyPadBlock;
 import net.minecraft.block.LiquidBlock;
-import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.BooleanOp;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -166,7 +169,7 @@ public class BoatEntity extends Entity {
         switch (this.getType()) {
             case OAK:
             default:
-                return Items.BOAT;
+                return Items.OAK_BOAT;
             case SPRUCE:
                 return Items.SPRUCE_BOAT;
             case BIRCH:
@@ -405,7 +408,7 @@ public class BoatEntity extends Entity {
         int l = MathHelper.ceil(box2.maxY) + 1;
         int m = MathHelper.floor(box2.minZ) - 1;
         int n = MathHelper.ceil(box2.maxZ) + 1;
-        List<Box> list = Lists.newArrayList();
+        VoxelShape voxelShape = VoxelShapes.block(box2);
         float f = 0.0F;
         int o = 0;
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
@@ -419,13 +422,11 @@ public class BoatEntity extends Entity {
                             if (r <= 0 || s != k && s != l - 1) {
                                 pooledMutable.set(p, s, q);
                                 BlockState blockState = this.world.getBlockState(pooledMutable);
-                                blockState.addCollisions(this.world, pooledMutable, box2, list, this, false);
-                                if (!list.isEmpty()) {
+                                if (!(blockState.getBlock() instanceof LilyPadBlock)
+                                    && VoxelShapes.overlap(blockState.getCollisionShape(this.world, pooledMutable).move(p, s, q), voxelShape, BooleanOp.AND)) {
                                     f += blockState.getBlock().slipperiness;
                                     o++;
                                 }
-
-                                list.clear();
                             }
                         }
                     }
@@ -667,7 +668,7 @@ public class BoatEntity extends Entity {
                         this.remove();
                         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
                             for (int i = 0; i < 3; i++) {
-                                this.dropItem(new ItemStack(Item.byBlock(Blocks.PLANKS), 1, this.getType().getId()), 0.0F);
+                                this.dropItem(new ItemStack(this.getType().getMaterial()), 0.0F);
                             }
 
                             for (int j = 0; j < 2; j++) {
@@ -749,27 +750,27 @@ public class BoatEntity extends Entity {
     }
 
     public enum Type {
-        OAK(PlanksBlock.Variant.OAK.getId(), "oak"),
-        SPRUCE(PlanksBlock.Variant.SPRUCE.getId(), "spruce"),
-        BIRCH(PlanksBlock.Variant.BIRCH.getId(), "birch"),
-        JUNGLE(PlanksBlock.Variant.JUNGLE.getId(), "jungle"),
-        ACACIA(PlanksBlock.Variant.ACACIA.getId(), "acacia"),
-        DARK_OAK(PlanksBlock.Variant.DARK_OAK.getId(), "dark_oak");
+        OAK(Blocks.OAK_PLANKS, "oak"),
+        SPRUCE(Blocks.SPRUCE_PLANKS, "spruce"),
+        BIRCH(Blocks.BIRCH_PLANKS, "birch"),
+        JUNGLE(Blocks.JUNGLE_PLANKS, "jungle"),
+        ACACIA(Blocks.ACACIA_PLANKS, "acacia"),
+        DARK_OAK(Blocks.DARK_OAK_PLANKS, "dark_oak");
 
         private final String key;
-        private final int id;
+        private final Block material;
 
-        Type(int i, String string) {
+        Type(Block block, String string) {
             this.key = string;
-            this.id = i;
+            this.material = block;
         }
 
         public String getKey() {
             return this.key;
         }
 
-        public int getId() {
-            return this.id;
+        public Block getMaterial() {
+            return this.material;
         }
 
         @Override
@@ -778,21 +779,24 @@ public class BoatEntity extends Entity {
         }
 
         public static BoatEntity.Type byId(int i) {
-            if (i < 0 || i >= values().length) {
+            BoatEntity.Type[] types = values();
+            if (i < 0 || i >= types.length) {
                 i = 0;
             }
 
-            return values()[i];
+            return types[i];
         }
 
         public static BoatEntity.Type byKey(String string) {
-            for (int i = 0; i < values().length; i++) {
-                if (values()[i].getKey().equals(string)) {
-                    return values()[i];
+            BoatEntity.Type[] types = values();
+
+            for (int i = 0; i < types.length; i++) {
+                if (types[i].getKey().equals(string)) {
+                    return types[i];
                 }
             }
 
-            return values()[0];
+            return types[0];
         }
     }
 }

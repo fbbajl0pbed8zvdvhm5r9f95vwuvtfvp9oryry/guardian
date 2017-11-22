@@ -15,7 +15,7 @@ public class GlassBlock extends TransparentBlock {
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
+    public int getBaseDropCount(BlockState blockState, Random random) {
         return 0;
     }
 

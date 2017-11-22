@@ -46,7 +46,7 @@ public class SpectralArrowEntity extends AbstractArrowEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        AbstractArrowEntity.registerSchema(dataFixerUpper, "SpectralArrow");
+        AbstractArrowEntity.registerSchema(dataFixerUpper, SpectralArrowEntity.class);
     }
 
     @Override

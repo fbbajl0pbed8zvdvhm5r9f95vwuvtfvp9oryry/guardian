@@ -9,20 +9,20 @@ import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.FenceBlock;
+import net.minecraft.block.FurnaceBlock;
+import net.minecraft.block.GlassPaneBlock;
+import net.minecraft.block.IronBarsBlock;
 import net.minecraft.block.LadderBlock;
-import net.minecraft.block.Log2Block;
-import net.minecraft.block.LogBlock;
-import net.minecraft.block.PlanksBlock;
-import net.minecraft.block.SandstoneBlock;
+import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
-import net.minecraft.block.TorchBlock;
+import net.minecraft.block.WallTorchBlock;
 import net.minecraft.block.WheatBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
-import net.minecraft.item.DyeColor;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -255,9 +255,9 @@ public class VillagePieces {
             BlockState blockState = Blocks.COBBLESTONE.defaultState();
             BlockState blockState2 = this.getBlockForVariant(Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
             BlockState blockState3 = this.getBlockForVariant(Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.WEST));
-            BlockState blockState4 = this.getBlockForVariant(Blocks.PLANKS.defaultState());
-            BlockState blockState5 = this.getBlockForVariant(Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
-            BlockState blockState6 = this.getBlockForVariant(Blocks.LOG.defaultState());
+            BlockState blockState4 = this.getBlockForVariant(Blocks.OAK_PLANKS.defaultState());
+            BlockState blockState5 = this.getBlockForVariant(Blocks.COBBLESTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
+            BlockState blockState6 = this.getBlockForVariant(Blocks.OAK_LOG.defaultState());
             BlockState blockState7 = this.getBlockForVariant(Blocks.FENCE.defaultState());
             this.fillWithOutline(world, structureBox, 0, 1, 0, 9, 4, 6, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 0, 0, 0, 9, 0, 6, blockState, blockState, false);
@@ -278,19 +278,19 @@ public class VillagePieces {
             this.fillWithOutline(world, structureBox, 6, 1, 4, 9, 4, 6, blockState, blockState, false);
             this.setBlockState(world, Blocks.FLOWING_LAVA.defaultState(), 7, 1, 5, structureBox);
             this.setBlockState(world, Blocks.FLOWING_LAVA.defaultState(), 8, 1, 5, structureBox);
-            this.setBlockState(world, Blocks.IRON_BARS.defaultState(), 9, 2, 5, structureBox);
-            this.setBlockState(world, Blocks.IRON_BARS.defaultState(), 9, 2, 4, structureBox);
+            this.setBlockState(world, Blocks.IRON_BARS.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true), 9, 2, 5, structureBox);
+            this.setBlockState(world, Blocks.IRON_BARS.defaultState().set(IronBarsBlock.NORTH, true), 9, 2, 4, structureBox);
             this.fillWithOutline(world, structureBox, 7, 2, 4, 8, 2, 5, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.setBlockState(world, blockState, 6, 1, 3, structureBox);
-            this.setBlockState(world, Blocks.FURNACE.defaultState(), 6, 2, 3, structureBox);
-            this.setBlockState(world, Blocks.FURNACE.defaultState(), 6, 3, 3, structureBox);
-            this.setBlockState(world, Blocks.DOUBLE_STONE_SLAB.defaultState(), 8, 1, 1, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 2, 4, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 2, 6, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 4, 2, 6, structureBox);
+            this.setBlockState(world, Blocks.FURNACE.defaultState().set(FurnaceBlock.FACING, Direction.SOUTH), 6, 2, 3, structureBox);
+            this.setBlockState(world, Blocks.FURNACE.defaultState().set(FurnaceBlock.FACING, Direction.SOUTH), 6, 3, 3, structureBox);
+            this.setBlockState(world, Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabBlock.Half.f_2858758), 8, 1, 1, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 4, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 2, 6, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 4, 2, 6, structureBox);
             this.setBlockState(world, blockState7, 2, 1, 4, structureBox);
-            this.setBlockState(world, Blocks.WOODEN_PRESSURE_PLATE.defaultState(), 2, 2, 4, structureBox);
+            this.setBlockState(world, Blocks.OAK_PRESSURE_PLATE.defaultState(), 2, 2, 4, structureBox);
             this.setBlockState(world, blockState4, 1, 1, 5, structureBox);
             this.setBlockState(world, blockState2, 2, 1, 5, structureBox);
             this.setBlockState(world, blockState3, 1, 1, 4, structureBox);
@@ -300,11 +300,10 @@ public class VillagePieces {
             }
 
             for (int i = 6; i <= 8; i++) {
-                if (this.getBlockState(world, i, 0, -1, structureBox).getMaterial() == Material.AIR
-                    && this.getBlockState(world, i, -1, -1, structureBox).getMaterial() != Material.AIR) {
+                if (this.getBlockState(world, i, 0, -1, structureBox).isAir() && !this.getBlockState(world, i, -1, -1, structureBox).isAir()) {
                     this.setBlockState(world, blockState5, i, 0, -1, structureBox);
                     if (this.getBlockState(world, i, -1, -1, structureBox).getBlock() == Blocks.GRASS_PATH) {
-                        this.setBlockState(world, Blocks.GRASS.defaultState(), i, -1, -1, structureBox);
+                        this.setBlockState(world, Blocks.GRASS_BLOCK.defaultState(), i, -1, -1, structureBox);
                     }
                 }
             }
@@ -360,16 +359,20 @@ public class VillagePieces {
             BlockState blockState2 = this.getBlockForVariant(Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
             BlockState blockState3 = this.getBlockForVariant(Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.SOUTH));
             BlockState blockState4 = this.getBlockForVariant(Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.WEST));
-            BlockState blockState5 = this.getBlockForVariant(Blocks.PLANKS.defaultState());
-            BlockState blockState6 = this.getBlockForVariant(Blocks.LOG.defaultState());
+            BlockState blockState5 = this.getBlockForVariant(Blocks.OAK_PLANKS.defaultState());
+            BlockState blockState6 = this.getBlockForVariant(Blocks.OAK_LOG.defaultState());
             BlockState blockState7 = this.getBlockForVariant(Blocks.FENCE.defaultState());
             this.fillWithOutline(world, structureBox, 1, 1, 1, 7, 4, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 2, 1, 6, 8, 4, 10, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 2, 0, 6, 8, 0, 10, Blocks.DIRT.defaultState(), Blocks.DIRT.defaultState(), false);
             this.setBlockState(world, blockState, 6, 0, 6, structureBox);
-            this.fillWithOutline(world, structureBox, 2, 1, 6, 2, 1, 10, blockState7, blockState7, false);
-            this.fillWithOutline(world, structureBox, 8, 1, 6, 8, 1, 10, blockState7, blockState7, false);
-            this.fillWithOutline(world, structureBox, 3, 1, 10, 7, 1, 10, blockState7, blockState7, false);
+            BlockState blockState8 = blockState7.set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
+            BlockState blockState9 = blockState7.set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
+            this.fillWithOutline(world, structureBox, 2, 1, 6, 2, 1, 9, blockState8, blockState8, false);
+            this.setBlockState(world, blockState7.set(FenceBlock.SOUTH, true).set(FenceBlock.EAST, true), 2, 1, 10, structureBox);
+            this.fillWithOutline(world, structureBox, 8, 1, 6, 8, 1, 9, blockState8, blockState8, false);
+            this.setBlockState(world, blockState7.set(FenceBlock.SOUTH, true).set(FenceBlock.WEST, true), 8, 1, 10, structureBox);
+            this.fillWithOutline(world, structureBox, 3, 1, 10, 7, 1, 10, blockState9, blockState9, false);
             this.fillWithOutline(world, structureBox, 1, 0, 1, 7, 0, 4, blockState5, blockState5, false);
             this.fillWithOutline(world, structureBox, 0, 0, 0, 0, 3, 5, blockState, blockState, false);
             this.fillWithOutline(world, structureBox, 8, 0, 0, 8, 3, 5, blockState, blockState, false);
@@ -384,14 +387,14 @@ public class VillagePieces {
             this.setBlockState(world, blockState5, 0, 4, 3, structureBox);
             this.setBlockState(world, blockState5, 8, 4, 2, structureBox);
             this.setBlockState(world, blockState5, 8, 4, 3, structureBox);
-            BlockState blockState8 = blockState2;
-            BlockState blockState9 = blockState3;
-            BlockState blockState10 = blockState4;
+            BlockState blockState10 = blockState2;
+            BlockState blockState11 = blockState3;
+            BlockState blockState12 = blockState4;
 
             for (int i = -1; i <= 2; i++) {
                 for (int j = 0; j <= 8; j++) {
-                    this.setBlockState(world, blockState8, j, 4 + i, i, structureBox);
-                    this.setBlockState(world, blockState9, j, 4 + i, 5 - i, structureBox);
+                    this.setBlockState(world, blockState10, j, 4 + i, i, structureBox);
+                    this.setBlockState(world, blockState11, j, 4 + i, 5 - i, structureBox);
                 }
             }
 
@@ -399,31 +402,30 @@ public class VillagePieces {
             this.setBlockState(world, blockState6, 0, 2, 4, structureBox);
             this.setBlockState(world, blockState6, 8, 2, 1, structureBox);
             this.setBlockState(world, blockState6, 8, 2, 4, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 2, 3, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 8, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 8, 2, 3, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 2, 5, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 3, 2, 5, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 5, 2, 0, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 6, 2, 5, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 3, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 3, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 2, 5, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 3, 2, 5, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 2, 0, structureBox);
             this.setBlockState(world, blockState7, 2, 1, 3, structureBox);
-            this.setBlockState(world, Blocks.WOODEN_PRESSURE_PLATE.defaultState(), 2, 2, 3, structureBox);
+            this.setBlockState(world, Blocks.OAK_PRESSURE_PLATE.defaultState(), 2, 2, 3, structureBox);
             this.setBlockState(world, blockState5, 1, 1, 4, structureBox);
-            this.setBlockState(world, blockState8, 2, 1, 4, structureBox);
-            this.setBlockState(world, blockState10, 1, 1, 3, structureBox);
-            this.fillWithOutline(world, structureBox, 5, 0, 1, 7, 0, 3, Blocks.DOUBLE_STONE_SLAB.defaultState(), Blocks.DOUBLE_STONE_SLAB.defaultState(), false);
-            this.setBlockState(world, Blocks.DOUBLE_STONE_SLAB.defaultState(), 6, 1, 1, structureBox);
-            this.setBlockState(world, Blocks.DOUBLE_STONE_SLAB.defaultState(), 6, 1, 2, structureBox);
+            this.setBlockState(world, blockState10, 2, 1, 4, structureBox);
+            this.setBlockState(world, blockState12, 1, 1, 3, structureBox);
+            BlockState blockState13 = Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabBlock.Half.f_2858758);
+            this.fillWithOutline(world, structureBox, 5, 0, 1, 7, 0, 3, blockState13, blockState13, false);
+            this.setBlockState(world, blockState13, 6, 1, 1, structureBox);
+            this.setBlockState(world, blockState13, 6, 1, 2, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 2, 0, structureBox);
             this.placeTorchIfNotZombie(world, Direction.NORTH, 2, 3, 1, structureBox);
             this.placeDoorIfNotZombie(world, structureBox, random, 2, 1, 0, Direction.NORTH);
-            if (this.getBlockState(world, 2, 0, -1, structureBox).getMaterial() == Material.AIR
-                && this.getBlockState(world, 2, -1, -1, structureBox).getMaterial() != Material.AIR) {
-                this.setBlockState(world, blockState8, 2, 0, -1, structureBox);
+            if (this.getBlockState(world, 2, 0, -1, structureBox).isAir() && !this.getBlockState(world, 2, -1, -1, structureBox).isAir()) {
+                this.setBlockState(world, blockState10, 2, 0, -1, structureBox);
                 if (this.getBlockState(world, 2, -1, -1, structureBox).getBlock() == Blocks.GRASS_PATH) {
-                    this.setBlockState(world, Blocks.GRASS.defaultState(), 2, -1, -1, structureBox);
+                    this.setBlockState(world, Blocks.GRASS_BLOCK.defaultState(), 2, -1, -1, structureBox);
                 }
             }
 
@@ -450,10 +452,10 @@ public class VillagePieces {
     }
 
     public static class DoubleFarm extends VillagePieces.VillagePiece {
-        private Block crop1;
-        private Block crop2;
-        private Block crop3;
-        private Block crop4;
+        private BlockState crop1;
+        private BlockState crop2;
+        private BlockState crop3;
+        private BlockState crop4;
 
         public DoubleFarm() {
         }
@@ -462,57 +464,42 @@ public class VillagePieces {
             super(start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
-            this.crop1 = this.pickCrop(random);
-            this.crop2 = this.pickCrop(random);
-            this.crop3 = this.pickCrop(random);
-            this.crop4 = this.pickCrop(random);
+            this.crop1 = VillagePieces.Farm.pickCrop(random);
+            this.crop2 = VillagePieces.Farm.pickCrop(random);
+            this.crop3 = VillagePieces.Farm.pickCrop(random);
+            this.crop4 = VillagePieces.Farm.pickCrop(random);
         }
 
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
-            nbtCompound.putInt("CA", Block.REGISTRY.getId(this.crop1));
-            nbtCompound.putInt("CB", Block.REGISTRY.getId(this.crop2));
-            nbtCompound.putInt("CC", Block.REGISTRY.getId(this.crop3));
-            nbtCompound.putInt("CD", Block.REGISTRY.getId(this.crop4));
+            nbtCompound.put("CA", NbtUtils.writeBlockState(new NbtCompound(), this.crop1));
+            nbtCompound.put("CB", NbtUtils.writeBlockState(new NbtCompound(), this.crop2));
+            nbtCompound.put("CC", NbtUtils.writeBlockState(new NbtCompound(), this.crop3));
+            nbtCompound.put("CD", NbtUtils.writeBlockState(new NbtCompound(), this.crop4));
         }
 
         @Override
         protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
             super.readNbt(nbtCompound, structureManager);
-            this.crop1 = Block.byId(nbtCompound.getInt("CA"));
-            this.crop2 = Block.byId(nbtCompound.getInt("CB"));
-            this.crop3 = Block.byId(nbtCompound.getInt("CC"));
-            this.crop4 = Block.byId(nbtCompound.getInt("CD"));
-            if (!(this.crop1 instanceof WheatBlock)) {
-                this.crop1 = Blocks.WHEAT;
+            this.crop1 = NbtUtils.readBlockState(nbtCompound.getCompound("CA"));
+            this.crop2 = NbtUtils.readBlockState(nbtCompound.getCompound("CB"));
+            this.crop3 = NbtUtils.readBlockState(nbtCompound.getCompound("CC"));
+            this.crop4 = NbtUtils.readBlockState(nbtCompound.getCompound("CD"));
+            if (!(this.crop1.getBlock() instanceof WheatBlock)) {
+                this.crop1 = Blocks.WHEAT.defaultState();
             }
 
-            if (!(this.crop2 instanceof WheatBlock)) {
-                this.crop2 = Blocks.CARROTS;
+            if (!(this.crop2.getBlock() instanceof WheatBlock)) {
+                this.crop2 = Blocks.CARROTS.defaultState();
             }
 
-            if (!(this.crop3 instanceof WheatBlock)) {
-                this.crop3 = Blocks.POTATOES;
+            if (!(this.crop3.getBlock() instanceof WheatBlock)) {
+                this.crop3 = Blocks.POTATOES.defaultState();
             }
 
-            if (!(this.crop4 instanceof WheatBlock)) {
-                this.crop4 = Blocks.BEETROOTS;
-            }
-        }
-
-        private Block pickCrop(Random random) {
-            switch (random.nextInt(10)) {
-                case 0:
-                case 1:
-                    return Blocks.CARROTS;
-                case 2:
-                case 3:
-                    return Blocks.POTATOES;
-                case 4:
-                    return Blocks.BEETROOTS;
-                default:
-                    return Blocks.WHEAT;
+            if (!(this.crop4.getBlock() instanceof WheatBlock)) {
+                this.crop4 = Blocks.BEETROOTS.defaultState();
             }
         }
 
@@ -536,7 +523,7 @@ public class VillagePieces {
                 this.bounds.move(0, this.hpos - this.bounds.maxY + 4 - 1, 0);
             }
 
-            BlockState blockState = this.getBlockForVariant(Blocks.LOG.defaultState());
+            BlockState blockState = this.getBlockForVariant(Blocks.OAK_LOG.defaultState());
             this.fillWithOutline(world, structureBox, 0, 1, 0, 12, 4, 8, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 1, 0, 1, 2, 0, 7, Blocks.FARMLAND.defaultState(), Blocks.FARMLAND.defaultState(), false);
             this.fillWithOutline(world, structureBox, 4, 0, 1, 5, 0, 7, Blocks.FARMLAND.defaultState(), Blocks.FARMLAND.defaultState(), false);
@@ -551,22 +538,26 @@ public class VillagePieces {
             this.fillWithOutline(world, structureBox, 9, 0, 1, 9, 0, 7, Blocks.WATER.defaultState(), Blocks.WATER.defaultState(), false);
 
             for (int i = 1; i <= 7; i++) {
-                int j = ((WheatBlock)this.crop1).getMaxAge();
+                WheatBlock wheatBlock = (WheatBlock)this.crop1.getBlock();
+                int j = wheatBlock.getMaxAge();
                 int k = j / 3;
-                this.setBlockState(world, this.crop1.getStateFromMetadata(MathHelper.nextInt(random, k, j)), 1, 1, i, structureBox);
-                this.setBlockState(world, this.crop1.getStateFromMetadata(MathHelper.nextInt(random, k, j)), 2, 1, i, structureBox);
-                int l = ((WheatBlock)this.crop2).getMaxAge();
+                this.setBlockState(world, this.crop1.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, k, j)), 1, 1, i, structureBox);
+                this.setBlockState(world, this.crop1.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, k, j)), 2, 1, i, structureBox);
+                wheatBlock = (WheatBlock)this.crop2.getBlock();
+                int l = wheatBlock.getMaxAge();
                 int m = l / 3;
-                this.setBlockState(world, this.crop2.getStateFromMetadata(MathHelper.nextInt(random, m, l)), 4, 1, i, structureBox);
-                this.setBlockState(world, this.crop2.getStateFromMetadata(MathHelper.nextInt(random, m, l)), 5, 1, i, structureBox);
-                int n = ((WheatBlock)this.crop3).getMaxAge();
+                this.setBlockState(world, this.crop2.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, m, l)), 4, 1, i, structureBox);
+                this.setBlockState(world, this.crop2.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, m, l)), 5, 1, i, structureBox);
+                wheatBlock = (WheatBlock)this.crop3.getBlock();
+                int n = wheatBlock.getMaxAge();
                 int o = n / 3;
-                this.setBlockState(world, this.crop3.getStateFromMetadata(MathHelper.nextInt(random, o, n)), 7, 1, i, structureBox);
-                this.setBlockState(world, this.crop3.getStateFromMetadata(MathHelper.nextInt(random, o, n)), 8, 1, i, structureBox);
-                int p = ((WheatBlock)this.crop4).getMaxAge();
+                this.setBlockState(world, this.crop3.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, o, n)), 7, 1, i, structureBox);
+                this.setBlockState(world, this.crop3.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, o, n)), 8, 1, i, structureBox);
+                wheatBlock = (WheatBlock)this.crop4.getBlock();
+                int p = wheatBlock.getMaxAge();
                 int q = p / 3;
-                this.setBlockState(world, this.crop4.getStateFromMetadata(MathHelper.nextInt(random, q, p)), 10, 1, i, structureBox);
-                this.setBlockState(world, this.crop4.getStateFromMetadata(MathHelper.nextInt(random, q, p)), 11, 1, i, structureBox);
+                this.setBlockState(world, this.crop4.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, q, p)), 10, 1, i, structureBox);
+                this.setBlockState(world, this.crop4.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, q, p)), 11, 1, i, structureBox);
             }
 
             for (int r = 0; r < 9; r++) {
@@ -581,8 +572,8 @@ public class VillagePieces {
     }
 
     public static class Farm extends VillagePieces.VillagePiece {
-        private Block crop1;
-        private Block crop2;
+        private BlockState crop1;
+        private BlockState crop2;
 
         public Farm() {
         }
@@ -591,36 +582,36 @@ public class VillagePieces {
             super(start, i);
             this.setFacing(direction);
             this.bounds = structureBox;
-            this.crop1 = this.pickCrop(random);
-            this.crop2 = this.pickCrop(random);
+            this.crop1 = pickCrop(random);
+            this.crop2 = pickCrop(random);
         }
 
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
-            nbtCompound.putInt("CA", Block.REGISTRY.getId(this.crop1));
-            nbtCompound.putInt("CB", Block.REGISTRY.getId(this.crop2));
+            nbtCompound.put("CA", NbtUtils.writeBlockState(new NbtCompound(), this.crop1));
+            nbtCompound.put("CB", NbtUtils.writeBlockState(new NbtCompound(), this.crop2));
         }
 
         @Override
         protected void readNbt(NbtCompound nbtCompound, StructureManager structureManager) {
             super.readNbt(nbtCompound, structureManager);
-            this.crop1 = Block.byId(nbtCompound.getInt("CA"));
-            this.crop2 = Block.byId(nbtCompound.getInt("CB"));
+            this.crop1 = NbtUtils.readBlockState(nbtCompound.getCompound("CA"));
+            this.crop2 = NbtUtils.readBlockState(nbtCompound.getCompound("CB"));
         }
 
-        private Block pickCrop(Random random) {
+        private static BlockState pickCrop(Random random) {
             switch (random.nextInt(10)) {
                 case 0:
                 case 1:
-                    return Blocks.CARROTS;
+                    return Blocks.CARROTS.defaultState();
                 case 2:
                 case 3:
-                    return Blocks.POTATOES;
+                    return Blocks.POTATOES.defaultState();
                 case 4:
-                    return Blocks.BEETROOTS;
+                    return Blocks.BEETROOTS.defaultState();
                 default:
-                    return Blocks.WHEAT;
+                    return Blocks.WHEAT.defaultState();
             }
         }
 
@@ -644,7 +635,7 @@ public class VillagePieces {
                 this.bounds.move(0, this.hpos - this.bounds.maxY + 4 - 1, 0);
             }
 
-            BlockState blockState = this.getBlockForVariant(Blocks.LOG.defaultState());
+            BlockState blockState = this.getBlockForVariant(Blocks.OAK_LOG.defaultState());
             this.fillWithOutline(world, structureBox, 0, 1, 0, 6, 4, 8, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 1, 0, 1, 2, 0, 7, Blocks.FARMLAND.defaultState(), Blocks.FARMLAND.defaultState(), false);
             this.fillWithOutline(world, structureBox, 4, 0, 1, 5, 0, 7, Blocks.FARMLAND.defaultState(), Blocks.FARMLAND.defaultState(), false);
@@ -655,14 +646,16 @@ public class VillagePieces {
             this.fillWithOutline(world, structureBox, 3, 0, 1, 3, 0, 7, Blocks.WATER.defaultState(), Blocks.WATER.defaultState(), false);
 
             for (int i = 1; i <= 7; i++) {
-                int j = ((WheatBlock)this.crop1).getMaxAge();
+                WheatBlock wheatBlock = (WheatBlock)this.crop1.getBlock();
+                int j = wheatBlock.getMaxAge();
                 int k = j / 3;
-                this.setBlockState(world, this.crop1.getStateFromMetadata(MathHelper.nextInt(random, k, j)), 1, 1, i, structureBox);
-                this.setBlockState(world, this.crop1.getStateFromMetadata(MathHelper.nextInt(random, k, j)), 2, 1, i, structureBox);
-                int l = ((WheatBlock)this.crop2).getMaxAge();
+                this.setBlockState(world, this.crop1.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, k, j)), 1, 1, i, structureBox);
+                this.setBlockState(world, this.crop1.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, k, j)), 2, 1, i, structureBox);
+                wheatBlock = (WheatBlock)this.crop2.getBlock();
+                int l = wheatBlock.getMaxAge();
                 int m = l / 3;
-                this.setBlockState(world, this.crop2.getStateFromMetadata(MathHelper.nextInt(random, m, l)), 4, 1, i, structureBox);
-                this.setBlockState(world, this.crop2.getStateFromMetadata(MathHelper.nextInt(random, m, l)), 5, 1, i, structureBox);
+                this.setBlockState(world, this.crop2.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, m, l)), 4, 1, i, structureBox);
+                this.setBlockState(world, this.crop2.set(wheatBlock.getAgeProperty(), MathHelper.nextInt(random, m, l)), 5, 1, i, structureBox);
             }
 
             for (int n = 0; n < 9; n++) {
@@ -726,9 +719,9 @@ public class VillagePieces {
             }
 
             BlockState blockState = this.getBlockForVariant(Blocks.COBBLESTONE.defaultState());
-            BlockState blockState2 = this.getBlockForVariant(Blocks.PLANKS.defaultState());
-            BlockState blockState3 = this.getBlockForVariant(Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
-            BlockState blockState4 = this.getBlockForVariant(Blocks.LOG.defaultState());
+            BlockState blockState2 = this.getBlockForVariant(Blocks.OAK_PLANKS.defaultState());
+            BlockState blockState3 = this.getBlockForVariant(Blocks.COBBLESTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
+            BlockState blockState4 = this.getBlockForVariant(Blocks.OAK_LOG.defaultState());
             BlockState blockState5 = this.getBlockForVariant(Blocks.FENCE.defaultState());
             this.fillWithOutline(world, structureBox, 1, 1, 1, 3, 5, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 0, 0, 0, 3, 0, 4, blockState, blockState, false);
@@ -757,21 +750,27 @@ public class VillagePieces {
             this.fillWithOutline(world, structureBox, 3, 1, 1, 3, 3, 3, blockState2, blockState2, false);
             this.fillWithOutline(world, structureBox, 1, 1, 0, 2, 3, 0, blockState2, blockState2, false);
             this.fillWithOutline(world, structureBox, 1, 1, 4, 2, 3, 4, blockState2, blockState2, false);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 3, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 3, 2, 2, structureBox);
             if (this.tablePosition > 0) {
-                this.setBlockState(world, blockState5, this.tablePosition, 1, 3, structureBox);
-                this.setBlockState(world, Blocks.WOODEN_PRESSURE_PLATE.defaultState(), this.tablePosition, 2, 3, structureBox);
+                this.setBlockState(
+                    world,
+                    blockState5.set(FenceBlock.NORTH, true).set(this.tablePosition == 1 ? FenceBlock.WEST : FenceBlock.EAST, true),
+                    this.tablePosition,
+                    1,
+                    3,
+                    structureBox
+                );
+                this.setBlockState(world, Blocks.OAK_PRESSURE_PLATE.defaultState(), this.tablePosition, 2, 3, structureBox);
             }
 
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 2, 0, structureBox);
             this.placeDoorIfNotZombie(world, structureBox, random, 1, 1, 0, Direction.NORTH);
-            if (this.getBlockState(world, 1, 0, -1, structureBox).getMaterial() == Material.AIR
-                && this.getBlockState(world, 1, -1, -1, structureBox).getMaterial() != Material.AIR) {
+            if (this.getBlockState(world, 1, 0, -1, structureBox).isAir() && !this.getBlockState(world, 1, -1, -1, structureBox).isAir()) {
                 this.setBlockState(world, blockState3, 1, 0, -1, structureBox);
                 if (this.getBlockState(world, 1, -1, -1, structureBox).getBlock() == Blocks.GRASS_PATH) {
-                    this.setBlockState(world, Blocks.GRASS.defaultState(), 1, -1, -1, structureBox);
+                    this.setBlockState(world, Blocks.GRASS_BLOCK.defaultState(), 1, -1, -1, structureBox);
                 }
             }
 
@@ -818,7 +817,7 @@ public class VillagePieces {
             this.setBlockState(world, blockState, 1, 0, 0, structureBox);
             this.setBlockState(world, blockState, 1, 1, 0, structureBox);
             this.setBlockState(world, blockState, 1, 2, 0, structureBox);
-            this.setBlockState(world, Blocks.WOOL.getStateFromMetadata(DyeColor.WHITE.getMetadata()), 1, 3, 0, structureBox);
+            this.setBlockState(world, Blocks.BLACK_WOOL.defaultState(), 1, 3, 0, structureBox);
             this.placeTorchIfNotZombie(world, Direction.EAST, 2, 3, 0, structureBox);
             this.placeTorchIfNotZombie(world, Direction.NORTH, 1, 3, 1, structureBox);
             this.placeTorchIfNotZombie(world, Direction.WEST, 0, 3, 0, structureBox);
@@ -862,8 +861,8 @@ public class VillagePieces {
             BlockState blockState3 = this.getBlockForVariant(Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.SOUTH));
             BlockState blockState4 = this.getBlockForVariant(Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.EAST));
             BlockState blockState5 = this.getBlockForVariant(Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.WEST));
-            BlockState blockState6 = this.getBlockForVariant(Blocks.PLANKS.defaultState());
-            BlockState blockState7 = this.getBlockForVariant(Blocks.LOG.defaultState());
+            BlockState blockState6 = this.getBlockForVariant(Blocks.OAK_PLANKS.defaultState());
+            BlockState blockState7 = this.getBlockForVariant(Blocks.OAK_LOG.defaultState());
             this.fillWithOutline(world, structureBox, 1, 1, 1, 7, 4, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 2, 1, 6, 8, 4, 10, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 2, 0, 5, 8, 0, 10, blockState6, blockState6, false);
@@ -924,26 +923,26 @@ public class VillagePieces {
 
             this.setBlockState(world, blockState7, 0, 2, 1, structureBox);
             this.setBlockState(world, blockState7, 0, 2, 4, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 2, 3, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 3, structureBox);
             this.setBlockState(world, blockState7, 4, 2, 0, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 5, 2, 0, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 2, 0, structureBox);
             this.setBlockState(world, blockState7, 6, 2, 0, structureBox);
             this.setBlockState(world, blockState7, 8, 2, 1, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 8, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 8, 2, 3, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 3, structureBox);
             this.setBlockState(world, blockState7, 8, 2, 4, structureBox);
             this.setBlockState(world, blockState6, 8, 2, 5, structureBox);
             this.setBlockState(world, blockState7, 8, 2, 6, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 8, 2, 7, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 8, 2, 8, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 7, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 8, structureBox);
             this.setBlockState(world, blockState7, 8, 2, 9, structureBox);
             this.setBlockState(world, blockState7, 2, 2, 6, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 2, 7, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 2, 8, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 2, 2, 7, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 2, 2, 8, structureBox);
             this.setBlockState(world, blockState7, 2, 2, 9, structureBox);
             this.setBlockState(world, blockState7, 4, 4, 10, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 5, 4, 10, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 4, 10, structureBox);
             this.setBlockState(world, blockState7, 6, 4, 10, structureBox);
             this.setBlockState(world, blockState6, 5, 5, 10, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 1, 0, structureBox);
@@ -951,11 +950,10 @@ public class VillagePieces {
             this.placeTorchIfNotZombie(world, Direction.NORTH, 2, 3, 1, structureBox);
             this.placeDoorIfNotZombie(world, structureBox, random, 2, 1, 0, Direction.NORTH);
             this.fillWithOutline(world, structureBox, 1, 0, -1, 3, 2, -1, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
-            if (this.getBlockState(world, 2, 0, -1, structureBox).getMaterial() == Material.AIR
-                && this.getBlockState(world, 2, -1, -1, structureBox).getMaterial() != Material.AIR) {
+            if (this.getBlockState(world, 2, 0, -1, structureBox).isAir() && !this.getBlockState(world, 2, -1, -1, structureBox).isAir()) {
                 this.setBlockState(world, blockState8, 2, 0, -1, structureBox);
                 if (this.getBlockState(world, 2, -1, -1, structureBox).getBlock() == Blocks.GRASS_PATH) {
-                    this.setBlockState(world, Blocks.GRASS.defaultState(), 2, -1, -1, structureBox);
+                    this.setBlockState(world, Blocks.GRASS_BLOCK.defaultState(), 2, -1, -1, structureBox);
                 }
             }
 
@@ -1012,8 +1010,8 @@ public class VillagePieces {
             BlockState blockState2 = this.getBlockForVariant(Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
             BlockState blockState3 = this.getBlockForVariant(Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.SOUTH));
             BlockState blockState4 = this.getBlockForVariant(Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.EAST));
-            BlockState blockState5 = this.getBlockForVariant(Blocks.PLANKS.defaultState());
-            BlockState blockState6 = this.getBlockForVariant(Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
+            BlockState blockState5 = this.getBlockForVariant(Blocks.OAK_PLANKS.defaultState());
+            BlockState blockState6 = this.getBlockForVariant(Blocks.COBBLESTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
             BlockState blockState7 = this.getBlockForVariant(Blocks.FENCE.defaultState());
             this.fillWithOutline(world, structureBox, 1, 1, 1, 7, 5, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 0, 0, 0, 8, 0, 5, blockState, blockState, false);
@@ -1040,24 +1038,24 @@ public class VillagePieces {
             this.fillWithOutline(world, structureBox, 1, 2, 5, 7, 4, 5, blockState5, blockState5, false);
             this.fillWithOutline(world, structureBox, 8, 2, 1, 8, 4, 4, blockState5, blockState5, false);
             this.fillWithOutline(world, structureBox, 1, 2, 0, 7, 4, 0, blockState5, blockState5, false);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 4, 2, 0, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 5, 2, 0, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 6, 2, 0, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 4, 3, 0, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 5, 3, 0, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 6, 3, 0, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 2, 3, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 3, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 3, 3, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 8, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 8, 2, 3, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 8, 3, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 8, 3, 3, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 2, 5, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 3, 2, 5, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 5, 2, 5, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 6, 2, 5, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 4, 2, 0, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 2, 0, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 6, 2, 0, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 4, 3, 0, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 3, 0, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 6, 3, 0, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 3, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 3, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 3, 3, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 2, 3, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 3, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 8, 3, 3, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 2, 5, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 3, 2, 5, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 5, 2, 5, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 6, 2, 5, structureBox);
             this.fillWithOutline(world, structureBox, 1, 4, 1, 7, 4, 1, blockState5, blockState5, false);
             this.fillWithOutline(world, structureBox, 1, 4, 4, 7, 4, 4, blockState5, blockState5, false);
             this.fillWithOutline(world, structureBox, 1, 3, 4, 7, 3, 4, Blocks.BOOKSHELF.defaultState(), Blocks.BOOKSHELF.defaultState(), false);
@@ -1069,18 +1067,17 @@ public class VillagePieces {
             this.setBlockState(world, blockState8, 4, 1, 4, structureBox);
             this.setBlockState(world, blockState8, 3, 1, 4, structureBox);
             this.setBlockState(world, blockState7, 6, 1, 3, structureBox);
-            this.setBlockState(world, Blocks.WOODEN_PRESSURE_PLATE.defaultState(), 6, 2, 3, structureBox);
+            this.setBlockState(world, Blocks.OAK_PRESSURE_PLATE.defaultState(), 6, 2, 3, structureBox);
             this.setBlockState(world, blockState7, 4, 1, 3, structureBox);
-            this.setBlockState(world, Blocks.WOODEN_PRESSURE_PLATE.defaultState(), 4, 2, 3, structureBox);
+            this.setBlockState(world, Blocks.OAK_PRESSURE_PLATE.defaultState(), 4, 2, 3, structureBox);
             this.setBlockState(world, Blocks.CRAFTING_TABLE.defaultState(), 7, 1, 1, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 2, 0, structureBox);
             this.placeDoorIfNotZombie(world, structureBox, random, 1, 1, 0, Direction.NORTH);
-            if (this.getBlockState(world, 1, 0, -1, structureBox).getMaterial() == Material.AIR
-                && this.getBlockState(world, 1, -1, -1, structureBox).getMaterial() != Material.AIR) {
+            if (this.getBlockState(world, 1, 0, -1, structureBox).isAir() && !this.getBlockState(world, 1, -1, -1, structureBox).isAir()) {
                 this.setBlockState(world, blockState6, 1, 0, -1, structureBox);
                 if (this.getBlockState(world, 1, -1, -1, structureBox).getBlock() == Blocks.GRASS_PATH) {
-                    this.setBlockState(world, Blocks.GRASS.defaultState(), 1, -1, -1, structureBox);
+                    this.setBlockState(world, Blocks.GRASS_BLOCK.defaultState(), 1, -1, -1, structureBox);
                 }
             }
 
@@ -1132,9 +1129,9 @@ public class VillagePieces {
             }
 
             BlockState blockState = Blocks.COBBLESTONE.defaultState();
-            BlockState blockState2 = this.getBlockForVariant(Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
-            BlockState blockState3 = this.getBlockForVariant(Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.WEST));
-            BlockState blockState4 = this.getBlockForVariant(Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.EAST));
+            BlockState blockState2 = this.getBlockForVariant(Blocks.COBBLESTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
+            BlockState blockState3 = this.getBlockForVariant(Blocks.COBBLESTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.WEST));
+            BlockState blockState4 = this.getBlockForVariant(Blocks.COBBLESTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.EAST));
             this.fillWithOutline(world, structureBox, 1, 1, 1, 3, 3, 7, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 1, 5, 1, 3, 9, 3, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(world, structureBox, 1, 0, 0, 3, 0, 8, blockState, blockState, false);
@@ -1162,21 +1159,21 @@ public class VillagePieces {
             this.setBlockState(world, blockState2, 3, 1, 5, structureBox);
             this.setBlockState(world, blockState3, 1, 2, 7, structureBox);
             this.setBlockState(world, blockState4, 3, 2, 7, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 3, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 4, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 4, 3, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 6, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 7, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 4, 6, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 4, 7, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 6, 0, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 7, 0, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 6, 4, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 7, 4, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 3, 6, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 4, 3, 6, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 3, 8, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 3, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 3, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 6, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 7, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 6, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 7, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 6, 0, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 7, 0, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 6, 4, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 7, 4, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 3, 6, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 3, 6, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 3, 8, structureBox);
             this.placeTorchIfNotZombie(world, Direction.SOUTH, 2, 4, 7, structureBox);
             this.placeTorchIfNotZombie(world, Direction.EAST, 1, 4, 6, structureBox);
             this.placeTorchIfNotZombie(world, Direction.WEST, 3, 4, 6, structureBox);
@@ -1190,11 +1187,10 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 2, 0, structureBox);
             this.placeDoorIfNotZombie(world, structureBox, random, 2, 1, 0, Direction.NORTH);
-            if (this.getBlockState(world, 2, 0, -1, structureBox).getMaterial() == Material.AIR
-                && this.getBlockState(world, 2, -1, -1, structureBox).getMaterial() != Material.AIR) {
+            if (this.getBlockState(world, 2, 0, -1, structureBox).isAir() && !this.getBlockState(world, 2, -1, -1, structureBox).isAir()) {
                 this.setBlockState(world, blockState2, 2, 0, -1, structureBox);
                 if (this.getBlockState(world, 2, -1, -1, structureBox).getBlock() == Blocks.GRASS_PATH) {
-                    this.setBlockState(world, Blocks.GRASS.defaultState(), 2, -1, -1, structureBox);
+                    this.setBlockState(world, Blocks.GRASS_BLOCK.defaultState(), 2, -1, -1, structureBox);
                 }
             }
 
@@ -1382,7 +1378,7 @@ public class VillagePieces {
         @Override
         public boolean postProcess(World world, Random random, StructureBox structureBox) {
             BlockState blockState = this.getBlockForVariant(Blocks.GRASS_PATH.defaultState());
-            BlockState blockState2 = this.getBlockForVariant(Blocks.PLANKS.defaultState());
+            BlockState blockState2 = this.getBlockForVariant(Blocks.OAK_PLANKS.defaultState());
             BlockState blockState3 = this.getBlockForVariant(Blocks.GRAVEL.defaultState());
             BlockState blockState4 = this.getBlockForVariant(Blocks.COBBLESTONE.defaultState());
 
@@ -1397,7 +1393,8 @@ public class VillagePieces {
 
                         while (blockPos.getY() >= world.getSeaLevel() - 1) {
                             BlockState blockState5 = world.getBlockState(blockPos);
-                            if (blockState5.getBlock() == Blocks.GRASS && world.isAir(blockPos.up())) {
+                            Block block = blockState5.getBlock();
+                            if (block == Blocks.GRASS_BLOCK && world.isAir(blockPos.up())) {
                                 world.setBlockState(blockPos, blockState, 2);
                                 break;
                             }
@@ -1407,9 +1404,14 @@ public class VillagePieces {
                                 break;
                             }
 
-                            if (blockState5.getBlock() == Blocks.SAND
-                                || blockState5.getBlock() == Blocks.SANDSTONE
-                                || blockState5.getBlock() == Blocks.RED_SANDSTONE) {
+                            if (block == Blocks.SAND
+                                || block == Blocks.RED_SAND
+                                || block == Blocks.SANDSTONE
+                                || block == Blocks.CHISELED_SANDSTONE
+                                || block == Blocks.CUT_SANDSTONE
+                                || block == Blocks.RED_SANDSTONE
+                                || block == Blocks.CHISELED_SANDSTONE
+                                || block == Blocks.CUT_SANDSTONE) {
                                 world.setBlockState(blockPos, blockState3, 2);
                                 world.setBlockState(blockPos.down(), blockState4, 2);
                                 break;
@@ -1480,9 +1482,9 @@ public class VillagePieces {
             }
 
             BlockState blockState = this.getBlockForVariant(Blocks.COBBLESTONE.defaultState());
-            BlockState blockState2 = this.getBlockForVariant(Blocks.PLANKS.defaultState());
-            BlockState blockState3 = this.getBlockForVariant(Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
-            BlockState blockState4 = this.getBlockForVariant(Blocks.LOG.defaultState());
+            BlockState blockState2 = this.getBlockForVariant(Blocks.OAK_PLANKS.defaultState());
+            BlockState blockState3 = this.getBlockForVariant(Blocks.COBBLESTONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH));
+            BlockState blockState4 = this.getBlockForVariant(Blocks.OAK_LOG.defaultState());
             BlockState blockState5 = this.getBlockForVariant(Blocks.FENCE.defaultState());
             this.fillWithOutline(world, structureBox, 0, 0, 0, 4, 0, 4, blockState, blockState, false);
             this.fillWithOutline(world, structureBox, 0, 4, 0, 4, 4, 4, blockState4, blockState4, false);
@@ -1502,9 +1504,9 @@ public class VillagePieces {
             this.fillWithOutline(world, structureBox, 0, 1, 1, 0, 3, 3, blockState2, blockState2, false);
             this.fillWithOutline(world, structureBox, 4, 1, 1, 4, 3, 3, blockState2, blockState2, false);
             this.fillWithOutline(world, structureBox, 1, 1, 4, 3, 3, 4, blockState2, blockState2, false);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 0, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 2, 2, 4, structureBox);
-            this.setBlockState(world, Blocks.GLASS_PANE.defaultState(), 4, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.EAST, true).set(GlassPaneBlock.WEST, true), 2, 2, 4, structureBox);
+            this.setBlockState(world, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 4, 2, 2, structureBox);
             this.setBlockState(world, blockState2, 1, 1, 0, structureBox);
             this.setBlockState(world, blockState2, 1, 2, 0, structureBox);
             this.setBlockState(world, blockState2, 1, 3, 0, structureBox);
@@ -1512,48 +1514,49 @@ public class VillagePieces {
             this.setBlockState(world, blockState2, 3, 3, 0, structureBox);
             this.setBlockState(world, blockState2, 3, 2, 0, structureBox);
             this.setBlockState(world, blockState2, 3, 1, 0, structureBox);
-            if (this.getBlockState(world, 2, 0, -1, structureBox).getMaterial() == Material.AIR
-                && this.getBlockState(world, 2, -1, -1, structureBox).getMaterial() != Material.AIR) {
+            if (this.getBlockState(world, 2, 0, -1, structureBox).isAir() && !this.getBlockState(world, 2, -1, -1, structureBox).isAir()) {
                 this.setBlockState(world, blockState3, 2, 0, -1, structureBox);
                 if (this.getBlockState(world, 2, -1, -1, structureBox).getBlock() == Blocks.GRASS_PATH) {
-                    this.setBlockState(world, Blocks.GRASS.defaultState(), 2, -1, -1, structureBox);
+                    this.setBlockState(world, Blocks.GRASS_BLOCK.defaultState(), 2, -1, -1, structureBox);
                 }
             }
 
             this.fillWithOutline(world, structureBox, 1, 1, 1, 3, 3, 3, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             if (this.terrace) {
-                this.setBlockState(world, blockState5, 0, 5, 0, structureBox);
-                this.setBlockState(world, blockState5, 1, 5, 0, structureBox);
-                this.setBlockState(world, blockState5, 2, 5, 0, structureBox);
-                this.setBlockState(world, blockState5, 3, 5, 0, structureBox);
-                this.setBlockState(world, blockState5, 4, 5, 0, structureBox);
-                this.setBlockState(world, blockState5, 0, 5, 4, structureBox);
-                this.setBlockState(world, blockState5, 1, 5, 4, structureBox);
-                this.setBlockState(world, blockState5, 2, 5, 4, structureBox);
-                this.setBlockState(world, blockState5, 3, 5, 4, structureBox);
-                this.setBlockState(world, blockState5, 4, 5, 4, structureBox);
-                this.setBlockState(world, blockState5, 4, 5, 1, structureBox);
-                this.setBlockState(world, blockState5, 4, 5, 2, structureBox);
-                this.setBlockState(world, blockState5, 4, 5, 3, structureBox);
-                this.setBlockState(world, blockState5, 0, 5, 1, structureBox);
-                this.setBlockState(world, blockState5, 0, 5, 2, structureBox);
-                this.setBlockState(world, blockState5, 0, 5, 3, structureBox);
+                int i = 0;
+                int j = 4;
+
+                for (int k = 0; k <= 4; k++) {
+                    for (int l = 0; l <= 4; l++) {
+                        boolean bl = k == 0 || k == 4;
+                        boolean bl2 = l == 0 || l == 4;
+                        if (bl || bl2) {
+                            boolean bl3 = k == 0 || k == 4;
+                            boolean bl4 = l == 0 || l == 4;
+                            BlockState blockState6 = blockState5.set(FenceBlock.SOUTH, bl3 && l != 0)
+                                .set(FenceBlock.NORTH, bl3 && l != 4)
+                                .set(FenceBlock.WEST, bl4 && k != 0)
+                                .set(FenceBlock.EAST, bl4 && k != 4);
+                            this.setBlockState(world, blockState6, k, 5, l, structureBox);
+                        }
+                    }
+                }
             }
 
             if (this.terrace) {
-                BlockState blockState6 = Blocks.LADDER.defaultState().set(LadderBlock.FACING, Direction.SOUTH);
-                this.setBlockState(world, blockState6, 3, 1, 3, structureBox);
-                this.setBlockState(world, blockState6, 3, 2, 3, structureBox);
-                this.setBlockState(world, blockState6, 3, 3, 3, structureBox);
-                this.setBlockState(world, blockState6, 3, 4, 3, structureBox);
+                BlockState blockState7 = Blocks.LADDER.defaultState().set(LadderBlock.FACING, Direction.SOUTH);
+                this.setBlockState(world, blockState7, 3, 1, 3, structureBox);
+                this.setBlockState(world, blockState7, 3, 2, 3, structureBox);
+                this.setBlockState(world, blockState7, 3, 3, 3, structureBox);
+                this.setBlockState(world, blockState7, 3, 4, 3, structureBox);
             }
 
             this.placeTorchIfNotZombie(world, Direction.NORTH, 2, 3, 1, structureBox);
 
-            for (int i = 0; i < 5; i++) {
-                for (int j = 0; j < 5; j++) {
-                    this.fillAirColumnUp(world, j, 6, i, structureBox);
-                    this.fillColumnDown(world, blockState, j, -1, i, structureBox);
+            for (int m = 0; m < 5; m++) {
+                for (int n = 0; n < 5; n++) {
+                    this.fillAirColumnUp(world, n, 6, m, structureBox);
+                    this.fillColumnDown(world, blockState, n, -1, m, structureBox);
                 }
             }
 
@@ -1741,73 +1744,92 @@ public class VillagePieces {
         }
 
         protected BlockState getBlockForVariant(BlockState blockState) {
+            Block block = blockState.getBlock();
             if (this.variant == 1) {
-                if (blockState.getBlock() == Blocks.LOG || blockState.getBlock() == Blocks.LOG2) {
+                if (block == Blocks.OAK_LOG
+                    || block == Blocks.SPRUCE_LOG
+                    || block == Blocks.BIRCH_LOG
+                    || block == Blocks.JUNGLE_LOG
+                    || block == Blocks.ACACIA_LOG
+                    || block == Blocks.DARK_OAK_LOG
+                    || block == Blocks.COBBLESTONE) {
                     return Blocks.SANDSTONE.defaultState();
                 }
 
-                if (blockState.getBlock() == Blocks.COBBLESTONE) {
-                    return Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.DEFAULT.getId());
+                if (block == Blocks.OAK_PLANKS
+                    || block == Blocks.SPRUCE_PLANKS
+                    || block == Blocks.BIRCH_PLANKS
+                    || block == Blocks.JUNGLE_PLANKS
+                    || block == Blocks.ACACIA_PLANKS
+                    || block == Blocks.DARK_OAK_PLANKS) {
+                    return Blocks.CUT_SANDSTONE.defaultState();
                 }
 
-                if (blockState.getBlock() == Blocks.PLANKS) {
-                    return Blocks.SANDSTONE.getStateFromMetadata(SandstoneBlock.Type.SMOOTH.getId());
-                }
-
-                if (blockState.getBlock() == Blocks.OAK_STAIRS) {
+                if (block == Blocks.OAK_STAIRS) {
                     return Blocks.SANDSTONE_STAIRS.defaultState().set(StairsBlock.FACING, blockState.get(StairsBlock.FACING));
                 }
 
-                if (blockState.getBlock() == Blocks.STONE_STAIRS) {
+                if (block == Blocks.COBBLESTONE_STAIRS) {
                     return Blocks.SANDSTONE_STAIRS.defaultState().set(StairsBlock.FACING, blockState.get(StairsBlock.FACING));
                 }
 
-                if (blockState.getBlock() == Blocks.GRAVEL) {
+                if (block == Blocks.GRAVEL) {
                     return Blocks.SANDSTONE.defaultState();
                 }
             } else if (this.variant == 3) {
-                if (blockState.getBlock() == Blocks.LOG || blockState.getBlock() == Blocks.LOG2) {
-                    return Blocks.LOG
-                        .defaultState()
-                        .set(LogBlock.VARIANT, PlanksBlock.Variant.SPRUCE)
-                        .set(AbstractLogBlock.LOG_AXIS, blockState.get(AbstractLogBlock.LOG_AXIS));
+                if (block == Blocks.OAK_LOG
+                    || block == Blocks.SPRUCE_LOG
+                    || block == Blocks.BIRCH_LOG
+                    || block == Blocks.JUNGLE_LOG
+                    || block == Blocks.ACACIA_LOG
+                    || block == Blocks.DARK_OAK_LOG) {
+                    return Blocks.SPRUCE_LOG.defaultState().set(AbstractLogBlock.AXIS, blockState.get(AbstractLogBlock.AXIS));
                 }
 
-                if (blockState.getBlock() == Blocks.PLANKS) {
-                    return Blocks.PLANKS.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.SPRUCE);
+                if (block == Blocks.OAK_PLANKS
+                    || block == Blocks.SPRUCE_PLANKS
+                    || block == Blocks.BIRCH_PLANKS
+                    || block == Blocks.JUNGLE_PLANKS
+                    || block == Blocks.ACACIA_PLANKS
+                    || block == Blocks.DARK_OAK_PLANKS) {
+                    return Blocks.SPRUCE_PLANKS.defaultState();
                 }
 
-                if (blockState.getBlock() == Blocks.OAK_STAIRS) {
+                if (block == Blocks.OAK_STAIRS) {
                     return Blocks.SPRUCE_STAIRS.defaultState().set(StairsBlock.FACING, blockState.get(StairsBlock.FACING));
                 }
 
-                if (blockState.getBlock() == Blocks.FENCE) {
+                if (block == Blocks.FENCE) {
                     return Blocks.SPRUCE_FENCE.defaultState();
                 }
             } else if (this.variant == 2) {
-                if (blockState.getBlock() == Blocks.LOG || blockState.getBlock() == Blocks.LOG2) {
-                    return Blocks.LOG2
-                        .defaultState()
-                        .set(Log2Block.VARIANT, PlanksBlock.Variant.ACACIA)
-                        .set(AbstractLogBlock.LOG_AXIS, blockState.get(AbstractLogBlock.LOG_AXIS));
+                if (block == Blocks.OAK_LOG
+                    || block == Blocks.SPRUCE_LOG
+                    || block == Blocks.BIRCH_LOG
+                    || block == Blocks.JUNGLE_LOG
+                    || block == Blocks.ACACIA_LOG
+                    || block == Blocks.DARK_OAK_LOG) {
+                    return Blocks.ACACIA_LOG.defaultState().set(AbstractLogBlock.AXIS, blockState.get(AbstractLogBlock.AXIS));
                 }
 
-                if (blockState.getBlock() == Blocks.PLANKS) {
-                    return Blocks.PLANKS.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.ACACIA);
+                if (block == Blocks.OAK_PLANKS
+                    || block == Blocks.SPRUCE_PLANKS
+                    || block == Blocks.BIRCH_PLANKS
+                    || block == Blocks.JUNGLE_PLANKS
+                    || block == Blocks.ACACIA_PLANKS
+                    || block == Blocks.DARK_OAK_PLANKS) {
+                    return Blocks.ACACIA_PLANKS.defaultState();
                 }
 
-                if (blockState.getBlock() == Blocks.OAK_STAIRS) {
+                if (block == Blocks.OAK_STAIRS) {
                     return Blocks.ACACIA_STAIRS.defaultState().set(StairsBlock.FACING, blockState.get(StairsBlock.FACING));
                 }
 
-                if (blockState.getBlock() == Blocks.COBBLESTONE) {
-                    return Blocks.LOG2
-                        .defaultState()
-                        .set(Log2Block.VARIANT, PlanksBlock.Variant.ACACIA)
-                        .set(AbstractLogBlock.LOG_AXIS, AbstractLogBlock.LogAxis.Y);
+                if (block == Blocks.COBBLESTONE) {
+                    return Blocks.ACACIA_LOG.defaultState().set(AbstractLogBlock.AXIS, Direction.Axis.Y);
                 }
 
-                if (blockState.getBlock() == Blocks.FENCE) {
+                if (block == Blocks.FENCE) {
                     return Blocks.ACACIA_FENCE.defaultState();
                 }
             }
@@ -1818,11 +1840,11 @@ public class VillagePieces {
         protected DoorBlock getDoorBlock() {
             switch (this.variant) {
                 case 2:
-                    return Blocks.ACACIA_DOOR;
+                    return (DoorBlock)Blocks.ACACIA_DOOR;
                 case 3:
-                    return Blocks.SPRUCE_DOOR;
+                    return (DoorBlock)Blocks.SPRUCE_DOOR;
                 default:
-                    return Blocks.WOODEN_DOOR;
+                    return (DoorBlock)Blocks.WOODEN_DOOR;
             }
         }
 
@@ -1834,7 +1856,7 @@ public class VillagePieces {
 
         protected void placeTorchIfNotZombie(World world, Direction direction, int i, int j, int k, StructureBox structureBox) {
             if (!this.zombie) {
-                this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, direction), i, j, k, structureBox);
+                this.setBlockState(world, Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, direction), i, j, k, structureBox);
             }
         }
 

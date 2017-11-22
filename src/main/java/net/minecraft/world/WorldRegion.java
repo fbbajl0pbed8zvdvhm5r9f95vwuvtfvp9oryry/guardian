@@ -5,13 +5,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
-import net.minecraft.world.gen.WorldGeneratorType;
 
 public class WorldRegion implements WorldView {
     protected int chunkX;
@@ -92,8 +90,8 @@ public class WorldRegion implements WorldView {
     }
 
     @Override
-    public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getMaterial() == Material.AIR;
+    public int getDirectSignal(BlockPos blockPos, Direction direction) {
+        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
     }
 
     @Environment(EnvType.CLIENT)
@@ -145,17 +143,6 @@ public class WorldRegion implements WorldView {
         } else {
             return lightType.defaultValue;
         }
-    }
-
-    @Override
-    public int getDirectSignal(BlockPos blockPos, Direction direction) {
-        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public WorldGeneratorType getGeneratorType() {
-        return this.world.getGeneratorType();
     }
 }
 

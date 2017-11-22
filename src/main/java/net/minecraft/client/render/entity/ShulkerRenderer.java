@@ -24,7 +24,7 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
         new Identifier("textures/entity/shulker/shulker_lime.png"),
         new Identifier("textures/entity/shulker/shulker_pink.png"),
         new Identifier("textures/entity/shulker/shulker_gray.png"),
-        new Identifier("textures/entity/shulker/shulker_silver.png"),
+        new Identifier("textures/entity/shulker/shulker_light_gray.png"),
         new Identifier("textures/entity/shulker/shulker_cyan.png"),
         new Identifier("textures/entity/shulker/shulker_purple.png"),
         new Identifier("textures/entity/shulker/shulker_blue.png"),

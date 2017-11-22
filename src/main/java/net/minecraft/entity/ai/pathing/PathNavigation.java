@@ -9,7 +9,6 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -177,10 +176,8 @@ public abstract class PathNavigation {
             this.sendPathFindingPacket();
             if (!this.isDone()) {
                 Vec3d vec3d3 = this.path.getCurrentPos(this.mob);
-                BlockPos blockPos = new BlockPos(vec3d3).down();
-                Box box = this.world.getBlockState(blockPos).getShape(this.world, blockPos);
-                vec3d3 = vec3d3.subtract(0.0, 1.0 - box.maxY, 0.0);
-                this.mob.getMovementControl().update(vec3d3.x, vec3d3.y, vec3d3.z, this.speed);
+                BlockPos blockPos = new BlockPos(vec3d3);
+                this.mob.getMovementControl().update(vec3d3.x, WalkNodeEvaluator.m_9668633(this.world, blockPos), vec3d3.z, this.speed);
             }
         }
     }

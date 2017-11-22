@@ -42,14 +42,14 @@ public class WhitelistCommand {
                         .then(
                             CommandManager.argument("targets", GameProfileArgument.gameProfiles())
                                 .suggests(
-                                    (commandContext, string) -> {
+                                    (commandContext, suggestionsBuilder) -> {
                                         PlayerManager playerManager = commandContext.getSource().getServer().getPlayerManager();
                                         return SuggestionProvider.suggestMatching(
                                             playerManager.getAll()
                                                 .stream()
                                                 .filter(serverPlayerEntity -> !playerManager.getWhitelist().isWhitelisted(serverPlayerEntity.getGameProfile()))
                                                 .map(PlayerEntity::getName),
-                                            string
+                                            suggestionsBuilder
                                         );
                                     }
                                 )
@@ -61,8 +61,8 @@ public class WhitelistCommand {
                         .then(
                             CommandManager.argument("targets", GameProfileArgument.gameProfiles())
                                 .suggests(
-                                    (commandContext, string) -> SuggestionProvider.suggestMatching(
-                                        commandContext.getSource().getServer().getPlayerManager().getWhitelistNames(), string
+                                    (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestMatching(
+                                        commandContext.getSource().getServer().getPlayerManager().getWhitelistNames(), suggestionsBuilder
                                     )
                                 )
                                 .executes(commandContext -> remove(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))

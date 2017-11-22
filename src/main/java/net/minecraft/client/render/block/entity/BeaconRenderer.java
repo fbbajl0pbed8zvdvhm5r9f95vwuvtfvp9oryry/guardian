@@ -15,7 +15,7 @@ import net.minecraft.util.math.MathHelper;
 public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
     public static final Identifier BEACON_BEAM_LOCATION = new Identifier("textures/entity/beacon_beam.png");
 
-    public void render(BeaconBlockEntity beaconBlockEntity, double d, double e, double f, float g, int i, float h) {
+    public void render(BeaconBlockEntity beaconBlockEntity, double d, double e, double f, float g, int i) {
         this.render(d, e, f, g, beaconBlockEntity.getBeamAngle(), beaconBlockEntity.getBeamSections(), beaconBlockEntity.getWorld().getTime());
     }
 

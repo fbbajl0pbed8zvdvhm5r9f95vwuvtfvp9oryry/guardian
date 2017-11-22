@@ -76,7 +76,6 @@ public class PotionEntity extends ThrownEntity {
 
     public void setItem(ItemStack itemStack) {
         this.getSyncedData().set(ITEM, itemStack);
-        this.getSyncedData().markDirty(ITEM);
     }
 
     @Override
@@ -199,7 +198,6 @@ public class PotionEntity extends ThrownEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        ThrownEntity.registerSchema(dataFixerUpper, "ThrownPotion");
         dataFixerUpper.register(References.ENTITY, new EntitySlotFix(PotionEntity.class, "Potion"));
     }
 

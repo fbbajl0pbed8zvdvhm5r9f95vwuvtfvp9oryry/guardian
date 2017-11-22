@@ -2,13 +2,12 @@ package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.CommandSuggestions.Provider;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.List;
-import net.minecraft.command.SuggestionProvider;
 import net.minecraft.resource.pack.repository.PackRepository;
 import net.minecraft.resource.pack.repository.UnopenedPack;
 import net.minecraft.server.command.handler.CommandManager;
@@ -27,13 +26,13 @@ public class DatapackCommand {
     private static final ParameterizedCommandExceptionType FAILED_TO_DISABLE_DATAPACK_EXCEPTION = new ParameterizedCommandExceptionType(
         "commands.datapack.disable.failed", "Pack '${id}' is not enabled!", "id"
     );
-    private static final Provider<CommandSourceStack> SELECTED_DATAPACK_SUGGESTIONS = (commandContext, string) -> SuggestionProvider.suggestMatching(
+    private static final SuggestionProvider<CommandSourceStack> SELECTED_DATAPACK_SUGGESTIONS = (commandContext, suggestionsBuilder) -> net.minecraft.command.SuggestionProvider.suggestMatching(
         commandContext.getSource().getServer().getDataPackManager().getSelected().stream().map(UnopenedPack::getId).map(StringArgumentType::escapeIfRequired),
-        string
+        suggestionsBuilder
     );
-    private static final Provider<CommandSourceStack> AVAILABLE_DATAPACK_SUGGESTIONS = (commandContext, string) -> SuggestionProvider.suggestMatching(
+    private static final SuggestionProvider<CommandSourceStack> AVAILABLE_DATAPACK_SUGGESTIONS = (commandContext, suggestionsBuilder) -> net.minecraft.command.SuggestionProvider.suggestMatching(
         commandContext.getSource().getServer().getDataPackManager().getUnselected().stream().map(UnopenedPack::getId).map(StringArgumentType::escapeIfRequired),
-        string
+        suggestionsBuilder
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

@@ -16,6 +16,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 public class PortalForcer {
+    private static final PortalBlock PORTAL_BLOCK = (PortalBlock)Blocks.NETHER_PORTAL;
     private final ServerWorld world;
     private final Random random;
     private final Long2ObjectMap<PortalForcer.PortalPos> portalCache = new Long2ObjectOpenHashMap<>(4096);
@@ -80,11 +81,8 @@ public class PortalForcer {
 
                     while (blockPos3.getY() >= 0) {
                         BlockPos blockPos4 = blockPos3.down();
-                        if (this.world.getBlockState(blockPos3).getBlock() == Blocks.NETHER_PORTAL) {
-                            for (blockPos4 = blockPos3.down();
-                                this.world.getBlockState(blockPos4).getBlock() == Blocks.NETHER_PORTAL;
-                                blockPos4 = blockPos3.down()
-                            ) {
+                        if (this.world.getBlockState(blockPos3).getBlock() == PORTAL_BLOCK) {
+                            for (blockPos4 = blockPos3.down(); this.world.getBlockState(blockPos4).getBlock() == PORTAL_BLOCK; blockPos4 = blockPos3.down()) {
                                 blockPos3 = blockPos4;
                             }
 
@@ -108,7 +106,7 @@ public class PortalForcer {
 
             double g = blockPos.getX() + 0.5;
             double h = blockPos.getZ() + 0.5;
-            BlockPattern.Match match = Blocks.NETHER_PORTAL.findPortalShape(this.world, blockPos);
+            BlockPattern.Match match = PORTAL_BLOCK.findPortalShape(this.world, blockPos);
             boolean bl2 = match.getForward().clockwiseY().getAxisDirection() == Direction.AxisDirection.NEGATIVE;
             double o = match.getForward().getAxis() == Direction.Axis.X ? match.getTopLeftFront().getZ() : match.getTopLeftFront().getX();
             double p = match.getTopLeftFront().getY() + 1 - entity.getLastPortalOffset().y * match.getHeight();
@@ -294,7 +292,7 @@ public class PortalForcer {
             }
         }
 
-        BlockState blockState = Blocks.NETHER_PORTAL.defaultState().set(PortalBlock.AXIS, wb == 0 ? Direction.Axis.Z : Direction.Axis.X);
+        BlockState blockState = PORTAL_BLOCK.defaultState().set(PortalBlock.AXIS, wb == 0 ? Direction.Axis.Z : Direction.Axis.X);
 
         for (int ec = 0; ec < 4; ec++) {
             for (int fc = 0; fc < 4; fc++) {
@@ -313,7 +311,7 @@ public class PortalForcer {
                     int nc = ub + lc;
                     int oc = vb + (kc - 1) * xb;
                     BlockPos blockPos = new BlockPos(mc, nc, oc);
-                    this.world.updateNeighbors(blockPos, this.world.getBlockState(blockPos).getBlock(), false);
+                    this.world.updateNeighbors(blockPos, this.world.getBlockState(blockPos).getBlock());
                 }
             }
         }

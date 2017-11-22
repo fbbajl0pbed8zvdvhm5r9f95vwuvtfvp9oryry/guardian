@@ -2,89 +2,116 @@ package net.minecraft.scoreboard.criterion;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.resource.Identifier;
+import net.minecraft.stat.StatType;
+import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
+import net.minecraft.util.registry.IdRegistry;
 
-public interface ScoreboardCriterion {
-    Map<String, ScoreboardCriterion> BY_NAME = Maps.newHashMap();
-    ScoreboardCriterion DUMMY = new GenericCriterion("dummy");
-    ScoreboardCriterion TRIGGER = new GenericCriterion("trigger");
-    ScoreboardCriterion DEATH_COUNT = new GenericCriterion("deathCount");
-    ScoreboardCriterion PLAYER_KILL_COUNT = new GenericCriterion("playerKillCount");
-    ScoreboardCriterion TOTAL_KILL_COUNT = new GenericCriterion("totalKillCount");
-    ScoreboardCriterion HEALTH = new HealthCriterion("health");
-    ScoreboardCriterion FOOD = new ReadOnlyCriterion("food");
-    ScoreboardCriterion AIR = new ReadOnlyCriterion("air");
-    ScoreboardCriterion ARMOR = new ReadOnlyCriterion("armor");
-    ScoreboardCriterion XP = new ReadOnlyCriterion("xp");
-    ScoreboardCriterion LEVEL = new ReadOnlyCriterion("level");
-    ScoreboardCriterion[] TEAM_KILL_BY_COLOR = new ScoreboardCriterion[]{
-        new ColoredCriterion("teamkill.", Formatting.BLACK),
-        new ColoredCriterion("teamkill.", Formatting.DARK_BLUE),
-        new ColoredCriterion("teamkill.", Formatting.DARK_GREEN),
-        new ColoredCriterion("teamkill.", Formatting.DARK_AQUA),
-        new ColoredCriterion("teamkill.", Formatting.DARK_RED),
-        new ColoredCriterion("teamkill.", Formatting.DARK_PURPLE),
-        new ColoredCriterion("teamkill.", Formatting.GOLD),
-        new ColoredCriterion("teamkill.", Formatting.GRAY),
-        new ColoredCriterion("teamkill.", Formatting.DARK_GRAY),
-        new ColoredCriterion("teamkill.", Formatting.BLUE),
-        new ColoredCriterion("teamkill.", Formatting.GREEN),
-        new ColoredCriterion("teamkill.", Formatting.AQUA),
-        new ColoredCriterion("teamkill.", Formatting.RED),
-        new ColoredCriterion("teamkill.", Formatting.LIGHT_PURPLE),
-        new ColoredCriterion("teamkill.", Formatting.YELLOW),
-        new ColoredCriterion("teamkill.", Formatting.WHITE)
+public class ScoreboardCriterion {
+    public static final Map<String, ScoreboardCriterion> BY_NAME = Maps.newHashMap();
+    public static final ScoreboardCriterion DUMMY = new ScoreboardCriterion("dummy");
+    public static final ScoreboardCriterion TRIGGER = new ScoreboardCriterion("trigger");
+    public static final ScoreboardCriterion DEATH_COUNT = new ScoreboardCriterion("deathCount");
+    public static final ScoreboardCriterion PLAYER_KILL_COUNT = new ScoreboardCriterion("playerKillCount");
+    public static final ScoreboardCriterion TOTAL_KILL_COUNT = new ScoreboardCriterion("totalKillCount");
+    public static final ScoreboardCriterion HEALTH = new ScoreboardCriterion("health", true, ScoreboardCriterion.RenderType.HEARTS);
+    public static final ScoreboardCriterion FOOD = new ScoreboardCriterion("food", true, ScoreboardCriterion.RenderType.INTEGER);
+    public static final ScoreboardCriterion AIR = new ScoreboardCriterion("air", true, ScoreboardCriterion.RenderType.INTEGER);
+    public static final ScoreboardCriterion ARMOR = new ScoreboardCriterion("armor", true, ScoreboardCriterion.RenderType.INTEGER);
+    public static final ScoreboardCriterion XP = new ScoreboardCriterion("xp", true, ScoreboardCriterion.RenderType.INTEGER);
+    public static final ScoreboardCriterion LEVEL = new ScoreboardCriterion("level", true, ScoreboardCriterion.RenderType.INTEGER);
+    public static final ScoreboardCriterion[] TEAM_KILL_BY_COLOR = new ScoreboardCriterion[]{
+        new ScoreboardCriterion("teamkill." + Formatting.BLACK.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.DARK_BLUE.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.DARK_GREEN.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.DARK_AQUA.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.DARK_RED.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.DARK_PURPLE.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.GOLD.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.GRAY.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.DARK_GRAY.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.BLUE.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.GREEN.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.AQUA.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.RED.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.LIGHT_PURPLE.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.YELLOW.getName()),
+        new ScoreboardCriterion("teamkill." + Formatting.WHITE.getName())
     };
-    ScoreboardCriterion[] KILLED_BY_TEAM_BY_COLOR = new ScoreboardCriterion[]{
-        new ColoredCriterion("killedByTeam.", Formatting.BLACK),
-        new ColoredCriterion("killedByTeam.", Formatting.DARK_BLUE),
-        new ColoredCriterion("killedByTeam.", Formatting.DARK_GREEN),
-        new ColoredCriterion("killedByTeam.", Formatting.DARK_AQUA),
-        new ColoredCriterion("killedByTeam.", Formatting.DARK_RED),
-        new ColoredCriterion("killedByTeam.", Formatting.DARK_PURPLE),
-        new ColoredCriterion("killedByTeam.", Formatting.GOLD),
-        new ColoredCriterion("killedByTeam.", Formatting.GRAY),
-        new ColoredCriterion("killedByTeam.", Formatting.DARK_GRAY),
-        new ColoredCriterion("killedByTeam.", Formatting.BLUE),
-        new ColoredCriterion("killedByTeam.", Formatting.GREEN),
-        new ColoredCriterion("killedByTeam.", Formatting.AQUA),
-        new ColoredCriterion("killedByTeam.", Formatting.RED),
-        new ColoredCriterion("killedByTeam.", Formatting.LIGHT_PURPLE),
-        new ColoredCriterion("killedByTeam.", Formatting.YELLOW),
-        new ColoredCriterion("killedByTeam.", Formatting.WHITE)
+    public static final ScoreboardCriterion[] KILLED_BY_TEAM_BY_COLOR = new ScoreboardCriterion[]{
+        new ScoreboardCriterion("killedByTeam." + Formatting.BLACK.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.DARK_BLUE.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.DARK_GREEN.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.DARK_AQUA.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.DARK_RED.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.DARK_PURPLE.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.GOLD.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.GRAY.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.DARK_GRAY.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.BLUE.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.GREEN.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.AQUA.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.RED.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.LIGHT_PURPLE.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.YELLOW.getName()),
+        new ScoreboardCriterion("killedByTeam." + Formatting.WHITE.getName())
     };
+    private final String name;
+    private final boolean readOnly;
+    private final ScoreboardCriterion.RenderType renderType;
 
-    String getName();
+    public ScoreboardCriterion(String string) {
+        this(string, false, ScoreboardCriterion.RenderType.INTEGER);
+    }
 
-    boolean isReadOnly();
+    protected ScoreboardCriterion(String string, boolean bl, ScoreboardCriterion.RenderType renderType) {
+        this.name = string;
+        this.readOnly = bl;
+        this.renderType = renderType;
+        BY_NAME.put(string, this);
+    }
 
-    ScoreboardCriterion.RenderType getRenderType();
-
-    enum RenderType {
-        INTEGER("integer"),
-        HEARTS("hearts");
-
-        private static final Map<String, ScoreboardCriterion.RenderType> BY_KEY = Maps.newHashMap();
-        private final String key;
-
-        RenderType(String string) {
-            this.key = string;
+    @Nullable
+    public static ScoreboardCriterion byName(String string) {
+        if (BY_NAME.containsKey(string)) {
+            return BY_NAME.get(string);
         }
 
-        public String getKey() {
-            return this.key;
+        int i = string.indexOf(58);
+        if (i < 0) {
+            return null;
         }
 
-        public static ScoreboardCriterion.RenderType byKey(String string) {
-            ScoreboardCriterion.RenderType renderType = BY_KEY.get(string);
-            return renderType == null ? INTEGER : renderType;
-        }
+        StatType<?> statType = Stats.BY_KEY.get(Identifier.split(string.substring(0, i), '.'));
+        return statType == null ? null : getStat(statType, Identifier.split(string.substring(i + 1), '.'));
+    }
 
-        static {
-            for (ScoreboardCriterion.RenderType renderType : values()) {
-                BY_KEY.put(renderType.getKey(), renderType);
-            }
-        }
+    @Nullable
+    private static <T> ScoreboardCriterion getStat(StatType<T> statType, Identifier identifier) {
+        IdRegistry<Identifier, T> idRegistry = statType.getRegistry();
+        return idRegistry.containsKey(identifier) ? statType.get(idRegistry.get(identifier)) : null;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public boolean isReadOnly() {
+        return this.readOnly;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ScoreboardCriterion.RenderType getRenderType() {
+        return this.renderType;
+    }
+
+    public enum RenderType {
+        INTEGER,
+        HEARTS;
     }
 }
 

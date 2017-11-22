@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CarrotsBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -31,8 +32,6 @@ import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.BlockParticleOptions;
-import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -73,9 +72,7 @@ public class RabbitEntity extends AnimalEntity {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(1, new RabbitEntity.PanicGoal(this, 2.2));
         this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 0.8));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, Items.CARROT, false));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, Items.GOLDEN_CARROT, false));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, Item.byBlock(Blocks.YELLOW_FLOWER), false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, Ingredient.of(Items.CARROT, Items.GOLDEN_CARROT, Item.byBlock(Blocks.DANDELION)), false));
         this.goalSelector.addGoal(4, new RabbitEntity.FleeEntityGoal<>(this, PlayerEntity.class, 8.0F, 2.2, 2.2));
         this.goalSelector.addGoal(4, new RabbitEntity.FleeEntityGoal<>(this, WolfEntity.class, 10.0F, 2.2, 2.2));
         this.goalSelector.addGoal(4, new RabbitEntity.FleeEntityGoal<>(this, MonsterEntity.class, 4.0F, 2.2, 2.2));
@@ -308,7 +305,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     private boolean isTempting(Item item) {
-        return item == Items.CARROT || item == Items.GOLDEN_CARROT || item == Item.byBlock(Blocks.YELLOW_FLOWER);
+        return item == Items.CARROT || item == Items.GOLDEN_CARROT || item == Item.byBlock(Blocks.DANDELION);
     }
 
     public RabbitEntity makeChild(PassiveEntity passiveEntity) {
@@ -385,22 +382,6 @@ public class RabbitEntity extends AnimalEntity {
 
     private boolean isHungry() {
         return this.ticksBeforeHungry == 0;
-    }
-
-    protected void onEatFromGarden() {
-        CarrotsBlock carrotsBlock = (CarrotsBlock)Blocks.CARROTS;
-        BlockState blockState = carrotsBlock.setAge(carrotsBlock.getMaxAge());
-        this.world
-            .addParticle(
-                new BlockParticleOptions(ParticleTypes.BLOCK, blockState),
-                this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
-                this.y + 0.5 + this.random.nextFloat() * this.height,
-                this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
-                0.0,
-                0.0,
-                0.0
-            );
-        this.ticksBeforeHungry = 40;
     }
 
     @Environment(EnvType.CLIENT)
@@ -577,7 +558,7 @@ public class RabbitEntity extends AnimalEntity {
                         world.doEvent(2001, blockPos, Block.serialize(blockState));
                     }
 
-                    this.rabbit.onEatFromGarden();
+                    this.rabbit.ticksBeforeHungry = 40;
                 }
 
                 this.hasTarget = false;

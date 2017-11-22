@@ -6,15 +6,12 @@ import net.minecraft.block.CommandBlock;
 import net.minecraft.block.StructureBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.LockableMenuProvider;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.SwordItem;
-import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
+import net.minecraft.item.ItemUseContext;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -76,7 +73,7 @@ public class ServerPlayerInteractionManager {
         if (this.wasMiningBlock) {
             int i = this.ticks - this.prevMiningStartTime;
             BlockState blockState = this.world.getBlockState(this.prevTarget);
-            if (blockState.getMaterial() == Material.AIR) {
+            if (blockState.isAir()) {
                 this.wasMiningBlock = false;
             } else {
                 float f = blockState.getMiningSpeed(this.player, this.player.world, this.prevTarget) * (i + 1);
@@ -93,7 +90,7 @@ public class ServerPlayerInteractionManager {
             }
         } else if (this.isMiningBlock) {
             BlockState blockState2 = this.world.getBlockState(this.target);
-            if (blockState2.getMaterial() == Material.AIR) {
+            if (blockState2.isAir()) {
                 this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.target, -1);
                 this.prevMiningProgress = -1;
                 this.isMiningBlock = false;
@@ -116,7 +113,6 @@ public class ServerPlayerInteractionManager {
             }
         } else {
             BlockState blockState = this.world.getBlockState(blockPos);
-            Block block = blockState.getBlock();
             if (this.gameMode.restrictsWorldModification()) {
                 if (this.gameMode == GameMode.SPECTATOR) {
                     return;
@@ -128,7 +124,7 @@ public class ServerPlayerInteractionManager {
                         return;
                     }
 
-                    if (!itemStack.hasMineBlockOverride(block)) {
+                    if (!itemStack.hasMineBlockOverride(blockState.getBlock())) {
                         return;
                     }
                 }
@@ -137,12 +133,12 @@ public class ServerPlayerInteractionManager {
             this.world.extinguishFire(null, blockPos, direction);
             this.miningStartTime = this.ticks;
             float f = 1.0F;
-            if (blockState.getMaterial() != Material.AIR) {
-                block.startMining(this.world, blockPos, this.player);
+            if (!blockState.isAir()) {
+                blockState.startMining(this.world, blockPos, this.player);
                 f = blockState.getMiningSpeed(this.player, this.player.world, blockPos);
             }
 
-            if (blockState.getMaterial() != Material.AIR && f >= 1.0F) {
+            if (!blockState.isAir() && f >= 1.0F) {
                 this.tryMineBlock(blockPos);
             } else {
                 this.isMiningBlock = true;
@@ -158,7 +154,7 @@ public class ServerPlayerInteractionManager {
         if (blockPos.equals(this.target)) {
             int i = this.ticks - this.miningStartTime;
             BlockState blockState = this.world.getBlockState(blockPos);
-            if (blockState.getMaterial() != Material.AIR) {
+            if (!blockState.isAir()) {
                 float f = blockState.getMiningSpeed(this.player, this.player.world, blockPos) * (i + 1);
                 if (f >= 0.7F) {
                     this.isMiningBlock = false;
@@ -191,11 +187,11 @@ public class ServerPlayerInteractionManager {
     }
 
     public boolean tryMineBlock(BlockPos blockPos) {
-        if (this.gameMode.isCreative() && !this.player.getItemInMainHand().isEmpty() && this.player.getItemInMainHand().getItem() instanceof SwordItem) {
+        BlockState blockState = this.world.getBlockState(blockPos);
+        if (!this.player.getItemInMainHand().getItem().canMineBlock(blockState, this.world, blockPos, this.player)) {
             return false;
         }
 
-        BlockState blockState = this.world.getBlockState(blockPos);
         BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
         Block block = blockState.getBlock();
         if ((block instanceof CommandBlock || block instanceof StructureBlock) && !this.player.canUseMasterBlocks()) {
@@ -220,19 +216,13 @@ public class ServerPlayerInteractionManager {
             }
         }
 
-        this.world.doEvent(this.player, 2001, blockPos, Block.serialize(blockState));
         boolean bl = this.mineBlock(blockPos);
-        if (this.isCreative()) {
-            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(this.world, blockPos));
-        } else {
+        if (!this.isCreative()) {
             ItemStack itemStack2 = this.player.getItemInMainHand();
-            ItemStack itemStack3 = itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2.copy();
             boolean bl2 = this.player.canMineBlock(blockState);
-            if (!itemStack2.isEmpty()) {
-                itemStack2.mineBlock(this.world, blockState, blockPos, this.player);
-            }
-
+            itemStack2.mineBlock(this.world, blockState, blockPos, this.player);
             if (bl && bl2) {
+                ItemStack itemStack3 = itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2.copy();
                 blockState.getBlock().afterMinedByPlayer(this.world, this.player, blockPos, blockState, blockEntity, itemStack3);
             }
         }
@@ -250,10 +240,10 @@ public class ServerPlayerInteractionManager {
         }
 
         int i = itemStack.getSize();
-        int j = itemStack.getMetadata();
+        int j = itemStack.getDamage();
         InteractionResultHolder<ItemStack> interactionResultHolder = itemStack.startUsing(world, playerEntity, interactionHand);
         ItemStack itemStack2 = interactionResultHolder.getObject();
-        if (itemStack2 == itemStack && itemStack2.getSize() == i && itemStack2.getUseDuration() <= 0 && itemStack2.getMetadata() == j) {
+        if (itemStack2 == itemStack && itemStack2.getSize() == i && itemStack2.getUseDuration() <= 0 && itemStack2.getDamage() == j) {
             return interactionResultHolder.getResult();
         }
 
@@ -291,13 +281,14 @@ public class ServerPlayerInteractionManager {
         float g,
         float h
     ) {
+        BlockState blockState = world.getBlockState(blockPos);
         if (this.gameMode == GameMode.SPECTATOR) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof LockableMenuProvider) {
-                Block block = world.getBlockState(blockPos).getBlock();
+                Block block = blockState.getBlock();
                 LockableMenuProvider lockableMenuProvider = (LockableMenuProvider)blockEntity;
                 if (lockableMenuProvider instanceof ChestBlockEntity && block instanceof ChestBlock) {
-                    lockableMenuProvider = ((ChestBlock)block).getMenuProvider(world, blockPos);
+                    lockableMenuProvider = ((ChestBlock)block).getCombinedMenuProvider(blockState, world, blockPos, false);
                 }
 
                 if (lockableMenuProvider != null) {
@@ -311,37 +302,24 @@ public class ServerPlayerInteractionManager {
 
             return InteractionResult.PASS;
         } else {
-            if (!playerEntity.isSneaking() || playerEntity.getItemInMainHand().isEmpty() && playerEntity.getItemInOffHand().isEmpty()) {
-                BlockState blockState = world.getBlockState(blockPos);
-                if (blockState.getBlock().use(world, blockPos, blockState, playerEntity, interactionHand, direction, f, g, h)) {
-                    return InteractionResult.SUCCESS;
-                }
-            }
-
-            if (itemStack.isEmpty()) {
+            boolean bl = itemStack.isEmpty();
+            if ((!playerEntity.isSneaking() || bl && playerEntity.getItemInOffHand().isEmpty())
+                && blockState.use(world, blockPos, playerEntity, interactionHand, direction, f, g, h)) {
+                return InteractionResult.SUCCESS;
+            } else if (bl) {
                 return InteractionResult.PASS;
-            }
-
-            if (playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
+            } else if (playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
                 return InteractionResult.PASS;
-            }
-
-            if (itemStack.getItem() instanceof BlockItem && !playerEntity.canUseMasterBlocks()) {
-                Block block2 = ((BlockItem)itemStack.getItem()).getBlock();
-                if (block2 instanceof CommandBlock || block2 instanceof StructureBlock) {
-                    return InteractionResult.FAIL;
-                }
-            }
-
-            if (this.isCreative()) {
-                int i = itemStack.getMetadata();
-                int j = itemStack.getSize();
-                InteractionResult interactionResult = itemStack.useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);
-                itemStack.setDamage(i);
-                itemStack.setSize(j);
-                return interactionResult;
             } else {
-                return itemStack.useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);
+                ItemUseContext itemUseContext = new ItemUseContext(playerEntity, playerEntity.getItemInHand(interactionHand), blockPos, direction, f, g, h);
+                if (this.isCreative()) {
+                    int i = itemStack.getSize();
+                    InteractionResult interactionResult = itemStack.useOn(itemUseContext);
+                    itemStack.setSize(i);
+                    return interactionResult;
+                } else {
+                    return itemStack.useOn(itemUseContext);
+                }
             }
         }
     }

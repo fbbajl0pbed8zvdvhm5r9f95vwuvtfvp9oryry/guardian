@@ -22,6 +22,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.resource.AssetIndex;
+import net.minecraft.resource.pack.BuiltInPack;
 import net.minecraft.resource.pack.PackCompatibility;
 import net.minecraft.resource.pack.ZippedPack;
 import net.minecraft.resource.pack.metadata.PackMetadataSection;
@@ -40,7 +41,7 @@ import org.apache.logging.log4j.Logger;
 public class ResourcePacks implements RepositorySource {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
-    private final BuiltInResourcePack defaultPack;
+    private final BuiltInPack defaultPack;
     private final File serverPackDir;
     private final ReentrantLock lock = new ReentrantLock();
     @Nullable
@@ -65,7 +66,7 @@ public class ResourcePacks implements RepositorySource {
         }
     }
 
-    public BuiltInResourcePack getDefaultPack() {
+    public BuiltInPack getDefaultPack() {
         return this.defaultPack;
     }
 
@@ -73,9 +74,9 @@ public class ResourcePacks implements RepositorySource {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "17w46a");
+        map.put("X-Minecraft-Version", "17w47a");
         map.put("X-Minecraft-Pack-Format", String.valueOf(3));
-        map.put("User-Agent", "Minecraft Java/17w46a");
+        map.put("User-Agent", "Minecraft Java/17w47a");
         return map;
     }
 

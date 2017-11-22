@@ -2,8 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.LootInventoryBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -14,7 +13,7 @@ public class BonusChestFeature extends Feature {
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
         for (BlockState blockState = world.getBlockState(blockPos);
-            (blockState.getMaterial() == Material.AIR || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 1;
+            (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 1;
             blockState = world.getBlockState(blockPos)
         ) {
             blockPos = blockPos.down();
@@ -32,11 +31,7 @@ public class BonusChestFeature extends Feature {
             );
             if (world.isAir(blockPos2) && world.getBlockState(blockPos2.down()).isFullBlock()) {
                 world.setBlockState(blockPos2, Blocks.CHEST.defaultState(), 2);
-                BlockEntity blockEntity = world.getBlockEntity(blockPos2);
-                if (blockEntity instanceof ChestBlockEntity) {
-                    ((ChestBlockEntity)blockEntity).setLootTable(BuiltInLootTables.SPAWN_BONUS_CHEST, random.nextLong());
-                }
-
+                LootInventoryBlockEntity.setLootTable(world, random, blockPos2, BuiltInLootTables.SPAWN_BONUS_CHEST);
                 BlockPos blockPos3 = blockPos2.east();
                 BlockPos blockPos4 = blockPos2.west();
                 BlockPos blockPos5 = blockPos2.north();

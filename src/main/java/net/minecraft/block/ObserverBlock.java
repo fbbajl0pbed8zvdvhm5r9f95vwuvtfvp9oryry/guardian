@@ -5,7 +5,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -37,7 +37,11 @@ public class ObserverBlock extends FacingBlock {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    }
+
+    @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (blockState.get(POWERED)) {
             world.setBlockState(blockPos, blockState.set(POWERED, false), 2);
         } else {
@@ -49,20 +53,17 @@ public class ObserverBlock extends FacingBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-    }
-
-    public void neighborStateChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (!world.isClient && blockPos.offset(blockState.get(FACING)).equals(blockPos2)) {
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        if (blockState.get(FACING) == direction) {
             this.update(blockState, world, blockPos);
         }
+
+        return super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
 
     private void update(BlockState blockState, World world, BlockPos blockPos) {
-        if (!blockState.get(POWERED)) {
-            if (!world.hasScheduledTick(blockPos, this)) {
-                world.scheduleTick(blockPos, this, 2);
-            }
+        if (!world.hasScheduledTick(blockPos, this)) {
+            world.scheduleTick(blockPos, this, 2);
         }
     }
 
@@ -89,42 +90,26 @@ public class ObserverBlock extends FacingBlock {
     }
 
     @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        if (!world.isClient) {
-            if (blockState.get(POWERED)) {
-                this.tick(world, blockPos, blockState, world.random);
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState2.getBlock() != blockState.getBlock()) {
+            if (!world.isClient) {
+                this.update(blockState, world, blockPos);
             }
-
-            this.update(blockState, world, blockPos);
         }
     }
 
     @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        if (blockState.get(POWERED) && world.hasScheduledTick(blockPos, this)) {
-            this.updateNeighbors(world, blockPos, blockState.set(POWERED, false));
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            if (blockState.get(POWERED) && world.hasScheduledTick(blockPos, this)) {
+                this.updateNeighbors(world, blockPos, blockState.set(POWERED, false));
+            }
         }
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, Direction.nearest(blockPos, livingEntity).getOpposite());
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        int i = 0;
-        i |= blockState.get(FACING).getId();
-        if (blockState.get(POWERED)) {
-            i |= 8;
-        }
-
-        return i;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byId(i & 7));
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return this.defaultState().set(FACING, blockPlaceContext.getNearestLookingDirection().getOpposite().getOpposite());
     }
 }
 

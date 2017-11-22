@@ -6,13 +6,18 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.Property;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.resource.Identifier;
@@ -36,6 +41,7 @@ public class BlockStateParser {
     public static final SimpleCommandExceptionType UNCLOSED_PROPERTY_EXCEPTION = new SimpleCommandExceptionType(
         "argument.block.property.unclosed", "Expected closing ] for block state properties"
     );
+    private static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> NO_SUGGESTIONS = SuggestionsBuilder::buildFuture;
     private final StringReader reader;
     private final Map<Property<?>, Comparable<?>> properties = Maps.newHashMap();
     private Identifier id = new Identifier("");
@@ -43,8 +49,9 @@ public class BlockStateParser {
     private BlockState state;
     @Nullable
     private NbtCompound nbt;
+    private Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions = NO_SUGGESTIONS;
 
-    private BlockStateParser(StringReader stringReader) {
+    public BlockStateParser(StringReader stringReader) {
         this.reader = stringReader;
     }
 
@@ -59,6 +66,107 @@ public class BlockStateParser {
     @Nullable
     public NbtCompound getNbt() {
         return this.nbt;
+    }
+
+    public BlockStateParser parse(boolean bl) throws CommandSyntaxException {
+        this.suggestions = this::suggestBlockIdOrTag;
+        this.parseBlock();
+        this.suggestions = this::suggestStartPropertiesOrNbt;
+        if (this.reader.canRead() && this.reader.peek() == '[') {
+            this.parseProperties();
+            this.suggestions = this::suggestNbtStart;
+        }
+
+        if (bl && this.reader.canRead() && this.reader.peek() == '{') {
+            this.suggestions = NO_SUGGESTIONS;
+            this.parseNbt();
+        }
+
+        return this;
+    }
+
+    private CompletableFuture<Suggestions> suggestPropertyOrEnd(SuggestionsBuilder suggestionsBuilder) {
+        if (suggestionsBuilder.getRemaining().isEmpty()) {
+            suggestionsBuilder.suggest(String.valueOf(']'));
+        }
+
+        String string = suggestionsBuilder.getRemaining().toLowerCase();
+
+        for (Property<?> property : this.state.properties()) {
+            if (!this.properties.containsKey(property) && property.getName().startsWith(string)) {
+                suggestionsBuilder.suggest(property.getName());
+            }
+        }
+
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestProperty(SuggestionsBuilder suggestionsBuilder) {
+        String string = suggestionsBuilder.getRemaining().toLowerCase();
+
+        for (Property<?> property : this.state.properties()) {
+            if (!this.properties.containsKey(property) && property.getName().startsWith(string)) {
+                suggestionsBuilder.suggest(property.getName());
+            }
+        }
+
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestNbtStart(SuggestionsBuilder suggestionsBuilder) {
+        if (suggestionsBuilder.getRemaining().isEmpty() && this.state.getBlock().hasBlockEntity()) {
+            suggestionsBuilder.suggest(String.valueOf('{'));
+        }
+
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestPropertyValueSeparator(SuggestionsBuilder suggestionsBuilder) {
+        if (suggestionsBuilder.getRemaining().isEmpty()) {
+            suggestionsBuilder.suggest(String.valueOf('='));
+        }
+
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestNextPropertyOrEnd(SuggestionsBuilder suggestionsBuilder) {
+        if (suggestionsBuilder.getRemaining().isEmpty()) {
+            suggestionsBuilder.suggest(String.valueOf(']'));
+        }
+
+        if (suggestionsBuilder.getRemaining().isEmpty() && this.properties.size() < this.state.properties().size()) {
+            suggestionsBuilder.suggest(String.valueOf(','));
+        }
+
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private <T extends Comparable<T>> CompletableFuture<Suggestions> suggestValues(SuggestionsBuilder suggestionsBuilder, Property<T> property) {
+        String string = suggestionsBuilder.getRemaining().toLowerCase();
+
+        for (Comparable<T> comparable : property.values()) {
+            suggestionsBuilder.suggest(property.getName((T)comparable));
+        }
+
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestStartPropertiesOrNbt(SuggestionsBuilder suggestionsBuilder) {
+        if (suggestionsBuilder.getRemaining().isEmpty()) {
+            if (!this.state.getBlock().stateDefinition().properties().isEmpty()) {
+                suggestionsBuilder.suggest(String.valueOf('['));
+            }
+
+            if (this.state.getBlock().hasBlockEntity()) {
+                suggestionsBuilder.suggest(String.valueOf('{'));
+            }
+        }
+
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestBlockIdOrTag(SuggestionsBuilder suggestionsBuilder) {
+        return SuggestionProvider.suggestResource(Block.REGISTRY.m_0448370(), suggestionsBuilder, this.reader.getRemaining());
     }
 
     public void parseBlock() throws CommandSyntaxException {
@@ -76,6 +184,7 @@ public class BlockStateParser {
 
     public void parseProperties() throws CommandSyntaxException {
         this.reader.skip();
+        this.suggestions = this::suggestPropertyOrEnd;
 
         while (this.reader.canRead() && this.reader.peek() != ']') {
             int i = this.reader.getCursor();
@@ -91,16 +200,20 @@ public class BlockStateParser {
                 throw DUPLICATE_PROPERTY_EXCEPTION.createWithContext(this.reader, this.id.toString(), string);
             }
 
+            this.suggestions = this::suggestPropertyValueSeparator;
             if (!this.reader.canRead() || this.reader.peek() != '=') {
                 throw NO_VALUE_EXCEPTION.createWithContext(this.reader, this.id.toString(), string);
             }
 
             this.reader.skip();
+            this.suggestions = suggestionsBuilder -> this.suggestValues(suggestionsBuilder, property);
             int j = this.reader.getCursor();
             this.setValue(property, this.reader.readString(), j);
+            this.suggestions = this::suggestNextPropertyOrEnd;
             if (this.reader.canRead()) {
                 if (this.reader.peek() == ',') {
                     this.reader.skip();
+                    this.suggestions = this::suggestProperty;
                 } else {
                     if (this.reader.peek() != ']') {
                         continue;
@@ -132,24 +245,6 @@ public class BlockStateParser {
         }
     }
 
-    public static BlockStateParser m_8334189(StringReader stringReader) throws CommandSyntaxException {
-        return parse(stringReader, true);
-    }
-
-    public static BlockStateParser parse(StringReader stringReader, boolean bl) throws CommandSyntaxException {
-        BlockStateParser blockStateParser = new BlockStateParser(stringReader);
-        blockStateParser.parseBlock();
-        if (blockStateParser.reader.canRead() && blockStateParser.reader.peek() == '[') {
-            blockStateParser.parseProperties();
-        }
-
-        if (bl && blockStateParser.reader.canRead() && blockStateParser.reader.peek() == '{') {
-            blockStateParser.parseNbt();
-        }
-
-        return blockStateParser;
-    }
-
     public static String serialize(BlockState blockState, @Nullable NbtCompound nbtCompound) {
         StringBuilder stringBuilder = new StringBuilder(Block.REGISTRY.getKey(blockState.getBlock()).toString());
         if (!blockState.properties().isEmpty()) {
@@ -175,6 +270,10 @@ public class BlockStateParser {
         }
 
         return stringBuilder.toString();
+    }
+
+    public CompletableFuture<Suggestions> addSuggestions(SuggestionsBuilder suggestionsBuilder) {
+        return this.suggestions.apply(new SuggestionsBuilder(suggestionsBuilder.getInput(), suggestionsBuilder.getStart() + this.reader.getCursor()));
     }
 }
 

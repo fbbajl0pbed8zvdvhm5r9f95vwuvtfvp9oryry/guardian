@@ -3,10 +3,9 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class ElderGuardianSplitFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 700;
+public class ElderGuardianSplitFix extends DataFix {
+    public ElderGuardianSplitFix(int i) {
+        super(i);
     }
 
     @Override

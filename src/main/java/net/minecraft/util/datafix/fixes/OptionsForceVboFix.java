@@ -3,10 +3,9 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class OptionsForceVboFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 505;
+public class OptionsForceVboFix extends DataFix {
+    public OptionsForceVboFix(int i) {
+        super(i);
     }
 
     @Override

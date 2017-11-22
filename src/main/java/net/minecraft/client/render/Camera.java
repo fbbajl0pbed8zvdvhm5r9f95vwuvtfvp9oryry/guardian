@@ -65,7 +65,7 @@ public class Camera {
         if (blockState.getMaterial().isLiquid()) {
             float g = 0.0F;
             if (blockState.getBlock() instanceof LiquidBlock) {
-                g = LiquidBlock.getHeightLoss(blockState.get(LiquidBlock.LEVEL)) - 0.11111111F;
+                g = LiquidBlock.getHeightLoss(blockState) - 0.11111111F;
             }
 
             float h = blockPos.getY() + 1 - g;

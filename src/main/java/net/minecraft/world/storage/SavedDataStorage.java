@@ -2,6 +2,9 @@ package net.minecraft.world.storage;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -11,25 +14,25 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtShort;
+import net.minecraft.util.datafix.References;
 import net.minecraft.world.saveddata.SavedData;
 
 public class SavedDataStorage {
     private final WorldStorage storage;
     protected Map<String, SavedData> savedDataById = Maps.newHashMap();
     private final List<SavedData> savedData = Lists.newArrayList();
-    private final Map<String, Short> idCounts = Maps.newHashMap();
+    private final Object2IntMap<String> idCounts = new Object2IntOpenHashMap<>();
 
     public SavedDataStorage(WorldStorage worldStorage) {
         this.storage = worldStorage;
+        this.idCounts.defaultReturnValue(-1);
         this.loadIdCounts();
     }
 
     @Nullable
-    public SavedData load(Class<? extends SavedData> class_, String string) {
-        SavedData savedData = this.savedDataById.get(string);
+    public <T extends SavedData> T load(Class<T> class_, String string) {
+        T savedData = (T)this.savedDataById.get(string);
         if (savedData != null) {
             return savedData;
         }
@@ -39,15 +42,15 @@ public class SavedDataStorage {
                 File file = this.storage.getDataFile(string);
                 if (file != null && file.exists()) {
                     try {
-                        savedData = class_.getConstructor(String.class).newInstance(string);
+                        savedData = (T)class_.getConstructor(String.class).newInstance(string);
                     } catch (Exception exception) {
                         throw new RuntimeException("Failed to instantiate " + class_, exception);
                     }
 
-                    FileInputStream fileInputStream = new FileInputStream(file);
-                    NbtCompound nbtCompound = NbtIo.readCompressed(fileInputStream);
-                    fileInputStream.close();
-                    savedData.readNbt(nbtCompound.getCompound("data"));
+                    try (FileInputStream fileInputStream = new FileInputStream(file)) {
+                        NbtCompound nbtCompound = this.storage.getDataFixer().run(References.f_7725569, NbtIo.readCompressed(fileInputStream));
+                        savedData.readNbt(nbtCompound.getCompound("data"));
+                    }
                 }
             } catch (Exception exception2) {
                 exception2.printStackTrace();
@@ -84,7 +87,7 @@ public class SavedDataStorage {
     private void save(SavedData savedData) {
         if (this.storage != null) {
             try {
-                File file = this.storage.getDataFile(savedData.id);
+                File file = this.storage.getDataFile(savedData.getId());
                 if (file != null) {
                     NbtCompound nbtCompound = new NbtCompound();
                     nbtCompound.put("data", savedData.writeNbt(new NbtCompound()));
@@ -112,11 +115,8 @@ public class SavedDataStorage {
                 dataInputStream.close();
 
                 for (String string : nbtCompound.getKeys()) {
-                    NbtElement nbtElement = nbtCompound.get(string);
-                    if (nbtElement instanceof NbtShort) {
-                        NbtShort nbtShort = (NbtShort)nbtElement;
-                        short s = nbtShort.getShort();
-                        this.idCounts.put(string, s);
+                    if (nbtCompound.contains(string, 99)) {
+                        this.idCounts.put(string, nbtCompound.getInt(string));
                     }
                 }
             }
@@ -126,16 +126,10 @@ public class SavedDataStorage {
     }
 
     public int getNextCount(String string) {
-        Short short_ = this.idCounts.get(string);
-        if (short_ == null) {
-            short_ = (short)0;
-        } else {
-            short_ = (short)(short_ + 1);
-        }
-
-        this.idCounts.put(string, short_);
+        int i = this.idCounts.getInt(string) + 1;
+        this.idCounts.put(string, i);
         if (this.storage == null) {
-            return short_;
+            return i;
         }
 
         try {
@@ -143,8 +137,8 @@ public class SavedDataStorage {
             if (file != null) {
                 NbtCompound nbtCompound = new NbtCompound();
 
-                for (String string2 : this.idCounts.keySet()) {
-                    nbtCompound.putShort(string2, this.idCounts.get(string2));
+                for (Entry<String> entry : this.idCounts.object2IntEntrySet()) {
+                    nbtCompound.putInt(entry.getKey(), entry.getIntValue());
                 }
 
                 DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));
@@ -155,7 +149,7 @@ public class SavedDataStorage {
             exception.printStackTrace();
         }
 
-        return short_;
+        return i;
     }
 }
 

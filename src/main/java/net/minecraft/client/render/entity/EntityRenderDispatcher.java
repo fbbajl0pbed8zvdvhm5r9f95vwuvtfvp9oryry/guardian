@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
@@ -261,7 +260,7 @@ public class EntityRenderDispatcher {
         if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
             BlockState blockState = world.getBlockState(new BlockPos(entity));
             Block block = blockState.getBlock();
-            if (block == Blocks.BED) {
+            if (block instanceof BedBlock) {
                 int i = blockState.get(BedBlock.FACING).getIdHorizontal();
                 this.cameraYaw = i * 90 + 180;
                 this.cameraPitch = 0.0F;

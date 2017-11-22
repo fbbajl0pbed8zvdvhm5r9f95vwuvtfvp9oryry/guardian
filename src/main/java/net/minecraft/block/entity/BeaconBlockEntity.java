@@ -112,12 +112,13 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
 
         for (int m = j + 1; m < 256; m++) {
             BlockState blockState = this.world.getBlockState(mutable.set(i, m, k));
+            Block block = blockState.getBlock();
             float[] fs;
-            if (blockState.getBlock() == Blocks.STAINED_GLASS) {
-                fs = blockState.get(StainedGlassBlock.COLOR).getTextureDiffuseColors();
+            if (block instanceof StainedGlassBlock) {
+                fs = ((StainedGlassBlock)block).getColor().getTextureDiffuseColors();
             } else {
-                if (blockState.getBlock() != Blocks.STAINED_GLASS_PANE) {
-                    if (blockState.getOpacity() >= 15 && blockState.getBlock() != Blocks.BEDROCK) {
+                if (!(block instanceof StainedGlassPaneBlock)) {
+                    if (blockState.getOpacity() >= 15 && block != Blocks.BEDROCK) {
                         this.active = false;
                         this.beamSections.clear();
                         break;
@@ -127,7 +128,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
                     continue;
                 }
 
-                fs = blockState.get(StainedGlassPaneBlock.COLOR).getTextureDiffuseColors();
+                fs = ((StainedGlassPaneBlock)block).getColor().getTextureDiffuseColors();
             }
 
             if (!bl) {
@@ -157,8 +158,8 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
 
                 for (int p = i - n; p <= i + n && bl2; p++) {
                     for (int q = k - n; q <= k + n; q++) {
-                        Block block = this.world.getBlockState(new BlockPos(p, o, q)).getBlock();
-                        if (block != Blocks.EMERALD_BLOCK && block != Blocks.GOLD_BLOCK && block != Blocks.DIAMOND_BLOCK && block != Blocks.IRON_BLOCK) {
+                        Block block2 = this.world.getBlockState(new BlockPos(p, o, q)).getBlock();
+                        if (block2 != Blocks.EMERALD_BLOCK && block2 != Blocks.GOLD_BLOCK && block2 != Blocks.DIAMOND_BLOCK && block2 != Blocks.IRON_BLOCK) {
                             bl2 = false;
                             break;
                         }

@@ -98,7 +98,7 @@ public class LiquidDripParticle extends Particle {
         if (material.isLiquid() || material.isSolid()) {
             double d = 0.0;
             if (blockState.getBlock() instanceof LiquidBlock) {
-                d = LiquidBlock.getHeightLoss(blockState.get(LiquidBlock.LEVEL));
+                d = LiquidBlock.getHeightLoss(blockState);
             }
 
             double e = MathHelper.floor(this.y) + 1 - d;

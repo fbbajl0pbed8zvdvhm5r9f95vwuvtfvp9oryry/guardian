@@ -1,85 +1,76 @@
 package net.minecraft.item;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.text.Formatting;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.util.StringSerializable;
 
 public enum DyeColor implements StringSerializable {
-    WHITE(0, 15, "white", "white", 16383998, Formatting.WHITE),
-    ORANGE(1, 14, "orange", "orange", 16351261, Formatting.GOLD),
-    MAGENTA(2, 13, "magenta", "magenta", 13061821, Formatting.AQUA),
-    LIGHT_BLUE(3, 12, "light_blue", "lightBlue", 3847130, Formatting.BLUE),
-    YELLOW(4, 11, "yellow", "yellow", 16701501, Formatting.YELLOW),
-    LIME(5, 10, "lime", "lime", 8439583, Formatting.GREEN),
-    PINK(6, 9, "pink", "pink", 15961002, Formatting.LIGHT_PURPLE),
-    GRAY(7, 8, "gray", "gray", 4673362, Formatting.DARK_GRAY),
-    SILVER(8, 7, "silver", "silver", 10329495, Formatting.GRAY),
-    CYAN(9, 6, "cyan", "cyan", 1481884, Formatting.DARK_AQUA),
-    PURPLE(10, 5, "purple", "purple", 8991416, Formatting.DARK_PURPLE),
-    BLUE(11, 4, "blue", "blue", 3949738, Formatting.DARK_BLUE),
-    BROWN(12, 3, "brown", "brown", 8606770, Formatting.GOLD),
-    GREEN(13, 2, "green", "green", 6192150, Formatting.DARK_GREEN),
-    RED(14, 1, "red", "red", 11546150, Formatting.DARK_RED),
-    BLACK(15, 0, "black", "black", 1908001, Formatting.BLACK);
+    WHITE(0, "white", 16383998, MapColor.WHITE, 15790320),
+    ORANGE(1, "orange", 16351261, MapColor.ORANGE, 15435844),
+    MAGENTA(2, "magenta", 13061821, MapColor.MAGENTA, 12801229),
+    LIGHT_BLUE(3, "light_blue", 3847130, MapColor.LIGHT_BLUE, 6719955),
+    YELLOW(4, "yellow", 16701501, MapColor.YELLOW, 14602026),
+    LIME(5, "lime", 8439583, MapColor.LIME, 4312372),
+    PINK(6, "pink", 15961002, MapColor.PINK, 14188952),
+    GRAY(7, "gray", 4673362, MapColor.GRAY, 4408131),
+    SILVER(8, "light_gray", 10329495, MapColor.LIGHT_GRAY, 11250603),
+    CYAN(9, "cyan", 1481884, MapColor.CYAN, 2651799),
+    PURPLE(10, "purple", 8991416, MapColor.PURPLE, 8073150),
+    BLUE(11, "blue", 3949738, MapColor.BLUE, 2437522),
+    BROWN(12, "brown", 8606770, MapColor.BROWN, 5320730),
+    GREEN(13, "green", 6192150, MapColor.GREEN, 3887386),
+    RED(14, "red", 11546150, MapColor.RED, 11743532),
+    BLACK(15, "black", 1908001, MapColor.BLACK, 1973019);
 
     private static final DyeColor[] BY_ID = new DyeColor[values().length];
-    private static final DyeColor[] BY_METADATA = new DyeColor[values().length];
+    private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(values().length);
     private final int id;
-    private final int metadata;
     private final String key;
-    private final String name;
+    private final MapColor mapColor;
     private final int textureDiffuseColorRGB;
-    private final int textureDiffuseColor;
+    private final int textureDiffuseColorBGR;
     private final float[] textureDiffuseColors;
-    private final Formatting formatting;
+    private final int fireworkColor;
 
-    DyeColor(int i, int j, String string, String string2, int k, Formatting formatting) {
+    DyeColor(int i, String string, int j, MapColor mapColor, int k) {
         this.id = i;
-        this.metadata = j;
         this.key = string;
-        this.name = string2;
-        this.textureDiffuseColorRGB = k;
-        this.formatting = formatting;
-        int l = (k & 0xFF0000) >> 16;
-        int m = (k & 0xFF00) >> 8;
-        int n = (k & 0xFF) >> 0;
-        this.textureDiffuseColor = n << 16 | m << 8 | l << 0;
+        this.textureDiffuseColorRGB = j;
+        this.mapColor = mapColor;
+        int l = (j & 0xFF0000) >> 16;
+        int m = (j & 0xFF00) >> 8;
+        int n = (j & 0xFF) >> 0;
+        this.textureDiffuseColorBGR = n << 16 | m << 8 | l << 0;
         this.textureDiffuseColors = new float[]{l / 255.0F, m / 255.0F, n / 255.0F};
+        this.fireworkColor = k;
     }
 
     public int getId() {
         return this.id;
     }
 
-    public int getMetadata() {
-        return this.metadata;
-    }
-
-    @Environment(EnvType.CLIENT)
     public String getKey() {
         return this.key;
     }
 
-    public String getName() {
-        return this.name;
+    @Environment(EnvType.CLIENT)
+    public int getTextureDiffuseColor() {
+        return this.textureDiffuseColorBGR;
     }
 
     public float[] getTextureDiffuseColors() {
         return this.textureDiffuseColors;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getTextureDiffuseColor() {
-        return this.textureDiffuseColor;
+    public MapColor getMapColor() {
+        return this.mapColor;
     }
 
-    public static DyeColor byMetadata(int i) {
-        if (i < 0 || i >= BY_METADATA.length) {
-            i = 0;
-        }
-
-        return BY_METADATA[i];
+    public int getFireworkColor() {
+        return this.fireworkColor;
     }
 
     public static DyeColor byId(int i) {
@@ -90,9 +81,15 @@ public enum DyeColor implements StringSerializable {
         return BY_ID[i];
     }
 
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static DyeColor byFireworkColor(int i) {
+        return BY_FIREWORK_COLOR.get(i);
+    }
+
     @Override
     public String toString() {
-        return this.name;
+        return this.key;
     }
 
     @Override
@@ -103,7 +100,7 @@ public enum DyeColor implements StringSerializable {
     static {
         for (DyeColor dyeColor : values()) {
             BY_ID[dyeColor.getId()] = dyeColor;
-            BY_METADATA[dyeColor.getMetadata()] = dyeColor;
+            BY_FIREWORK_COLOR.put(dyeColor.fireworkColor, dyeColor);
         }
     }
 }

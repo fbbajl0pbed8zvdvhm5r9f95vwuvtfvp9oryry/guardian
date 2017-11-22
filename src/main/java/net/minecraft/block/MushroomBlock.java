@@ -1,255 +1,98 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.StringSerializable;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class MushroomBlock extends Block {
-    public static final EnumProperty<MushroomBlock.Variant> VARIANT = EnumProperty.of("variant", MushroomBlock.Variant.class);
+    public static final BooleanProperty NORTH = BooleanProperty.of("north");
+    public static final BooleanProperty EAST = BooleanProperty.of("east");
+    public static final BooleanProperty SOUTH = BooleanProperty.of("south");
+    public static final BooleanProperty WEST = BooleanProperty.of("west");
+    public static final BooleanProperty UP = BooleanProperty.of("up");
+    public static final BooleanProperty DOWN = BooleanProperty.of("down");
+    private static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = Maps.newEnumMap(Direction.class);
+    @Nullable
     private final Block plant;
 
-    public MushroomBlock(Material material, MapColor mapColor, Block block) {
+    public MushroomBlock(Material material, MapColor mapColor, @Nullable Block block) {
         super(material, mapColor);
-        this.setDefaultState(this.stateDefinition.any().set(VARIANT, MushroomBlock.Variant.ALL_OUTSIDE));
         this.plant = block;
+        this.setDefaultState(this.stateDefinition.any().set(NORTH, true).set(EAST, true).set(SOUTH, true).set(WEST, true).set(UP, true).set(DOWN, true));
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
-        return Math.max(0, random.nextInt(10) - 7);
+    public int getBaseDropCount(BlockState blockState, Random random) {
+        return Math.max(0, random.nextInt(9) - 6);
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        switch ((MushroomBlock.Variant)blockState.get(VARIANT)) {
-            case ALL_STEM:
-                return MapColor.WEB;
-            case ALL_INSIDE:
-                return MapColor.SAND;
-            case STEM:
-                return MapColor.SAND;
-            default:
-                return super.getMapColor(blockState, worldView, blockPos);
-        }
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return this.plant == null ? Items.AIR : Item.byBlock(this.plant);
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
-        return Item.byBlock(this.plant);
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        World world = blockPlaceContext.getWorld();
+        BlockPos blockPos = blockPlaceContext.getPos();
+        return this.defaultState()
+            .set(DOWN, this != world.getBlockState(blockPos.down()).getBlock())
+            .set(UP, this != world.getBlockState(blockPos.up()).getBlock())
+            .set(NORTH, this != world.getBlockState(blockPos.north()).getBlock())
+            .set(EAST, this != world.getBlockState(blockPos.east()).getBlock())
+            .set(SOUTH, this != world.getBlockState(blockPos.south()).getBlock())
+            .set(WEST, this != world.getBlockState(blockPos.west()).getBlock());
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(this.plant);
-    }
-
-    @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState();
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(VARIANT, MushroomBlock.Variant.byId(i));
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(VARIANT).getId();
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return blockState2.getBlock() == this ? blockState.set(PROPERTIES_BY_DIRECTION.get(direction), false) : blockState;
     }
 
     @Override
     public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
-        switch (blockRotation) {
-            case CLOCKWISE_180:
-                switch ((MushroomBlock.Variant)blockState.get(VARIANT)) {
-                    case STEM:
-                        break;
-                    case NORTH_WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_EAST);
-                    case NORTH:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH);
-                    case NORTH_EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_WEST);
-                    case WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.EAST);
-                    case EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.WEST);
-                    case SOUTH_WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_EAST);
-                    case SOUTH:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH);
-                    case SOUTH_EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_WEST);
-                    default:
-                        return blockState;
-                }
-            case COUNTERCLOCKWISE_90:
-                switch ((MushroomBlock.Variant)blockState.get(VARIANT)) {
-                    case STEM:
-                        break;
-                    case NORTH_WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_WEST);
-                    case NORTH:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.WEST);
-                    case NORTH_EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_WEST);
-                    case WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH);
-                    case EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH);
-                    case SOUTH_WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_EAST);
-                    case SOUTH:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.EAST);
-                    case SOUTH_EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_EAST);
-                    default:
-                        return blockState;
-                }
-            case CLOCKWISE_90:
-                switch ((MushroomBlock.Variant)blockState.get(VARIANT)) {
-                    case STEM:
-                        break;
-                    case NORTH_WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_EAST);
-                    case NORTH:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.EAST);
-                    case NORTH_EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_EAST);
-                    case WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH);
-                    case EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH);
-                    case SOUTH_WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_WEST);
-                    case SOUTH:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.WEST);
-                    case SOUTH_EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_WEST);
-                    default:
-                        return blockState;
-                }
-            default:
-                return blockState;
-        }
+        return blockState.set(PROPERTIES_BY_DIRECTION.get(blockRotation.apply(Direction.NORTH)), blockState.get(NORTH))
+            .set(PROPERTIES_BY_DIRECTION.get(blockRotation.apply(Direction.SOUTH)), blockState.get(SOUTH))
+            .set(PROPERTIES_BY_DIRECTION.get(blockRotation.apply(Direction.EAST)), blockState.get(EAST))
+            .set(PROPERTIES_BY_DIRECTION.get(blockRotation.apply(Direction.WEST)), blockState.get(WEST))
+            .set(PROPERTIES_BY_DIRECTION.get(blockRotation.apply(Direction.UP)), blockState.get(UP))
+            .set(PROPERTIES_BY_DIRECTION.get(blockRotation.apply(Direction.DOWN)), blockState.get(DOWN));
     }
 
     @Override
     public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
-        MushroomBlock.Variant variant = blockState.get(VARIANT);
-        switch (blockMirror) {
-            case LEFT_RIGHT:
-                switch (variant) {
-                    case NORTH_WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_WEST);
-                    case NORTH:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH);
-                    case NORTH_EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_EAST);
-                    case WEST:
-                    case EAST:
-                    default:
-                        return super.mirror(blockState, blockMirror);
-                    case SOUTH_WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_WEST);
-                    case SOUTH:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH);
-                    case SOUTH_EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_EAST);
-                }
-            case FRONT_BACK:
-                switch (variant) {
-                    case NORTH_WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_EAST);
-                    case NORTH:
-                    case SOUTH:
-                    default:
-                        break;
-                    case NORTH_EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_WEST);
-                    case WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.EAST);
-                    case EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.WEST);
-                    case SOUTH_WEST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_EAST);
-                    case SOUTH_EAST:
-                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_WEST);
-                }
-        }
-
-        return super.mirror(blockState, blockMirror);
+        return blockState.set(PROPERTIES_BY_DIRECTION.get(blockMirror.apply(Direction.NORTH)), blockState.get(NORTH))
+            .set(PROPERTIES_BY_DIRECTION.get(blockMirror.apply(Direction.SOUTH)), blockState.get(SOUTH))
+            .set(PROPERTIES_BY_DIRECTION.get(blockMirror.apply(Direction.EAST)), blockState.get(EAST))
+            .set(PROPERTIES_BY_DIRECTION.get(blockMirror.apply(Direction.WEST)), blockState.get(WEST))
+            .set(PROPERTIES_BY_DIRECTION.get(blockMirror.apply(Direction.UP)), blockState.get(UP))
+            .set(PROPERTIES_BY_DIRECTION.get(blockMirror.apply(Direction.DOWN)), blockState.get(DOWN));
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, VARIANT);
+        return new StateDefinition(this, UP, DOWN, NORTH, EAST, SOUTH, WEST);
     }
 
-    public enum Variant implements StringSerializable {
-        NORTH_WEST(1, "north_west"),
-        NORTH(2, "north"),
-        NORTH_EAST(3, "north_east"),
-        WEST(4, "west"),
-        CENTER(5, "center"),
-        EAST(6, "east"),
-        SOUTH_WEST(7, "south_west"),
-        SOUTH(8, "south"),
-        SOUTH_EAST(9, "south_east"),
-        STEM(10, "stem"),
-        ALL_INSIDE(0, "all_inside"),
-        ALL_OUTSIDE(14, "all_outside"),
-        ALL_STEM(15, "all_stem");
-
-        private static final MushroomBlock.Variant[] BY_ID = new MushroomBlock.Variant[16];
-        private final int id;
-        private final String key;
-
-        Variant(int i, String string) {
-            this.id = i;
-            this.key = string;
-        }
-
-        public int getId() {
-            return this.id;
-        }
-
-        @Override
-        public String toString() {
-            return this.key;
-        }
-
-        public static MushroomBlock.Variant byId(int i) {
-            if (i < 0 || i >= BY_ID.length) {
-                i = 0;
-            }
-
-            MushroomBlock.Variant variant = BY_ID[i];
-            return variant == null ? BY_ID[0] : variant;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.key;
-        }
-
-        static {
-            for (MushroomBlock.Variant variant : values()) {
-                BY_ID[variant.getId()] = variant;
-            }
-        }
+    static {
+        PROPERTIES_BY_DIRECTION.put(Direction.NORTH, NORTH);
+        PROPERTIES_BY_DIRECTION.put(Direction.EAST, EAST);
+        PROPERTIES_BY_DIRECTION.put(Direction.SOUTH, SOUTH);
+        PROPERTIES_BY_DIRECTION.put(Direction.WEST, WEST);
+        PROPERTIES_BY_DIRECTION.put(Direction.UP, UP);
+        PROPERTIES_BY_DIRECTION.put(Direction.DOWN, DOWN);
     }
 }
 

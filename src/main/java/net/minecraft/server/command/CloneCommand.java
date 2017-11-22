@@ -327,7 +327,7 @@ public class CloneCommand {
             }
 
             for (CloneCommand.ClonedBlock clonedBlock4 : list5) {
-                serverWorld.onBlockChanged(clonedBlock4.dstPos, clonedBlock4.state.getBlock(), false);
+                serverWorld.onBlockChanged(clonedBlock4.dstPos, clonedBlock4.state.getBlock());
             }
 
             List<ScheduledTick> list6 = serverWorld.getScheduledTicks(structureBox, false);

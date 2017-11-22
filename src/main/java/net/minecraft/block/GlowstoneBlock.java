@@ -9,6 +9,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class GlowstoneBlock extends Block {
@@ -18,17 +19,17 @@ public class GlowstoneBlock extends Block {
     }
 
     @Override
-    public int getDropCount(int i, Random random) {
-        return MathHelper.clamp(this.getBaseDropCount(random) + random.nextInt(i + 1), 1, 4);
+    public int getDropCount(BlockState blockState, int i, World world, BlockPos blockPos, Random random) {
+        return MathHelper.clamp(this.getBaseDropCount(blockState, random) + random.nextInt(i + 1), 1, 4);
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
+    public int getBaseDropCount(BlockState blockState, Random random) {
         return 2 + random.nextInt(3);
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.GLOWSTONE_DUST;
     }
 

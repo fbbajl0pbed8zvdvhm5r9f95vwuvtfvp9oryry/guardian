@@ -126,6 +126,14 @@ public class NbtCompound extends NbtElement {
         this.elements.put(string, new NbtIntArray(is));
     }
 
+    public void putIntArray(String string, List<Integer> list) {
+        this.elements.put(string, new NbtIntArray(list));
+    }
+
+    public void putLongArray(String string, long[] ls) {
+        this.elements.put(string, new NbtLongArray(ls));
+    }
+
     public void putBoolean(String string, boolean bl) {
         this.putByte(string, (byte)(bl ? 1 : 0));
     }
@@ -251,6 +259,18 @@ public class NbtCompound extends NbtElement {
         }
 
         return new int[0];
+    }
+
+    public long[] getLongArray(String string) {
+        try {
+            if (this.contains(string, 12)) {
+                return ((NbtLongArray)this.elements.get(string)).getLongArray();
+            }
+        } catch (ClassCastException classCastException) {
+            throw new CrashException(this.createCrashReport(string, 12, classCastException));
+        }
+
+        return new long[0];
     }
 
     public NbtCompound getCompound(String string) {

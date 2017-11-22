@@ -7,6 +7,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -33,6 +34,15 @@ public class SavedMapData extends SavedData {
         super(string);
     }
 
+    public void update(int i, int j, int k, boolean bl, boolean bl2, int l) {
+        this.scale = (byte)k;
+        this.updateCenter(i, j, this.scale);
+        this.dimension = (byte)l;
+        this.trackingPosition = bl;
+        this.unlimitedTracking = bl2;
+        this.isDirty();
+    }
+
     public void updateCenter(double d, double e, int i) {
         int j = 128 * (1 << i);
         int k = MathHelper.floor((d + 64.0) / j);
@@ -46,36 +56,12 @@ public class SavedMapData extends SavedData {
         this.dimension = nbtCompound.getByte("dimension");
         this.centerX = nbtCompound.getInt("xCenter");
         this.centerZ = nbtCompound.getInt("zCenter");
-        this.scale = nbtCompound.getByte("scale");
-        this.scale = (byte)MathHelper.clamp(this.scale, 0, 4);
-        if (nbtCompound.contains("trackingPosition", 1)) {
-            this.trackingPosition = nbtCompound.getBoolean("trackingPosition");
-        } else {
-            this.trackingPosition = true;
-        }
-
+        this.scale = (byte)MathHelper.clamp(nbtCompound.getByte("scale"), 0, 4);
+        this.trackingPosition = !nbtCompound.contains("trackingPosition", 1) || nbtCompound.getBoolean("trackingPosition");
         this.unlimitedTracking = nbtCompound.getBoolean("unlimitedTracking");
-        int i = nbtCompound.getShort("width");
-        int j = nbtCompound.getShort("height");
-        if (i == 128 && j == 128) {
-            this.colors = nbtCompound.getByteArray("colors");
-        } else {
-            byte[] bs = nbtCompound.getByteArray("colors");
+        this.colors = nbtCompound.getByteArray("colors");
+        if (this.colors.length != 16384) {
             this.colors = new byte[16384];
-            int k = (128 - i) / 2;
-            int l = (128 - j) / 2;
-
-            for (int m = 0; m < j; m++) {
-                int n = m + l;
-                if (n >= 0 || n < 128) {
-                    for (int o = 0; o < i; o++) {
-                        int p = o + k;
-                        if (p >= 0 || p < 128) {
-                            this.colors[p + n * 128] = bs[o + m * i];
-                        }
-                    }
-                }
-            }
         }
     }
 
@@ -85,8 +71,6 @@ public class SavedMapData extends SavedData {
         nbtCompound.putInt("xCenter", this.centerX);
         nbtCompound.putInt("zCenter", this.centerZ);
         nbtCompound.putByte("scale", this.scale);
-        nbtCompound.putShort("width", (short)128);
-        nbtCompound.putShort("height", (short)128);
         nbtCompound.putByteArray("colors", this.colors);
         nbtCompound.putBoolean("trackingPosition", this.trackingPosition);
         nbtCompound.putBoolean("unlimitedTracking", this.unlimitedTracking);
@@ -131,19 +115,20 @@ public class SavedMapData extends SavedData {
             );
         }
 
-        if (itemStack.hasNbt() && itemStack.getNbt().contains("Decorations", 9)) {
-            NbtList nbtList = itemStack.getNbt().getList("Decorations", 10);
+        NbtCompound nbtCompound = itemStack.getNbt();
+        if (nbtCompound != null && nbtCompound.contains("Decorations", 9)) {
+            NbtList nbtList = nbtCompound.getList("Decorations", 10);
 
             for (int j = 0; j < nbtList.size(); j++) {
-                NbtCompound nbtCompound = nbtList.getCompound(j);
-                if (!this.decorations.containsKey(nbtCompound.getString("id"))) {
+                NbtCompound nbtCompound2 = nbtList.getCompound(j);
+                if (!this.decorations.containsKey(nbtCompound2.getString("id"))) {
                     this.addDecoration(
-                        MapDecoration.Type.byId(nbtCompound.getByte("type")),
+                        MapDecoration.Type.byId(nbtCompound2.getByte("type")),
                         playerEntity.world,
-                        nbtCompound.getString("id"),
-                        nbtCompound.getDouble("x"),
-                        nbtCompound.getDouble("z"),
-                        nbtCompound.getDouble("rot")
+                        nbtCompound2.getString("id"),
+                        nbtCompound2.getDouble("x"),
+                        nbtCompound2.getDouble("z"),
+                        nbtCompound2.getDouble("rot")
                     );
                 }
             }
@@ -233,7 +218,7 @@ public class SavedMapData extends SavedData {
     }
 
     public void markDirty(int i, int j) {
-        super.markDirty();
+        this.markDirty();
 
         for (SavedMapData.Holder holder : this.holders) {
             holder.markDirty(i, j);
@@ -270,7 +255,7 @@ public class SavedMapData extends SavedData {
             if (this.dirty) {
                 this.dirty = false;
                 return new MapDataS2CPacket(
-                    itemStack.getMetadata(),
+                    FilledMapItem.getMapId(itemStack),
                     SavedMapData.this.scale,
                     SavedMapData.this.trackingPosition,
                     SavedMapData.this.decorations.values(),
@@ -283,7 +268,7 @@ public class SavedMapData extends SavedData {
             } else {
                 return this.ticks++ % 5 == 0
                     ? new MapDataS2CPacket(
-                        itemStack.getMetadata(),
+                        FilledMapItem.getMapId(itemStack),
                         SavedMapData.this.scale,
                         SavedMapData.this.trackingPosition,
                         SavedMapData.this.decorations.values(),

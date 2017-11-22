@@ -1,27 +1,24 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -31,29 +28,24 @@ public class StairsBlock extends Block {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final EnumProperty<StairsBlock.Half> HALF = EnumProperty.of("half", StairsBlock.Half.class);
     public static final EnumProperty<StairsBlock.Shape> SHAPE = EnumProperty.of("shape", StairsBlock.Shape.class);
-    protected static final Box TOP_BASE_SHAPE = new Box(0.0, 0.5, 0.0, 1.0, 1.0, 1.0);
-    protected static final Box BOTTOM_WEST_SHAPE = new Box(0.0, 0.5, 0.0, 0.5, 1.0, 1.0);
-    protected static final Box BOTTOM_EAST_SHAPE = new Box(0.5, 0.5, 0.0, 1.0, 1.0, 1.0);
-    protected static final Box BOTTOM_NORTH_SHAPE = new Box(0.0, 0.5, 0.0, 1.0, 1.0, 0.5);
-    protected static final Box BOTTOM_SOUTH_SHAPE = new Box(0.0, 0.5, 0.5, 1.0, 1.0, 1.0);
-    protected static final Box BOTTOM_NORTH_WEST_SHAPE = new Box(0.0, 0.5, 0.0, 0.5, 1.0, 0.5);
-    protected static final Box BOTTOM_NORTH_EAST_SHAPE = new Box(0.5, 0.5, 0.0, 1.0, 1.0, 0.5);
-    protected static final Box BOTTOM_SOUTH_WEST_SHAPE = new Box(0.0, 0.5, 0.5, 0.5, 1.0, 1.0);
-    protected static final Box BOTTOM_SOUTH_EAST_SHAPE = new Box(0.5, 0.5, 0.5, 1.0, 1.0, 1.0);
-    protected static final Box BOTTOM_BASE_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
-    protected static final Box TOP_WEST_SHAPE = new Box(0.0, 0.0, 0.0, 0.5, 0.5, 1.0);
-    protected static final Box TOP_EAST_SHAPE = new Box(0.5, 0.0, 0.0, 1.0, 0.5, 1.0);
-    protected static final Box TOP_NORTH_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.5, 0.5);
-    protected static final Box TOP_SOUTH_SHAPE = new Box(0.0, 0.0, 0.5, 1.0, 0.5, 1.0);
-    protected static final Box TOP_NORTH_WEST_SHAPE = new Box(0.0, 0.0, 0.0, 0.5, 0.5, 0.5);
-    protected static final Box TOP_NORTH_EAST_SHAPE = new Box(0.5, 0.0, 0.0, 1.0, 0.5, 0.5);
-    protected static final Box TOP_SOUTH_WEST_SHAPE = new Box(0.0, 0.0, 0.5, 0.5, 0.5, 1.0);
-    protected static final Box TOP_SOUTH_EAST_SHAPE = new Box(0.5, 0.0, 0.5, 1.0, 0.5, 1.0);
+    protected static final VoxelShape TOP_BASE_SHAPE = SlabBlock.TOP_SHAPE;
+    protected static final VoxelShape BOTTOM_BASE_SHAPE = SlabBlock.BOTTOM_SHAPE;
+    protected static final VoxelShape TOP_NORTH_WEST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.5, 0.5, 0.5);
+    protected static final VoxelShape TOP_SOUTH_WEST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.5, 0.5, 0.5, 1.0);
+    protected static final VoxelShape BOTTOM_NORTH_WEST_SHAPE = VoxelShapes.block(0.0, 0.5, 0.0, 0.5, 1.0, 0.5);
+    protected static final VoxelShape BOTTOM_SOUTH_WEST_SHAPE = VoxelShapes.block(0.0, 0.5, 0.5, 0.5, 1.0, 1.0);
+    protected static final VoxelShape TOP_NORTH_EAST_SHAPE = VoxelShapes.block(0.5, 0.0, 0.0, 1.0, 0.5, 0.5);
+    protected static final VoxelShape TOP_SOUTH_EAST_SHAPE = VoxelShapes.block(0.5, 0.0, 0.5, 1.0, 0.5, 1.0);
+    protected static final VoxelShape BOTTOM_NORTH_EAST_SHAPE = VoxelShapes.block(0.5, 0.5, 0.0, 1.0, 1.0, 0.5);
+    protected static final VoxelShape BOTTOM_SOUTH_EAST_SHAPE = VoxelShapes.block(0.5, 0.5, 0.5, 1.0, 1.0, 1.0);
+    protected static final VoxelShape[] TOP_SHAPES = new VoxelShape[16];
+    protected static final VoxelShape[] BOTTOM_SHAPES = new VoxelShape[16];
+    private static final int[] SHAPE_INDICES;
     private final Block baseBlock;
     private final BlockState baseState;
 
     protected StairsBlock(BlockState blockState) {
-        super(blockState.getBlock().material);
+        super(blockState.getMaterial());
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(HALF, StairsBlock.Half.BOTTOM).set(SHAPE, StairsBlock.Shape.STRAIGHT));
         this.baseBlock = blockState.getBlock();
         this.baseState = blockState;
@@ -62,85 +54,20 @@ public class StairsBlock extends Block {
         this.setSounds(this.baseBlock.sounds);
         this.setOpacity(255);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        this.useNeighborLight = true;
     }
 
     @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
-        if (!bl) {
-            blockState = this.resolveVirtualProperties(blockState, world, blockPos);
-        }
-
-        for (Box box2 : getCollisionShapes(blockState)) {
-            addCollision(blockPos, box, list, box2);
-        }
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return (blockState.get(HALF) == StairsBlock.Half.TOP ? TOP_SHAPES : BOTTOM_SHAPES)[SHAPE_INDICES[this.getShapeIndex(blockState)]];
     }
 
-    private static List<Box> getCollisionShapes(BlockState blockState) {
-        List<Box> list = Lists.newArrayList();
-        boolean bl = blockState.get(HALF) == StairsBlock.Half.TOP;
-        list.add(bl ? TOP_BASE_SHAPE : BOTTOM_BASE_SHAPE);
-        StairsBlock.Shape shape = blockState.get(SHAPE);
-        if (shape == StairsBlock.Shape.STRAIGHT || shape == StairsBlock.Shape.INNER_LEFT || shape == StairsBlock.Shape.INNER_RIGHT) {
-            list.add(getCollisionShapeForInnerStep(blockState));
-        }
-
-        if (shape != StairsBlock.Shape.STRAIGHT) {
-            list.add(getCollisionShapeForOuterStep(blockState));
-        }
-
-        return list;
-    }
-
-    private static Box getCollisionShapeForInnerStep(BlockState blockState) {
-        boolean bl = blockState.get(HALF) == StairsBlock.Half.TOP;
-        switch ((Direction)blockState.get(FACING)) {
-            case NORTH:
-            default:
-                return bl ? TOP_NORTH_SHAPE : BOTTOM_NORTH_SHAPE;
-            case SOUTH:
-                return bl ? TOP_SOUTH_SHAPE : BOTTOM_SOUTH_SHAPE;
-            case WEST:
-                return bl ? TOP_WEST_SHAPE : BOTTOM_WEST_SHAPE;
-            case EAST:
-                return bl ? TOP_EAST_SHAPE : BOTTOM_EAST_SHAPE;
-        }
-    }
-
-    private static Box getCollisionShapeForOuterStep(BlockState blockState) {
-        Direction direction = blockState.get(FACING);
-        Direction direction2;
-        switch ((StairsBlock.Shape)blockState.get(SHAPE)) {
-            case OUTER_LEFT:
-            default:
-                direction2 = direction;
-                break;
-            case OUTER_RIGHT:
-                direction2 = direction.clockwiseY();
-                break;
-            case INNER_RIGHT:
-                direction2 = direction.getOpposite();
-                break;
-            case INNER_LEFT:
-                direction2 = direction.counterClockwiseY();
-        }
-
-        boolean bl = blockState.get(HALF) == StairsBlock.Half.TOP;
-        switch (direction2) {
-            case NORTH:
-            default:
-                return bl ? TOP_NORTH_WEST_SHAPE : BOTTOM_NORTH_WEST_SHAPE;
-            case SOUTH:
-                return bl ? TOP_SOUTH_EAST_SHAPE : BOTTOM_SOUTH_EAST_SHAPE;
-            case WEST:
-                return bl ? TOP_SOUTH_WEST_SHAPE : BOTTOM_SOUTH_WEST_SHAPE;
-            case EAST:
-                return bl ? TOP_NORTH_EAST_SHAPE : BOTTOM_NORTH_EAST_SHAPE;
-        }
+    private int getShapeIndex(BlockState blockState) {
+        return blockState.get(SHAPE).ordinal() * 4 + blockState.get(FACING).getIdHorizontal();
     }
 
     @Override
     public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
         if (direction.getAxis() == Direction.Axis.Y) {
             return direction == Direction.UP == (blockState.get(HALF) == StairsBlock.Half.TOP) ? FaceShape.SOLID : FaceShape.UNDEFINED;
         }
@@ -149,12 +76,12 @@ public class StairsBlock extends Block {
         if (shape != StairsBlock.Shape.OUTER_LEFT && shape != StairsBlock.Shape.OUTER_RIGHT) {
             Direction direction2 = blockState.get(FACING);
             switch (shape) {
-                case INNER_RIGHT:
-                    return direction2 != direction && direction2 != direction.counterClockwiseY() ? FaceShape.UNDEFINED : FaceShape.SOLID;
-                case INNER_LEFT:
-                    return direction2 != direction && direction2 != direction.clockwiseY() ? FaceShape.UNDEFINED : FaceShape.SOLID;
                 case STRAIGHT:
                     return direction2 == direction ? FaceShape.SOLID : FaceShape.UNDEFINED;
+                case INNER_LEFT:
+                    return direction2 != direction && direction2 != direction.clockwiseY() ? FaceShape.UNDEFINED : FaceShape.SOLID;
+                case INNER_RIGHT:
+                    return direction2 != direction && direction2 != direction.counterClockwiseY() ? FaceShape.UNDEFINED : FaceShape.SOLID;
                 default:
                     return FaceShape.UNDEFINED;
             }
@@ -180,8 +107,8 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void startMining(World world, BlockPos blockPos, PlayerEntity playerEntity) {
-        this.baseBlock.startMining(world, blockPos, playerEntity);
+    public void startMining(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity) {
+        this.baseState.startMining(world, blockPos, playerEntity);
     }
 
     @Override
@@ -211,12 +138,6 @@ public class StairsBlock extends Block {
         return this.baseBlock.getRenderLayer();
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
-        return this.baseState.getOutlineShape(world, blockPos);
-    }
-
     @Override
     public Vec3d applyMaterialDrag(World world, BlockPos blockPos, Entity entity, Vec3d vec3d) {
         return this.baseBlock.applyMaterialDrag(world, blockPos, entity, vec3d);
@@ -233,19 +154,18 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World world, BlockPos blockPos) {
-        return this.baseBlock.canBePlaced(world, blockPos);
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState.getBlock()) {
+            this.baseState.neighborChanged(world, blockPos, Blocks.AIR, blockPos);
+            this.baseBlock.onAdded(this.baseState, world, blockPos, blockState2);
+        }
     }
 
     @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        this.baseState.neighborChanged(world, blockPos, Blocks.AIR, blockPos);
-        this.baseBlock.onAdded(world, blockPos, this.baseState);
-    }
-
-    @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        this.baseBlock.onRemoved(world, blockPos, this.baseState);
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            this.baseState.onRemoved(world, blockPos, blockState2);
+        }
     }
 
     @Override
@@ -254,15 +174,15 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        this.baseBlock.tick(world, blockPos, blockState, random);
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        this.baseBlock.tick(blockState, world, blockPos, random);
     }
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -270,7 +190,7 @@ public class StairsBlock extends Block {
         float g,
         float h
     ) {
-        return this.baseBlock.use(world, blockPos, this.baseState, playerEntity, interactionHand, Direction.DOWN, 0.0F, 0.0F, 0.0F);
+        return this.baseState.use(world, blockPos, playerEntity, interactionHand, Direction.DOWN, 0.0F, 0.0F, 0.0F);
     }
 
     @Override
@@ -289,58 +209,22 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        BlockState blockState = super.getPlacementState(world, blockPos, direction, f, g, h, i, livingEntity);
-        blockState = blockState.set(FACING, livingEntity.getHorizontalFacing()).set(SHAPE, StairsBlock.Shape.STRAIGHT);
-        return direction != Direction.DOWN && (direction == Direction.UP || !(g > 0.5))
-            ? blockState.set(HALF, StairsBlock.Half.BOTTOM)
-            : blockState.set(HALF, StairsBlock.Half.TOP);
-    }
-
-    @Nullable
-    @Override
-    public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        List<HitResult> list = Lists.newArrayList();
-
-        for (Box box : getCollisionShapes(this.resolveVirtualProperties(blockState, world, blockPos))) {
-            list.add(this.rayTrace(blockPos, vec3d, vec3d2, box));
-        }
-
-        HitResult hitResult = null;
-        double d = 0.0;
-
-        for (HitResult hitResult2 : list) {
-            if (hitResult2 != null) {
-                double e = hitResult2.facePos.squaredDistanceTo(vec3d2);
-                if (e > d) {
-                    hitResult = hitResult2;
-                    d = e;
-                }
-            }
-        }
-
-        return hitResult;
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        Direction direction = blockPlaceContext.getFace();
+        BlockState blockState = this.defaultState()
+            .set(FACING, blockPlaceContext.getFacing())
+            .set(
+                HALF,
+                direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getFaceY() > 0.5))
+                    ? StairsBlock.Half.BOTTOM
+                    : StairsBlock.Half.TOP
+            );
+        return blockState.set(SHAPE, getStairShape(blockState, blockPlaceContext.getWorld(), blockPlaceContext.getPos()));
     }
 
     @Override
-    public BlockState getStateFromMetadata(int i) {
-        BlockState blockState = this.defaultState().set(HALF, (i & 4) > 0 ? StairsBlock.Half.TOP : StairsBlock.Half.BOTTOM);
-        return blockState.set(FACING, Direction.byId(5 - (i & 3)));
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        int i = 0;
-        if (blockState.get(HALF) == StairsBlock.Half.TOP) {
-            i |= 4;
-        }
-
-        return i | 5 - blockState.get(FACING).getId();
-    }
-
-    @Override
-    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.set(SHAPE, getStairShape(blockState, worldView, blockPos));
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return direction.getAxis().isHorizontal() ? blockState.set(SHAPE, getStairShape(blockState, world, blockPos)) : blockState;
     }
 
     private static StairsBlock.Shape getStairShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
@@ -395,14 +279,14 @@ public class StairsBlock extends Block {
             case LEFT_RIGHT:
                 if (direction.getAxis() == Direction.Axis.Z) {
                     switch (shape) {
+                        case INNER_LEFT:
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
+                        case INNER_RIGHT:
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
                         case OUTER_LEFT:
                             return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_RIGHT);
                         case OUTER_RIGHT:
                             return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_LEFT);
-                        case INNER_RIGHT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
-                        case INNER_LEFT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
                         default:
                             return blockState.rotate(BlockRotation.CLOCKWISE_180);
                     }
@@ -411,16 +295,16 @@ public class StairsBlock extends Block {
             case FRONT_BACK:
                 if (direction.getAxis() == Direction.Axis.X) {
                     switch (shape) {
+                        case STRAIGHT:
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180);
+                        case INNER_LEFT:
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
+                        case INNER_RIGHT:
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
                         case OUTER_LEFT:
                             return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_RIGHT);
                         case OUTER_RIGHT:
                             return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_LEFT);
-                        case INNER_RIGHT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
-                        case INNER_LEFT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
-                        case STRAIGHT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180);
                     }
                 }
         }
@@ -431,6 +315,37 @@ public class StairsBlock extends Block {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, HALF, SHAPE);
+    }
+
+    static {
+        for (int i = 0; i < 16; i++) {
+            VoxelShape voxelShape = BOTTOM_BASE_SHAPE;
+            VoxelShape voxelShape2 = TOP_BASE_SHAPE;
+            if ((i & 1) != 0) {
+                voxelShape = VoxelShapes.or(voxelShape, BOTTOM_NORTH_WEST_SHAPE);
+                voxelShape2 = VoxelShapes.or(voxelShape2, TOP_NORTH_WEST_SHAPE);
+            }
+
+            if ((i & 2) != 0) {
+                voxelShape = VoxelShapes.or(voxelShape, BOTTOM_NORTH_EAST_SHAPE);
+                voxelShape2 = VoxelShapes.or(voxelShape2, TOP_NORTH_EAST_SHAPE);
+            }
+
+            if ((i & 4) != 0) {
+                voxelShape = VoxelShapes.or(voxelShape, BOTTOM_SOUTH_WEST_SHAPE);
+                voxelShape2 = VoxelShapes.or(voxelShape2, TOP_SOUTH_WEST_SHAPE);
+            }
+
+            if ((i & 8) != 0) {
+                voxelShape = VoxelShapes.or(voxelShape, BOTTOM_SOUTH_EAST_SHAPE);
+                voxelShape2 = VoxelShapes.or(voxelShape2, TOP_SOUTH_EAST_SHAPE);
+            }
+
+            TOP_SHAPES[i] = voxelShape2;
+            BOTTOM_SHAPES[i] = voxelShape;
+        }
+
+        SHAPE_INDICES = new int[]{12, 5, 3, 10, 14, 13, 7, 11, 13, 7, 11, 14, 8, 4, 1, 2, 4, 1, 2, 8};
     }
 
     public enum Half implements StringSerializable {

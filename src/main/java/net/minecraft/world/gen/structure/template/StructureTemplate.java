@@ -198,7 +198,7 @@ public class StructureTemplate {
                             }
                         }
 
-                        if (world.setBlockState(blockPos2, blockState2, i) && structureBlock2.nbt != null) {
+                        if (world.setBlockState(blockPos2, blockState2, i | 16) && structureBlock2.nbt != null) {
                             BlockEntity blockEntity2 = world.getBlockEntity(blockPos2);
                             if (blockEntity2 != null) {
                                 structureBlock2.nbt.putInt("x", blockPos2.getX());
@@ -217,7 +217,7 @@ public class StructureTemplate {
                 if (block == null || block != structureBlock3.state.getBlock()) {
                     BlockPos blockPos3 = calculateRelativePos(structurePlaceSettings, structureBlock3.pos).add(blockPos);
                     if (structureBox == null || structureBox.contains(blockPos3)) {
-                        world.onBlockChanged(blockPos3, structureBlock3.state.getBlock(), false);
+                        world.onBlockChanged(blockPos3, structureBlock3.state.getBlock());
                         if (structureBlock3.nbt != null) {
                             BlockEntity blockEntity3 = world.getBlockEntity(blockPos3);
                             if (blockEntity3 != null) {
@@ -384,6 +384,14 @@ public class StructureTemplate {
                     }
                 }
 
+                if (nbtCompound.contains("palette", 9)) {
+                    NbtList nbtList3 = nbtCompound.getList("palette", 10);
+
+                    for (int l = 0; l < nbtList3.size(); l++) {
+                        nbtList3.setElement(l, dataFixer.run(References.f_2488839, nbtList3.getCompound(l), i));
+                    }
+                }
+
                 return nbtCompound;
             }
         });
@@ -428,7 +436,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList2);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1449);
+        nbtCompound.putInt("DataVersion", 1451);
         return nbtCompound;
     }
 

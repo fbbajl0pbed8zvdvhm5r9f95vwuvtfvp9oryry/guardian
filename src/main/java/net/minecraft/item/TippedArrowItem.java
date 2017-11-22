@@ -7,7 +7,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.locale.I18n;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
@@ -46,8 +45,8 @@ public class TippedArrowItem extends ArrowItem {
     }
 
     @Override
-    public String getName(ItemStack itemStack) {
-        return I18n.translate(PotionUtils.getPotion(itemStack).getName("tipped_arrow.effect."));
+    public String getTranslationKey(ItemStack itemStack) {
+        return PotionUtils.getPotion(itemStack).getName(this.getTranslationKey() + ".effect.");
     }
 }
 

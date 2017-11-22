@@ -37,7 +37,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     public DetectorRailBlock() {
-        super(true);
+        super(false);
         this.setDefaultState(this.stateDefinition.any().set(POWERED, false).set(SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH));
         this.setTicksRandomly(true);
     }
@@ -53,7 +53,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
         if (!world.isClient) {
             if (!blockState.get(POWERED)) {
                 this.updateOutputState(world, blockPos, blockState);
@@ -62,11 +62,11 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public void randomTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient && blockState.get(POWERED)) {
             this.updateOutputState(world, blockPos, blockState);
         }
@@ -97,16 +97,16 @@ public class DetectorRailBlock extends AbstractRailBlock {
         if (bl2 && !bl) {
             world.setBlockState(blockPos, blockState.set(POWERED, true), 3);
             this.updateConnectedRails(world, blockPos, blockState, true);
-            world.updateNeighbors(blockPos, this, false);
-            world.updateNeighbors(blockPos.down(), this, false);
+            world.updateNeighbors(blockPos, this);
+            world.updateNeighbors(blockPos.down(), this);
             world.notifyRegionChanged(blockPos, blockPos);
         }
 
         if (!bl2 && bl) {
             world.setBlockState(blockPos, blockState.set(POWERED, false), 3);
             this.updateConnectedRails(world, blockPos, blockState, false);
-            world.updateNeighbors(blockPos, this, false);
-            world.updateNeighbors(blockPos.down(), this, false);
+            world.updateNeighbors(blockPos, this);
+            world.updateNeighbors(blockPos.down(), this);
             world.notifyRegionChanged(blockPos, blockPos);
         }
 
@@ -118,20 +118,19 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     protected void updateConnectedRails(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
-        AbstractRailBlock.RailNode railNode = new AbstractRailBlock.RailNode(world, blockPos, blockState);
+        RailNode railNode = new RailNode(world, blockPos, blockState);
 
         for (BlockPos blockPos2 : railNode.getConnections()) {
             BlockState blockState2 = world.getBlockState(blockPos2);
-            if (blockState2 != null) {
-                blockState2.neighborChanged(world, blockPos2, blockState2.getBlock(), blockPos);
-            }
+            blockState2.neighborChanged(world, blockPos2, blockState2.getBlock(), blockPos);
         }
     }
 
     @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        super.onAdded(world, blockPos, blockState);
-        this.updateOutputState(world, blockPos, blockState);
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState2.getBlock() != blockState.getBlock()) {
+            this.updateOutputState(world, blockPos, blockState);
+        }
     }
 
     @Override
@@ -171,22 +170,6 @@ public class DetectorRailBlock extends AbstractRailBlock {
         return new Box(
             blockPos.getX() + 0.2F, blockPos.getY(), blockPos.getZ() + 0.2F, blockPos.getX() + 1 - 0.2F, blockPos.getY() + 1 - 0.2F, blockPos.getZ() + 1 - 0.2F
         );
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(SHAPE, AbstractRailBlock.Shape.byId(i & 7)).set(POWERED, (i & 8) > 0);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        int i = 0;
-        i |= blockState.get(SHAPE).getId();
-        if (blockState.get(POWERED)) {
-            i |= 8;
-        }
-
-        return i;
     }
 
     @Override

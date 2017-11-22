@@ -3,10 +3,9 @@ package net.minecraft.util.datafix;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
-public class RedundantChanceNbtFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 113;
+public class RedundantChanceNbtFix extends DataFix {
+    public RedundantChanceNbtFix(int i) {
+        super(i);
     }
 
     @Override

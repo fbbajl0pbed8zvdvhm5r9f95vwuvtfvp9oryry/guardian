@@ -7,7 +7,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -39,19 +38,20 @@ public class FrostWalkerEnchantment extends Enchantment {
 
     public static void apply(LivingEntity livingEntity, World world, BlockPos blockPos, int i) {
         if (livingEntity.onGround) {
+            BlockState blockState = Blocks.FROSTED_ICE.defaultState();
             float f = Math.min(16, 2 + i);
             BlockPos.Mutable mutable = new BlockPos.Mutable(0, 0, 0);
 
             for (BlockPos.Mutable mutable2 : BlockPos.iterateRegionMutable(blockPos.add(-f, -1.0, -f), blockPos.add(f, -1.0, f))) {
                 if (mutable2.squaredDistanceToCenter(livingEntity.x, livingEntity.y, livingEntity.z) <= f * f) {
                     mutable.set(mutable2.getX(), mutable2.getY() + 1, mutable2.getZ());
-                    BlockState blockState = world.getBlockState(mutable);
-                    if (blockState.getMaterial() == Material.AIR) {
-                        BlockState blockState2 = world.getBlockState(mutable2);
-                        if (blockState2.getMaterial() == Material.WATER
-                            && blockState2.get(LiquidBlock.LEVEL) == 0
-                            && world.canPlace(Blocks.FROSTED_ICE, mutable2, false, Direction.DOWN, null)) {
-                            world.setBlockState(mutable2, Blocks.FROSTED_ICE.defaultState());
+                    BlockState blockState2 = world.getBlockState(mutable);
+                    if (blockState2.isAir()) {
+                        BlockState blockState3 = world.getBlockState(mutable2);
+                        if (blockState3.getMaterial() == Material.WATER
+                            && blockState3.get(LiquidBlock.LEVEL) == 0
+                            && blockState.getOutlineShape(world, mutable2)) {
+                            world.setBlockState(mutable2, blockState);
                             world.scheduleTick(mutable2.immutable(), Blocks.FROSTED_ICE, MathHelper.nextInt(livingEntity.getRandom(), 60, 120));
                         }
                     }

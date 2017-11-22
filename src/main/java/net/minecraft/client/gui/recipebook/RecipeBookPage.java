@@ -16,11 +16,11 @@ import net.minecraft.crafting.recipe.Recipe;
 
 @Environment(EnvType.CLIENT)
 public class RecipeBookPage {
-    private List<RecipeButton> buttons = Lists.newArrayListWithCapacity(20);
+    private final List<RecipeButton> buttons = Lists.newArrayListWithCapacity(20);
     private RecipeButton hoveredButton;
-    private RecipeOverlay overlay = new RecipeOverlay();
+    private final RecipeOverlay overlay = new RecipeOverlay();
     private Minecraft minecraft;
-    private List<RecipeShownListener> listeners = Lists.newArrayList();
+    private final List<RecipeShownListener> listeners = Lists.newArrayList();
     private List<RecipeCollection> recipeCollections;
     private ToggleButton forwardButton;
     private ToggleButton backwardButton;

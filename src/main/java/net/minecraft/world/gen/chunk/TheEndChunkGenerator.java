@@ -3,12 +3,12 @@ package net.minecraft.world.gen.chunk;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChorusFlowerBlock;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
@@ -128,9 +128,9 @@ public class TheEndChunkGenerator implements ChunkGenerator {
 
                 for (int m = 127; m >= 0; m--) {
                     BlockState blockState3 = blockStateStorage.get(i, m, j);
-                    if (blockState3.getMaterial() == Material.AIR) {
+                    if (blockState3.isAir()) {
                         l = -1;
-                    } else if (blockState3.getBlock() == Blocks.STONE) {
+                    } else if (Block.isStone(blockState3.getBlock())) {
                         if (l == -1) {
                             l = 1;
                             if (m >= 0) {
@@ -300,7 +300,7 @@ public class TheEndChunkGenerator implements ChunkGenerator {
                     if (p > 0) {
                         int q = p - 1;
                         if (this.world.isAir(blockPos.add(n, q + 1, o)) && this.world.getBlockState(blockPos.add(n, q, o)).getBlock() == Blocks.END_STONE) {
-                            ChorusFlowerBlock.generate(this.world, blockPos.add(n, q + 1, o), this.random, 8);
+                            ((ChorusFlowerBlock)Blocks.CHORUS_FLOWER).generate(this.world, blockPos.add(n, q + 1, o), this.random, 8);
                         }
                     }
                 }

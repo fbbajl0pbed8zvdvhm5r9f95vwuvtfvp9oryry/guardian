@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.CarpetBlock;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -313,7 +313,23 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     @Override
     public boolean isHorseArmor(ItemStack itemStack) {
-        return itemStack.getItem() == Item.byBlock(Blocks.CARPET);
+        Item item = itemStack.getItem();
+        return item == Item.byBlock(Blocks.WHITE_CARPET)
+            || item == Item.byBlock(Blocks.ORANGE_CARPET)
+            || item == Item.byBlock(Blocks.MAGENTA_CARPET)
+            || item == Item.byBlock(Blocks.LIGHT_BLUE_CARPET)
+            || item == Item.byBlock(Blocks.YELLOW_CARPET)
+            || item == Item.byBlock(Blocks.LIME_CARPET)
+            || item == Item.byBlock(Blocks.PINK_CARPET)
+            || item == Item.byBlock(Blocks.GRAY_CARPET)
+            || item == Item.byBlock(Blocks.LIGHT_GRAY_CARPET)
+            || item == Item.byBlock(Blocks.CYAN_CARPET)
+            || item == Item.byBlock(Blocks.PURPLE_CARPET)
+            || item == Item.byBlock(Blocks.BLUE_CARPET)
+            || item == Item.byBlock(Blocks.BROWN_CARPET)
+            || item == Item.byBlock(Blocks.GREEN_CARPET)
+            || item == Item.byBlock(Blocks.RED_CARPET)
+            || item == Item.byBlock(Blocks.BLACK_CARPET);
     }
 
     @Override
@@ -335,7 +351,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     protected void updateSaddle() {
         if (!this.world.isClient) {
             super.updateSaddle();
-            this.setSwag(this.inventory.getItem(1));
+            this.setSwag(getColorFromCarpet(this.inventory.getItem(1)));
         }
     }
 
@@ -343,12 +359,10 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
         this.syncedData.set(SWAG, dyeColor == null ? -1 : dyeColor.getId());
     }
 
-    private void setSwag(ItemStack itemStack) {
-        if (this.isHorseArmor(itemStack)) {
-            this.setSwag(DyeColor.byId(itemStack.getMetadata()));
-        } else {
-            this.setSwag((DyeColor)null);
-        }
+    @Nullable
+    private static DyeColor getColorFromCarpet(ItemStack itemStack) {
+        Block block = Block.byItem(itemStack.getItem());
+        return block instanceof CarpetBlock ? ((CarpetBlock)block).getColor() : null;
     }
 
     @Nullable
@@ -422,7 +436,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
             BlockState blockState = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.lastYaw, this.z));
             Block block = blockState.getBlock();
-            if (blockState.getMaterial() != Material.AIR && !this.isSilent()) {
+            if (!blockState.isAir() && !this.isSilent()) {
                 BlockSounds blockSounds = block.getSounds();
                 this.world
                     .playSound(

@@ -39,7 +39,7 @@ public class SnowballItem extends Item {
             world.addEntity(snowballEntity);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(this));
+        playerEntity.incrementStat(Stats.USED.get(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

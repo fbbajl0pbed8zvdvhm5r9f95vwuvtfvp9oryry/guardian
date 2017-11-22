@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.HopperBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
@@ -26,7 +27,6 @@ import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class HopperBlockEntity extends LootInventoryBlockEntity implements Hopper, Tickable {
@@ -112,7 +112,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
 
     private boolean transferItems() {
         if (this.world != null && !this.world.isClient) {
-            if (!this.isOnCooldown() && HopperBlock.isEnabled(this.getBlockMetadata())) {
+            if (!this.isOnCooldown() && this.getBlockState().get(HopperBlock.ENABLED)) {
                 boolean bl = false;
                 if (!this.isInventoryEmpty()) {
                     bl = this.pushItem();
@@ -166,7 +166,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             return false;
         }
 
-        Direction direction = HopperBlock.getFacing(this.getBlockMetadata()).getOpposite();
+        Direction direction = this.getBlockState().get(HopperBlock.FACING).getOpposite();
         if (this.isFullInventory(inventory, direction)) {
             return false;
         }
@@ -357,7 +357,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
                     HopperBlockEntity hopperBlockEntity = (HopperBlockEntity)inventory2;
                     if (!hopperBlockEntity.isOnCustomCooldown()) {
                         int l = 0;
-                        if (inventory != null && inventory instanceof HopperBlockEntity) {
+                        if (inventory instanceof HopperBlockEntity) {
                             HopperBlockEntity hopperBlockEntity2 = (HopperBlockEntity)inventory;
                             if (hopperBlockEntity.lastTickTime >= hopperBlockEntity2.lastTickTime) {
                                 l = 1;
@@ -375,11 +375,13 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return itemStack;
     }
 
+    @Nullable
     private Inventory getTargetInventory() {
-        Direction direction = HopperBlock.getFacing(this.getBlockMetadata());
-        return getInventoryAt(this.getWorld(), this.getX() + direction.getOffsetX(), this.getY() + direction.getOffsetY(), this.getZ() + direction.getOffsetZ());
+        Direction direction = this.getBlockState().get(HopperBlock.FACING);
+        return getInventory(this.getWorld(), this.pos.offset(direction));
     }
 
+    @Nullable
     public static Inventory getInventoryAbove(Hopper hopper) {
         return getInventoryAt(hopper.getWorld(), hopper.getX(), hopper.getY() + 1.0, hopper.getZ());
     }
@@ -388,19 +390,23 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return world.getEntitiesOfType(ItemEntity.class, new Box(d - 0.5, e, f - 0.5, d + 0.5, e + 1.5, f + 0.5), EntityFilter.ALIVE);
     }
 
+    @Nullable
+    public static Inventory getInventory(World world, BlockPos blockPos) {
+        return getInventoryAt(world, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
+    }
+
+    @Nullable
     public static Inventory getInventoryAt(World world, double d, double e, double f) {
         Inventory inventory = null;
-        int i = MathHelper.floor(d);
-        int j = MathHelper.floor(e);
-        int k = MathHelper.floor(f);
-        BlockPos blockPos = new BlockPos(i, j, k);
-        Block block = world.getBlockState(blockPos).getBlock();
+        BlockPos blockPos = new BlockPos(d, e, f);
+        BlockState blockState = world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
         if (block.hasBlockEntity()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof Inventory) {
                 inventory = (Inventory)blockEntity;
                 if (inventory instanceof ChestBlockEntity && block instanceof ChestBlock) {
-                    inventory = ((ChestBlock)block).getCombinedMenuProvider(world, blockPos, true);
+                    inventory = ((ChestBlock)block).getCombinedMenuProvider(blockState, world, blockPos, true);
                 }
             }
         }
@@ -418,7 +424,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     private static boolean canMergeItems(ItemStack itemStack, ItemStack itemStack2) {
         if (itemStack.getItem() != itemStack2.getItem()) {
             return false;
-        } else if (itemStack.getMetadata() != itemStack2.getMetadata()) {
+        } else if (itemStack.getDamage() != itemStack2.getDamage()) {
             return false;
         } else {
             return itemStack.getSize() > itemStack.getMaxSize() ? false : ItemStack.matchesNbt(itemStack, itemStack2);

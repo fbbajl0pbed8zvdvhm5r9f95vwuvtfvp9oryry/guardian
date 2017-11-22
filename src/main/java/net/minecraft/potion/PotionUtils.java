@@ -1,6 +1,5 @@
 package net.minecraft.potion;
 
-import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import java.util.Collection;
 import java.util.List;
@@ -120,17 +119,9 @@ public class PotionUtils {
     public static ItemStack setPotion(ItemStack itemStack, Potion potion) {
         Identifier identifier = Potion.REGISTRY.getKey(potion);
         if (potion == Potions.EMPTY) {
-            if (itemStack.hasNbt()) {
-                NbtCompound nbtCompound = itemStack.getNbt();
-                nbtCompound.remove("Potion");
-                if (nbtCompound.isEmpty()) {
-                    itemStack.setNbt(null);
-                }
-            }
+            itemStack.removeNbt("Potion");
         } else {
-            NbtCompound nbtCompound2 = itemStack.hasNbt() ? itemStack.getNbt() : new NbtCompound();
-            nbtCompound2.putString("Potion", identifier.toString());
-            itemStack.setNbt(nbtCompound2);
+            itemStack.getOrCreateNbt().putString("Potion", identifier.toString());
         }
 
         return itemStack;
@@ -141,7 +132,7 @@ public class PotionUtils {
             return itemStack;
         }
 
-        NbtCompound nbtCompound = MoreObjects.firstNonNull(itemStack.getNbt(), new NbtCompound());
+        NbtCompound nbtCompound = itemStack.getOrCreateNbt();
         NbtList nbtList = nbtCompound.getList("CustomPotionEffects", 9);
 
         for (StatusEffectInstance statusEffectInstance : collection) {
@@ -149,7 +140,6 @@ public class PotionUtils {
         }
 
         nbtCompound.put("CustomPotionEffects", nbtList);
-        itemStack.setNbt(nbtCompound);
         return itemStack;
     }
 

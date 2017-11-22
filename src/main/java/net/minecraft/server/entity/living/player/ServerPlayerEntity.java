@@ -16,11 +16,9 @@ import net.minecraft.block.WallBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
@@ -74,7 +72,6 @@ import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.resource.Identifier;
-import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
@@ -180,7 +177,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.stepHeight = 1.0F;
         this.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
 
-        while (!serverWorld.getCollisions(this, this.getShape()).isEmpty() && this.y < 255.0) {
+        while (!serverWorld.getCollisions(this, this.getShape()) && this.y < 255.0) {
             this.setPosition(this.x, this.y + 1.0, this.z);
         }
     }
@@ -355,7 +352,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
             for (int i = 0; i < this.inventory.getSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
-                if (!itemStack.isEmpty() && itemStack.getItem().isNetworkSynced()) {
+                if (itemStack.getItem().isNetworkSynced()) {
                     Packet<?> packet = ((NetworkSyncedItem)itemStack.getItem()).getUpdatePacket(itemStack, this.world, this);
                     if (packet != null) {
                         this.networkHandler.sendPacket(packet);
@@ -420,10 +417,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     private void updateScores(ScoreboardCriterion scoreboardCriterion, int i) {
-        for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(scoreboardCriterion)) {
-            ScoreboardScore scoreboardScore = this.getScoreboard().getScore(this.getName(), scoreboardObjective);
-            scoreboardScore.set(i);
-        }
+        this.getScoreboard().forEachObjective(scoreboardCriterion, this.getName(), scoreboardScore -> scoreboardScore.set(i));
     }
 
     @Override
@@ -447,23 +441,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.inventory.dropAll();
         }
 
-        for (ScoreboardObjective scoreboardObjective : this.world.getScoreboard().getObjectives(ScoreboardCriterion.DEATH_COUNT)) {
-            ScoreboardScore scoreboardScore = this.getScoreboard().getScore(this.getName(), scoreboardObjective);
-            scoreboardScore.increment();
-        }
-
+        this.getScoreboard().forEachObjective(ScoreboardCriterion.DEATH_COUNT, this.getName(), ScoreboardScore::increment);
         LivingEntity livingEntity = this.getLastAttacker();
         if (livingEntity != null) {
-            Entities.SpawnEggData spawnEggData = Entities.SPAWN_EGG_DATA.get(Entities.getKey(livingEntity));
-            if (spawnEggData != null) {
-                this.incrementStat(spawnEggData.entityKilledByStat);
-            }
-
+            this.incrementStat(Stats.KILLED_BY.get((Class<? extends Entity>)livingEntity.getClass()));
             livingEntity.takeKillScore(this, this.score, damageSource);
         }
 
         this.incrementStat(Stats.DEATHS);
-        this.clearStat(Stats.TIME_SINCE_DEATH);
+        this.clearStat(Stats.CUSTOM.get(Stats.TIME_SINCE_DEATH));
         this.extinguish();
         this.setFlag(0, false);
         this.getDamageTracker().resetStatus();
@@ -474,46 +460,30 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         if (entity != this) {
             super.takeKillScore(entity, i, damageSource);
             this.addToScore(i);
-            Collection<ScoreboardObjective> collection = this.getScoreboard().getObjectives(ScoreboardCriterion.TOTAL_KILL_COUNT);
+            String string = this.getName();
+            String string2 = entity instanceof PlayerEntity ? entity.getName() : entity.getUuidString();
+            this.getScoreboard().forEachObjective(ScoreboardCriterion.TOTAL_KILL_COUNT, string, ScoreboardScore::increment);
             if (entity instanceof PlayerEntity) {
                 this.incrementStat(Stats.PLAYERS_KILLED);
-                collection.addAll(this.getScoreboard().getObjectives(ScoreboardCriterion.PLAYER_KILL_COUNT));
+                this.getScoreboard().forEachObjective(ScoreboardCriterion.PLAYER_KILL_COUNT, string, ScoreboardScore::increment);
             } else {
                 this.incrementStat(Stats.MOBS_KILLED);
             }
 
-            collection.addAll(this.getKillObjectives(entity));
-
-            for (ScoreboardObjective scoreboardObjective : collection) {
-                this.getScoreboard().getScore(this.getName(), scoreboardObjective).increment();
-            }
-
+            this.updateScoreboardScore(string, string2, ScoreboardCriterion.TEAM_KILL_BY_COLOR);
+            this.updateScoreboardScore(string2, string, ScoreboardCriterion.KILLED_BY_TEAM_BY_COLOR);
             CriterionTriggers.PLAYER_KILLED_ENTITY.run(this, entity, damageSource);
         }
     }
 
-    private Collection<ScoreboardObjective> getKillObjectives(Entity entity) {
-        String string = entity instanceof PlayerEntity ? entity.getName() : entity.getUuidString();
-        Team team = this.getScoreboard().getTeamOfMember(this.getName());
+    private void updateScoreboardScore(String string, String string2, ScoreboardCriterion[] scoreboardCriterions) {
+        Team team = this.getScoreboard().getTeamOfMember(string2);
         if (team != null) {
             int i = team.getColor().getId();
-            if (i >= 0 && i < ScoreboardCriterion.KILLED_BY_TEAM_BY_COLOR.length) {
-                for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(ScoreboardCriterion.KILLED_BY_TEAM_BY_COLOR[i])) {
-                    ScoreboardScore scoreboardScore = this.getScoreboard().getScore(string, scoreboardObjective);
-                    scoreboardScore.increment();
-                }
+            if (i >= 0 && i < scoreboardCriterions.length) {
+                this.getScoreboard().forEachObjective(scoreboardCriterions[i], string, ScoreboardScore::increment);
             }
         }
-
-        Team team2 = this.getScoreboard().getTeamOfMember(string);
-        if (team2 != null) {
-            int j = team2.getColor().getId();
-            if (j >= 0 && j < ScoreboardCriterion.TEAM_KILL_BY_COLOR.length) {
-                return this.getScoreboard().getObjectives(ScoreboardCriterion.TEAM_KILL_BY_COLOR[j]);
-            }
-        }
-
-        return Lists.newArrayList();
     }
 
     @Override
@@ -689,7 +659,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
         BlockState blockState = this.world.getBlockState(blockPos);
-        if (blockState.getMaterial() == Material.AIR) {
+        if (blockState.isAir()) {
             BlockPos blockPos2 = blockPos.down();
             BlockState blockState2 = this.world.getBlockState(blockPos2);
             Block block = blockState2.getBlock();
@@ -881,25 +851,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void incrementStat(Stat stat, int i) {
-        if (stat != null) {
-            this.stats.increment(this, stat, i);
-
-            for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(stat.getCriterion())) {
-                this.getScoreboard().getScore(this.getName(), scoreboardObjective).increase(i);
-            }
-        }
+    public void incrementStat(Stat<?> stat, int i) {
+        this.stats.increment(this, stat, i);
+        this.getScoreboard().forEachObjective(stat, this.getName(), scoreboardScore -> scoreboardScore.increase(i));
     }
 
     @Override
-    public void clearStat(Stat stat) {
-        if (stat != null) {
-            this.stats.set(this, stat, 0);
-
-            for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(stat.getCriterion())) {
-                this.getScoreboard().getScore(this.getName(), scoreboardObjective).set(0);
-            }
-        }
+    public void clearStat(Stat<?> stat) {
+        this.stats.set(this, stat, 0);
+        this.getScoreboard().forEachObjective(stat, this.getName(), ScoreboardScore::clearScore);
     }
 
     @Override
@@ -1076,7 +1036,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void sendMessage(Text text) {
-        this.networkHandler.sendPacket(new ChatMessageS2CPacket(text));
+        this.sendMessageToClient(text, MessageType.SYSTEM);
+    }
+
+    public void sendMessageToClient(Text text, MessageType messageType) {
+        this.networkHandler.sendPacket(new ChatMessageS2CPacket(text, messageType));
     }
 
     public String getIp() {

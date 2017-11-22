@@ -4,6 +4,8 @@ import com.mojang.brigadier.ResultConsumer;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
@@ -91,7 +93,7 @@ public class CommandSourceStack implements SuggestionProvider {
             );
     }
 
-    public CommandSourceStack withCallback(ResultConsumer resultConsumer) {
+    public CommandSourceStack withCallback(ResultConsumer<CommandSourceStack> resultConsumer) {
         return this.callback.equals(resultConsumer)
             ? this
             : new CommandSourceStack(
@@ -215,11 +217,11 @@ public class CommandSourceStack implements SuggestionProvider {
 
     @Override
     public Collection<Identifier> getAvailableSounds() {
-        return SoundEvent.REGISTRY.keySet();
+        return SoundEvent.REGISTRY.m_0448370();
     }
 
     @Override
-    public CompletableFuture<Collection<String>> suggest(CommandContext<SuggestionProvider> commandContext, String string) {
+    public CompletableFuture<Suggestions> suggest(CommandContext<SuggestionProvider> commandContext, SuggestionsBuilder suggestionsBuilder) {
         return null;
     }
 }

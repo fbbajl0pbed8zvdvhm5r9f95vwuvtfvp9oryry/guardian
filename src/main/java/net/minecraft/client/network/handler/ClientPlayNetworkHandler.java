@@ -30,7 +30,6 @@ import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
-import net.minecraft.block.entity.FlowerPotBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -243,7 +242,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.text.Formatting;
-import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
@@ -437,7 +435,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (addEntityS2CPacket.getType() == 2) {
             entity = new ItemEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 70) {
-            entity = new FallingBlockEntity(this.world, d, e, f, Block.deserialize(addEntityS2CPacket.getData() & 65535));
+            entity = new FallingBlockEntity(this.world, d, e, f, Block.deserialize(addEntityS2CPacket.getData()));
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 3) {
             entity = new AreaEffectCloudEntity(this.world, d, e, f);
@@ -704,15 +702,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.updateChunk(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ(), true);
         }
 
-        this.world
-            .clearBlockResets(
-                worldChunkS2CPacket.getChunkX() << 4,
-                0,
-                worldChunkS2CPacket.getChunkZ() << 4,
-                (worldChunkS2CPacket.getChunkX() << 4) + 15,
-                256,
-                (worldChunkS2CPacket.getChunkZ() << 4) + 15
-            );
         WorldChunk worldChunk = this.world.getChunkAt(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ());
         worldChunk.update(worldChunkS2CPacket.getReadBuffer(), worldChunkS2CPacket.getSections(), worldChunkS2CPacket.isFull());
         this.world
@@ -1134,7 +1123,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 || bl
                 || i == 3 && blockEntity instanceof BeaconBlockEntity
                 || i == 4 && blockEntity instanceof SkullBlockEntity
-                || i == 5 && blockEntity instanceof FlowerPotBlockEntity
                 || i == 6 && blockEntity instanceof BannerBlockEntity
                 || i == 7 && blockEntity instanceof StructureBlockEntity
                 || i == 8 && blockEntity instanceof EndGatewayBlockEntity
@@ -1275,9 +1263,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleMapData(MapDataS2CPacket mapDataS2CPacket) {
         PacketUtils.ensureOnSameThread(mapDataS2CPacket, this, this.minecraft);
         MapRenderer mapRenderer = this.minecraft.gameRenderer.getMapRenderer();
-        SavedMapData savedMapData = FilledMapItem.getMapData(mapDataS2CPacket.getId(), this.minecraft.world);
+        String string = "map_" + mapDataS2CPacket.getId();
+        SavedMapData savedMapData = FilledMapItem.loadMapData(this.minecraft.world, string);
         if (savedMapData == null) {
-            String string = "map_" + mapDataS2CPacket.getId();
             savedMapData = new SavedMapData(string);
             if (mapRenderer.getTexture(string) != null) {
                 SavedMapData savedMapData2 = mapRenderer.getTextureMapData(mapRenderer.getTexture(string));
@@ -1343,8 +1331,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleStats(StatsS2CPacket statsS2CPacket) {
         PacketUtils.ensureOnSameThread(statsS2CPacket, this, this.minecraft);
 
-        for (Entry<Stat, Integer> entry : statsS2CPacket.getStats().entrySet()) {
-            Stat stat = entry.getKey();
+        for (Entry<Stat<?>, Integer> entry : statsS2CPacket.getStats().entrySet()) {
+            Stat<?> stat = entry.getKey();
             int i = entry.getValue();
             this.minecraft.player.getStats().set(this.minecraft.player, stat, i);
         }
@@ -1757,18 +1745,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleScoreboardObjective(ScoreboardObjectiveS2CPacket scoreboardObjectiveS2CPacket) {
         PacketUtils.ensureOnSameThread(scoreboardObjectiveS2CPacket, this, this.minecraft);
         Scoreboard scoreboard = this.world.getScoreboard();
+        String string = scoreboardObjectiveS2CPacket.getName();
         if (scoreboardObjectiveS2CPacket.getAction() == 0) {
-            ScoreboardObjective scoreboardObjective = scoreboard.createObjective(scoreboardObjectiveS2CPacket.getName(), ScoreboardCriterion.DUMMY);
-            scoreboardObjective.setDisplayName(scoreboardObjectiveS2CPacket.getDisplayName());
-            scoreboardObjective.setRenderType(scoreboardObjectiveS2CPacket.getRenderType());
-        } else {
-            ScoreboardObjective scoreboardObjective2 = scoreboard.getObjective(scoreboardObjectiveS2CPacket.getName());
-            if (scoreboardObjectiveS2CPacket.getAction() == 1) {
-                scoreboard.removeObjective(scoreboardObjective2);
-            } else if (scoreboardObjectiveS2CPacket.getAction() == 2) {
-                scoreboardObjective2.setDisplayName(scoreboardObjectiveS2CPacket.getDisplayName());
-                scoreboardObjective2.setRenderType(scoreboardObjectiveS2CPacket.getRenderType());
-            }
+            scoreboard.createObjective(string, ScoreboardCriterion.DUMMY, scoreboardObjectiveS2CPacket.getDisplayName());
+        } else if (scoreboardObjectiveS2CPacket.getAction() == 1 && scoreboard.containsObjective(string)) {
+            scoreboard.removeObjective(scoreboard.getObjective(string));
         }
     }
 
@@ -1776,16 +1757,15 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleScoreboardScore(ScoreboardScoreS2CPacket scoreboardScoreS2CPacket) {
         PacketUtils.ensureOnSameThread(scoreboardScoreS2CPacket, this, this.minecraft);
         Scoreboard scoreboard = this.world.getScoreboard();
-        ScoreboardObjective scoreboardObjective = scoreboard.getObjective(scoreboardScoreS2CPacket.getObjective());
-        if (scoreboardScoreS2CPacket.getUpdateMode() == ScoreboardScoreS2CPacket.UpdateMode.CHANGE) {
-            ScoreboardScore scoreboardScore = scoreboard.getScore(scoreboardScoreS2CPacket.getOwner(), scoreboardObjective);
-            scoreboardScore.set(scoreboardScoreS2CPacket.getScore());
-        } else if (scoreboardScoreS2CPacket.getUpdateMode() == ScoreboardScoreS2CPacket.UpdateMode.REMOVE) {
-            if (StringUtils.isStringEmpty(scoreboardScoreS2CPacket.getObjective())) {
-                scoreboard.removeScore(scoreboardScoreS2CPacket.getOwner(), null);
-            } else if (scoreboardObjective != null) {
-                scoreboard.removeScore(scoreboardScoreS2CPacket.getOwner(), scoreboardObjective);
-            }
+        String string = scoreboardScoreS2CPacket.getObjective();
+        switch (scoreboardScoreS2CPacket.getUpdateMode()) {
+            case CHANGE:
+                ScoreboardObjective scoreboardObjective = scoreboard.getObjectiveByName(string);
+                ScoreboardScore scoreboardScore = scoreboard.getScore(scoreboardScoreS2CPacket.getOwner(), scoreboardObjective);
+                scoreboardScore.set(scoreboardScoreS2CPacket.getScore());
+                break;
+            case REMOVE:
+                scoreboard.removeScore(scoreboardScoreS2CPacket.getOwner(), scoreboard.getObjective(string));
         }
     }
 
@@ -1793,12 +1773,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleScoreboardDisplay(ScoreboardDisplayS2CPacket scoreboardDisplayS2CPacket) {
         PacketUtils.ensureOnSameThread(scoreboardDisplayS2CPacket, this, this.minecraft);
         Scoreboard scoreboard = this.world.getScoreboard();
-        if (scoreboardDisplayS2CPacket.getObjective().isEmpty()) {
-            scoreboard.setDisplayObjective(scoreboardDisplayS2CPacket.getSlot(), null);
-        } else {
-            ScoreboardObjective scoreboardObjective = scoreboard.getObjective(scoreboardDisplayS2CPacket.getObjective());
-            scoreboard.setDisplayObjective(scoreboardDisplayS2CPacket.getSlot(), scoreboardObjective);
-        }
+        String string = scoreboardDisplayS2CPacket.getObjective();
+        ScoreboardObjective scoreboardObjective = string == null ? null : scoreboard.getObjectiveByName(string);
+        scoreboard.setDisplayObjective(scoreboardDisplayS2CPacket.getSlot(), scoreboardObjective);
     }
 
     @Override

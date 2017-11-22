@@ -84,17 +84,11 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
                         @Nullable
                         public Double apply(@Nullable PlayerEntity playerEntity) {
                             ItemStack itemStack = playerEntity.getEquipment(EquipmentSlot.HEAD);
-                            if (itemStack.getItem() == Items.SKULL) {
-                                int i = itemStack.getDamage();
-                                boolean bl = ActiveTargetGoal.this.mob instanceof SkeletonEntity && i == 0;
-                                boolean bl2 = ActiveTargetGoal.this.mob instanceof ZombieEntity && i == 2;
-                                boolean bl3 = ActiveTargetGoal.this.mob instanceof CreeperEntity && i == 4;
-                                if (bl || bl2 || bl3) {
-                                    return 0.5;
-                                }
-                            }
-
-                            return 1.0;
+                            return (!(ActiveTargetGoal.this.mob instanceof SkeletonEntity) || itemStack.getItem() != Items.SKELETON_SKULL)
+                                    && (!(ActiveTargetGoal.this.mob instanceof ZombieEntity) || itemStack.getItem() != Items.ZOMBIE_HEAD)
+                                    && (!(ActiveTargetGoal.this.mob instanceof CreeperEntity) || itemStack.getItem() != Items.CREEPER_HEAD)
+                                ? 1.0
+                                : 0.5;
                         }
                     },
                     this.targetFilter

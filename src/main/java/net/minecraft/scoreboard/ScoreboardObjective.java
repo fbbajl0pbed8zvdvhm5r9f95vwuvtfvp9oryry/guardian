@@ -12,15 +12,13 @@ public class ScoreboardObjective {
     private final Scoreboard scoreboard;
     private final String name;
     private final ScoreboardCriterion criterion;
-    private ScoreboardCriterion.RenderType renderType;
-    private String displayName;
+    private final String displayName;
 
-    public ScoreboardObjective(Scoreboard scoreboard, String string, ScoreboardCriterion scoreboardCriterion) {
+    public ScoreboardObjective(Scoreboard scoreboard, String string, ScoreboardCriterion scoreboardCriterion, String string2) {
         this.scoreboard = scoreboard;
         this.name = string;
         this.criterion = scoreboardCriterion;
-        this.displayName = string;
-        this.renderType = scoreboardCriterion.getRenderType();
+        this.displayName = string2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -44,20 +42,6 @@ public class ScoreboardObjective {
         Text text = TextUtils.wrapInSquareBrackets(new LiteralText(this.displayName));
         text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new LiteralText(this.getName())));
         return text;
-    }
-
-    public void setDisplayName(String string) {
-        this.displayName = string;
-        this.scoreboard.onObjectiveUpdated(this);
-    }
-
-    public ScoreboardCriterion.RenderType getRenderType() {
-        return this.renderType;
-    }
-
-    public void setRenderType(ScoreboardCriterion.RenderType renderType) {
-        this.renderType = renderType;
-        this.scoreboard.onObjectiveUpdated(this);
     }
 }
 

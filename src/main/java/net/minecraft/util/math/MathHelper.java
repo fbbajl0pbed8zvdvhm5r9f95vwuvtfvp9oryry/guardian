@@ -2,8 +2,10 @@ package net.minecraft.util.math;
 
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.IntPredicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.apache.commons.lang3.math.NumberUtils;
 
 public class MathHelper {
     public static final float SQRT_TWO = sqrt(2.0F);
@@ -191,11 +193,7 @@ public class MathHelper {
     }
 
     public static int parseInt(String string, int i) {
-        try {
-            return Integer.parseInt(string);
-        } catch (Throwable throwable) {
-            return i;
-        }
+        return NumberUtils.toInt(string, i);
     }
 
     @Environment(EnvType.CLIENT)
@@ -437,6 +435,23 @@ public class MathHelper {
         i ^= i >>> 13;
         i *= -1028477387;
         return i ^ i >>> 16;
+    }
+
+    public static int binarySearch(int i, int j, IntPredicate intPredicate) {
+        int k = j - i;
+
+        while (k > 0) {
+            int l = k / 2;
+            int m = i + l;
+            if (intPredicate.test(m)) {
+                k = l;
+            } else {
+                i = m + 1;
+                k -= l + 1;
+            }
+        }
+
+        return i;
     }
 
     static {

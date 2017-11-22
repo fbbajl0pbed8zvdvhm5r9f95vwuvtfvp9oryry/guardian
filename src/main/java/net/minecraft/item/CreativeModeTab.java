@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.enchantment.EnchantmentCategory;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
@@ -23,7 +22,7 @@ public abstract class CreativeModeTab {
         @Environment(EnvType.CLIENT)
         @Override
         public ItemStack getIconItem() {
-            return new ItemStack(Item.byBlock(Blocks.DOUBLE_PLANT), 1, DoublePlantBlock.Variant.PAEONIA.getId());
+            return new ItemStack(Item.byBlock(Blocks.PEONY));
         }
     };
     public static final CreativeModeTab REDSTONE = new CreativeModeTab(2, "redstone") {

@@ -107,7 +107,7 @@ public abstract class DecorationEntity extends Entity {
     }
 
     public boolean canSurvive() {
-        if (!this.world.getCollisions(this, this.getShape()).isEmpty()) {
+        if (!this.world.getCollisions(this, this.getShape())) {
             return false;
         }
 

@@ -3,6 +3,8 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.IronBarsBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -41,23 +43,29 @@ public class EndPillarFeature extends Feature {
         }
 
         if (this.instance.isCrystalEncased()) {
-            for (int j = -2; j <= 2; j++) {
-                for (int k = -2; k <= 2; k++) {
-                    if (MathHelper.abs(j) == 2 || MathHelper.abs(k) == 2) {
-                        this.setBlockState(
-                            world, new BlockPos(blockPos.getX() + j, this.instance.getHeight(), blockPos.getZ() + k), Blocks.IRON_BARS.defaultState()
-                        );
-                        this.setBlockState(
-                            world, new BlockPos(blockPos.getX() + j, this.instance.getHeight() + 1, blockPos.getZ() + k), Blocks.IRON_BARS.defaultState()
-                        );
-                        this.setBlockState(
-                            world, new BlockPos(blockPos.getX() + j, this.instance.getHeight() + 2, blockPos.getZ() + k), Blocks.IRON_BARS.defaultState()
-                        );
-                    }
+            int j = -2;
+            int k = 2;
+            int l = 3;
+            BlockPos.Mutable mutable2 = new BlockPos.Mutable();
 
-                    this.setBlockState(
-                        world, new BlockPos(blockPos.getX() + j, this.instance.getHeight() + 3, blockPos.getZ() + k), Blocks.IRON_BARS.defaultState()
-                    );
+            for (int m = -2; m <= 2; m++) {
+                for (int n = -2; n <= 2; n++) {
+                    for (int o = 0; o <= 3; o++) {
+                        boolean bl = MathHelper.abs(m) == 2;
+                        boolean bl2 = MathHelper.abs(n) == 2;
+                        boolean bl3 = o == 3;
+                        if (bl || bl2 || bl3) {
+                            boolean bl4 = m == -2 || m == 2 || bl3;
+                            boolean bl5 = n == -2 || n == 2 || bl3;
+                            BlockState blockState = Blocks.IRON_BARS
+                                .defaultState()
+                                .set(IronBarsBlock.NORTH, bl4 && n != -2)
+                                .set(IronBarsBlock.SOUTH, bl4 && n != 2)
+                                .set(IronBarsBlock.WEST, bl5 && m != -2)
+                                .set(IronBarsBlock.EAST, bl5 && m != 2);
+                            this.setBlockState(world, mutable2.set(blockPos.getX() + m, this.instance.getHeight() + o, blockPos.getZ() + n), blockState);
+                        }
+                    }
                 }
             }
         }

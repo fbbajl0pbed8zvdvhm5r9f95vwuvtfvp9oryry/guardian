@@ -3,7 +3,6 @@ package net.minecraft.entity.living.mob.monster;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.InfestedBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.MobType;
@@ -126,7 +125,7 @@ public class SilverfishEntity extends MonsterEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos blockPos) {
-        return this.world.getBlockState(blockPos.down()).getBlock() == Blocks.STONE ? 10.0F : super.getPathfindingFavor(blockPos);
+        return Block.isStone(this.world.getBlockState(blockPos.down()).getBlock()) ? 10.0F : super.getPathfindingFavor(blockPos);
     }
 
     @Override
@@ -197,9 +196,7 @@ public class SilverfishEntity extends MonsterEntity {
                 BlockPos blockPos = new BlockPos(this.entity.x, this.entity.y + 0.5, this.entity.z).offset(this.dir);
                 BlockState blockState = world.getBlockState(blockPos);
                 if (InfestedBlock.canBeInfested(blockState)) {
-                    world.setBlockState(
-                        blockPos, Blocks.MONSTER_EGG.defaultState().set(InfestedBlock.VARIANT, InfestedBlock.Variant.byHostState(blockState)), 3
-                    );
+                    world.setBlockState(blockPos, InfestedBlock.byHost(blockState.getBlock()), 3);
                     this.entity.animateSpawn();
                     this.entity.remove();
                 }
@@ -239,11 +236,12 @@ public class SilverfishEntity extends MonsterEntity {
                         for (int k = 0; k <= 10 && k >= -10; k = (k <= 0 ? 1 : 0) - k) {
                             BlockPos blockPos2 = blockPos.add(j, i, k);
                             BlockState blockState = world.getBlockState(blockPos2);
-                            if (blockState.getBlock() == Blocks.MONSTER_EGG) {
+                            Block block = blockState.getBlock();
+                            if (block instanceof InfestedBlock) {
                                 if (world.getGameRules().getBoolean("mobGriefing")) {
                                     world.breakBlock(blockPos2, true);
                                 } else {
-                                    world.setBlockState(blockPos2, blockState.get(InfestedBlock.VARIANT).getHostState(), 3);
+                                    world.setBlockState(blockPos2, ((InfestedBlock)block).getHost().defaultState(), 3);
                                 }
 
                                 if (random.nextBoolean()) {

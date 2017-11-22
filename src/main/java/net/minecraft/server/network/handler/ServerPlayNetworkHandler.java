@@ -20,7 +20,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
@@ -158,7 +157,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     private int vehicleFloatingTicks;
     private int receivedMovePacketCount;
     private int lastReceivedMovePacketCount;
-    private RecipePlacementHelper recipeManager = new RecipePlacementHelper();
+    private final RecipePlacementHelper recipeManager = new RecipePlacementHelper();
 
     public ServerPlayNetworkHandler(MinecraftServer minecraftServer, Connection connection, ServerPlayerEntity serverPlayerEntity) {
         this.server = minecraftServer;
@@ -328,7 +327,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     return;
                 }
 
-                boolean bl = serverWorld.getCollisions(entity, entity.getShape().contract(0.0625)).isEmpty();
+                boolean bl = serverWorld.getCollisions(entity, entity.getShape().contract(0.0625));
                 l = g - this.vehicleLastGoodX;
                 m = h - this.vehicleLastGoodY - 1.0E-6;
                 n = i - this.vehicleLastGoodZ;
@@ -349,7 +348,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 }
 
                 entity.updatePositionAndAngles(g, h, i, j, k);
-                boolean bl3 = serverWorld.getCollisions(entity, entity.getShape().contract(0.0625)).isEmpty();
+                boolean bl3 = serverWorld.getCollisions(entity, entity.getShape().contract(0.0625));
                 if (bl && (bl2 || !bl3)) {
                     entity.updatePositionAndAngles(d, e, f, j, k);
                     this.connection.send(new VehicleMoveS2CPacket(entity));
@@ -421,10 +420,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             .getCommandHandler()
             .getDispatcher()
             .getCompletionSuggestions(parseResults)
-            .thenAccept(
-                commandSuggestions -> this.connection
-                    .send(new CommandSuggestionsS2CPacket(commandSuggestionsC2SPacket.getId(), commandSuggestions.getSuggestions()))
-            );
+            .thenAccept(suggestions -> this.connection.send(new CommandSuggestionsS2CPacket(commandSuggestionsC2SPacket.getId(), suggestions)));
     }
 
     @Override
@@ -507,7 +503,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                                 }
                             }
 
-                            boolean bl = serverWorld.getCollisions(this.player, this.player.getShape().contract(0.0625)).isEmpty();
+                            boolean bl = serverWorld.getCollisions(this.player, this.player.getShape().contract(0.0625));
                             m = h - this.lastGoodX;
                             n = i - this.lastGoodY;
                             o = j - this.lastGoodZ;
@@ -539,7 +535,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             this.player.updatePositionAndAngles(h, i, j, k, l);
                             this.player.tickNonRidingMovementRelatedStats(this.player.x - d, this.player.y - e, this.player.z - f);
                             if (!this.player.noClip && !this.player.isSleeping()) {
-                                boolean bl3 = serverWorld.getCollisions(this.player, this.player.getShape().contract(0.0625)).isEmpty();
+                                boolean bl3 = serverWorld.getCollisions(this.player, this.player.getShape().contract(0.0625));
                                 if (bl && (bl2 || !bl3)) {
                                     this.teleport(d, e, f, k, l);
                                     return;
@@ -650,7 +646,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             this.player.interactionManager.stopMiningBlock();
                         }
 
-                        if (serverWorld.getBlockState(blockPos).getMaterial() != Material.AIR) {
+                        if (!serverWorld.getBlockState(blockPos).isAir()) {
                             this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos));
                         }
                     }
@@ -1081,23 +1077,21 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         if (this.player.interactionManager.isCreative()) {
             boolean bl = creativeMenuSlotC2SPacket.getSlotId() < 0;
             ItemStack itemStack = creativeMenuSlotC2SPacket.getItem();
-            if (!itemStack.isEmpty() && itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
-                NbtCompound nbtCompound = itemStack.getNbt().getCompound("BlockEntityTag");
-                if (nbtCompound.contains("x") && nbtCompound.contains("y") && nbtCompound.contains("z")) {
-                    BlockPos blockPos = new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z"));
-                    BlockEntity blockEntity = this.player.world.getBlockEntity(blockPos);
-                    if (blockEntity != null) {
-                        NbtCompound nbtCompound2 = blockEntity.writeNbt(new NbtCompound());
-                        nbtCompound2.remove("x");
-                        nbtCompound2.remove("y");
-                        nbtCompound2.remove("z");
-                        itemStack.addToNbt("BlockEntityTag", nbtCompound2);
-                    }
+            NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
+            if (!itemStack.isEmpty() && nbtCompound != null && nbtCompound.contains("x") && nbtCompound.contains("y") && nbtCompound.contains("z")) {
+                BlockPos blockPos = new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z"));
+                BlockEntity blockEntity = this.player.world.getBlockEntity(blockPos);
+                if (blockEntity != null) {
+                    NbtCompound nbtCompound2 = blockEntity.writeNbt(new NbtCompound());
+                    nbtCompound2.remove("x");
+                    nbtCompound2.remove("y");
+                    nbtCompound2.remove("z");
+                    itemStack.addToNbt("BlockEntityTag", nbtCompound2);
                 }
             }
 
             boolean bl2 = creativeMenuSlotC2SPacket.getSlotId() >= 1 && creativeMenuSlotC2SPacket.getSlotId() <= 45;
-            boolean bl3 = itemStack.isEmpty() || itemStack.getMetadata() >= 0 && itemStack.getSize() <= 64 && !itemStack.isEmpty();
+            boolean bl3 = itemStack.isEmpty() || itemStack.getDamage() >= 0 && itemStack.getSize() <= 64 && !itemStack.isEmpty();
             if (bl2 && bl3) {
                 if (itemStack.isEmpty()) {
                     this.player.playerMenu.setItem(creativeMenuSlotC2SPacket.getSlotId(), ItemStack.EMPTY);

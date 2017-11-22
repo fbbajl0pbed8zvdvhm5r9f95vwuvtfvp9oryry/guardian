@@ -1,20 +1,17 @@
 package net.minecraft.block;
 
-import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
-import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -22,14 +19,14 @@ import net.minecraft.world.WorldView;
 
 public class CakeBlock extends Block {
     public static final IntegerProperty BITES = IntegerProperty.of("bites", 0, 6);
-    protected static final Box[] SHAPES = new Box[]{
-        new Box(0.0625, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        new Box(0.1875, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        new Box(0.3125, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        new Box(0.4375, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        new Box(0.5625, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        new Box(0.6875, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        new Box(0.8125, 0.0, 0.0625, 0.9375, 0.5, 0.9375)
+    protected static final VoxelShape[] SHAPES = new VoxelShape[]{
+        VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        VoxelShapes.block(0.1875, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        VoxelShapes.block(0.3125, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        VoxelShapes.block(0.4375, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        VoxelShapes.block(0.5625, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        VoxelShapes.block(0.6875, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        VoxelShapes.block(0.8125, 0.0, 0.0625, 0.9375, 0.5, 0.9375)
     };
 
     protected CakeBlock() {
@@ -39,7 +36,7 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPES[blockState.get(BITES)];
     }
 
@@ -55,9 +52,9 @@ public class CakeBlock extends Block {
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -91,50 +88,20 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World world, BlockPos blockPos) {
-        return super.canBePlaced(world, blockPos) ? this.canSurvive(world, blockPos) : false;
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return direction == Direction.DOWN && !blockState.getOutlineShape(world, blockPos)
+            ? Blocks.AIR.defaultState()
+            : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (!this.canSurvive(world, blockPos)) {
-            world.removeBlock(blockPos);
-        }
-    }
-
-    private boolean canSurvive(World world, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
         return world.getBlockState(blockPos.down()).getMaterial().isSolid();
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
-        return 0;
-    }
-
-    @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
-    }
-
-    @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Items.CAKE);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(BITES, i);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(BITES);
     }
 
     @Override

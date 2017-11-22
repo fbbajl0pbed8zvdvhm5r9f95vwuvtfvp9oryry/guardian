@@ -1,68 +1,65 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class RedstoneLampBlock extends Block {
-    private final boolean lit;
+    public static final BooleanProperty LIT = RedstoneTorchBlock.LIT;
 
-    public RedstoneLampBlock(boolean bl) {
+    public RedstoneLampBlock() {
         super(Material.REDSTONE_LAMP);
-        this.lit = bl;
-        if (bl) {
-            this.setLight(1.0F);
-        }
+        this.setDefaultState(this.defaultState().set(LIT, false));
     }
 
     @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        if (!world.isClient) {
-            if (this.lit && !world.hasNeighborSignal(blockPos)) {
-                world.setBlockState(blockPos, Blocks.REDSTONE_LAMP.defaultState(), 2);
-            } else if (!this.lit && world.hasNeighborSignal(blockPos)) {
-                world.setBlockState(blockPos, Blocks.LIT_REDSTONE_LAMP.defaultState(), 2);
-            }
-        }
+    public int getLight(BlockState blockState) {
+        return blockState.get(LIT) ? super.getLight(blockState) : 0;
+    }
+
+    @Override
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        super.onAdded(blockState, world, blockPos, blockState2);
+    }
+
+    @Nullable
+    @Override
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return this.defaultState().set(LIT, blockPlaceContext.getWorld().hasNeighborSignal(blockPlaceContext.getPos()));
     }
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient) {
-            if (this.lit && !world.hasNeighborSignal(blockPos)) {
-                world.scheduleTick(blockPos, this, 4);
-            } else if (!this.lit && world.hasNeighborSignal(blockPos)) {
-                world.setBlockState(blockPos, Blocks.LIT_REDSTONE_LAMP.defaultState(), 2);
+            boolean bl = blockState.get(LIT);
+            if (bl != world.hasNeighborSignal(blockPos)) {
+                if (bl) {
+                    world.scheduleTick(blockPos, this, 4);
+                } else {
+                    world.setBlockState(blockPos, blockState.next(LIT), 2);
+                }
             }
         }
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient) {
-            if (this.lit && !world.hasNeighborSignal(blockPos)) {
-                world.setBlockState(blockPos, Blocks.REDSTONE_LAMP.defaultState(), 2);
+            if (blockState.get(LIT) && !world.hasNeighborSignal(blockPos)) {
+                world.setBlockState(blockPos, blockState.next(LIT), 2);
             }
         }
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
-        return Item.byBlock(Blocks.REDSTONE_LAMP);
-    }
-
-    @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Blocks.REDSTONE_LAMP);
-    }
-
-    @Override
-    protected ItemStack getSilkTouchDrop(BlockState blockState) {
-        return new ItemStack(Blocks.REDSTONE_LAMP);
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, LIT);
     }
 }
 

@@ -23,7 +23,7 @@ public abstract class WaterMobEntity extends MobEntity implements SpawnableEntit
 
     @Override
     public boolean isUnobstructed() {
-        return this.world.isUnobstructed(this.getShape(), this);
+        return this.world.isUnobstructed(this, this.getShape());
     }
 
     @Override

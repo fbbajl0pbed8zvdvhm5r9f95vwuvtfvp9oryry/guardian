@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -67,11 +68,11 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     }
 
     @Override
-    public Collection<Identifier> listResources(String string) {
+    public Collection<Identifier> listResources(String string, Predicate<String> predicate) {
         List<Identifier> list = Lists.newArrayList();
 
         for (FallbackResourceManager fallbackResourceManager : this.packs.values()) {
-            list.addAll(fallbackResourceManager.listResources(string));
+            list.addAll(fallbackResourceManager.listResources(string, predicate));
         }
 
         Collections.sort(list);

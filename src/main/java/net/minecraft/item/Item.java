@@ -12,19 +12,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DirtBlock;
-import net.minecraft.block.DoublePlantBlock;
-import net.minecraft.block.FlowerBlock;
-import net.minecraft.block.InfestedBlock;
-import net.minecraft.block.PlanksBlock;
-import net.minecraft.block.PrismarineBlock;
-import net.minecraft.block.RedSandstoneBlock;
-import net.minecraft.block.SandBlock;
-import net.minecraft.block.SandstoneBlock;
-import net.minecraft.block.StoneBlock;
-import net.minecraft.block.StonebrickBlock;
-import net.minecraft.block.WallBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -43,7 +32,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.IdRegistry;
@@ -91,12 +79,11 @@ public class Item {
     private final Registry<Identifier, ItemProperty> properties = new MappedRegistry<>();
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
-    private CreativeModeTab creativeModeTab;
+    protected CreativeModeTab creativeModeTab;
     protected static Random random = new Random();
     protected int maxStackSize = 64;
     private int maxDamage;
     protected boolean handheld;
-    protected boolean hasCustomData;
     private Item recipeRemainder;
     private String key;
 
@@ -113,19 +100,6 @@ public class Item {
         return item == null ? Items.AIR : item;
     }
 
-    @Nullable
-    public static Item byKey(String string) {
-        Item item = REGISTRY.get(new Identifier(string));
-        if (item == null) {
-            try {
-                return byId(Integer.parseInt(string));
-            } catch (NumberFormatException var3) {
-            }
-        }
-
-        return item;
-    }
-
     public final void addProperty(Identifier identifier, ItemProperty itemProperty) {
         this.properties.put(identifier, itemProperty);
     }
@@ -138,11 +112,15 @@ public class Item {
 
     @Environment(EnvType.CLIENT)
     public boolean hasProperties() {
-        return !this.properties.keySet().isEmpty();
+        return !this.properties.isEmpty();
     }
 
     public boolean validateNbt(NbtCompound nbtCompound) {
         return false;
+    }
+
+    public boolean canMineBlock(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity) {
+        return true;
     }
 
     public Item() {
@@ -155,9 +133,7 @@ public class Item {
         return this;
     }
 
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
         return InteractionResult.PASS;
     }
 
@@ -177,19 +153,6 @@ public class Item {
         return this.maxStackSize;
     }
 
-    public int getBlockMetadata(int i) {
-        return 0;
-    }
-
-    public boolean hasCustomData() {
-        return this.hasCustomData;
-    }
-
-    protected Item setHasCustomData(boolean bl) {
-        this.hasCustomData = bl;
-        return this;
-    }
-
     public int getMaxDamage() {
         return this.maxDamage;
     }
@@ -205,7 +168,7 @@ public class Item {
     }
 
     public boolean isDamageable() {
-        return this.maxDamage > 0 && (!this.hasCustomData || this.maxStackSize == 1);
+        return this.maxDamage > 0;
     }
 
     public boolean attack(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
@@ -229,9 +192,13 @@ public class Item {
         return this;
     }
 
-    public Item setKey(String string) {
-        this.key = string;
-        return this;
+    protected String makeTranslationKey() {
+        if (this.key == null) {
+            Identifier identifier = REGISTRY.getKey(this);
+            this.key = "item." + identifier.getNamespace() + "." + identifier.getPath().replace('/', '.');
+        }
+
+        return this.key;
     }
 
     @Environment(EnvType.CLIENT)
@@ -244,16 +211,17 @@ public class Item {
         return false;
     }
 
-    public String getDescription(ItemStack itemStack) {
-        return I18n.translate(this.getTranslationKey(itemStack));
+    @Environment(EnvType.CLIENT)
+    public String getName() {
+        return I18n.translate(this.getTranslationKey());
     }
 
     public String getTranslationKey() {
-        return "item." + this.key;
+        return this.makeTranslationKey();
     }
 
     public String getTranslationKey(ItemStack itemStack) {
-        return "item." + this.key;
+        return this.getTranslationKey();
     }
 
     public Item setRecipeRemainder(Item item) {
@@ -295,12 +263,16 @@ public class Item {
     public void stopUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
     }
 
-    public String getName(ItemStack itemStack) {
-        return I18n.translate(this.getDescription(itemStack) + ".name").trim();
-    }
-
     @Environment(EnvType.CLIENT)
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    }
+
+    public String getName(ItemStack itemStack) {
+        return I18n.translate(this.getTranslationKey(itemStack));
+    }
+
+    public Rarity getRarity(ItemStack itemStack) {
+        return itemStack.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
     }
 
     @Environment(EnvType.CLIENT)
@@ -308,14 +280,11 @@ public class Item {
         return itemStack.hasEnchantments();
     }
 
-    public Rarity getRarity(ItemStack itemStack) {
-        return itemStack.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
-    }
-
     public boolean isEnchantable(ItemStack itemStack) {
         return this.getMaxStackSize() == 1 && this.isDamageable();
     }
 
+    @Nullable
     protected HitResult getUseTarget(World world, PlayerEntity playerEntity, boolean bl) {
         float f = playerEntity.pitch;
         float g = playerEntity.yaw;
@@ -360,10 +329,6 @@ public class Item {
         return this;
     }
 
-    public boolean canUseOnBlockInAdventureMode() {
-        return false;
-    }
-
     public boolean isRepairable(ItemStack itemStack, ItemStack itemStack2) {
         return false;
     }
@@ -374,112 +339,135 @@ public class Item {
 
     public static void init() {
         register(Blocks.AIR, new AirItem(Blocks.AIR));
-        register(Blocks.STONE, new VariantBlockItem(Blocks.STONE, Blocks.STONE, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return StoneBlock.Variant.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("stone"));
-        register(Blocks.GRASS, new PlantBlockItem(Blocks.GRASS, false));
-        register(Blocks.DIRT, new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return DirtBlock.Variant.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("dirt"));
+        register(Blocks.STONE);
+        register(Blocks.GRANITE);
+        register(Blocks.POLISHED_GRANITE);
+        register(Blocks.DIORITE);
+        register(Blocks.POLISHED_DIORITE);
+        register(Blocks.ANDESITE);
+        register(Blocks.POLISHED_ANDESITE);
+        register(Blocks.GRASS_BLOCK);
+        register(Blocks.DIRT);
+        register(Blocks.COARSE_DIRT);
+        register(Blocks.PODZOL);
         register(Blocks.COBBLESTONE);
-        register(Blocks.PLANKS, new VariantBlockItem(Blocks.PLANKS, Blocks.PLANKS, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return PlanksBlock.Variant.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("wood"));
-        register(Blocks.SAPLING, new VariantBlockItem(Blocks.SAPLING, Blocks.SAPLING, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return PlanksBlock.Variant.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("sapling"));
+        register(Blocks.OAK_PLANKS);
+        register(Blocks.SPRUCE_PLANKS);
+        register(Blocks.BIRCH_PLANKS);
+        register(Blocks.JUNGLE_PLANKS);
+        register(Blocks.ACACIA_PLANKS);
+        register(Blocks.DARK_OAK_PLANKS);
+        register(Blocks.OAK_SAPLING);
+        register(Blocks.POTTED_CORNFLOWER);
+        register(Blocks.BIRCH_SAPLING);
+        register(Blocks.JUNGLE_SAPLING);
+        register(Blocks.ACACIA_SAPLING);
+        register(Blocks.DARK_OAK_SAPLING);
         register(Blocks.BEDROCK);
-        register(Blocks.SAND, new VariantBlockItem(Blocks.SAND, Blocks.SAND, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return SandBlock.Variant.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("sand"));
+        register(Blocks.SAND);
+        register(Blocks.RED_SAND);
         register(Blocks.GRAVEL);
         register(Blocks.GOLD_ORE);
         register(Blocks.IRON_ORE);
         register(Blocks.COAL_ORE);
-        register(Blocks.LOG, new VariantBlockItem(Blocks.LOG, Blocks.LOG, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return PlanksBlock.Variant.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("log"));
-        register(Blocks.LOG2, new VariantBlockItem(Blocks.LOG2, Blocks.LOG2, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return PlanksBlock.Variant.byId(itemStack.getMetadata() + 4).getName();
-            }
-        }).setKey("log"));
-        register(Blocks.LEAVES, new LeavesItem(Blocks.LEAVES).setKey("leaves"));
-        register(Blocks.LEAVES2, new LeavesItem(Blocks.LEAVES2).setKey("leaves"));
-        register(Blocks.SPONGE, new VariantBlockItem(Blocks.SPONGE, Blocks.SPONGE, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return (itemStack.getMetadata() & 1) == 1 ? "wet" : "dry";
-            }
-        }).setKey("sponge"));
+        register(Blocks.OAK_LOG);
+        register(Blocks.SPRUCE_LOG);
+        register(Blocks.BIRCH_LOG);
+        register(Blocks.JUNGLE_LOG);
+        register(Blocks.ACACIA_LOG);
+        register(Blocks.DARK_OAK_LOG);
+        register(Blocks.OAK_WOOD);
+        register(Blocks.SPRUCE_WOOD);
+        register(Blocks.BIRCH_WOOD);
+        register(Blocks.JUNGLE_WOOD);
+        register(Blocks.ACACIA_WOOD);
+        register(Blocks.DARK_OAK_WOOD);
+        register(Blocks.OAK_LEAVES);
+        register(Blocks.SPRUCE_LEAVES);
+        register(Blocks.BIRCH_LEAVES);
+        register(Blocks.JUNGLE_LEAVES);
+        register(Blocks.ACACIA_LEAVES);
+        register(Blocks.DARK_OAK_LEAVES);
+        register(Blocks.SPONGE);
+        register(Blocks.WET_SPONGE);
         register(Blocks.GLASS);
         register(Blocks.LAPIS_ORE);
         register(Blocks.LAPIS_BLOCK);
         register(Blocks.DISPENSER);
-        register(Blocks.SANDSTONE, new VariantBlockItem(Blocks.SANDSTONE, Blocks.SANDSTONE, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return SandstoneBlock.Type.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("sandStone"));
-        register(Blocks.NOTEBLOCK);
+        register(Blocks.SANDSTONE);
+        register(Blocks.CHISELED_SANDSTONE);
+        register(Blocks.CUT_SANDSTONE);
+        register(Blocks.NOTE_BLOCK);
         register(Blocks.POWERED_RAIL);
         register(Blocks.DETECTOR_RAIL);
-        register(Blocks.STICKY_PISTON, new PistonBlockItem(Blocks.STICKY_PISTON));
+        register(Blocks.STICKY_PISTON);
         register(Blocks.WEB);
-        register(Blocks.TALLGRASS, new PlantBlockItem(Blocks.TALLGRASS, true).setNames(new String[]{"shrub", "grass", "fern"}));
+        register(Blocks.GRASS);
+        register(Blocks.FERN);
         register(Blocks.DEADBUSH);
-        register(Blocks.PISTON, new PistonBlockItem(Blocks.PISTON));
-        register(Blocks.WOOL, new ColoredBlockItem(Blocks.WOOL).setKey("cloth"));
-        register(Blocks.YELLOW_FLOWER, new VariantBlockItem(Blocks.YELLOW_FLOWER, Blocks.YELLOW_FLOWER, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return FlowerBlock.Type.byId(FlowerBlock.Group.YELLOW, itemStack.getMetadata()).getName();
-            }
-        }).setKey("flower"));
-        register(Blocks.RED_FLOWER, new VariantBlockItem(Blocks.RED_FLOWER, Blocks.RED_FLOWER, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return FlowerBlock.Type.byId(FlowerBlock.Group.RED, itemStack.getMetadata()).getName();
-            }
-        }).setKey("rose"));
+        register(Blocks.PISTON);
+        register(Blocks.WHITE_WOOL);
+        register(Blocks.ORANGE_WOOL);
+        register(Blocks.MAGENTA_WOOL);
+        register(Blocks.LIGHT_BLUE_WOOL);
+        register(Blocks.YELLOW_WOOL);
+        register(Blocks.LIME_WOOL);
+        register(Blocks.PINK_WOOL);
+        register(Blocks.GRAY_WOOL);
+        register(Blocks.LIGHT_GRAY_WOOL);
+        register(Blocks.CYAN_WOOL);
+        register(Blocks.PURPLE_WOOL);
+        register(Blocks.BLUE_WOOL);
+        register(Blocks.BROWN_WOOL);
+        register(Blocks.GREEN_WOOL);
+        register(Blocks.RED_WOOL);
+        register(Blocks.BLACK_WOOL);
+        register(Blocks.DANDELION);
+        register(Blocks.POPPY);
+        register(Blocks.BLUE_ORCHID);
+        register(Blocks.ALLIUM);
+        register(Blocks.AZURE_BLUET);
+        register(Blocks.RED_TULIP);
+        register(Blocks.ORANGE_TULIP);
+        register(Blocks.WHITE_TULIP);
+        register(Blocks.PINK_TULIP);
+        register(Blocks.OXEYE_DAISY);
         register(Blocks.BROWN_MUSHROOM);
         register(Blocks.RED_MUSHROOM);
         register(Blocks.GOLD_BLOCK);
         register(Blocks.IRON_BLOCK);
-        register(Blocks.STONE_SLAB, new SlabItem(Blocks.STONE_SLAB, Blocks.STONE_SLAB, Blocks.DOUBLE_STONE_SLAB).setKey("stoneSlab"));
+        register(Blocks.OAK_SLAB);
+        register(Blocks.SPRUCE_SLAB);
+        register(Blocks.BIRCH_SLAB);
+        register(Blocks.JUNGLE_SLAB);
+        register(Blocks.ACACIA_SLAB);
+        register(Blocks.DARK_OAK_SLAB);
+        register(Blocks.STONE_SLAB);
+        register(Blocks.SANDSTONE_SLAB);
+        register(Blocks.PETRIFIED_OAK_SLAB);
+        register(Blocks.COBBLESTONE_SLAB);
+        register(Blocks.BRICK_SLAB);
+        register(Blocks.STONE_BRICK_SLAB);
+        register(Blocks.NETHER_BRICK_SLAB);
+        register(Blocks.QUARTZ_SLAB);
+        register(Blocks.RED_SANDSTONE_SLAB);
+        register(Blocks.PURPUR_SLAB);
+        register(Blocks.SMOOTH_QUARTZ);
+        register(Blocks.SMOOTH_RED_SANDSTONE);
+        register(Blocks.SMOOTH_SANDSTONE);
+        register(Blocks.SMOOTH_STONE);
         register(Blocks.BRICKS);
         register(Blocks.TNT);
         register(Blocks.BOOKSHELF);
         register(Blocks.MOSSY_COBBLESTONE);
         register(Blocks.OBSIDIAN);
-        register(Blocks.TORCH);
+        register(Blocks.TORCH, new WheatSeedsItem(Blocks.TORCH, Blocks.WALL_TORCH));
         register(Blocks.END_ROD);
         register(Blocks.CHORUS_PLANT);
         register(Blocks.CHORUS_FLOWER);
         register(Blocks.PURPUR_BLOCK);
         register(Blocks.PURPUR_PILLAR);
         register(Blocks.PURPUR_STAIRS);
-        register(Blocks.PURPUR_SLAB, new SlabItem(Blocks.PURPUR_SLAB, Blocks.PURPUR_SLAB, Blocks.PURPUR_DOUBLE_SLAB).setKey("purpurSlab"));
         register(Blocks.MOB_SPAWNER);
         register(Blocks.OAK_STAIRS);
         register(Blocks.CHEST);
@@ -490,14 +478,19 @@ public class Item {
         register(Blocks.FURNACE);
         register(Blocks.LADDER);
         register(Blocks.RAIL);
-        register(Blocks.STONE_STAIRS);
+        register(Blocks.COBBLESTONE_STAIRS);
         register(Blocks.LEVER);
         register(Blocks.STONE_PRESSURE_PLATE);
-        register(Blocks.WOODEN_PRESSURE_PLATE);
+        register(Blocks.OAK_PRESSURE_PLATE);
+        register(Blocks.SPRUCE_PRESSURE_PLATE);
+        register(Blocks.BIRCH_PRESSURE_PLATE);
+        register(Blocks.JUNGLE_PRESSURE_PLATE);
+        register(Blocks.DARK_OAK_PRESSURE_PLATE);
+        register(Blocks.ACACIA_PRESSURE_PLATE);
         register(Blocks.REDSTONE_ORE);
-        register(Blocks.REDSTONE_TORCH);
+        register(Blocks.REDSTONE_TORCH, new WheatSeedsItem(Blocks.REDSTONE_TORCH, Blocks.REDSTONE_WALL_TORCH));
         register(Blocks.STONE_BUTTON);
-        register(Blocks.SNOW_LAYER, new SnowLayerItem(Blocks.SNOW_LAYER));
+        register(Blocks.SNOW_LAYER);
         register(Blocks.ICE);
         register(Blocks.SNOW);
         register(Blocks.CACTUS);
@@ -510,29 +503,34 @@ public class Item {
         register(Blocks.DARK_OAK_FENCE);
         register(Blocks.ACACIA_FENCE);
         register(Blocks.PUMPKIN);
+        register(Blocks.CARVED_PUMPKIN);
         register(Blocks.NETHERRACK);
         register(Blocks.SOUL_SAND);
         register(Blocks.GLOWSTONE);
         register(Blocks.LIT_PUMPKIN);
-        register(Blocks.TRAPDOOR);
-        register(Blocks.MONSTER_EGG, new VariantBlockItem(Blocks.MONSTER_EGG, Blocks.MONSTER_EGG, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return InfestedBlock.Variant.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("monsterStoneEgg"));
-        register(Blocks.STONE_BRICKS, new VariantBlockItem(Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return StonebrickBlock.Variant.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("stonebricksmooth"));
+        register(Blocks.OAK_TRAPDOOR);
+        register(Blocks.SPRUCE_TRAPDOOR);
+        register(Blocks.BIRCH_TRAPDOOR);
+        register(Blocks.JUNGLE_TRAPDOOR);
+        register(Blocks.ACACIA_TRAPDOOR);
+        register(Blocks.DARK_OAK_TRAPDOOR);
+        register(Blocks.INFESTED_STONE);
+        register(Blocks.INFESTED_COBBLESTONE);
+        register(Blocks.INFESTED_STONE_BRICKS);
+        register(Blocks.INFESTED_MOSSY_STONE_BRICKS);
+        register(Blocks.INFESTED_CRACKED_STONE_BRICKS);
+        register(Blocks.INFESTED_CHISELED_STONE_BRICKS);
+        register(Blocks.STONE_BRICKS);
+        register(Blocks.MOSSY_STONE_BRICKS);
+        register(Blocks.CRACKED_STONE_BRICKS);
+        register(Blocks.CHISELED_STONE_BRICKS);
         register(Blocks.BROWN_MUSHROOM_BLOCK);
         register(Blocks.RED_MUSHROOM_BLOCK);
+        register(Blocks.MUSHROOM_STEM);
         register(Blocks.IRON_BARS);
         register(Blocks.GLASS_PANE);
         register(Blocks.MELON_BLOCK);
-        register(Blocks.VINE, new PlantBlockItem(Blocks.VINE, false));
+        register(Blocks.VINE);
         register(Blocks.FENCE_GATE);
         register(Blocks.SPRUCE_FENCE_GATE);
         register(Blocks.BIRCH_FENCE_GATE);
@@ -552,7 +550,6 @@ public class Item {
         register(Blocks.END_BRICKS);
         register(Blocks.DRAGON_EGG);
         register(Blocks.REDSTONE_LAMP);
-        register(Blocks.WOODEN_SLAB, new SlabItem(Blocks.WOODEN_SLAB, Blocks.WOODEN_SLAB, Blocks.DOUBLE_WOODEN_SLAB).setKey("woodSlab"));
         register(Blocks.SANDSTONE_STAIRS);
         register(Blocks.EMERALD_ORE);
         register(Blocks.ENDER_CHEST);
@@ -561,16 +558,19 @@ public class Item {
         register(Blocks.SPRUCE_STAIRS);
         register(Blocks.BIRCH_STAIRS);
         register(Blocks.JUNGLE_STAIRS);
-        register(Blocks.COMMAND_BLOCK);
+        register(Blocks.COMMAND_BLOCK, new ShulkerBoxItem(Blocks.COMMAND_BLOCK));
         register(Blocks.BEACON);
-        register(Blocks.COBBLESTONE_WALL, new VariantBlockItem(Blocks.COBBLESTONE_WALL, Blocks.COBBLESTONE_WALL, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return WallBlock.Variant.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("cobbleWall"));
-        register(Blocks.WOODEN_BUTTON);
-        register(Blocks.ANVIL, new AnvilItem(Blocks.ANVIL).setKey("anvil"));
+        register(Blocks.COBBLESTONE_WALL);
+        register(Blocks.MOSSY_COBBLESTONE_WALL);
+        register(Blocks.OAK_BUTTON);
+        register(Blocks.SPRUCE_BUTTON);
+        register(Blocks.BIRCH_BUTTON);
+        register(Blocks.JUNGLE_BUTTON);
+        register(Blocks.ACACIA_BUTTON);
+        register(Blocks.DARK_OAK_BUTTON);
+        register(Blocks.ANVIL);
+        register(Blocks.CHIPPED_ANVIL);
+        register(Blocks.DAMAGED_ANVIL);
         register(Blocks.TRAPPED_CHEST);
         register(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE);
         register(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE);
@@ -578,18 +578,47 @@ public class Item {
         register(Blocks.REDSTONE_BLOCK);
         register(Blocks.QUARTZ_ORE);
         register(Blocks.HOPPER);
-        register(
-            Blocks.QUARTZ_BLOCK,
-            new VariantBlockItem(Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_BLOCK, new String[]{"default", "chiseled", "lines"}).setKey("quartzBlock")
-        );
+        register(Blocks.CHISELED_QUARTZ_BLOCK);
+        register(Blocks.QUARTZ_BLOCK);
+        register(Blocks.QUARTZ_PILLAR);
         register(Blocks.QUARTZ_STAIRS);
         register(Blocks.ACTIVATOR_RAIL);
         register(Blocks.DROPPER);
-        register(Blocks.STAINED_HARDENED_CLAY, new ColoredBlockItem(Blocks.STAINED_HARDENED_CLAY).setKey("clayHardenedStained"));
+        register(Blocks.WHITE_TERRACOTTA);
+        register(Blocks.ORANGE_TERRACOTTA);
+        register(Blocks.MAGENTA_TERRACOTTA);
+        register(Blocks.LIGHT_BLUE_TERRACOTTA);
+        register(Blocks.YELLOW_TERRACOTTA);
+        register(Blocks.LIME_TERRACOTTA);
+        register(Blocks.PINK_TERRACOTTA);
+        register(Blocks.GRAY_TERRACOTTA);
+        register(Blocks.LIGHT_GRAY_TERRACOTTA);
+        register(Blocks.CYAN_TERRACOTTA);
+        register(Blocks.PURPLE_TERRACOTTA);
+        register(Blocks.BLUE_TERRACOTTA);
+        register(Blocks.BROWN_TERRACOTTA);
+        register(Blocks.GREEN_TERRACOTTA);
+        register(Blocks.RED_TERRACOTTA);
+        register(Blocks.BLACK_TERRACOTTA);
         register(Blocks.BARRIER);
         register(Blocks.IRON_TRAPDOOR);
         register(Blocks.HAY);
-        register(Blocks.CARPET, new ColoredBlockItem(Blocks.CARPET).setKey("woolCarpet"));
+        register(Blocks.WHITE_CARPET);
+        register(Blocks.ORANGE_CARPET);
+        register(Blocks.MAGENTA_CARPET);
+        register(Blocks.LIGHT_BLUE_CARPET);
+        register(Blocks.YELLOW_CARPET);
+        register(Blocks.LIME_CARPET);
+        register(Blocks.PINK_CARPET);
+        register(Blocks.GRAY_CARPET);
+        register(Blocks.LIGHT_GRAY_CARPET);
+        register(Blocks.CYAN_CARPET);
+        register(Blocks.PURPLE_CARPET);
+        register(Blocks.BLUE_CARPET);
+        register(Blocks.BROWN_CARPET);
+        register(Blocks.GREEN_CARPET);
+        register(Blocks.RED_CARPET);
+        register(Blocks.BLACK_CARPET);
         register(Blocks.HARDENED_CLAY);
         register(Blocks.COAL_BLOCK);
         register(Blocks.PACKED_ICE);
@@ -597,56 +626,76 @@ public class Item {
         register(Blocks.DARK_OAK_STAIRS);
         register(Blocks.SLIME);
         register(Blocks.GRASS_PATH);
-        register(Blocks.DOUBLE_PLANT, new VariantBlockItem(Blocks.DOUBLE_PLANT, Blocks.DOUBLE_PLANT, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return DoublePlantBlock.Variant.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("doublePlant"));
-        register(Blocks.STAINED_GLASS, new ColoredBlockItem(Blocks.STAINED_GLASS).setKey("stainedGlass"));
-        register(Blocks.STAINED_GLASS_PANE, new ColoredBlockItem(Blocks.STAINED_GLASS_PANE).setKey("stainedGlassPane"));
-        register(Blocks.PRISMARINE, new VariantBlockItem(Blocks.PRISMARINE, Blocks.PRISMARINE, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return PrismarineBlock.Variant.byId(itemStack.getMetadata()).getName();
-            }
-        }).setKey("prismarine"));
+        register(Blocks.SUNFLOWER);
+        register(Blocks.LILAC);
+        register(Blocks.ROSE_BUSH);
+        register(Blocks.PEONY);
+        register(Blocks.TALL_GRASS);
+        register(Blocks.LARGE_FERN);
+        register(Blocks.WHITE_STAINED_GLASS);
+        register(Blocks.ORANGE_STAINED_GLASS);
+        register(Blocks.MAGENTA_STAINED_GLASS);
+        register(Blocks.LIGHT_BLUE_STAINED_GLASS);
+        register(Blocks.YELLOW_STAINED_GLASS);
+        register(Blocks.LIME_STAINED_GLASS);
+        register(Blocks.PINK_STAINED_GLASS);
+        register(Blocks.GRAY_STAINED_GLASS);
+        register(Blocks.LIGHT_GRAY_STAINED_GLASS);
+        register(Blocks.CYAN_STAINED_GLASS);
+        register(Blocks.PURPLE_STAINED_GLASS);
+        register(Blocks.BLUE_STAINED_GLASS);
+        register(Blocks.BROWN_STAINED_GLASS);
+        register(Blocks.GREEN_STAINED_GLASS);
+        register(Blocks.RED_STAINED_GLASS);
+        register(Blocks.BLACK_STAINED_GLASS);
+        register(Blocks.WHITE_STAINED_GLASS_PANE);
+        register(Blocks.ORANGE_STAINED_GLASS_PANE);
+        register(Blocks.MAGENTA_STAINED_GLASS_PANE);
+        register(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE);
+        register(Blocks.YELLOW_STAINED_GLASS_PANE);
+        register(Blocks.LIME_STAINED_GLASS_PANE);
+        register(Blocks.PINK_STAINED_GLASS_PANE);
+        register(Blocks.GRAY_STAINED_GLASS_PANE);
+        register(Blocks.LIGHT_GRAY_STAINED_GLASS_PANE);
+        register(Blocks.CYAN_STAINED_GLASS_PANE);
+        register(Blocks.PURPLE_STAINED_GLASS_PANE);
+        register(Blocks.BLUE_STAINED_GLASS_PANE);
+        register(Blocks.BROWN_STAINED_GLASS_PANE);
+        register(Blocks.GREEN_STAINED_GLASS_PANE);
+        register(Blocks.RED_STAINED_GLASS_PANE);
+        register(Blocks.BLACK_STAINED_GLASS_PANE);
+        register(Blocks.PRISMARINE);
+        register(Blocks.PRISMARINE_BRICKS);
+        register(Blocks.DARK_PRISMARINE);
         register(Blocks.SEA_LANTERN);
-        register(Blocks.RED_SANDSTONE, new VariantBlockItem(Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, new VariantBlockItem.KeyProvider() {
-            @Override
-            public String getKey(ItemStack itemStack) {
-                return RedSandstoneBlock.Type.byId(itemStack.getMetadata()).getKey();
-            }
-        }).setKey("redSandStone"));
+        register(Blocks.RED_SANDSTONE);
+        register(Blocks.CHISELED_RED_SANDSTONE);
+        register(Blocks.CUT_RED_SANDSTONE);
         register(Blocks.RED_SANDSTONE_STAIRS);
-        register(
-            Blocks.RED_SANDSTONE_SLAB,
-            new SlabItem(Blocks.RED_SANDSTONE_SLAB, Blocks.RED_SANDSTONE_SLAB, Blocks.DOUBLE_RED_SANDSTONE_SLAB).setKey("stoneSlab2")
-        );
-        register(Blocks.REPEATING_COMMAND_BLOCK);
-        register(Blocks.CHAIN_COMMAND_BLOCK);
+        register(Blocks.REPEATING_COMMAND_BLOCK, new ShulkerBoxItem(Blocks.REPEATING_COMMAND_BLOCK));
+        register(Blocks.CHAIN_COMMAND_BLOCK, new ShulkerBoxItem(Blocks.CHAIN_COMMAND_BLOCK));
         register(Blocks.MAGMA);
         register(Blocks.NETHER_WART_BLOCK);
         register(Blocks.RED_NETHER_BRICK);
         register(Blocks.BONE_BLOCK);
         register(Blocks.STRUCTURE_VOID);
         register(Blocks.OBSERVER);
-        register(Blocks.WHITE_SHULKER_BOX, new ShulkerBoxItem(Blocks.WHITE_SHULKER_BOX));
-        register(Blocks.ORANGE_SHULKER_BOX, new ShulkerBoxItem(Blocks.ORANGE_SHULKER_BOX));
-        register(Blocks.MAGENTA_SHULKER_BOX, new ShulkerBoxItem(Blocks.MAGENTA_SHULKER_BOX));
-        register(Blocks.LIGHT_BLUE_SHULKER_BOX, new ShulkerBoxItem(Blocks.LIGHT_BLUE_SHULKER_BOX));
-        register(Blocks.YELLOW_SHULKER_BOX, new ShulkerBoxItem(Blocks.YELLOW_SHULKER_BOX));
-        register(Blocks.LIME_SHULKER_BOX, new ShulkerBoxItem(Blocks.LIME_SHULKER_BOX));
-        register(Blocks.PINK_SHULKER_BOX, new ShulkerBoxItem(Blocks.PINK_SHULKER_BOX));
-        register(Blocks.GRAY_SHULKER_BOX, new ShulkerBoxItem(Blocks.GRAY_SHULKER_BOX));
-        register(Blocks.SILVER_SHULKER_BOX, new ShulkerBoxItem(Blocks.SILVER_SHULKER_BOX));
-        register(Blocks.CYAN_SHULKER_BOX, new ShulkerBoxItem(Blocks.CYAN_SHULKER_BOX));
-        register(Blocks.PURPLE_SHULKER_BOX, new ShulkerBoxItem(Blocks.PURPLE_SHULKER_BOX));
-        register(Blocks.BLUE_SHULKER_BOX, new ShulkerBoxItem(Blocks.BLUE_SHULKER_BOX));
-        register(Blocks.BROWN_SHULKER_BOX, new ShulkerBoxItem(Blocks.BROWN_SHULKER_BOX));
-        register(Blocks.GREEN_SHULKER_BOX, new ShulkerBoxItem(Blocks.GREEN_SHULKER_BOX));
-        register(Blocks.RED_SHULKER_BOX, new ShulkerBoxItem(Blocks.RED_SHULKER_BOX));
-        register(Blocks.BLACK_SHULKER_BOX, new ShulkerBoxItem(Blocks.BLACK_SHULKER_BOX));
+        register(Blocks.WHITE_SHULKER_BOX, new BlockItem(Blocks.WHITE_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.ORANGE_SHULKER_BOX, new BlockItem(Blocks.ORANGE_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.MAGENTA_SHULKER_BOX, new BlockItem(Blocks.MAGENTA_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.LIGHT_BLUE_SHULKER_BOX, new BlockItem(Blocks.LIGHT_BLUE_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.YELLOW_SHULKER_BOX, new BlockItem(Blocks.YELLOW_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.LIME_SHULKER_BOX, new BlockItem(Blocks.LIME_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.PINK_SHULKER_BOX, new BlockItem(Blocks.PINK_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.GRAY_SHULKER_BOX, new BlockItem(Blocks.GRAY_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.SILVER_SHULKER_BOX, new BlockItem(Blocks.SILVER_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.CYAN_SHULKER_BOX, new BlockItem(Blocks.CYAN_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.PURPLE_SHULKER_BOX, new BlockItem(Blocks.PURPLE_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.BLUE_SHULKER_BOX, new BlockItem(Blocks.BLUE_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.BROWN_SHULKER_BOX, new BlockItem(Blocks.BROWN_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.GREEN_SHULKER_BOX, new BlockItem(Blocks.GREEN_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.RED_SHULKER_BOX, new BlockItem(Blocks.RED_SHULKER_BOX).setMaxStackSize(1));
+        register(Blocks.BLACK_SHULKER_BOX, new BlockItem(Blocks.BLACK_SHULKER_BOX).setMaxStackSize(1));
         register(Blocks.WHITE_GLAZED_TERRACOTTA);
         register(Blocks.ORANGE_GLAZED_TERRACOTTA);
         register(Blocks.MAGENTA_GLAZED_TERRACOTTA);
@@ -663,230 +712,349 @@ public class Item {
         register(Blocks.GREEN_GLAZED_TERRACOTTA);
         register(Blocks.RED_GLAZED_TERRACOTTA);
         register(Blocks.BLACK_GLAZED_TERRACOTTA);
-        register(Blocks.CONCRETE, new ColoredBlockItem(Blocks.CONCRETE).setKey("concrete"));
-        register(Blocks.CONCRETE_POWDER, new ColoredBlockItem(Blocks.CONCRETE_POWDER).setKey("concrete_powder"));
-        register(Blocks.STRUCTURE_BLOCK);
-        register(256, "iron_shovel", new ShovelItem(Item.Tier.IRON).setKey("shovelIron"));
-        register(257, "iron_pickaxe", new PickaxeItem(Item.Tier.IRON).setKey("pickaxeIron"));
-        register(258, "iron_axe", new AxeItem(Item.Tier.IRON).setKey("hatchetIron"));
-        register(259, "flint_and_steel", new FlintAndSteelItem().setKey("flintAndSteel"));
-        register(260, "apple", new FoodItem(4, 0.3F, false).setKey("apple"));
-        register(261, "bow", new BowItem().setKey("bow"));
-        register(262, "arrow", new ArrowItem().setKey("arrow"));
-        register(263, "coal", new CoalItem().setKey("coal"));
-        register(264, "diamond", new Item().setKey("diamond").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(265, "iron_ingot", new Item().setKey("ingotIron").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(266, "gold_ingot", new Item().setKey("ingotGold").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(267, "iron_sword", new SwordItem(Item.Tier.IRON).setKey("swordIron"));
-        register(268, "wooden_sword", new SwordItem(Item.Tier.WOOD).setKey("swordWood"));
-        register(269, "wooden_shovel", new ShovelItem(Item.Tier.WOOD).setKey("shovelWood"));
-        register(270, "wooden_pickaxe", new PickaxeItem(Item.Tier.WOOD).setKey("pickaxeWood"));
-        register(271, "wooden_axe", new AxeItem(Item.Tier.WOOD).setKey("hatchetWood"));
-        register(272, "stone_sword", new SwordItem(Item.Tier.STONE).setKey("swordStone"));
-        register(273, "stone_shovel", new ShovelItem(Item.Tier.STONE).setKey("shovelStone"));
-        register(274, "stone_pickaxe", new PickaxeItem(Item.Tier.STONE).setKey("pickaxeStone"));
-        register(275, "stone_axe", new AxeItem(Item.Tier.STONE).setKey("hatchetStone"));
-        register(276, "diamond_sword", new SwordItem(Item.Tier.DIAMOND).setKey("swordDiamond"));
-        register(277, "diamond_shovel", new ShovelItem(Item.Tier.DIAMOND).setKey("shovelDiamond"));
-        register(278, "diamond_pickaxe", new PickaxeItem(Item.Tier.DIAMOND).setKey("pickaxeDiamond"));
-        register(279, "diamond_axe", new AxeItem(Item.Tier.DIAMOND).setKey("hatchetDiamond"));
-        register(280, "stick", new Item().setHandheld().setKey("stick").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(281, "bowl", new Item().setKey("bowl").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(282, "mushroom_stew", new StewItem(6).setKey("mushroomStew"));
-        register(283, "golden_sword", new SwordItem(Item.Tier.GOLD).setKey("swordGold"));
-        register(284, "golden_shovel", new ShovelItem(Item.Tier.GOLD).setKey("shovelGold"));
-        register(285, "golden_pickaxe", new PickaxeItem(Item.Tier.GOLD).setKey("pickaxeGold"));
-        register(286, "golden_axe", new AxeItem(Item.Tier.GOLD).setKey("hatchetGold"));
-        register(287, "string", new PlaceableItem(Blocks.TRIPWIRE).setKey("string").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(288, "feather", new Item().setKey("feather").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(289, "gunpowder", new Item().setKey("sulphur").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(290, "wooden_hoe", new HoeItem(Item.Tier.WOOD).setKey("hoeWood"));
-        register(291, "stone_hoe", new HoeItem(Item.Tier.STONE).setKey("hoeStone"));
-        register(292, "iron_hoe", new HoeItem(Item.Tier.IRON).setKey("hoeIron"));
-        register(293, "diamond_hoe", new HoeItem(Item.Tier.DIAMOND).setKey("hoeDiamond"));
-        register(294, "golden_hoe", new HoeItem(Item.Tier.GOLD).setKey("hoeGold"));
-        register(295, "wheat_seeds", new WheatSeedsItem(Blocks.WHEAT, Blocks.FARMLAND).setKey("seeds"));
-        register(296, "wheat", new Item().setKey("wheat").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(297, "bread", new FoodItem(5, 0.6F, false).setKey("bread"));
-        register(298, "leather_helmet", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.HEAD).setKey("helmetCloth"));
-        register(299, "leather_chestplate", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.CHEST).setKey("chestplateCloth"));
-        register(300, "leather_leggings", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.LEGS).setKey("leggingsCloth"));
-        register(301, "leather_boots", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.FEET).setKey("bootsCloth"));
-        register(302, "chainmail_helmet", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.HEAD).setKey("helmetChain"));
-        register(303, "chainmail_chestplate", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.CHEST).setKey("chestplateChain"));
-        register(304, "chainmail_leggings", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.LEGS).setKey("leggingsChain"));
-        register(305, "chainmail_boots", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.FEET).setKey("bootsChain"));
-        register(306, "iron_helmet", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.HEAD).setKey("helmetIron"));
-        register(307, "iron_chestplate", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.CHEST).setKey("chestplateIron"));
-        register(308, "iron_leggings", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.LEGS).setKey("leggingsIron"));
-        register(309, "iron_boots", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.FEET).setKey("bootsIron"));
-        register(310, "diamond_helmet", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.HEAD).setKey("helmetDiamond"));
-        register(311, "diamond_chestplate", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.CHEST).setKey("chestplateDiamond"));
-        register(312, "diamond_leggings", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.LEGS).setKey("leggingsDiamond"));
-        register(313, "diamond_boots", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.FEET).setKey("bootsDiamond"));
-        register(314, "golden_helmet", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.HEAD).setKey("helmetGold"));
-        register(315, "golden_chestplate", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.CHEST).setKey("chestplateGold"));
-        register(316, "golden_leggings", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.LEGS).setKey("leggingsGold"));
-        register(317, "golden_boots", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.FEET).setKey("bootsGold"));
-        register(318, "flint", new Item().setKey("flint").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(319, "porkchop", new FoodItem(3, 0.3F, true).setKey("porkchopRaw"));
-        register(320, "cooked_porkchop", new FoodItem(8, 0.8F, true).setKey("porkchopCooked"));
-        register(321, "painting", new DecorationItem(PaintingEntity.class).setKey("painting"));
-        register(322, "golden_apple", new GoldenAppleItem(4, 1.2F, false).setAlwaysEdible().setKey("appleGold"));
-        register(323, "sign", new SignItem().setKey("sign"));
-        register(324, "wooden_door", new DoorItem(Blocks.WOODEN_DOOR).setKey("doorOak"));
-        Item item = new BucketItem(Blocks.AIR).setKey("bucket").setMaxStackSize(16);
-        register(325, "bucket", item);
-        register(326, "water_bucket", new BucketItem(Blocks.FLOWING_WATER).setKey("bucketWater").setRecipeRemainder(item));
-        register(327, "lava_bucket", new BucketItem(Blocks.FLOWING_LAVA).setKey("bucketLava").setRecipeRemainder(item));
-        register(328, "minecart", new MinecartItem(MinecartEntity.Type.RIDEABLE).setKey("minecart"));
-        register(329, "saddle", new SaddleItem().setKey("saddle"));
-        register(330, "iron_door", new DoorItem(Blocks.IRON_DOOR).setKey("doorIron"));
-        register(331, "redstone", new RedstoneItem().setKey("redstone"));
-        register(332, "snowball", new SnowballItem().setKey("snowball"));
-        register(333, "boat", new BoatItem(BoatEntity.Type.OAK));
-        register(334, "leather", new Item().setKey("leather").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(335, "milk_bucket", new MilkBucketItem().setKey("milk").setRecipeRemainder(item));
-        register(336, "brick", new Item().setKey("brick").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(337, "clay_ball", new Item().setKey("clay").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(338, "reeds", new PlaceableItem(Blocks.REEDS).setKey("reeds").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(339, "paper", new Item().setKey("paper").setCreativeModeTab(CreativeModeTab.MISC));
-        register(340, "book", new BookItem().setKey("book").setCreativeModeTab(CreativeModeTab.MISC));
-        register(341, "slime_ball", new Item().setKey("slimeball").setCreativeModeTab(CreativeModeTab.MISC));
-        register(342, "chest_minecart", new MinecartItem(MinecartEntity.Type.CHEST).setKey("minecartChest"));
-        register(343, "furnace_minecart", new MinecartItem(MinecartEntity.Type.FURNACE).setKey("minecartFurnace"));
-        register(344, "egg", new EggItem().setKey("egg"));
-        register(345, "compass", new CompassItem().setKey("compass").setCreativeModeTab(CreativeModeTab.TOOLS));
-        register(346, "fishing_rod", new FishingRodItem().setKey("fishingRod"));
-        register(347, "clock", new ClockItem().setKey("clock").setCreativeModeTab(CreativeModeTab.TOOLS));
-        register(348, "glowstone_dust", new Item().setKey("yellowDust").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(349, "fish", new FishItem(false).setKey("fish").setHasCustomData(true));
-        register(350, "cooked_fish", new FishItem(true).setKey("fish").setHasCustomData(true));
-        register(351, "dye", new DyeItem().setKey("dyePowder"));
-        register(352, "bone", new Item().setKey("bone").setHandheld().setCreativeModeTab(CreativeModeTab.MISC));
-        register(353, "sugar", new Item().setKey("sugar").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(354, "cake", new PlaceableItem(Blocks.CAKE).setMaxStackSize(1).setKey("cake").setCreativeModeTab(CreativeModeTab.FOOD));
-        register(355, "bed", new BedItem().setMaxStackSize(1).setKey("bed"));
-        register(356, "repeater", new PlaceableItem(Blocks.REPEATER).setKey("diode").setCreativeModeTab(CreativeModeTab.REDSTONE));
-        register(357, "cookie", new FoodItem(2, 0.1F, false).setKey("cookie"));
-        register(358, "filled_map", new FilledMapItem().setKey("map"));
-        register(359, "shears", new ShearsItem().setKey("shears"));
-        register(360, "melon", new FoodItem(2, 0.3F, false).setKey("melon"));
-        register(361, "pumpkin_seeds", new WheatSeedsItem(Blocks.PUMPKIN_STEM, Blocks.FARMLAND).setKey("seeds_pumpkin"));
-        register(362, "melon_seeds", new WheatSeedsItem(Blocks.MELON_STEM, Blocks.FARMLAND).setKey("seeds_melon"));
-        register(363, "beef", new FoodItem(3, 0.3F, true).setKey("beefRaw"));
-        register(364, "cooked_beef", new FoodItem(8, 0.8F, true).setKey("beefCooked"));
-        register(365, "chicken", new FoodItem(2, 0.3F, true).setStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 600, 0), 0.3F).setKey("chickenRaw"));
-        register(366, "cooked_chicken", new FoodItem(6, 0.6F, true).setKey("chickenCooked"));
-        register(
-            367,
-            "rotten_flesh",
-            new FoodItem(4, 0.1F, true).setStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 600, 0), 0.8F).setKey("rottenFlesh")
-        );
-        register(368, "ender_pearl", new EnderPearlItem().setKey("enderPearl"));
-        register(369, "blaze_rod", new Item().setKey("blazeRod").setCreativeModeTab(CreativeModeTab.MATERIALS).setHandheld());
-        register(370, "ghast_tear", new Item().setKey("ghastTear").setCreativeModeTab(CreativeModeTab.BREWING));
-        register(371, "gold_nugget", new Item().setKey("goldNugget").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(372, "nether_wart", new WheatSeedsItem(Blocks.NETHER_WART, Blocks.SOUL_SAND).setKey("netherStalkSeeds"));
-        register(373, "potion", new PotionItem().setKey("potion"));
-        Item item2 = new GlassBottleItem().setKey("glassBottle");
-        register(374, "glass_bottle", item2);
-        register(
-            375, "spider_eye", new FoodItem(2, 0.8F, false).setStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 0), 1.0F).setKey("spiderEye")
-        );
-        register(376, "fermented_spider_eye", new Item().setKey("fermentedSpiderEye").setCreativeModeTab(CreativeModeTab.BREWING));
-        register(377, "blaze_powder", new Item().setKey("blazePowder").setCreativeModeTab(CreativeModeTab.BREWING));
-        register(378, "magma_cream", new Item().setKey("magmaCream").setCreativeModeTab(CreativeModeTab.BREWING));
-        register(379, "brewing_stand", new PlaceableItem(Blocks.BREWING_STAND).setKey("brewingStand").setCreativeModeTab(CreativeModeTab.BREWING));
-        register(380, "cauldron", new PlaceableItem(Blocks.CAULDRON).setKey("cauldron").setCreativeModeTab(CreativeModeTab.BREWING));
-        register(381, "ender_eye", new EnderEyeItem().setKey("eyeOfEnder"));
-        register(382, "speckled_melon", new Item().setKey("speckledMelon").setCreativeModeTab(CreativeModeTab.BREWING));
-        register(383, "spawn_egg", new SpawnEggItem().setKey("monsterPlacer"));
-        register(384, "experience_bottle", new ExperienceBottleItem().setKey("expBottle"));
-        register(385, "fire_charge", new FireChargeItem().setKey("fireball"));
-        register(386, "writable_book", new BookAndQuillItem().setKey("writingBook").setCreativeModeTab(CreativeModeTab.MISC));
-        register(387, "written_book", new WrittenBookItem().setKey("writtenBook").setMaxStackSize(16));
-        register(388, "emerald", new Item().setKey("emerald").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(389, "item_frame", new DecorationItem(ItemFrameEntity.class).setKey("frame"));
-        register(390, "flower_pot", new PlaceableItem(Blocks.FLOWER_POT).setKey("flowerPot").setCreativeModeTab(CreativeModeTab.DECORATIONS));
-        register(391, "carrot", new CropItem(3, 0.6F, Blocks.CARROTS, Blocks.FARMLAND).setKey("carrots"));
-        register(392, "potato", new CropItem(1, 0.3F, Blocks.POTATOES, Blocks.FARMLAND).setKey("potato"));
-        register(393, "baked_potato", new FoodItem(5, 0.6F, false).setKey("potatoBaked"));
-        register(
-            394,
-            "poisonous_potato",
-            new FoodItem(2, 0.3F, false).setStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 0), 0.6F).setKey("potatoPoisonous")
-        );
-        register(395, "map", new EmptyMapItem().setKey("emptyMap"));
-        register(396, "golden_carrot", new FoodItem(6, 1.2F, false).setKey("carrotGolden").setCreativeModeTab(CreativeModeTab.BREWING));
-        register(397, "skull", new SkullItem().setKey("skull"));
-        register(398, "carrot_on_a_stick", new CarrotOnAStickItem().setKey("carrotOnAStick"));
-        register(399, "nether_star", new NetherStarItem().setKey("netherStar").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(400, "pumpkin_pie", new FoodItem(8, 0.3F, false).setKey("pumpkinPie").setCreativeModeTab(CreativeModeTab.FOOD));
-        register(401, "fireworks", new FireworksItem().setKey("fireworks"));
-        register(402, "firework_charge", new FireworksChargeItem().setKey("fireworksCharge").setCreativeModeTab(CreativeModeTab.MISC));
-        register(403, "enchanted_book", new EnchantedBookItem().setMaxStackSize(1).setKey("enchantedBook"));
-        register(404, "comparator", new PlaceableItem(Blocks.COMPARATOR).setKey("comparator").setCreativeModeTab(CreativeModeTab.REDSTONE));
-        register(405, "netherbrick", new Item().setKey("netherbrick").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(406, "quartz", new Item().setKey("netherquartz").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(407, "tnt_minecart", new MinecartItem(MinecartEntity.Type.TNT).setKey("minecartTnt"));
-        register(408, "hopper_minecart", new MinecartItem(MinecartEntity.Type.HOPPER).setKey("minecartHopper"));
-        register(409, "prismarine_shard", new Item().setKey("prismarineShard").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(410, "prismarine_crystals", new Item().setKey("prismarineCrystals").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(411, "rabbit", new FoodItem(3, 0.3F, true).setKey("rabbitRaw"));
-        register(412, "cooked_rabbit", new FoodItem(5, 0.6F, true).setKey("rabbitCooked"));
-        register(413, "rabbit_stew", new StewItem(10).setKey("rabbitStew"));
-        register(414, "rabbit_foot", new Item().setKey("rabbitFoot").setCreativeModeTab(CreativeModeTab.BREWING));
-        register(415, "rabbit_hide", new Item().setKey("rabbitHide").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(416, "armor_stand", new ArmorStandItem().setKey("armorStand").setMaxStackSize(16));
-        register(417, "iron_horse_armor", new Item().setKey("horsearmormetal").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
-        register(418, "golden_horse_armor", new Item().setKey("horsearmorgold").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
-        register(419, "diamond_horse_armor", new Item().setKey("horsearmordiamond").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
-        register(420, "lead", new LeadItem().setKey("leash"));
-        register(421, "name_tag", new NameTagItem().setKey("nameTag"));
-        register(422, "command_block_minecart", new MinecartItem(MinecartEntity.Type.COMMAND_BLOCK).setKey("minecartCommandBlock").setCreativeModeTab(null));
-        register(423, "mutton", new FoodItem(2, 0.3F, true).setKey("muttonRaw"));
-        register(424, "cooked_mutton", new FoodItem(6, 0.8F, true).setKey("muttonCooked"));
-        register(425, "banner", new BannerItem().setKey("banner"));
-        register(426, "end_crystal", new EndCrystalItem());
-        register(427, "spruce_door", new DoorItem(Blocks.SPRUCE_DOOR).setKey("doorSpruce"));
-        register(428, "birch_door", new DoorItem(Blocks.BIRCH_DOOR).setKey("doorBirch"));
-        register(429, "jungle_door", new DoorItem(Blocks.JUNGLE_DOOR).setKey("doorJungle"));
-        register(430, "acacia_door", new DoorItem(Blocks.ACACIA_DOOR).setKey("doorAcacia"));
-        register(431, "dark_oak_door", new DoorItem(Blocks.DARK_OAK_DOOR).setKey("doorDarkOak"));
-        register(432, "chorus_fruit", new ChorusFruitItem(4, 0.3F).setAlwaysEdible().setKey("chorusFruit").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(433, "chorus_fruit_popped", new Item().setKey("chorusFruitPopped").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(434, "beetroot", new FoodItem(1, 0.6F, false).setKey("beetroot"));
-        register(435, "beetroot_seeds", new WheatSeedsItem(Blocks.BEETROOTS, Blocks.FARMLAND).setKey("beetroot_seeds"));
-        register(436, "beetroot_soup", new StewItem(6).setKey("beetroot_soup"));
-        register(437, "dragon_breath", new Item().setCreativeModeTab(CreativeModeTab.BREWING).setKey("dragon_breath").setRecipeRemainder(item2));
-        register(438, "splash_potion", new SplashPotionItem().setKey("splash_potion"));
-        register(439, "spectral_arrow", new SpectralArrowItem().setKey("spectral_arrow"));
-        register(440, "tipped_arrow", new TippedArrowItem().setKey("tipped_arrow"));
-        register(441, "lingering_potion", new LingeringPotionItem().setKey("lingering_potion"));
-        register(442, "shield", new ShieldItem().setKey("shield"));
-        register(443, "elytra", new ElytraItem().setKey("elytra"));
-        register(444, "spruce_boat", new BoatItem(BoatEntity.Type.SPRUCE));
-        register(445, "birch_boat", new BoatItem(BoatEntity.Type.BIRCH));
-        register(446, "jungle_boat", new BoatItem(BoatEntity.Type.JUNGLE));
-        register(447, "acacia_boat", new BoatItem(BoatEntity.Type.ACACIA));
-        register(448, "dark_oak_boat", new BoatItem(BoatEntity.Type.DARK_OAK));
-        register(449, "totem_of_undying", new Item().setKey("totem").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.COMBAT));
-        register(450, "shulker_shell", new Item().setKey("shulkerShell").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(452, "iron_nugget", new Item().setKey("ironNugget").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(453, "knowledge_book", new KnowledgeBookItem().setKey("knowledgeBook"));
-        register(2256, "record_13", new MusicDiscItem("13", SoundEvents.RECORD_13).setKey("record"));
-        register(2257, "record_cat", new MusicDiscItem("cat", SoundEvents.RECORD_CAT).setKey("record"));
-        register(2258, "record_blocks", new MusicDiscItem("blocks", SoundEvents.RECORD_BLOCKS).setKey("record"));
-        register(2259, "record_chirp", new MusicDiscItem("chirp", SoundEvents.RECORD_CHIRP).setKey("record"));
-        register(2260, "record_far", new MusicDiscItem("far", SoundEvents.RECORD_FAR).setKey("record"));
-        register(2261, "record_mall", new MusicDiscItem("mall", SoundEvents.RECORD_MALL).setKey("record"));
-        register(2262, "record_mellohi", new MusicDiscItem("mellohi", SoundEvents.RECORD_MELLOHI).setKey("record"));
-        register(2263, "record_stal", new MusicDiscItem("stal", SoundEvents.RECORD_STAL).setKey("record"));
-        register(2264, "record_strad", new MusicDiscItem("strad", SoundEvents.RECORD_STRAD).setKey("record"));
-        register(2265, "record_ward", new MusicDiscItem("ward", SoundEvents.RECORD_WARD).setKey("record"));
-        register(2266, "record_11", new MusicDiscItem("11", SoundEvents.RECORD_11).setKey("record"));
-        register(2267, "record_wait", new MusicDiscItem("wait", SoundEvents.RECORD_WAIT).setKey("record"));
+        register(Blocks.WHITE_CONCRETE);
+        register(Blocks.ORANGE_CONCRETE);
+        register(Blocks.MAGENTA_CONCRETE);
+        register(Blocks.LIGHT_BLUE_CONCRETE);
+        register(Blocks.YELLOW_CONCRETE);
+        register(Blocks.LIME_CONCRETE);
+        register(Blocks.PINK_CONCRETE);
+        register(Blocks.GRAY_CONCRETE);
+        register(Blocks.LIGHT_GRAY_CONCRETE);
+        register(Blocks.CYAN_CONCRETE);
+        register(Blocks.PURPLE_CONCRETE);
+        register(Blocks.BLUE_CONCRETE);
+        register(Blocks.BROWN_CONCRETE);
+        register(Blocks.GREEN_CONCRETE);
+        register(Blocks.RED_CONCRETE);
+        register(Blocks.BLACK_CONCRETE);
+        register(Blocks.WHITE_CONCRETE_POWDER);
+        register(Blocks.ORANGE_CONCRETE_POWDER);
+        register(Blocks.MAGENTA_CONCRETE_POWDER);
+        register(Blocks.LIGHT_BLUE_CONCRETE_POWDER);
+        register(Blocks.YELLOW_CONCRETE_POWDER);
+        register(Blocks.LIME_CONCRETE_POWDER);
+        register(Blocks.PINK_CONCRETE_POWDER);
+        register(Blocks.GRAY_CONCRETE_POWDER);
+        register(Blocks.LIGHT_GRAY_CONCRETE_POWDER);
+        register(Blocks.CYAN_CONCRETE_POWDER);
+        register(Blocks.PURPLE_CONCRETE_POWDER);
+        register(Blocks.BLUE_CONCRETE_POWDER);
+        register(Blocks.BROWN_CONCRETE_POWDER);
+        register(Blocks.GREEN_CONCRETE_POWDER);
+        register(Blocks.RED_CONCRETE_POWDER);
+        register(Blocks.BLACK_CONCRETE_POWDER);
+        register(Blocks.IRON_DOOR);
+        register(Blocks.WOODEN_DOOR);
+        register(Blocks.SPRUCE_DOOR);
+        register(Blocks.BIRCH_DOOR);
+        register(Blocks.JUNGLE_DOOR);
+        register(Blocks.ACACIA_DOOR);
+        register(Blocks.DARK_OAK_DOOR);
+        register(Blocks.REPEATER);
+        register(Blocks.COMPARATOR);
+        register(Blocks.STRUCTURE_BLOCK, new ShulkerBoxItem(Blocks.STRUCTURE_BLOCK));
+        register("iron_shovel", new ShovelItem(Item.Tier.IRON));
+        register("iron_pickaxe", new PickaxeItem(Item.Tier.IRON));
+        register("iron_axe", new AxeItem(Item.Tier.IRON));
+        register("flint_and_steel", new FlintAndSteelItem());
+        register("apple", new FoodItem(4, 0.3F, false));
+        register("bow", new BowItem());
+        register("arrow", new ArrowItem());
+        register("coal", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("charcoal", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("diamond", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("iron_ingot", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("gold_ingot", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("iron_sword", new SwordItem(Item.Tier.IRON));
+        register("wooden_sword", new SwordItem(Item.Tier.WOOD));
+        register("wooden_shovel", new ShovelItem(Item.Tier.WOOD));
+        register("wooden_pickaxe", new PickaxeItem(Item.Tier.WOOD));
+        register("wooden_axe", new AxeItem(Item.Tier.WOOD));
+        register("stone_sword", new SwordItem(Item.Tier.STONE));
+        register("stone_shovel", new ShovelItem(Item.Tier.STONE));
+        register("stone_pickaxe", new PickaxeItem(Item.Tier.STONE));
+        register("stone_axe", new AxeItem(Item.Tier.STONE));
+        register("diamond_sword", new SwordItem(Item.Tier.DIAMOND));
+        register("diamond_shovel", new ShovelItem(Item.Tier.DIAMOND));
+        register("diamond_pickaxe", new PickaxeItem(Item.Tier.DIAMOND));
+        register("diamond_axe", new AxeItem(Item.Tier.DIAMOND));
+        register("stick", new Item().setHandheld().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("bowl", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("mushroom_stew", new StewItem(6));
+        register("golden_sword", new SwordItem(Item.Tier.GOLD));
+        register("golden_shovel", new ShovelItem(Item.Tier.GOLD));
+        register("golden_pickaxe", new PickaxeItem(Item.Tier.GOLD));
+        register("golden_axe", new AxeItem(Item.Tier.GOLD));
+        register("string", new ItemNameBlockItem());
+        register("feather", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("gunpowder", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("wooden_hoe", new HoeItem(Item.Tier.WOOD));
+        register("stone_hoe", new HoeItem(Item.Tier.STONE));
+        register("iron_hoe", new HoeItem(Item.Tier.IRON));
+        register("diamond_hoe", new HoeItem(Item.Tier.DIAMOND));
+        register("golden_hoe", new HoeItem(Item.Tier.GOLD));
+        register("wheat_seeds", new PlaceableItem(Blocks.WHEAT));
+        register("wheat", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("bread", new FoodItem(5, 0.6F, false));
+        register("leather_helmet", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.HEAD));
+        register("leather_chestplate", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.CHEST));
+        register("leather_leggings", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.LEGS));
+        register("leather_boots", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.FEET));
+        register("chainmail_helmet", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.HEAD));
+        register("chainmail_chestplate", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.CHEST));
+        register("chainmail_leggings", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.LEGS));
+        register("chainmail_boots", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.FEET));
+        register("iron_helmet", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.HEAD));
+        register("iron_chestplate", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.CHEST));
+        register("iron_leggings", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.LEGS));
+        register("iron_boots", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.FEET));
+        register("diamond_helmet", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.HEAD));
+        register("diamond_chestplate", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.CHEST));
+        register("diamond_leggings", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.LEGS));
+        register("diamond_boots", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.FEET));
+        register("golden_helmet", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.HEAD));
+        register("golden_chestplate", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.CHEST));
+        register("golden_leggings", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.LEGS));
+        register("golden_boots", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.FEET));
+        register("flint", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("porkchop", new FoodItem(3, 0.3F, true));
+        register("cooked_porkchop", new FoodItem(8, 0.8F, true));
+        register("painting", new DecorationItem(PaintingEntity.class));
+        register("golden_apple", new GoldenAppleItem(4, 1.2F, false).setAlwaysEdible());
+        register("enchanted_golden_apple", new EnchantedGoldenAppleItem(4, 1.2F, false).setAlwaysEdible());
+        register("sign", new SignItem());
+        Item item = new BucketItem(Blocks.AIR).setMaxStackSize(16);
+        register("bucket", item);
+        register("water_bucket", new BucketItem(Blocks.FLOWING_WATER).setRecipeRemainder(item));
+        register("lava_bucket", new BucketItem(Blocks.FLOWING_LAVA).setRecipeRemainder(item));
+        register("minecart", new MinecartItem(MinecartEntity.Type.RIDEABLE));
+        register("saddle", new SaddleItem());
+        register("redstone", new BlockItem(Blocks.REDSTONE_WIRE));
+        register("snowball", new SnowballItem());
+        register("oak_boat", new BoatItem(BoatEntity.Type.OAK));
+        register("leather", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("milk_bucket", new MilkBucketItem().setRecipeRemainder(item));
+        register("brick", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("clay_ball", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register(Blocks.REEDS);
+        register("paper", new Item().setCreativeModeTab(CreativeModeTab.MISC));
+        register("book", new BookItem().setCreativeModeTab(CreativeModeTab.MISC));
+        register("slime_ball", new Item().setCreativeModeTab(CreativeModeTab.MISC));
+        register("chest_minecart", new MinecartItem(MinecartEntity.Type.CHEST));
+        register("furnace_minecart", new MinecartItem(MinecartEntity.Type.FURNACE));
+        register("egg", new EggItem());
+        register("compass", new CompassItem().setCreativeModeTab(CreativeModeTab.TOOLS));
+        register("fishing_rod", new FishingRodItem());
+        register("clock", new ClockItem().setCreativeModeTab(CreativeModeTab.TOOLS));
+        register("glowstone_dust", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("cod", new FishItem(FishItem.Type.COD, false));
+        register("salmon", new FishItem(FishItem.Type.SALMON, false));
+        register("clownfish", new FishItem(FishItem.Type.CLOWNFISH, false));
+        register("pufferfish", new FishItem(FishItem.Type.PUFFERFISH, false));
+        register("cooked_cod", new FishItem(FishItem.Type.COD, true));
+        register("cooked_salmon", new FishItem(FishItem.Type.SALMON, true));
+        register("ink_sac", new DyeItem(DyeColor.BLACK).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("rose_red", new DyeItem(DyeColor.RED).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("cactus_green", new DyeItem(DyeColor.GREEN).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("cocoa_beans", new CocoaBeansItem(DyeColor.BROWN).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("lapis_lazuli", new DyeItem(DyeColor.BLUE).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("purple_dye", new DyeItem(DyeColor.PURPLE).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("cyan_dye", new DyeItem(DyeColor.CYAN).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("light_gray_dye", new DyeItem(DyeColor.SILVER).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("gray_dye", new DyeItem(DyeColor.GRAY).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("pink_dye", new DyeItem(DyeColor.PINK).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("lime_dye", new DyeItem(DyeColor.LIME).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("dandelion_yellow", new DyeItem(DyeColor.YELLOW).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("light_blue_dye", new DyeItem(DyeColor.LIGHT_BLUE).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("magenta_dye", new DyeItem(DyeColor.MAGENTA).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("orange_dye", new DyeItem(DyeColor.ORANGE).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("bone_meal", new BoneMealItem(DyeColor.WHITE).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("bone", new Item().setHandheld().setCreativeModeTab(CreativeModeTab.MISC));
+        register("sugar", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register(Blocks.CAKE, new BlockItem(Blocks.CAKE).setMaxStackSize(1));
+        register(Blocks.WHITE_BED, new BlockItem(Blocks.WHITE_BED).setMaxStackSize(1));
+        register(Blocks.ORANGE_BED, new BlockItem(Blocks.ORANGE_BED).setMaxStackSize(1));
+        register(Blocks.MAGENTA_BED, new BlockItem(Blocks.MAGENTA_BED).setMaxStackSize(1));
+        register(Blocks.LIGHT_BLUE_BED, new BlockItem(Blocks.LIGHT_BLUE_BED).setMaxStackSize(1));
+        register(Blocks.YELLOW_BED, new BlockItem(Blocks.YELLOW_BED).setMaxStackSize(1));
+        register(Blocks.LIME_BED, new BlockItem(Blocks.LIME_BED).setMaxStackSize(1));
+        register(Blocks.PINK_BED, new BlockItem(Blocks.PINK_BED).setMaxStackSize(1));
+        register(Blocks.GRAY_BED, new BlockItem(Blocks.GRAY_BED).setMaxStackSize(1));
+        register(Blocks.LIGHT_GRAY_BED, new BlockItem(Blocks.LIGHT_GRAY_BED).setMaxStackSize(1));
+        register(Blocks.CYAN_BED, new BlockItem(Blocks.CYAN_BED).setMaxStackSize(1));
+        register(Blocks.PURPLE_BED, new BlockItem(Blocks.PURPLE_BED).setMaxStackSize(1));
+        register(Blocks.BLUE_BED, new BlockItem(Blocks.BLUE_BED).setMaxStackSize(1));
+        register(Blocks.BROWN_BED, new BlockItem(Blocks.BROWN_BED).setMaxStackSize(1));
+        register(Blocks.GREEN_BED, new BlockItem(Blocks.GREEN_BED).setMaxStackSize(1));
+        register(Blocks.RED_BED, new BlockItem(Blocks.RED_BED).setMaxStackSize(1));
+        register(Blocks.BLACK_BED, new BlockItem(Blocks.BLACK_BED).setMaxStackSize(1));
+        register("cookie", new FoodItem(2, 0.1F, false));
+        register("filled_map", new FilledMapItem());
+        register("shears", new ShearsItem());
+        register("melon", new FoodItem(2, 0.3F, false));
+        register("pumpkin_seeds", new PlaceableItem(Blocks.PUMPKIN_STEM));
+        register("melon_seeds", new PlaceableItem(Blocks.MELON_STEM));
+        register("beef", new FoodItem(3, 0.3F, true));
+        register("cooked_beef", new FoodItem(8, 0.8F, true));
+        register("chicken", new FoodItem(2, 0.3F, true).setStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 600, 0), 0.3F));
+        register("cooked_chicken", new FoodItem(6, 0.6F, true));
+        register("rotten_flesh", new FoodItem(4, 0.1F, true).setStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 600, 0), 0.8F));
+        register("ender_pearl", new EnderPearlItem());
+        register("blaze_rod", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS).setHandheld());
+        register("ghast_tear", new Item().setCreativeModeTab(CreativeModeTab.BREWING));
+        register("gold_nugget", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("nether_wart", new PlaceableItem(Blocks.NETHER_WART));
+        register("potion", new PotionItem());
+        Item item2 = new GlassBottleItem();
+        register("glass_bottle", item2);
+        register("spider_eye", new FoodItem(2, 0.8F, false).setStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 0), 1.0F));
+        register("fermented_spider_eye", new Item().setCreativeModeTab(CreativeModeTab.BREWING));
+        register("blaze_powder", new Item().setCreativeModeTab(CreativeModeTab.BREWING));
+        register("magma_cream", new Item().setCreativeModeTab(CreativeModeTab.BREWING));
+        register(Blocks.BREWING_STAND);
+        register(Blocks.CAULDRON);
+        register("ender_eye", new EnderEyeItem());
+        register("speckled_melon", new Item().setCreativeModeTab(CreativeModeTab.BREWING));
+        register("bat_spawn_egg", new SpawnEggItem("bat", 4996656, 986895).setCreativeModeTab(CreativeModeTab.MISC));
+        register("blaze_spawn_egg", new SpawnEggItem("blaze", 16167425, 16775294).setCreativeModeTab(CreativeModeTab.MISC));
+        register("cave_spider_spawn_egg", new SpawnEggItem("cave_spider", 803406, 11013646).setCreativeModeTab(CreativeModeTab.MISC));
+        register("chicken_spawn_egg", new SpawnEggItem("chicken", 10592673, 16711680).setCreativeModeTab(CreativeModeTab.MISC));
+        register("cow_spawn_egg", new SpawnEggItem("cow", 4470310, 10592673).setCreativeModeTab(CreativeModeTab.MISC));
+        register("creeper_spawn_egg", new SpawnEggItem("creeper", 894731, 0).setCreativeModeTab(CreativeModeTab.MISC));
+        register("donkey_spawn_egg", new SpawnEggItem("donkey", 5457209, 8811878).setCreativeModeTab(CreativeModeTab.MISC));
+        register("elder_guardian_spawn_egg", new SpawnEggItem("elder_guardian", 13552826, 7632531).setCreativeModeTab(CreativeModeTab.MISC));
+        register("enderman_spawn_egg", new SpawnEggItem("enderman", 1447446, 0).setCreativeModeTab(CreativeModeTab.MISC));
+        register("endermite_spawn_egg", new SpawnEggItem("endermite", 1447446, 7237230).setCreativeModeTab(CreativeModeTab.MISC));
+        register("evocation_illager_spawn_egg", new SpawnEggItem("evocation_illager", 9804699, 1973274).setCreativeModeTab(CreativeModeTab.MISC));
+        register("ghast_spawn_egg", new SpawnEggItem("ghast", 16382457, 12369084).setCreativeModeTab(CreativeModeTab.MISC));
+        register("guardian_spawn_egg", new SpawnEggItem("guardian", 5931634, 15826224).setCreativeModeTab(CreativeModeTab.MISC));
+        register("horse_spawn_egg", new SpawnEggItem("horse", 12623485, 15656192).setCreativeModeTab(CreativeModeTab.MISC));
+        register("husk_spawn_egg", new SpawnEggItem("husk", 7958625, 15125652).setCreativeModeTab(CreativeModeTab.MISC));
+        register("llama_spawn_egg", new SpawnEggItem("llama", 12623485, 10051392).setCreativeModeTab(CreativeModeTab.MISC));
+        register("magma_cube_spawn_egg", new SpawnEggItem("magma_cube", 3407872, 16579584).setCreativeModeTab(CreativeModeTab.MISC));
+        register("mooshroom_spawn_egg", new SpawnEggItem("mooshroom", 10489616, 12040119).setCreativeModeTab(CreativeModeTab.MISC));
+        register("mule_spawn_egg", new SpawnEggItem("mule", 1769984, 5321501).setCreativeModeTab(CreativeModeTab.MISC));
+        register("ocelot_spawn_egg", new SpawnEggItem("ocelot", 15720061, 5653556).setCreativeModeTab(CreativeModeTab.MISC));
+        register("parrot_spawn_egg", new SpawnEggItem("parrot", 894731, 16711680).setCreativeModeTab(CreativeModeTab.MISC));
+        register("pig_spawn_egg", new SpawnEggItem("pig", 15771042, 14377823).setCreativeModeTab(CreativeModeTab.MISC));
+        register("polar_bear_spawn_egg", new SpawnEggItem("polar_bear", 15921906, 9803152).setCreativeModeTab(CreativeModeTab.MISC));
+        register("rabbit_spawn_egg", new SpawnEggItem("rabbit", 10051392, 7555121).setCreativeModeTab(CreativeModeTab.MISC));
+        register("sheep_spawn_egg", new SpawnEggItem("sheep", 15198183, 16758197).setCreativeModeTab(CreativeModeTab.MISC));
+        register("shulker_spawn_egg", new SpawnEggItem("shulker", 9725844, 5060690).setCreativeModeTab(CreativeModeTab.MISC));
+        register("silverfish_spawn_egg", new SpawnEggItem("silverfish", 7237230, 3158064).setCreativeModeTab(CreativeModeTab.MISC));
+        register("skeleton_spawn_egg", new SpawnEggItem("skeleton", 12698049, 4802889).setCreativeModeTab(CreativeModeTab.MISC));
+        register("skeleton_horse_spawn_egg", new SpawnEggItem("skeleton_horse", 6842447, 15066584).setCreativeModeTab(CreativeModeTab.MISC));
+        register("slime_spawn_egg", new SpawnEggItem("slime", 5349438, 8306542).setCreativeModeTab(CreativeModeTab.MISC));
+        register("spider_spawn_egg", new SpawnEggItem("spider", 3419431, 11013646).setCreativeModeTab(CreativeModeTab.MISC));
+        register("squid_spawn_egg", new SpawnEggItem("squid", 2243405, 7375001).setCreativeModeTab(CreativeModeTab.MISC));
+        register("stray_spawn_egg", new SpawnEggItem("stray", 6387319, 14543594).setCreativeModeTab(CreativeModeTab.MISC));
+        register("vex_spawn_egg", new SpawnEggItem("vex", 8032420, 15265265).setCreativeModeTab(CreativeModeTab.MISC));
+        register("villager_spawn_egg", new SpawnEggItem("villager", 5651507, 12422002).setCreativeModeTab(CreativeModeTab.MISC));
+        register("vindication_illager_spawn_egg", new SpawnEggItem("vindication_illager", 9804699, 2580065).setCreativeModeTab(CreativeModeTab.MISC));
+        register("witch_spawn_egg", new SpawnEggItem("witch", 3407872, 5349438).setCreativeModeTab(CreativeModeTab.MISC));
+        register("wither_skeleton_spawn_egg", new SpawnEggItem("wither_skeleton", 1315860, 4672845).setCreativeModeTab(CreativeModeTab.MISC));
+        register("wolf_spawn_egg", new SpawnEggItem("wolf", 14144467, 13545366).setCreativeModeTab(CreativeModeTab.MISC));
+        register("zombie_spawn_egg", new SpawnEggItem("zombie", 44975, 7969893).setCreativeModeTab(CreativeModeTab.MISC));
+        register("zombie_horse_spawn_egg", new SpawnEggItem("zombie_horse", 3232308, 9945732).setCreativeModeTab(CreativeModeTab.MISC));
+        register("zombie_pigman_spawn_egg", new SpawnEggItem("zombie_pigman", 15373203, 5009705).setCreativeModeTab(CreativeModeTab.MISC));
+        register("zombie_villager_spawn_egg", new SpawnEggItem("zombie_villager", 5651507, 7969893).setCreativeModeTab(CreativeModeTab.MISC));
+        register("experience_bottle", new ExperienceBottleItem());
+        register("fire_charge", new FireChargeItem());
+        register("writable_book", new BookAndQuillItem().setCreativeModeTab(CreativeModeTab.MISC));
+        register("written_book", new WrittenBookItem().setMaxStackSize(16));
+        register("emerald", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("item_frame", new DecorationItem(ItemFrameEntity.class));
+        register(Blocks.FLOWER_POT);
+        register("carrot", new CropItem(3, 0.6F, Blocks.CARROTS));
+        register("potato", new CropItem(1, 0.3F, Blocks.POTATOES));
+        register("baked_potato", new FoodItem(5, 0.6F, false));
+        register("poisonous_potato", new FoodItem(2, 0.3F, false).setStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 0), 0.6F));
+        register("map", new EmptyMapItem());
+        register("golden_carrot", new FoodItem(6, 1.2F, false).setCreativeModeTab(CreativeModeTab.BREWING));
+        register(Blocks.SKELETON_SKULL, new WheatSeedsItem(Blocks.SKELETON_SKULL, Blocks.SKELETON_WALL_SKULL));
+        register(Blocks.WITHER_SKELETON_SKULL, new WheatSeedsItem(Blocks.WITHER_SKELETON_SKULL, Blocks.WITHER_SKELETON_WALL_SKULL));
+        register(Blocks.PLAYER_HEAD, new SkullItem(Blocks.PLAYER_HEAD, Blocks.PLAYER_WALL_HEAD));
+        register(Blocks.ZOMBIE_HEAD, new WheatSeedsItem(Blocks.ZOMBIE_HEAD, Blocks.ZOMBIE_WALL_HEAD));
+        register(Blocks.CREEPER_HEAD, new WheatSeedsItem(Blocks.CREEPER_HEAD, Blocks.CREEPER_WALL_HEAD));
+        register(Blocks.DRAGON_HEAD, new WheatSeedsItem(Blocks.DRAGON_HEAD, Blocks.DRAGON_WALL_HEAD));
+        register("carrot_on_a_stick", new CarrotOnAStickItem());
+        register("nether_star", new NetherStarItem().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("pumpkin_pie", new FoodItem(8, 0.3F, false).setCreativeModeTab(CreativeModeTab.FOOD));
+        register("firework_rocket", new FireworksItem().setCreativeModeTab(CreativeModeTab.MISC));
+        register("firework_star", new FireworksChargeItem().setCreativeModeTab(CreativeModeTab.MISC));
+        register("enchanted_book", new EnchantedBookItem().setMaxStackSize(1));
+        register("nether_brick", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("quartz", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("tnt_minecart", new MinecartItem(MinecartEntity.Type.TNT));
+        register("hopper_minecart", new MinecartItem(MinecartEntity.Type.HOPPER));
+        register("prismarine_shard", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("prismarine_crystals", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("rabbit", new FoodItem(3, 0.3F, true));
+        register("cooked_rabbit", new FoodItem(5, 0.6F, true));
+        register("rabbit_stew", new StewItem(10));
+        register("rabbit_foot", new Item().setCreativeModeTab(CreativeModeTab.BREWING));
+        register("rabbit_hide", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("armor_stand", new ArmorStandItem().setMaxStackSize(16));
+        register("iron_horse_armor", new Item().setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
+        register("golden_horse_armor", new Item().setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
+        register("diamond_horse_armor", new Item().setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
+        register("lead", new LeadItem());
+        register("name_tag", new NameTagItem());
+        register("command_block_minecart", new MinecartItem(MinecartEntity.Type.COMMAND_BLOCK).setCreativeModeTab(null));
+        register("mutton", new FoodItem(2, 0.3F, true));
+        register("cooked_mutton", new FoodItem(6, 0.8F, true));
+        register("white_banner", new BannerItem(Blocks.WHITE_BANNER, Blocks.WHITE_WALL_BANNER).setMaxStackSize(1));
+        register("orange_banner", new BannerItem(Blocks.ORANGE_BANNER, Blocks.ORANGE_WALL_BANNER).setMaxStackSize(1));
+        register("magenta_banner", new BannerItem(Blocks.MAGENTA_BANNER, Blocks.MAGENTA_WALL_BANNER).setMaxStackSize(1));
+        register("light_blue_banner", new BannerItem(Blocks.LIGHT_BLUE_BANNER, Blocks.LIGHT_BLUE_WALL_BANNER).setMaxStackSize(1));
+        register("yellow_banner", new BannerItem(Blocks.YELLOW_BANNER, Blocks.YELLOW_WALL_BANNER).setMaxStackSize(1));
+        register("lime_banner", new BannerItem(Blocks.LIME_BANNER, Blocks.LIME_WALL_BANNER).setMaxStackSize(1));
+        register("pink_banner", new BannerItem(Blocks.PINK_BANNER, Blocks.PINK_WALL_BANNER).setMaxStackSize(1));
+        register("gray_banner", new BannerItem(Blocks.GRAY_BANNER, Blocks.GRAY_WALL_BANNER).setMaxStackSize(1));
+        register("light_gray_banner", new BannerItem(Blocks.LIGHT_GRAY_BANNER, Blocks.LIGHT_GRAY_WALL_BANNER).setMaxStackSize(1));
+        register("cyan_banner", new BannerItem(Blocks.CYAN_BANNER, Blocks.CYAN_WALL_BANNER).setMaxStackSize(1));
+        register("purple_banner", new BannerItem(Blocks.PURPLE_BANNER, Blocks.PURPLE_WALL_BANNER).setMaxStackSize(1));
+        register("blue_banner", new BannerItem(Blocks.BLUE_BANNER, Blocks.BLUE_WALL_BANNER).setMaxStackSize(1));
+        register("brown_banner", new BannerItem(Blocks.BROWN_BANNER, Blocks.BROWN_WALL_BANNER).setMaxStackSize(1));
+        register("green_banner", new BannerItem(Blocks.GREEN_BANNER, Blocks.GREEN_WALL_BANNER).setMaxStackSize(1));
+        register("red_banner", new BannerItem(Blocks.RED_BANNER, Blocks.RED_WALL_BANNER).setMaxStackSize(1));
+        register("black_banner", new BannerItem(Blocks.BLACK_BANNER, Blocks.BLACK_WALL_BANNER).setMaxStackSize(1));
+        register("end_crystal", new EndCrystalItem());
+        register("chorus_fruit", new ChorusFruitItem(4, 0.3F).setAlwaysEdible().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("chorus_fruit_popped", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("beetroot", new FoodItem(1, 0.6F, false));
+        register("beetroot_seeds", new PlaceableItem(Blocks.BEETROOTS));
+        register("beetroot_soup", new StewItem(6));
+        register("dragon_breath", new Item().setCreativeModeTab(CreativeModeTab.BREWING).setRecipeRemainder(item2));
+        register("splash_potion", new SplashPotionItem());
+        register("spectral_arrow", new SpectralArrowItem());
+        register("tipped_arrow", new TippedArrowItem());
+        register("lingering_potion", new LingeringPotionItem());
+        register("shield", new ShieldItem());
+        register("elytra", new ElytraItem());
+        register("spruce_boat", new BoatItem(BoatEntity.Type.SPRUCE));
+        register("birch_boat", new BoatItem(BoatEntity.Type.BIRCH));
+        register("jungle_boat", new BoatItem(BoatEntity.Type.JUNGLE));
+        register("acacia_boat", new BoatItem(BoatEntity.Type.ACACIA));
+        register("dark_oak_boat", new BoatItem(BoatEntity.Type.DARK_OAK));
+        register("totem_of_undying", new Item().setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.COMBAT));
+        register("shulker_shell", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("iron_nugget", new Item().setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register("knowledge_book", new KnowledgeBookItem());
+        register("debug_stick", new DebugStickItem().setMaxStackSize(1));
+        register("music_disc_13", new MusicDiscItem(1, SoundEvents.RECORD_13));
+        register("music_disc_cat", new MusicDiscItem(2, SoundEvents.RECORD_CAT));
+        register("music_disc_blocks", new MusicDiscItem(3, SoundEvents.RECORD_BLOCKS));
+        register("music_disc_chirp", new MusicDiscItem(4, SoundEvents.RECORD_CHIRP));
+        register("music_disc_far", new MusicDiscItem(5, SoundEvents.RECORD_FAR));
+        register("music_disc_mall", new MusicDiscItem(6, SoundEvents.RECORD_MALL));
+        register("music_disc_mellohi", new MusicDiscItem(7, SoundEvents.RECORD_MELLOHI));
+        register("music_disc_stal", new MusicDiscItem(8, SoundEvents.RECORD_STAL));
+        register("music_disc_strad", new MusicDiscItem(9, SoundEvents.RECORD_STRAD));
+        register("music_disc_ward", new MusicDiscItem(10, SoundEvents.RECORD_WARD));
+        register("music_disc_11", new MusicDiscItem(11, SoundEvents.RECORD_11));
+        register("music_disc_wait", new MusicDiscItem(12, SoundEvents.RECORD_WAIT));
     }
 
     private static void register(Block block) {
@@ -894,16 +1062,19 @@ public class Item {
     }
 
     protected static void register(Block block, Item item) {
-        register(Block.getId(block), Block.REGISTRY.getKey(block), item);
-        BLOCK_ITEMS.put(block, item);
+        register(Block.REGISTRY.getKey(block), item);
     }
 
-    private static void register(int i, String string, Item item) {
-        register(i, new Identifier(string), item);
+    private static void register(String string, Item item) {
+        register(new Identifier(string), item);
     }
 
-    private static void register(int i, Identifier identifier, Item item) {
-        REGISTRY.register(i, identifier, item);
+    private static void register(Identifier identifier, Item item) {
+        if (item instanceof BlockItem) {
+            ((BlockItem)item).register(BLOCK_ITEMS, item);
+        }
+
+        REGISTRY.put(identifier, item);
     }
 
     @Environment(EnvType.CLIENT)
@@ -952,17 +1123,19 @@ public class Item {
             return this.enchantability;
         }
 
-        public Item getRepairIngredient() {
-            if (this == WOOD) {
-                return Item.byBlock(Blocks.PLANKS);
-            } else if (this == STONE) {
-                return Item.byBlock(Blocks.COBBLESTONE);
+        public Ingredient getRepairIngredient() {
+            if (this == STONE) {
+                return Ingredient.of(Blocks.COBBLESTONE);
             } else if (this == GOLD) {
-                return Items.GOLD_INGOT;
+                return Ingredient.of(Items.GOLD_INGOT);
             } else if (this == IRON) {
-                return Items.IRON_INGOT;
+                return Ingredient.of(Items.IRON_INGOT);
             } else {
-                return this == DIAMOND ? Items.DIAMOND : null;
+                return this == DIAMOND
+                    ? Ingredient.of(Items.DIAMOND)
+                    : Ingredient.of(
+                        Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.BIRCH_PLANKS, Blocks.JUNGLE_PLANKS, Blocks.ACACIA_PLANKS, Blocks.DARK_OAK_PLANKS
+                    );
             }
         }
     }

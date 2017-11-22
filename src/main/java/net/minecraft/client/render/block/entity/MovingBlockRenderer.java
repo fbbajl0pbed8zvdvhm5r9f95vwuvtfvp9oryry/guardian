@@ -1,13 +1,12 @@
 package net.minecraft.client.render.block.entity;
 
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.PistonHeadBlock;
 import net.minecraft.block.entity.MovingBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
@@ -18,17 +17,17 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> {
     private final BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
 
-    public void render(MovingBlockEntity movingBlockEntity, double d, double e, double f, float g, int i, float h) {
-        BlockPos blockPos = movingBlockEntity.getPos();
-        BlockState blockState = movingBlockEntity.getMovedState();
-        Block block = blockState.getBlock();
-        if (blockState.getMaterial() != Material.AIR && !(movingBlockEntity.getProgress(g) >= 1.0F)) {
+    public void render(MovingBlockEntity movingBlockEntity, double d, double e, double f, float g, int i) {
+        BlockPos blockPos = movingBlockEntity.getPos().offset(movingBlockEntity.getMoveDirection().getOpposite());
+        BlockState blockState = movingBlockEntity.getBlockState();
+        if (!blockState.isAir() && !(movingBlockEntity.getProgress(g) >= 1.0F)) {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
@@ -49,11 +48,11 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
                 f - blockPos.getZ() + movingBlockEntity.getRenderOffsetZ(g)
             );
             World world = this.getWorld();
-            if (block == Blocks.PISTON_HEAD && movingBlockEntity.getProgress(g) <= 0.25F) {
+            if (blockState.getBlock() == Blocks.PISTON_HEAD && movingBlockEntity.getProgress(g) <= 0.25F) {
                 blockState = blockState.set(PistonHeadBlock.SHORT, true);
                 this.renderBlock(blockPos, blockState, bufferBuilder, world, true);
             } else if (movingBlockEntity.isSource() && !movingBlockEntity.isExtending()) {
-                PistonHeadBlock.Type type = block == Blocks.STICKY_PISTON ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT;
+                PistonHeadBlock.Type type = blockState.getBlock() == Blocks.STICKY_PISTON ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT;
                 BlockState blockState2 = Blocks.PISTON_HEAD
                     .defaultState()
                     .set(PistonHeadBlock.TYPE, type)
@@ -76,7 +75,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
     private boolean renderBlock(BlockPos blockPos, BlockState blockState, BufferBuilder bufferBuilder, World world, boolean bl) {
         return this.blockRenderDispatcher
             .getModelRenderer()
-            .render(world, this.blockRenderDispatcher.getModel(blockState), blockState, blockPos, bufferBuilder, bl);
+            .render(world, this.blockRenderDispatcher.getModel(blockState), blockState, blockPos, bufferBuilder, bl, new Random(MathHelper.hashCode(blockPos)));
     }
 }
 

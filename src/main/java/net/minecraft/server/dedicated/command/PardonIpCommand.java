@@ -26,8 +26,8 @@ public class PardonIpCommand {
                 .then(
                     CommandManager.argument("target", StringArgumentType.word())
                         .suggests(
-                            (commandContext, string) -> SuggestionProvider.suggestMatching(
-                                commandContext.getSource().getServer().getPlayerManager().getIpBans().getNames(), string
+                            (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestMatching(
+                                commandContext.getSource().getServer().getPlayerManager().getIpBans().getNames(), suggestionsBuilder
                             )
                         )
                         .executes(commandContext -> pardon(commandContext.getSource(), StringArgumentType.getString(commandContext, "target")))

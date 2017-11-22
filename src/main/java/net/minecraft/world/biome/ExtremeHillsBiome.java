@@ -1,8 +1,8 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.InfestedBlock;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -13,7 +13,7 @@ import net.minecraft.world.gen.feature.SpruceTreeFeature;
 import net.minecraft.world.gen.feature.VeinFeature;
 
 public class ExtremeHillsBiome extends Biome {
-    private final Feature monsterEggVein = new VeinFeature(Blocks.MONSTER_EGG.defaultState().set(InfestedBlock.VARIANT, InfestedBlock.Variant.STONE), 9);
+    private final Feature monsterEggVein = new VeinFeature(Blocks.INFESTED_STONE.defaultState(), 9);
     private final SpruceTreeFeature spruceTree = new SpruceTreeFeature(false);
     private final ExtremeHillsBiome.Variant variant;
 
@@ -42,7 +42,7 @@ public class ExtremeHillsBiome extends Biome {
             int l = random.nextInt(28) + 4;
             int m = random.nextInt(16);
             BlockPos blockPos2 = blockPos.add(k, l, m);
-            if (world.getBlockState(blockPos2).getBlock() == Blocks.STONE) {
+            if (Block.isStone(world.getBlockState(blockPos2).getBlock())) {
                 world.setBlockState(blockPos2, Blocks.EMERALD_ORE.defaultState(), 2);
             }
         }
@@ -57,7 +57,7 @@ public class ExtremeHillsBiome extends Biome {
 
     @Override
     public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
-        this.surfaceBlock = Blocks.GRASS.defaultState();
+        this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
         if ((d < -1.0 || d > 2.0) && this.variant == ExtremeHillsBiome.Variant.MUTATED) {
             this.surfaceBlock = Blocks.GRAVEL.defaultState();

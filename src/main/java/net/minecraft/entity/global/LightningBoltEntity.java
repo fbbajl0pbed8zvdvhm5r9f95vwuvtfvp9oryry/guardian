@@ -2,7 +2,7 @@ package net.minecraft.entity.global;
 
 import java.util.List;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
@@ -25,22 +25,9 @@ public class LightningBoltEntity extends GlobalEntity {
         this.seed = this.random.nextLong();
         this.fireAttempts = this.random.nextInt(3) + 1;
         this.trap = bl;
-        BlockPos blockPos = new BlockPos(this);
-        if (!bl
-            && !world.isClient
-            && world.getGameRules().getBoolean("doFireTick")
-            && (world.getDifficulty() == Difficulty.NORMAL || world.getDifficulty() == Difficulty.HARD)
-            && world.isAreaLoaded(blockPos, 10)) {
-            if (world.getBlockState(blockPos).getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(world, blockPos)) {
-                world.setBlockState(blockPos, Blocks.FIRE.defaultState());
-            }
-
-            for (int i = 0; i < 4; i++) {
-                BlockPos blockPos2 = blockPos.add(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
-                if (world.getBlockState(blockPos2).getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(world, blockPos2)) {
-                    world.setBlockState(blockPos2, Blocks.FIRE.defaultState());
-                }
-            }
+        Difficulty difficulty = world.getDifficulty();
+        if (difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD) {
+            this.summonFire(4);
         }
     }
 
@@ -70,16 +57,8 @@ public class LightningBoltEntity extends GlobalEntity {
             } else if (this.stage < -this.random.nextInt(10)) {
                 this.fireAttempts--;
                 this.stage = 1;
-                if (!this.trap && !this.world.isClient) {
-                    this.seed = this.random.nextLong();
-                    BlockPos blockPos = new BlockPos(this);
-                    if (this.world.getGameRules().getBoolean("doFireTick")
-                        && this.world.isAreaLoaded(blockPos, 10)
-                        && this.world.getBlockState(blockPos).getMaterial() == Material.AIR
-                        && Blocks.FIRE.canBePlaced(this.world, blockPos)) {
-                        this.world.setBlockState(blockPos, Blocks.FIRE.defaultState());
-                    }
-                }
+                this.seed = this.random.nextLong();
+                this.summonFire(0);
             }
         }
 
@@ -94,6 +73,23 @@ public class LightningBoltEntity extends GlobalEntity {
                 for (int i = 0; i < list.size(); i++) {
                     Entity entity = list.get(i);
                     entity.struckByLightning(this);
+                }
+            }
+        }
+    }
+
+    private void summonFire(int i) {
+        if (!this.trap && !this.world.isClient && this.world.getGameRules().getBoolean("doFireTick")) {
+            BlockState blockState = Blocks.FIRE.defaultState();
+            BlockPos blockPos = new BlockPos(this);
+            if (this.world.isAreaLoaded(blockPos, 10) && this.world.getBlockState(blockPos).isAir() && blockState.getOutlineShape(this.world, blockPos)) {
+                this.world.setBlockState(blockPos, blockState);
+            }
+
+            for (int j = 0; j < i; j++) {
+                BlockPos blockPos2 = blockPos.add(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
+                if (this.world.getBlockState(blockPos2).isAir() && blockState.getOutlineShape(this.world, blockPos2)) {
+                    this.world.setBlockState(blockPos2, blockState);
                 }
             }
         }

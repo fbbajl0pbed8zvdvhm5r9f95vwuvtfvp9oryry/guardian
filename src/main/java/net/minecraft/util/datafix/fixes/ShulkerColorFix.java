@@ -3,10 +3,9 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class ShulkerColorFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 808;
+public class ShulkerColorFix extends DataFix {
+    public ShulkerColorFix(int i) {
+        super(i);
     }
 
     @Override

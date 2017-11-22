@@ -133,7 +133,9 @@ public class ExecuteCommand {
                                     literalCommandNode,
                                     commandContext -> storeValue(
                                         commandContext.getSource(),
-                                        ScoreHolderArgument.getNames(commandContext, "targets"),
+                                        ScoreHolderArgument.getNames(
+                                            commandContext, "targets", commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                        ),
                                         ObjectiveArgument.getObjective(commandContext, "objective"),
                                         bl
                                     )

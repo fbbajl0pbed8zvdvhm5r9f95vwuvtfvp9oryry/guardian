@@ -19,7 +19,20 @@ import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
 public class PunchTreeTutorialStep implements TutorialStep {
-    private static final Set<Block> TREE_TRUNK_BLOCKS = Sets.newHashSet(Blocks.LOG, Blocks.LOG2);
+    private static final Set<Block> TREE_TRUNK_BLOCKS = Sets.newHashSet(
+        Blocks.OAK_LOG,
+        Blocks.SPRUCE_LOG,
+        Blocks.BIRCH_LOG,
+        Blocks.JUNGLE_LOG,
+        Blocks.ACACIA_LOG,
+        Blocks.DARK_OAK_LOG,
+        Blocks.OAK_WOOD,
+        Blocks.SPRUCE_WOOD,
+        Blocks.BIRCH_WOOD,
+        Blocks.JUNGLE_WOOD,
+        Blocks.ACACIA_WOOD,
+        Blocks.DARK_OAK_WOOD
+    );
     private static final Text TITLE = new TranslatableText("tutorial.punch_tree.title");
     private static final Text DESCRIPTION = new TranslatableText("tutorial.punch_tree.description", Tutorial.nameKey("attack"));
     private final Tutorial tutorial;

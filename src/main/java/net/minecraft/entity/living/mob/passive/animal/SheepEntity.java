@@ -7,8 +7,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
+import net.minecraft.block.ColoredBlocks;
 import net.minecraft.crafting.CraftingManager;
+import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -31,6 +32,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.DyeColor;
+import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -72,8 +74,6 @@ public class SheepEntity extends AnimalEntity {
     public SheepEntity(World world) {
         super(world);
         this.setSize(0.9F, 1.3F);
-        this.inventory.setItem(0, new ItemStack(Items.DYE));
-        this.inventory.setItem(1, new ItemStack(Items.DYE));
     }
 
     @Override
@@ -82,7 +82,7 @@ public class SheepEntity extends AnimalEntity {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.25));
         this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1, Items.WHEAT, false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.1, Ingredient.of(Items.WHEAT), false));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(5, this.eatGrassGoal);
         this.goalSelector.addGoal(6, new WaterAvoidingWanderAroundGoal(this, 1.0));
@@ -171,10 +171,12 @@ public class SheepEntity extends AnimalEntity {
                 int i = 1 + this.random.nextInt(3);
 
                 for (int j = 0; j < i; j++) {
-                    ItemEntity itemEntity = this.dropItem(new ItemStack(Item.byBlock(Blocks.WOOL), 1, this.getColor().getId()), 1.0F);
-                    itemEntity.velocityY = itemEntity.velocityY + this.random.nextFloat() * 0.05F;
-                    itemEntity.velocityX = itemEntity.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
-                    itemEntity.velocityZ = itemEntity.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                    ItemEntity itemEntity = this.dropItem(new ItemStack(Item.byBlock(ColoredBlocks.wool(this.getColor()))), 1.0F);
+                    if (itemEntity != null) {
+                        itemEntity.velocityY = itemEntity.velocityY + this.random.nextFloat() * 0.05F;
+                        itemEntity.velocityX = itemEntity.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                        itemEntity.velocityZ = itemEntity.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+                    }
                 }
             }
 
@@ -315,19 +317,20 @@ public class SheepEntity extends AnimalEntity {
     }
 
     private DyeColor getColorForOffspring(AnimalEntity animalEntity, AnimalEntity animalEntity2) {
-        int i = ((SheepEntity)animalEntity).getColor().getMetadata();
-        int j = ((SheepEntity)animalEntity2).getColor().getMetadata();
-        this.inventory.getItem(0).setDamage(i);
-        this.inventory.getItem(1).setDamage(j);
+        DyeColor dyeColor = ((SheepEntity)animalEntity).getColor();
+        DyeColor dyeColor2 = ((SheepEntity)animalEntity2).getColor();
+        this.inventory.setItem(0, new ItemStack(DyeItem.byColor(dyeColor)));
+        this.inventory.setItem(1, new ItemStack(DyeItem.byColor(dyeColor2)));
         ItemStack itemStack = CraftingManager.getResult(this.inventory, ((SheepEntity)animalEntity).world);
-        int k;
-        if (itemStack.getItem() == Items.DYE) {
-            k = itemStack.getMetadata();
+        Item item = itemStack.getItem();
+        DyeColor dyeColor3;
+        if (item instanceof DyeItem) {
+            dyeColor3 = ((DyeItem)item).getColor();
         } else {
-            k = this.world.random.nextBoolean() ? i : j;
+            dyeColor3 = this.world.random.nextBoolean() ? dyeColor : dyeColor2;
         }
 
-        return DyeColor.byMetadata(k);
+        return dyeColor3;
     }
 
     @Override

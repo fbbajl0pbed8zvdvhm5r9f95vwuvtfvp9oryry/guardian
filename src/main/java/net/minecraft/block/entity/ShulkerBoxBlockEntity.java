@@ -93,6 +93,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
 
     public Box getShape(Direction direction) {
         return Block.FULL_BLOCK_SHAPE
+            .bounds()
             .expanded(
                 0.5F * this.getProgress(1.0F) * direction.getOffsetX(),
                 0.5F * this.getProgress(1.0F) * direction.getOffsetY(),
@@ -191,7 +192,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
             }
 
             this.viewerCount++;
-            this.world.addBlockEvent(this.pos, this.getBlock(), 1, this.viewerCount);
+            this.world.addBlockEvent(this.pos, this.getBlockState().getBlock(), 1, this.viewerCount);
             if (this.viewerCount == 1) {
                 this.world
                     .playSound(null, this.pos, SoundEvents.BLOCK_SHULKER_BOX_OPEN, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
@@ -203,7 +204,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
     public void onClose(PlayerEntity playerEntity) {
         if (!playerEntity.isSpectator()) {
             this.viewerCount--;
-            this.world.addBlockEvent(this.pos, this.getBlock(), 1, this.viewerCount);
+            this.world.addBlockEvent(this.pos, this.getBlockState().getBlock(), 1, this.viewerCount);
             if (this.viewerCount <= 0) {
                 this.world
                     .playSound(null, this.pos, SoundEvents.BLOCK_SHULKER_BOX_CLOSE, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
@@ -317,7 +318,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         if (this.color == null) {
-            this.color = ShulkerBoxBlock.getColor(this.getBlock());
+            this.color = ShulkerBoxBlock.getColor(this.getBlockState().getBlock());
         }
 
         return this.color;

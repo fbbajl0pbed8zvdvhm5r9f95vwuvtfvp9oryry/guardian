@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 
@@ -158,34 +157,6 @@ public class CrashReportCategory {
 
     public StackTraceElement[] getStackTrace() {
         return this.stackTrace;
-    }
-
-    public static void addBlockDetails(CrashReportCategory crashReportCategory, final BlockPos blockPos, final Block block, final int i) {
-        final int j = Block.getId(block);
-        crashReportCategory.add("Block type", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                try {
-                    return String.format("ID #%d (%s // %s)", j, block.getTranslationKey(), block.getClass().getCanonicalName());
-                } catch (Throwable throwable) {
-                    return "ID #" + j;
-                }
-            }
-        });
-        crashReportCategory.add("Block data value", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                if (i < 0) {
-                    return "Unknown? (Got " + i + ")";
-                }
-
-                String string = String.format("%4s", Integer.toBinaryString(i)).replace(" ", "0");
-                return String.format("%1$d / 0x%1$X / 0b%2$s", i, string);
-            }
-        });
-        crashReportCategory.add("Block location", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return CrashReportCategory.formatPosition(blockPos);
-            }
-        });
     }
 
     public static void addBlockDetails(CrashReportCategory crashReportCategory, final BlockPos blockPos, final BlockState blockState) {

@@ -16,10 +16,6 @@ public class HitResult {
         this(HitResult.Type.BLOCK, vec3d, direction, blockPos);
     }
 
-    public HitResult(Vec3d vec3d, Direction direction) {
-        this(HitResult.Type.BLOCK, vec3d, direction, BlockPos.ORIGIN);
-    }
-
     public HitResult(Entity entity) {
         this(entity, new Vec3d(entity.x, entity.y, entity.z));
     }

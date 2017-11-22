@@ -14,7 +14,7 @@ public class BlockStateStorage {
     }
 
     public void set(int i, int j, int k, BlockState blockState) {
-        this.states[index(i, j, k)] = (char)Block.STATE_REGISTRY.getId(blockState);
+        this.states[index(i, j, k)] = (char)Block.serialize(blockState);
     }
 
     private static int index(int i, int j, int k) {

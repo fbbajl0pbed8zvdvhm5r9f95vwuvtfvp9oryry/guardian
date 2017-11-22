@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
 
 public class PackedIceBlock extends Block {
@@ -12,7 +13,7 @@ public class PackedIceBlock extends Block {
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
+    public int getBaseDropCount(BlockState blockState, Random random) {
         return 0;
     }
 }

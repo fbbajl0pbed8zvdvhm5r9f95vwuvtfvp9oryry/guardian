@@ -34,11 +34,9 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
     private CommandFunction gameLoopFunction;
     private final ArrayDeque<FunctionManager.QueuedCommand> queuedCommands = new ArrayDeque<>();
     private boolean isInFunction = false;
-    private final CommandSourceStack source;
 
     public FunctionManager(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
-        this.source = minecraftServer.createCommandSourceStack().withPermissions(2).silent();
         minecraftServer.getResourceManager().addListener(this);
     }
 
@@ -72,7 +70,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
         }
 
         if (this.gameLoopFunction != null) {
-            this.run(this.gameLoopFunction, this.source);
+            this.run(this.gameLoopFunction, this.getCommandHandler());
         }
     }
 
@@ -114,7 +112,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
         this.customFunctions.clear();
         this.gameLoopFunction = null;
         this.name = "-";
-        Collection<Identifier> collection = resourceManager.listResources("functions");
+        Collection<Identifier> collection = resourceManager.listResources("functions", stringx -> stringx.endsWith(".mcfunction"));
         List<CompletableFuture<CommandFunction>> list = Lists.newArrayList();
 
         for (Identifier identifier : collection) {
@@ -153,7 +151,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
     }
 
     public CommandSourceStack getCommandHandler() {
-        return this.source;
+        return this.server.createCommandSourceStack().withPermissions(2).silent();
     }
 
     public static class QueuedCommand {

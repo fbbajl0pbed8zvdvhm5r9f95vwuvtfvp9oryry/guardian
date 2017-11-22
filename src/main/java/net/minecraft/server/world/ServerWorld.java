@@ -20,7 +20,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -126,7 +125,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     public World load() {
         this.savedDataStorage = new SavedDataStorage(this.storage);
         String string = SavedVillageData.getId(this.dimension);
-        SavedVillageData savedVillageData = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, string);
+        SavedVillageData savedVillageData = this.savedDataStorage.load(SavedVillageData.class, string);
         if (savedVillageData == null) {
             this.villages = new SavedVillageData(this);
             this.savedDataStorage.set(string, this.villages);
@@ -136,7 +135,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         }
 
         this.scoreboard = new ServerScoreboard(this.server);
-        SavedScoreboardData savedScoreboardData = (SavedScoreboardData)this.savedDataStorage.load(SavedScoreboardData.class, "scoreboard");
+        SavedScoreboardData savedScoreboardData = this.savedDataStorage.load(SavedScoreboardData.class, "scoreboard");
         if (savedScoreboardData == null) {
             savedScoreboardData = new SavedScoreboardData();
             this.savedDataStorage.set("scoreboard", savedScoreboardData);
@@ -284,7 +283,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         int j = this.data.getSpawnZ();
         int k = 0;
 
-        while (this.getTopBlockState(new BlockPos(i, 0, j)).getMaterial() == Material.AIR) {
+        while (this.getTopBlockState(new BlockPos(i, 0, j)).isAir()) {
             i += this.random.nextInt(8) - this.random.nextInt(8);
             j += this.random.nextInt(8) - this.random.nextInt(8);
             if (++k == 10000) {
@@ -389,10 +388,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
                                 int q = o >> 8 & 15;
                                 int r = o >> 16 & 15;
                                 BlockState blockState = worldChunkSection.getBlockState(p, r, q);
-                                Block block = blockState.getBlock();
                                 this.profiler.push("randomTick");
-                                if (block.ticksRandomly()) {
-                                    block.randomTick(this, new BlockPos(p + j, r + worldChunkSection.getOffsetY(), q + k), blockState, this.random);
+                                if (blockState.getBlock().ticksRandomly()) {
+                                    blockState.randomTick(this, new BlockPos(p + j, r + worldChunkSection.getOffsetY(), q + k), this.random);
                                 }
 
                                 this.profiler.pop();
@@ -427,14 +425,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public boolean willTickThisTick(BlockPos blockPos, Block block) {
-        ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
-        return this.scheduledTicksThisTick.contains(scheduledTick);
+        return this.scheduledTicksThisTick.contains(new ScheduledTick(blockPos, block));
     }
 
     @Override
     public boolean hasScheduledTick(BlockPos blockPos, Block block) {
-        ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
-        return this.scheduledTicks.contains(scheduledTick);
+        return this.scheduledTicks.contains(new ScheduledTick(blockPos, block));
     }
 
     @Override
@@ -444,45 +440,37 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public void scheduleTick(BlockPos blockPos, Block block, int i, int j) {
-        Material material = block.defaultState().getMaterial();
-        if (this.doTicksImmediately && material != Material.AIR) {
-            if (block.acceptsImmediateTicks()) {
-                if (this.isAreaLoaded(blockPos.add(-8, -8, -8), blockPos.add(8, 8, 8))) {
-                    BlockState blockState = this.getBlockState(blockPos);
-                    if (blockState.getMaterial() != Material.AIR && blockState.getBlock() == block) {
-                        blockState.getBlock().tick(this, blockPos, blockState, this.random);
+        if (!block.defaultState().isAir()) {
+            if (this.doTicksImmediately) {
+                if (block.acceptsImmediateTicks()) {
+                    if (this.isAreaLoaded(blockPos.add(-8, -8, -8), blockPos.add(8, 8, 8))) {
+                        BlockState blockState = this.getBlockState(blockPos);
+                        if (!blockState.isAir() && blockState.getBlock() == block) {
+                            blockState.tick(this, blockPos, this.random);
+                        }
                     }
+
+                    return;
                 }
 
-                return;
+                i = 1;
             }
 
-            i = 1;
-        }
-
-        ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
-        if (this.isChunkLoaded(blockPos)) {
-            if (material != Material.AIR) {
-                scheduledTick.setTime(i + this.data.getTime());
-                scheduledTick.setPriority(j);
-            }
-
-            if (!this.scheduledTicks.contains(scheduledTick)) {
-                this.scheduledTicks.add(scheduledTick);
-                this.scheduledTicksInOrder.add(scheduledTick);
+            if (this.isChunkLoaded(blockPos)) {
+                this.addScheduledTick(blockPos, block, i, j);
             }
         }
     }
 
     @Override
     public void loadScheduledTick(BlockPos blockPos, Block block, int i, int j) {
-        ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
-        scheduledTick.setPriority(j);
-        Material material = block.defaultState().getMaterial();
-        if (material != Material.AIR) {
-            scheduledTick.setTime(i + this.data.getTime());
+        if (!block.defaultState().isAir()) {
+            this.addScheduledTick(blockPos, block, i, j);
         }
+    }
 
+    private void addScheduledTick(BlockPos blockPos, Block block, int i, int j) {
+        ScheduledTick scheduledTick = new ScheduledTick(blockPos, block, i + this.data.getTime(), j);
         if (!this.scheduledTicks.contains(scheduledTick)) {
             this.scheduledTicks.add(scheduledTick);
             this.scheduledTicksInOrder.add(scheduledTick);
@@ -590,9 +578,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
             int k = 0;
             if (this.isAreaLoaded(scheduledTick2.pos.add(0, 0, 0), scheduledTick2.pos.add(0, 0, 0))) {
                 BlockState blockState = this.getBlockState(scheduledTick2.pos);
-                if (blockState.getMaterial() != Material.AIR && Block.areEqual(blockState.getBlock(), scheduledTick2.getBlock())) {
+                if (!blockState.isAir() && Block.areEqual(blockState.getBlock(), scheduledTick2.getBlock())) {
                     try {
-                        blockState.getBlock().tick(this, scheduledTick2.pos, blockState, this.random);
+                        blockState.tick(this, scheduledTick2.pos, this.random);
                     } catch (Throwable throwable) {
                         CrashReport crashReport = CrashReport.of(throwable, "Exception while ticking a block");
                         CrashReportCategory crashReportCategory = crashReport.addCategory("Block being ticked");
@@ -977,7 +965,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                             blockEvent.getPos().getZ(),
                             64.0,
                             this.dimension.getType().getId(),
-                            new BlockEventS2CPacket(blockEvent.getPos(), blockEvent.getBlock(), blockEvent.getType(), blockEvent.getData())
+                            new BlockEventS2CPacket(blockEvent.getPos(), blockEvent.getBlock(), blockEvent.getData(), blockEvent.getType())
                         );
                 }
             }
@@ -989,7 +977,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     private boolean doBlockEvent(BlockEvent blockEvent) {
         BlockState blockState = this.getBlockState(blockEvent.getPos());
         return blockState.getBlock() == blockEvent.getBlock()
-            ? blockState.doEvent(this, blockEvent.getPos(), blockEvent.getType(), blockEvent.getData())
+            ? blockState.doEvent(this, blockEvent.getPos(), blockEvent.getData(), blockEvent.getType())
             : false;
     }
 

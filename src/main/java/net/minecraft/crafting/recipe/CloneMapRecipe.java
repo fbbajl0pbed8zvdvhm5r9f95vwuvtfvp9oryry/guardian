@@ -5,10 +5,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class CloneMapRecipe implements Recipe {
+public class CloneMapRecipe implements CustomRecipe {
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
@@ -61,43 +60,12 @@ public class CloneMapRecipe implements Recipe {
         }
 
         if (!itemStack.isEmpty() && i >= 1) {
-            ItemStack itemStack3 = new ItemStack(Items.FILLED_MAP, i + 1, itemStack.getMetadata());
-            if (itemStack.hasCustomHoverName()) {
-                itemStack3.setHoverName(itemStack.getHoverName());
-            }
-
-            if (itemStack.hasNbt()) {
-                itemStack3.setNbt(itemStack.getNbt());
-            }
-
+            ItemStack itemStack3 = itemStack.copy();
+            itemStack3.increase(1);
             return itemStack3;
         } else {
             return ItemStack.EMPTY;
         }
-    }
-
-    @Override
-    public ItemStack getResult() {
-        return ItemStack.EMPTY;
-    }
-
-    @Override
-    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
-        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
-
-        for (int i = 0; i < defaultedList.size(); i++) {
-            ItemStack itemStack = craftingInventory.getItem(i);
-            if (itemStack.getItem().hasRecipeRemainder()) {
-                defaultedList.set(i, new ItemStack(itemStack.getItem().getRecipeRemainder()));
-            }
-        }
-
-        return defaultedList;
-    }
-
-    @Override
-    public boolean isSpecial() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)

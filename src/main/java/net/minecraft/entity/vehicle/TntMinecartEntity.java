@@ -84,7 +84,7 @@ public class TntMinecartEntity extends MinecartEntity {
         if (!damageSource.isFire() && !damageSource.isExplosive() && !(d >= 0.01F)) {
             super.dropItems(damageSource);
             if (!damageSource.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {
-                this.dropItem(new ItemStack(Blocks.TNT, 1), 0.0F);
+                this.dropItem(new ItemStack(Blocks.TNT), 0.0F);
             }
         } else {
             if (this.fuseTicks < 0) {

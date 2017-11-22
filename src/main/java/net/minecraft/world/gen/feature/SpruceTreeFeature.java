@@ -1,23 +1,17 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.AbstractLeavesBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.LogBlock;
-import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SpruceTreeFeature extends AbstractTreeFeature {
-    private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.SPRUCE);
-    private static final BlockState LEAVES = Blocks.LEAVES
-        .defaultState()
-        .set(LeavesBlock.VARIANT, PlanksBlock.Variant.SPRUCE)
-        .set(AbstractLeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultState();
+    private static final BlockState LEAVES = Blocks.SPRUCE_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
 
     public SpruceTreeFeature(boolean bl) {
         super(bl);
@@ -44,8 +38,8 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 for (int p = blockPos.getX() - n; p <= blockPos.getX() + n && bl; p++) {
                     for (int q = blockPos.getZ() - n; q <= blockPos.getZ() + n && bl; q++) {
                         if (m >= 0 && m < 256) {
-                            Material material = world.getBlockState(mutable.set(p, m, q)).getMaterial();
-                            if (material != Material.AIR && material != Material.LEAVES) {
+                            BlockState blockState = world.getBlockState(mutable.set(p, m, q));
+                            if (!blockState.isAir() && blockState.getMaterial() != Material.LEAVES) {
                                 bl = false;
                             }
                         } else {
@@ -60,7 +54,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
             }
 
             Block block = world.getBlockState(blockPos.down()).getBlock();
-            if ((block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.FARMLAND) && blockPos.getY() < 256 - i - 1) {
+            if ((block == Blocks.GRASS_BLOCK || Block.isDirt(block) || block == Blocks.FARMLAND) && blockPos.getY() < 256 - i - 1) {
                 this.placeDirt(world, blockPos.down());
                 int r = random.nextInt(2);
                 int s = 1;
@@ -97,8 +91,8 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 int ab = random.nextInt(3);
 
                 for (int bb = 0; bb < i - ab; bb++) {
-                    Material material2 = world.getBlockState(blockPos.up(bb)).getMaterial();
-                    if (material2 == Material.AIR || material2 == Material.LEAVES) {
+                    BlockState blockState2 = world.getBlockState(blockPos.up(bb));
+                    if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES) {
                         this.setBlockState(world, blockPos.up(bb), LOG);
                     }
                 }

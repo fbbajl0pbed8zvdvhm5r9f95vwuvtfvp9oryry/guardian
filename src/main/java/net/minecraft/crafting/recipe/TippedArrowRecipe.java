@@ -7,10 +7,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.potion.PotionUtils;
-import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class TippedArrowRecipe implements Recipe {
+public class TippedArrowRecipe implements CustomRecipe {
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         if (craftingInventory.getWidth() == 3 && craftingInventory.getHeight() == 3) {
@@ -49,21 +48,6 @@ public class TippedArrowRecipe implements Recipe {
         PotionUtils.setPotion(itemStack2, PotionUtils.getPotion(itemStack));
         PotionUtils.setCustomPotionEffects(itemStack2, PotionUtils.getCustomPotionEffects(itemStack));
         return itemStack2;
-    }
-
-    @Override
-    public ItemStack getResult() {
-        return ItemStack.EMPTY;
-    }
-
-    @Override
-    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory) {
-        return DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
-    }
-
-    @Override
-    public boolean isSpecial() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)

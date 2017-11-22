@@ -3,7 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.LootInventoryBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entities;
@@ -15,6 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
+import net.minecraft.world.gen.structure.StructurePiece;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -96,11 +97,8 @@ public class DungeonFeature extends Feature {
                         }
 
                         if (db == 1) {
-                            world.setBlockState(blockPos4, Blocks.CHEST.updateFacing(world, blockPos4, Blocks.CHEST.defaultState()), 2);
-                            BlockEntity blockEntity = world.getBlockEntity(blockPos4);
-                            if (blockEntity instanceof ChestBlockEntity) {
-                                ((ChestBlockEntity)blockEntity).setLootTable(BuiltInLootTables.SIMPLE_DUNGEON_CHEST, random.nextLong());
-                            }
+                            world.setBlockState(blockPos4, StructurePiece.orientBonusChest(world, blockPos4, Blocks.CHEST.defaultState()), 2);
+                            LootInventoryBlockEntity.setLootTable(world, random, blockPos4, BuiltInLootTables.SIMPLE_DUNGEON_CHEST);
                             break;
                         }
                     }
@@ -108,9 +106,9 @@ public class DungeonFeature extends Feature {
             }
 
             world.setBlockState(blockPos, Blocks.MOB_SPAWNER.defaultState(), 2);
-            BlockEntity blockEntity2 = world.getBlockEntity(blockPos);
-            if (blockEntity2 instanceof MobSpawnerBlockEntity) {
-                ((MobSpawnerBlockEntity)blockEntity2).getSpawner().setEntityId(this.pickDungeonType(random));
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof MobSpawnerBlockEntity) {
+                ((MobSpawnerBlockEntity)blockEntity).getSpawner().setEntityId(this.pickDungeonType(random));
             } else {
                 LOGGER.error("Failed to fetch mob spawner entity at ({}, {}, {})", blockPos.getX(), blockPos.getY(), blockPos.getZ());
             }

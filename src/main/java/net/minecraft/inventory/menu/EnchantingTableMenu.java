@@ -14,7 +14,6 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.InventorySlot;
-import net.minecraft.item.DyeColor;
 import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -69,7 +68,7 @@ public class EnchantingTableMenu extends InventoryMenu {
         this.addSlot(new InventorySlot(this.inventory, 1, 35, 47) {
             @Override
             public boolean isItemAllowed(ItemStack itemStack) {
-                return itemStack.getItem() == Items.DYE && DyeColor.byMetadata(itemStack.getMetadata()) == DyeColor.BLUE;
+                return itemStack.getItem() == Items.LAPIS_LAZULI;
             }
         });
 
@@ -308,7 +307,7 @@ public class EnchantingTableMenu extends InventoryMenu {
                 if (!this.moveItem(itemStack2, 2, 38, true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (itemStack2.getItem() == Items.DYE && DyeColor.byMetadata(itemStack2.getMetadata()) == DyeColor.BLUE) {
+            } else if (itemStack2.getItem() == Items.LAPIS_LAZULI) {
                 if (!this.moveItem(itemStack2, 1, 2, true)) {
                     return ItemStack.EMPTY;
                 }
@@ -321,7 +320,7 @@ public class EnchantingTableMenu extends InventoryMenu {
                     this.slots.get(0).setItem(itemStack2.copy());
                     itemStack2.setSize(0);
                 } else if (!itemStack2.isEmpty()) {
-                    this.slots.get(0).setItem(new ItemStack(itemStack2.getItem(), 1, itemStack2.getMetadata()));
+                    this.slots.get(0).setItem(new ItemStack(itemStack2.getItem()));
                     itemStack2.decrease(1);
                 }
             }

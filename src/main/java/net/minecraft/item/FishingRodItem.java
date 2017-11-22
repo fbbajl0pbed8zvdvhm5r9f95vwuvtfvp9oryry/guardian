@@ -96,7 +96,7 @@ public class FishingRodItem extends Item {
             }
 
             playerEntity.swingArm(interactionHand);
-            playerEntity.incrementStat(Stats.itemUsed(this));
+            playerEntity.incrementStat(Stats.USED.get(this));
         }
 
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);

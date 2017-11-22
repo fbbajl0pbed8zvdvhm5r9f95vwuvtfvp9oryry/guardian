@@ -14,10 +14,10 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -30,75 +30,57 @@ public class FireBlock extends Block {
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
     public static final BooleanProperty UP = BooleanProperty.of("up");
+    private static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = Maps.newEnumMap(Direction.class);
     private final Map<Block, Integer> flammability = Maps.newIdentityHashMap();
     private final Map<Block, Integer> burnChance = Maps.newIdentityHashMap();
 
-    @Override
-    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return !worldView.getBlockState(blockPos.down()).isFullBlock() && !Blocks.FIRE.isFlammable(worldView, blockPos.down())
-            ? blockState.set(NORTH, this.isFlammable(worldView, blockPos.north()))
-                .set(EAST, this.isFlammable(worldView, blockPos.east()))
-                .set(SOUTH, this.isFlammable(worldView, blockPos.south()))
-                .set(WEST, this.isFlammable(worldView, blockPos.west()))
-                .set(UP, this.isFlammable(worldView, blockPos.up()))
-            : this.defaultState();
-    }
-
     protected FireBlock() {
-        super(Material.FIRE);
+        super(Material.FIRE, false);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(UP, false));
         this.setTicksRandomly(true);
     }
 
-    public static void init() {
-        Blocks.FIRE.setFlammable(Blocks.PLANKS, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.DOUBLE_WOODEN_SLAB, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.WOODEN_SLAB, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.FENCE_GATE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.SPRUCE_FENCE_GATE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.BIRCH_FENCE_GATE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.JUNGLE_FENCE_GATE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.DARK_OAK_FENCE_GATE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.ACACIA_FENCE_GATE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.FENCE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.SPRUCE_FENCE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.BIRCH_FENCE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.JUNGLE_FENCE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.DARK_OAK_FENCE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.ACACIA_FENCE, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.OAK_STAIRS, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.BIRCH_STAIRS, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.SPRUCE_STAIRS, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.JUNGLE_STAIRS, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.ACACIA_STAIRS, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.DARK_OAK_STAIRS, 5, 20);
-        Blocks.FIRE.setFlammable(Blocks.LOG, 5, 5);
-        Blocks.FIRE.setFlammable(Blocks.LOG2, 5, 5);
-        Blocks.FIRE.setFlammable(Blocks.LEAVES, 30, 60);
-        Blocks.FIRE.setFlammable(Blocks.LEAVES2, 30, 60);
-        Blocks.FIRE.setFlammable(Blocks.BOOKSHELF, 30, 20);
-        Blocks.FIRE.setFlammable(Blocks.TNT, 15, 100);
-        Blocks.FIRE.setFlammable(Blocks.TALLGRASS, 60, 100);
-        Blocks.FIRE.setFlammable(Blocks.DOUBLE_PLANT, 60, 100);
-        Blocks.FIRE.setFlammable(Blocks.YELLOW_FLOWER, 60, 100);
-        Blocks.FIRE.setFlammable(Blocks.RED_FLOWER, 60, 100);
-        Blocks.FIRE.setFlammable(Blocks.DEADBUSH, 60, 100);
-        Blocks.FIRE.setFlammable(Blocks.WOOL, 30, 60);
-        Blocks.FIRE.setFlammable(Blocks.VINE, 15, 100);
-        Blocks.FIRE.setFlammable(Blocks.COAL_BLOCK, 5, 5);
-        Blocks.FIRE.setFlammable(Blocks.HAY, 60, 20);
-        Blocks.FIRE.setFlammable(Blocks.CARPET, 60, 20);
-    }
-
-    public void setFlammable(Block block, int i, int j) {
-        this.flammability.put(block, i);
-        this.burnChance.put(block, j);
+    @Override
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return this.getPlacementState(world, blockPos);
     }
 
     @Nullable
     @Override
-    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return EMPTY_BLOCK_SHAPE;
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        BlockPos blockPos = blockPlaceContext.getPos();
+        World world = blockPlaceContext.getWorld();
+        return this.getPlacementState(world, blockPos);
+    }
+
+    public BlockState getPlacementState(World world, BlockPos blockPos) {
+        BlockState blockState = world.getBlockState(blockPos.down());
+        if (!blockState.isFullBlock() && !this.canBurn(blockState)) {
+            BlockState blockState2 = this.defaultState();
+
+            for (Direction direction : Direction.values()) {
+                BooleanProperty booleanProperty = PROPERTIES_BY_DIRECTION.get(direction);
+                if (booleanProperty != null) {
+                    blockState2 = blockState2.set(booleanProperty, this.canBurn(world.getBlockState(blockPos.offset(direction))));
+                }
+            }
+
+            return blockState2;
+        } else {
+            return this.defaultState();
+        }
+    }
+
+    @Override
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+        return world.getBlockState(blockPos.down()).isFullBlock() || this.isFlammable(world, blockPos);
+    }
+
+    @Override
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+        if (!blockState.getOutlineShape(world, blockPos)) {
+            world.removeBlock(blockPos);
+        }
     }
 
     @Override
@@ -112,7 +94,7 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
+    public int getBaseDropCount(BlockState blockState, Random random) {
         return 0;
     }
 
@@ -122,9 +104,9 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (world.getGameRules().getBoolean("doFireTick")) {
-            if (!this.canBePlaced(world, blockPos)) {
+            if (!blockState.getOutlineShape(world, blockPos)) {
                 world.removeBlock(blockPos);
             }
 
@@ -145,7 +127,7 @@ public class FireBlock extends Block {
 
                 world.scheduleTick(blockPos, this, this.getTickRate(world) + random.nextInt(10));
                 if (!bl) {
-                    if (!this.hasFlammableNeighbor(world, blockPos)) {
+                    if (!this.isFlammable(world, blockPos)) {
                         if (!world.getBlockState(blockPos.down()).isFullBlock() || i > 3) {
                             world.removeBlock(blockPos);
                         }
@@ -153,7 +135,7 @@ public class FireBlock extends Block {
                         return;
                     }
 
-                    if (!this.isFlammable(world, blockPos.down()) && i == 15 && random.nextInt(4) == 0) {
+                    if (!this.canBurn(world.getBlockState(blockPos.down())) && i == 15 && random.nextInt(4) == 0) {
                         world.removeBlock(blockPos);
                         return;
                     }
@@ -195,7 +177,7 @@ public class FireBlock extends Block {
                                             q = 15;
                                         }
 
-                                        world.setBlockState(blockPos2, blockState.set(AGE, q), 3);
+                                        world.setBlockState(blockPos2, this.getPlacementState(world, blockPos2).set(AGE, q), 3);
                                     }
                                 }
                             }
@@ -239,20 +221,21 @@ public class FireBlock extends Block {
                     l = 15;
                 }
 
-                world.setBlockState(blockPos, this.defaultState().set(AGE, l), 3);
+                world.setBlockState(blockPos, this.getPlacementState(world, blockPos).set(AGE, l), 3);
             } else {
                 world.removeBlock(blockPos);
             }
 
-            if (blockState.getBlock() == Blocks.TNT) {
-                Blocks.TNT.onBroken(world, blockPos, blockState.set(TntBlock.EXPLODE, true));
+            Block block = blockState.getBlock();
+            if (block instanceof TntBlock) {
+                ((TntBlock)block).ignite(world, blockPos);
             }
         }
     }
 
-    private boolean hasFlammableNeighbor(World world, BlockPos blockPos) {
+    private boolean isFlammable(WorldView worldView, BlockPos blockPos) {
         for (Direction direction : Direction.values()) {
-            if (this.isFlammable(world, blockPos.offset(direction))) {
+            if (this.canBurn(worldView.getBlockState(blockPos.offset(direction)))) {
                 return true;
             }
         }
@@ -279,29 +262,19 @@ public class FireBlock extends Block {
         return false;
     }
 
-    public boolean isFlammable(WorldView worldView, BlockPos blockPos) {
-        return this.getFlammability(worldView.getBlockState(blockPos).getBlock()) > 0;
+    public boolean canBurn(BlockState blockState) {
+        return this.getFlammability(blockState.getBlock()) > 0;
     }
 
     @Override
-    public boolean canBePlaced(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos.down()).isFullBlock() || this.hasFlammableNeighbor(world, blockPos);
-    }
-
-    @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (!world.getBlockState(blockPos.down()).isFullBlock() && !this.hasFlammableNeighbor(world, blockPos)) {
-            world.removeBlock(blockPos);
-        }
-    }
-
-    @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        if (world.dimension.getType().getId() > 0 || !Blocks.NETHER_PORTAL.create(world, blockPos)) {
-            if (!world.getBlockState(blockPos.down()).isFullBlock() && !this.hasFlammableNeighbor(world, blockPos)) {
-                world.removeBlock(blockPos);
-            } else {
-                world.scheduleTick(blockPos, this, this.getTickRate(world) + world.random.nextInt(10));
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState2.getBlock() != blockState.getBlock()) {
+            if (world.dimension.getType().getId() > 0 || !((PortalBlock)Blocks.NETHER_PORTAL).create(world, blockPos)) {
+                if (!blockState.getOutlineShape(world, blockPos)) {
+                    world.removeBlock(blockPos);
+                } else {
+                    world.scheduleTick(blockPos, this, this.getTickRate(world) + world.random.nextInt(10));
+                }
             }
         }
     }
@@ -322,8 +295,8 @@ public class FireBlock extends Block {
             );
         }
 
-        if (!world.getBlockState(blockPos.down()).isFullBlock() && !Blocks.FIRE.isFlammable(world, blockPos.down())) {
-            if (Blocks.FIRE.isFlammable(world, blockPos.west())) {
+        if (!world.getBlockState(blockPos.down()).isFullBlock() && !this.canBurn(world.getBlockState(blockPos.down()))) {
+            if (this.canBurn(world.getBlockState(blockPos.west()))) {
                 for (int j = 0; j < 2; j++) {
                     double g = blockPos.getX() + random.nextDouble() * 0.1F;
                     double h = blockPos.getY() + random.nextDouble();
@@ -332,7 +305,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Blocks.FIRE.isFlammable(world, blockPos.east())) {
+            if (this.canBurn(world.getBlockState(blockPos.east()))) {
                 for (int l = 0; l < 2; l++) {
                     double m = blockPos.getX() + 1 - random.nextDouble() * 0.1F;
                     double n = blockPos.getY() + random.nextDouble();
@@ -341,7 +314,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Blocks.FIRE.isFlammable(world, blockPos.north())) {
+            if (this.canBurn(world.getBlockState(blockPos.north()))) {
                 for (int p = 0; p < 2; p++) {
                     double q = blockPos.getX() + random.nextDouble();
                     double r = blockPos.getY() + random.nextDouble();
@@ -350,7 +323,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Blocks.FIRE.isFlammable(world, blockPos.south())) {
+            if (this.canBurn(world.getBlockState(blockPos.south()))) {
                 for (int t = 0; t < 2; t++) {
                     double u = blockPos.getX() + random.nextDouble();
                     double v = blockPos.getY() + random.nextDouble();
@@ -359,7 +332,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Blocks.FIRE.isFlammable(world, blockPos.up())) {
+            if (this.canBurn(world.getBlockState(blockPos.up()))) {
                 for (int x = 0; x < 2; x++) {
                     double y = blockPos.getX() + random.nextDouble();
                     double z = blockPos.getY() + 1 - random.nextDouble() * 0.1F;
@@ -383,8 +356,8 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(AGE, i);
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, AGE, NORTH, EAST, SOUTH, WEST, UP);
     }
 
     @Environment(EnvType.CLIENT)
@@ -394,18 +367,129 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(AGE);
-    }
-
-    @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, AGE, NORTH, EAST, SOUTH, WEST, UP);
-    }
-
-    @Override
     public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
+    }
+
+    public void setFlammable(Block block, int i, int j) {
+        this.flammability.put(block, i);
+        this.burnChance.put(block, j);
+    }
+
+    public static void init() {
+        FireBlock fireBlock = (FireBlock)Blocks.FIRE;
+        fireBlock.setFlammable(Blocks.OAK_PLANKS, 5, 20);
+        fireBlock.setFlammable(Blocks.SPRUCE_PLANKS, 5, 20);
+        fireBlock.setFlammable(Blocks.BIRCH_PLANKS, 5, 20);
+        fireBlock.setFlammable(Blocks.JUNGLE_PLANKS, 5, 20);
+        fireBlock.setFlammable(Blocks.ACACIA_PLANKS, 5, 20);
+        fireBlock.setFlammable(Blocks.DARK_OAK_PLANKS, 5, 20);
+        fireBlock.setFlammable(Blocks.OAK_SLAB, 5, 20);
+        fireBlock.setFlammable(Blocks.SPRUCE_SLAB, 5, 20);
+        fireBlock.setFlammable(Blocks.BIRCH_SLAB, 5, 20);
+        fireBlock.setFlammable(Blocks.JUNGLE_SLAB, 5, 20);
+        fireBlock.setFlammable(Blocks.ACACIA_SLAB, 5, 20);
+        fireBlock.setFlammable(Blocks.DARK_OAK_SLAB, 5, 20);
+        fireBlock.setFlammable(Blocks.FENCE_GATE, 5, 20);
+        fireBlock.setFlammable(Blocks.SPRUCE_FENCE_GATE, 5, 20);
+        fireBlock.setFlammable(Blocks.BIRCH_FENCE_GATE, 5, 20);
+        fireBlock.setFlammable(Blocks.JUNGLE_FENCE_GATE, 5, 20);
+        fireBlock.setFlammable(Blocks.DARK_OAK_FENCE_GATE, 5, 20);
+        fireBlock.setFlammable(Blocks.ACACIA_FENCE_GATE, 5, 20);
+        fireBlock.setFlammable(Blocks.FENCE, 5, 20);
+        fireBlock.setFlammable(Blocks.SPRUCE_FENCE, 5, 20);
+        fireBlock.setFlammable(Blocks.BIRCH_FENCE, 5, 20);
+        fireBlock.setFlammable(Blocks.JUNGLE_FENCE, 5, 20);
+        fireBlock.setFlammable(Blocks.DARK_OAK_FENCE, 5, 20);
+        fireBlock.setFlammable(Blocks.ACACIA_FENCE, 5, 20);
+        fireBlock.setFlammable(Blocks.OAK_STAIRS, 5, 20);
+        fireBlock.setFlammable(Blocks.BIRCH_STAIRS, 5, 20);
+        fireBlock.setFlammable(Blocks.SPRUCE_STAIRS, 5, 20);
+        fireBlock.setFlammable(Blocks.JUNGLE_STAIRS, 5, 20);
+        fireBlock.setFlammable(Blocks.ACACIA_STAIRS, 5, 20);
+        fireBlock.setFlammable(Blocks.DARK_OAK_STAIRS, 5, 20);
+        fireBlock.setFlammable(Blocks.OAK_LOG, 5, 5);
+        fireBlock.setFlammable(Blocks.SPRUCE_LOG, 5, 5);
+        fireBlock.setFlammable(Blocks.BIRCH_LOG, 5, 5);
+        fireBlock.setFlammable(Blocks.JUNGLE_LOG, 5, 5);
+        fireBlock.setFlammable(Blocks.ACACIA_LOG, 5, 5);
+        fireBlock.setFlammable(Blocks.DARK_OAK_LOG, 5, 5);
+        fireBlock.setFlammable(Blocks.OAK_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.SPRUCE_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.BIRCH_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.JUNGLE_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.ACACIA_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.DARK_OAK_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.OAK_LEAVES, 30, 60);
+        fireBlock.setFlammable(Blocks.SPRUCE_LEAVES, 30, 60);
+        fireBlock.setFlammable(Blocks.BIRCH_LEAVES, 30, 60);
+        fireBlock.setFlammable(Blocks.JUNGLE_LEAVES, 30, 60);
+        fireBlock.setFlammable(Blocks.ACACIA_LEAVES, 30, 60);
+        fireBlock.setFlammable(Blocks.DARK_OAK_LEAVES, 30, 60);
+        fireBlock.setFlammable(Blocks.BOOKSHELF, 30, 20);
+        fireBlock.setFlammable(Blocks.TNT, 15, 100);
+        fireBlock.setFlammable(Blocks.GRASS, 60, 100);
+        fireBlock.setFlammable(Blocks.FERN, 60, 100);
+        fireBlock.setFlammable(Blocks.DEADBUSH, 60, 100);
+        fireBlock.setFlammable(Blocks.SUNFLOWER, 60, 100);
+        fireBlock.setFlammable(Blocks.LILAC, 60, 100);
+        fireBlock.setFlammable(Blocks.ROSE_BUSH, 60, 100);
+        fireBlock.setFlammable(Blocks.PEONY, 60, 100);
+        fireBlock.setFlammable(Blocks.TALL_GRASS, 60, 100);
+        fireBlock.setFlammable(Blocks.LARGE_FERN, 60, 100);
+        fireBlock.setFlammable(Blocks.DANDELION, 60, 100);
+        fireBlock.setFlammable(Blocks.POPPY, 60, 100);
+        fireBlock.setFlammable(Blocks.BLUE_ORCHID, 60, 100);
+        fireBlock.setFlammable(Blocks.ALLIUM, 60, 100);
+        fireBlock.setFlammable(Blocks.AZURE_BLUET, 60, 100);
+        fireBlock.setFlammable(Blocks.RED_TULIP, 60, 100);
+        fireBlock.setFlammable(Blocks.ORANGE_TULIP, 60, 100);
+        fireBlock.setFlammable(Blocks.WHITE_TULIP, 60, 100);
+        fireBlock.setFlammable(Blocks.PINK_TULIP, 60, 100);
+        fireBlock.setFlammable(Blocks.OXEYE_DAISY, 60, 100);
+        fireBlock.setFlammable(Blocks.WHITE_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.ORANGE_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.MAGENTA_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.LIGHT_BLUE_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.YELLOW_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.LIME_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.PINK_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.GRAY_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.LIGHT_GRAY_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.CYAN_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.PURPLE_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.BLUE_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.BROWN_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.GREEN_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.RED_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.BLACK_WOOL, 30, 60);
+        fireBlock.setFlammable(Blocks.VINE, 15, 100);
+        fireBlock.setFlammable(Blocks.COAL_BLOCK, 5, 5);
+        fireBlock.setFlammable(Blocks.HAY, 60, 20);
+        fireBlock.setFlammable(Blocks.WHITE_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.ORANGE_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.MAGENTA_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.LIGHT_BLUE_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.YELLOW_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.LIME_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.PINK_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.GRAY_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.LIGHT_GRAY_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.CYAN_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.PURPLE_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.BLUE_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.BROWN_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.GREEN_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.RED_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.BLACK_CARPET, 60, 20);
+    }
+
+    static {
+        PROPERTIES_BY_DIRECTION.put(Direction.NORTH, NORTH);
+        PROPERTIES_BY_DIRECTION.put(Direction.EAST, EAST);
+        PROPERTIES_BY_DIRECTION.put(Direction.SOUTH, SOUTH);
+        PROPERTIES_BY_DIRECTION.put(Direction.WEST, WEST);
+        PROPERTIES_BY_DIRECTION.put(Direction.UP, UP);
     }
 }
 

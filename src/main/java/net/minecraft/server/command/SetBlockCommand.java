@@ -102,7 +102,7 @@ public class SetBlockCommand {
             throw NOTHING_HAPPENED_EXCEPTION.create();
         }
 
-        serverWorld.onBlockChanged(blockPos, blockInput.getState().getBlock(), false);
+        serverWorld.onBlockChanged(blockPos, blockInput.getState().getBlock());
         commandSourceStack.sendSuccess(new TranslatableText("commands.setblock.success", blockPos.getX(), blockPos.getY(), blockPos.getZ()), true);
         return 1;
     }

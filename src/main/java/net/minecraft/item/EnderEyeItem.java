@@ -14,7 +14,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -27,14 +26,11 @@ public class EnderEyeItem extends Item {
     }
 
     @Override
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        World world = itemUseContext.getWorld();
+        BlockPos blockPos = itemUseContext.getPos();
         BlockState blockState = world.getBlockState(blockPos);
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)
-            || blockState.getBlock() != Blocks.END_PORTAL_FRAME
-            || blockState.get(EndPortalFrameBlock.EYE)) {
+        if (blockState.getBlock() != Blocks.END_PORTAL_FRAME || blockState.get(EndPortalFrameBlock.EYE)) {
             return InteractionResult.FAIL;
         }
 
@@ -44,16 +40,16 @@ public class EnderEyeItem extends Item {
 
         world.setBlockState(blockPos, blockState.set(EndPortalFrameBlock.EYE, true), 2);
         world.updateNeighborComparators(blockPos, Blocks.END_PORTAL_FRAME);
-        itemStack.decrease(1);
+        itemUseContext.getItem().decrease(1);
 
         for (int i = 0; i < 16; i++) {
             double d = blockPos.getX() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
             double e = blockPos.getY() + 0.8125F;
-            double j = blockPos.getZ() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
-            double k = 0.0;
-            double l = 0.0;
-            double m = 0.0;
-            world.addParticle(ParticleTypes.SMOKE, d, e, j, 0.0, 0.0, 0.0);
+            double f = blockPos.getZ() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
+            double g = 0.0;
+            double h = 0.0;
+            double j = 0.0;
+            world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
         }
 
         world.playSound(null, blockPos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
@@ -61,9 +57,9 @@ public class EnderEyeItem extends Item {
         if (match != null) {
             BlockPos blockPos2 = match.getTopLeftFront().add(-3, 0, -3);
 
-            for (int n = 0; n < 3; n++) {
-                for (int o = 0; o < 3; o++) {
-                    world.setBlockState(blockPos2.add(n, 0, o), Blocks.END_PORTAL.defaultState(), 2);
+            for (int k = 0; k < 3; k++) {
+                for (int l = 0; l < 3; l++) {
+                    world.setBlockState(blockPos2.add(k, 0, l), Blocks.END_PORTAL.defaultState(), 2);
                 }
             }
 
@@ -107,7 +103,7 @@ public class EnderEyeItem extends Item {
                     itemStack.decrease(1);
                 }
 
-                playerEntity.incrementStat(Stats.itemUsed(this));
+                playerEntity.incrementStat(Stats.USED.get(this));
                 return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
             }
         }

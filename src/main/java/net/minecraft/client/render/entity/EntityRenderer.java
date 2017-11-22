@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
@@ -201,28 +202,31 @@ public abstract class EntityRenderer<T extends Entity> {
 
     private void renderShadowOnBlock(BlockState blockState, double d, double e, double f, BlockPos blockPos, float g, float h, double i, double j, double k) {
         if (blockState.isCube()) {
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
-            double l = (g - (e - (blockPos.getY() + j)) / 2.0) * 0.5 * this.getWorld().getBrightness(blockPos);
-            if (!(l < 0.0)) {
-                if (l > 1.0) {
-                    l = 1.0;
-                }
+            VoxelShape voxelShape = blockState.getShape(this.getWorld(), blockPos.down());
+            if (!voxelShape.isEmpty()) {
+                Tesselator tesselator = Tesselator.getInstance();
+                BufferBuilder bufferBuilder = tesselator.getBuffer();
+                double l = (g - (e - (blockPos.getY() + j)) / 2.0) * 0.5 * this.getWorld().getBrightness(blockPos);
+                if (!(l < 0.0)) {
+                    if (l > 1.0) {
+                        l = 1.0;
+                    }
 
-                Box box = blockState.getShape(this.getWorld(), blockPos);
-                double m = blockPos.getX() + box.minX + i;
-                double n = blockPos.getX() + box.maxX + i;
-                double o = blockPos.getY() + box.minY + j + 0.015625;
-                double p = blockPos.getZ() + box.minZ + k;
-                double q = blockPos.getZ() + box.maxZ + k;
-                float r = (float)((d - m) / 2.0 / h + 0.5);
-                float s = (float)((d - n) / 2.0 / h + 0.5);
-                float t = (float)((f - p) / 2.0 / h + 0.5);
-                float u = (float)((f - q) / 2.0 / h + 0.5);
-                bufferBuilder.vertex(m, o, p).texture(r, t).color(1.0F, 1.0F, 1.0F, (float)l).nextVertex();
-                bufferBuilder.vertex(m, o, q).texture(r, u).color(1.0F, 1.0F, 1.0F, (float)l).nextVertex();
-                bufferBuilder.vertex(n, o, q).texture(s, u).color(1.0F, 1.0F, 1.0F, (float)l).nextVertex();
-                bufferBuilder.vertex(n, o, p).texture(s, t).color(1.0F, 1.0F, 1.0F, (float)l).nextVertex();
+                    Box box = voxelShape.bounds();
+                    double m = blockPos.getX() + box.minX + i;
+                    double n = blockPos.getX() + box.maxX + i;
+                    double o = blockPos.getY() + box.minY + j + 0.015625;
+                    double p = blockPos.getZ() + box.minZ + k;
+                    double q = blockPos.getZ() + box.maxZ + k;
+                    float r = (float)((d - m) / 2.0 / h + 0.5);
+                    float s = (float)((d - n) / 2.0 / h + 0.5);
+                    float t = (float)((f - p) / 2.0 / h + 0.5);
+                    float u = (float)((f - q) / 2.0 / h + 0.5);
+                    bufferBuilder.vertex(m, o, p).texture(r, t).color(1.0F, 1.0F, 1.0F, (float)l).nextVertex();
+                    bufferBuilder.vertex(m, o, q).texture(r, u).color(1.0F, 1.0F, 1.0F, (float)l).nextVertex();
+                    bufferBuilder.vertex(n, o, q).texture(s, u).color(1.0F, 1.0F, 1.0F, (float)l).nextVertex();
+                    bufferBuilder.vertex(n, o, p).texture(s, t).color(1.0F, 1.0F, 1.0F, (float)l).nextVertex();
+                }
             }
         }
     }

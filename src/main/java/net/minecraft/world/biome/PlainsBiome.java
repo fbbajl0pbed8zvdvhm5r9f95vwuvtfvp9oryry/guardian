@@ -1,8 +1,8 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
-import net.minecraft.block.DoublePlantBlock;
-import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.animal.DonkeyEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
 import net.minecraft.util.math.BlockPos;
@@ -24,30 +24,30 @@ public class PlainsBiome extends Biome {
     }
 
     @Override
-    public FlowerBlock.Type getRandomFlower(Random random, BlockPos blockPos) {
+    public BlockState getRandomFlower(Random random, BlockPos blockPos) {
         double d = FOLIAGE_NOISE.getValue(blockPos.getX() / 200.0, blockPos.getZ() / 200.0);
         if (d < -0.8) {
             int i = random.nextInt(4);
             switch (i) {
                 case 0:
-                    return FlowerBlock.Type.ORANGE_TULIP;
+                    return Blocks.ORANGE_TULIP.defaultState();
                 case 1:
-                    return FlowerBlock.Type.RED_TULIP;
+                    return Blocks.RED_TULIP.defaultState();
                 case 2:
-                    return FlowerBlock.Type.PINK_TULIP;
+                    return Blocks.PINK_TULIP.defaultState();
                 case 3:
                 default:
-                    return FlowerBlock.Type.WHITE_TULIP;
+                    return Blocks.WHITE_TULIP.defaultState();
             }
         } else if (random.nextInt(3) > 0) {
             int j = random.nextInt(3);
             if (j == 0) {
-                return FlowerBlock.Type.POPPY;
+                return Blocks.POPPY.defaultState();
             } else {
-                return j == 1 ? FlowerBlock.Type.HOUSTONIA : FlowerBlock.Type.OXEY_DAISY;
+                return j == 1 ? Blocks.AZURE_BLUET.defaultState() : Blocks.OXEYE_DAISY.defaultState();
             }
         } else {
-            return FlowerBlock.Type.DANDELION;
+            return Blocks.DANDELION.defaultState();
         }
     }
 
@@ -60,7 +60,7 @@ public class PlainsBiome extends Biome {
         } else {
             this.decorator.flowerAttempts = 4;
             this.decorator.grassAttempts = 10;
-            DOUBLE_PLANT.setVariant(DoublePlantBlock.Variant.GRASS);
+            DOUBLE_PLANT.setVariant(Blocks.TALL_GRASS);
 
             for (int i = 0; i < 7; i++) {
                 int j = random.nextInt(16) + 8;
@@ -71,7 +71,7 @@ public class PlainsBiome extends Biome {
         }
 
         if (this.mutated) {
-            DOUBLE_PLANT.setVariant(DoublePlantBlock.Variant.SUNFLOWER);
+            DOUBLE_PLANT.setVariant(Blocks.SUNFLOWER);
 
             for (int m = 0; m < 10; m++) {
                 int n = random.nextInt(16) + 8;

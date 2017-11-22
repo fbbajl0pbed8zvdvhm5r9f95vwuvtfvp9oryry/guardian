@@ -14,7 +14,6 @@ import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.SuggestionProviders;
 import net.minecraft.network.packet.s2c.play.CommandsS2CPacket;
 import net.minecraft.server.command.AdvancementCommand;
-import net.minecraft.server.command.BlockDataCommand;
 import net.minecraft.server.command.ClearCommand;
 import net.minecraft.server.command.CloneCommand;
 import net.minecraft.server.command.DataCommand;
@@ -91,7 +90,6 @@ public class CommandManager {
         BanIpCommand.register(this.dispatcher);
         BanListCommand.register(this.dispatcher);
         BanCommand.register(this.dispatcher);
-        BlockDataCommand.m_7147444(this.dispatcher);
         ClearCommand.register(this.dispatcher);
         CloneCommand.register(this.dispatcher);
         DataCommand.register(this.dispatcher);

@@ -5,6 +5,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 
@@ -55,7 +58,7 @@ public class HashMapPalette implements Palette {
         packetByteBuf.writeVarInt(i);
 
         for (int j = 0; j < i; j++) {
-            packetByteBuf.writeVarInt(Block.STATE_REGISTRY.getId(this.values.get(j)));
+            packetByteBuf.writeVarInt(Block.serialize(this.values.get(j)));
         }
     }
 
@@ -64,10 +67,25 @@ public class HashMapPalette implements Palette {
         int i = PacketByteBuf.getVarIntSizeBytes(this.values.size());
 
         for (int j = 0; j < this.values.size(); j++) {
-            i += PacketByteBuf.getVarIntSizeBytes(Block.STATE_REGISTRY.getId(this.values.get(j)));
+            i += PacketByteBuf.getVarIntSizeBytes(Block.serialize(this.values.get(j)));
         }
 
         return i;
+    }
+
+    @Override
+    public void read(NbtList nbtList) {
+        this.values.clear();
+
+        for (int i = 0; i < nbtList.size(); i++) {
+            this.values.add(NbtUtils.readBlockState(nbtList.getCompound(i)));
+        }
+    }
+
+    public void write(NbtList nbtList) {
+        for (int i = 0; i < this.values.size(); i++) {
+            nbtList.addElement(NbtUtils.writeBlockState(new NbtCompound(), this.values.get(i)));
+        }
     }
 }
 

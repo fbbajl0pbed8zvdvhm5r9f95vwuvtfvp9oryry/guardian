@@ -5,6 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.PacketByteBuf;
 
 public class LinearPalette implements Palette {
@@ -58,7 +60,7 @@ public class LinearPalette implements Palette {
         packetByteBuf.writeVarInt(this.size);
 
         for (int i = 0; i < this.size; i++) {
-            packetByteBuf.writeVarInt(Block.STATE_REGISTRY.getId(this.values[i]));
+            packetByteBuf.writeVarInt(Block.serialize(this.values[i]));
         }
     }
 
@@ -67,10 +69,19 @@ public class LinearPalette implements Palette {
         int i = PacketByteBuf.getVarIntSizeBytes(this.size);
 
         for (int j = 0; j < this.size; j++) {
-            i += PacketByteBuf.getVarIntSizeBytes(Block.STATE_REGISTRY.getId(this.values[j]));
+            i += PacketByteBuf.getVarIntSizeBytes(Block.serialize(this.values[j]));
         }
 
         return i;
+    }
+
+    @Override
+    public void read(NbtList nbtList) {
+        for (int i = 0; i < nbtList.size(); i++) {
+            this.values[i] = NbtUtils.readBlockState(nbtList.getCompound(i));
+        }
+
+        this.size = nbtList.size();
     }
 }
 

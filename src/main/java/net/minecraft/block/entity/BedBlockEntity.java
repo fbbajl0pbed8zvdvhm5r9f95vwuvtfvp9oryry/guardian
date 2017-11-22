@@ -4,36 +4,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 
 public class BedBlockEntity extends BlockEntity {
-    private DyeColor color = DyeColor.RED;
+    private DyeColor color = null;
 
-    public void setColor(ItemStack itemStack) {
-        this.setColor(DyeColor.byId(itemStack.getMetadata()));
+    public BedBlockEntity() {
     }
 
-    @Override
-    public void readNbt(NbtCompound nbtCompound) {
-        super.readNbt(nbtCompound);
-        if (nbtCompound.contains("color")) {
-            this.color = DyeColor.byId(nbtCompound.getInt("color"));
-        }
-    }
-
-    @Override
-    public NbtCompound writeNbt(NbtCompound nbtCompound) {
-        super.writeNbt(nbtCompound);
-        nbtCompound.putInt("color", this.color.getId());
-        return nbtCompound;
-    }
-
-    @Override
-    public NbtCompound toNbt() {
-        return this.writeNbt(new NbtCompound());
+    public BedBlockEntity(DyeColor dyeColor) {
+        this.setColor(dyeColor);
     }
 
     @Override
@@ -41,22 +21,17 @@ public class BedBlockEntity extends BlockEntity {
         return new BlockEntityUpdateS2CPacket(this.pos, 11, this.toNbt());
     }
 
+    @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
+        if (this.color == null) {
+            this.color = ((BedBlock)this.getBlockState().getBlock()).getColor();
+        }
+
         return this.color;
     }
 
     public void setColor(DyeColor dyeColor) {
         this.color = dyeColor;
-        this.markDirty();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isHead() {
-        return BedBlock.isHead(this.getBlockMetadata());
-    }
-
-    public ItemStack getDropItem() {
-        return new ItemStack(Items.BED, 1, this.color.getId());
     }
 }
 

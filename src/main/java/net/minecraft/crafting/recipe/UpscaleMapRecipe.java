@@ -1,10 +1,9 @@
 package net.minecraft.crafting.recipe;
 
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.item.Item;
+import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 import net.minecraft.world.map.MapDecoration;
@@ -18,15 +17,15 @@ public class UpscaleMapRecipe extends ShapedRecipe {
             3,
             DefaultedList.of(
                 Ingredient.EMPTY,
-                Ingredient.of(new Item[]{Items.PAPER}),
-                Ingredient.of(new Item[]{Items.PAPER}),
-                Ingredient.of(new Item[]{Items.PAPER}),
-                Ingredient.of(new Item[]{Items.PAPER}),
+                Ingredient.of(Items.PAPER),
+                Ingredient.of(Items.PAPER),
+                Ingredient.of(Items.PAPER),
+                Ingredient.of(Items.PAPER),
                 Ingredient.of(Items.FILLED_MAP),
-                Ingredient.of(new Item[]{Items.PAPER}),
-                Ingredient.of(new Item[]{Items.PAPER}),
-                Ingredient.of(new Item[]{Items.PAPER}),
-                Ingredient.of(new Item[]{Items.PAPER})
+                Ingredient.of(Items.PAPER),
+                Ingredient.of(Items.PAPER),
+                Ingredient.of(Items.PAPER),
+                Ingredient.of(Items.PAPER)
             ),
             new ItemStack(Items.EMPTY_MAP)
         );
@@ -50,7 +49,7 @@ public class UpscaleMapRecipe extends ShapedRecipe {
         if (itemStack.isEmpty()) {
             return false;
         } else {
-            SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, world);
+            SavedMapData savedMapData = FilledMapItem.getSavedMapData(itemStack, world);
             if (savedMapData == null) {
                 return false;
             } else {
@@ -84,11 +83,7 @@ public class UpscaleMapRecipe extends ShapedRecipe {
 
         itemStack = itemStack.copy();
         itemStack.setSize(1);
-        if (itemStack.getNbt() == null) {
-            itemStack.setNbt(new NbtCompound());
-        }
-
-        itemStack.getNbt().putInt("map_scale_direction", 1);
+        itemStack.getOrCreateNbt().putInt("map_scale_direction", 1);
         return itemStack;
     }
 

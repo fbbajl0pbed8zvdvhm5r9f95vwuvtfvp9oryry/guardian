@@ -4,14 +4,11 @@ import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.IBlockSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
@@ -39,7 +36,7 @@ public class MinecartItem extends Item {
                     g = 0.1;
                 }
             } else {
-                if (blockState.getMaterial() != Material.AIR || !AbstractRailBlock.isRail(world.getBlockState(blockPos.down()))) {
+                if (!blockState.isAir() || !AbstractRailBlock.isRail(world.getBlockState(blockPos.down()))) {
                     return this.fallback.dispense(iBlockSource, itemStack);
                 }
 
@@ -79,15 +76,15 @@ public class MinecartItem extends Item {
     }
 
     @Override
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        World world = itemUseContext.getWorld();
+        BlockPos blockPos = itemUseContext.getPos();
         BlockState blockState = world.getBlockState(blockPos);
         if (!AbstractRailBlock.isRail(blockState)) {
             return InteractionResult.FAIL;
         }
 
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        ItemStack itemStack = itemUseContext.getItem();
         if (!world.isClient) {
             AbstractRailBlock.Shape shape = blockState.getBlock() instanceof AbstractRailBlock
                 ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())

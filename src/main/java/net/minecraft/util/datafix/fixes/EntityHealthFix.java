@@ -5,7 +5,7 @@ import java.util.Set;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class EntityHealthFix implements DataFix {
+public class EntityHealthFix extends DataFix {
     private static final Set<String> ENTITIES = Sets.newHashSet(
         "ArmorStand",
         "Bat",
@@ -43,9 +43,8 @@ public class EntityHealthFix implements DataFix {
         "Zombie"
     );
 
-    @Override
-    public int getVersion() {
-        return 109;
+    public EntityHealthFix(int i) {
+        super(i);
     }
 
     @Override

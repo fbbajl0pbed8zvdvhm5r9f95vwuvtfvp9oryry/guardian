@@ -88,7 +88,7 @@ public class DedicatedServerGui extends JComponent {
     }
 
     private JComponent createPlaysPanel() throws Exception {
-        JList jList = new PlayerListGui(this.server);
+        JList<?> jList = new PlayerListGui(this.server);
         JScrollPane jScrollPane = new JScrollPane(jList, 22, 30);
         jScrollPane.setBorder(new TitledBorder(new EtchedBorder(), "Players"));
         return jScrollPane;

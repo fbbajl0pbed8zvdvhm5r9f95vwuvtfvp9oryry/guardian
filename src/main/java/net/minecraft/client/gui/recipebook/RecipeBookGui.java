@@ -58,7 +58,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     private String prevSearch = "";
     private RecipeBook recipeBook;
     private final RecipeBookPage page = new RecipeBookPage();
-    private StackedContents contents = new StackedContents();
+    private final StackedContents contents = new StackedContents();
     private int inventoryChangedCount;
 
     public void init(int i, int j, Minecraft minecraft, boolean bl, CraftingInventory craftingInventory) {
@@ -402,7 +402,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     public void setGhostRecipe(Recipe recipe, List<InventorySlot> list) {
         ItemStack itemStack = recipe.getResult();
         this.ghostRecipe.setRecipe(recipe);
-        this.ghostRecipe.addIngredient(Ingredient.of(new ItemStack[]{itemStack}), list.get(0).x, list.get(0).y);
+        this.ghostRecipe.addIngredient(Ingredient.of(itemStack), list.get(0).x, list.get(0).y);
         int i = this.inventory.getWidth();
         int j = this.inventory.getHeight();
         int k = recipe instanceof ShapedRecipe ? ((ShapedRecipe)recipe).getWidth() : i;

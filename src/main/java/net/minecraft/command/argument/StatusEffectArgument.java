@@ -6,7 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
-import java.util.Collection;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.entity.living.effect.StatusEffect;
@@ -37,8 +38,8 @@ public class StatusEffectArgument implements ArgumentType<StatusEffect> {
     }
 
     @Override
-    public <S> CompletableFuture<Collection<String>> listSuggestions(CommandContext<S> commandContext, String string) {
-        return SuggestionProvider.suggestResource(StatusEffect.REGISTRY.keySet(), string);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        return SuggestionProvider.suggestResource(StatusEffect.REGISTRY.m_0448370(), suggestionsBuilder);
     }
 }
 

@@ -5,12 +5,11 @@ import java.util.Map;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class EntityIdFix implements DataFix {
+public class EntityIdFix extends DataFix {
     private static final Map<String, String> IDS = Maps.newHashMap();
 
-    @Override
-    public int getVersion() {
-        return 704;
+    public EntityIdFix(int i) {
+        super(i);
     }
 
     @Override

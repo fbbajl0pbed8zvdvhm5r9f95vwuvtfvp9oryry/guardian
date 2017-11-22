@@ -1,23 +1,17 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.AbstractLeavesBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.LogBlock;
-import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PineTreeFeature extends AbstractTreeFeature {
-    private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.SPRUCE);
-    private static final BlockState LEAVES = Blocks.LEAVES
-        .defaultState()
-        .set(LeavesBlock.VARIANT, PlanksBlock.Variant.SPRUCE)
-        .set(AbstractLeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultState();
+    private static final BlockState LEAVES = Blocks.SPRUCE_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
 
     public PineTreeFeature() {
         super(false);
@@ -58,7 +52,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
             }
 
             Block block = world.getBlockState(blockPos.down()).getBlock();
-            if ((block == Blocks.GRASS || block == Blocks.DIRT) && blockPos.getY() < 256 - i - 1) {
+            if ((block == Blocks.GRASS_BLOCK || Block.isDirt(block)) && blockPos.getY() < 256 - i - 1) {
                 this.placeDirt(world, blockPos.down());
                 int q = 0;
 
@@ -85,8 +79,8 @@ public class PineTreeFeature extends AbstractTreeFeature {
                 }
 
                 for (int w = 0; w < i - 1; w++) {
-                    Material material = world.getBlockState(blockPos.up(w)).getMaterial();
-                    if (material == Material.AIR || material == Material.LEAVES) {
+                    BlockState blockState = world.getBlockState(blockPos.up(w));
+                    if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
                         this.setBlockState(world, blockPos.up(w), LOG);
                     }
                 }

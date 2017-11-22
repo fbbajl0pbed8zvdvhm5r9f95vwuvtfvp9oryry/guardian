@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block;
 
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -15,8 +16,8 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.gen.WorldGeneratorType;
 
 @Environment(EnvType.CLIENT)
 public class BlockRenderDispatcher implements ResourceReloadListener {
@@ -24,6 +25,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     private final BlockModelRenderer modelRenderer;
     private final AnimatedBlockEntityRenderer blockEntityRenderer = new AnimatedBlockEntityRenderer();
     private final LiquidRenderer liquidRenderer;
+    private final Random random = new Random();
 
     public BlockRenderDispatcher(BlockModelShaper blockModelShaper, BlockColors blockColors) {
         this.modelShaper = blockModelShaper;
@@ -37,30 +39,25 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
 
     public void renderMiningProgress(BlockState blockState, BlockPos blockPos, TextureAtlasSprite textureAtlasSprite, WorldView worldView) {
         if (blockState.getRenderType() == RenderType.MODEL) {
-            blockState = blockState.resolveVirtualProperties(worldView, blockPos);
             BakedModel bakedModel = this.modelShaper.getModel(blockState);
-            BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, blockPos).build();
-            this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true);
+            this.random.setSeed(MathHelper.hashCode(blockPos));
+            BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, this.random).build();
+            this.random.setSeed(MathHelper.hashCode(blockPos));
+            this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true, this.random);
         }
     }
 
-    public boolean render(BlockState blockState, BlockPos blockPos, WorldView worldView, BufferBuilder bufferBuilder) {
+    public boolean render(BlockState blockState, BlockPos blockPos, WorldView worldView, BufferBuilder bufferBuilder, Random random) {
         try {
             RenderType renderType = blockState.getRenderType();
             if (renderType == RenderType.INVISIBLE) {
                 return false;
             }
 
-            if (worldView.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-                try {
-                    blockState = blockState.resolveVirtualProperties(worldView, blockPos);
-                } catch (Exception var8) {
-                }
-            }
-
             switch (renderType) {
                 case MODEL:
-                    return this.modelRenderer.render(worldView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true);
+                    random.setSeed(MathHelper.hashCode(blockPos));
+                    return this.modelRenderer.render(worldView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true, random);
                 case ENTITYBLOCK_ANIMATED:
                     return false;
                 case LIQUID:
@@ -71,7 +68,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Tesselating block in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
-            CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState.getBlock(), blockState.getBlock().getMetadataFromState(blockState));
+            CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState);
             throw new CrashException(crashReport);
         }
     }

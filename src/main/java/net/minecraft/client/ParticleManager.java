@@ -12,11 +12,11 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.particle.BarrierParticle;
-import net.minecraft.client.entity.particle.BlockDustParticle;
 import net.minecraft.client.entity.particle.BlockParticle;
+import net.minecraft.client.entity.particle.BubbleParticle;
 import net.minecraft.client.entity.particle.CloudParticle;
 import net.minecraft.client.entity.particle.CriticalHitParticle;
 import net.minecraft.client.entity.particle.DepthSuspendParticle;
@@ -29,7 +29,6 @@ import net.minecraft.client.entity.particle.ExplosionParticle;
 import net.minecraft.client.entity.particle.FallingDustParticle;
 import net.minecraft.client.entity.particle.FireworksParticles;
 import net.minecraft.client.entity.particle.FlameParticle;
-import net.minecraft.client.entity.particle.FootstepParticle;
 import net.minecraft.client.entity.particle.HugeExplosionParticle;
 import net.minecraft.client.entity.particle.ItemParticle;
 import net.minecraft.client.entity.particle.LargeExplosionParticle;
@@ -44,10 +43,8 @@ import net.minecraft.client.entity.particle.PortalParticle;
 import net.minecraft.client.entity.particle.RainSplashParticle;
 import net.minecraft.client.entity.particle.RedstoneParticle;
 import net.minecraft.client.entity.particle.SmokeParticle;
-import net.minecraft.client.entity.particle.SnowShovelParticle;
 import net.minecraft.client.entity.particle.SpellParticle;
 import net.minecraft.client.entity.particle.SpitParticle;
-import net.minecraft.client.entity.particle.SuspendedParticle;
 import net.minecraft.client.entity.particle.SweepAttackParticle;
 import net.minecraft.client.entity.particle.TotemParticle;
 import net.minecraft.client.entity.particle.WakeParticle;
@@ -103,54 +100,50 @@ public class ParticleManager {
     }
 
     private void registerFactories() {
-        this.register(ParticleTypes.POOF, new ExplosionParticle.Factory());
-        this.register(ParticleTypes.SPIT, new SpitParticle.Factory());
-        this.register(ParticleTypes.BUBBLE, new WaterBubbleParticle.Factory());
-        this.register(ParticleTypes.SPLASH, new WaterSplashParticle.Factory());
-        this.register(ParticleTypes.FISHING, new WakeParticle.Factory());
-        this.register(ParticleTypes.RAIN, new RainSplashParticle.Factory());
-        this.register(ParticleTypes.SUSPENDED, new SuspendedParticle.Factory());
-        this.register(ParticleTypes.SUSPENDED_DEPTH, new DepthSuspendParticle.Factory());
-        this.register(ParticleTypes.CRIT, new CriticalHitParticle.Factory());
-        this.register(ParticleTypes.ENCHANTED_HIT, new CriticalHitParticle.MagicFactory());
-        this.register(ParticleTypes.SMOKE, new SmokeParticle.Factory());
-        this.register(ParticleTypes.LARGE_SMOKE, new LargeSmokeParticle.Factory());
-        this.register(ParticleTypes.EFFECT, new SpellParticle.Factory());
-        this.register(ParticleTypes.INSTANT_EFFECT, new SpellParticle.InstantFactory());
-        this.register(ParticleTypes.ENTITY_EFFECT, new SpellParticle.MobFactory());
         this.register(ParticleTypes.AMBIENT_ENTITY_EFFECT, new SpellParticle.MobAmbientFactory());
-        this.register(ParticleTypes.WITCH, new SpellParticle.WitchFactory());
-        this.register(ParticleTypes.DRIPPING_WATER, new LiquidDripParticle.WaterFactory());
-        this.register(ParticleTypes.DRIPPING_LAVA, new LiquidDripParticle.LavaFactory());
         this.register(ParticleTypes.ANGRY_VILLAGER, new EmotionParticle.AngryFactory());
-        this.register(ParticleTypes.HAPPY_VILLAGER, new DepthSuspendParticle.HappyFactory());
-        this.register(ParticleTypes.f_0156325, new DepthSuspendParticle.Factory());
-        this.register(ParticleTypes.NOTE, new NoteParticle.Factory());
-        this.register(ParticleTypes.PORTAL, new PortalParticle.Factory());
-        this.register(ParticleTypes.ENCHANT, new EnchantingParticle.Factory());
-        this.register(ParticleTypes.FLAME, new FlameParticle.Factory());
-        this.register(ParticleTypes.LAVA, new LavaParticle.Factory());
-        this.register(ParticleTypes.f_9147565, new FootstepParticle.Factory());
-        this.register(ParticleTypes.CLOUD, new CloudParticle.Factory());
-        this.register(ParticleTypes.DUST, new RedstoneParticle.Factory());
-        this.register(ParticleTypes.FALLING_DUST, new FallingDustParticle.Factory());
-        this.register(ParticleTypes.ITEM_SNOWBALL, new ItemParticle.SnowballFactory());
-        this.register(ParticleTypes.f_5323205, new SnowShovelParticle.Factory());
-        this.register(ParticleTypes.ITEM_SLIME, new ItemParticle.SlimeBallFactory());
-        this.register(ParticleTypes.HEART, new EmotionParticle.Factory());
         this.register(ParticleTypes.BARRIER, new BarrierParticle.Factory());
-        this.register(ParticleTypes.f_5347048, new ItemParticle.Factory());
-        this.register(ParticleTypes.f_0652123, new BlockParticle.Factory());
-        this.register(ParticleTypes.BLOCK, new BlockDustParticle.Factory());
+        this.register(ParticleTypes.BLOCK, new BlockParticle.Factory());
+        this.register(ParticleTypes.BUBBLE, new BubbleParticle.Factory());
+        this.register(ParticleTypes.CLOUD, new CloudParticle.Factory());
+        this.register(ParticleTypes.CRIT, new CriticalHitParticle.Factory());
+        this.register(ParticleTypes.DAMAGE_INDICATOR, new CriticalHitParticle.DamageFactory());
+        this.register(ParticleTypes.DRAGON_BREATH, new DragonBreathParticle.Factory());
+        this.register(ParticleTypes.DRIPPING_LAVA, new LiquidDripParticle.LavaFactory());
+        this.register(ParticleTypes.DRIPPING_WATER, new LiquidDripParticle.WaterFactory());
+        this.register(ParticleTypes.DUST, new RedstoneParticle.Factory());
+        this.register(ParticleTypes.EFFECT, new SpellParticle.Factory());
+        this.register(ParticleTypes.ELDER_GUARDIAN, new MobAppearanceParticle.Factory());
+        this.register(ParticleTypes.ENCHANTED_HIT, new CriticalHitParticle.MagicFactory());
+        this.register(ParticleTypes.ENCHANT, new EnchantingParticle.Factory());
+        this.register(ParticleTypes.END_ROD, new EndRodParticle.Factory());
+        this.register(ParticleTypes.ENTITY_EFFECT, new SpellParticle.MobFactory());
         this.register(ParticleTypes.EXPLOSION_EMITTER, new HugeExplosionParticle.Factory());
         this.register(ParticleTypes.EXPLOSION, new LargeExplosionParticle.Factory());
+        this.register(ParticleTypes.FALLING_DUST, new FallingDustParticle.Factory());
         this.register(ParticleTypes.FIREWORK, new FireworksParticles.Factory());
-        this.register(ParticleTypes.ELDER_GUARDIAN, new MobAppearanceParticle.Factory());
-        this.register(ParticleTypes.DRAGON_BREATH, new DragonBreathParticle.Factory());
-        this.register(ParticleTypes.END_ROD, new EndRodParticle.Factory());
-        this.register(ParticleTypes.DAMAGE_INDICATOR, new CriticalHitParticle.DamageFactory());
+        this.register(ParticleTypes.FISHING, new WakeParticle.Factory());
+        this.register(ParticleTypes.FLAME, new FlameParticle.Factory());
+        this.register(ParticleTypes.HAPPY_VILLAGER, new DepthSuspendParticle.HappyFactory());
+        this.register(ParticleTypes.HEART, new EmotionParticle.Factory());
+        this.register(ParticleTypes.INSTANT_EFFECT, new SpellParticle.InstantFactory());
+        this.register(ParticleTypes.ITEM, new ItemParticle.Factory());
+        this.register(ParticleTypes.ITEM_SLIME, new ItemParticle.SlimeBallFactory());
+        this.register(ParticleTypes.ITEM_SNOWBALL, new ItemParticle.SnowballFactory());
+        this.register(ParticleTypes.LARGE_SMOKE, new LargeSmokeParticle.Factory());
+        this.register(ParticleTypes.LAVA, new LavaParticle.Factory());
+        this.register(ParticleTypes.MYCELIUM, new DepthSuspendParticle.Factory());
+        this.register(ParticleTypes.NOTE, new NoteParticle.Factory());
+        this.register(ParticleTypes.POOF, new ExplosionParticle.Factory());
+        this.register(ParticleTypes.PORTAL, new PortalParticle.Factory());
+        this.register(ParticleTypes.RAIN, new RainSplashParticle.Factory());
+        this.register(ParticleTypes.SMOKE, new SmokeParticle.Factory());
+        this.register(ParticleTypes.SPIT, new SpitParticle.Factory());
         this.register(ParticleTypes.SWEEP_ATTACK, new SweepAttackParticle.Factory());
         this.register(ParticleTypes.TOTEM_OF_UNDYING, new TotemParticle.Factory());
+        this.register(ParticleTypes.SUSPENDED, new WaterBubbleParticle.Factory());
+        this.register(ParticleTypes.SPLASH, new WaterSplashParticle.Factory());
+        this.register(ParticleTypes.WITCH, new SpellParticle.WitchFactory());
     }
 
     public <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleFactory particleFactory) {
@@ -377,23 +370,38 @@ public class ParticleManager {
     }
 
     public void addBlockMiningParticles(BlockPos blockPos, BlockState blockState) {
-        if (blockState.getMaterial() != Material.AIR) {
-            blockState = blockState.resolveVirtualProperties(this.world, blockPos);
-            int i = 4;
+        if (!blockState.isAir()) {
+            VoxelShape voxelShape = blockState.getShape(this.world, blockPos);
+            double d = 0.25;
+            voxelShape.forEachBox(
+                (dx, e, f, g, h, i) -> {
+                    double j = Math.min(1.0, g - dx);
+                    double k = Math.min(1.0, h - e);
+                    double l = Math.min(1.0, i - f);
+                    int m = Math.max(2, MathHelper.ceil(j / 0.25));
+                    int n = Math.max(2, MathHelper.ceil(k / 0.25));
+                    int o = Math.max(2, MathHelper.ceil(l / 0.25));
 
-            for (int j = 0; j < 4; j++) {
-                for (int k = 0; k < 4; k++) {
-                    for (int l = 0; l < 4; l++) {
-                        double d = (j + 0.5) / 4.0;
-                        double e = (k + 0.5) / 4.0;
-                        double f = (l + 0.5) / 4.0;
-                        this.add(
-                            new BlockParticle(this.world, blockPos.getX() + d, blockPos.getY() + e, blockPos.getZ() + f, d - 0.5, e - 0.5, f - 0.5, blockState)
-                                .init(blockPos)
-                        );
+                    for (int p = 0; p < m; p++) {
+                        for (int q = 0; q < n; q++) {
+                            for (int r = 0; r < o; r++) {
+                                double s = (p + 0.5) / m;
+                                double t = (q + 0.5) / n;
+                                double u = (r + 0.5) / o;
+                                double v = s * j + dx;
+                                double w = t * k + e;
+                                double x = u * l + f;
+                                this.add(
+                                    new BlockParticle(
+                                            this.world, blockPos.getX() + v, blockPos.getY() + w, blockPos.getZ() + x, s - 0.5, t - 0.5, u - 0.5, blockState
+                                        )
+                                        .init(blockPos)
+                                );
+                            }
+                        }
                     }
                 }
-            }
+            );
         }
     }
 
@@ -404,7 +412,7 @@ public class ParticleManager {
             int j = blockPos.getY();
             int k = blockPos.getZ();
             float f = 0.1F;
-            Box box = blockState.getShape(this.world, blockPos);
+            Box box = blockState.getShape(this.world, blockPos).bounds();
             double d = i + this.random.nextDouble() * (box.maxX - box.minX - 0.2F) + 0.1F + box.minX;
             double e = j + this.random.nextDouble() * (box.maxY - box.minY - 0.2F) + 0.1F + box.minY;
             double g = k + this.random.nextDouble() * (box.maxZ - box.minZ - 0.2F) + 0.1F + box.minZ;

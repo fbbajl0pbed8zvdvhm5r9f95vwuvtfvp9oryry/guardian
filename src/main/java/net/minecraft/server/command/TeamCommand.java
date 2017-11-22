@@ -125,7 +125,9 @@ public class TeamCommand {
                                             commandContext -> joinTeam(
                                                 commandContext.getSource(),
                                                 TeamArgument.getTeam(commandContext, "team"),
-                                                ScoreHolderArgument.getNames(commandContext, "members")
+                                                ScoreHolderArgument.getNames(
+                                                    commandContext, "members", commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                                )
                                             )
                                         )
                                 )
@@ -135,7 +137,14 @@ public class TeamCommand {
                     CommandManager.literal("leave")
                         .then(
                             CommandManager.argument("members", ScoreHolderArgument.scoreHolders())
-                                .executes(commandContext -> leaveTeam(commandContext.getSource(), ScoreHolderArgument.getNames(commandContext, "members")))
+                                .executes(
+                                    commandContext -> leaveTeam(
+                                        commandContext.getSource(),
+                                        ScoreHolderArgument.getNames(
+                                            commandContext, "members", commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                        )
+                                    )
+                                )
                         )
                 )
                 .then(

@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.carver;
 
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.MathHelper;
@@ -138,8 +139,8 @@ public class NetherCaveCarver extends Generator {
                                     if (rb > -0.7 && nb * nb + rb * rb + pb * pb < 1.0) {
                                         BlockState blockState2 = blockStateStorage.get(mb, qb, ob);
                                         if (blockState2.getBlock() == Blocks.NETHERRACK
-                                            || blockState2.getBlock() == Blocks.DIRT
-                                            || blockState2.getBlock() == Blocks.GRASS) {
+                                            || Block.isDirt(blockState2.getBlock())
+                                            || blockState2.getBlock() == Blocks.GRASS_BLOCK) {
                                             blockStateStorage.set(mb, qb, ob, AIR);
                                         }
                                     }

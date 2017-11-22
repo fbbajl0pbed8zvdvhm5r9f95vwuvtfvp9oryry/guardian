@@ -5,11 +5,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.entity.particle.DustParticleOptions;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -17,39 +18,36 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class RedstoneOreBlock extends Block {
-    private final boolean lit;
+    public static final BooleanProperty LIT = RedstoneTorchBlock.LIT;
 
-    public RedstoneOreBlock(boolean bl) {
+    public RedstoneOreBlock() {
         super(Material.STONE);
-        if (bl) {
-            this.setTicksRandomly(true);
-        }
-
-        this.lit = bl;
+        this.setDefaultState(this.defaultState().set(LIT, false));
+        this.setTicksRandomly(true);
     }
 
     @Override
-    public int getTickRate(World world) {
-        return 30;
+    public int getLight(BlockState blockState) {
+        return blockState.get(LIT) ? super.getLight(blockState) : 0;
     }
 
     @Override
-    public void startMining(World world, BlockPos blockPos, PlayerEntity playerEntity) {
-        this.interact(world, blockPos);
-        super.startMining(world, blockPos, playerEntity);
+    public void startMining(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity) {
+        interact(blockState, world, blockPos);
+        super.startMining(blockState, world, blockPos, playerEntity);
     }
 
     @Override
     public void onSteppedOn(World world, BlockPos blockPos, Entity entity) {
-        this.interact(world, blockPos);
+        interact(world.getBlockState(blockPos), world, blockPos);
         super.onSteppedOn(world, blockPos, entity);
     }
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -57,43 +55,43 @@ public class RedstoneOreBlock extends Block {
         float g,
         float h
     ) {
-        this.interact(world, blockPos);
-        return super.use(world, blockPos, blockState, playerEntity, interactionHand, direction, f, g, h);
+        interact(blockState, world, blockPos);
+        return super.use(blockState, world, blockPos, playerEntity, interactionHand, direction, f, g, h);
     }
 
-    private void interact(World world, BlockPos blockPos) {
-        this.addParticles(world, blockPos);
-        if (this == Blocks.REDSTONE_ORE) {
-            world.setBlockState(blockPos, Blocks.LIT_REDSTONE_ORE.defaultState());
+    private static void interact(BlockState blockState, World world, BlockPos blockPos) {
+        addParticles(world, blockPos);
+        if (!blockState.get(LIT)) {
+            world.setBlockState(blockPos, blockState.set(LIT, true), 3);
         }
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        if (this == Blocks.LIT_REDSTONE_ORE) {
-            world.setBlockState(blockPos, Blocks.REDSTONE_ORE.defaultState());
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        if (blockState.get(LIT)) {
+            world.setBlockState(blockPos, blockState.set(LIT, false), 3);
         }
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.REDSTONE;
     }
 
     @Override
-    public int getDropCount(int i, Random random) {
-        return this.getBaseDropCount(random) + random.nextInt(i + 1);
+    public int getDropCount(BlockState blockState, int i, World world, BlockPos blockPos, Random random) {
+        return this.getBaseDropCount(blockState, random) + random.nextInt(i + 1);
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
+    public int getBaseDropCount(BlockState blockState, Random random) {
         return 4 + random.nextInt(2);
     }
 
     @Override
-    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
-        super.dropItems(world, blockPos, blockState, f, i);
-        if (this.getDropItem(blockState, world.random, i) != Item.byBlock(this)) {
+    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
+        super.dropItems(blockState, world, blockPos, f, i);
+        if (this.getDropItem(blockState, world, blockPos, i) != Item.byBlock(this)) {
             int j = 1 + world.random.nextInt(5);
             this.dropXp(world, blockPos, j);
         }
@@ -102,57 +100,29 @@ public class RedstoneOreBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (this.lit) {
-            this.addParticles(world, blockPos);
+        if (blockState.get(LIT)) {
+            addParticles(world, blockPos);
         }
     }
 
-    private void addParticles(World world, BlockPos blockPos) {
+    private static void addParticles(World world, BlockPos blockPos) {
+        double d = 0.5625;
         Random random = world.random;
-        double d = 0.0625;
 
-        for (int i = 0; i < 6; i++) {
-            double e = blockPos.getX() + random.nextFloat();
-            double f = blockPos.getY() + random.nextFloat();
-            double g = blockPos.getZ() + random.nextFloat();
-            if (i == 0 && !world.getBlockState(blockPos.up()).isSolidRender()) {
-                f = blockPos.getY() + 0.0625 + 1.0;
-            }
-
-            if (i == 1 && !world.getBlockState(blockPos.down()).isSolidRender()) {
-                f = blockPos.getY() - 0.0625;
-            }
-
-            if (i == 2 && !world.getBlockState(blockPos.south()).isSolidRender()) {
-                g = blockPos.getZ() + 0.0625 + 1.0;
-            }
-
-            if (i == 3 && !world.getBlockState(blockPos.north()).isSolidRender()) {
-                g = blockPos.getZ() - 0.0625;
-            }
-
-            if (i == 4 && !world.getBlockState(blockPos.east()).isSolidRender()) {
-                e = blockPos.getX() + 0.0625 + 1.0;
-            }
-
-            if (i == 5 && !world.getBlockState(blockPos.west()).isSolidRender()) {
-                e = blockPos.getX() - 0.0625;
-            }
-
-            if (e < blockPos.getX() || e > blockPos.getX() + 1 || f < 0.0 || f > blockPos.getY() + 1 || g < blockPos.getZ() || g > blockPos.getZ() + 1) {
-                world.addParticle(ParticleTypes.DUST, e, f, g, 0.0, 0.0, 0.0);
+        for (Direction direction : Direction.values()) {
+            if (!world.getBlockState(blockPos.offset(direction)).isSolidRender()) {
+                Direction.Axis axis = direction.getAxis();
+                double e = axis == Direction.Axis.X ? 0.5 + 0.5625 * direction.getOffsetX() : random.nextFloat();
+                double f = axis == Direction.Axis.Y ? 0.5 + 0.5625 * direction.getOffsetY() : random.nextFloat();
+                double g = axis == Direction.Axis.Z ? 0.5 + 0.5625 * direction.getOffsetZ() : random.nextFloat();
+                world.addParticle(DustParticleOptions.REDSTONE, blockPos.getX() + e, blockPos.getY() + f, blockPos.getZ() + g, 0.0, 0.0, 0.0);
             }
         }
     }
 
     @Override
-    protected ItemStack getSilkTouchDrop(BlockState blockState) {
-        return new ItemStack(Blocks.REDSTONE_ORE);
-    }
-
-    @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Item.byBlock(Blocks.REDSTONE_ORE), 1, this.getDropItemMetadata(blockState));
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, LIT);
     }
 }
 

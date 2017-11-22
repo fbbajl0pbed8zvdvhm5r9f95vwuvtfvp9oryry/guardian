@@ -6,8 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
-import java.util.Collection;
-import java.util.Collections;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.scoreboard.Scoreboard;
@@ -51,14 +51,16 @@ public class ObjectiveArgument implements ArgumentType<String> {
     }
 
     @Override
-    public <S> CompletableFuture<Collection<String>> listSuggestions(CommandContext<S> commandContext, String string) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         if (commandContext.getSource() instanceof CommandSourceStack) {
-            return SuggestionProvider.suggestMatching(((CommandSourceStack)commandContext.getSource()).getWorld().getScoreboard().getObjectiveNames(), string);
+            return SuggestionProvider.suggestMatching(
+                ((CommandSourceStack)commandContext.getSource()).getWorld().getScoreboard().getObjectiveNames(), suggestionsBuilder
+            );
         } else if (commandContext.getSource() instanceof SuggestionProvider) {
             SuggestionProvider suggestionProvider = (SuggestionProvider)commandContext.getSource();
-            return suggestionProvider.suggest(commandContext, string);
+            return suggestionProvider.suggest(commandContext, suggestionsBuilder);
         } else {
-            return CompletableFuture.completedFuture(Collections.emptyList());
+            return Suggestions.empty();
         }
     }
 }

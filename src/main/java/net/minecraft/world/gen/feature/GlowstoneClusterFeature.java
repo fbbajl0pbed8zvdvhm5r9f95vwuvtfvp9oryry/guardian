@@ -2,7 +2,6 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -22,7 +21,7 @@ public class GlowstoneClusterFeature extends Feature {
 
         for (int i = 0; i < 1500; i++) {
             BlockPos blockPos2 = blockPos.add(random.nextInt(8) - random.nextInt(8), -random.nextInt(12), random.nextInt(8) - random.nextInt(8));
-            if (world.getBlockState(blockPos2).getMaterial() == Material.AIR) {
+            if (world.getBlockState(blockPos2).isAir()) {
                 int j = 0;
 
                 for (Direction direction : Direction.values()) {

@@ -1,12 +1,12 @@
 package net.minecraft.client.entity.living.player;
 
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
@@ -68,7 +68,6 @@ import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.PlayerStats;
-import net.minecraft.stat.Stat;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -162,8 +161,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public Vec3d getRotationVec(float f) {
-        return this.getRotationVector(this.pitch, this.yaw);
+    public float getPitch(float f) {
+        return this.pitch;
+    }
+
+    @Override
+    public float getYaw(float f) {
+        return this.yaw;
     }
 
     @Override
@@ -313,15 +317,6 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         } else {
             this.setHealth(f);
             this.healthInitialized = true;
-        }
-    }
-
-    @Override
-    public void incrementStat(Stat stat, int i) {
-        if (stat != null) {
-            if (stat.local) {
-                super.incrementStat(stat, i);
-            }
         }
     }
 
@@ -884,10 +879,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                     if (!(o < -0.15F)) {
                         BlockPos blockPos = new BlockPos(this.x, this.getShape().maxY, this.z);
                         BlockState blockState = this.world.getBlockState(blockPos);
-                        if (blockState.getCollisionShape(this.world, blockPos) == null) {
+                        if (blockState.getCollisionShape(this.world, blockPos).isEmpty()) {
                             blockPos = blockPos.up();
                             BlockState blockState2 = this.world.getBlockState(blockPos);
-                            if (blockState2.getCollisionShape(this.world, blockPos) == null) {
+                            if (blockState2.getCollisionShape(this.world, blockPos).isEmpty()) {
                                 float p = 7.0F;
                                 float q = 1.2F;
                                 if (this.hasStatusEffect(StatusEffects.JUMP_BOOST)) {
@@ -908,13 +903,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                                 Vec3d vec3d11 = vec3d7.subtract(vec3d9);
                                 Vec3d vec3d12 = vec3d6.add(vec3d9);
                                 Vec3d vec3d13 = vec3d7.add(vec3d9);
-                                List<Box> list = this.world.getCollisions(this, box);
-                                if (!list.isEmpty()) {
-                                }
-
+                                VoxelShape voxelShape = this.world.m_8408710(this, box);
                                 float u = Float.MIN_VALUE;
 
-                                for (Box box2 : list) {
+                                for (Box box2 : voxelShape.getBoundingBoxes()) {
                                     if (box2.insersects(vec3d10, vec3d11) || box2.insersects(vec3d12, vec3d13)) {
                                         u = (float)box2.maxY;
                                         Vec3d vec3d14 = box2.center();
@@ -923,9 +915,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                                         for (int v = 1; v < q; v++) {
                                             BlockPos blockPos3 = blockPos2.up(v);
                                             BlockState blockState3 = this.world.getBlockState(blockPos3);
-                                            Box box3;
-                                            if ((box3 = blockState3.getCollisionShape(this.world, blockPos3)) != null) {
-                                                u = (float)box3.maxY + blockPos3.getY();
+                                            VoxelShape voxelShape2;
+                                            if (!(voxelShape2 = blockState3.getCollisionShape(this.world, blockPos3)).isEmpty()) {
+                                                u = (float)voxelShape2.max(Direction.Axis.Y) + blockPos3.getY();
                                                 if (u - this.getShape().minY > q) {
                                                     return;
                                                 }
@@ -934,7 +926,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                                             if (v > 1) {
                                                 blockPos = blockPos.up();
                                                 BlockState blockState4 = this.world.getBlockState(blockPos);
-                                                if (blockState4.getCollisionShape(this.world, blockPos) != null) {
+                                                if (!blockState4.getCollisionShape(this.world, blockPos).isEmpty()) {
                                                     return;
                                                 }
                                             }

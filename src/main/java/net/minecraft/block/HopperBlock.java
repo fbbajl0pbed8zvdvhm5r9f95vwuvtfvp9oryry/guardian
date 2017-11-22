@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.base.Predicate;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,22 +8,24 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.BooleanOp;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -37,11 +38,20 @@ public class HopperBlock extends BlockWithBlockEntity {
         }
     });
     public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
-    protected static final Box DOWN_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.625, 1.0);
-    protected static final Box NORTH_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.125);
-    protected static final Box SOUTH_SHAPE = new Box(0.0, 0.0, 0.875, 1.0, 1.0, 1.0);
-    protected static final Box EAST_SHAPE = new Box(0.875, 0.0, 0.0, 1.0, 1.0, 1.0);
-    protected static final Box WEST_SHAPE = new Box(0.0, 0.0, 0.0, 0.125, 1.0, 1.0);
+    private static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.625, 0.0, 1.0, 1.0, 1.0);
+    private static final VoxelShape f_6772931 = VoxelShapes.block(0.125, 0.6875, 0.125, 0.875, 1.0, 0.875);
+    private static final VoxelShape FUNNEL_SHAPE = VoxelShapes.block(0.25, 0.25, 0.25, 0.75, 0.625, 0.75);
+    private static final VoxelShape BASE_SHAPE = VoxelShapes.or(FUNNEL_SHAPE, VoxelShapes.join(TOP_SHAPE, f_6772931, BooleanOp.ONLY_FIRST));
+    private static final VoxelShape DOWN_SHAPE = VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.25, 0.625);
+    private static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.75, 0.25, 0.375, 1.0, 0.5, 0.625);
+    private static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.375, 0.25, 0.0, 0.625, 0.5, 0.25);
+    private static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.375, 0.25, 0.75, 0.625, 0.5, 1.0);
+    private static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.0, 0.25, 0.375, 0.25, 0.5, 0.625);
+    private static final VoxelShape DOWN_INTERACTION_SHAPE = VoxelShapes.or(BASE_SHAPE, DOWN_SHAPE);
+    private static final VoxelShape EAST_INTERACTION_SHAPE = VoxelShapes.or(BASE_SHAPE, EAST_SHAPE);
+    private static final VoxelShape NORTH_INTERACTION_SHAPE = VoxelShapes.or(BASE_SHAPE, NORTH_SHAPE);
+    private static final VoxelShape SOUTH_INTERACTION_SHAPE = VoxelShapes.or(BASE_SHAPE, SOUTH_SHAPE);
+    private static final VoxelShape WEST_INTERACTION_SHAPE = VoxelShapes.or(BASE_SHAPE, WEST_SHAPE);
 
     public HopperBlock() {
         super(Material.IRON, MapColor.STONE);
@@ -50,37 +60,36 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return FULL_BLOCK_SHAPE;
-    }
-
-    @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, @Nullable Entity entity, boolean bl) {
-        addCollision(blockPos, box, list, DOWN_SHAPE);
-        addCollision(blockPos, box, list, WEST_SHAPE);
-        addCollision(blockPos, box, list, EAST_SHAPE);
-        addCollision(blockPos, box, list, NORTH_SHAPE);
-        addCollision(blockPos, box, list, SOUTH_SHAPE);
-    }
-
-    @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        Direction direction2 = direction.getOpposite();
-        if (direction2 == Direction.UP) {
-            direction2 = Direction.DOWN;
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        switch ((Direction)blockState.get(FACING)) {
+            case DOWN:
+                return DOWN_INTERACTION_SHAPE;
+            case NORTH:
+                return NORTH_INTERACTION_SHAPE;
+            case SOUTH:
+                return SOUTH_INTERACTION_SHAPE;
+            case WEST:
+                return WEST_INTERACTION_SHAPE;
+            case EAST:
+                return EAST_INTERACTION_SHAPE;
+            default:
+                return BASE_SHAPE;
         }
-
-        return this.defaultState().set(FACING, direction2).set(ENABLED, true);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        Direction direction = blockPlaceContext.getFace().getOpposite();
+        return this.defaultState().set(FACING, direction.getAxis() == Direction.Axis.Y ? Direction.DOWN : direction).set(ENABLED, true);
+    }
+
+    @Override
+    public BlockEntity createBlockEntity(World world) {
         return new HopperBlockEntity();
     }
 
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        super.onPlaced(world, blockPos, blockState, livingEntity, itemStack);
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof HopperBlockEntity) {
@@ -95,15 +104,17 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        this.updateEnabled(world, blockPos, blockState);
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState2.getBlock() != blockState.getBlock()) {
+            this.updateEnabled(world, blockPos, blockState);
+        }
     }
 
     @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -137,14 +148,16 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof HopperBlockEntity) {
-            InventoryUtils.dropItems(world, blockPos, (HopperBlockEntity)blockEntity);
-            world.updateNeighborComparators(blockPos, this);
-        }
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof HopperBlockEntity) {
+                InventoryUtils.dropItems(world, blockPos, (HopperBlockEntity)blockEntity);
+                world.updateNeighborComparators(blockPos, this);
+            }
 
-        super.onRemoved(world, blockPos, blockState);
+            super.onRemoved(blockState, world, blockPos, blockState2);
+        }
     }
 
     @Override
@@ -162,20 +175,6 @@ public class HopperBlock extends BlockWithBlockEntity {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return true;
-    }
-
-    public static Direction getFacing(int i) {
-        return Direction.byId(i & 7);
-    }
-
-    public static boolean isEnabled(int i) {
-        return (i & 8) != 8;
-    }
-
     @Override
     public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
@@ -190,22 +189,6 @@ public class HopperBlock extends BlockWithBlockEntity {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, getFacing(i)).set(ENABLED, isEnabled(i));
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        int i = 0;
-        i |= blockState.get(FACING).getId();
-        if (!blockState.get(ENABLED)) {
-            i |= 8;
-        }
-
-        return i;
     }
 
     @Override

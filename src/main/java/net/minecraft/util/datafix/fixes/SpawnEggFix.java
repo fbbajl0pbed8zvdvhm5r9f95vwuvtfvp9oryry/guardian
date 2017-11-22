@@ -3,12 +3,11 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class SpawnEggFix implements DataFix {
+public class SpawnEggFix extends DataFix {
     private static final String[] ENTITIES = new String[256];
 
-    @Override
-    public int getVersion() {
-        return 105;
+    public SpawnEggFix(int i) {
+        super(i);
     }
 
     @Override

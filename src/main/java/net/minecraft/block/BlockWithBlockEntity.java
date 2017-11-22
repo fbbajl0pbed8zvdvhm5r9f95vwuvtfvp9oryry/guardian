@@ -15,29 +15,25 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class BlockWithBlockEntity extends Block implements BlockEntityProvider {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     protected BlockWithBlockEntity(Material material) {
         this(material, material.getColor());
     }
 
     protected BlockWithBlockEntity(Material material, MapColor mapColor) {
-        super(material, mapColor);
+        this(material, mapColor, true);
+    }
+
+    protected BlockWithBlockEntity(Material material, MapColor mapColor, boolean bl) {
+        super(material, mapColor, bl);
         this.hasBlockEntity = true;
-    }
-
-    protected boolean isNeighboringCactus(World world, BlockPos blockPos, Direction direction) {
-        return world.getBlockState(blockPos.offset(direction)).getMaterial() == Material.CACTUS;
-    }
-
-    protected boolean isNeighboringCactus(World world, BlockPos blockPos) {
-        return this.isNeighboringCactus(world, blockPos, Direction.NORTH)
-            || this.isNeighboringCactus(world, blockPos, Direction.SOUTH)
-            || this.isNeighboringCactus(world, blockPos, Direction.WEST)
-            || this.isNeighboringCactus(world, blockPos, Direction.EAST);
     }
 
     @Override
@@ -46,9 +42,11 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
     }
 
     @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        super.onRemoved(world, blockPos, blockState);
-        world.removeBlockEntity(blockPos);
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            super.onRemoved(blockState, world, blockPos, blockState2);
+            world.removeBlockEntity(blockPos);
+        }
     }
 
     @Override
@@ -56,19 +54,20 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
         if (blockEntity instanceof Nameable && ((Nameable)blockEntity).hasCustomName()) {
-            playerEntity.incrementStat(Stats.blockMined(this));
+            playerEntity.incrementStat(Stats.MINED.get(this));
             playerEntity.addFatigue(0.005F);
             if (world.isClient) {
+                LOGGER.debug("Never going to hit this!");
                 return;
             }
 
             int i = EnchantmentHelper.getLevel(Enchantments.FORTUNE, itemStack);
-            Item item = this.getDropItem(blockState, world.random, i);
+            Item item = this.getDropItem(blockState, world, blockPos, i);
             if (item == Items.AIR) {
                 return;
             }
 
-            ItemStack itemStack2 = new ItemStack(item, this.getBaseDropCount(world.random));
+            ItemStack itemStack2 = new ItemStack(item, this.getBaseDropCount(blockState, world.random));
             itemStack2.setHoverName(((Nameable)blockEntity).getName());
             dropItem(world, blockPos, itemStack2);
         } else {

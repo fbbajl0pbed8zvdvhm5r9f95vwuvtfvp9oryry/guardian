@@ -5,8 +5,6 @@ import com.google.common.collect.Iterators;
 import java.util.Arrays;
 import java.util.Iterator;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.math.MathHelper;
 
 public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K> {
@@ -138,7 +136,6 @@ public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K
         return Iterators.filter(Iterators.forArray(this.byId), Predicates.notNull());
     }
 
-    @Environment(EnvType.CLIENT)
     public void clear() {
         Arrays.fill(this.keys, null);
         Arrays.fill(this.byId, null);

@@ -4,10 +4,9 @@ import java.util.Locale;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class LowerCaseLanguageFix implements DataFix {
-    @Override
-    public int getVersion() {
-        return 816;
+public class LowerCaseLanguageFix extends DataFix {
+    public LowerCaseLanguageFix(int i) {
+        super(i);
     }
 
     @Override

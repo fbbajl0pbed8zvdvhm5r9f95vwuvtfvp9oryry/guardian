@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.PistonHeadBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -199,7 +198,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             this.teleportLerpTimer = 0;
         } else if (!this.world.isClient) {
             BlockState blockState = this.world.getBlockState(blockPos);
-            if (blockState.getMaterial() != Material.AIR) {
+            if (!blockState.isAir()) {
                 if (blockState.getBlock() == Blocks.MOVING_BLOCK) {
                     Direction direction = blockState.get(PistonBaseBlock.FACING);
                     if (this.world.isAir(blockPos.offset(direction))) {
@@ -222,12 +221,12 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             }
 
             BlockPos blockPos2 = blockPos.offset(this.getAttachedFace());
-            if (!this.world.isSolidBlockingCube(blockPos2, false)) {
+            if (!this.world.isSolidBlockingCube(blockPos2)) {
                 boolean bl = false;
 
                 for (Direction direction3 : Direction.values()) {
                     blockPos2 = blockPos.offset(direction3);
-                    if (this.world.isSolidBlockingCube(blockPos2, false)) {
+                    if (this.world.isSolidBlockingCube(blockPos2)) {
                         this.syncedData.set(ATTACH_FACE, direction3);
                         bl = true;
                         break;
@@ -240,7 +239,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             }
 
             BlockPos blockPos3 = blockPos.offset(this.getAttachedFace().getOpposite());
-            if (this.world.isSolidBlockingCube(blockPos3, false)) {
+            if (this.world.isSolidBlockingCube(blockPos3)) {
                 this.tryTeleport();
             }
         }
@@ -349,11 +348,11 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                 if (blockPos2.getY() > 0
                     && this.world.isAir(blockPos2)
                     && this.world.isWithinBorder(this)
-                    && this.world.getCollisions(this, new Box(blockPos2)).isEmpty()) {
+                    && this.world.getCollisions(this, new Box(blockPos2))) {
                     boolean bl = false;
 
                     for (Direction direction : Direction.values()) {
-                        if (this.world.isSolidBlockingCube(blockPos2.offset(direction), false)) {
+                        if (this.world.isSolidBlockingCube(blockPos2.offset(direction))) {
                             this.syncedData.set(ATTACH_FACE, direction);
                             bl = true;
                             break;

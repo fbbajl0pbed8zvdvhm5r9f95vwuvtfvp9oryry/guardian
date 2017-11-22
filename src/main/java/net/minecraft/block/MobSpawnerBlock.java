@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -21,23 +20,18 @@ public class MobSpawnerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockEntity createBlockEntity(World world) {
         return new MobSpawnerBlockEntity();
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
-        return 0;
-    }
-
-    @Override
-    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
-        super.dropItems(world, blockPos, blockState, f, i);
+    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
+        super.dropItems(blockState, world, blockPos, f, i);
         int j = 15 + world.random.nextInt(15) + world.random.nextInt(15);
         this.dropXp(world, blockPos, j);
     }

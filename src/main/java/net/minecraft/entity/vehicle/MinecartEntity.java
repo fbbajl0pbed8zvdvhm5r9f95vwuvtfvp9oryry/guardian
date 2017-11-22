@@ -24,10 +24,12 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.unmapped.C_9103438;
 import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -104,7 +106,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.syncedData.register(DAMAGE_WOBBLE_TICKS, 0);
         this.syncedData.register(DAMAGE_WOBBLE_SIDE, 1);
         this.syncedData.register(DAMAGE_WOBBLE_STRENGTH, 0.0F);
-        this.syncedData.register(CUSTOM_BLOCK_ID, 0);
+        this.syncedData.register(CUSTOM_BLOCK_ID, Block.serialize(Blocks.AIR.defaultState()));
         this.syncedData.register(CUSTOM_BLOCK_OFFSET, 6);
         this.syncedData.register(CUSTOM_BLOCK_PRESENT, false);
     }
@@ -113,12 +115,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     @Override
     public Box getCollisionAgainstShape(Entity entity) {
         return entity.isPushable() ? entity.getShape() : null;
-    }
-
-    @Nullable
-    @Override
-    public Box getCollisionShape() {
-        return null;
     }
 
     @Override
@@ -172,7 +168,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     public void dropItems(DamageSource damageSource) {
         this.remove();
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
-            ItemStack itemStack = new ItemStack(Items.MINECART, 1);
+            ItemStack itemStack = new ItemStack(Items.MINECART);
             if (this.hasCustomName()) {
                 itemStack.setHoverName(this.getCustomName());
             }
@@ -640,20 +636,13 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper, Class<?> class_) {
+        dataFixerUpper.register(References.ENTITY, new C_9103438(class_, "DisplayState"));
     }
 
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
         if (nbtCompound.getBoolean("CustomDisplayTile")) {
-            Block block;
-            if (nbtCompound.contains("DisplayTile", 8)) {
-                block = Block.byKey(nbtCompound.getString("DisplayTile"));
-            } else {
-                block = Block.byId(nbtCompound.getInt("DisplayTile"));
-            }
-
-            int i = nbtCompound.getInt("DisplayData");
-            this.setDisplayBlock(block == null ? Blocks.AIR.defaultState() : block.getStateFromMetadata(i));
+            this.setDisplayBlock(NbtUtils.readBlockState(nbtCompound.getCompound("DisplayState")));
             this.setDisplayBlockOffset(nbtCompound.getInt("DisplayOffset"));
         }
     }
@@ -662,10 +651,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     protected void writeCustomNbt(NbtCompound nbtCompound) {
         if (this.hasCustomDisplayBlock()) {
             nbtCompound.putBoolean("CustomDisplayTile", true);
-            BlockState blockState = this.getDisplayBlock();
-            Identifier identifier = Block.REGISTRY.getKey(blockState.getBlock());
-            nbtCompound.putString("DisplayTile", identifier == null ? "" : identifier.toString());
-            nbtCompound.putInt("DisplayData", blockState.getBlock().getMetadataFromState(blockState));
+            nbtCompound.put("DisplayState", NbtUtils.writeBlockState(new NbtCompound(), this.getDisplayBlock()));
             nbtCompound.putInt("DisplayOffset", this.getDisplayBlockOffset());
         }
     }

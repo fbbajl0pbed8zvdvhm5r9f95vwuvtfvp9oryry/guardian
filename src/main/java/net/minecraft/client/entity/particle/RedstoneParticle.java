@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.particle.SimpleParticleType;
+import net.minecraft.entity.particle.DustParticleOptions;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -12,28 +12,20 @@ import net.minecraft.world.World;
 public class RedstoneParticle extends Particle {
     float initialSize;
 
-    protected RedstoneParticle(World world, double d, double e, double f, float g, float h, float i) {
-        this(world, d, e, f, 1.0F, g, h, i);
-    }
-
-    protected RedstoneParticle(World world, double d, double e, double f, float g, float h, float i, float j) {
-        super(world, d, e, f, 0.0, 0.0, 0.0);
+    public RedstoneParticle(World world, double d, double e, double f, double g, double h, double i, DustParticleOptions dustParticleOptions) {
+        super(world, d, e, f, g, h, i);
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;
         this.velocityZ *= 0.1F;
-        if (h == 0.0F) {
-            h = 1.0F;
-        }
-
-        float k = (float)Math.random() * 0.4F + 0.6F;
-        this.red = ((float)(Math.random() * 0.2F) + 0.8F) * h * k;
-        this.green = ((float)(Math.random() * 0.2F) + 0.8F) * i * k;
-        this.blue = ((float)(Math.random() * 0.2F) + 0.8F) * j * k;
+        float j = (float)Math.random() * 0.4F + 0.6F;
+        this.red = ((float)(Math.random() * 0.2F) + 0.8F) * dustParticleOptions.getRed() * j;
+        this.green = ((float)(Math.random() * 0.2F) + 0.8F) * dustParticleOptions.getGreen() * j;
+        this.blue = ((float)(Math.random() * 0.2F) + 0.8F) * dustParticleOptions.getBlue() * j;
         this.size *= 0.75F;
-        this.size *= g;
+        this.size = this.size * dustParticleOptions.getScale();
         this.initialSize = this.size;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
-        this.lifetime = (int)(this.lifetime * g);
+        this.lifetime = (int)(this.lifetime * dustParticleOptions.getScale());
     }
 
     @Override
@@ -70,9 +62,9 @@ public class RedstoneParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory<SimpleParticleType> {
-        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            return new RedstoneParticle(world, d, e, f, (float)g, (float)h, (float)i);
+    public static class Factory implements ParticleFactory<DustParticleOptions> {
+        public Particle create(DustParticleOptions dustParticleOptions, World world, double d, double e, double f, double g, double h, double i) {
+            return new RedstoneParticle(world, d, e, f, g, h, i, dustParticleOptions);
         }
     }
 }

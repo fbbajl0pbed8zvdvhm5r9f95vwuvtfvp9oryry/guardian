@@ -2,6 +2,7 @@ package net.minecraft.advancement;
 
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -108,11 +109,14 @@ public class AdvancementInfo {
     private static ItemStack deserializeIcon(JsonObject jsonObject) {
         if (!jsonObject.has("item")) {
             throw new JsonSyntaxException("Unsupported icon type, currently only items are supported (add 'item' key)");
+        } else {
+            Item item = JsonUtils.getItem(jsonObject, "item");
+            if (jsonObject.has("data")) {
+                throw new JsonParseException("Disallowed data tag found");
+            } else {
+                return new ItemStack(item);
+            }
         }
-
-        Item item = JsonUtils.getItem(jsonObject, "item");
-        int i = JsonUtils.getIntegerOrDefault(jsonObject, "data", 0);
-        return new ItemStack(item, 1, i);
     }
 
     public void serialize(PacketByteBuf packetByteBuf) {

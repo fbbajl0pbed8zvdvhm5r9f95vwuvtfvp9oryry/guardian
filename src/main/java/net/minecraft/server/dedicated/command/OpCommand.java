@@ -25,14 +25,14 @@ public class OpCommand {
                 .then(
                     CommandManager.argument("targets", GameProfileArgument.gameProfiles())
                         .suggests(
-                            (commandContext, string) -> {
+                            (commandContext, suggestionsBuilder) -> {
                                 PlayerManager playerManager = commandContext.getSource().getServer().getPlayerManager();
                                 return SuggestionProvider.suggestMatching(
                                     playerManager.getAll()
                                         .stream()
                                         .filter(serverPlayerEntity -> !playerManager.isOp(serverPlayerEntity.getGameProfile()))
                                         .map(PlayerEntity::getName),
-                                    string
+                                    suggestionsBuilder
                                 );
                             }
                         )

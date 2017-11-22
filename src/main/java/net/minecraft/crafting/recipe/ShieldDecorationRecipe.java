@@ -1,0 +1,81 @@
+package net.minecraft.crafting.recipe;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.item.BannerItem;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.World;
+
+public class ShieldDecorationRecipe implements CustomRecipe {
+    @Override
+    public boolean matches(CraftingInventory craftingInventory, World world) {
+        ItemStack itemStack = ItemStack.EMPTY;
+        ItemStack itemStack2 = ItemStack.EMPTY;
+
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack3 = craftingInventory.getItem(i);
+            if (!itemStack3.isEmpty()) {
+                if (itemStack3.getItem() instanceof BannerItem) {
+                    if (!itemStack2.isEmpty()) {
+                        return false;
+                    }
+
+                    itemStack2 = itemStack3;
+                } else {
+                    if (itemStack3.getItem() != Items.SHIELD) {
+                        return false;
+                    }
+
+                    if (!itemStack.isEmpty()) {
+                        return false;
+                    }
+
+                    if (itemStack3.getNbt("BlockEntityTag") != null) {
+                        return false;
+                    }
+
+                    itemStack = itemStack3;
+                }
+            }
+        }
+
+        return !itemStack.isEmpty() && !itemStack2.isEmpty();
+    }
+
+    @Override
+    public ItemStack getResult(CraftingInventory craftingInventory) {
+        ItemStack itemStack = ItemStack.EMPTY;
+        ItemStack itemStack2 = ItemStack.EMPTY;
+
+        for (int i = 0; i < craftingInventory.getSize(); i++) {
+            ItemStack itemStack3 = craftingInventory.getItem(i);
+            if (!itemStack3.isEmpty()) {
+                if (itemStack3.getItem() instanceof BannerItem) {
+                    itemStack = itemStack3;
+                } else if (itemStack3.getItem() == Items.SHIELD) {
+                    itemStack2 = itemStack3.copy();
+                }
+            }
+        }
+
+        if (itemStack2.isEmpty()) {
+            return itemStack2;
+        }
+
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
+        NbtCompound nbtCompound2 = nbtCompound == null ? new NbtCompound() : nbtCompound.copy();
+        nbtCompound2.putInt("Base", ((BannerItem)itemStack.getItem()).getBaseColor().getId());
+        itemStack2.addToNbt("BlockEntityTag", nbtCompound2);
+        return itemStack2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean fits(int i, int j) {
+        return i * j >= 2;
+    }
+}
+

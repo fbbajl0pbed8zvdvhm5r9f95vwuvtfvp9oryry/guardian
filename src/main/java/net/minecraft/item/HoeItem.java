@@ -1,12 +1,12 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DirtBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
@@ -17,13 +17,13 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class HoeItem extends Item {
     private final float attackSpeed;
     protected Item.Tier tier;
+    protected static final Map<Block, BlockState> TILLABLE_BLOCKS = Maps.newHashMap();
 
     public HoeItem(Item.Tier tier) {
         this.tier = tier;
@@ -34,31 +34,22 @@ public class HoeItem extends Item {
     }
 
     @Override
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
-            return InteractionResult.FAIL;
-        }
-
-        BlockState blockState = world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        if (direction != Direction.DOWN && world.getBlockState(blockPos.up()).getMaterial() == Material.AIR) {
-            if (block == Blocks.GRASS || block == Blocks.GRASS_PATH) {
-                this.tillBlock(itemStack, playerEntity, world, blockPos, Blocks.FARMLAND.defaultState());
-                return InteractionResult.SUCCESS;
-            }
-
-            if (block == Blocks.DIRT) {
-                switch ((DirtBlock.Variant)blockState.get(DirtBlock.VARIANT)) {
-                    case DIRT:
-                        this.tillBlock(itemStack, playerEntity, world, blockPos, Blocks.FARMLAND.defaultState());
-                        return InteractionResult.SUCCESS;
-                    case COARSE_DIRT:
-                        this.tillBlock(itemStack, playerEntity, world, blockPos, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT));
-                        return InteractionResult.SUCCESS;
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        World world = itemUseContext.getWorld();
+        BlockPos blockPos = itemUseContext.getPos();
+        if (itemUseContext.getFace() != Direction.DOWN && world.getBlockState(blockPos.up()).isAir()) {
+            BlockState blockState = TILLABLE_BLOCKS.get(world.getBlockState(blockPos).getBlock());
+            if (blockState != null) {
+                PlayerEntity playerEntity = itemUseContext.getPlayer();
+                world.playSound(playerEntity, blockPos, SoundEvents.ITEM_HOE_TILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                if (!world.isClient) {
+                    world.setBlockState(blockPos, blockState, 11);
+                    if (playerEntity != null) {
+                        itemUseContext.getItem().takeDamageAndBreak(1, playerEntity);
+                    }
                 }
+
+                return InteractionResult.SUCCESS;
             }
         }
 
@@ -69,14 +60,6 @@ public class HoeItem extends Item {
     public boolean attack(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
         itemStack.takeDamageAndBreak(1, livingEntity2);
         return true;
-    }
-
-    protected void tillBlock(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, BlockState blockState) {
-        world.playSound(playerEntity, blockPos, SoundEvents.ITEM_HOE_TILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
-        if (!world.isClient) {
-            world.setBlockState(blockPos, blockState, 11);
-            itemStack.takeDamageAndBreak(1, playerEntity);
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -100,6 +83,13 @@ public class HoeItem extends Item {
         }
 
         return multimap;
+    }
+
+    static {
+        TILLABLE_BLOCKS.put(Blocks.GRASS_BLOCK, Blocks.FARMLAND.defaultState());
+        TILLABLE_BLOCKS.put(Blocks.GRASS_PATH, Blocks.FARMLAND.defaultState());
+        TILLABLE_BLOCKS.put(Blocks.DIRT, Blocks.FARMLAND.defaultState());
+        TILLABLE_BLOCKS.put(Blocks.COARSE_DIRT, Blocks.DIRT.defaultState());
     }
 }
 

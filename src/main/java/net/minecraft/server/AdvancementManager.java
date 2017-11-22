@@ -64,7 +64,7 @@ public class AdvancementManager implements ResourceReloadListener {
     private Map<Identifier, Advancement.Builder> loadCustom(ResourceManager resourceManager) {
         Map<Identifier, Advancement.Builder> map = Maps.newHashMap();
 
-        for (Identifier identifier : resourceManager.listResources("advancements")) {
+        for (Identifier identifier : resourceManager.listResources("advancements", stringx -> stringx.endsWith(".json"))) {
             String string = identifier.getPath();
             Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(PATH_PREFIX_LENGTH, string.length() - PATH_SUFFIX_LENGTH));
 

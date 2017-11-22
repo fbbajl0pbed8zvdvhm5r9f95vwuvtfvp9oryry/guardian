@@ -8,7 +8,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class GameEventS2CPacket implements Packet<ClientPlayPacketHandler> {
-    public static final String[] EVENT_MESSAGES = new String[]{"tile.bed.notValid"};
+    public static final String[] EVENT_MESSAGES = new String[]{"block.minecraft.bed.not_valid"};
     private int event;
     private float data;
 

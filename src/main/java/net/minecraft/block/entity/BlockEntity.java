@@ -3,11 +3,8 @@ package net.minecraft.block.entity;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.JukeboxBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
@@ -27,8 +24,8 @@ public abstract class BlockEntity {
     protected World world;
     protected BlockPos pos = BlockPos.ORIGIN;
     protected boolean removed;
-    private int metadata = -1;
-    protected Block block;
+    @Nullable
+    protected BlockState blockState;
 
     private static void register(String string, Class<? extends BlockEntity> class_) {
         REGISTRY.put(new Identifier(string), class_);
@@ -39,6 +36,7 @@ public abstract class BlockEntity {
         return REGISTRY.getKey(class_);
     }
 
+    @Nullable
     public World getWorld() {
         return this.world;
     }
@@ -104,22 +102,12 @@ public abstract class BlockEntity {
     protected void load(World world) {
     }
 
-    public int getBlockMetadata() {
-        if (this.metadata == -1) {
-            BlockState blockState = this.world.getBlockState(this.pos);
-            this.metadata = blockState.getBlock().getMetadataFromState(blockState);
-        }
-
-        return this.metadata;
-    }
-
     public void markDirty() {
         if (this.world != null) {
-            BlockState blockState = this.world.getBlockState(this.pos);
-            this.metadata = blockState.getBlock().getMetadataFromState(blockState);
+            this.blockState = this.world.getBlockState(this.pos);
             this.world.notifyBlockEntityChanged(this.pos, this);
-            if (this.getBlock() != Blocks.AIR) {
-                this.world.updateNeighborComparators(this.pos, this.getBlock());
+            if (this.blockState.isAir()) {
+                this.world.updateNeighborComparators(this.pos, this.blockState.getBlock());
             }
         }
     }
@@ -141,12 +129,12 @@ public abstract class BlockEntity {
         return this.pos;
     }
 
-    public Block getBlock() {
-        if (this.block == null && this.world != null) {
-            this.block = this.world.getBlockState(this.pos).getBlock();
+    public BlockState getBlockState() {
+        if (this.blockState == null) {
+            this.blockState = this.world.getBlockState(this.pos);
         }
 
-        return this.block;
+        return this.blockState;
     }
 
     @Nullable
@@ -175,8 +163,7 @@ public abstract class BlockEntity {
     }
 
     public void clearBlockCache() {
-        this.block = null;
-        this.metadata = -1;
+        this.blockState = null;
     }
 
     public void populateCrashReport(CrashReportCategory crashReportCategory) {
@@ -191,30 +178,8 @@ public abstract class BlockEntity {
             }
         );
         if (this.world != null) {
-            CrashReportCategory.addBlockDetails(crashReportCategory, this.pos, this.getBlock(), this.getBlockMetadata());
-            crashReportCategory.add("Actual block type", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    int i = Block.getId(BlockEntity.this.world.getBlockState(BlockEntity.this.pos).getBlock());
-
-                    try {
-                        return String.format("ID #%d (%s // %s)", i, Block.byId(i).getTranslationKey(), Block.byId(i).getClass().getCanonicalName());
-                    } catch (Throwable throwable) {
-                        return "ID #" + i;
-                    }
-                }
-            });
-            crashReportCategory.add("Actual block data value", new CrashReportDetail<String>() {
-                public String call() throws Exception {
-                    BlockState blockState = BlockEntity.this.world.getBlockState(BlockEntity.this.pos);
-                    int i = blockState.getBlock().getMetadataFromState(blockState);
-                    if (i < 0) {
-                        return "Unknown? (Got " + i + ")";
-                    }
-
-                    String string = String.format("%4s", Integer.toBinaryString(i)).replace(" ", "0");
-                    return String.format("%1$d / 0x%1$X / 0b%2$s", i, string);
-                }
-            });
+            CrashReportCategory.addBlockDetails(crashReportCategory, this.pos, this.getBlockState());
+            CrashReportCategory.addBlockDetails(crashReportCategory, this.pos, this.world.getBlockState(this.pos));
         }
     }
 
@@ -240,13 +205,13 @@ public abstract class BlockEntity {
     static {
         register("furnace", FurnaceBlockEntity.class);
         register("chest", ChestBlockEntity.class);
+        register("trapped_chest", TrappedChestBlockEntity.class);
         register("ender_chest", EnderChestBlockEntity.class);
-        register("jukebox", JukeboxBlock.JukeboxBlockEntity.class);
+        register("jukebox", JukeboxBlockEntity.class);
         register("dispenser", DispenserBlockEntity.class);
         register("dropper", DropperBlockEntity.class);
         register("sign", SignBlockEntity.class);
         register("mob_spawner", MobSpawnerBlockEntity.class);
-        register("noteblock", NoteBlockBlockEntity.class);
         register("piston", MovingBlockEntity.class);
         register("brewing_stand", BrewingStandBlockEntity.class);
         register("enchanting_table", EnchantingTableBlockEntity.class);
@@ -256,7 +221,6 @@ public abstract class BlockEntity {
         register("daylight_detector", DaylightDetectorBlockEntity.class);
         register("hopper", HopperBlockEntity.class);
         register("comparator", ComparatorBlockEntity.class);
-        register("flower_pot", FlowerPotBlockEntity.class);
         register("banner", BannerBlockEntity.class);
         register("structure_block", StructureBlockEntity.class);
         register("end_gateway", EndGatewayBlockEntity.class);

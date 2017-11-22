@@ -3,12 +3,11 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class PotionIdFix implements DataFix {
+public class PotionIdFix extends DataFix {
     private static final String[] IDS = new String[128];
 
-    @Override
-    public int getVersion() {
-        return 102;
+    public PotionIdFix(int i) {
+        super(i);
     }
 
     @Override

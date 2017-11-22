@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,9 +13,7 @@ import net.minecraft.client.render.model.block.BlockModel;
 import net.minecraft.client.render.model.block.ItemOverrides;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BasicBakedModel implements BakedModel {
@@ -45,7 +44,7 @@ public class BasicBakedModel implements BakedModel {
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, long l) {
+    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random) {
         return direction == null ? this.unculledFaces : this.culledFaces.get(direction);
     }
 
@@ -93,16 +92,15 @@ public class BasicBakedModel implements BakedModel {
             this(blockModel.usesAmbientOcclusion(), blockModel.isGui3d(), blockModel.getTransformations(), itemOverrides);
         }
 
-        public Builder(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, BlockPos blockPos) {
+        public Builder(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, Random random) {
             this(bakedModel.useAmbientOcclusion(), bakedModel.isGui3d(), bakedModel.getTransformations(), bakedModel.getItemOverrides());
             this.particleIcon = bakedModel.getParticleIcon();
-            long l = MathHelper.hashCode(blockPos);
 
             for (Direction direction : Direction.values()) {
-                this.culledMiningFaces(blockState, bakedModel, textureAtlasSprite, direction, l);
+                this.culledMiningFaces(blockState, bakedModel, textureAtlasSprite, direction, random);
             }
 
-            this.unculledMiningFaces(blockState, bakedModel, textureAtlasSprite, l);
+            this.unculledMiningFaces(blockState, bakedModel, textureAtlasSprite, random);
         }
 
         private Builder(boolean bl, boolean bl2, ModelTransformations modelTransformations, ItemOverrides itemOverrides) {
@@ -116,14 +114,14 @@ public class BasicBakedModel implements BakedModel {
             this.transforms = modelTransformations;
         }
 
-        private void culledMiningFaces(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, Direction direction, long l) {
-            for (BakedQuad bakedQuad : bakedModel.getQuads(blockState, direction, l)) {
+        private void culledMiningFaces(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, Direction direction, Random random) {
+            for (BakedQuad bakedQuad : bakedModel.getQuads(blockState, direction, random)) {
                 this.culledFace(direction, new MiningQuad(bakedQuad, textureAtlasSprite));
             }
         }
 
-        private void unculledMiningFaces(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, long l) {
-            for (BakedQuad bakedQuad : bakedModel.getQuads(blockState, null, l)) {
+        private void unculledMiningFaces(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, Random random) {
+            for (BakedQuad bakedQuad : bakedModel.getQuads(blockState, null, random)) {
                 this.unculledFace(new MiningQuad(bakedQuad, textureAtlasSprite));
             }
         }

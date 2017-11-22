@@ -24,10 +24,27 @@ public class ShearsItem extends Item {
         Block block = blockState.getBlock();
         return blockState.getMaterial() != Material.LEAVES
                 && block != Blocks.WEB
-                && block != Blocks.TALLGRASS
+                && block != Blocks.GRASS
+                && block != Blocks.FERN
+                && block != Blocks.DEADBUSH
                 && block != Blocks.VINE
                 && block != Blocks.TRIPWIRE
-                && block != Blocks.WOOL
+                && block != Blocks.WHITE_WOOL
+                && block != Blocks.ORANGE_WOOL
+                && block != Blocks.MAGENTA_WOOL
+                && block != Blocks.LIGHT_BLUE_WOOL
+                && block != Blocks.YELLOW_WOOL
+                && block != Blocks.LIME_WOOL
+                && block != Blocks.PINK_WOOL
+                && block != Blocks.GRAY_WOOL
+                && block != Blocks.LIGHT_GRAY_WOOL
+                && block != Blocks.CYAN_WOOL
+                && block != Blocks.PURPLE_WOOL
+                && block != Blocks.BLUE_WOOL
+                && block != Blocks.BROWN_WOOL
+                && block != Blocks.GREEN_WOOL
+                && block != Blocks.RED_WOOL
+                && block != Blocks.BLACK_WOOL
             ? super.mineBlock(itemStack, world, blockState, blockPos, livingEntity)
             : true;
     }
@@ -44,7 +61,24 @@ public class ShearsItem extends Item {
         if (block == Blocks.WEB || blockState.getMaterial() == Material.LEAVES) {
             return 15.0F;
         } else {
-            return block == Blocks.WOOL ? 5.0F : super.getMiningSpeed(itemStack, blockState);
+            return block != Blocks.WHITE_WOOL
+                    && block != Blocks.ORANGE_WOOL
+                    && block != Blocks.MAGENTA_WOOL
+                    && block != Blocks.LIGHT_BLUE_WOOL
+                    && block != Blocks.YELLOW_WOOL
+                    && block != Blocks.LIME_WOOL
+                    && block != Blocks.PINK_WOOL
+                    && block != Blocks.GRAY_WOOL
+                    && block != Blocks.LIGHT_GRAY_WOOL
+                    && block != Blocks.CYAN_WOOL
+                    && block != Blocks.PURPLE_WOOL
+                    && block != Blocks.BLUE_WOOL
+                    && block != Blocks.BROWN_WOOL
+                    && block != Blocks.GREEN_WOOL
+                    && block != Blocks.RED_WOOL
+                    && block != Blocks.BLACK_WOOL
+                ? super.getMiningSpeed(itemStack, blockState)
+                : 5.0F;
         }
     }
 }

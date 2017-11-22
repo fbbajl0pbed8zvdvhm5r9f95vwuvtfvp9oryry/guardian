@@ -4,7 +4,6 @@ import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.crafting.recipe.Ingredient;
-import net.minecraft.item.FishItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -146,9 +145,7 @@ public class BrewingRecipes {
         registerPotionRecipe(Potions.AWKWARD, Items.SUGAR, Potions.SWIFTNESS);
         registerPotionRecipe(Potions.SWIFTNESS, Items.REDSTONE, Potions.LONG_SWIFTNESS);
         registerPotionRecipe(Potions.SWIFTNESS, Items.GLOWSTONE_DUST, Potions.STRONG_SWIFTNESS);
-        registerPotionRecipe(
-            Potions.AWKWARD, Ingredient.of(new ItemStack[]{new ItemStack(Items.FISH, 1, FishItem.Type.PUFFERFISH.getId())}), Potions.WATER_BREATHING
-        );
+        registerPotionRecipe(Potions.AWKWARD, Items.PUFFERFISH, Potions.WATER_BREATHING);
         registerPotionRecipe(Potions.WATER_BREATHING, Items.REDSTONE, Potions.LONG_WATER_BREATHING);
         registerPotionRecipe(Potions.AWKWARD, Items.SPECKLED_MELON, Potions.HEALING);
         registerPotionRecipe(Potions.HEALING, Items.GLOWSTONE_DUST, Potions.STRONG_HEALING);
@@ -171,20 +168,28 @@ public class BrewingRecipes {
         registerPotionRecipe(Potions.WEAKNESS, Items.REDSTONE, Potions.LONG_WEAKNESS);
     }
 
-    private static void registerBottleRecipe(PotionItem potionItem, Item item, PotionItem potionItem2) {
-        BOTTLE_RECIPES.add(new BrewingRecipes.Recipe<>(potionItem, Ingredient.of(new Item[]{item}), potionItem2));
+    private static void registerBottleRecipe(Item item, Item item2, Item item3) {
+        if (!(item instanceof PotionItem)) {
+            throw new IllegalArgumentException("Expected a potion, got: " + Item.REGISTRY.getKey(item));
+        }
+
+        if (!(item3 instanceof PotionItem)) {
+            throw new IllegalArgumentException("Expected a potion, got: " + Item.REGISTRY.getKey(item3));
+        }
+
+        BOTTLE_RECIPES.add(new BrewingRecipes.Recipe<>(item, Ingredient.of(item2), item3));
     }
 
-    private static void registerBottleItem(PotionItem potionItem) {
-        BOTTLE_ITEMS.add(Ingredient.of(new Item[]{potionItem}));
+    private static void registerBottleItem(Item item) {
+        if (!(item instanceof PotionItem)) {
+            throw new IllegalArgumentException("Expected a potion, got: " + Item.REGISTRY.getKey(item));
+        }
+
+        BOTTLE_ITEMS.add(Ingredient.of(item));
     }
 
     private static void registerPotionRecipe(Potion potion, Item item, Potion potion2) {
-        registerPotionRecipe(potion, Ingredient.of(new Item[]{item}), potion2);
-    }
-
-    private static void registerPotionRecipe(Potion potion, Ingredient ingredient, Potion potion2) {
-        POTION_RECIPES.add(new BrewingRecipes.Recipe<>(potion, ingredient, potion2));
+        POTION_RECIPES.add(new BrewingRecipes.Recipe<>(potion, Ingredient.of(item), potion2));
     }
 
     static class Recipe<T> {

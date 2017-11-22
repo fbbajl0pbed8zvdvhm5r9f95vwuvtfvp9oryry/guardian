@@ -30,7 +30,7 @@ public class LiquidSourceBlock extends LiquidBlock {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (this.material == Material.LAVA) {
             if (world.getGameRules().getBoolean("doFireTick")) {
                 int i = random.nextInt(3);
@@ -39,24 +39,24 @@ public class LiquidSourceBlock extends LiquidBlock {
 
                     for (int j = 0; j < i; j++) {
                         blockPos2 = blockPos2.add(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
-                        if (blockPos2.getY() >= 0 && blockPos2.getY() < 256 && !world.isChunkLoaded(blockPos2)) {
+                        if (!world.isLoaded(blockPos2)) {
                             return;
                         }
 
-                        Block block = world.getBlockState(blockPos2).getBlock();
-                        if (block.material == Material.AIR) {
+                        BlockState blockState2 = world.getBlockState(blockPos2);
+                        if (blockState2.isAir()) {
                             if (this.hasFlammableNeighbor(world, blockPos2)) {
                                 world.setBlockState(blockPos2, Blocks.FIRE.defaultState());
                                 return;
                             }
-                        } else if (block.material.blocksMovement()) {
+                        } else if (blockState2.getMaterial().blocksMovement()) {
                             return;
                         }
                     }
                 } else {
                     for (int k = 0; k < 3; k++) {
                         BlockPos blockPos3 = blockPos.add(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
-                        if (blockPos3.getY() >= 0 && blockPos3.getY() < 256 && !world.isChunkLoaded(blockPos3)) {
+                        if (!world.isLoaded(blockPos3)) {
                             return;
                         }
 

@@ -11,25 +11,25 @@ public class BlockEvent {
 
     public BlockEvent(BlockPos blockPos, Block block, int i, int j) {
         this.pos = blockPos;
+        this.block = block;
         this.type = i;
         this.data = j;
-        this.block = block;
     }
 
     public BlockPos getPos() {
         return this.pos;
     }
 
-    public int getType() {
-        return this.type;
+    public Block getBlock() {
+        return this.block;
     }
 
     public int getData() {
-        return this.data;
+        return this.type;
     }
 
-    public Block getBlock() {
-        return this.block;
+    public int getType() {
+        return this.data;
     }
 
     @Override

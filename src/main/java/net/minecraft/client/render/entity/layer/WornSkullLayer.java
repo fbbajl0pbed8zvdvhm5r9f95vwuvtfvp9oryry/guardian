@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity.layer;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.SkullBlock;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.entity.SkullRenderer;
@@ -14,12 +15,11 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.util.math.Direction;
 import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
@@ -52,7 +52,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
 
             this.model.transform(0.0625F);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            if (item == Items.SKULL) {
+            if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof SkullBlock) {
                 float o = 1.1875F;
                 GlStateManager.scalef(1.1875F, -1.1875F, -1.1875F);
                 if (bl) {
@@ -73,7 +73,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
                     }
                 }
 
-                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, Direction.UP, 180.0F, itemStack.getMetadata(), gameProfile, -1, f);
+                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, null, 180.0F, ((SkullBlock)((BlockItem)item).getBlock()).getType(), gameProfile, -1, f);
             } else if (!(item instanceof ArmorItem) || ((ArmorItem)item).getSlot() != EquipmentSlot.HEAD) {
                 float p = 0.625F;
                 GlStateManager.translatef(0.0F, -0.25F, 0.0F);

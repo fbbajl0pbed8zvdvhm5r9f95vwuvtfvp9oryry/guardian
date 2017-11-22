@@ -36,7 +36,7 @@ public class IronGolemFlowerInHandLayer implements EntityRenderLayer<IronGolemEn
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, o, p);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.parent.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            blockRenderDispatcher.renderAsItem(Blocks.RED_FLOWER.defaultState(), 1.0F);
+            blockRenderDispatcher.renderAsItem(Blocks.POPPY.defaultState(), 1.0F);
             GlStateManager.popMatrix();
             GlStateManager.disableRescaleNormal();
         }

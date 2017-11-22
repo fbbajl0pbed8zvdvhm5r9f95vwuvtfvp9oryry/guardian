@@ -114,6 +114,10 @@ public class NbtLongArray extends NbtElement implements NbtCollection<NbtLong> {
         return literalText;
     }
 
+    public long[] getLongArray() {
+        return this.value;
+    }
+
     @Override
     public int size() {
         return this.value.length;

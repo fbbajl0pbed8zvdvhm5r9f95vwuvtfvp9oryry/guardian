@@ -4,12 +4,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.datafix.DataFix;
 
-public class CookedFishedIdFix implements DataFix {
+public class CookedFishedIdFix extends DataFix {
     private static final Identifier WRONG_ID = new Identifier("cooked_fished");
 
-    @Override
-    public int getVersion() {
-        return 502;
+    public CookedFishedIdFix(int i) {
+        super(i);
     }
 
     @Override

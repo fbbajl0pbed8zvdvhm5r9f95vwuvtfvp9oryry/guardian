@@ -2,14 +2,13 @@ package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.CommandSuggestions.Provider;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementProgress;
-import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.resource.Identifier;
@@ -20,10 +19,10 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
 
 public class AdvancementCommand {
-    private static final Provider<CommandSourceStack> ADVANCEMENT_SUGGESTIONS = (commandContext, string) -> {
+    private static final SuggestionProvider<CommandSourceStack> ADVANCEMENT_SUGGESTIONS = (commandContext, suggestionsBuilder) -> {
         Collection<Advancement> collection = commandContext.getSource().getServer().getAdvancements().getAll();
         List<String> list = collection.stream().map(Advancement::getId).map(Identifier::toString).collect(Collectors.toList());
-        return SuggestionProvider.suggestMatching(list, string);
+        return net.minecraft.command.SuggestionProvider.suggestMatching(list, suggestionsBuilder);
     };
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
@@ -52,8 +51,9 @@ public class AdvancementCommand {
                                                 .then(
                                                     CommandManager.argument("criterion", StringArgumentType.word())
                                                         .suggests(
-                                                            (commandContext, string) -> SuggestionProvider.suggestMatching(
-                                                                IdentifierArgument.getAdvancement(commandContext, "advancement").getCriteria().keySet(), string
+                                                            (commandContext, suggestionsBuilder) -> net.minecraft.command.SuggestionProvider.suggestMatching(
+                                                                IdentifierArgument.getAdvancement(commandContext, "advancement").getCriteria().keySet(),
+                                                                suggestionsBuilder
                                                             )
                                                         )
                                                         .executes(
@@ -154,8 +154,9 @@ public class AdvancementCommand {
                                                 .then(
                                                     CommandManager.argument("criterion", StringArgumentType.word())
                                                         .suggests(
-                                                            (commandContext, string) -> SuggestionProvider.suggestMatching(
-                                                                IdentifierArgument.getAdvancement(commandContext, "advancement").getCriteria().keySet(), string
+                                                            (commandContext, suggestionsBuilder) -> net.minecraft.command.SuggestionProvider.suggestMatching(
+                                                                IdentifierArgument.getAdvancement(commandContext, "advancement").getCriteria().keySet(),
+                                                                suggestionsBuilder
                                                             )
                                                         )
                                                         .executes(

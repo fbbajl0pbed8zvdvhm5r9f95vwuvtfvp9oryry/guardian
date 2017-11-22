@@ -35,7 +35,7 @@ public class IcePatchFeature extends Feature {
                     for (int o = blockPos.getY() - 1; o <= blockPos.getY() + 1; o++) {
                         BlockPos blockPos2 = new BlockPos(k, o, l);
                         Block block = world.getBlockState(blockPos2).getBlock();
-                        if (block == Blocks.DIRT || block == Blocks.SNOW || block == Blocks.ICE) {
+                        if (Block.isDirt(block) || block == Blocks.SNOW || block == Blocks.ICE) {
                             world.setBlockState(blockPos2, this.ice.defaultState(), 2);
                         }
                     }

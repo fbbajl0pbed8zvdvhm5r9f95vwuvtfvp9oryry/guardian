@@ -23,8 +23,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ItemFrameEntity extends DecorationEntity {
+    private static final Logger f_7738486 = LogManager.getLogger();
     private static final DataAttribute<ItemStack> STACK = SyncedData.registerSerializer(ItemFrameEntity.class, DataSerializers.ITEM_STACK);
     private static final DataAttribute<Integer> ROTATION = SyncedData.registerSerializer(ItemFrameEntity.class, DataSerializers.INTEGER);
     private float setDropChance = 1.0F;
@@ -123,7 +126,7 @@ public class ItemFrameEntity extends DecorationEntity {
     private void removeItem(ItemStack itemStack) {
         if (!itemStack.isEmpty()) {
             if (itemStack.getItem() == Items.FILLED_MAP) {
-                SavedMapData savedMapData = ((FilledMapItem)itemStack.getItem()).getSavedMapData(itemStack, this.world);
+                SavedMapData savedMapData = FilledMapItem.getSavedMapData(itemStack, this.world);
                 savedMapData.decorations.remove("frame-" + this.getNetworkId());
             }
 
@@ -147,7 +150,6 @@ public class ItemFrameEntity extends DecorationEntity {
         }
 
         this.getSyncedData().set(STACK, itemStack);
-        this.getSyncedData().markDirty(STACK);
         if (!itemStack.isEmpty()) {
             this.playSound(SoundEvents.ENTITY_ITEMFRAME_ADD_ITEM, 1.0F, 1.0F);
         }
@@ -201,7 +203,12 @@ public class ItemFrameEntity extends DecorationEntity {
     public void readCustomNbt(NbtCompound nbtCompound) {
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Item");
         if (nbtCompound2 != null && !nbtCompound2.isEmpty()) {
-            this.setDisplayItem(new ItemStack(nbtCompound2), false);
+            ItemStack itemStack = new ItemStack(nbtCompound2);
+            if (itemStack.isEmpty()) {
+                f_7738486.warn("Unable to load item from: " + nbtCompound2);
+            }
+
+            this.setDisplayItem(itemStack, false);
             this.setItemRotation(nbtCompound.getByte("ItemRotation"), false);
             if (nbtCompound.contains("ItemDropChance", 99)) {
                 this.setDropChance = nbtCompound.getFloat("ItemDropChance");

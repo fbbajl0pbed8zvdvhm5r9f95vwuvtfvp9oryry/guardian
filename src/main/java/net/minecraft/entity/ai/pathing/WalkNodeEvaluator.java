@@ -12,6 +12,7 @@ import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
@@ -54,11 +55,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             BlockPos blockPos = new BlockPos(this.mob);
 
             while (
-                (
-                        this.world.getBlockState(blockPos).getMaterial() == Material.AIR
-                            || this.world.getBlockState(blockPos).getBlock().canWalkThrough(this.world, blockPos)
-                    )
-                    && blockPos.getY() > 0
+                (this.world.getBlockState(blockPos).isAir() || this.world.getBlockState(blockPos).canWalkThrough(this.world, blockPos)) && blockPos.getY() > 0
             ) {
                 blockPos = blockPos.down();
             }
@@ -100,8 +97,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             j = MathHelper.floor(Math.max(1.0F, this.mob.stepHeight));
         }
 
-        BlockPos blockPos = new BlockPos(pathNode.x, pathNode.y, pathNode.z).down();
-        double d = pathNode.y - (1.0 - this.world.getBlockState(blockPos).getShape(this.world, blockPos).maxY);
+        double d = m_9668633(this.world, new BlockPos(pathNode.x, pathNode.y, pathNode.z));
         PathNode pathNode3 = this.getValidNode(pathNode.x, pathNode.y, pathNode.z + 1, j, d, Direction.SOUTH);
         PathNode pathNode4 = this.getValidNode(pathNode.x - 1, pathNode.y, pathNode.z, j, d, Direction.WEST);
         PathNode pathNode5 = this.getValidNode(pathNode.x + 1, pathNode.y, pathNode.z, j, d, Direction.EAST);
@@ -161,8 +157,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     private PathNode getValidNode(int i, int j, int k, int l, double d, Direction direction) {
         PathNode pathNode = null;
         BlockPos blockPos = new BlockPos(i, j, k);
-        BlockPos blockPos2 = blockPos.down();
-        double e = j - (1.0 - this.world.getBlockState(blockPos2).getShape(this.world, blockPos2).maxY);
+        double e = m_9668633(this.world, blockPos);
         if (e - d > 1.125) {
             return null;
         }
@@ -185,18 +180,16 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             if (pathNode != null && (pathNode.type == PathBlockingType.OPEN || pathNode.type == PathBlockingType.WALKABLE) && this.mob.width < 1.0F) {
                 double h = i - direction.getOffsetX() + 0.5;
                 double m = k - direction.getOffsetZ() + 0.5;
-                Box box = new Box(h - g, j + 0.001, m - g, h + g, j + this.mob.height, m + g);
-                Box box2 = this.world.getBlockState(blockPos).getShape(this.world, blockPos);
-                Box box3 = box.expanded(0.0, box2.maxY - 0.002, 0.0);
-                if (this.mob.world.getCollisions(box3)) {
+                Box box = new Box(h - g, j + 0.001, m - g, h + g, this.mob.height + m_9668633(this.world, blockPos.up()) - 0.002, m + g);
+                if (!this.mob.world.getCollisions(null, box)) {
                     pathNode = null;
                 }
             }
         }
 
         if (pathBlockingType == PathBlockingType.OPEN) {
-            Box box4 = new Box(i - g + 0.5, j + 0.001, k - g + 0.5, i + g + 0.5, j + this.mob.height, k + g + 0.5);
-            if (this.mob.world.getCollisions(box4)) {
+            Box box2 = new Box(i - g + 0.5, j + 0.001, k - g + 0.5, i + g + 0.5, j + this.mob.height, k + g + 0.5);
+            if (!this.mob.world.getCollisions(null, box2)) {
                 return null;
             }
 
@@ -234,6 +227,12 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         return pathNode;
+    }
+
+    public static double m_9668633(WorldView worldView, BlockPos blockPos) {
+        BlockPos blockPos2 = blockPos.down();
+        VoxelShape voxelShape = worldView.getBlockState(blockPos2).getCollisionShape(worldView, blockPos2);
+        return blockPos2.getY() + (voxelShape.isEmpty() ? 0.0 : voxelShape.max(Direction.Axis.Y));
     }
 
     @Override
@@ -371,11 +370,11 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         BlockState blockState = worldView.getBlockState(blockPos);
         Block block = blockState.getBlock();
         Material material = blockState.getMaterial();
-        if (material == Material.AIR) {
+        if (blockState.isAir()) {
             return PathBlockingType.OPEN;
         }
 
-        if (block == Blocks.TRAPDOOR || block == Blocks.IRON_TRAPDOOR || block == Blocks.LILY_PAD) {
+        if (block == Blocks.OAK_TRAPDOOR || block == Blocks.IRON_TRAPDOOR || block == Blocks.LILY_PAD) {
             return PathBlockingType.TRAPDOOR;
         }
 
@@ -409,7 +408,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             } else if (material == Material.LAVA) {
                 return PathBlockingType.LAVA;
             } else {
-                return block.canWalkThrough(worldView, blockPos) ? PathBlockingType.OPEN : PathBlockingType.BLOCKED;
+                return blockState.canWalkThrough(worldView, blockPos) ? PathBlockingType.OPEN : PathBlockingType.BLOCKED;
             }
         } else {
             return PathBlockingType.FENCE;

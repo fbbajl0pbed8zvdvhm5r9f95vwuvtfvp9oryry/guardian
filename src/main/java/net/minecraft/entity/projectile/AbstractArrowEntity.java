@@ -6,8 +6,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
@@ -25,11 +24,13 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.C_9103438;
 import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -47,8 +48,8 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
-    private Block block;
-    private int blockData;
+    @Nullable
+    private BlockState block;
     protected boolean inGround;
     protected int inGroundTicks;
     public AbstractArrowEntity.Pickup pickup = AbstractArrowEntity.Pickup.DISALLOWED;
@@ -142,11 +143,15 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
         BlockPos blockPos = new BlockPos(this.blockX, this.blockY, this.blockZ);
         BlockState blockState = this.world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        if (blockState.getMaterial() != Material.AIR) {
-            Box box = blockState.getCollisionShape(this.world, blockPos);
-            if (box != Block.EMPTY_BLOCK_SHAPE && box.move(blockPos).contains(new Vec3d(this.x, this.y, this.z))) {
-                this.inGround = true;
+        if (!blockState.isAir()) {
+            VoxelShape voxelShape = blockState.getCollisionShape(this.world, blockPos);
+            if (!voxelShape.isEmpty()) {
+                for (Box box : voxelShape.getBoundingBoxes()) {
+                    if (box.move(blockPos).contains(new Vec3d(this.x, this.y, this.z))) {
+                        this.inGround = true;
+                        break;
+                    }
+                }
             }
         }
 
@@ -155,8 +160,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         if (this.inGround) {
-            int i = block.getMetadataFromState(blockState);
-            if ((block != this.block || i != this.blockData) && !this.world.getCollisions(this.getShape().expand(0.05))) {
+            if (this.block != blockState && this.world.getCollisions(null, this.getShape().expand(0.05))) {
                 this.inGround = false;
                 this.velocityX = this.velocityX * (this.random.nextFloat() * 0.2F);
                 this.velocityY = this.velocityY * (this.random.nextFloat() * 0.2F);
@@ -200,13 +204,13 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             }
 
             if (this.isCritical()) {
-                for (int j = 0; j < 4; j++) {
+                for (int i = 0; i < 4; i++) {
                     this.world
                         .addParticle(
                             ParticleTypes.CRIT,
-                            this.x + this.velocityX * j / 4.0,
-                            this.y + this.velocityY * j / 4.0,
-                            this.z + this.velocityZ * j / 4.0,
+                            this.x + this.velocityX * i / 4.0,
+                            this.y + this.velocityY * i / 4.0,
+                            this.z + this.velocityZ * i / 4.0,
                             -this.velocityX,
                             -this.velocityY + 0.2,
                             -this.velocityZ
@@ -240,10 +244,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
             this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
             float h = 0.99F;
-            float k = 0.05F;
+            float j = 0.05F;
             if (this.isInWater()) {
-                for (int l = 0; l < 4; l++) {
-                    float m = 0.25F;
+                for (int k = 0; k < 4; k++) {
+                    float l = 0.25F;
                     this.world
                         .addParticle(
                             ParticleTypes.BUBBLE,
@@ -372,8 +376,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.blockY = blockPos.getY();
             this.blockZ = blockPos.getZ();
             BlockState blockState = this.world.getBlockState(blockPos);
-            this.block = blockState.getBlock();
-            this.blockData = this.block.getMetadataFromState(blockState);
+            this.block = blockState;
             this.velocityX = (float)(hitResult.facePos.x - this.x);
             this.velocityY = (float)(hitResult.facePos.y - this.y);
             this.velocityZ = (float)(hitResult.facePos.z - this.z);
@@ -385,8 +388,8 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.inGround = true;
             this.shake = 7;
             this.setCritical(false);
-            if (blockState.getMaterial() != Material.AIR) {
-                this.block.onEntityCollision(this.world, blockPos, blockState, this);
+            if (!blockState.isAir()) {
+                this.block.onEntityCollision(this.world, blockPos, this);
             }
         }
     }
@@ -428,11 +431,12 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         return entity;
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+    public static void registerSchema(DataFixerUpper dataFixerUpper, Class<?> class_) {
+        dataFixerUpper.register(References.ENTITY, new C_9103438(class_, "inBlockState"));
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        registerSchema(dataFixerUpper, "Arrow");
+        registerSchema(dataFixerUpper, AbstractArrowEntity.class);
     }
 
     @Override
@@ -441,9 +445,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         nbtCompound.putInt("yTile", this.blockY);
         nbtCompound.putInt("zTile", this.blockZ);
         nbtCompound.putShort("life", (short)this.inBlockTicks);
-        Identifier identifier = Block.REGISTRY.getKey(this.block);
-        nbtCompound.putString("inTile", identifier == null ? "" : identifier.toString());
-        nbtCompound.putByte("inData", (byte)this.blockData);
+        if (this.block != null) {
+            nbtCompound.put("inBlockState", NbtUtils.writeBlockState(new NbtCompound(), this.block));
+        }
+
         nbtCompound.putByte("shake", (byte)this.shake);
         nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         nbtCompound.putByte("pickup", (byte)this.pickup.ordinal());
@@ -457,13 +462,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         this.blockY = nbtCompound.getInt("yTile");
         this.blockZ = nbtCompound.getInt("zTile");
         this.inBlockTicks = nbtCompound.getShort("life");
-        if (nbtCompound.contains("inTile", 8)) {
-            this.block = Block.byKey(nbtCompound.getString("inTile"));
-        } else {
-            this.block = Block.byId(nbtCompound.getByte("inTile") & 255);
+        if (nbtCompound.contains("inBlockState", 10)) {
+            this.block = NbtUtils.readBlockState(nbtCompound.getCompound("inBlockState"));
         }
 
-        this.blockData = nbtCompound.getByte("inData") & 255;
         this.shake = nbtCompound.getByte("shake") & 255;
         this.inGround = nbtCompound.getByte("inGround") == 1;
         if (nbtCompound.contains("damage", 99)) {

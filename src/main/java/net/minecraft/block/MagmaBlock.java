@@ -48,7 +48,7 @@ public class MagmaBlock extends Block {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         BlockPos blockPos2 = blockPos.up();
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == Blocks.WATER || blockState2.getBlock() == Blocks.FLOWING_WATER) {

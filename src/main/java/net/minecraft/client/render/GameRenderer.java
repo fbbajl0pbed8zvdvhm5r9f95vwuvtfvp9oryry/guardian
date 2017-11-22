@@ -15,6 +15,7 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
@@ -44,7 +45,6 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
-import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.Inventory;
@@ -60,6 +60,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
@@ -157,7 +158,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         this.itemInHandRenderer = minecraft.getItemInHandRenderer();
         this.mapRenderer = new MapRenderer(minecraft.getTextureManager());
         this.lightmapTexture = new DynamicTexture(16, 16, false);
-        this.lightMapTextureLocation = minecraft.getTextureManager().register("lightMap", this.lightmapTexture);
+        this.lightMapTextureLocation = minecraft.getTextureManager().register("light_map", this.lightmapTexture);
         this.lightMapPixels = this.lightmapTexture.getPixels();
         this.shaderEffect = null;
 
@@ -480,41 +481,40 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 BlockPos blockPos = new BlockPos(entity);
                 BlockState blockState = this.minecraft.world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
-                if (block == Blocks.BED) {
-                    int i = blockState.get(BedBlock.FACING).getIdHorizontal();
-                    GlStateManager.rotatef(i * 90, 0.0F, 1.0F, 0.0F);
+                if (block instanceof BedBlock) {
+                    GlStateManager.rotatef(blockState.get(BedBlock.FACING).getRotation(), 0.0F, 1.0F, 0.0F);
                 }
 
                 GlStateManager.rotatef(entity.lastYaw + (entity.yaw - entity.lastYaw) * f + 180.0F, 0.0F, -1.0F, 0.0F);
                 GlStateManager.rotatef(entity.lastPitch + (entity.pitch - entity.lastPitch) * f, -1.0F, 0.0F, 0.0F);
             }
         } else if (this.minecraft.options.perspective > 0) {
-            double j = this.newCamPos + (4.0F - this.newCamPos) * f;
+            double i = this.newCamPos + (4.0F - this.newCamPos) * f;
             if (this.minecraft.options.debugCamera) {
-                GlStateManager.translatef(0.0F, 0.0F, (float)(-j));
+                GlStateManager.translatef(0.0F, 0.0F, (float)(-i));
             } else {
-                float k = entity.yaw;
-                float l = entity.pitch;
+                float j = entity.yaw;
+                float k = entity.pitch;
                 if (this.minecraft.options.perspective == 2) {
-                    l += 180.0F;
+                    k += 180.0F;
                 }
 
-                double m = -MathHelper.sin(k * (float) (Math.PI / 180.0)) * MathHelper.cos(l * (float) (Math.PI / 180.0)) * j;
-                double n = MathHelper.cos(k * (float) (Math.PI / 180.0)) * MathHelper.cos(l * (float) (Math.PI / 180.0)) * j;
-                double o = -MathHelper.sin(l * (float) (Math.PI / 180.0)) * j;
+                double l = -MathHelper.sin(j * (float) (Math.PI / 180.0)) * MathHelper.cos(k * (float) (Math.PI / 180.0)) * i;
+                double m = MathHelper.cos(j * (float) (Math.PI / 180.0)) * MathHelper.cos(k * (float) (Math.PI / 180.0)) * i;
+                double n = -MathHelper.sin(k * (float) (Math.PI / 180.0)) * i;
 
-                for (int p = 0; p < 8; p++) {
-                    float q = (p & 1) * 2 - 1;
-                    float r = (p >> 1 & 1) * 2 - 1;
-                    float s = (p >> 2 & 1) * 2 - 1;
+                for (int o = 0; o < 8; o++) {
+                    float p = (o & 1) * 2 - 1;
+                    float q = (o >> 1 & 1) * 2 - 1;
+                    float r = (o >> 2 & 1) * 2 - 1;
+                    p *= 0.1F;
                     q *= 0.1F;
                     r *= 0.1F;
-                    s *= 0.1F;
-                    HitResult hitResult = this.minecraft.world.rayTrace(new Vec3d(d + q, e + r, h + s), new Vec3d(d - m + q + s, e - o + r, h - n + s));
+                    HitResult hitResult = this.minecraft.world.rayTrace(new Vec3d(d + p, e + q, h + r), new Vec3d(d - l + p + r, e - n + q, h - m + r));
                     if (hitResult != null) {
-                        double t = hitResult.facePos.distanceTo(new Vec3d(d, e, h));
-                        if (t < j) {
-                            j = t;
+                        double s = hitResult.facePos.distanceTo(new Vec3d(d, e, h));
+                        if (s < i) {
+                            i = s;
                         }
                     }
                 }
@@ -523,24 +523,19 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                GlStateManager.rotatef(entity.pitch - l, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(entity.yaw - k, 0.0F, 1.0F, 0.0F);
-                GlStateManager.translatef(0.0F, 0.0F, (float)(-j));
-                GlStateManager.rotatef(k - entity.yaw, 0.0F, 1.0F, 0.0F);
-                GlStateManager.rotatef(l - entity.pitch, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(entity.pitch - k, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(entity.yaw - j, 0.0F, 1.0F, 0.0F);
+                GlStateManager.translatef(0.0F, 0.0F, (float)(-i));
+                GlStateManager.rotatef(j - entity.yaw, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(k - entity.pitch, 1.0F, 0.0F, 0.0F);
             }
         } else {
             GlStateManager.translatef(0.0F, 0.0F, 0.05F);
         }
 
         if (!this.minecraft.options.debugCamera) {
-            GlStateManager.rotatef(entity.lastPitch + (entity.pitch - entity.lastPitch) * f, 1.0F, 0.0F, 0.0F);
-            if (entity instanceof AnimalEntity) {
-                AnimalEntity animalEntity = (AnimalEntity)entity;
-                GlStateManager.rotatef(animalEntity.lastHeadYaw + (animalEntity.headYaw - animalEntity.lastHeadYaw) * f + 180.0F, 0.0F, 1.0F, 0.0F);
-            } else {
-                GlStateManager.rotatef(entity.lastYaw + (entity.yaw - entity.lastYaw) * f + 180.0F, 0.0F, 1.0F, 0.0F);
-            }
+            GlStateManager.rotatef(entity.getPitch(f), 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(entity.getYaw(f) + 180.0F, 0.0F, 1.0F, 0.0F);
         }
 
         GlStateManager.translatef(0.0F, -g, 0.0F);
@@ -1205,21 +1200,25 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     && biome.getTemperature(blockPos2) >= 0.15F) {
                     double h = this.random.nextDouble();
                     double m = this.random.nextDouble();
-                    Box box = blockState.getShape(world, blockPos3);
-                    if (blockState.getMaterial() == Material.LAVA || blockState.getBlock() == Blocks.MAGMA) {
-                        this.minecraft
-                            .world
-                            .addParticle(ParticleTypes.SMOKE, blockPos2.getX() + h, blockPos2.getY() + 0.1F - box.minY, blockPos2.getZ() + m, 0.0, 0.0, 0.0);
-                    } else if (blockState.getMaterial() != Material.AIR) {
-                        if (this.random.nextInt(++j) == 0) {
-                            d = blockPos3.getX() + h;
-                            e = blockPos3.getY() + 0.1F + box.maxY - 1.0;
-                            g = blockPos3.getZ() + m;
-                        }
+                    VoxelShape voxelShape = blockState.getCollisionShape(world, blockPos3);
+                    double n = voxelShape.getStartingCoord(Direction.Axis.Y, h, m);
+                    double o = voxelShape.getEndingCoord(Direction.Axis.Y, h, m);
+                    if (o > Double.MIN_VALUE) {
+                        if (blockState.getMaterial() == Material.LAVA || blockState.getBlock() == Blocks.MAGMA) {
+                            this.minecraft
+                                .world
+                                .addParticle(ParticleTypes.SMOKE, blockPos2.getX() + h, blockPos2.getY() + 0.1F - n, blockPos2.getZ() + m, 0.0, 0.0, 0.0);
+                        } else if (!voxelShape.isEmpty()) {
+                            if (this.random.nextInt(++j) == 0) {
+                                d = blockPos3.getX() + h;
+                                e = blockPos3.getY() + 0.1F + o - 1.0;
+                                g = blockPos3.getZ() + m;
+                            }
 
-                        this.minecraft
-                            .world
-                            .addParticle(ParticleTypes.RAIN, blockPos3.getX() + h, blockPos3.getY() + 0.1F + box.maxY, blockPos3.getZ() + m, 0.0, 0.0, 0.0);
+                            this.minecraft
+                                .world
+                                .addParticle(ParticleTypes.RAIN, blockPos3.getX() + h, blockPos3.getY() + 0.1F + o, blockPos3.getZ() + m, 0.0, 0.0, 0.0);
+                        }
                     }
                 }
             }

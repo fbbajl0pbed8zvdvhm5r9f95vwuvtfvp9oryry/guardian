@@ -2,11 +2,9 @@ package net.minecraft.block.material;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.item.DyeColor;
 
 public class MapColor {
     public static final MapColor[] BY_ID = new MapColor[64];
-    public static final MapColor[] DYES = new MapColor[16];
     public static final MapColor AIR = new MapColor(0, 0);
     public static final MapColor GRASS = new MapColor(1, 8368696);
     public static final MapColor SAND = new MapColor(2, 16247203);
@@ -61,16 +59,11 @@ public class MapColor {
     public static final MapColor BLACK_TERRACOTTA = new MapColor(51, 2430480);
     public final int color;
     public final int id;
-    private final int f_9969538;
 
     private MapColor(int i, int j) {
         if (i >= 0 && i <= 63) {
             this.id = i;
             this.color = j;
-            int k = j >> 16 & 0xFF;
-            int l = j >> 8 & 0xFF;
-            int m = j >> 0 & 0xFF;
-            this.f_9969538 = m << 16 | l << 8 | k << 0;
             BY_ID[i] = this;
         } else {
             throw new IndexOutOfBoundsException("Map colour ID must be between 0 and 63 (inclusive)");
@@ -100,29 +93,6 @@ public class MapColor {
         int l = (this.color >> 8 & 0xFF) * j / 255;
         int m = (this.color & 0xFF) * j / 255;
         return 0xFF000000 | m << 16 | l << 8 | k;
-    }
-
-    public static MapColor of(DyeColor dyeColor) {
-        return DYES[dyeColor.getId()];
-    }
-
-    static {
-        DYES[DyeColor.WHITE.getId()] = WHITE;
-        DYES[DyeColor.ORANGE.getId()] = ORANGE;
-        DYES[DyeColor.MAGENTA.getId()] = MAGENTA;
-        DYES[DyeColor.LIGHT_BLUE.getId()] = LIGHT_BLUE;
-        DYES[DyeColor.YELLOW.getId()] = YELLOW;
-        DYES[DyeColor.LIME.getId()] = LIME;
-        DYES[DyeColor.PINK.getId()] = PINK;
-        DYES[DyeColor.GRAY.getId()] = GRAY;
-        DYES[DyeColor.SILVER.getId()] = LIGHT_GRAY;
-        DYES[DyeColor.CYAN.getId()] = CYAN;
-        DYES[DyeColor.PURPLE.getId()] = PURPLE;
-        DYES[DyeColor.BLUE.getId()] = BLUE;
-        DYES[DyeColor.BROWN.getId()] = BROWN;
-        DYES[DyeColor.GREEN.getId()] = GREEN;
-        DYES[DyeColor.RED.getId()] = RED;
-        DYES[DyeColor.BLACK.getId()] = BLACK;
     }
 }
 

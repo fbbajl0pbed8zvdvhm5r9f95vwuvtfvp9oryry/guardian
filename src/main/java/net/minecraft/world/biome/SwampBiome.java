@@ -4,8 +4,6 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FlowerBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.util.math.BlockPos;
@@ -51,8 +49,8 @@ public class SwampBiome extends Biome {
     }
 
     @Override
-    public FlowerBlock.Type getRandomFlower(Random random, BlockPos blockPos) {
-        return FlowerBlock.Type.BLUE_ORCHID;
+    public BlockState getRandomFlower(Random random, BlockPos blockPos) {
+        return Blocks.BLUE_ORCHID.defaultState();
     }
 
     @Override
@@ -63,7 +61,7 @@ public class SwampBiome extends Biome {
             int l = j & 15;
 
             for (int m = 255; m >= 0; m--) {
-                if (blockStateStorage.get(l, m, k).getMaterial() != Material.AIR) {
+                if (!blockStateStorage.get(l, m, k).isAir()) {
                     if (m == 62 && blockStateStorage.get(l, m, k).getBlock() != Blocks.WATER) {
                         blockStateStorage.set(l, m, k, WATER);
                         if (e < 0.12) {

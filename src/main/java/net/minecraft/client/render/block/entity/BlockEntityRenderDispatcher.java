@@ -57,7 +57,7 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(MobSpawnerBlockEntity.class, new MobSpawnerRenderer());
         this.renderers.put(MovingBlockEntity.class, new MovingBlockRenderer());
         this.renderers.put(ChestBlockEntity.class, new ChestRenderer());
-        this.renderers.put(EnderChestBlockEntity.class, new EnderChestRenderer());
+        this.renderers.put(EnderChestBlockEntity.class, new ChestRenderer());
         this.renderers.put(EnchantingTableBlockEntity.class, new EnchantingTableRenderer());
         this.renderers.put(EndPortalBlockEntity.class, new EndPortalRenderer());
         this.renderers.put(EndGatewayBlockEntity.class, new EndGatewayRenderer());
@@ -113,23 +113,19 @@ public class BlockEntityRenderDispatcher {
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, k, l);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             BlockPos blockPos = blockEntity.getPos();
-            this.render(blockEntity, blockPos.getX() - offsetX, blockPos.getY() - offsetY, blockPos.getZ() - offsetZ, f, i, 1.0F);
+            this.render(blockEntity, blockPos.getX() - offsetX, blockPos.getY() - offsetY, blockPos.getZ() - offsetZ, f, i);
         }
     }
 
     public void render(BlockEntity blockEntity, double d, double e, double f, float g) {
-        this.render(blockEntity, d, e, f, g, 1.0F);
+        this.render(blockEntity, d, e, f, g, -1);
     }
 
-    public void render(BlockEntity blockEntity, double d, double e, double f, float g, float h) {
-        this.render(blockEntity, d, e, f, g, -1, h);
-    }
-
-    public void render(BlockEntity blockEntity, double d, double e, double f, float g, int i, float h) {
+    public void render(BlockEntity blockEntity, double d, double e, double f, float g, int i) {
         BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.getRenderer(blockEntity);
         if (blockEntityRenderer != null) {
             try {
-                blockEntityRenderer.render(blockEntity, d, e, f, g, i, h);
+                blockEntityRenderer.render(blockEntity, d, e, f, g, i);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Rendering Block Entity");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block Entity Details");

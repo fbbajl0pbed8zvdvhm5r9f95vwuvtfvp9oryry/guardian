@@ -28,6 +28,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -198,7 +199,7 @@ public class ItemInHandRenderer {
         bufferBuilder.vertex(135.0, -7.0, 0.0).texture(1.0, 0.0).nextVertex();
         bufferBuilder.vertex(-7.0, -7.0, 0.0).texture(0.0, 0.0).nextVertex();
         tesselator.end();
-        SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, this.minecraft.world);
+        SavedMapData savedMapData = FilledMapItem.getSavedMapData(itemStack, this.minecraft.world);
         if (savedMapData != null) {
             this.minecraft.gameRenderer.getMapRenderer().draw(savedMapData, false);
         }

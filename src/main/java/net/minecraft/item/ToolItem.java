@@ -72,7 +72,7 @@ public class ToolItem extends Item {
 
     @Override
     public boolean isRepairable(ItemStack itemStack, ItemStack itemStack2) {
-        return this.tier.getRepairIngredient() == itemStack2.getItem() ? true : super.isRepairable(itemStack, itemStack2);
+        return this.tier.getRepairIngredient().apply(itemStack2) || super.isRepairable(itemStack, itemStack2);
     }
 
     @Override

@@ -168,7 +168,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.gameProfileCache = gameProfileCache;
         this.gameDirectory = file;
         this.connection = new ConnectionListener(this);
-        this.worldStorageSource = new AnvilWorldStorageSource(file, dataFixerUpper);
+        this.worldStorageSource = new AnvilWorldStorageSource(file.toPath(), file.toPath().resolve("../backups"), dataFixerUpper);
         this.dfu = dataFixerUpper;
     }
 
@@ -441,7 +441,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w46a", 345));
+                this.status.setVersion(new ServerStatus.Version("17w47a", 346));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -774,6 +774,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public void start() {
         this.thread = new Thread(this, "Server thread");
+        this.thread.setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(throwable));
         this.thread.start();
     }
 
@@ -799,7 +800,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "17w46a";
+        return "17w47a";
     }
 
     public int getPlayerCount() {
@@ -1229,13 +1230,17 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.nextTickTime;
     }
 
-    public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
-        return serverWorld != null ? serverWorld.getGameRules().getInt("spawnRadius") : 10;
+    public DataFixerUpper getDataFixerUpper() {
+        return this.dfu;
     }
 
     @Environment(EnvType.SERVER)
     public Thread getThread() {
         return this.thread;
+    }
+
+    public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
+        return serverWorld != null ? serverWorld.getGameRules().getInt("spawnRadius") : 10;
     }
 
     public AdvancementManager getAdvancements() {
@@ -1289,10 +1294,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.packRepository;
     }
 
-    public CommandManager getCommandHandler() {
-        return this.commandHandler;
-    }
-
     @Environment(EnvType.CLIENT)
     public String getProgressType() {
         return this.progressType;
@@ -1301,6 +1302,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.CLIENT)
     public int getProgress() {
         return this.progress;
+    }
+
+    public CommandManager getCommandHandler() {
+        return this.commandHandler;
     }
 
     public CommandSourceStack createCommandSourceStack() {

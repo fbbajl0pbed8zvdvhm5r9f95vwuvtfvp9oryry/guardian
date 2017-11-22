@@ -428,7 +428,12 @@ public class FishingBobberEntity extends Entity {
                         .world
                         .addEntity(new ExperienceOrbEntity(this.owner.world, this.owner.x, this.owner.y + 0.5, this.owner.z + 0.5, this.random.nextInt(6) + 1));
                     Item item = itemStack.getItem();
-                    if (item == Items.FISH || item == Items.COOKED_FISH) {
+                    if (item == Items.COD
+                        || item == Items.SALMON
+                        || item == Items.TROPICAL_FISH
+                        || item == Items.PUFFERFISH
+                        || item == Items.COOKED_COD
+                        || item == Items.COOKED_SALMON) {
                         this.owner.incrementStat(Stats.FISH_CAUGHT, 1);
                     }
                 }

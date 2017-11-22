@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.ArmorStandEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -12,7 +11,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Rotation;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
@@ -22,51 +20,45 @@ public class ArmorStandItem extends Item {
     }
 
     @Override
-    public InteractionResult useOn(
-        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
-    ) {
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        Direction direction = itemUseContext.getFace();
         if (direction == Direction.DOWN) {
             return InteractionResult.FAIL;
         }
 
-        boolean bl = world.getBlockState(blockPos).getBlock().canBeReplaced(world, blockPos);
-        BlockPos blockPos2 = bl ? blockPos : blockPos.offset(direction);
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (!playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
+        World world = itemUseContext.getWorld();
+        BlockPlaceContext blockPlaceContext = new BlockPlaceContext(itemUseContext);
+        BlockPos blockPos = blockPlaceContext.getPos();
+        BlockPos blockPos2 = blockPos.up();
+        if (blockPlaceContext.canPlace() && world.getBlockState(blockPos2).canBeReplaced(blockPlaceContext)) {
+            double d = blockPos.getX();
+            double e = blockPos.getY();
+            double f = blockPos.getZ();
+            List<Entity> list = world.getEntities(null, new Box(d, e, f, d + 1.0, e + 2.0, f + 1.0));
+            if (!list.isEmpty()) {
+                return InteractionResult.FAIL;
+            }
+
+            ItemStack itemStack = itemUseContext.getItem();
+            if (!world.isClient) {
+                world.removeBlock(blockPos);
+                world.removeBlock(blockPos2);
+                ArmorStandEntity armorStandEntity = new ArmorStandEntity(world, d + 0.5, e, f + 0.5);
+                float g = MathHelper.floor((MathHelper.wrapDegrees(itemUseContext.getRotation() - 180.0F) + 22.5F) / 45.0F) * 45.0F;
+                armorStandEntity.setPositionAndAngles(d + 0.5, e, f + 0.5, g, 0.0F);
+                this.pickRotation(armorStandEntity, world.random);
+                SpawnEggItem.updateEntityNbt(world, itemUseContext.getPlayer(), itemStack, armorStandEntity);
+                world.addEntity(armorStandEntity);
+                world.playSound(
+                    null, armorStandEntity.x, armorStandEntity.y, armorStandEntity.z, SoundEvents.ENTITY_ARMORSTAND_PLACE, SoundCategory.BLOCKS, 0.75F, 0.8F
+                );
+            }
+
+            itemStack.decrease(1);
+            return InteractionResult.SUCCESS;
+        } else {
             return InteractionResult.FAIL;
         }
-
-        BlockPos blockPos3 = blockPos2.up();
-        boolean bl2 = !world.isAir(blockPos2) && !world.getBlockState(blockPos2).getBlock().canBeReplaced(world, blockPos2);
-        bl2 |= !world.isAir(blockPos3) && !world.getBlockState(blockPos3).getBlock().canBeReplaced(world, blockPos3);
-        if (bl2) {
-            return InteractionResult.FAIL;
-        }
-
-        double d = blockPos2.getX();
-        double e = blockPos2.getY();
-        double i = blockPos2.getZ();
-        List<Entity> list = world.getEntities(null, new Box(d, e, i, d + 1.0, e + 2.0, i + 1.0));
-        if (!list.isEmpty()) {
-            return InteractionResult.FAIL;
-        }
-
-        if (!world.isClient) {
-            world.removeBlock(blockPos2);
-            world.removeBlock(blockPos3);
-            ArmorStandEntity armorStandEntity = new ArmorStandEntity(world, d + 0.5, e, i + 0.5);
-            float j = MathHelper.floor((MathHelper.wrapDegrees(playerEntity.yaw - 180.0F) + 22.5F) / 45.0F) * 45.0F;
-            armorStandEntity.setPositionAndAngles(d + 0.5, e, i + 0.5, j, 0.0F);
-            this.pickRotation(armorStandEntity, world.random);
-            SpawnEggItem.updateEntityNbt(world, playerEntity, itemStack, armorStandEntity);
-            world.addEntity(armorStandEntity);
-            world.playSound(
-                null, armorStandEntity.x, armorStandEntity.y, armorStandEntity.z, SoundEvents.ENTITY_ARMORSTAND_PLACE, SoundCategory.BLOCKS, 0.75F, 0.8F
-            );
-        }
-
-        itemStack.decrease(1);
-        return InteractionResult.SUCCESS;
     }
 
     private void pickRotation(ArmorStandEntity armorStandEntity, Random random) {

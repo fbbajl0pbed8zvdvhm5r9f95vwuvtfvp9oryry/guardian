@@ -16,6 +16,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -48,39 +49,10 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        super.onAdded(world, blockPos, blockState);
-        this.updateFacing(world, blockPos, blockState);
-    }
-
-    private void updateFacing(World world, BlockPos blockPos, BlockState blockState) {
-        if (!world.isClient) {
-            Direction direction = blockState.get(FACING);
-            boolean bl = world.getBlockState(blockPos.north()).isOpaque();
-            boolean bl2 = world.getBlockState(blockPos.south()).isOpaque();
-            if (direction == Direction.NORTH && bl && !bl2) {
-                direction = Direction.SOUTH;
-            } else if (direction == Direction.SOUTH && bl2 && !bl) {
-                direction = Direction.NORTH;
-            } else {
-                boolean bl3 = world.getBlockState(blockPos.west()).isOpaque();
-                boolean bl4 = world.getBlockState(blockPos.east()).isOpaque();
-                if (direction == Direction.WEST && bl3 && !bl4) {
-                    direction = Direction.EAST;
-                } else if (direction == Direction.EAST && bl4 && !bl3) {
-                    direction = Direction.WEST;
-                }
-            }
-
-            world.setBlockState(blockPos, blockState.set(FACING, direction).set(TRIGGERED, false), 2);
-        }
-    }
-
-    @Override
     public boolean use(
+        BlockState blockState,
         World world,
         BlockPos blockPos,
-        BlockState blockState,
         PlayerEntity playerEntity,
         InteractionHand interactionHand,
         Direction direction,
@@ -139,25 +111,28 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    }
+
+    @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!world.isClient) {
             this.dispense(world, blockPos);
         }
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world, int i) {
+    public BlockEntity createBlockEntity(World world) {
         return new DispenserBlockEntity();
     }
 
     @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, Direction.nearest(blockPos, livingEntity)).set(TRIGGERED, false);
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return this.defaultState().set(FACING, blockPlaceContext.getNearestLookingDirection().getOpposite());
     }
 
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        world.setBlockState(blockPos, blockState.set(FACING, Direction.nearest(blockPos, livingEntity)), 2);
         if (itemStack.hasCustomHoverName()) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof DispenserBlockEntity) {
@@ -167,14 +142,16 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof DispenserBlockEntity) {
-            InventoryUtils.dropItems(world, blockPos, (DispenserBlockEntity)blockEntity);
-            world.updateNeighborComparators(blockPos, this);
-        }
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof DispenserBlockEntity) {
+                InventoryUtils.dropItems(world, blockPos, (DispenserBlockEntity)blockEntity);
+                world.updateNeighborComparators(blockPos, this);
+            }
 
-        super.onRemoved(world, blockPos, blockState);
+            super.onRemoved(blockState, world, blockPos, blockState2);
+        }
     }
 
     public static IPosition getDispensePos(IBlockSource iBlockSource) {
@@ -198,22 +175,6 @@ public class DispenserBlock extends BlockWithBlockEntity {
     @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.MODEL;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byId(i & 7)).set(TRIGGERED, (i & 8) > 0);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        int i = 0;
-        i |= blockState.get(FACING).getId();
-        if (blockState.get(TRIGGERED)) {
-            i |= 8;
-        }
-
-        return i;
     }
 
     @Override

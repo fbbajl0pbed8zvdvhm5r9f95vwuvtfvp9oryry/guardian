@@ -5,6 +5,9 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class BlockArgument implements ArgumentType<BlockInput> {
@@ -13,12 +16,24 @@ public class BlockArgument implements ArgumentType<BlockInput> {
     }
 
     public <S> BlockInput parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
-        BlockStateParser blockStateParser = BlockStateParser.m_8334189(stringReader);
+        BlockStateParser blockStateParser = new BlockStateParser(stringReader).parse(true);
         return new BlockInput(blockStateParser.getState(), blockStateParser.getProperties().keySet(), blockStateParser.getNbt());
     }
 
     public static BlockInput getBlock(CommandContext<CommandSourceStack> commandContext, String string) {
         return commandContext.getArgument(string, BlockInput.class);
+    }
+
+    @Override
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        BlockStateParser blockStateParser = new BlockStateParser(new StringReader(suggestionsBuilder.getRemaining()));
+
+        try {
+            blockStateParser.parse(true);
+        } catch (CommandSyntaxException var5) {
+        }
+
+        return blockStateParser.addSuggestions(suggestionsBuilder);
     }
 }
 

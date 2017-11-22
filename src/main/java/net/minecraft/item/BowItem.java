@@ -134,7 +134,7 @@ public class BowItem extends Item {
                         }
                     }
 
-                    playerEntity.incrementStat(Stats.itemUsed(this));
+                    playerEntity.incrementStat(Stats.USED.get(this));
                 }
             }
         }

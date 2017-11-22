@@ -3,10 +3,9 @@ package net.minecraft.unmapped;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFix;
 
-public class C_7316932 implements DataFix {
-    @Override
-    public int getVersion() {
-        return 1446;
+public class C_7316932 extends DataFix {
+    public C_7316932(int i) {
+        super(i);
     }
 
     @Override

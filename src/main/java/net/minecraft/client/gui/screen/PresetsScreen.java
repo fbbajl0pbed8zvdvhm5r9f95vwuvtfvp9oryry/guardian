@@ -8,7 +8,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.TallPlantBlock;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
@@ -103,14 +102,10 @@ public class PresetsScreen extends Screen {
     }
 
     private static void addFlatWorldPreset(String string, Item item, Biome biome, List<String> list, FlatWorldLayer... flatWorldLayers) {
-        addFlatWorldPreset(string, item, 0, biome, list, flatWorldLayers);
-    }
-
-    private static void addFlatWorldPreset(String string, Item item, int i, Biome biome, List<String> list, FlatWorldLayer... flatWorldLayers) {
         FlatWorldGeneratorSettings flatWorldGeneratorSettings = new FlatWorldGeneratorSettings();
 
-        for (int j = flatWorldLayers.length - 1; j >= 0; j--) {
-            flatWorldGeneratorSettings.getLayers().add(flatWorldLayers[j]);
+        for (int i = flatWorldLayers.length - 1; i >= 0; i--) {
+            flatWorldGeneratorSettings.getLayers().add(flatWorldLayers[i]);
         }
 
         flatWorldGeneratorSettings.setBiome(Biome.getId(biome));
@@ -120,16 +115,16 @@ public class PresetsScreen extends Screen {
             flatWorldGeneratorSettings.getFeatures().put(string2, Maps.newHashMap());
         }
 
-        PRESETS.add(new PresetsScreen.FlatWorldPreset(item, i, string, flatWorldGeneratorSettings.toString()));
+        PRESETS.add(new PresetsScreen.FlatWorldPreset(item, string, flatWorldGeneratorSettings.toString()));
     }
 
     static {
         addFlatWorldPreset(
             I18n.translate("createWorld.customize.preset.classic_flat"),
-            Item.byBlock(Blocks.GRASS),
+            Item.byBlock(Blocks.GRASS_BLOCK),
             Biomes.PLAINS,
             Arrays.asList("village"),
-            new FlatWorldLayer(1, Blocks.GRASS),
+            new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
             new FlatWorldLayer(2, Blocks.DIRT),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
@@ -138,7 +133,7 @@ public class PresetsScreen extends Screen {
             Item.byBlock(Blocks.STONE),
             Biomes.EXTREME_HILLS,
             Arrays.asList("biome_1", "dungeon", "decoration", "stronghold", "mineshaft"),
-            new FlatWorldLayer(1, Blocks.GRASS),
+            new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
             new FlatWorldLayer(5, Blocks.DIRT),
             new FlatWorldLayer(230, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
@@ -156,11 +151,10 @@ public class PresetsScreen extends Screen {
         );
         addFlatWorldPreset(
             I18n.translate("createWorld.customize.preset.overworld"),
-            Item.byBlock(Blocks.TALLGRASS),
-            TallPlantBlock.Type.GRASS.getId(),
+            Item.byBlock(Blocks.GRASS),
             Biomes.PLAINS,
             Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon", "lake", "lava_lake"),
-            new FlatWorldLayer(1, Blocks.GRASS),
+            new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
             new FlatWorldLayer(3, Blocks.DIRT),
             new FlatWorldLayer(59, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
@@ -171,7 +165,7 @@ public class PresetsScreen extends Screen {
             Biomes.ICE_FLATS,
             Arrays.asList("village", "biome_1"),
             new FlatWorldLayer(1, Blocks.SNOW_LAYER),
-            new FlatWorldLayer(1, Blocks.GRASS),
+            new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
             new FlatWorldLayer(3, Blocks.DIRT),
             new FlatWorldLayer(59, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
@@ -181,7 +175,7 @@ public class PresetsScreen extends Screen {
             Items.FEATHER,
             Biomes.PLAINS,
             Arrays.asList("village", "biome_1"),
-            new FlatWorldLayer(1, Blocks.GRASS),
+            new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
             new FlatWorldLayer(3, Blocks.DIRT),
             new FlatWorldLayer(2, Blocks.COBBLESTONE)
         );
@@ -216,13 +210,11 @@ public class PresetsScreen extends Screen {
     @Environment(EnvType.CLIENT)
     static class FlatWorldPreset {
         public Item presetItem;
-        public int presetItemMetadata;
         public String presetName;
         public String presetLayers;
 
-        public FlatWorldPreset(Item item, int i, String string, String string2) {
+        public FlatWorldPreset(Item item, String string, String string2) {
             this.presetItem = item;
-            this.presetItemMetadata = i;
             this.presetName = string;
             this.presetLayers = string2;
         }
@@ -236,11 +228,11 @@ public class PresetsScreen extends Screen {
             super(PresetsScreen.this.minecraft, PresetsScreen.this.width, PresetsScreen.this.height, 80, PresetsScreen.this.height - 37, 24);
         }
 
-        private void renderEntry(int i, int j, Item item, int k) {
+        private void renderEntry(int i, int j, Item item) {
             this.render(i + 1, j + 1);
             GlStateManager.enableRescaleNormal();
             Lighting.turnOnGui();
-            PresetsScreen.this.itemRenderer.renderGuiItemModel(new ItemStack(item, 1, item.hasCustomData() ? k : 0), i + 2, j + 2);
+            PresetsScreen.this.itemRenderer.renderGuiItemModel(new ItemStack(item), i + 2, j + 2);
             Lighting.turnOff();
             GlStateManager.disableRescaleNormal();
         }
@@ -291,7 +283,7 @@ public class PresetsScreen extends Screen {
         @Override
         protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
             PresetsScreen.FlatWorldPreset flatWorldPreset = PresetsScreen.PRESETS.get(i);
-            this.renderEntry(j, k, flatWorldPreset.presetItem, flatWorldPreset.presetItemMetadata);
+            this.renderEntry(j, k, flatWorldPreset.presetItem);
             PresetsScreen.this.textRenderer.draw(flatWorldPreset.presetName, j + 18 + 5, k + 6, 16777215);
         }
     }

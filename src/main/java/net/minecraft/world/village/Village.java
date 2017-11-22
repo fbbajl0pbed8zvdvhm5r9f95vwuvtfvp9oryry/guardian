@@ -200,13 +200,10 @@ public class Village {
             if (j < i) {
                 BlockPos blockPos2 = villageDoor2.getPos();
                 Direction direction = villageDoor2.getFacing();
-                if (this.world.getBlockState(blockPos2.offset(direction, 1)).getBlock().canWalkThrough(this.world, blockPos2.offset(direction, 1))
-                    && this.world.getBlockState(blockPos2.offset(direction, -1)).getBlock().canWalkThrough(this.world, blockPos2.offset(direction, -1))
-                    && this.world.getBlockState(blockPos2.up().offset(direction, 1)).getBlock().canWalkThrough(this.world, blockPos2.up().offset(direction, 1))
-                    && this.world
-                        .getBlockState(blockPos2.up().offset(direction, -1))
-                        .getBlock()
-                        .canWalkThrough(this.world, blockPos2.up().offset(direction, -1))) {
+                if (this.world.getBlockState(blockPos2.offset(direction, 1)).canWalkThrough(this.world, blockPos2.offset(direction, 1))
+                    && this.world.getBlockState(blockPos2.offset(direction, -1)).canWalkThrough(this.world, blockPos2.offset(direction, -1))
+                    && this.world.getBlockState(blockPos2.up().offset(direction, 1)).canWalkThrough(this.world, blockPos2.up().offset(direction, 1))
+                    && this.world.getBlockState(blockPos2.up().offset(direction, -1)).canWalkThrough(this.world, blockPos2.up().offset(direction, -1))) {
                     villageDoor = villageDoor2;
                     i = j;
                 }

@@ -48,8 +48,8 @@ public class TagCommand {
                                 .then(
                                     CommandManager.argument("name", StringArgumentType.word())
                                         .suggests(
-                                            (commandContext, string) -> SuggestionProvider.suggestMatching(
-                                                getTags(EntityArgument.getEntities(commandContext, "targets")), string
+                                            (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestMatching(
+                                                getTags(EntityArgument.getEntities(commandContext, "targets")), suggestionsBuilder
                                             )
                                         )
                                         .executes(

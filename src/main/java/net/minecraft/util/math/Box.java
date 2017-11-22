@@ -1,6 +1,5 @@
 package net.minecraft.util.math;
 
-import com.google.common.annotations.VisibleForTesting;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -36,8 +35,12 @@ public class Box {
         this(vec3d.x, vec3d.y, vec3d.z, vec3d2.x, vec3d2.y, vec3d2.z);
     }
 
-    public Box withMaxY(double d) {
-        return new Box(this.minX, this.minY, this.minZ, this.maxX, d, this.maxZ);
+    public double min(Direction.Axis axis) {
+        return axis.choose(this.minX, this.minY, this.minZ);
+    }
+
+    public double max(Direction.Axis axis) {
+        return axis.choose(this.maxX, this.maxY, this.maxZ);
     }
 
     @Override
@@ -187,66 +190,6 @@ public class Box {
         return this.moved(vec3d.x, vec3d.y, vec3d.z);
     }
 
-    public double intersectX(Box box, double d) {
-        if (!(box.maxY <= this.minY) && !(box.minY >= this.maxY) && !(box.maxZ <= this.minZ) && !(box.minZ >= this.maxZ)) {
-            if (d > 0.0 && box.maxX <= this.minX) {
-                double e = this.minX - box.maxX;
-                if (e < d) {
-                    d = e;
-                }
-            } else if (d < 0.0 && box.minX >= this.maxX) {
-                double f = this.maxX - box.minX;
-                if (f > d) {
-                    d = f;
-                }
-            }
-
-            return d;
-        } else {
-            return d;
-        }
-    }
-
-    public double intersectY(Box box, double d) {
-        if (!(box.maxX <= this.minX) && !(box.minX >= this.maxX) && !(box.maxZ <= this.minZ) && !(box.minZ >= this.maxZ)) {
-            if (d > 0.0 && box.maxY <= this.minY) {
-                double e = this.minY - box.maxY;
-                if (e < d) {
-                    d = e;
-                }
-            } else if (d < 0.0 && box.minY >= this.maxY) {
-                double f = this.maxY - box.minY;
-                if (f > d) {
-                    d = f;
-                }
-            }
-
-            return d;
-        } else {
-            return d;
-        }
-    }
-
-    public double intersectZ(Box box, double d) {
-        if (!(box.maxX <= this.minX) && !(box.minX >= this.maxX) && !(box.maxY <= this.minY) && !(box.minY >= this.maxY)) {
-            if (d > 0.0 && box.maxZ <= this.minZ) {
-                double e = this.minZ - box.maxZ;
-                if (e < d) {
-                    d = e;
-                }
-            } else if (d < 0.0 && box.minZ >= this.maxZ) {
-                double f = this.maxZ - box.minZ;
-                if (f > d) {
-                    d = f;
-                }
-            }
-
-            return d;
-        } else {
-            return d;
-        }
-    }
-
     public boolean intersects(Box box) {
         return this.intersects(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
     }
@@ -256,11 +199,7 @@ public class Box {
     }
 
     public boolean contains(Vec3d vec3d) {
-        if (vec3d.x <= this.minX || vec3d.x >= this.maxX) {
-            return false;
-        } else {
-            return vec3d.y <= this.minY || vec3d.y >= this.maxY ? false : !(vec3d.z <= this.minZ) && !(vec3d.z >= this.maxZ);
-        }
+        return this.contains(vec3d.x, vec3d.y, vec3d.z);
     }
 
     @Environment(EnvType.CLIENT)
@@ -273,6 +212,10 @@ public class Box {
             Math.max(vec3d.y, vec3d2.y),
             Math.max(vec3d.z, vec3d2.z)
         );
+    }
+
+    public boolean contains(double d, double e, double f) {
+        return d >= this.minX && d < this.maxX && e >= this.minY && e < this.maxY && f >= this.minZ && f < this.maxZ;
     }
 
     public double getAverageSideLength() {
@@ -288,80 +231,94 @@ public class Box {
 
     @Nullable
     public HitResult clip(Vec3d vec3d, Vec3d vec3d2) {
-        Vec3d vec3d3 = this.clipX(this.minX, vec3d, vec3d2);
-        Direction direction = Direction.WEST;
-        Vec3d vec3d4 = this.clipX(this.maxX, vec3d, vec3d2);
-        if (vec3d4 != null && this.isNearer(vec3d, vec3d3, vec3d4)) {
-            vec3d3 = vec3d4;
-            direction = Direction.EAST;
-        }
-
-        vec3d4 = this.clipY(this.minY, vec3d, vec3d2);
-        if (vec3d4 != null && this.isNearer(vec3d, vec3d3, vec3d4)) {
-            vec3d3 = vec3d4;
-            direction = Direction.DOWN;
-        }
-
-        vec3d4 = this.clipY(this.maxY, vec3d, vec3d2);
-        if (vec3d4 != null && this.isNearer(vec3d, vec3d3, vec3d4)) {
-            vec3d3 = vec3d4;
-            direction = Direction.UP;
-        }
-
-        vec3d4 = this.clipZ(this.minZ, vec3d, vec3d2);
-        if (vec3d4 != null && this.isNearer(vec3d, vec3d3, vec3d4)) {
-            vec3d3 = vec3d4;
-            direction = Direction.NORTH;
-        }
-
-        vec3d4 = this.clipZ(this.maxZ, vec3d, vec3d2);
-        if (vec3d4 != null && this.isNearer(vec3d, vec3d3, vec3d4)) {
-            vec3d3 = vec3d4;
-            direction = Direction.SOUTH;
-        }
-
-        return vec3d3 == null ? null : new HitResult(vec3d3, direction);
-    }
-
-    @VisibleForTesting
-    boolean isNearer(Vec3d vec3d, @Nullable Vec3d vec3d2, Vec3d vec3d3) {
-        return vec3d2 == null || vec3d.squaredDistanceTo(vec3d3) < vec3d.squaredDistanceTo(vec3d2);
+        return this.clip(vec3d, vec3d2, null);
     }
 
     @Nullable
-    @VisibleForTesting
-    Vec3d clipX(double d, Vec3d vec3d, Vec3d vec3d2) {
-        Vec3d vec3d3 = vec3d.intermediateWithX(vec3d2, d);
-        return vec3d3 != null && this.containsYZ(vec3d3) ? vec3d3 : null;
+    public HitResult clip(Vec3d vec3d, Vec3d vec3d2, @Nullable BlockPos blockPos) {
+        double[] ds = new double[]{1.0};
+        Direction direction = null;
+        double d = vec3d2.x - vec3d.x;
+        double e = vec3d2.y - vec3d.y;
+        double f = vec3d2.z - vec3d.z;
+        direction = m_3968379(blockPos == null ? this : this.move(blockPos), vec3d, ds, direction, d, e, f);
+        if (direction == null) {
+            return null;
+        }
+
+        double g = ds[0];
+        return new HitResult(vec3d.add(g * d, g * e, g * f), direction, blockPos == null ? BlockPos.ORIGIN : blockPos);
     }
 
     @Nullable
-    @VisibleForTesting
-    Vec3d clipY(double d, Vec3d vec3d, Vec3d vec3d2) {
-        Vec3d vec3d3 = vec3d.intermediateWithY(vec3d2, d);
-        return vec3d3 != null && this.containsXZ(vec3d3) ? vec3d3 : null;
+    public static HitResult clip(Iterable<Box> iterable, Vec3d vec3d, Vec3d vec3d2, @Nullable BlockPos blockPos) {
+        double[] ds = new double[]{1.0};
+        Direction direction = null;
+        double d = vec3d2.x - vec3d.x;
+        double e = vec3d2.y - vec3d.y;
+        double f = vec3d2.z - vec3d.z;
+
+        for (Box box : iterable) {
+            direction = m_3968379(blockPos == null ? box : box.move(blockPos), vec3d, ds, direction, d, e, f);
+        }
+
+        if (direction == null) {
+            return null;
+        }
+
+        double g = ds[0];
+        return new HitResult(vec3d.add(g * d, g * e, g * f), direction, blockPos == null ? BlockPos.ORIGIN : blockPos);
     }
 
     @Nullable
-    @VisibleForTesting
-    Vec3d clipZ(double d, Vec3d vec3d, Vec3d vec3d2) {
-        Vec3d vec3d3 = vec3d.intermediateWithZ(vec3d2, d);
-        return vec3d3 != null && this.containsXY(vec3d3) ? vec3d3 : null;
+    private static Direction m_3968379(Box box, Vec3d vec3d, double[] ds, @Nullable Direction direction, double d, double e, double f) {
+        if (d > 1.0E-7) {
+            direction = m_0651640(ds, direction, d, e, f, box.minX, box.minY, box.maxY, box.minZ, box.maxZ, Direction.WEST, vec3d.x, vec3d.y, vec3d.z);
+        } else if (d < -1.0E-7) {
+            direction = m_0651640(ds, direction, d, e, f, box.maxX, box.minY, box.maxY, box.minZ, box.maxZ, Direction.EAST, vec3d.x, vec3d.y, vec3d.z);
+        }
+
+        if (e > 1.0E-7) {
+            direction = m_0651640(ds, direction, e, f, d, box.minY, box.minZ, box.maxZ, box.minX, box.maxX, Direction.DOWN, vec3d.y, vec3d.z, vec3d.x);
+        } else if (e < -1.0E-7) {
+            direction = m_0651640(ds, direction, e, f, d, box.maxY, box.minZ, box.maxZ, box.minX, box.maxX, Direction.UP, vec3d.y, vec3d.z, vec3d.x);
+        }
+
+        if (f > 1.0E-7) {
+            direction = m_0651640(ds, direction, f, d, e, box.minZ, box.minX, box.maxX, box.minY, box.maxY, Direction.NORTH, vec3d.z, vec3d.x, vec3d.y);
+        } else if (f < -1.0E-7) {
+            direction = m_0651640(ds, direction, f, d, e, box.maxZ, box.minX, box.maxX, box.minY, box.maxY, Direction.SOUTH, vec3d.z, vec3d.x, vec3d.y);
+        }
+
+        return direction;
     }
 
-    @VisibleForTesting
-    public boolean containsYZ(Vec3d vec3d) {
-        return vec3d.y >= this.minY && vec3d.y <= this.maxY && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
-    }
-
-    @VisibleForTesting
-    public boolean containsXZ(Vec3d vec3d) {
-        return vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
-    }
-
-    @VisibleForTesting
-    public boolean containsXY(Vec3d vec3d) {
-        return vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.y >= this.minY && vec3d.y <= this.maxY;
+    @Nullable
+    private static Direction m_0651640(
+        double[] ds,
+        @Nullable Direction direction,
+        double d,
+        double e,
+        double f,
+        double g,
+        double h,
+        double i,
+        double j,
+        double k,
+        Direction direction2,
+        double l,
+        double m,
+        double n
+    ) {
+        double o = (g - l) / d;
+        double p = m + o * e;
+        double q = n + o * f;
+        if (0.0 < o && o < ds[0] && h - 1.0E-7 < p && p < i + 1.0E-7 && j - 1.0E-7 < q && q < k + 1.0E-7) {
+            ds[0] = o;
+            return direction2;
+        } else {
+            return direction;
+        }
     }
 
     @Override

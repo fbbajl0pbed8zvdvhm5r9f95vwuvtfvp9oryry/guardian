@@ -205,7 +205,7 @@ public abstract class LivingEntity extends Entity {
 
         if (!this.world.isClient && this.fallDistance > 3.0F && bl) {
             float f = MathHelper.ceil(this.fallDistance - 3.0F);
-            if (blockState.getMaterial() != Material.AIR) {
+            if (!blockState.isAir()) {
                 double e = Math.min(0.2F + f / 15.0F, 2.5);
                 int i = (int)(150.0 * e);
                 ((ServerWorld)this.world)
@@ -887,7 +887,7 @@ public abstract class LivingEntity extends Entity {
         if (itemStack != null) {
             if (this instanceof ServerPlayerEntity) {
                 ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)this;
-                serverPlayerEntity.incrementStat(Stats.itemUsed(Items.TOTEM_OF_UNDYING));
+                serverPlayerEntity.incrementStat(Stats.USED.get(Items.TOTEM_OF_UNDYING));
                 CriterionTriggers.USED_TOTEM.run(serverPlayerEntity, itemStack);
             }
 
@@ -935,18 +935,7 @@ public abstract class LivingEntity extends Entity {
 
     public void onBrokenItem(ItemStack itemStack) {
         this.playSound(SoundEvents.ENTITY_ITEM_BREAK, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
-
-        for (int i = 0; i < 5; i++) {
-            Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
-            vec3d = vec3d.rotateX(-this.pitch * (float) (Math.PI / 180.0));
-            vec3d = vec3d.rotateY(-this.yaw * (float) (Math.PI / 180.0));
-            double d = -this.random.nextFloat() * 0.6 - 0.3;
-            Vec3d vec3d2 = new Vec3d((this.random.nextFloat() - 0.5) * 0.3, d, 0.6);
-            vec3d2 = vec3d2.rotateX(-this.pitch * (float) (Math.PI / 180.0));
-            vec3d2 = vec3d2.rotateY(-this.yaw * (float) (Math.PI / 180.0));
-            vec3d2 = vec3d2.add(this.x, this.y + this.getEyeHeight(), this.z);
-            this.world.addParticle(new ItemParticleOptions(ParticleTypes.f_5347048, itemStack), vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y + 0.05, vec3d.z);
-        }
+        this.m_5844769(itemStack, 5);
     }
 
     public void die(DamageSource damageSource) {
@@ -1065,7 +1054,7 @@ public abstract class LivingEntity extends Entity {
             int k = MathHelper.floor(this.y - 0.2F);
             int l = MathHelper.floor(this.z);
             BlockState blockState = this.world.getBlockState(new BlockPos(j, k, l));
-            if (blockState.getMaterial() != Material.AIR) {
+            if (!blockState.isAir()) {
                 BlockSounds blockSounds = blockState.getBlock().getSounds();
                 this.playSound(blockSounds.getFalling(), blockSounds.getVolume() * 0.5F, blockSounds.getPitch() * 0.75F);
             }
@@ -1362,7 +1351,7 @@ public abstract class LivingEntity extends Entity {
                     double u = o + s;
                     double v = p + t;
                     Box box2 = box.moved(s, 0.0, t);
-                    if (!this.world.getCollisions(box2)) {
+                    if (this.world.getCollisions(null, box2)) {
                         if (this.world.getBlockState(new BlockPos(u, this.y, v)).isFullBlock()) {
                             this.teleport(u, this.y + 1.0, v);
                             return;
@@ -1374,9 +1363,8 @@ public abstract class LivingEntity extends Entity {
                             m = this.y + 1.0;
                             n = v;
                         }
-                    } else if (!this.world.getCollisions(box2.moved(0.0, 1.0, 0.0)) && this.world.getBlockState(new BlockPos(u, this.y + 1.0, v)).isFullBlock()
-                        )
-                     {
+                    } else if (this.world.getCollisions(null, box2.moved(0.0, 1.0, 0.0))
+                        && this.world.getBlockState(new BlockPos(u, this.y + 1.0, v)).isFullBlock()) {
                         l = u;
                         m = this.y + 2.0;
                         n = v;
@@ -1400,9 +1388,9 @@ public abstract class LivingEntity extends Entity {
             double j = this.x + h * e;
             double k = this.z + i * e;
             this.setPosition(j, entity.y + entity.height + 0.001, k);
-            if (this.world.getCollisions(this.getShape())) {
+            if (!this.world.getCollisions(null, this.getShape())) {
                 this.setPosition(j, entity.y + entity.height + 1.001, k);
-                if (this.world.getCollisions(this.getShape())) {
+                if (!this.world.getCollisions(null, this.getShape())) {
                     this.setPosition(entity.x, entity.y + this.height + 0.001, entity.z);
                 }
             }
@@ -1982,14 +1970,8 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
-    public Vec3d getRotationVec(float f) {
-        if (f == 1.0F) {
-            return this.getRotationVector(this.pitch, this.headYaw);
-        }
-
-        float g = this.lastPitch + (this.pitch - this.lastPitch) * f;
-        float h = this.lastHeadYaw + (this.headYaw - this.lastHeadYaw) * f;
-        return this.getRotationVector(g, h);
+    public float getYaw(float f) {
+        return f == 1.0F ? this.headYaw : this.lastHeadYaw + (this.headYaw - this.lastHeadYaw) * f;
     }
 
     @Environment(EnvType.CLIENT)
@@ -2124,25 +2106,25 @@ public abstract class LivingEntity extends Entity {
             }
 
             if (itemStack.getUseAction() == UseAction.EAT) {
-                for (int j = 0; j < i; j++) {
-                    Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
-                    vec3d = vec3d.rotateX(-this.pitch * (float) (Math.PI / 180.0));
-                    vec3d = vec3d.rotateY(-this.yaw * (float) (Math.PI / 180.0));
-                    double d = -this.random.nextFloat() * 0.6 - 0.3;
-                    Vec3d vec3d2 = new Vec3d((this.random.nextFloat() - 0.5) * 0.3, d, 0.6);
-                    vec3d2 = vec3d2.rotateX(-this.pitch * (float) (Math.PI / 180.0));
-                    vec3d2 = vec3d2.rotateY(-this.yaw * (float) (Math.PI / 180.0));
-                    vec3d2 = vec3d2.add(this.x, this.y + this.getEyeHeight(), this.z);
-                    this.world
-                        .addParticle(
-                            new ItemParticleOptions(ParticleTypes.f_5347048, itemStack), vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y + 0.05, vec3d.z
-                        );
-                }
-
+                this.m_5844769(itemStack, i);
                 this.playSound(
                     SoundEvents.ENTITY_GENERIC_EAT, 0.5F + 0.5F * this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F
                 );
             }
+        }
+    }
+
+    private void m_5844769(ItemStack itemStack, int i) {
+        for (int j = 0; j < i; j++) {
+            Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
+            vec3d = vec3d.rotateX(-this.pitch * (float) (Math.PI / 180.0));
+            vec3d = vec3d.rotateY(-this.yaw * (float) (Math.PI / 180.0));
+            double d = -this.random.nextFloat() * 0.6 - 0.3;
+            Vec3d vec3d2 = new Vec3d((this.random.nextFloat() - 0.5) * 0.3, d, 0.6);
+            vec3d2 = vec3d2.rotateX(-this.pitch * (float) (Math.PI / 180.0));
+            vec3d2 = vec3d2.rotateY(-this.yaw * (float) (Math.PI / 180.0));
+            vec3d2 = vec3d2.add(this.x, this.y + this.getEyeHeight(), this.z);
+            this.world.addParticle(new ItemParticleOptions(ParticleTypes.ITEM, itemStack), vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y + 0.05, vec3d.z);
         }
     }
 
@@ -2196,6 +2178,11 @@ public abstract class LivingEntity extends Entity {
         return this.getFlag(7);
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getFlyingTicks() {
+        return this.flyingTicks;
+    }
+
     public boolean tryTeleport(double d, double e, double f) {
         double g = this.x;
         double h = this.y;
@@ -2223,7 +2210,7 @@ public abstract class LivingEntity extends Entity {
 
             if (bl2) {
                 this.teleport(this.x, this.y, this.z);
-                if (world.getCollisions(this, this.getShape()).isEmpty() && !world.containsLiquid(this.getShape())) {
+                if (world.getCollisions(this, this.getShape()) && !world.containsLiquid(this.getShape())) {
                     bl = true;
                 }
             }
@@ -2252,11 +2239,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getFlyingTicks() {
-        return this.flyingTicks;
     }
 
     public boolean isAffectedBySplashPotions() {

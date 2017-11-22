@@ -21,10 +21,13 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.LiquidBlock;
+import net.minecraft.block.PortalBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.piston.PistonMoveBehavior;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
@@ -252,7 +255,7 @@ public abstract class Entity implements CommandSource {
         if (this.world != null) {
             while (this.y > 0.0 && this.y < 256.0) {
                 this.setPosition(this.x, this.y, this.z);
-                if (this.world.getCollisions(this, this.getShape()).isEmpty()) {
+                if (this.world.getCollisions(this, this.getShape())) {
                     break;
                 }
 
@@ -460,7 +463,7 @@ public abstract class Entity implements CommandSource {
     }
 
     private boolean doesNotCollide(Box box) {
-        return this.world.getCollisions(this, box).isEmpty() && !this.world.containsLiquid(box);
+        return this.world.getCollisions(this, box) && !this.world.containsLiquid(box);
     }
 
     public void move(MoverType moverType, double d, double e, double f) {
@@ -526,7 +529,7 @@ public abstract class Entity implements CommandSource {
             if ((moverType == MoverType.SELF || moverType == MoverType.PLAYER) && this.onGround && this.isSneaking() && this instanceof PlayerEntity) {
                 double t = 0.05;
 
-                while (d != 0.0 && this.world.getCollisions(this, this.getShape().moved(d, -this.stepHeight, 0.0)).isEmpty()) {
+                while (d != 0.0 && this.world.getCollisions(this, this.getShape().moved(d, -this.stepHeight, 0.0))) {
                     if (d < 0.05 && d >= -0.05) {
                         d = 0.0;
                     } else if (d > 0.0) {
@@ -538,7 +541,7 @@ public abstract class Entity implements CommandSource {
                     q = d;
                 }
 
-                for (; f != 0.0 && this.world.getCollisions(this, this.getShape().moved(0.0, -this.stepHeight, f)).isEmpty(); s = f) {
+                for (; f != 0.0 && this.world.getCollisions(this, this.getShape().moved(0.0, -this.stepHeight, f)); s = f) {
                     if (f < 0.05 && f >= -0.05) {
                         f = 0.0;
                     } else if (f > 0.0) {
@@ -548,7 +551,7 @@ public abstract class Entity implements CommandSource {
                     }
                 }
 
-                for (; d != 0.0 && f != 0.0 && this.world.getCollisions(this, this.getShape().moved(d, -this.stepHeight, f)).isEmpty(); s = f) {
+                for (; d != 0.0 && f != 0.0 && this.world.getCollisions(this, this.getShape().moved(d, -this.stepHeight, f)); s = f) {
                     if (d < 0.05 && d >= -0.05) {
                         d = 0.0;
                     } else if (d > 0.0) {
@@ -568,37 +571,22 @@ public abstract class Entity implements CommandSource {
                 }
             }
 
-            List<Box> list = this.world.getCollisions(this, this.getShape().expanded(d, e, f));
+            VoxelShape voxelShape = this.world.m_8408710(this, this.getShape().expanded(d, e, f));
             Box box = this.getShape();
             if (e != 0.0) {
-                int u = 0;
-
-                for (int v = list.size(); u < v; u++) {
-                    e = list.get(u).intersectY(this.getShape(), e);
-                }
-
+                e = VoxelShapes.m_8409842(Direction.Axis.Y, this.getShape(), voxelShape, e);
                 this.setShape(this.getShape().moved(0.0, e, 0.0));
             }
 
             if (d != 0.0) {
-                int w = 0;
-
-                for (int x = list.size(); w < x; w++) {
-                    d = list.get(w).intersectX(this.getShape(), d);
-                }
-
+                d = VoxelShapes.m_8409842(Direction.Axis.X, this.getShape(), voxelShape, d);
                 if (d != 0.0) {
                     this.setShape(this.getShape().moved(d, 0.0, 0.0));
                 }
             }
 
             if (f != 0.0) {
-                int y = 0;
-
-                for (int z = list.size(); y < z; y++) {
-                    f = list.get(y).intersectZ(this.getShape(), f);
-                }
-
+                f = VoxelShapes.m_8409842(Direction.Axis.Z, this.getShape(), voxelShape, f);
                 if (f != 0.0) {
                     this.setShape(this.getShape().moved(0.0, 0.0, f));
                 }
@@ -606,91 +594,71 @@ public abstract class Entity implements CommandSource {
 
             boolean bl = this.onGround || r != e && r < 0.0;
             if (this.stepHeight > 0.0F && bl && (q != d || s != f)) {
-                double ab = d;
-                double bb = e;
-                double cb = f;
+                double u = d;
+                double v = e;
+                double w = f;
                 Box box2 = this.getShape();
                 this.setShape(box);
                 d = q;
                 e = this.stepHeight;
                 f = s;
-                List<Box> list2 = this.world.getCollisions(this, this.getShape().expanded(d, e, f));
+                VoxelShape voxelShape2 = this.world.m_8408710(this, this.getShape().expanded(d, e, f));
                 Box box3 = this.getShape();
                 Box box4 = box3.expanded(d, 0.0, f);
-                double db = e;
-                int eb = 0;
-
-                for (int fb = list2.size(); eb < fb; eb++) {
-                    db = list2.get(eb).intersectY(box4, db);
+                double x = VoxelShapes.m_8409842(Direction.Axis.Y, box4, voxelShape2, e);
+                if (x != 0.0) {
+                    box3 = box3.moved(0.0, x, 0.0);
                 }
 
-                box3 = box3.moved(0.0, db, 0.0);
-                double gb = d;
-                int hb = 0;
-
-                for (int ib = list2.size(); hb < ib; hb++) {
-                    gb = list2.get(hb).intersectX(box3, gb);
+                double y = VoxelShapes.m_8409842(Direction.Axis.X, box3, voxelShape2, d);
+                if (y != 0.0) {
+                    box3 = box3.moved(y, 0.0, 0.0);
                 }
 
-                box3 = box3.moved(gb, 0.0, 0.0);
-                double jb = f;
-                int kb = 0;
-
-                for (int lb = list2.size(); kb < lb; kb++) {
-                    jb = list2.get(kb).intersectZ(box3, jb);
+                double z = VoxelShapes.m_8409842(Direction.Axis.Z, box3, voxelShape2, f);
+                if (z != 0.0) {
+                    box3 = box3.moved(0.0, 0.0, z);
                 }
 
-                box3 = box3.moved(0.0, 0.0, jb);
                 Box box5 = this.getShape();
-                double mb = e;
-                int nb = 0;
-
-                for (int ob = list2.size(); nb < ob; nb++) {
-                    mb = list2.get(nb).intersectY(box5, mb);
+                double ab = VoxelShapes.m_8409842(Direction.Axis.Y, box5, voxelShape2, e);
+                if (ab != 0.0) {
+                    box5 = box5.moved(0.0, ab, 0.0);
                 }
 
-                Box var90 = box5.moved(0.0, mb, 0.0);
-                double pb = d;
-                int qb = 0;
-
-                for (int rb = list2.size(); qb < rb; qb++) {
-                    pb = list2.get(qb).intersectX(var90, pb);
+                double bb = VoxelShapes.m_8409842(Direction.Axis.X, box5, voxelShape2, d);
+                if (bb != 0.0) {
+                    box5 = box5.moved(bb, 0.0, 0.0);
                 }
 
-                Box var91 = var90.moved(pb, 0.0, 0.0);
-                double sb = f;
-                int tb = 0;
-
-                for (int ub = list2.size(); tb < ub; tb++) {
-                    sb = list2.get(tb).intersectZ(var91, sb);
+                double cb = VoxelShapes.m_8409842(Direction.Axis.Z, box5, voxelShape2, f);
+                if (cb != 0.0) {
+                    box5 = box5.moved(0.0, 0.0, cb);
                 }
 
-                Box var92 = var91.moved(0.0, 0.0, sb);
-                double vb = gb * gb + jb * jb;
-                double wb = pb * pb + sb * sb;
-                if (vb > wb) {
-                    d = gb;
-                    f = jb;
-                    e = -db;
+                double db = y * y + z * z;
+                double eb = bb * bb + cb * cb;
+                if (db > eb) {
+                    d = y;
+                    f = z;
+                    e = -x;
                     this.setShape(box3);
                 } else {
-                    d = pb;
-                    f = sb;
-                    e = -mb;
-                    this.setShape(var92);
-                }
-
-                int xb = 0;
-
-                for (int yb = list2.size(); xb < yb; xb++) {
-                    e = list2.get(xb).intersectY(this.getShape(), e);
-                }
-
-                this.setShape(this.getShape().moved(0.0, e, 0.0));
-                if (ab * ab + cb * cb >= d * d + f * f) {
-                    d = ab;
-                    e = bb;
+                    d = bb;
                     f = cb;
+                    e = -ab;
+                    this.setShape(box5);
+                }
+
+                e = VoxelShapes.m_8409842(Direction.Axis.Y, this.getShape(), voxelShape2, e);
+                if (e != 0.0) {
+                    this.setShape(this.getShape().moved(0.0, e, 0.0));
+                }
+
+                if (u * u + w * w >= d * d + f * f) {
+                    d = u;
+                    e = v;
+                    f = w;
                     this.setShape(box2);
                 }
             }
@@ -702,12 +670,12 @@ public abstract class Entity implements CommandSource {
             this.collidingVertically = r != e;
             this.onGround = this.collidingVertically && r < 0.0;
             this.colliding = this.collidingHorizontally || this.collidingVertically;
-            int zb = MathHelper.floor(this.x);
-            int ac = MathHelper.floor(this.y - 0.2F);
-            int bc = MathHelper.floor(this.z);
-            BlockPos blockPos = new BlockPos(zb, ac, bc);
+            int fb = MathHelper.floor(this.x);
+            int gb = MathHelper.floor(this.y - 0.2F);
+            int hb = MathHelper.floor(this.z);
+            BlockPos blockPos = new BlockPos(fb, gb, hb);
             BlockState blockState = this.world.getBlockState(blockPos);
-            if (blockState.getMaterial() == Material.AIR) {
+            if (blockState.isAir()) {
                 BlockPos blockPos2 = blockPos.down();
                 BlockState blockState2 = this.world.getBlockState(blockPos2);
                 Block block = blockState2.getBlock();
@@ -732,37 +700,37 @@ public abstract class Entity implements CommandSource {
             }
 
             if (this.makesSteps() && (!this.onGround || !this.isSneaking() || !(this instanceof PlayerEntity)) && !this.isRiding()) {
-                double cc = this.x - n;
-                double dc = this.y - o;
-                double ec = this.z - p;
+                double ib = this.x - n;
+                double jb = this.y - o;
+                double kb = this.z - p;
                 if (block2 != Blocks.LADDER) {
-                    dc = 0.0;
+                    jb = 0.0;
                 }
 
                 if (block2 != null && this.onGround) {
                     block2.onSteppedOn(this.world, blockPos, this);
                 }
 
-                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(cc * cc + ec * ec) * 0.6);
-                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(cc * cc + dc * dc + ec * ec) * 0.6);
-                if (this.distanceMoved > this.blocksWalkedOn && blockState.getMaterial() != Material.AIR) {
+                this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(ib * ib + kb * kb) * 0.6);
+                this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(ib * ib + jb * jb + kb * kb) * 0.6);
+                if (this.distanceMoved > this.blocksWalkedOn && !blockState.isAir()) {
                     this.blocksWalkedOn = (int)this.distanceMoved + 1;
                     if (this.isInWater()) {
                         Entity entity = this.hasPassengers() && this.getControllingPassenger() != null ? this.getControllingPassenger() : this;
-                        float fc = entity == this ? 0.35F : 0.4F;
-                        float gc = MathHelper.sqrt(
+                        float lb = entity == this ? 0.35F : 0.4F;
+                        float mb = MathHelper.sqrt(
                                 entity.velocityX * entity.velocityX * 0.2F + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ * 0.2F
                             )
-                            * fc;
-                        if (gc > 1.0F) {
-                            gc = 1.0F;
+                            * lb;
+                        if (mb > 1.0F) {
+                            mb = 1.0F;
                         }
 
-                        this.playSound(this.getSwimSound(), gc, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                        this.playSound(this.getSwimSound(), mb, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                     } else {
                         this.playStepSound(blockPos, block2);
                     }
-                } else if (this.distanceMoved > this.distanceBeforeNextFlap && this.makesFlapSounds() && blockState.getMaterial() == Material.AIR) {
+                } else if (this.distanceMoved > this.distanceBeforeNextFlap && this.makesFlapSounds() && blockState.isAir()) {
                     this.distanceBeforeNextFlap = this.playFlapSound(this.distanceMoved);
                 }
             }
@@ -826,7 +794,7 @@ public abstract class Entity implements CommandSource {
                         BlockState blockState = this.world.getBlockState(pooledMutable3);
 
                         try {
-                            blockState.getBlock().onEntityCollision(this.world, pooledMutable3, blockState, this);
+                            blockState.onEntityCollision(this.world, pooledMutable3, this);
                             this.onBlockCollision(blockState);
                         } catch (Throwable throwable) {
                             CrashReport crashReport = CrashReport.of(throwable, "Colliding entity with block");
@@ -1010,7 +978,7 @@ public abstract class Entity implements CommandSource {
         if (blockState.getRenderType() != RenderType.INVISIBLE) {
             this.world
                 .addParticle(
-                    new BlockParticleOptions(ParticleTypes.f_0652123, blockState),
+                    new BlockParticleOptions(ParticleTypes.BLOCK, blockState),
                     this.x + (this.random.nextFloat() - 0.5) * this.width,
                     this.getShape().minY + 0.1,
                     this.z + (this.random.nextFloat() - 0.5) * this.width,
@@ -1029,7 +997,7 @@ public abstract class Entity implements CommandSource {
             BlockPos blockPos = new BlockPos(this.x, d, this.z);
             BlockState blockState = this.world.getBlockState(blockPos);
             if (blockState.getMaterial() == material) {
-                float f = LiquidBlock.getHeightLoss(blockState.getBlock().getMetadataFromState(blockState)) - 0.11111111F;
+                float f = LiquidBlock.getHeightLoss(blockState) - 0.11111111F;
                 float g = blockPos.getY() + 1 - f;
                 boolean bl = d < g;
                 return !bl && this instanceof PlayerEntity ? false : bl;
@@ -1231,22 +1199,26 @@ public abstract class Entity implements CommandSource {
         return false;
     }
 
-    public Vec3d getRotationVec(float f) {
-        if (f == 1.0F) {
-            return this.getRotationVector(this.pitch, this.yaw);
-        }
+    public final Vec3d getRotationVec(float f) {
+        return this.getRotationVector(this.getPitch(f), this.getYaw(f));
+    }
 
-        float g = this.lastPitch + (this.pitch - this.lastPitch) * f;
-        float h = this.lastYaw + (this.yaw - this.lastYaw) * f;
-        return this.getRotationVector(g, h);
+    public float getPitch(float f) {
+        return f == 1.0F ? this.pitch : this.lastPitch + (this.pitch - this.lastPitch) * f;
+    }
+
+    public float getYaw(float f) {
+        return f == 1.0F ? this.yaw : this.lastYaw + (this.yaw - this.lastYaw) * f;
     }
 
     protected final Vec3d getRotationVector(float f, float g) {
-        float h = MathHelper.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float i = MathHelper.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float j = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
-        float k = MathHelper.sin(-f * (float) (Math.PI / 180.0));
-        return new Vec3d(i * j, k, h * j);
+        float h = f * (float) (Math.PI / 180.0);
+        float i = -g * (float) (Math.PI / 180.0);
+        float j = MathHelper.cos(i);
+        float k = MathHelper.sin(i);
+        float l = MathHelper.cos(h);
+        float m = MathHelper.sin(h);
+        return new Vec3d(k * l, -m, j * l);
     }
 
     public Vec3d getEyePosition(float f) {
@@ -1533,7 +1505,7 @@ public abstract class Entity implements CommandSource {
 
     @Nullable
     public ItemEntity dropItem(Item item, int i, float f) {
-        return this.dropItem(new ItemStack(item, i, 0), f);
+        return this.dropItem(new ItemStack(item, i), f);
     }
 
     @Nullable
@@ -1709,7 +1681,7 @@ public abstract class Entity implements CommandSource {
         } else {
             if (!this.world.isClient && !blockPos.equals(this.lastPortalPos)) {
                 this.lastPortalPos = new BlockPos(blockPos);
-                BlockPattern.Match match = Blocks.NETHER_PORTAL.findPortalShape(this.world, this.lastPortalPos);
+                BlockPattern.Match match = ((PortalBlock)Blocks.NETHER_PORTAL).findPortalShape(this.world, this.lastPortalPos);
                 double d = match.getForward().getAxis() == Direction.Axis.X ? match.getTopLeftFront().getZ() : match.getTopLeftFront().getX();
                 double e = match.getForward().getAxis() == Direction.Axis.X ? this.z : this.x;
                 e = Math.abs(
@@ -1875,7 +1847,7 @@ public abstract class Entity implements CommandSource {
         double g = d - blockPos.getX();
         double h = e - blockPos.getY();
         double i = f - blockPos.getZ();
-        if (!this.world.getCollisions(this.getShape())) {
+        if (this.world.getCollisions(null, this.getShape())) {
             return false;
         }
 
@@ -2216,7 +2188,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public Direction getHorizontalFacing() {
-        return Direction.byIdHorizontal(MathHelper.floor(this.yaw * 4.0F / 360.0F + 0.5) & 3);
+        return Direction.byRotation(this.yaw);
     }
 
     public Direction getMovementDirection() {

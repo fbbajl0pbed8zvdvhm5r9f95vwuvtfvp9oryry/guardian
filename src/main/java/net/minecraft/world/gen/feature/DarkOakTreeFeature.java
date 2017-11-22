@@ -1,12 +1,9 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.AbstractLeavesBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.Leaves2Block;
-import net.minecraft.block.Log2Block;
-import net.minecraft.block.PlanksBlock;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -14,11 +11,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class DarkOakTreeFeature extends AbstractTreeFeature {
-    private static final BlockState LOG = Blocks.LOG2.defaultState().set(Log2Block.VARIANT, PlanksBlock.Variant.DARK_OAK);
-    private static final BlockState LEAVES = Blocks.LEAVES2
-        .defaultState()
-        .set(Leaves2Block.VARIANT, PlanksBlock.Variant.DARK_OAK)
-        .set(AbstractLeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LOG = Blocks.DARK_OAK_LOG.defaultState();
+    private static final BlockState LEAVES = Blocks.DARK_OAK_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
 
     public DarkOakTreeFeature(boolean bl) {
         super(bl);
@@ -33,7 +27,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
         if (k >= 1 && k + i + 1 < 256) {
             BlockPos blockPos2 = blockPos.down();
             Block block = world.getBlockState(blockPos2).getBlock();
-            if (block != Blocks.GRASS && block != Blocks.DIRT) {
+            if (block != Blocks.GRASS_BLOCK && !Block.isDirt(block)) {
                 return false;
             }
 
@@ -61,8 +55,8 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
 
                 int s = k + r;
                 BlockPos blockPos3 = new BlockPos(o, s, p);
-                Material material = world.getBlockState(blockPos3).getMaterial();
-                if (material == Material.AIR || material == Material.LEAVES) {
+                BlockState blockState = world.getBlockState(blockPos3);
+                if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
                     this.placeLog(world, blockPos3);
                     this.placeLog(world, blockPos3.east());
                     this.placeLog(world, blockPos3.south());
@@ -170,8 +164,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
 
     private void placeLeaves(World world, int i, int j, int k) {
         BlockPos blockPos = new BlockPos(i, j, k);
-        Material material = world.getBlockState(blockPos).getMaterial();
-        if (material == Material.AIR) {
+        if (world.getBlockState(blockPos).isAir()) {
             this.setBlockState(world, blockPos, LEAVES);
         }
     }

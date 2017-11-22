@@ -186,7 +186,7 @@ public class FillCommand {
 
         for (BlockPos blockPos2 : list) {
             Block block = serverWorld.getBlockState(blockPos2).getBlock();
-            serverWorld.onBlockChanged(blockPos2, block, false);
+            serverWorld.onBlockChanged(blockPos2, block);
         }
 
         if (j == 0) {

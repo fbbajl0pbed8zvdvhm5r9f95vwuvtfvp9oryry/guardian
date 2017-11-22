@@ -8,7 +8,6 @@ import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.locale.I18n;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
@@ -54,7 +53,7 @@ public class PotionItem extends Item {
         }
 
         if (playerEntity != null) {
-            playerEntity.incrementStat(Stats.itemUsed(this));
+            playerEntity.incrementStat(Stats.USED.get(this));
         }
 
         if (playerEntity == null || !playerEntity.abilities.creativeMode) {
@@ -87,8 +86,8 @@ public class PotionItem extends Item {
     }
 
     @Override
-    public String getName(ItemStack itemStack) {
-        return I18n.translate(PotionUtils.getPotion(itemStack).getName("potion.effect."));
+    public String getTranslationKey(ItemStack itemStack) {
+        return PotionUtils.getPotion(itemStack).getName(this.getTranslationKey() + ".effect.");
     }
 
     @Override

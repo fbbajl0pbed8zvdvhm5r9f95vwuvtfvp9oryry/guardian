@@ -25,6 +25,7 @@ public class IceBlock extends TransparentBlock {
         this.slipperiness = 0.98F;
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        this.useNeighborLight = false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -37,7 +38,7 @@ public class IceBlock extends TransparentBlock {
     public void afterMinedByPlayer(
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
-        playerEntity.incrementStat(Stats.blockMined(this));
+        playerEntity.incrementStat(Stats.MINED.get(this));
         playerEntity.addFatigue(0.005F);
         if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
             dropItem(world, blockPos, this.getSilkTouchDrop(blockState));
@@ -48,7 +49,7 @@ public class IceBlock extends TransparentBlock {
             }
 
             int i = EnchantmentHelper.getLevel(Enchantments.FORTUNE, itemStack);
-            this.dropItems(world, blockPos, blockState, i);
+            blockState.dropItems(world, blockPos, i);
             Material material = world.getBlockState(blockPos.down()).getMaterial();
             if (material.blocksMovement() || material.isLiquid()) {
                 world.setBlockState(blockPos, Blocks.FLOWING_WATER.defaultState());
@@ -57,22 +58,22 @@ public class IceBlock extends TransparentBlock {
     }
 
     @Override
-    public int getBaseDropCount(Random random) {
+    public int getBaseDropCount(BlockState blockState, Random random) {
         return 0;
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (world.getLight(LightType.BLOCK, blockPos) > 11 - this.defaultState().getOpacity()) {
-            this.melt(world, blockPos);
+            this.melt(blockState, world, blockPos);
         }
     }
 
-    protected void melt(World world, BlockPos blockPos) {
+    protected void melt(BlockState blockState, World world, BlockPos blockPos) {
         if (world.dimension.yeetsWater()) {
             world.removeBlock(blockPos);
         } else {
-            this.dropItems(world, blockPos, world.getBlockState(blockPos), 0);
+            blockState.dropItems(world, blockPos, 0);
             world.setBlockState(blockPos, Blocks.WATER.defaultState());
             world.neighborChanged(blockPos, Blocks.WATER, blockPos);
         }

@@ -1,11 +1,12 @@
 package net.minecraft.world.chunk;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.math.MathHelper;
@@ -13,6 +14,12 @@ import net.minecraft.util.math.MathHelper;
 public class PalettedContainer implements PaletteResizer {
     private static final Palette GLOBAL_PALETTE = new GlobalPalette();
     protected static final BlockState DEFAULT_STATE = Blocks.AIR.defaultState();
+    private static final PaletteResizer dummyPaletteResize = new PaletteResizer() {
+        @Override
+        public int resize(int i, BlockState blockState) {
+            return 0;
+        }
+    };
     protected BitStorage storage;
     protected Palette palette;
     private int bits;
@@ -31,7 +38,7 @@ public class PalettedContainer implements PaletteResizer {
             if (this.bits <= 4) {
                 this.bits = 4;
                 this.palette = new LinearPalette(this.bits, this);
-            } else if (this.bits <= 8) {
+            } else if (this.bits < 9) {
                 this.palette = new HashMapPalette(this.bits, this);
             } else {
                 this.palette = GLOBAL_PALETTE;
@@ -94,39 +101,55 @@ public class PalettedContainer implements PaletteResizer {
         packetByteBuf.writeLongArray(this.storage.getRaw());
     }
 
-    @Nullable
-    public ChunkNibbleStorage write(byte[] bs, ChunkNibbleStorage chunkNibbleStorage) {
-        ChunkNibbleStorage chunkNibbleStorage2 = null;
-
-        for (int i = 0; i < 4096; i++) {
-            int j = Block.STATE_REGISTRY.getId(this.get(i));
-            int k = i & 15;
-            int l = i >> 8 & 15;
-            int m = i >> 4 & 15;
-            if ((j >> 12 & 15) != 0) {
-                if (chunkNibbleStorage2 == null) {
-                    chunkNibbleStorage2 = new ChunkNibbleStorage();
-                }
-
-                chunkNibbleStorage2.set(k, l, m, j >> 12 & 15);
-            }
-
-            bs[i] = (byte)(j >> 4 & 0xFF);
-            chunkNibbleStorage.set(k, l, m, j & 15);
+    public void read(NbtCompound nbtCompound) {
+        NbtList nbtList = nbtCompound.getList("Palette", 10);
+        int i = Math.max(4, MathHelper.log2DeBruijn(nbtList.size()));
+        if (i != this.bits) {
+            this.setBits(i);
         }
 
-        return chunkNibbleStorage2;
+        this.palette.read(nbtList);
+        long[] ls = nbtCompound.getLongArray("BlockStates");
+        int j = ls.length * 64 / 4096;
+        if (this.palette == GLOBAL_PALETTE) {
+            Palette palette = new HashMapPalette(i, dummyPaletteResize);
+            palette.read(nbtList);
+            BitStorage bitStorage = new BitStorage(i, 4096, ls);
+
+            for (int k = 0; k < 4096; k++) {
+                this.storage.set(k, GLOBAL_PALETTE.idFor(palette.valueFor(bitStorage.get(k))));
+            }
+        } else if (j == this.bits) {
+            System.arraycopy(ls, 0, this.storage.getRaw(), 0, ls.length);
+        } else {
+            BitStorage bitStorage2 = new BitStorage(j, 4096, ls);
+
+            for (int l = 0; l < 4096; l++) {
+                this.storage.set(l, bitStorage2.get(l));
+            }
+        }
     }
 
-    public void read(byte[] bs, ChunkNibbleStorage chunkNibbleStorage, @Nullable ChunkNibbleStorage chunkNibbleStorage2) {
+    public void write(NbtCompound nbtCompound) {
+        HashMapPalette hashMapPalette = new HashMapPalette(this.bits, dummyPaletteResize);
+        hashMapPalette.idFor(Blocks.AIR.defaultState());
+        int[] is = new int[4096];
+
         for (int i = 0; i < 4096; i++) {
-            int j = i & 15;
-            int k = i >> 8 & 15;
-            int l = i >> 4 & 15;
-            int m = chunkNibbleStorage2 == null ? 0 : chunkNibbleStorage2.get(j, k, l);
-            int n = m << 12 | (bs[i] & 255) << 4 | chunkNibbleStorage.get(j, k, l);
-            this.set(i, Block.STATE_REGISTRY.get(n));
+            is[i] = hashMapPalette.idFor(this.get(i));
         }
+
+        NbtList nbtList = new NbtList();
+        hashMapPalette.write(nbtList);
+        nbtCompound.put("Palette", nbtList);
+        int j = Math.max(4, MathHelper.log2DeBruijn(nbtList.size()));
+        BitStorage bitStorage = new BitStorage(j, 4096);
+
+        for (int k = 0; k < is.length; k++) {
+            bitStorage.set(k, is[k]);
+        }
+
+        nbtCompound.putLongArray("BlockStates", bitStorage.getRaw());
     }
 
     public int getSerializedSize() {

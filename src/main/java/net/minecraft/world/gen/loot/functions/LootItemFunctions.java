@@ -54,7 +54,6 @@ public class LootItemFunctions {
 
     static {
         registerSerializer(new SetCountFunction.Serializer());
-        registerSerializer(new SetDataFunction.Serializer());
         registerSerializer(new EnchantWithLevelsFunction.Serializer());
         registerSerializer(new EnchantRandomlyFunction.Serializer());
         registerSerializer(new SetNbtFunction.Serializer());

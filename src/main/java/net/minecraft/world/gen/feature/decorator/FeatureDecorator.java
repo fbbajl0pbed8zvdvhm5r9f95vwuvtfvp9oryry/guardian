@@ -2,9 +2,7 @@ package net.minecraft.world.gen.feature.decorator;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FlowerBlock;
-import net.minecraft.block.StoneBlock;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -16,7 +14,8 @@ import net.minecraft.world.gen.feature.ClayPatchFeature;
 import net.minecraft.world.gen.feature.DeadBushFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerFeature;
-import net.minecraft.world.gen.feature.HugeMushroomFeature;
+import net.minecraft.world.gen.feature.HugeBrownMushroomFeature;
+import net.minecraft.world.gen.feature.HugeRedMushroomFeature;
 import net.minecraft.world.gen.feature.LilyPadFeature;
 import net.minecraft.world.gen.feature.LiquidFallFeature;
 import net.minecraft.world.gen.feature.PlantFeature;
@@ -42,10 +41,11 @@ public class FeatureDecorator {
     protected Feature redstoneOreVein;
     protected Feature diamondOreVein;
     protected Feature lapisOreVein;
-    protected FlowerFeature flower = new FlowerFeature(Blocks.YELLOW_FLOWER, FlowerBlock.Type.DANDELION);
-    protected Feature brownMushroom = new PlantFeature(Blocks.BROWN_MUSHROOM);
-    protected Feature redMushroom = new PlantFeature(Blocks.RED_MUSHROOM);
-    protected Feature hugeRedMushroom = new HugeMushroomFeature();
+    protected FlowerFeature flower = new FlowerFeature(Blocks.DANDELION.defaultState());
+    protected Feature brownMushroom = new PlantFeature(Blocks.BROWN_MUSHROOM.defaultState());
+    protected Feature redMushroom = new PlantFeature(Blocks.RED_MUSHROOM.defaultState());
+    protected Feature hugeBrownMushroom = new HugeBrownMushroomFeature(false);
+    protected Feature hugeRedMushroom = new HugeRedMushroomFeature(false);
     protected Feature sugarcane = new SugarcaneFeature();
     protected Feature cactus = new CactusFeature();
     protected Feature lilyPad = new LilyPadFeature();
@@ -73,9 +73,9 @@ public class FeatureDecorator {
         this.pos = blockPos;
         this.dirtVein = new VeinFeature(Blocks.DIRT.defaultState(), this.options.dirtSize);
         this.gravelVein = new VeinFeature(Blocks.GRAVEL.defaultState(), this.options.gravelSize);
-        this.graniteVein = new VeinFeature(Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock.Variant.GRANITE), this.options.graniteSize);
-        this.dioriteVein = new VeinFeature(Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock.Variant.DIORITE), this.options.dioriteSize);
-        this.andesiteVein = new VeinFeature(Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock.Variant.ANDESITE), this.options.andesiteSize);
+        this.graniteVein = new VeinFeature(Blocks.GRANITE.defaultState(), this.options.graniteSize);
+        this.dioriteVein = new VeinFeature(Blocks.DIORITE.defaultState(), this.options.dioriteSize);
+        this.andesiteVein = new VeinFeature(Blocks.ANDESITE.defaultState(), this.options.andesiteSize);
         this.coalOreVein = new VeinFeature(Blocks.COAL_ORE.defaultState(), this.options.coalSize);
         this.ironOreVein = new VeinFeature(Blocks.IRON_ORE.defaultState(), this.options.ironSize);
         this.goldOreVein = new VeinFeature(Blocks.GOLD_ORE.defaultState(), this.options.goldSize);
@@ -126,7 +126,8 @@ public class FeatureDecorator {
         for (int v = 0; v < this.hugeMushroomAttempts; v++) {
             int w = random.nextInt(16) + 8;
             int x = random.nextInt(16) + 8;
-            this.hugeRedMushroom.place(world, random, world.getHeight(this.pos.add(w, 0, x)));
+            Feature feature = random.nextBoolean() ? this.hugeRedMushroom : this.hugeBrownMushroom;
+            feature.place(world, random, world.getHeight(this.pos.add(w, 0, x)));
         }
 
         for (int y = 0; y < this.flowerAttempts; y++) {
@@ -136,10 +137,9 @@ public class FeatureDecorator {
             if (bb > 0) {
                 int cb = random.nextInt(bb);
                 BlockPos blockPos2 = this.pos.add(z, cb, ab);
-                FlowerBlock.Type type = biome.getRandomFlower(random, blockPos2);
-                FlowerBlock flowerBlock = type.getGroup().getBlock();
-                if (flowerBlock.defaultState().getMaterial() != Material.AIR) {
-                    this.flower.set(flowerBlock, type);
+                BlockState blockState = biome.getRandomFlower(random, blockPos2);
+                if (!blockState.isAir()) {
+                    this.flower.set(blockState);
                     this.flower.place(world, random, blockPos2);
                 }
             }

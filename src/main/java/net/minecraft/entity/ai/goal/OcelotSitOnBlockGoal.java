@@ -3,7 +3,7 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
@@ -50,26 +50,17 @@ public class OcelotSitOnBlockGoal extends GoToBlockGoal {
     protected boolean isValidTarget(World world, BlockPos blockPos) {
         if (!world.isAir(blockPos.up())) {
             return false;
-        }
-
-        BlockState blockState = world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        if (block == Blocks.CHEST) {
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
-            if (blockEntity instanceof ChestBlockEntity && ((ChestBlockEntity)blockEntity).viewerCount < 1) {
-                return true;
-            }
         } else {
-            if (block == Blocks.LIT_FURNACE) {
-                return true;
-            }
-
-            if (block == Blocks.BED && blockState.get(BedBlock.PART) != BedBlock.Part.HEAD) {
-                return true;
+            BlockState blockState = world.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            if (block == Blocks.CHEST) {
+                return ChestBlockEntity.getViewerCount(world, blockPos) < 1;
+            } else {
+                return block == Blocks.FURNACE && blockState.get(FurnaceBlock.LIT)
+                    ? true
+                    : block instanceof BedBlock && blockState.get(BedBlock.PART) != BedBlock.Part.HEAD;
             }
         }
-
-        return false;
     }
 }
 

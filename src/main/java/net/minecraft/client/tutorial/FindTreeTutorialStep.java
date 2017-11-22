@@ -12,7 +12,6 @@ import net.minecraft.client.gui.toast.TutorialToast;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -21,7 +20,26 @@ import net.minecraft.world.HitResult;
 
 @Environment(EnvType.CLIENT)
 public class FindTreeTutorialStep implements TutorialStep {
-    private static final Set<Block> TREE_BLOCKS = Sets.newHashSet(Blocks.LOG, Blocks.LOG2, Blocks.LEAVES, Blocks.LEAVES2);
+    private static final Set<Block> TREE_BLOCKS = Sets.newHashSet(
+        Blocks.OAK_LOG,
+        Blocks.SPRUCE_LOG,
+        Blocks.BIRCH_LOG,
+        Blocks.JUNGLE_LOG,
+        Blocks.ACACIA_LOG,
+        Blocks.DARK_OAK_LOG,
+        Blocks.OAK_WOOD,
+        Blocks.SPRUCE_WOOD,
+        Blocks.BIRCH_WOOD,
+        Blocks.JUNGLE_WOOD,
+        Blocks.ACACIA_WOOD,
+        Blocks.DARK_OAK_WOOD,
+        Blocks.OAK_LEAVES,
+        Blocks.SPRUCE_LEAVES,
+        Blocks.BIRCH_LEAVES,
+        Blocks.JUNGLE_LEAVES,
+        Blocks.ACACIA_LEAVES,
+        Blocks.DARK_OAK_LEAVES
+    );
     private static final Text TITLE = new TranslatableText("tutorial.find_tree.title");
     private static final Text DESCRIPTION = new TranslatableText("tutorial.find_tree.description");
     private final Tutorial tutorial;
@@ -92,8 +110,7 @@ public class FindTreeTutorialStep implements TutorialStep {
 
     public static boolean wasPreviouslyCompleted(LocalClientPlayerEntity localClientPlayerEntity) {
         for (Block block : TREE_BLOCKS) {
-            Stat stat = Stats.blockMined(block);
-            if (stat != null && localClientPlayerEntity.getStats().get(stat) > 0) {
+            if (localClientPlayerEntity.getStats().get(Stats.MINED.get(block)) > 0) {
                 return true;
             }
         }

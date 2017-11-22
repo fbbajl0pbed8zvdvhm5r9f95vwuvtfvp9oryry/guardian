@@ -15,7 +15,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -33,61 +32,61 @@ public class BucketItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        boolean bl = this.liquid == Blocks.AIR;
+        boolean bl = this.liquid.defaultState().isAir();
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         HitResult hitResult = this.getUseTarget(world, playerEntity, bl);
         if (hitResult == null) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        if (hitResult.type != HitResult.Type.BLOCK) {
-            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
-        }
-
-        BlockPos blockPos = hitResult.getPos();
-        if (!world.canModify(playerEntity, blockPos)) {
-            return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-        }
-
-        if (bl) {
-            if (!playerEntity.canUseItemOn(blockPos.offset(hitResult.face), hitResult.face, itemStack)) {
+        if (hitResult.type == HitResult.Type.BLOCK) {
+            BlockPos blockPos = hitResult.getPos();
+            if (!world.canModify(playerEntity, blockPos)) {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-            } else {
+            }
+
+            if (bl) {
                 BlockState blockState = world.getBlockState(blockPos);
                 Material material = blockState.getMaterial();
                 if (material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0) {
                     world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
-                    playerEntity.incrementStat(Stats.itemUsed(this));
+                    playerEntity.incrementStat(Stats.USED.get(this));
                     playerEntity.playSound(SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
                     return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.WATER_BUCKET));
                 } else if (material == Material.LAVA && blockState.get(LiquidBlock.LEVEL) == 0) {
                     playerEntity.playSound(SoundEvents.ITEM_BUCKET_FILL_LAVA, 1.0F, 1.0F);
                     world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
-                    playerEntity.incrementStat(Stats.itemUsed(this));
+                    playerEntity.incrementStat(Stats.USED.get(this));
                     return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.LAVA_BUCKET));
+                } else {
+                    return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+                }
+            } else {
+                if (!playerEntity.canUseItemOn(blockPos.offset(hitResult.face), hitResult.face, itemStack)) {
+                    return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+                }
+
+                BlockPlaceContext blockPlaceContext = new BucketItem.C_7355612(world, hitResult, itemStack, playerEntity);
+                BlockPos blockPos2 = blockPlaceContext.getPos();
+                if (!playerEntity.canUseItemOn(blockPos2, hitResult.face, itemStack) || !blockPlaceContext.canPlace()) {
+                    return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+                }
+
+                if (this.place(playerEntity, world, blockPos2)) {
+                    if (playerEntity instanceof ServerPlayerEntity) {
+                        CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
+                    }
+
+                    playerEntity.incrementStat(Stats.USED.get(this));
+                    return !playerEntity.abilities.creativeMode
+                        ? new InteractionResultHolder<>(InteractionResult.SUCCESS, new ItemStack(Items.BUCKET))
+                        : new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
                 } else {
                     return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
                 }
             }
         } else {
-            boolean bl2 = world.getBlockState(blockPos).getBlock().canBeReplaced(world, blockPos);
-            BlockPos blockPos2 = bl2 && hitResult.face == Direction.UP ? blockPos : blockPos.offset(hitResult.face);
-            if (!playerEntity.canUseItemOn(blockPos2, hitResult.face, itemStack)) {
-                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-            }
-
-            if (this.place(playerEntity, world, blockPos2)) {
-                if (playerEntity instanceof ServerPlayerEntity) {
-                    CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
-                }
-
-                playerEntity.incrementStat(Stats.itemUsed(this));
-                return !playerEntity.abilities.creativeMode
-                    ? new InteractionResultHolder<>(InteractionResult.SUCCESS, new ItemStack(Items.BUCKET))
-                    : new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
-            } else {
-                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-            }
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
     }
 
@@ -109,14 +108,14 @@ public class BucketItem extends Item {
     }
 
     public boolean place(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos) {
-        if (this.liquid == Blocks.AIR) {
+        if (this.liquid.defaultState().isAir()) {
             return false;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
         Material material = blockState.getMaterial();
         boolean bl = !material.isSolid();
-        boolean bl2 = blockState.getBlock().canBeReplaced(world, blockPos);
+        boolean bl2 = material.isReplaceable();
         if (!world.isAir(blockPos) && !bl && !bl2) {
             return false;
         }
@@ -148,6 +147,27 @@ public class BucketItem extends Item {
         }
 
         return true;
+    }
+
+    static class C_7355612 extends BlockPlaceContext {
+        public C_7355612(World world, HitResult hitResult, ItemStack itemStack, PlayerEntity playerEntity) {
+            super(
+                world,
+                playerEntity,
+                itemStack,
+                hitResult.getPos(),
+                hitResult.face,
+                (float)(hitResult.facePos.x - hitResult.getPos().getX()),
+                (float)(hitResult.facePos.y - hitResult.getPos().getY()),
+                (float)(hitResult.facePos.z - hitResult.getPos().getZ())
+            );
+            this.replace = this.replace || !world.getBlockState(this.pos).getMaterial().isSolid();
+        }
+
+        @Override
+        public boolean canPlace() {
+            return super.canPlace() || !this.replace && !this.world.getBlockState(this.getPos()).getMaterial().isSolid();
+        }
     }
 }
 

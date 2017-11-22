@@ -12,7 +12,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -313,7 +312,7 @@ public abstract class PlayerEntity extends LivingEntity {
         if (f != this.width || g != this.height) {
             Box box = this.getShape();
             box = new Box(box.minX, box.minY, box.minZ, box.minX + f, box.minY + g, box.minZ + f);
-            if (!this.world.getCollisions(box)) {
+            if (this.world.getCollisions(null, box)) {
                 this.setSize(f, g);
             }
         }
@@ -520,7 +519,7 @@ public abstract class PlayerEntity extends LivingEntity {
         this.setPosition(this.x, this.y, this.z);
         this.velocityY = 0.1F;
         if ("Notch".equals(this.getName())) {
-            this.dropItem(new ItemStack(Items.APPLE, 1), true, false);
+            this.dropItem(new ItemStack(Items.APPLE), true, false);
         }
 
         if (!this.world.getGameRules().getBoolean("keepInventory") && !this.isSpectator()) {
@@ -537,7 +536,7 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         this.incrementStat(Stats.DEATHS);
-        this.clearStat(Stats.TIME_SINCE_DEATH);
+        this.clearStat(Stats.CUSTOM.get(Stats.TIME_SINCE_DEATH));
         this.extinguish();
         this.setFlag(0, false);
     }
@@ -614,7 +613,7 @@ public abstract class PlayerEntity extends LivingEntity {
         ItemStack itemStack2 = this.spawnItem(itemEntity);
         if (bl2) {
             if (!itemStack2.isEmpty()) {
-                this.incrementStat(Stats.itemDropped(itemStack2.getItem()), itemStack.getSize());
+                this.incrementStat(Stats.DROPPED.get(itemStack2.getItem()), itemStack.getSize());
             }
 
             this.incrementStat(Stats.DROPS);
@@ -674,7 +673,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public boolean canMineBlock(BlockState blockState) {
-        return this.inventory.canMineBlock(blockState);
+        return blockState.getMaterial().isToolNotRequired() || this.inventory.canMineBlock(blockState);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -743,7 +742,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1449);
+        nbtCompound.putInt("DataVersion", 1451);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1274,7 +1273,7 @@ public abstract class PlayerEntity extends LivingEntity {
     public void wakeUp(boolean bl, boolean bl2, boolean bl3) {
         this.setSize(0.6F, 1.8F);
         BlockState blockState = this.world.getBlockState(this.sleepingPos);
-        if (this.sleepingPos != null && blockState.getBlock() == Blocks.BED) {
+        if (this.sleepingPos != null && blockState.getBlock() instanceof BedBlock) {
             this.world.setBlockState(this.sleepingPos, blockState.set(BedBlock.OCCUPIED, false), 4);
             BlockPos blockPos = BedBlock.getSpawnPoint(this.world, this.sleepingPos, 0);
             if (blockPos == null) {
@@ -1296,13 +1295,13 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     private boolean checkSleepingPosition() {
-        return this.world.getBlockState(this.sleepingPos).getBlock() == Blocks.BED;
+        return this.world.getBlockState(this.sleepingPos).getBlock() instanceof BedBlock;
     }
 
     @Nullable
     public static BlockPos loadSpawnPoint(World world, BlockPos blockPos, boolean bl) {
         Block block = world.getBlockState(blockPos).getBlock();
-        if (block != Blocks.BED) {
+        if (!(block instanceof BedBlock)) {
             if (!bl) {
                 return null;
             }
@@ -1369,14 +1368,22 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    public void incrementStat(Stat stat) {
+    public void incrementStat(Identifier identifier) {
+        this.incrementStat(Stats.CUSTOM.get(identifier));
+    }
+
+    public void incrementStat(Identifier identifier, int i) {
+        this.incrementStat(Stats.CUSTOM.get(identifier), i);
+    }
+
+    public void incrementStat(Stat<?> stat) {
         this.incrementStat(stat, 1);
     }
 
-    public void incrementStat(Stat stat, int i) {
+    public void incrementStat(Stat<?> stat, int i) {
     }
 
-    public void clearStat(Stat stat) {
+    public void clearStat(Stat<?> stat) {
     }
 
     public int unlockRecipes(Collection<Recipe> collection) {
@@ -1513,10 +1520,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     public void onKill(LivingEntity livingEntity) {
-        Entities.SpawnEggData spawnEggData = Entities.SPAWN_EGG_DATA.get(Entities.getKey(livingEntity));
-        if (spawnEggData != null) {
-            this.incrementStat(spawnEggData.killEntityStat);
-        }
+        this.incrementStat(Stats.KILLED.get((Class<? extends Entity>)livingEntity.getClass()));
     }
 
     @Override
@@ -1600,7 +1604,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public boolean canEat(boolean bl) {
-        return (bl || this.hungerManager.needsFood()) && !this.abilities.invulnerable;
+        return !this.abilities.invulnerable && (bl || this.hungerManager.needsFood());
     }
 
     public boolean needsHealing() {
@@ -1616,13 +1620,9 @@ public abstract class PlayerEntity extends LivingEntity {
             return true;
         }
 
-        if (itemStack.isEmpty()) {
-            return false;
-        }
-
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
         Block block = this.world.getBlockState(blockPos2).getBlock();
-        return itemStack.hasPlaceOnBlockOverride(block) || itemStack.canUseOnBlockInAdventureMode();
+        return itemStack.hasPlaceOnBlockOverride(block);
     }
 
     @Override

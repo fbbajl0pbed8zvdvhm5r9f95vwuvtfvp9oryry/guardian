@@ -6,18 +6,20 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -26,20 +28,20 @@ public class TripwireHookBlock extends Block {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
-    protected static final Box NORTH_SHAPE = new Box(0.3125, 0.0, 0.625, 0.6875, 0.625, 1.0);
-    protected static final Box SOUTH_SHAPE = new Box(0.3125, 0.0, 0.0, 0.6875, 0.625, 0.375);
-    protected static final Box WEST_SHAPE = new Box(0.625, 0.0, 0.3125, 1.0, 0.625, 0.6875);
-    protected static final Box EAST_SHAPE = new Box(0.0, 0.0, 0.3125, 0.375, 0.625, 0.6875);
+    protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.3125, 0.0, 0.625, 0.6875, 0.625, 1.0);
+    protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.3125, 0.0, 0.0, 0.6875, 0.625, 0.375);
+    protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.625, 0.0, 0.3125, 1.0, 0.625, 0.6875);
+    protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.3125, 0.375, 0.625, 0.6875);
 
     public TripwireHookBlock() {
-        super(Material.DECORATION);
+        super(Material.DECORATION, false);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(ATTACHED, false));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setTicksRandomly(true);
     }
 
     @Override
-    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         switch ((Direction)blockState.get(FACING)) {
             case EAST:
             default:
@@ -53,12 +55,6 @@ public class TripwireHookBlock extends Block {
         }
     }
 
-    @Nullable
-    @Override
-    public Box getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return EMPTY_BLOCK_SHAPE;
-    }
-
     @Override
     public boolean isSolidRender(BlockState blockState) {
         return false;
@@ -70,54 +66,46 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
-        Direction direction2 = direction.getOpposite();
-        BlockPos blockPos2 = blockPos.offset(direction2);
-        BlockState blockState = world.getBlockState(blockPos2);
-        boolean bl = isExceptionForAttachment(blockState.getBlock());
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+        Direction direction = blockState.get(FACING);
+        BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
+        BlockState blockState2 = world.getBlockState(blockPos2);
+        boolean bl = isExceptionForAttachment(blockState2.getBlock());
         return !bl
             && direction.getAxis().isHorizontal()
-            && blockState.getFaceShape(world, blockPos2, direction) == FaceShape.SOLID
-            && !blockState.isSignalSource();
+            && blockState2.getFaceShape(world, blockPos2, direction) == FaceShape.SOLID
+            && !blockState2.isSignalSource();
     }
 
     @Override
-    public boolean canBePlaced(World world, BlockPos blockPos) {
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (this.canBePlaced(world, blockPos, direction)) {
-                return true;
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+        return direction.getOpposite() == blockState.get(FACING) && !blockState.getOutlineShape(world, blockPos) ? Blocks.AIR.defaultState() : blockState;
+    }
+
+    @Nullable
+    @Override
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        BlockState blockState = this.defaultState().set(POWERED, false).set(ATTACHED, false);
+        World world = blockPlaceContext.getWorld();
+        BlockPos blockPos = blockPlaceContext.getPos();
+        Direction[] directions = blockPlaceContext.getNearestLookingDirections();
+
+        for (Direction direction : directions) {
+            if (direction.getAxis().isHorizontal()) {
+                Direction direction2 = direction.getOpposite();
+                blockState = blockState.set(FACING, direction2);
+                if (blockState.getOutlineShape(world, blockPos)) {
+                    return blockState;
+                }
             }
         }
 
-        return false;
-    }
-
-    @Override
-    public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        BlockState blockState = this.defaultState().set(POWERED, false).set(ATTACHED, false);
-        if (direction.getAxis().isHorizontal()) {
-            blockState = blockState.set(FACING, direction);
-        }
-
-        return blockState;
+        return null;
     }
 
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
         this.updateState(world, blockPos, blockState, false, false, -1, null);
-    }
-
-    @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (block != this) {
-            if (this.canSurviveOrBreak(world, blockPos, blockState)) {
-                Direction direction = blockState.get(FACING);
-                if (!this.canBePlaced(world, blockPos, direction)) {
-                    this.dropItems(world, blockPos, blockState, 0);
-                    world.removeBlock(blockPos);
-                }
-            }
-        }
     }
 
     public void updateState(World world, BlockPos blockPos, BlockState blockState, boolean bl, boolean bl2, int i, @Nullable BlockState blockState2) {
@@ -181,19 +169,21 @@ public class TripwireHookBlock extends Block {
             for (int l = 1; l < j; l++) {
                 BlockPos blockPos4 = blockPos.offset(direction, l);
                 BlockState blockState5 = blockStates[l];
-                if (blockState5 != null && world.getBlockState(blockPos4).getMaterial() != Material.AIR) {
+                if (blockState5 != null) {
                     world.setBlockState(blockPos4, blockState5.set(ATTACHED, bl5), 3);
+                    if (!world.getBlockState(blockPos4).isAir()) {
+                    }
                 }
             }
         }
     }
 
     @Override
-    public void randomTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
     @Override
-    public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         this.updateState(world, blockPos, blockState, false, true, -1, null);
     }
 
@@ -210,34 +200,26 @@ public class TripwireHookBlock extends Block {
     }
 
     private void updateNeighbors(World world, BlockPos blockPos, Direction direction) {
-        world.updateNeighbors(blockPos, this, false);
-        world.updateNeighbors(blockPos.offset(direction.getOpposite()), this, false);
-    }
-
-    private boolean canSurviveOrBreak(World world, BlockPos blockPos, BlockState blockState) {
-        if (!this.canBePlaced(world, blockPos)) {
-            this.dropItems(world, blockPos, blockState, 0);
-            world.removeBlock(blockPos);
-            return false;
-        } else {
-            return true;
-        }
+        world.updateNeighbors(blockPos, this);
+        world.updateNeighbors(blockPos.offset(direction.getOpposite()), this);
     }
 
     @Override
-    public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
-        boolean bl = blockState.get(ATTACHED);
-        boolean bl2 = blockState.get(POWERED);
-        if (bl || bl2) {
-            this.updateState(world, blockPos, blockState, true, false, -1, null);
-        }
+    public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState.getBlock() != blockState2.getBlock()) {
+            boolean bl = blockState.get(ATTACHED);
+            boolean bl2 = blockState.get(POWERED);
+            if (bl || bl2) {
+                this.updateState(world, blockPos, blockState, true, false, -1, null);
+            }
 
-        if (bl2) {
-            world.updateNeighbors(blockPos, this, false);
-            world.updateNeighbors(blockPos.offset(blockState.get(FACING).getOpposite()), this, false);
-        }
+            if (bl2) {
+                world.updateNeighbors(blockPos, this);
+                world.updateNeighbors(blockPos.offset(blockState.get(FACING).getOpposite()), this);
+            }
 
-        super.onRemoved(world, blockPos, blockState);
+            super.onRemoved(blockState, world, blockPos, blockState2);
+        }
     }
 
     @Override
@@ -263,26 +245,6 @@ public class TripwireHookBlock extends Block {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(i & 3)).set(POWERED, (i & 8) > 0).set(ATTACHED, (i & 4) > 0);
-    }
-
-    @Override
-    public int getMetadataFromState(BlockState blockState) {
-        int i = 0;
-        i |= blockState.get(FACING).getIdHorizontal();
-        if (blockState.get(POWERED)) {
-            i |= 8;
-        }
-
-        if (blockState.get(ATTACHED)) {
-            i |= 4;
-        }
-
-        return i;
     }
 
     @Override

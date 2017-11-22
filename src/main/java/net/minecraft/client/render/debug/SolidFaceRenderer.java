@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FaceShape;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -54,81 +55,85 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
         for (BlockPos blockPos : iterable) {
             BlockState blockState = world.getBlockState(blockPos);
             if (blockState.getBlock() != Blocks.AIR) {
-                Box box = blockState.getOutlineShape(world, blockPos).expand(0.002).moved(-d, -e, -g);
-                double h = box.minX;
-                double i = box.minY;
-                double j = box.minZ;
-                double k = box.maxX;
-                double m = box.maxY;
-                double n = box.maxZ;
-                float o = 1.0F;
-                float p = 0.0F;
-                float q = 0.0F;
-                float r = 0.5F;
-                if (blockState.getFaceShape(world, blockPos, Direction.WEST) == FaceShape.SOLID) {
-                    Tesselator tesselator = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder = tesselator.getBuffer();
-                    bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
-                    bufferBuilder.vertex(h, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder.vertex(h, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder.vertex(h, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder.vertex(h, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    tesselator.end();
-                }
+                VoxelShape voxelShape = blockState.getShape(world, blockPos);
 
-                if (blockState.getFaceShape(world, blockPos, Direction.SOUTH) == FaceShape.SOLID) {
-                    Tesselator tesselator2 = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder2 = tesselator2.getBuffer();
-                    bufferBuilder2.begin(5, DefaultVertexFormat.POSITION_COLOR);
-                    bufferBuilder2.vertex(h, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder2.vertex(h, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder2.vertex(k, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder2.vertex(k, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    tesselator2.end();
-                }
+                for (Box box : voxelShape.getBoundingBoxes()) {
+                    Box box2 = box.move(blockPos).expand(0.002).moved(-d, -e, -g);
+                    double h = box2.minX;
+                    double i = box2.minY;
+                    double j = box2.minZ;
+                    double k = box2.maxX;
+                    double m = box2.maxY;
+                    double n = box2.maxZ;
+                    float o = 1.0F;
+                    float p = 0.0F;
+                    float q = 0.0F;
+                    float r = 0.5F;
+                    if (blockState.getFaceShape(world, blockPos, Direction.WEST) == FaceShape.SOLID) {
+                        Tesselator tesselator = Tesselator.getInstance();
+                        BufferBuilder bufferBuilder = tesselator.getBuffer();
+                        bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                        bufferBuilder.vertex(h, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder.vertex(h, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder.vertex(h, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder.vertex(h, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        tesselator.end();
+                    }
 
-                if (blockState.getFaceShape(world, blockPos, Direction.EAST) == FaceShape.SOLID) {
-                    Tesselator tesselator3 = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder3 = tesselator3.getBuffer();
-                    bufferBuilder3.begin(5, DefaultVertexFormat.POSITION_COLOR);
-                    bufferBuilder3.vertex(k, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder3.vertex(k, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder3.vertex(k, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder3.vertex(k, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    tesselator3.end();
-                }
+                    if (blockState.getFaceShape(world, blockPos, Direction.SOUTH) == FaceShape.SOLID) {
+                        Tesselator tesselator2 = Tesselator.getInstance();
+                        BufferBuilder bufferBuilder2 = tesselator2.getBuffer();
+                        bufferBuilder2.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                        bufferBuilder2.vertex(h, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder2.vertex(h, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder2.vertex(k, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder2.vertex(k, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        tesselator2.end();
+                    }
 
-                if (blockState.getFaceShape(world, blockPos, Direction.NORTH) == FaceShape.SOLID) {
-                    Tesselator tesselator4 = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder4 = tesselator4.getBuffer();
-                    bufferBuilder4.begin(5, DefaultVertexFormat.POSITION_COLOR);
-                    bufferBuilder4.vertex(k, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder4.vertex(k, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder4.vertex(h, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder4.vertex(h, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    tesselator4.end();
-                }
+                    if (blockState.getFaceShape(world, blockPos, Direction.EAST) == FaceShape.SOLID) {
+                        Tesselator tesselator3 = Tesselator.getInstance();
+                        BufferBuilder bufferBuilder3 = tesselator3.getBuffer();
+                        bufferBuilder3.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                        bufferBuilder3.vertex(k, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder3.vertex(k, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder3.vertex(k, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder3.vertex(k, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        tesselator3.end();
+                    }
 
-                if (blockState.getFaceShape(world, blockPos, Direction.DOWN) == FaceShape.SOLID) {
-                    Tesselator tesselator5 = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder5 = tesselator5.getBuffer();
-                    bufferBuilder5.begin(5, DefaultVertexFormat.POSITION_COLOR);
-                    bufferBuilder5.vertex(h, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder5.vertex(k, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder5.vertex(h, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder5.vertex(k, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    tesselator5.end();
-                }
+                    if (blockState.getFaceShape(world, blockPos, Direction.NORTH) == FaceShape.SOLID) {
+                        Tesselator tesselator4 = Tesselator.getInstance();
+                        BufferBuilder bufferBuilder4 = tesselator4.getBuffer();
+                        bufferBuilder4.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                        bufferBuilder4.vertex(k, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder4.vertex(k, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder4.vertex(h, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder4.vertex(h, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        tesselator4.end();
+                    }
 
-                if (blockState.getFaceShape(world, blockPos, Direction.UP) == FaceShape.SOLID) {
-                    Tesselator tesselator6 = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder6 = tesselator6.getBuffer();
-                    bufferBuilder6.begin(5, DefaultVertexFormat.POSITION_COLOR);
-                    bufferBuilder6.vertex(h, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder6.vertex(h, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder6.vertex(k, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    bufferBuilder6.vertex(k, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
-                    tesselator6.end();
+                    if (blockState.getFaceShape(world, blockPos, Direction.DOWN) == FaceShape.SOLID) {
+                        Tesselator tesselator5 = Tesselator.getInstance();
+                        BufferBuilder bufferBuilder5 = tesselator5.getBuffer();
+                        bufferBuilder5.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                        bufferBuilder5.vertex(h, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder5.vertex(k, i, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder5.vertex(h, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder5.vertex(k, i, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        tesselator5.end();
+                    }
+
+                    if (blockState.getFaceShape(world, blockPos, Direction.UP) == FaceShape.SOLID) {
+                        Tesselator tesselator6 = Tesselator.getInstance();
+                        BufferBuilder bufferBuilder6 = tesselator6.getBuffer();
+                        bufferBuilder6.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                        bufferBuilder6.vertex(h, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder6.vertex(h, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder6.vertex(k, m, j).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        bufferBuilder6.vertex(k, m, n).color(1.0F, 0.0F, 0.0F, 0.5F).nextVertex();
+                        tesselator6.end();
+                    }
                 }
             }
         }
