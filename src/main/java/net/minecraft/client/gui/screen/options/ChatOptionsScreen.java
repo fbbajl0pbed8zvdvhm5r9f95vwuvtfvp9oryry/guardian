@@ -76,6 +76,7 @@ public class ChatOptionsScreen extends Screen {
     @Override
     public void close() {
         this.minecraft.options.save();
+        super.close();
     }
 
     @Override

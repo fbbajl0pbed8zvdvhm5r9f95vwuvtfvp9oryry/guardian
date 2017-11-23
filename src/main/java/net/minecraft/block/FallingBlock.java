@@ -27,10 +27,7 @@ public class FallingBlock extends Block {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        if (direction == Direction.DOWN) {
-            world.scheduleTick(blockPos, this, this.getTickRate(world));
-        }
-
+        world.scheduleTick(blockPos, this, this.getTickRate(world));
         return super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
 

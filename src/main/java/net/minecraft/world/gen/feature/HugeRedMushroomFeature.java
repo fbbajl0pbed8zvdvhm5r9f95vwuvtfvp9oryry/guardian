@@ -53,31 +53,27 @@ public class HugeRedMushroomFeature extends Feature {
 
             for (int o = i - 3; o <= i; o++) {
                 int p = o < i ? 2 : 1;
+                int q = p - 2;
 
-                for (int q = -p; q <= p; q++) {
-                    for (int r = -p; r <= p; r++) {
-                        boolean bl = q == -p;
-                        boolean bl2 = q == p;
-                        boolean bl3 = r == -p;
-                        boolean bl4 = r == p;
+                for (int r = -p; r <= p; r++) {
+                    for (int s = -p; s <= p; s++) {
+                        boolean bl = r == -p;
+                        boolean bl2 = r == p;
+                        boolean bl3 = s == -p;
+                        boolean bl4 = s == p;
                         boolean bl5 = bl || bl2;
                         boolean bl6 = bl3 || bl4;
                         if (o >= i || bl5 != bl6) {
-                            mutable.set(blockPos).move(q, o, r);
+                            mutable.set(blockPos).move(r, o, s);
                             if (!world.getBlockState(mutable).isOpaque()) {
-                                boolean bl7 = o >= i - 1;
-                                boolean bl8 = bl || bl6 && q == 1 - p;
-                                boolean bl9 = bl2 || bl6 && q == p - 1;
-                                boolean bl10 = bl3 || bl5 && r == 1 - p;
-                                boolean bl11 = bl4 || bl5 && r == p - 1;
                                 this.setBlockState(
                                     world,
                                     mutable,
-                                    blockState2.set(MushroomBlock.UP, bl7)
-                                        .set(MushroomBlock.WEST, bl8)
-                                        .set(MushroomBlock.EAST, bl9)
-                                        .set(MushroomBlock.NORTH, bl10)
-                                        .set(MushroomBlock.SOUTH, bl11)
+                                    blockState2.set(MushroomBlock.UP, o >= i - 1)
+                                        .set(MushroomBlock.WEST, r < -q)
+                                        .set(MushroomBlock.EAST, r > q)
+                                        .set(MushroomBlock.NORTH, s < -q)
+                                        .set(MushroomBlock.SOUTH, s > q)
                                 );
                             }
                         }
@@ -87,8 +83,8 @@ public class HugeRedMushroomFeature extends Feature {
 
             BlockState blockState3 = Blocks.MUSHROOM_STEM.defaultState().set(MushroomBlock.UP, false).set(MushroomBlock.DOWN, false);
 
-            for (int s = 0; s < i; s++) {
-                mutable.set(blockPos).move(Direction.UP, s);
+            for (int t = 0; t < i; t++) {
+                mutable.set(blockPos).move(Direction.UP, t);
                 if (!world.getBlockState(mutable).isOpaque()) {
                     this.setBlockState(world, mutable, blockState3);
                 }

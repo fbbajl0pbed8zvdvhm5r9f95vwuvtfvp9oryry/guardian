@@ -7,6 +7,7 @@ public enum References implements TypeReference {
     BLOCK_ENTITY,
     ENTITY,
     ITEM_INSTANCE,
+    HOTBAR,
     OPTIONS,
     STRUCTURE,
     BLOCK_STATE,

@@ -27,7 +27,7 @@ public class NoteBlock extends Block {
 
     public NoteBlock() {
         super(Material.WOOD);
-        this.setDefaultState(this.stateDefinition.any().set(INSTRUMENT, NoteBlock.C_44753409.HARP).set(NOTE, 0).set(POWERED, true));
+        this.setDefaultState(this.stateDefinition.any().set(INSTRUMENT, NoteBlock.C_44753409.HARP).set(NOTE, 0).set(POWERED, false));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 

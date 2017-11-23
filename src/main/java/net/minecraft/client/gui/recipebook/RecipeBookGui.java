@@ -269,17 +269,13 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
 
                     this.ghostRecipe.clear();
                     this.minecraft.interactionManager.placeRecipe(this.minecraft.player.menu.networkId, recipe, Screen.isShiftDown(), this.minecraft.player);
-                    if (!this.isOffset() && i == 0) {
+                    if (!this.isOffset()) {
                         this.setGuiOpen(false);
                     }
                 }
 
                 return true;
             } else {
-                if (i != 0) {
-                    return false;
-                }
-
                 if (this.searchField.mouseClicked(d, e, i)) {
                     return true;
                 }
@@ -288,7 +284,6 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
                     boolean bl = !this.recipeBook.isFilteringCraftable();
                     this.recipeBook.setFilteringCraftable(bl);
                     this.filterButton.setToggled(bl);
-                    this.filterButton.playClickSound(this.minecraft.getSoundManager());
                     this.sendUpdate();
                     this.updateCollections(false);
                     return true;
@@ -297,7 +292,6 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
                 for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
                     if (recipeBookTabButton.mouseClicked(d, e, i)) {
                         if (this.selectedTabButton != recipeBookTabButton) {
-                            recipeBookTabButton.playClickSound(this.minecraft.getSoundManager());
                             this.selectedTabButton.setToggled(false);
                             this.selectedTabButton = recipeBookTabButton;
                             this.selectedTabButton.setToggled(true);

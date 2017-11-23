@@ -25,7 +25,7 @@ import net.minecraft.world.WorldView;
 public class TrapdoorBlock extends HorizontalFacingBlock {
     public static final BooleanProperty OPEN = BooleanProperty.of("open");
     public static final EnumProperty<TrapdoorBlock.Half> HALF = EnumProperty.of("half", TrapdoorBlock.Half.class);
-    public static final BooleanProperty POWERED = BooleanProperty.of("powerered");
+    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.1875, 1.0, 1.0);
     protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0);
     protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875);

@@ -227,7 +227,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
     public boolean skipGameRender;
     public HitResult crosshairTarget;
     public GameOptions options;
-    public HotbarManager hotbarManager;
+    private HotbarManager hotbarManager;
     public MouseHandler mouseHandler;
     public KeyboardHandler keyboardHandler;
     public final File gameDir;
@@ -308,9 +308,15 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
 
         Bootstrap.init();
         KeyBindingText.KEY_RESOLVER = KeyBinding::createNameSupplier;
-        this.dfu = DataFixes.createDataFixerUpper();
+        this.dfu = this.m_14817673();
         this.toasts = new ToastGui(this);
         this.tutorial = new Tutorial(this);
+    }
+
+    private DataFixerUpper m_14817673() {
+        DataFixerUpper dataFixerUpper = DataFixes.createDataFixerUpper();
+        HotbarManager.m_49158146(dataFixerUpper);
+        return dataFixerUpper;
     }
 
     public void run() {
@@ -1026,6 +1032,10 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
                                             this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
                                         }
 
+                                        return;
+                                    }
+
+                                    if (interactionResult == InteractionResult.FAIL) {
                                         return;
                                     }
                                 }
@@ -2109,6 +2119,10 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
 
     public Identifier m_12295563() {
         return this.f_67578271;
+    }
+
+    public HotbarManager getHotbarManager() {
+        return this.hotbarManager;
     }
 }
 

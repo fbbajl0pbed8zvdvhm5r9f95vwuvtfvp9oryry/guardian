@@ -34,7 +34,7 @@ import net.minecraft.world.WorldView;
 public class CauldronBlock extends Block {
     public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 3);
     protected static final VoxelShape INSIDE_SHAPE = VoxelShapes.block(0.125, 0.3125, 0.125, 0.875, 1.0, 0.875);
-    protected static final VoxelShape SHAPE = VoxelShapes.join(FULL_BLOCK_SHAPE, INSIDE_SHAPE, BooleanOp.ONLY_FIRST);
+    protected static final VoxelShape SHAPE = VoxelShapes.join(VoxelShapes.block(), INSIDE_SHAPE, BooleanOp.ONLY_FIRST);
 
     public CauldronBlock() {
         super(Material.IRON, MapColor.STONE);

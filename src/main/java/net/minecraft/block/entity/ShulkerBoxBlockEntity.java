@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.piston.PistonMoveBehavior;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MoverType;
@@ -92,7 +93,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
     }
 
     public Box getShape(Direction direction) {
-        return Block.FULL_BLOCK_SHAPE
+        return VoxelShapes.block()
             .bounds()
             .expanded(
                 0.5F * this.getProgress(1.0F) * direction.getOffsetX(),

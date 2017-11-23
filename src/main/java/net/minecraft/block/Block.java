@@ -62,7 +62,6 @@ public class Block {
     private static final Identifier AIR_KEY = new Identifier("air");
     public static final DefaultedIdRegistry<Identifier, Block> REGISTRY = new DefaultedIdRegistry<>(AIR_KEY);
     public static final Id2ObjectBiMap<BlockState> STATE_REGISTRY = new Id2ObjectBiMap<>();
-    public static final VoxelShape FULL_BLOCK_SHAPE = VoxelShapes.block();
     private static final EnumMap<Direction, VoxelShape> f_00356802 = Maps.newEnumMap(Direction.class);
     private CreativeModeTab creativeModeTab;
     protected int opacity;
@@ -187,7 +186,6 @@ public class Block {
         if (blockState2 != blockState) {
             if (blockState2.isAir()) {
                 if (!world.isClient) {
-                    LOGGER.debug("client: {} @ {} - Destroy: {} from {}", world.isClient, world.getTime(), blockPos, blockState);
                     world.breakBlock(blockPos, !world.isClient);
                 }
             } else {
@@ -1935,7 +1933,7 @@ public class Block {
         register("green_carpet", new CarpetBlock(DyeColor.GREEN).setStrength(0.1F).setSounds(BlockSounds.CLOTH).setCreativeModeTab(CreativeModeTab.DECORATIONS));
         register("red_carpet", new CarpetBlock(DyeColor.RED).setStrength(0.1F).setSounds(BlockSounds.CLOTH).setCreativeModeTab(CreativeModeTab.DECORATIONS));
         register("black_carpet", new CarpetBlock(DyeColor.BLACK).setStrength(0.1F).setSounds(BlockSounds.CLOTH).setCreativeModeTab(CreativeModeTab.DECORATIONS));
-        register("hardened_clay", new HardenedClayBlock().setStrength(1.25F).setBlastResistance(7.0F).setSounds(BlockSounds.STONE));
+        register("terracotta", new HardenedClayBlock().setStrength(1.25F).setBlastResistance(7.0F).setSounds(BlockSounds.STONE));
         register(
             "coal_block",
             new Block(Material.STONE, MapColor.BLACK)
@@ -2300,13 +2298,13 @@ public class Block {
         register("spruce_fence_gate", new FenceGateBlock(block4.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
         register("birch_fence_gate", new FenceGateBlock(block5.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
         register("jungle_fence_gate", new FenceGateBlock(block6.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
-        register("dark_oak_fence_gate", new FenceGateBlock(block8.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
         register("acacia_fence_gate", new FenceGateBlock(block7.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
+        register("dark_oak_fence_gate", new FenceGateBlock(block8.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
         register("spruce_fence", new FenceBlock(Material.WOOD, block4.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
         register("birch_fence", new FenceBlock(Material.WOOD, block5.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
         register("jungle_fence", new FenceBlock(Material.WOOD, block6.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
-        register("dark_oak_fence", new FenceBlock(Material.WOOD, block8.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
         register("acacia_fence", new FenceBlock(Material.WOOD, block7.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
+        register("dark_oak_fence", new FenceBlock(Material.WOOD, block8.mapColor).setStrength(2.0F).setBlastResistance(5.0F).setSounds(BlockSounds.WOOD));
         register("spruce_door", new DoorBlock(Material.WOOD, MapColor.IRON).setStrength(3.0F).setSounds(BlockSounds.WOOD).disableStats());
         register("birch_door", new DoorBlock(Material.WOOD, MapColor.IRON).setStrength(3.0F).setSounds(BlockSounds.WOOD).disableStats());
         register("jungle_door", new DoorBlock(Material.WOOD, MapColor.IRON).setStrength(3.0F).setSounds(BlockSounds.WOOD).disableStats());

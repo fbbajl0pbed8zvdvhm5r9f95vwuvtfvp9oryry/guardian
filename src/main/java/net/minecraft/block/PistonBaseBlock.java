@@ -67,7 +67,7 @@ public class PistonBaseBlock extends FacingBlock {
                     return EAST_SHAPE;
             }
         } else {
-            return FULL_BLOCK_SHAPE;
+            return VoxelShapes.block();
         }
     }
 
@@ -196,11 +196,14 @@ public class PistonBaseBlock extends FacingBlock {
                     }
                 }
 
-                if (!bl2
-                    && !blockState2.isAir()
-                    && canMoveBlock(blockState2, world, blockPos2, direction.getOpposite(), false, direction)
-                    && (blockState2.getPistonMoveBehavior() == PistonMoveBehavior.NORMAL || block == Blocks.PISTON || block == Blocks.STICKY_PISTON)) {
-                    this.move(world, blockPos, direction, false);
+                if (!bl2) {
+                    if (blockState2.isAir()
+                        || !canMoveBlock(blockState2, world, blockPos2, direction.getOpposite(), false, direction)
+                        || blockState2.getPistonMoveBehavior() != PistonMoveBehavior.NORMAL && block != Blocks.PISTON && block != Blocks.STICKY_PISTON) {
+                        world.removeBlock(blockPos.offset(direction));
+                    } else {
+                        this.move(world, blockPos, direction, false);
+                    }
                 }
             } else {
                 world.removeBlock(blockPos.offset(direction));

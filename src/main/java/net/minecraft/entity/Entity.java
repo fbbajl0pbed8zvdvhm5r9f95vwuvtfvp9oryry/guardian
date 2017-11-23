@@ -571,7 +571,7 @@ public abstract class Entity implements CommandSource {
                 }
             }
 
-            VoxelShape voxelShape = this.world.m_96987242(this, this.getShape().expanded(d, e, f));
+            VoxelShape voxelShape = this.world.m_27291545(this, this.getShape(), d, e, f);
             Box box = this.getShape();
             if (e != 0.0) {
                 e = VoxelShapes.m_84966497(Direction.Axis.Y, this.getShape(), voxelShape, e);
@@ -602,7 +602,7 @@ public abstract class Entity implements CommandSource {
                 d = q;
                 e = this.stepHeight;
                 f = s;
-                VoxelShape voxelShape2 = this.world.m_96987242(this, this.getShape().expanded(d, e, f));
+                VoxelShape voxelShape2 = this.world.m_27291545(this, this.getShape(), d, e, f);
                 Box box3 = this.getShape();
                 Box box4 = box3.expanded(d, 0.0, f);
                 double x = VoxelShapes.m_84966497(Direction.Axis.Y, box4, voxelShape2, e);

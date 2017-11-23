@@ -3,7 +3,6 @@ package net.minecraft.block.entity;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.PistonHeadBlock;
@@ -221,7 +220,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
 
     private void moveEntity(Entity entity, Direction direction, double d) {
         Box box = entity.getShape();
-        Box box2 = Block.FULL_BLOCK_SHAPE.bounds().move(this.pos);
+        Box box2 = VoxelShapes.block().bounds().move(this.pos);
         if (box.intersects(box2)) {
             Direction direction2 = direction.getOpposite();
             double e = this.getEntityMovement(box2, direction2, box) + 0.01;
