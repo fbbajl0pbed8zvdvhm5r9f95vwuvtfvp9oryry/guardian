@@ -9,7 +9,9 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -92,6 +94,11 @@ public class BushBlock extends PlantBlock {
 
     protected void dropItems(BlockState blockState, World world, BlockPos blockPos, ItemStack itemStack) {
         blockState.dropItems(world, blockPos, 0);
+    }
+
+    @Override
+    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return blockState.get(HALF) == BushBlock.Half.LOWER ? super.getDropItem(blockState, world, blockPos, i) : Items.AIR;
     }
 
     @Override

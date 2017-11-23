@@ -145,18 +145,19 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
     }
 
     private void playSound(SoundEvent soundEvent) {
-        int i = this.pos.getX();
-        int j = this.pos.getY();
-        int k = this.pos.getZ();
-        double d = i + 0.5;
-        double e = k + 0.5;
-        if (this.getBlockState().get(ChestBlock.TYPE) != ChestBlock.C_5106905.f_7299590) {
-            Direction direction = ChestBlock.getConnectedDirection(this.getBlockState());
-            d += direction.getOffsetX() * 0.5;
-            e += direction.getOffsetZ() * 0.5;
-        }
+        ChestBlock.C_5106905 c_5106905 = this.getBlockState().get(ChestBlock.TYPE);
+        if (c_5106905 != ChestBlock.C_5106905.f_7231467) {
+            double d = this.pos.getX() + 0.5;
+            double e = this.pos.getY() + 0.5;
+            double f = this.pos.getZ() + 0.5;
+            if (c_5106905 == ChestBlock.C_5106905.f_5860423) {
+                Direction direction = ChestBlock.getConnectedDirection(this.getBlockState());
+                d += direction.getOffsetX() * 0.5;
+                f += direction.getOffsetZ() * 0.5;
+            }
 
-        this.world.playSound(null, d, j + 0.5, e, soundEvent, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(null, d, e, f, soundEvent, SoundCategory.BLOCKS, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+        }
     }
 
     @Override

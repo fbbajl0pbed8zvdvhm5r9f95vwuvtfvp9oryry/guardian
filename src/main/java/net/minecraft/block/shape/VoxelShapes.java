@@ -95,7 +95,7 @@ public final class VoxelShapes {
 
     private static int findBits(double d, double e) {
         if (!(d < -1.0E-7) && !(e > 1.0000001)) {
-            for (int i = 0; i <= 10; i++) {
+            for (int i = 0; i <= 3; i++) {
                 double f = d * (1 << i);
                 double g = e * (1 << i);
                 boolean bl = Math.abs(f - Math.floor(f)) < 1.0E-7;
@@ -138,9 +138,17 @@ public final class VoxelShapes {
             return bl ? voxelShape : empty();
         }
 
-        IndexMerger indexMerger = createIndexMerger(voxelShape.getCoordinates(Direction.Axis.X), voxelShape2.getCoordinates(Direction.Axis.X), bl, bl2);
-        IndexMerger indexMerger2 = createIndexMerger(voxelShape.getCoordinates(Direction.Axis.Y), voxelShape2.getCoordinates(Direction.Axis.Y), bl, bl2);
-        IndexMerger indexMerger3 = createIndexMerger(voxelShape.getCoordinates(Direction.Axis.Z), voxelShape2.getCoordinates(Direction.Axis.Z), bl, bl2);
+        IndexMerger indexMerger = createIndexMerger(1, voxelShape.getCoordinates(Direction.Axis.X), voxelShape2.getCoordinates(Direction.Axis.X), bl, bl2);
+        IndexMerger indexMerger2 = createIndexMerger(
+            indexMerger.size() - 1, voxelShape.getCoordinates(Direction.Axis.Y), voxelShape2.getCoordinates(Direction.Axis.Y), bl, bl2
+        );
+        IndexMerger indexMerger3 = createIndexMerger(
+            (indexMerger.size() - 1) * (indexMerger2.size() - 1),
+            voxelShape.getCoordinates(Direction.Axis.Z),
+            voxelShape2.getCoordinates(Direction.Axis.Z),
+            bl,
+            bl2
+        );
         BitSetVoxelSet bitSetVoxelSet = BitSetVoxelSet.join(voxelShape.voxels, voxelShape2.voxels, indexMerger, indexMerger2, indexMerger3, booleanOp);
         return indexMerger instanceof DiscreteCubeMerger && indexMerger2 instanceof DiscreteCubeMerger && indexMerger3 instanceof DiscreteCubeMerger
             ? new CubeVoxelShape(bitSetVoxelSet, 0, 0, 0, indexMerger.size() - 1, indexMerger2.size() - 1, indexMerger3.size() - 1)
@@ -162,9 +170,17 @@ public final class VoxelShapes {
 
         boolean bl = booleanOp.apply(true, false);
         boolean bl2 = booleanOp.apply(false, true);
-        IndexMerger indexMerger = createIndexMerger(voxelShape.getCoordinates(Direction.Axis.X), voxelShape2.getCoordinates(Direction.Axis.X), bl, bl2);
-        IndexMerger indexMerger2 = createIndexMerger(voxelShape.getCoordinates(Direction.Axis.Y), voxelShape2.getCoordinates(Direction.Axis.Y), bl, bl2);
-        IndexMerger indexMerger3 = createIndexMerger(voxelShape.getCoordinates(Direction.Axis.Z), voxelShape2.getCoordinates(Direction.Axis.Z), bl, bl2);
+        IndexMerger indexMerger = createIndexMerger(1, voxelShape.getCoordinates(Direction.Axis.X), voxelShape2.getCoordinates(Direction.Axis.X), bl, bl2);
+        IndexMerger indexMerger2 = createIndexMerger(
+            indexMerger.size() - 1, voxelShape.getCoordinates(Direction.Axis.Y), voxelShape2.getCoordinates(Direction.Axis.Y), bl, bl2
+        );
+        IndexMerger indexMerger3 = createIndexMerger(
+            (indexMerger.size() - 1) * (indexMerger2.size() - 1),
+            voxelShape.getCoordinates(Direction.Axis.Z),
+            voxelShape2.getCoordinates(Direction.Axis.Z),
+            bl,
+            bl2
+        );
         return matchesAnywhere(indexMerger, indexMerger2, indexMerger3, voxelShape.voxels, voxelShape2.voxels, booleanOp);
     }
 
@@ -266,13 +282,13 @@ public final class VoxelShapes {
             && !overlap(new SliceShape(voxelShape3, axis, voxelShape3.voxels.size(axis) - 1), new SliceShape(voxelShape4, axis, 0), booleanOp);
     }
 
-    private static IndexMerger createIndexMerger(DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
+    private static IndexMerger createIndexMerger(int i, DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
         if (doubleList instanceof CubePointRange && doubleList2 instanceof CubePointRange) {
-            int i = doubleList.size() - 1;
-            int j = doubleList2.size() - 1;
-            long l = lcm(i, j);
-            if (l < 1024L) {
-                return new DiscreteCubeMerger(i, j);
+            int j = doubleList.size() - 1;
+            int k = doubleList2.size() - 1;
+            long l = lcm(j, k);
+            if (i * l <= 256L) {
+                return new DiscreteCubeMerger(j, k);
             }
         }
 

@@ -7266,7 +7266,7 @@ public class C_2770879 {
         m_1188500(2749, "{Name:'minecraft:green_carpet'}", "{Name:'minecraft:carpet',Properties:{color:'green'}}");
         m_1188500(2750, "{Name:'minecraft:red_carpet'}", "{Name:'minecraft:carpet',Properties:{color:'red'}}");
         m_1188500(2751, "{Name:'minecraft:black_carpet'}", "{Name:'minecraft:carpet',Properties:{color:'black'}}");
-        m_1188500(2752, "{Name:'minecraft:hardened_clay'}", "{Name:'minecraft:hardened_clay'}");
+        m_1188500(2752, "{Name:'minecraft:terracotta'}", "{Name:'minecraft:hardened_clay'}");
         m_1188500(2768, "{Name:'minecraft:coal_block'}", "{Name:'minecraft:coal_block'}");
         m_1188500(2784, "{Name:'minecraft:packed_ice'}", "{Name:'minecraft:packed_ice'}");
         m_1188500(

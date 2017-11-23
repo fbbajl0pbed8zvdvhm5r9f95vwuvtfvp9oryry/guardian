@@ -52,7 +52,7 @@ public class EditWorldScreen extends Screen {
                 Utils.getOS().openFile(worldStorageSource.getFile(EditWorldScreen.this.worldName, "icon.png").getParentFile());
             }
         });
-        this.buttons.add(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 72 + 5, I18n.translate("selectWorld.edit.backup")) {
+        this.addButton(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 72 + 5, I18n.translate("selectWorld.edit.backup")) {
             @Override
             public void click(double d, double e) {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
@@ -60,7 +60,7 @@ public class EditWorldScreen extends Screen {
                 EditWorldScreen.this.minecraft.openScreen(EditWorldScreen.this.parent);
             }
         });
-        this.buttons.add(new ButtonWidget(6, this.width / 2 - 100, this.height / 4 + 96 + 5, I18n.translate("selectWorld.edit.backupFolder")) {
+        this.addButton(new ButtonWidget(6, this.width / 2 - 100, this.height / 4 + 96 + 5, I18n.translate("selectWorld.edit.backupFolder")) {
             @Override
             public void click(double d, double e) {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();

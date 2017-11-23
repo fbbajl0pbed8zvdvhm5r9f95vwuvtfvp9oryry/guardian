@@ -105,7 +105,8 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
             Direction direction2 = blockState.get(FACING);
             boolean bl;
             if (((ShulkerBoxBlockEntity)blockEntity).getAnimationStage() == ShulkerBoxBlockEntity.AnimationStage.CLOSED) {
-                Box box = FULL_BLOCK_SHAPE.bounds()
+                Box box = VoxelShapes.block()
+                    .bounds()
                     .expanded(0.5F * direction2.getOffsetX(), 0.5F * direction2.getOffsetY(), 0.5F * direction2.getOffsetZ())
                     .shrink(direction2.getOffsetX(), direction2.getOffsetY(), direction2.getOffsetZ());
                 bl = world.getCollisions(null, box.move(blockPos.offset(direction2)));
@@ -224,7 +225,15 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     @Override
     public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
-        return blockEntity instanceof ShulkerBoxBlockEntity ? VoxelShapes.block(((ShulkerBoxBlockEntity)blockEntity).getShape(blockState)) : FULL_BLOCK_SHAPE;
+        return blockEntity instanceof ShulkerBoxBlockEntity
+            ? VoxelShapes.block(((ShulkerBoxBlockEntity)blockEntity).getShape(blockState))
+            : VoxelShapes.block();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return VoxelShapes.empty();
     }
 
     @Override

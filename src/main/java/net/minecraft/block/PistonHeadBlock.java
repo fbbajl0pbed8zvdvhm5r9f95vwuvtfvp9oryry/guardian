@@ -144,7 +144,7 @@ public class PistonHeadBlock extends FacingBlock {
 
     @Override
     public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos.offset(blockState.get(FACING))).getBlock();
+        Block block = world.getBlockState(blockPos.offset(blockState.get(FACING).getOpposite())).getBlock();
         return block == Blocks.PISTON || block == Blocks.STICKY_PISTON;
     }
 

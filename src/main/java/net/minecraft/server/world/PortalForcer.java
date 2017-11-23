@@ -174,7 +174,7 @@ public class PortalForcer {
             for (int s = l - 16; s <= l + 16; s++) {
                 double f = s + 0.5 - entity.z;
 
-                label296:
+                label279:
                 for (int t = this.world.getDimensionHeight() - 1; t >= 0; t--) {
                     if (this.world.isAir(mutable.set(r, t, s))) {
                         while (t > 0 && this.world.isAir(mutable.set(r, t - 1, s))) {
@@ -197,7 +197,7 @@ public class PortalForcer {
                                         int cb = s + (y - 1) * w - x * v;
                                         mutable.set(ab, bb, cb);
                                         if (z < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || z >= 0 && !this.world.isAir(mutable)) {
-                                            continue label296;
+                                            continue label279;
                                         }
                                     }
                                 }
@@ -225,7 +225,7 @@ public class PortalForcer {
                 for (int fb = l - 16; fb <= l + 16; fb++) {
                     double gb = fb + 0.5 - entity.z;
 
-                    label233:
+                    label216:
                     for (int hb = this.world.getDimensionHeight() - 1; hb >= 0; hb--) {
                         if (this.world.isAir(mutable.set(db, hb, fb))) {
                             while (hb > 0 && this.world.isAir(mutable.set(db, hb - 1, fb))) {
@@ -243,7 +243,7 @@ public class PortalForcer {
                                         int pb = fb + (lb - 1) * kb;
                                         mutable.set(nb, ob, pb);
                                         if (mb < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || mb >= 0 && !this.world.isAir(mutable)) {
-                                            continue label233;
+                                            continue label216;
                                         }
                                     }
                                 }
@@ -286,33 +286,28 @@ public class PortalForcer {
                         int cc = ub + ac;
                         int dc = vb + (zb - 1) * xb - yb * wb;
                         boolean bl = ac < 0;
-                        this.world.setBlockState(new BlockPos(bc, cc, dc), bl ? Blocks.OBSIDIAN.defaultState() : Blocks.AIR.defaultState());
+                        mutable.set(bc, cc, dc);
+                        this.world.setBlockState(mutable, bl ? Blocks.OBSIDIAN.defaultState() : Blocks.AIR.defaultState());
                     }
+                }
+            }
+        }
+
+        for (int ec = -1; ec < 3; ec++) {
+            for (int fc = -1; fc < 4; fc++) {
+                if (ec == -1 || ec == 2 || fc == -1 || fc == 3) {
+                    mutable.set(tb + ec * wb, ub + fc, vb + ec * xb);
+                    this.world.setBlockState(mutable, Blocks.OBSIDIAN.defaultState(), 3);
                 }
             }
         }
 
         BlockState blockState = PORTAL_BLOCK.defaultState().set(PortalBlock.AXIS, wb == 0 ? Direction.Axis.Z : Direction.Axis.X);
 
-        for (int ec = 0; ec < 4; ec++) {
-            for (int fc = 0; fc < 4; fc++) {
-                for (int gc = -1; gc < 4; gc++) {
-                    int hc = tb + (fc - 1) * wb;
-                    int ic = ub + gc;
-                    int jc = vb + (fc - 1) * xb;
-                    boolean bl2 = fc == 0 || fc == 3 || gc == -1 || gc == 3;
-                    this.world.setBlockState(new BlockPos(hc, ic, jc), bl2 ? Blocks.OBSIDIAN.defaultState() : blockState, 2);
-                }
-            }
-
-            for (int kc = 0; kc < 4; kc++) {
-                for (int lc = -1; lc < 4; lc++) {
-                    int mc = tb + (kc - 1) * wb;
-                    int nc = ub + lc;
-                    int oc = vb + (kc - 1) * xb;
-                    BlockPos blockPos = new BlockPos(mc, nc, oc);
-                    this.world.updateNeighbors(blockPos, this.world.getBlockState(blockPos).getBlock());
-                }
+        for (int gc = 0; gc < 2; gc++) {
+            for (int hc = 0; hc < 3; hc++) {
+                mutable.set(tb + gc * wb, ub + hc, vb + gc * xb);
+                this.world.setBlockState(mutable, blockState, 18);
             }
         }
 

@@ -4,7 +4,6 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BushBlock;
-import net.minecraft.block.TallFlowerBlock;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -13,7 +12,7 @@ public class DoublePlantFeature extends Feature {
     private BushBlock variant;
 
     public void setVariant(Block block) {
-        if (block instanceof TallFlowerBlock) {
+        if (block instanceof BushBlock) {
             this.variant = (BushBlock)block;
         }
     }

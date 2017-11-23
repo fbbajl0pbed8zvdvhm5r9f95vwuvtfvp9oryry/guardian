@@ -48,6 +48,10 @@ public class FarmlandBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        if (!blockState.getOutlineShape(world, blockPos)) {
+            setDirt(world, blockPos);
+        }
+
         int i = blockState.get(MOISTURE);
         if (!isNearWater(world, blockPos) && !world.isRaining(blockPos.up())) {
             if (i > 0) {

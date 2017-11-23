@@ -97,7 +97,7 @@ public abstract class ButtonWidget extends GuiElement implements GuiEventListene
     @Override
     public boolean mouseClicked(double d, double e, int i) {
         if (i == 0) {
-            boolean bl = this.isMouseOver(Minecraft.getInstance(), d, e);
+            boolean bl = this.isMouseOver(d, e);
             if (bl) {
                 this.playClickSound(Minecraft.getInstance().getSoundManager());
                 this.click(d, e);
@@ -128,7 +128,7 @@ public abstract class ButtonWidget extends GuiElement implements GuiEventListene
         }
     }
 
-    private boolean isMouseOver(Minecraft minecraft, double d, double e) {
+    protected boolean isMouseOver(double d, double e) {
         return this.active && this.visible && d >= this.x && e >= this.y && d < this.x + this.width && e < this.y + this.height;
     }
 

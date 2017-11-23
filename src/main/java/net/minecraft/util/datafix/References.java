@@ -7,6 +7,7 @@ public enum References implements TypeReference {
     BLOCK_ENTITY,
     ENTITY,
     ITEM_INSTANCE,
+    f_7743046,
     OPTIONS,
     STRUCTURE,
     f_0671132,

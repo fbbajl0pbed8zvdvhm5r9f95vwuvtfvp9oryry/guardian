@@ -142,15 +142,13 @@ public class RecipeBookPage {
 
             return true;
         } else {
-            if (this.forwardButton.mouseClicked(d, e, i) && i == 0) {
-                this.forwardButton.playClickSound(this.minecraft.getSoundManager());
+            if (this.forwardButton.mouseClicked(d, e, i)) {
                 this.currentPage++;
                 this.updateButtons();
                 return true;
             }
 
-            if (this.backwardButton.mouseClicked(d, e, i) && i == 0) {
-                this.backwardButton.playClickSound(this.minecraft.getSoundManager());
+            if (this.backwardButton.mouseClicked(d, e, i)) {
                 this.currentPage--;
                 this.updateButtons();
                 return true;
@@ -158,11 +156,10 @@ public class RecipeBookPage {
 
             for (RecipeButton recipeButton : this.buttons) {
                 if (recipeButton.mouseClicked(d, e, i)) {
-                    recipeButton.playClickSound(this.minecraft.getSoundManager());
                     if (i == 0) {
                         this.lastClickedRecipe = recipeButton.getRecipe();
                         this.lastClickedRecipeCollection = recipeButton.getRecipes();
-                    } else if (!this.overlay.isVisible() && !recipeButton.isOnlyOption()) {
+                    } else if (i == 1 && !this.overlay.isVisible() && !recipeButton.isOnlyOption()) {
                         this.overlay
                             .init(
                                 this.minecraft,

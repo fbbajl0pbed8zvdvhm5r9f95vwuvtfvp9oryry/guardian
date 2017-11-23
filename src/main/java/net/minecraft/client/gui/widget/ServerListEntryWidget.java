@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.widget;
 
+import com.google.common.hash.Hashing;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import java.net.UnknownHostException;
 import java.nio.Buffer;
@@ -47,7 +48,7 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
         this.screen = multiplayerScreen;
         this.entry = serverListEntry;
         this.minecraft = Minecraft.getInstance();
-        this.iconIdentifier = new Identifier("servers/" + serverListEntry.ip + "/icon");
+        this.iconIdentifier = new Identifier("servers/" + Hashing.sha1().hashUnencodedChars(serverListEntry.ip) + "/icon");
         this.iconTexture = (DynamicTexture)this.minecraft.getTextureManager().get(this.iconIdentifier);
     }
 
@@ -76,8 +77,8 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
             });
         }
 
-        boolean bl2 = this.entry.protocol > 346;
-        boolean bl3 = this.entry.protocol < 346;
+        boolean bl2 = this.entry.protocol > 347;
+        boolean bl3 = this.entry.protocol < 347;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, n + 32 + 3, m + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, i - 32 - 2);

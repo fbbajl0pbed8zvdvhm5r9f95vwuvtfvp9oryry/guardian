@@ -155,7 +155,7 @@ public class ItemEntity extends Entity {
 
         if (itemEntity.isAlive() && this.isAlive()) {
             ItemStack itemStack = this.getItem();
-            ItemStack itemStack2 = itemEntity.getItem();
+            ItemStack itemStack2 = itemEntity.getItem().copy();
             if (this.pickUpDelay == 32767 || itemEntity.pickUpDelay == 32767) {
                 return false;
             }

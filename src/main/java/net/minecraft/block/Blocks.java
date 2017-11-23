@@ -915,7 +915,7 @@ public class Blocks {
         GREEN_CARPET = getOrThrow("green_carpet");
         RED_CARPET = getOrThrow("red_carpet");
         BLACK_CARPET = getOrThrow("black_carpet");
-        HARDENED_CLAY = getOrThrow("hardened_clay");
+        HARDENED_CLAY = getOrThrow("terracotta");
         COAL_BLOCK = getOrThrow("coal_block");
         PACKED_ICE = getOrThrow("packed_ice");
         ACACIA_STAIRS = getOrThrow("acacia_stairs");

@@ -11,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -545,7 +546,7 @@ public class StructureBlockScreen extends Screen {
     public void render(int i, int j, float f) {
         this.renderBackground();
         StructureBlockEntity.Mode mode = this.structureBlock.getMode();
-        this.drawCenteredString(this.textRenderer, I18n.translate("tile.structureBlock.name"), this.width / 2, 10, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate(Blocks.STRUCTURE_BLOCK.getTranslationKey()), this.width / 2, 10, 16777215);
         if (mode != StructureBlockEntity.Mode.DATA) {
             this.drawString(this.textRenderer, I18n.translate("structure_block.structure_name"), this.width / 2 - 153, 30, 10526880);
             this.nameField.render(i, j, f);

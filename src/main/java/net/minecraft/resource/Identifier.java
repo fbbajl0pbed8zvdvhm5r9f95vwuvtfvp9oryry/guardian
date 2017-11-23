@@ -18,13 +18,13 @@ public class Identifier implements Comparable<Identifier> {
 
     protected Identifier(String[] strings) {
         this.namespace = StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0];
+        this.path = strings[1];
         if (!this.namespace.chars().allMatch(i -> i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57)) {
-            throw new IllegalArgumentException("Non [a-z0-9_-] character in path");
+            throw new IllegalArgumentException("Non [a-z0-9_-] character in namespace of location: " + this.namespace + ':' + this.path);
         }
 
-        this.path = strings[1];
         if (!this.path.chars().allMatch(i -> i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 47 || i == 46)) {
-            throw new IllegalArgumentException("Non [a-z0-9/._-] character in path");
+            throw new IllegalArgumentException("Non [a-z0-9/._-] character in path of location: " + this.namespace + ':' + this.path);
         }
     }
 

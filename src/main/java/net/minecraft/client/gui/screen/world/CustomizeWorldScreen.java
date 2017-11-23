@@ -7,6 +7,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -261,7 +262,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             )
         };
         OverworldGeneratorOptionsWidget.GeneratorOption[] generatorOptions2 = new OverworldGeneratorOptionsWidget.GeneratorOption[]{
-            new OverworldGeneratorOptionsWidget.Label(416, I18n.translate("tile.dirt.name"), false),
+            new OverworldGeneratorOptionsWidget.Label(416, I18n.translate(Blocks.DIRT.getTranslationKey()), false),
             null,
             new OverworldGeneratorOptionsWidget.NumberOption(
                 165, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.selectedOverworldGeneratorOptions.dirtSize
@@ -275,7 +276,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             new OverworldGeneratorOptionsWidget.NumberOption(
                 168, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.selectedOverworldGeneratorOptions.dirtMaxHeight
             ),
-            new OverworldGeneratorOptionsWidget.Label(417, I18n.translate("tile.gravel.name"), false),
+            new OverworldGeneratorOptionsWidget.Label(417, I18n.translate(Blocks.GRAVEL.getTranslationKey()), false),
             null,
             new OverworldGeneratorOptionsWidget.NumberOption(
                 169, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.selectedOverworldGeneratorOptions.gravelSize
@@ -301,7 +302,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 255.0F,
                 this.selectedOverworldGeneratorOptions.gravelMaxHeight
             ),
-            new OverworldGeneratorOptionsWidget.Label(418, I18n.translate("tile.stone.granite.name"), false),
+            new OverworldGeneratorOptionsWidget.Label(418, I18n.translate(Blocks.GRANITE.getTranslationKey()), false),
             null,
             new OverworldGeneratorOptionsWidget.NumberOption(
                 173, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.selectedOverworldGeneratorOptions.graniteSize
@@ -327,7 +328,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 255.0F,
                 this.selectedOverworldGeneratorOptions.graniteMaxHeight
             ),
-            new OverworldGeneratorOptionsWidget.Label(419, I18n.translate("tile.stone.diorite.name"), false),
+            new OverworldGeneratorOptionsWidget.Label(419, I18n.translate(Blocks.DIORITE.getTranslationKey()), false),
             null,
             new OverworldGeneratorOptionsWidget.NumberOption(
                 177, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.selectedOverworldGeneratorOptions.dioriteSize
@@ -353,7 +354,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 255.0F,
                 this.selectedOverworldGeneratorOptions.dioriteMaxHeight
             ),
-            new OverworldGeneratorOptionsWidget.Label(420, I18n.translate("tile.stone.andesite.name"), false),
+            new OverworldGeneratorOptionsWidget.Label(420, I18n.translate(Blocks.ANDESITE.getTranslationKey()), false),
             null,
             new OverworldGeneratorOptionsWidget.NumberOption(
                 181, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.selectedOverworldGeneratorOptions.andesiteSize
@@ -379,7 +380,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 255.0F,
                 this.selectedOverworldGeneratorOptions.andesiteMaxHeight
             ),
-            new OverworldGeneratorOptionsWidget.Label(421, I18n.translate("tile.oreCoal.name"), false),
+            new OverworldGeneratorOptionsWidget.Label(421, I18n.translate(Blocks.COAL_ORE.getTranslationKey()), false),
             null,
             new OverworldGeneratorOptionsWidget.NumberOption(
                 185, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.selectedOverworldGeneratorOptions.coalSize
@@ -393,7 +394,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             new OverworldGeneratorOptionsWidget.NumberOption(
                 189, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.selectedOverworldGeneratorOptions.coalMaxHeight
             ),
-            new OverworldGeneratorOptionsWidget.Label(422, I18n.translate("tile.oreIron.name"), false),
+            new OverworldGeneratorOptionsWidget.Label(422, I18n.translate(Blocks.IRON_ORE.getTranslationKey()), false),
             null,
             new OverworldGeneratorOptionsWidget.NumberOption(
                 190, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.selectedOverworldGeneratorOptions.ironSize
@@ -407,7 +408,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             new OverworldGeneratorOptionsWidget.NumberOption(
                 193, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.selectedOverworldGeneratorOptions.ironMaxHeight
             ),
-            new OverworldGeneratorOptionsWidget.Label(423, I18n.translate("tile.oreGold.name"), false),
+            new OverworldGeneratorOptionsWidget.Label(423, I18n.translate(Blocks.GOLD_ORE.getTranslationKey()), false),
             null,
             new OverworldGeneratorOptionsWidget.NumberOption(
                 194, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.selectedOverworldGeneratorOptions.goldSize
@@ -421,7 +422,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
             new OverworldGeneratorOptionsWidget.NumberOption(
                 197, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.selectedOverworldGeneratorOptions.goldMaxHeight
             ),
-            new OverworldGeneratorOptionsWidget.Label(424, I18n.translate("tile.oreRedstone.name"), false),
+            new OverworldGeneratorOptionsWidget.Label(424, I18n.translate(Blocks.REDSTONE_ORE.getTranslationKey()), false),
             null,
             new OverworldGeneratorOptionsWidget.NumberOption(
                 198, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.selectedOverworldGeneratorOptions.redstoneSize
@@ -447,7 +448,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 255.0F,
                 this.selectedOverworldGeneratorOptions.redstoneMaxHeight
             ),
-            new OverworldGeneratorOptionsWidget.Label(425, I18n.translate("tile.oreDiamond.name"), false),
+            new OverworldGeneratorOptionsWidget.Label(425, I18n.translate(Blocks.DIAMOND_ORE.getTranslationKey()), false),
             null,
             new OverworldGeneratorOptionsWidget.NumberOption(
                 202, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.selectedOverworldGeneratorOptions.diamondSize
@@ -473,7 +474,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
                 255.0F,
                 this.selectedOverworldGeneratorOptions.diamondMaxHeight
             ),
-            new OverworldGeneratorOptionsWidget.Label(426, I18n.translate("tile.oreLapis.name"), false),
+            new OverworldGeneratorOptionsWidget.Label(426, I18n.translate(Blocks.LAPIS_ORE.getTranslationKey()), false),
             null,
             new OverworldGeneratorOptionsWidget.NumberOption(
                 206, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.selectedOverworldGeneratorOptions.lapisSize

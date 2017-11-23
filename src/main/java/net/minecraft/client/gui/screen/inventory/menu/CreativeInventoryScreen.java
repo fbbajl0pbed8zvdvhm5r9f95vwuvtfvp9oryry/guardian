@@ -320,7 +320,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 }
             }
 
-            if (this.m_9908681(d, e)) {
+            if (selectedTab != CreativeModeTab.INVENTORY.getId() && this.m_9908681(d, e)) {
                 this.hasScrollBar = this.hasScrollbar();
                 return true;
             }
@@ -360,8 +360,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         this.draggedInvSlots.clear();
         creativePlayerMenu.items.clear();
         if (creativeModeTab == CreativeModeTab.HOTBAR) {
+            HotbarManager hotbarManager = this.minecraft.getHotbarManager();
+
             for (int j = 0; j < 9; j++) {
-                Hotbar hotbar = this.minecraft.hotbarManager.get(j);
+                Hotbar hotbar = hotbarManager.get(j);
                 if (hotbar.isEmpty()) {
                     for (int k = 0; k < 9; k++) {
                         if (k == j) {
@@ -673,7 +675,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
     public static void saveOrLoadToolbar(Minecraft minecraft, int i, boolean bl, boolean bl2) {
         LocalClientPlayerEntity localClientPlayerEntity = minecraft.player;
-        HotbarManager hotbarManager = minecraft.hotbarManager;
+        HotbarManager hotbarManager = minecraft.getHotbarManager();
         Hotbar hotbar = hotbarManager.get(i);
         if (bl) {
             for (int j = 0; j < PlayerInventory.getHotbarSize(); j++) {

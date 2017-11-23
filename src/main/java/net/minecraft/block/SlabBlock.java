@@ -53,7 +53,7 @@ public class SlabBlock extends Block {
         SlabBlock.Half half = blockState.get(HALF);
         switch (half) {
             case f_2858758:
-                return FULL_BLOCK_SHAPE;
+                return VoxelShapes.block();
             case TOP:
                 return TOP_SHAPE;
             default:
