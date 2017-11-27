@@ -15,6 +15,7 @@ import net.minecraft.client.sound.instance.EmptyMinecartSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.client.world.storage.ClientSavedDataStorage;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -398,6 +399,11 @@ public class ClientWorld extends World {
     @Override
     public void sendPacketToServer(Packet<?> packet) {
         this.networkHandler.sendPacket(packet);
+    }
+
+    @Override
+    public CraftingManager getCraftingManager() {
+        return this.networkHandler.getCraftingManager();
     }
 
     public void setScoreboard(Scoreboard scoreboard) {

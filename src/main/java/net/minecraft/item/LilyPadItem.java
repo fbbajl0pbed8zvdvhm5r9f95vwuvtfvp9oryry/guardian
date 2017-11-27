@@ -24,6 +24,11 @@ public class LilyPadItem extends BlockItem {
     }
 
     @Override
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        return InteractionResult.PASS;
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         HitResult hitResult = this.getUseTarget(world, playerEntity, true);

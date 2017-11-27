@@ -28,7 +28,7 @@ public class SkullItem extends WheatSeedsItem {
             }
 
             if (string != null) {
-                return I18n.translate(this.getTranslationKey() + "named", string);
+                return I18n.translate(this.getTranslationKey() + ".named", string);
             }
         }
 

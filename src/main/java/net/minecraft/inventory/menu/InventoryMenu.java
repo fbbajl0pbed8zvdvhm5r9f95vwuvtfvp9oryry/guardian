@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -571,7 +570,7 @@ public abstract class InventoryMenu {
         if (!world.isClient) {
             ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)playerEntity;
             ItemStack itemStack = ItemStack.EMPTY;
-            Recipe recipe = CraftingManager.findRecipe(craftingInventory, world);
+            Recipe recipe = world.getServer().getCraftingManager().findRecipe(craftingInventory, world);
             if (recipe != null
                 && (recipe.isSpecial() || !world.getGameRules().getBoolean("doLimitedCrafting") || serverPlayerEntity.getRecipeBook().contains(recipe))) {
                 resultInventory.setRecipe(recipe);

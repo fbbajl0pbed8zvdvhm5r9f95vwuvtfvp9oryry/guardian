@@ -28,9 +28,9 @@ public class BlockEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.pos = packetByteBuf.readBlockPos();
-        this.block = Block.byId(packetByteBuf.readVarInt());
         this.type = packetByteBuf.readUnsignedByte();
         this.data = packetByteBuf.readUnsignedByte();
+        this.block = Block.byId(packetByteBuf.readVarInt());
     }
 
     @Override

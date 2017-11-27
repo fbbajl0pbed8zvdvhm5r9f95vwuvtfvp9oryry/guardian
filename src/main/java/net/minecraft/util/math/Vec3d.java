@@ -83,6 +83,10 @@ public class Vec3d {
         return MathHelper.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
     }
 
+    public double squaredDistanceToOrigin() {
+        return this.x * this.x + this.y * this.y + this.z * this.z;
+    }
+
     @Override
     public boolean equals(Object object) {
         if (this == object) {
@@ -97,11 +101,6 @@ public class Vec3d {
                 return Double.compare(vec3d.y, this.y) != 0 ? false : Double.compare(vec3d.z, this.z) == 0;
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public double squaredDistanceToOrigin() {
-        return this.x * this.x + this.y * this.y + this.z * this.z;
     }
 
     @Override
@@ -137,6 +136,13 @@ public class Vec3d {
         return new Vec3d(d, e, i);
     }
 
+    public Vec3d align(EnumSet<Direction.Axis> enumSet) {
+        double d = enumSet.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
+        double e = enumSet.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
+        double f = enumSet.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
+        return new Vec3d(d, e, f);
+    }
+
     @Environment(EnvType.CLIENT)
     public static Vec3d fromRotation(Vec2f vec2f) {
         return fromRotation(vec2f.x, vec2f.y);
@@ -149,13 +155,6 @@ public class Vec3d {
         float j = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
         float k = MathHelper.sin(-f * (float) (Math.PI / 180.0));
         return new Vec3d(i * j, k, h * j);
-    }
-
-    public Vec3d align(EnumSet<Direction.Axis> enumSet) {
-        double d = enumSet.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
-        double e = enumSet.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
-        double f = enumSet.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
-        return new Vec3d(d, e, f);
     }
 }
 

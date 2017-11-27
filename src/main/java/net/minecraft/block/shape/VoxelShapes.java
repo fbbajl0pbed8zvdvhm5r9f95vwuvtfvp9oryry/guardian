@@ -1,5 +1,6 @@
 package net.minecraft.block.shape;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.math.DoubleMath;
 import com.google.common.math.IntMath;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
@@ -69,27 +70,25 @@ public final class VoxelShapes {
             int l = 1 << i;
             int m = 1 << j;
             int n = 1 << k;
-            BitSetVoxelSet bitSetVoxelSet2 = new BitSetVoxelSet(l, m, n);
             int o = (int)Math.round(box.minX * l);
             int p = (int)Math.round(box.maxX * l);
             int q = (int)Math.round(box.minY * m);
             int r = (int)Math.round(box.maxY * m);
             int s = (int)Math.round(box.minZ * n);
             int t = (int)Math.round(box.maxZ * n);
+            BitSetVoxelSet bitSetVoxelSet = new BitSetVoxelSet(l, m, n, o, q, s, p, r, t);
 
             for (long u = o; u < p; u++) {
                 for (long v = q; v < r; v++) {
                     for (long w = s; w < t; w++) {
-                        bitSetVoxelSet2.set((int)u, (int)v, (int)w, true);
+                        bitSetVoxelSet.set((int)u, (int)v, (int)w, false, true);
                     }
                 }
             }
 
-            return new CubeVoxelShape(bitSetVoxelSet2, o, q, s, p, r, t);
+            return new CubeVoxelShape(bitSetVoxelSet);
         } else {
-            BitSetVoxelSet bitSetVoxelSet = new BitSetVoxelSet(1, 1, 1);
-            bitSetVoxelSet.set(0, 0, 0, true);
-            return new ArrayVoxelShape(bitSetVoxelSet, new double[]{box.minX, box.maxX}, new double[]{box.minY, box.maxY}, new double[]{box.minZ, box.maxZ});
+            return new ArrayVoxelShape(BLOCK.voxels, new double[]{box.minX, box.maxX}, new double[]{box.minY, box.maxY}, new double[]{box.minZ, box.maxZ});
         }
     }
 
@@ -151,7 +150,7 @@ public final class VoxelShapes {
         );
         BitSetVoxelSet bitSetVoxelSet = BitSetVoxelSet.join(voxelShape.voxels, voxelShape2.voxels, indexMerger, indexMerger2, indexMerger3, booleanOp);
         return indexMerger instanceof DiscreteCubeMerger && indexMerger2 instanceof DiscreteCubeMerger && indexMerger3 instanceof DiscreteCubeMerger
-            ? new CubeVoxelShape(bitSetVoxelSet, 0, 0, 0, indexMerger.size() - 1, indexMerger2.size() - 1, indexMerger3.size() - 1)
+            ? new CubeVoxelShape(bitSetVoxelSet)
             : new ArrayVoxelShape(bitSetVoxelSet, indexMerger, indexMerger2, indexMerger3);
     }
 
@@ -166,6 +165,16 @@ public final class VoxelShapes {
 
         if (voxelShape2.isEmpty()) {
             return booleanOp.apply(!voxelShape.isEmpty(), false);
+        }
+
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            if (voxelShape.max(axis) < voxelShape2.min(axis) - 1.0E-7) {
+                return false;
+            }
+
+            if (voxelShape2.max(axis) < voxelShape.min(axis) - 1.0E-7) {
+                return false;
+            }
         }
 
         boolean bl = booleanOp.apply(true, false);
@@ -259,7 +268,7 @@ public final class VoxelShapes {
 
     @Nullable
     public static HitResult m_78713367(VoxelShape voxelShape, Vec3d vec3d, Vec3d vec3d2, BlockPos blockPos) {
-        return Box.clip(voxelShape.getBoundingBoxes(), vec3d, vec3d2, blockPos);
+        return voxelShape.isEmpty() ? null : Box.clip(voxelShape.getBoundingBoxes(), vec3d, vec3d2, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -282,7 +291,16 @@ public final class VoxelShapes {
             && !overlap(new SliceShape(voxelShape3, axis, voxelShape3.voxels.size(axis) - 1), new SliceShape(voxelShape4, axis, 0), booleanOp);
     }
 
-    private static IndexMerger createIndexMerger(int i, DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
+    @VisibleForTesting
+    protected static IndexMerger createIndexMerger(int i, DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
+        if (doubleList.getDouble(doubleList.size() - 1) < doubleList2.getDouble(0) - 1.0E-7) {
+            return new DisjointIndexMerger(doubleList, doubleList2, false);
+        }
+
+        if (doubleList2.getDouble(doubleList2.size() - 1) < doubleList.getDouble(0) - 1.0E-7) {
+            return new DisjointIndexMerger(doubleList2, doubleList, true);
+        }
+
         if (doubleList instanceof CubePointRange && doubleList2 instanceof CubePointRange) {
             int j = doubleList.size() - 1;
             int k = doubleList2.size() - 1;
@@ -297,8 +315,8 @@ public final class VoxelShapes {
 
     static {
         VoxelSet voxelSet = new BitSetVoxelSet(1, 1, 1);
-        voxelSet.set(0, 0, 0, true);
-        BLOCK = new CubeVoxelShape(voxelSet, 0, 0, 0, 1, 1, 1);
+        voxelSet.set(0, 0, 0, true, true);
+        BLOCK = new CubeVoxelShape(voxelSet);
     }
 
     public interface EdgeConsumer {

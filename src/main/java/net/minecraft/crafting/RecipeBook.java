@@ -1,55 +1,51 @@
 package net.minecraft.crafting;
 
-import java.util.BitSet;
+import java.util.HashSet;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
 
 public class RecipeBook {
-    protected final BitSet recipes = new BitSet();
-    protected final BitSet highlight = new BitSet();
+    protected final Set<Recipe> recipes = new HashSet<>();
+    protected final Set<Recipe> highlight = new HashSet<>();
     protected boolean guiOpen;
     protected boolean filteringCraftable;
 
     public void copyFrom(RecipeBook recipeBook) {
         this.recipes.clear();
         this.highlight.clear();
-        this.recipes.or(recipeBook.recipes);
-        this.highlight.or(recipeBook.highlight);
+        this.recipes.addAll(recipeBook.recipes);
+        this.highlight.addAll(recipeBook.highlight);
     }
 
     public void add(Recipe recipe) {
         if (!recipe.isSpecial()) {
-            this.recipes.set(getRecipeId(recipe));
+            this.recipes.add(recipe);
         }
     }
 
     public boolean contains(@Nullable Recipe recipe) {
-        return this.recipes.get(getRecipeId(recipe));
+        return recipe == null ? false : this.recipes.contains(recipe);
     }
 
     public void remove(Recipe recipe) {
-        int i = getRecipeId(recipe);
-        this.recipes.clear(i);
-        this.highlight.clear(i);
-    }
-
-    protected static int getRecipeId(@Nullable Recipe recipe) {
-        return CraftingManager.REGISTRY.getId(recipe);
+        this.recipes.remove(recipe);
+        this.highlight.remove(recipe);
     }
 
     @Environment(EnvType.CLIENT)
     public boolean willHighlight(Recipe recipe) {
-        return this.highlight.get(getRecipeId(recipe));
+        return this.highlight.contains(recipe);
     }
 
     public void removeHighlight(Recipe recipe) {
-        this.highlight.clear(getRecipeId(recipe));
+        this.highlight.remove(recipe);
     }
 
     public void addHighlight(Recipe recipe) {
-        this.highlight.set(getRecipeId(recipe));
+        this.highlight.add(recipe);
     }
 
     @Environment(EnvType.CLIENT)

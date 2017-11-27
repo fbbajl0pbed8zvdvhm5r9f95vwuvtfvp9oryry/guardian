@@ -48,7 +48,7 @@ public class NoteBlock extends Block {
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         boolean bl = world.hasNeighborSignal(blockPos);
         if (bl != blockState.get(POWERED)) {
-            if (bl && world.getBlockState(blockPos.up()).isAir()) {
+            if (bl) {
                 this.playNote(world, blockPos);
             }
 
@@ -57,7 +57,9 @@ public class NoteBlock extends Block {
     }
 
     private void playNote(World world, BlockPos blockPos) {
-        world.addBlockEvent(blockPos, this, 0, 0);
+        if (world.getBlockState(blockPos.up()).isAir()) {
+            world.addBlockEvent(blockPos, this, 0, 0);
+        }
     }
 
     @Override
@@ -135,42 +137,42 @@ public class NoteBlock extends Block {
         }
 
         public static NoteBlock.C_44753409 m_21939797(BlockState blockState) {
-            Material material = blockState.getMaterial();
-            if (material == Material.STONE) {
-                return BASEDRUM;
-            } else if (material == Material.SAND) {
-                return SNARE;
-            } else if (material == Material.GLASS) {
-                return HAT;
-            } else if (material == Material.WOOD) {
-                return BASS;
+            Block block = blockState.getBlock();
+            if (block == Blocks.CLAY) {
+                return FLUTE;
+            } else if (block == Blocks.GOLD_BLOCK) {
+                return BELL;
+            } else if (block == Blocks.WHITE_WOOL
+                || block == Blocks.ORANGE_WOOL
+                || block == Blocks.MAGENTA_WOOL
+                || block == Blocks.LIGHT_BLUE_WOOL
+                || block == Blocks.YELLOW_WOOL
+                || block == Blocks.LIME_WOOL
+                || block == Blocks.PINK_WOOL
+                || block == Blocks.GRAY_WOOL
+                || block == Blocks.LIGHT_GRAY_WOOL
+                || block == Blocks.CYAN_WOOL
+                || block == Blocks.PURPLE_WOOL
+                || block == Blocks.BLUE_WOOL
+                || block == Blocks.BROWN_WOOL
+                || block == Blocks.GREEN_WOOL
+                || block == Blocks.RED_WOOL
+                || block == Blocks.BLACK_WOOL) {
+                return GUITAR;
+            } else if (block == Blocks.PACKED_ICE) {
+                return CHIME;
+            } else if (block == Blocks.BONE_BLOCK) {
+                return XYLOPHONE;
             } else {
-                Block block = blockState.getBlock();
-                if (block == Blocks.CLAY) {
-                    return FLUTE;
-                } else if (block == Blocks.GOLD_BLOCK) {
-                    return BELL;
-                } else if (block == Blocks.WHITE_WOOL
-                    || block == Blocks.ORANGE_WOOL
-                    || block == Blocks.MAGENTA_WOOL
-                    || block == Blocks.LIGHT_BLUE_WOOL
-                    || block == Blocks.YELLOW_WOOL
-                    || block == Blocks.LIME_WOOL
-                    || block == Blocks.PINK_WOOL
-                    || block == Blocks.GRAY_WOOL
-                    || block == Blocks.LIGHT_GRAY_WOOL
-                    || block == Blocks.CYAN_WOOL
-                    || block == Blocks.PURPLE_WOOL
-                    || block == Blocks.BLUE_WOOL
-                    || block == Blocks.BROWN_WOOL
-                    || block == Blocks.GREEN_WOOL
-                    || block == Blocks.RED_WOOL
-                    || block == Blocks.BLACK_WOOL) {
-                    return GUITAR;
-                } else if (block == Blocks.PACKED_ICE) {
-                    return CHIME;
+                Material material = blockState.getMaterial();
+                if (material == Material.STONE) {
+                    return BASEDRUM;
+                } else if (material == Material.SAND) {
+                    return SNARE;
+                } else if (material == Material.GLASS) {
+                    return HAT;
                 } else {
-                    return block == Blocks.BONE_BLOCK ? XYLOPHONE : HARP;
+                    return material == Material.WOOD ? BASS : HARP;
                 }
             }
         }

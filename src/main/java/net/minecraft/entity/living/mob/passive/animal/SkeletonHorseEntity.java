@@ -112,8 +112,7 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        boolean bl = !itemStack.isEmpty();
-        if (bl && itemStack.getItem() instanceof SpawnEggItem) {
+        if (itemStack.getItem() instanceof SpawnEggItem) {
             return super.interactMob(playerEntity, interactionHand);
         }
 
@@ -134,7 +133,7 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
             return super.interactMob(playerEntity, interactionHand);
         }
 
-        if (bl) {
+        if (!itemStack.isEmpty()) {
             if (itemStack.getItem() == Items.SADDLE && !this.isSaddled()) {
                 this.openInventory(playerEntity);
                 return true;

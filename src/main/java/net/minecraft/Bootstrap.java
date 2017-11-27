@@ -430,15 +430,17 @@ public class Bootstrap {
             EntitySelectorOptions.init();
             ParticleType.init();
             registerDispenseBehaviors();
-            if (!CraftingManager.init()) {
-                error = true;
-                LOGGER.error("Errors with built-in recipes!");
-            }
-
             ArgumentSerializers.init();
             if (LOGGER.isDebugEnabled()) {
                 SimpleReloadableResourceManager simpleReloadableResourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
                 simpleReloadableResourceManager.add(new BuiltInPack("minecraft"));
+                CraftingManager craftingManager = new CraftingManager();
+                simpleReloadableResourceManager.addListener(craftingManager);
+                if (craftingManager.m_88838241()) {
+                    error = true;
+                    LOGGER.error("Errors with built-in recipes!");
+                }
+
                 AdvancementManager advancementManager = new AdvancementManager(simpleReloadableResourceManager);
                 if (advancementManager.hasError()) {
                     error = true;

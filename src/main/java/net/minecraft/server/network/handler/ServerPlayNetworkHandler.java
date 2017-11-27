@@ -21,6 +21,7 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -390,7 +391,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void handleRecipeBookUpdate(RecipeBookUpdateC2SPacket recipeBookUpdateC2SPacket) {
         PacketUtils.ensureOnSameThread(recipeBookUpdateC2SPacket, this, this.player.getServerWorld());
         if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.Purpose.SHOWN) {
-            this.player.getRecipeBook().removeHighlight(recipeBookUpdateC2SPacket.getRecipe());
+            Recipe recipe = this.server.getCraftingManager().getRecipe(recipeBookUpdateC2SPacket.getRecipe());
+            if (recipe != null) {
+                this.player.getRecipeBook().removeHighlight(recipe);
+            }
         } else if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.Purpose.SETTINGS) {
             this.player.getRecipeBook().setGuiOpen(recipeBookUpdateC2SPacket.isGuiOpen());
             this.player.getRecipeBook().setFilteringCraftable(recipeBookUpdateC2SPacket.isFilteringCraftable());
@@ -1042,8 +1046,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                     for (int j = 0; j < this.player.menu.slots.size(); j++) {
                         ItemStack itemStack2 = this.player.menu.slots.get(j).getItem();
-                        ItemStack itemStack3 = itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2;
-                        defaultedList2.add(itemStack3);
+                        defaultedList2.add(itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2);
                     }
 
                     this.player.onMenuChanged(this.player.menu, defaultedList2);
@@ -1057,7 +1060,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         PacketUtils.ensureOnSameThread(placeRecipeC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
         if (!this.player.isSpectator() && this.player.menu.networkId == placeRecipeC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
-            this.recipeManager.clickRecipe(this.player, placeRecipeC2SPacket.getRecipe(), placeRecipeC2SPacket.hasShiftDown());
+            Recipe recipe = this.server.getCraftingManager().getRecipe(placeRecipeC2SPacket.getRecipe());
+            if (recipe != null) {
+                this.recipeManager.clickRecipe(this.player, recipe, placeRecipeC2SPacket.hasShiftDown());
+            }
         }
     }
 

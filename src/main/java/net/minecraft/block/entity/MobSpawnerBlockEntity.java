@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.spawner.MobSpawner;
@@ -48,7 +49,7 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
         dataFixerUpper.register(References.BLOCK_ENTITY, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if (BlockEntity.getKey(MobSpawnerBlockEntity.class).equals(new Identifier(nbtCompound.getString("id")))) {
+                if (BlockEntity.getKey(MobSpawnerBlockEntity.class).equals(new Identifier(nbtCompound.getString("id").toLowerCase(Locale.ROOT)))) {
                     if (nbtCompound.contains("SpawnPotentials", 9)) {
                         NbtList nbtList = nbtCompound.getList("SpawnPotentials", 10);
 

@@ -2,7 +2,6 @@ package net.minecraft.item;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -38,7 +37,7 @@ public class KnowledgeBookItem extends Item {
 
                 for (int i = 0; i < nbtList.size(); i++) {
                     String string = nbtList.getString(i);
-                    Recipe recipe = CraftingManager.getRecipe(new Identifier(string));
+                    Recipe recipe = world.getServer().getCraftingManager().getRecipe(new Identifier(string));
                     if (recipe == null) {
                         LOGGER.error("Invalid recipe: " + string);
                         return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);

@@ -7,9 +7,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
-public class RepairRecipe implements CustomRecipe {
+public class RepairRecipe extends CustomRecipe {
+    public RepairRecipe(Identifier identifier) {
+        super(identifier);
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         List<ItemStack> list = Lists.newArrayList();
@@ -79,6 +84,11 @@ public class RepairRecipe implements CustomRecipe {
     @Override
     public boolean fits(int i, int j) {
         return i * j >= 2;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.REPAIR;
     }
 }
 

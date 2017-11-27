@@ -85,7 +85,7 @@ public class HorseEntity extends HorseBaseEntity {
         super.readCustomNbt(nbtCompound);
         this.setVariant(nbtCompound.getInt("Variant"));
         if (nbtCompound.contains("ArmorItem", 10)) {
-            ItemStack itemStack = new ItemStack(nbtCompound.getCompound("ArmorItem"));
+            ItemStack itemStack = ItemStack.fromNbt(nbtCompound.getCompound("ArmorItem"));
             if (!itemStack.isEmpty() && HorseArmorTier.isArmor(itemStack.getItem())) {
                 this.inventory.setItem(1, itemStack);
             }
@@ -244,7 +244,13 @@ public class HorseEntity extends HorseBaseEntity {
             }
         }
 
-        if (bl) {
+        if (!bl) {
+            if (this.isBaby()) {
+                return super.interactMob(playerEntity, interactionHand);
+            }
+
+            this.putPlayerOnBack(playerEntity);
+        } else {
             if (this.receiveFood(playerEntity, itemStack)) {
                 if (!playerEntity.abilities.creativeMode) {
                     itemStack.decrease(1);
@@ -270,11 +276,6 @@ public class HorseEntity extends HorseBaseEntity {
             }
         }
 
-        if (this.isBaby()) {
-            return super.interactMob(playerEntity, interactionHand);
-        }
-
-        this.putPlayerOnBack(playerEntity);
         return true;
     }
 

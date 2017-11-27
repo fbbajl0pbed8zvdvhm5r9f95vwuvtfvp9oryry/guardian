@@ -282,7 +282,9 @@ public class Particle {
         double g = d;
         double h = e;
         double i = f;
-        if (this.hasPhysics) {
+        if (!this.hasPhysics || d == 0.0 && e == 0.0 && f == 0.0) {
+            this.setShape(this.getShape().moved(d, e, f));
+        } else {
             VoxelShape voxelShape = this.world.m_27291545(null, this.getShape(), d, e, f);
             e = VoxelShapes.m_84966497(Direction.Axis.Y, this.getShape(), voxelShape, e);
             this.setShape(this.getShape().moved(0.0, e, 0.0));
@@ -290,8 +292,6 @@ public class Particle {
             this.setShape(this.getShape().moved(d, 0.0, 0.0));
             f = VoxelShapes.m_84966497(Direction.Axis.Z, this.getShape(), voxelShape, f);
             this.setShape(this.getShape().moved(0.0, 0.0, f));
-        } else {
-            this.setShape(this.getShape().moved(d, e, f));
         }
 
         this.setPosFromShape();

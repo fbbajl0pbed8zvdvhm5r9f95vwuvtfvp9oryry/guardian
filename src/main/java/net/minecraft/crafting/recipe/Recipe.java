@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
@@ -40,9 +41,13 @@ public interface Recipe {
         return false;
     }
 
+    Identifier getId();
+
     @Environment(EnvType.CLIENT)
     default String getGroup() {
         return "";
     }
+
+    RecipeSerializer<?> getSerializer();
 }
 

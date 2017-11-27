@@ -6,11 +6,8 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonSyntaxException;
 import java.lang.reflect.Type;
 import java.util.Arrays;
-import net.minecraft.crafting.CraftingManager;
-import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -110,10 +107,6 @@ public class AdvancementRewards {
 
             for (int k = 0; k < identifiers2.length; k++) {
                 identifiers2[k] = new Identifier(JsonUtils.asString(jsonArray2.get(k), "recipes[" + k + "]"));
-                Recipe recipe = CraftingManager.getRecipe(identifiers2[k]);
-                if (recipe == null) {
-                    throw new JsonSyntaxException("Unknown recipe '" + identifiers2[k] + "'");
-                }
             }
 
             CommandFunction.Lazy lazy;

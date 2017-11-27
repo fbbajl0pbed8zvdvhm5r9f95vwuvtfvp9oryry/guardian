@@ -400,7 +400,7 @@ public abstract class MobEntity extends LivingEntity {
             NbtList nbtList = nbtCompound.getList("ArmorItems", 10);
 
             for (int i = 0; i < this.armor.size(); i++) {
-                this.armor.set(i, new ItemStack(nbtList.getCompound(i)));
+                this.armor.set(i, ItemStack.fromNbt(nbtList.getCompound(i)));
             }
         }
 
@@ -408,7 +408,7 @@ public abstract class MobEntity extends LivingEntity {
             NbtList nbtList2 = nbtCompound.getList("HandItems", 10);
 
             for (int j = 0; j < this.itemsInHands.size(); j++) {
-                this.itemsInHands.set(j, new ItemStack(nbtList2.getCompound(j)));
+                this.itemsInHands.set(j, ItemStack.fromNbt(nbtList2.getCompound(j)));
             }
         }
 

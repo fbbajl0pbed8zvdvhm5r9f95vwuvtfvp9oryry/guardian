@@ -102,21 +102,22 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     }
 
     private void m_00929504(int i, String string) {
-        this.sendRenameUpdates();
-    }
+        if (!string.isEmpty()) {
+            String string2 = string;
+            InventorySlot inventorySlot = this.menu.getSlot(0);
+            if (inventorySlot != null
+                && inventorySlot.hasItem()
+                && !inventorySlot.getItem().hasCustomHoverName()
+                && string2.equals(inventorySlot.getItem().getHoverName())) {
+                string2 = "";
+            }
 
-    private void sendRenameUpdates() {
-        String string = this.renameTextField.getText();
-        InventorySlot inventorySlot = this.menu.getSlot(0);
-        if (inventorySlot != null
-            && inventorySlot.hasItem()
-            && !inventorySlot.getItem().hasCustomHoverName()
-            && string.equals(inventorySlot.getItem().getHoverName())) {
-            string = "";
+            this.menu.setItemName(string2);
+            this.minecraft
+                .player
+                .networkHandler
+                .sendPacket(new CustomPayloadC2SPacket("MC|ItemName", new PacketByteBuf(Unpooled.buffer()).writeString(string2)));
         }
-
-        this.menu.setItemName(string);
-        this.minecraft.player.networkHandler.sendPacket(new CustomPayloadC2SPacket("MC|ItemName", new PacketByteBuf(Unpooled.buffer()).writeString(string)));
     }
 
     @Override
@@ -152,9 +153,6 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
         if (i == 0) {
             this.renameTextField.setText(itemStack.isEmpty() ? "" : itemStack.getHoverName());
             this.renameTextField.setEditable(!itemStack.isEmpty());
-            if (!itemStack.isEmpty()) {
-                this.sendRenameUpdates();
-            }
         }
     }
 

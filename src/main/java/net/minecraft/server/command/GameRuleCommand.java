@@ -14,7 +14,7 @@ public class GameRuleCommand {
         LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = CommandManager.literal("gamerule")
             .requires(commandSourceStack -> commandSourceStack.hasPermissions(2));
 
-        for (Entry<String, GameRules.Value> entry : GameRules.getAll().entrySet()) {
+        for (Entry<String, GameRules.GameRule> entry : GameRules.getAll().entrySet()) {
             literalArgumentBuilder.then(
                 CommandManager.literal(entry.getKey())
                     .executes(commandContext -> query(commandContext.getSource(), entry.getKey()))

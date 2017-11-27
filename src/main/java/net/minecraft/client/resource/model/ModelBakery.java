@@ -227,7 +227,7 @@ public class ModelBakery {
                 list.add(this.m_90585362(identifier, resource));
             }
         } catch (IOException iOException) {
-            LOGGER.error("Encountered an exception when loading model definition of model " + identifier2, iOException);
+            LOGGER.error("Encountered an exception when loading model definition of model {} : {}", identifier2, iOException);
         }
 
         return new BlockModelDefinition(list);
@@ -355,7 +355,7 @@ public class ModelBakery {
                 BlockModel blockModel = this.loadBlockModel(identifier);
                 this.blockModels.put(identifier, blockModel);
             } catch (Exception exception) {
-                LOGGER.warn("Unable to load item model: '{}' for item: '{}'", identifier, identifier2, exception);
+                LOGGER.warn("Unable to load item model: '{}' for item: '{}': {}", identifier, identifier2, exception);
             }
         }
     }

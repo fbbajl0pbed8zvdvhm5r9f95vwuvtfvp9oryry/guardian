@@ -17,7 +17,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -140,7 +139,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private Entity camera;
     private boolean inTeleportationState;
     private boolean seenCredits;
-    private final ServerRecipeBook recipeBook = new ServerRecipeBook();
+    private final ServerRecipeBook recipeBook;
     private Vec3d levitationStartPos;
     private int levitationStartTime;
     private boolean disconnected;
@@ -172,6 +171,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.server = minecraftServer;
+        this.recipeBook = new ServerRecipeBook(minecraftServer.getCraftingManager());
         this.stats = minecraftServer.getPlayerManager().getStats(this);
         this.advancements = minecraftServer.getPlayerManager().getAdvancements(this);
         this.stepHeight = 1.0F;
@@ -872,7 +872,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         List<Recipe> list = Lists.newArrayList();
 
         for (Identifier identifier : identifiers) {
-            list.add(CraftingManager.getRecipe(identifier));
+            Recipe recipe = this.server.getCraftingManager().getRecipe(identifier);
+            if (recipe != null) {
+                list.add(recipe);
+            }
         }
 
         this.unlockRecipes(list);

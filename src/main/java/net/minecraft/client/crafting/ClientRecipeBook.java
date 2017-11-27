@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Table;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -18,14 +19,44 @@ import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class ClientRecipeBook extends RecipeBook {
-    public static final Map<CreativeModeTab, List<RecipeCollection>> COLLECTIONS_BY_TAB = Maps.newHashMap();
-    public static final List<RecipeCollection> COLLECTIONS = Lists.newArrayList();
+    private final CraftingManager manager;
+    private final Map<CreativeModeTab, List<RecipeCollection>> COLLECTIONS_BY_TAB = Maps.newHashMap();
+    private final List<RecipeCollection> COLLECTIONS = Lists.newArrayList();
 
-    private static RecipeCollection setupTab(CreativeModeTab creativeModeTab) {
+    public ClientRecipeBook(CraftingManager craftingManager) {
+        this.manager = craftingManager;
+    }
+
+    public void reload() {
+        this.COLLECTIONS.clear();
+        this.COLLECTIONS_BY_TAB.clear();
+        Table<CreativeModeTab, String, RecipeCollection> table = HashBasedTable.create();
+
+        for (Recipe recipe : this.manager.getRecipes()) {
+            if (!recipe.isSpecial()) {
+                CreativeModeTab creativeModeTab = getTab(recipe.getResult());
+                String string = recipe.getGroup();
+                RecipeCollection recipeCollection;
+                if (string.isEmpty()) {
+                    recipeCollection = this.setupTab(creativeModeTab);
+                } else {
+                    recipeCollection = table.get(creativeModeTab, string);
+                    if (recipeCollection == null) {
+                        recipeCollection = this.setupTab(creativeModeTab);
+                        table.put(creativeModeTab, string, recipeCollection);
+                    }
+                }
+
+                recipeCollection.add(recipe);
+            }
+        }
+    }
+
+    private RecipeCollection setupTab(CreativeModeTab creativeModeTab) {
         RecipeCollection recipeCollection = new RecipeCollection();
-        COLLECTIONS.add(recipeCollection);
-        COLLECTIONS_BY_TAB.computeIfAbsent(creativeModeTab, creativeModeTabx -> new ArrayList<>()).add(recipeCollection);
-        COLLECTIONS_BY_TAB.computeIfAbsent(CreativeModeTab.SEARCH, creativeModeTabx -> new ArrayList<>()).add(recipeCollection);
+        this.COLLECTIONS.add(recipeCollection);
+        this.COLLECTIONS_BY_TAB.computeIfAbsent(creativeModeTab, creativeModeTabx -> new ArrayList<>()).add(recipeCollection);
+        this.COLLECTIONS_BY_TAB.computeIfAbsent(CreativeModeTab.SEARCH, creativeModeTabx -> new ArrayList<>()).add(recipeCollection);
         return recipeCollection;
     }
 
@@ -38,27 +69,12 @@ public class ClientRecipeBook extends RecipeBook {
         }
     }
 
-    static {
-        Table<CreativeModeTab, String, RecipeCollection> table = HashBasedTable.create();
+    public List<RecipeCollection> getOrderedResults() {
+        return this.COLLECTIONS;
+    }
 
-        for (Recipe recipe : CraftingManager.REGISTRY) {
-            if (!recipe.isSpecial()) {
-                CreativeModeTab creativeModeTab = getTab(recipe.getResult());
-                String string = recipe.getGroup();
-                RecipeCollection recipeCollection;
-                if (string.isEmpty()) {
-                    recipeCollection = setupTab(creativeModeTab);
-                } else {
-                    recipeCollection = table.get(creativeModeTab, string);
-                    if (recipeCollection == null) {
-                        recipeCollection = setupTab(creativeModeTab);
-                        table.put(creativeModeTab, string, recipeCollection);
-                    }
-                }
-
-                recipeCollection.add(recipe);
-            }
-        }
+    public List<RecipeCollection> getResultsForGroup(CreativeModeTab creativeModeTab) {
+        return this.COLLECTIONS_BY_TAB.getOrDefault(creativeModeTab, Collections.emptyList());
     }
 }
 

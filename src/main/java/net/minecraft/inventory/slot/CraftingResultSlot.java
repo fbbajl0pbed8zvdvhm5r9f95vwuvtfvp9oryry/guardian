@@ -1,7 +1,6 @@
 package net.minecraft.inventory.slot;
 
 import com.google.common.collect.Lists;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.CraftingInventory;
@@ -64,7 +63,7 @@ public class CraftingResultSlot extends InventorySlot {
     @Override
     public ItemStack onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
         this.checkAchievements(itemStack);
-        DefaultedList<ItemStack> defaultedList = CraftingManager.getRemainder(this.craftingInventory, playerEntity.world);
+        DefaultedList<ItemStack> defaultedList = playerEntity.world.getCraftingManager().getRemainder(this.craftingInventory, playerEntity.world);
 
         for (int i = 0; i < defaultedList.size(); i++) {
             ItemStack itemStack2 = this.craftingInventory.getItem(i);

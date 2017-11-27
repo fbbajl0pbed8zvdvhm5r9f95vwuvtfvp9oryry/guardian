@@ -726,8 +726,7 @@ public abstract class PlayerEntity extends LivingEntity {
         this.hungerManager.readNbt(nbtCompound);
         this.abilities.readNbt(nbtCompound);
         if (nbtCompound.contains("EnderItems", 9)) {
-            NbtList nbtList2 = nbtCompound.getList("EnderItems", 10);
-            this.enderchest.readNbt(nbtList2);
+            this.enderchest.readNbt(nbtCompound.getList("EnderItems", 10));
         }
 
         if (nbtCompound.contains("ShoulderEntityLeft", 10)) {
@@ -742,7 +741,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1452);
+        nbtCompound.putInt("DataVersion", 1453);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);

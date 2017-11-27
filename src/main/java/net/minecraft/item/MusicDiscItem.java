@@ -31,6 +31,7 @@ public class MusicDiscItem extends Item {
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.MISC);
         RECORD_TYPES.put(this.sound, this);
+        RECORDS.add(this);
     }
 
     public static MusicDiscItem pick(Random random) {

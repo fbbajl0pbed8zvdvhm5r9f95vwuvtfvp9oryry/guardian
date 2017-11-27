@@ -50,8 +50,7 @@ public class ConsumeItemTrigger implements CriterionTrigger<ConsumeItemTrigger.I
     }
 
     public ConsumeItemTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-        ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("item"));
-        return new ConsumeItemTrigger.Instance(itemPredicate);
+        return new ConsumeItemTrigger.Instance(ItemPredicate.fromJson(jsonObject.get("item")));
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, ItemStack itemStack) {

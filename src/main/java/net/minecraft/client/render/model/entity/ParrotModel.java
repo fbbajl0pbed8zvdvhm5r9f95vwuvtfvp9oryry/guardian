@@ -88,11 +88,7 @@ public class ParrotModel extends Model {
         this.tail.x = 0.0F;
         this.rightWing.x = -1.5F;
         this.leftWing.x = 1.5F;
-        if (this.state != ParrotModel.State.FLYING) {
-            if (this.state == ParrotModel.State.SITTING) {
-                return;
-            }
-
+        if (this.state != ParrotModel.State.SITTING) {
             if (this.state == ParrotModel.State.PARTY) {
                 float m = MathHelper.cos(entity.ticks);
                 float n = MathHelper.sin(entity.ticks);
@@ -111,23 +107,24 @@ public class ParrotModel extends Model {
                 this.rightWing.y = 16.94F + n;
                 this.tail.x = m;
                 this.tail.y = 21.07F + n;
-                return;
+            } else {
+                if (this.state == ParrotModel.State.STANDING) {
+                    this.leftLeg.rotationX = this.leftLeg.rotationX + MathHelper.cos(f * 0.6662F) * 1.4F * g;
+                    this.rightLeg.rotationX = this.rightLeg.rotationX + MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
+                }
+
+                this.head1.y = 15.69F + l;
+                this.tail.rotationX = 1.015F + MathHelper.cos(f * 0.6662F) * 0.3F * g;
+                this.tail.y = 21.07F + l;
+                this.body.y = 16.5F + l;
+                this.leftWing.rotationZ = -0.0873F - h;
+                this.leftWing.y = 16.94F + l;
+                this.rightWing.rotationZ = 0.0873F + h;
+                this.rightWing.y = 16.94F + l;
+                this.leftLeg.y = 22.0F + l;
+                this.rightLeg.y = 22.0F + l;
             }
-
-            this.leftLeg.rotationX = this.leftLeg.rotationX + MathHelper.cos(f * 0.6662F) * 1.4F * g;
-            this.rightLeg.rotationX = this.rightLeg.rotationX + MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
         }
-
-        this.head1.y = 15.69F + l;
-        this.tail.rotationX = 1.015F + MathHelper.cos(f * 0.6662F) * 0.3F * g;
-        this.tail.y = 21.07F + l;
-        this.body.y = 16.5F + l;
-        this.leftWing.rotationZ = -0.0873F - h;
-        this.leftWing.y = 16.94F + l;
-        this.rightWing.rotationZ = 0.0873F + h;
-        this.rightWing.y = 16.94F + l;
-        this.leftLeg.y = 22.0F + l;
-        this.rightLeg.y = 22.0F + l;
     }
 
     @Override
@@ -176,6 +173,8 @@ public class ParrotModel extends Model {
 
             this.leftLeg.rotationZ = 0.0F;
             this.rightLeg.rotationZ = 0.0F;
+        } else {
+            this.state = ParrotModel.State.ON_SHOULDER;
         }
     }
 
@@ -184,7 +183,8 @@ public class ParrotModel extends Model {
         FLYING,
         STANDING,
         SITTING,
-        PARTY;
+        PARTY,
+        ON_SHOULDER;
     }
 }
 

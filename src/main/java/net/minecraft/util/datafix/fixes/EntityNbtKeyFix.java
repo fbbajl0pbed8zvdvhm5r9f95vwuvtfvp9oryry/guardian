@@ -1,5 +1,6 @@
 package net.minecraft.util.datafix.fixes;
 
+import java.util.Locale;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -23,7 +24,7 @@ public abstract class EntityNbtKeyFix implements Schema {
 
     @Override
     public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-        if (new Identifier(nbtCompound.getString("id")).equals(this.entityId)) {
+        if (new Identifier(nbtCompound.getString("id").toLowerCase(Locale.ROOT)).equals(this.entityId)) {
             nbtCompound = this.runFix(dataFixer, nbtCompound, i);
         }
 

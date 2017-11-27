@@ -301,6 +301,15 @@ public class ExecuteCommand {
                                                 .m_22988025(commandContext.getSource().getWorld(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"))
                                         )
                                     )
+                                    .executes(
+                                        commandContext -> bl
+                                                == BlockArgument.getBlock(commandContext, "block")
+                                                    .m_22988025(
+                                                        commandContext.getSource().getWorld(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos")
+                                                    )
+                                            ? 1
+                                            : 0
+                                    )
                             )
                     )
             )

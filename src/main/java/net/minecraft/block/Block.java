@@ -17,6 +17,7 @@ import net.minecraft.block.sapling.DarkOakTreeGenerator;
 import net.minecraft.block.sapling.JungleTreeGenerator;
 import net.minecraft.block.sapling.OakTreeGenerator;
 import net.minecraft.block.sapling.SpruceTreeGenerator;
+import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.sound.BlockSounds;
@@ -111,8 +112,30 @@ public class Block {
 
     @Nullable
     public static Block byKey(String string) {
-        Identifier identifier = new Identifier(string);
-        return REGISTRY.containsKey(identifier) ? REGISTRY.get(identifier) : null;
+        try {
+            Identifier identifier = new Identifier(string);
+            if (REGISTRY.containsKey(identifier)) {
+                return REGISTRY.get(identifier);
+            }
+        } catch (IllegalArgumentException illegalArgumentException) {
+            LOGGER.warn("Invalid blockstate: {}", string, illegalArgumentException);
+        }
+
+        return null;
+    }
+
+    public static BlockState pushEntitiesUp(BlockState blockState, BlockState blockState2, World world, BlockPos blockPos) {
+        VoxelShape voxelShape = VoxelShapes.joinUnoptimized(
+                blockState.getCollisionShape(world, blockPos), blockState2.getCollisionShape(world, blockPos), BooleanOp.ONLY_SECOND
+            )
+            .move(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+
+        for (Entity entity : world.getEntities(null, voxelShape.bounds())) {
+            double d = VoxelShapes.m_84966497(Direction.Axis.Y, entity.getShape().moved(0.0, 1.0, 0.0), voxelShape, -1.0);
+            entity.teleport(entity.x, entity.y + 1.0 + d, entity.z);
+        }
+
+        return blockState2;
     }
 
     @Deprecated
@@ -396,6 +419,11 @@ public class Block {
     }
 
     @Deprecated
+    public VoxelShape getInteractionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return VoxelShapes.empty();
+    }
+
+    @Deprecated
     public boolean isSolidRender(BlockState blockState) {
         return true;
     }
@@ -417,11 +445,11 @@ public class Block {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
-    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
-    }
-
     @Environment(EnvType.CLIENT)
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    }
+
+    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
     }
 
     @Deprecated
@@ -505,20 +533,29 @@ public class Block {
     @Deprecated
     @Nullable
     public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        return VoxelShapes.m_78713367(blockState.getShape(world, blockPos), vec3d, vec3d2, blockPos);
+        HitResult hitResult = VoxelShapes.m_78713367(blockState.getShape(world, blockPos), vec3d, vec3d2, blockPos);
+        if (hitResult != null) {
+            HitResult hitResult2 = VoxelShapes.m_78713367(blockState.getInteractionShape(world, blockPos), vec3d, vec3d2, blockPos);
+            if (hitResult2 != null
+                && hitResult2.facePos.subtract(vec3d).squaredDistanceToOrigin() < hitResult.facePos.subtract(vec3d).squaredDistanceToOrigin()) {
+                hitResult.face = hitResult2.face;
+            }
+        }
+
+        return hitResult;
     }
 
     public void onExploded(World world, BlockPos blockPos, Explosion explosion) {
     }
 
-    @Deprecated
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     public BlockLayer getRenderLayer() {
         return BlockLayer.SOLID;
+    }
+
+    @Deprecated
+    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+        return true;
     }
 
     @Deprecated
@@ -604,6 +641,11 @@ public class Block {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
+    @Environment(EnvType.CLIENT)
+    public String getName() {
+        return I18n.translate(this.getTranslationKey());
+    }
+
     public String getTranslationKey() {
         if (this.key == null) {
             Identifier identifier = REGISTRY.getKey(this);
@@ -611,11 +653,6 @@ public class Block {
         }
 
         return this.key;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getName() {
-        return I18n.translate(this.getTranslationKey());
     }
 
     @Deprecated
@@ -633,14 +670,14 @@ public class Block {
         return this.material.getPistonMoveBehavior();
     }
 
-    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
-        entity.takeFallDamage(f, 1.0F);
-    }
-
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState) {
         return blockState.blocksAmbientLight() ? 0.2F : 1.0F;
+    }
+
+    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
+        entity.takeFallDamage(f, 1.0F);
     }
 
     public void beforeCollision(World world, Entity entity) {
@@ -745,6 +782,10 @@ public class Block {
         return "Block{" + REGISTRY.getKey(this) + "}";
     }
 
+    @Environment(EnvType.CLIENT)
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    }
+
     public static boolean isStone(Block block) {
         return block == Blocks.STONE
             || block == Blocks.GRANITE
@@ -753,10 +794,6 @@ public class Block {
             || block == Blocks.POLISHED_DIORITE
             || block == Blocks.ANDESITE
             || block == Blocks.POLISHED_ANDESITE;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
     }
 
     public static boolean isDirt(Block block) {

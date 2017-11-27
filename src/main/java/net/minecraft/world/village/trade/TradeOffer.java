@@ -86,11 +86,11 @@ public class TradeOffer {
 
     public void readNbt(NbtCompound nbtCompound) {
         NbtCompound nbtCompound2 = nbtCompound.getCompound("buy");
-        this.primaryPayment = new ItemStack(nbtCompound2);
+        this.primaryPayment = ItemStack.fromNbt(nbtCompound2);
         NbtCompound nbtCompound3 = nbtCompound.getCompound("sell");
-        this.result = new ItemStack(nbtCompound3);
+        this.result = ItemStack.fromNbt(nbtCompound3);
         if (nbtCompound.contains("buyB", 10)) {
-            this.secondaryPayment = new ItemStack(nbtCompound.getCompound("buyB"));
+            this.secondaryPayment = ItemStack.fromNbt(nbtCompound.getCompound("buyB"));
         }
 
         if (nbtCompound.contains("uses", 99)) {

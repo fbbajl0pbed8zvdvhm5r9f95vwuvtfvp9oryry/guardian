@@ -203,7 +203,7 @@ public class ItemFrameEntity extends DecorationEntity {
     public void readCustomNbt(NbtCompound nbtCompound) {
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Item");
         if (nbtCompound2 != null && !nbtCompound2.isEmpty()) {
-            ItemStack itemStack = new ItemStack(nbtCompound2);
+            ItemStack itemStack = ItemStack.fromNbt(nbtCompound2);
             if (itemStack.isEmpty()) {
                 f_96223273.warn("Unable to load item from: " + nbtCompound2);
             }

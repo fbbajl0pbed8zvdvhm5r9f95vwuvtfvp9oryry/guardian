@@ -5,12 +5,10 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.advancement.PlayerAdvancements;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -54,12 +52,7 @@ public class RecipeUnlockedTrigger implements CriterionTrigger<RecipeUnlockedTri
 
     public RecipeUnlockedTrigger.Instance deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
         Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "recipe"));
-        Recipe recipe = CraftingManager.getRecipe(identifier);
-        if (recipe == null) {
-            throw new JsonSyntaxException("Unknown recipe '" + identifier + "'");
-        } else {
-            return new RecipeUnlockedTrigger.Instance(recipe);
-        }
+        return new RecipeUnlockedTrigger.Instance(identifier);
     }
 
     public void run(ServerPlayerEntity serverPlayerEntity, Recipe recipe) {
@@ -70,15 +63,15 @@ public class RecipeUnlockedTrigger implements CriterionTrigger<RecipeUnlockedTri
     }
 
     public static class Instance extends AbstractCriterionTriggerInstance {
-        private final Recipe recipe;
+        private final Identifier recipe;
 
-        public Instance(Recipe recipe) {
+        public Instance(Identifier identifier) {
             super(RecipeUnlockedTrigger.ID);
-            this.recipe = recipe;
+            this.recipe = identifier;
         }
 
         public boolean run(Recipe recipe) {
-            return this.recipe == recipe;
+            return this.recipe.equals(recipe.getId());
         }
     }
 

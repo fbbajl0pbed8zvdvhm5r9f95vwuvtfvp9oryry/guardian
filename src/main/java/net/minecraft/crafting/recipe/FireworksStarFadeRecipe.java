@@ -9,10 +9,15 @@ import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
-public class FireworksStarFadeRecipe implements CustomRecipe {
+public class FireworksStarFadeRecipe extends CustomRecipe {
     private static final Ingredient FIREWORKS_CHARGE = Ingredient.of(Items.FIREWORKS_CHARGE);
+
+    public FireworksStarFadeRecipe(Identifier identifier) {
+        super(identifier);
+    }
 
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
@@ -69,6 +74,11 @@ public class FireworksStarFadeRecipe implements CustomRecipe {
     @Override
     public boolean fits(int i, int j) {
         return i * j >= 2;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.FIREWORKS_STAR_FADE;
     }
 }
 

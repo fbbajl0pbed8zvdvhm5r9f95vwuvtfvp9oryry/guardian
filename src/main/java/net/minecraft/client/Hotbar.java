@@ -33,7 +33,7 @@ public class Hotbar extends ForwardingList<ItemStack> {
         List<ItemStack> list = this.delegate();
 
         for (int i = 0; i < list.size(); i++) {
-            list.set(i, new ItemStack(nbtList.getCompound(i)));
+            list.set(i, ItemStack.fromNbt(nbtList.getCompound(i)));
         }
     }
 

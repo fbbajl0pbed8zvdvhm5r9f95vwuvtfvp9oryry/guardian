@@ -89,6 +89,8 @@ public interface BlockProperties {
     @Environment(EnvType.CLIENT)
     VoxelShape getOcclusionShape(WorldView worldView, BlockPos blockPos);
 
+    VoxelShape getInteractionShape(WorldView worldView, BlockPos blockPos);
+
     HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2);
 
     boolean isFullBlock();

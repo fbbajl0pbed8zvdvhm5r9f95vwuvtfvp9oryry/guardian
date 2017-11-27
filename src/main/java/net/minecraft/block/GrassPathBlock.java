@@ -21,18 +21,15 @@ public class GrassPathBlock extends Block {
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        if (!this.defaultState().getOutlineShape(blockPlaceContext.getWorld(), blockPlaceContext.getPos())) {
-            FarmlandBlock.pushEntitiesUp(blockPlaceContext.getWorld(), blockPlaceContext.getPos());
-            return Blocks.DIRT.defaultState();
-        } else {
-            return super.getPlacementState(blockPlaceContext);
-        }
+        return !this.defaultState().getOutlineShape(blockPlaceContext.getWorld(), blockPlaceContext.getPos())
+            ? Block.pushEntitiesUp(this.defaultState(), Blocks.DIRT.defaultState(), blockPlaceContext.getWorld(), blockPlaceContext.getPos())
+            : super.getPlacementState(blockPlaceContext);
     }
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
         return direction == Direction.UP && !blockState.getOutlineShape(world, blockPos)
-            ? Blocks.DIRT.defaultState()
+            ? Block.pushEntitiesUp(blockState, Blocks.DIRT.defaultState(), world, blockPos)
             : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
 

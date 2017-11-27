@@ -7,7 +7,6 @@ import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import net.minecraft.advancement.Advancement;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entities;
 import net.minecraft.resource.Identifier;
@@ -47,7 +46,7 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
 
     public static Recipe getRecipe(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         Identifier identifier = commandContext.getArgument(string, Identifier.class);
-        Recipe recipe = CraftingManager.getRecipe(identifier);
+        Recipe recipe = commandContext.getSource().getServer().getCraftingManager().getRecipe(identifier);
         if (recipe == null) {
             throw UNKNOWN_RECIPE_EXCEPTION.create(identifier);
         } else {

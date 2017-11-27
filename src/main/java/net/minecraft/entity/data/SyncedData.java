@@ -136,8 +136,7 @@ public class SyncedData {
             int i = 0;
 
             for (int j = list.size(); i < j; i++) {
-                SyncedData.Entry<?> entry = list.get(i);
-                writeEntry(packetByteBuf, entry);
+                writeEntry(packetByteBuf, list.get(i));
             }
         }
 

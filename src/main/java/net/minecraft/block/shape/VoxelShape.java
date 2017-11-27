@@ -18,22 +18,26 @@ public abstract class VoxelShape {
     }
 
     public double min(Direction.Axis axis) {
-        return this.get(axis, 0);
+        return this.m_74844992(axis, this.voxels.min(axis));
     }
 
     public double max(Direction.Axis axis) {
-        return this.get(axis, this.voxels.size(axis));
+        return this.m_74844992(axis, this.voxels.max(axis));
     }
 
     public Box bounds() {
-        return new Box(
-            this.min(Direction.Axis.X),
-            this.min(Direction.Axis.Y),
-            this.min(Direction.Axis.Z),
-            this.max(Direction.Axis.X),
-            this.max(Direction.Axis.Y),
-            this.max(Direction.Axis.Z)
-        );
+        if (this.isEmpty()) {
+            throw new UnsupportedOperationException("No bounds for empty shape.");
+        } else {
+            return new Box(
+                this.min(Direction.Axis.X),
+                this.min(Direction.Axis.Y),
+                this.min(Direction.Axis.Z),
+                this.max(Direction.Axis.X),
+                this.max(Direction.Axis.Y),
+                this.max(Direction.Axis.Z)
+            );
+        }
     }
 
     protected double m_74844992(Direction.Axis axis, int i) {
@@ -128,6 +132,11 @@ public abstract class VoxelShape {
 
     public int getCoordIndex(Direction.Axis axis, double d) {
         return MathHelper.binarySearch(0, this.voxels.size(axis) + 1, i -> d < this.m_74844992(axis, i)) - 1;
+    }
+
+    @Override
+    public String toString() {
+        return this.isEmpty() ? "EMPTY" : "VoxelShape[" + this.bounds() + "]";
     }
 }
 

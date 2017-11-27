@@ -39,6 +39,7 @@ import net.minecraft.client.ClientAdvancements;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.command.ClientSuggestionProvider;
 import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
@@ -70,13 +71,15 @@ import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.debug.BlockUpdateRenderer;
 import net.minecraft.client.render.debug.PathfindingRenderer;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.search.ReloadableIdSearchTree;
+import net.minecraft.client.search.SearchRegistry;
 import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
 import net.minecraft.command.SuggestionProvider;
-import net.minecraft.crafting.RecipeBook;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
@@ -208,6 +211,7 @@ import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RecipeS2CPacket;
+import net.minecraft.network.packet.s2c.play.RecipesS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
@@ -275,6 +279,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private final ClientSuggestionProvider suggestionProvider = new ClientSuggestionProvider(this);
     private final Random random = new Random();
     private CommandDispatcher<SuggestionProvider> commands = new CommandDispatcher<>();
+    private final CraftingManager craftingManager = new CraftingManager();
 
     public ClientPlayNetworkHandler(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile) {
         this.minecraft = minecraft;
@@ -290,6 +295,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     public void closeWorld() {
         this.world = null;
+    }
+
+    public CraftingManager getCraftingManager() {
+        return this.craftingManager;
     }
 
     @Override
@@ -1328,6 +1337,24 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void handleRecipes(RecipesS2CPacket recipesS2CPacket) {
+        PacketUtils.ensureOnSameThread(recipesS2CPacket, this, this.minecraft);
+        this.craftingManager.clear();
+
+        for (Recipe recipe : recipesS2CPacket.getRecipes()) {
+            this.craftingManager.register(recipe);
+        }
+
+        ReloadableIdSearchTree<RecipeCollection> reloadableIdSearchTree = (ReloadableIdSearchTree<RecipeCollection>)this.minecraft
+            .<RecipeCollection>getSearchTree(SearchRegistry.RECIPE_COLLECTIONS);
+        reloadableIdSearchTree.clear();
+        ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
+        clientRecipeBook.reload();
+        clientRecipeBook.getOrderedResults().forEach(reloadableIdSearchTree::add);
+        reloadableIdSearchTree.reload();
+    }
+
+    @Override
     public void handleStats(StatsS2CPacket statsS2CPacket) {
         PacketUtils.ensureOnSameThread(statsS2CPacket, this, this.minecraft);
 
@@ -1346,29 +1373,46 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleRecipe(RecipeS2CPacket recipeS2CPacket) {
         PacketUtils.ensureOnSameThread(recipeS2CPacket, this, this.minecraft);
-        RecipeBook recipeBook = this.minecraft.player.getRecipeBook();
-        recipeBook.setGuiOpen(recipeS2CPacket.isGuiOpen());
-        recipeBook.setFilteringCraftable(recipeS2CPacket.isFilteringCraftable());
+        ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
+        clientRecipeBook.setGuiOpen(recipeS2CPacket.isGuiOpen());
+        clientRecipeBook.setFilteringCraftable(recipeS2CPacket.isFilteringCraftable());
         RecipeS2CPacket.State state = recipeS2CPacket.getState();
         switch (state) {
             case REMOVE:
-                for (Recipe recipe : recipeS2CPacket.getRecipes()) {
-                    recipeBook.remove(recipe);
+                for (Identifier identifier : recipeS2CPacket.getRecipes()) {
+                    Recipe recipe = this.craftingManager.getRecipe(identifier);
+                    if (recipe != null) {
+                        clientRecipeBook.remove(recipe);
+                    }
                 }
                 break;
             case INIT:
-                recipeS2CPacket.getRecipes().forEach(recipeBook::add);
-                recipeS2CPacket.getHighlightedRecipes().forEach(recipeBook::addHighlight);
+                for (Identifier identifier2 : recipeS2CPacket.getRecipes()) {
+                    Recipe recipe2 = this.craftingManager.getRecipe(identifier2);
+                    if (recipe2 != null) {
+                        clientRecipeBook.add(recipe2);
+                    }
+                }
+
+                for (Identifier identifier3 : recipeS2CPacket.getHighlightedRecipes()) {
+                    Recipe recipe3 = this.craftingManager.getRecipe(identifier3);
+                    if (recipe3 != null) {
+                        clientRecipeBook.addHighlight(recipe3);
+                    }
+                }
                 break;
             case ADD:
-                recipeS2CPacket.getRecipes().forEach(recipex -> {
-                    recipeBook.add(recipex);
-                    recipeBook.addHighlight(recipex);
-                    RecipeToast.addOrUpdate(this.minecraft.getToasts(), recipex);
-                });
+                for (Identifier identifier4 : recipeS2CPacket.getRecipes()) {
+                    Recipe recipe4 = this.craftingManager.getRecipe(identifier4);
+                    if (recipe4 != null) {
+                        clientRecipeBook.add(recipe4);
+                        clientRecipeBook.addHighlight(recipe4);
+                        RecipeToast.addOrUpdate(this.minecraft.getToasts(), recipe4);
+                    }
+                }
         }
 
-        ClientRecipeBook.COLLECTIONS.forEach(recipeCollection -> recipeCollection.updateKnownRecipes(recipeBook));
+        clientRecipeBook.getOrderedResults().forEach(recipeCollection -> recipeCollection.updateKnownRecipes(clientRecipeBook));
         if (this.minecraft.screen instanceof RecipeUpdateListener) {
             ((RecipeUpdateListener)this.minecraft.screen).recipesUpdated();
         }
@@ -1911,7 +1955,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (inventoryMenu.networkId == placeRecipeS2CPacket.getInventoryId() && inventoryMenu.isSynced(this.minecraft.player)) {
             if (this.minecraft.screen instanceof RecipeUpdateListener) {
                 RecipeBookGui recipeBookGui = ((RecipeUpdateListener)this.minecraft.screen).getRecipeBookGui();
-                recipeBookGui.setGhostRecipe(placeRecipeS2CPacket.getRecipe(), inventoryMenu.slots);
+                Recipe recipe = this.craftingManager.getRecipe(placeRecipeS2CPacket.getRecipe());
+                if (recipe != null) {
+                    recipeBookGui.setGhostRecipe(recipe, inventoryMenu.slots);
+                }
             }
         }
     }

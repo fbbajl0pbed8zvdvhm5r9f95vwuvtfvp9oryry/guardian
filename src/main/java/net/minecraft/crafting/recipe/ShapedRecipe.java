@@ -17,6 +17,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.JsonUtils;
@@ -27,14 +28,26 @@ public class ShapedRecipe implements Recipe {
     private final int height;
     private final DefaultedList<Ingredient> ingredients;
     private final ItemStack result;
+    private final Identifier location;
     private final String group;
 
-    public ShapedRecipe(String string, int i, int j, DefaultedList<Ingredient> defaultedList, ItemStack itemStack) {
+    public ShapedRecipe(Identifier identifier, String string, int i, int j, DefaultedList<Ingredient> defaultedList, ItemStack itemStack) {
+        this.location = identifier;
         this.group = string;
         this.width = i;
         this.height = j;
         this.ingredients = defaultedList;
         this.result = itemStack;
+    }
+
+    @Override
+    public Identifier getId() {
+        return this.location;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.SHAPED_RECIPE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -110,17 +123,6 @@ public class ShapedRecipe implements Recipe {
 
     public int getHeight() {
         return this.height;
-    }
-
-    public static ShapedRecipe fromJson(JsonObject jsonObject) {
-        String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
-        Map<String, Ingredient> map = keyFromJson(JsonUtils.getJsonObject(jsonObject, "key"));
-        String[] strings = shrink(patternFromJson(JsonUtils.getJsonArray(jsonObject, "pattern")));
-        int i = strings[0].length();
-        int j = strings.length;
-        DefaultedList<Ingredient> defaultedList = parsePattern(strings, map, i, j);
-        ItemStack itemStack = stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
-        return new ShapedRecipe(string, i, j, defaultedList, itemStack);
     }
 
     private static DefaultedList<Ingredient> parsePattern(String[] strings, Map<String, Ingredient> map, int i, int j) {
@@ -289,6 +291,50 @@ public class ShapedRecipe implements Recipe {
 
         int i = bl ? JsonUtils.getIntegerOrDefault(jsonObject, "count", 1) : 1;
         return new ItemStack(item, i);
+    }
+
+    public static class Serializer implements RecipeSerializer<ShapedRecipe> {
+        public ShapedRecipe fromJson(Identifier identifier, JsonObject jsonObject) {
+            String string = JsonUtils.getStringOrDefault(jsonObject, "group", "");
+            Map<String, Ingredient> map = ShapedRecipe.keyFromJson(JsonUtils.getJsonObject(jsonObject, "key"));
+            String[] strings = ShapedRecipe.shrink(ShapedRecipe.patternFromJson(JsonUtils.getJsonArray(jsonObject, "pattern")));
+            int i = strings[0].length();
+            int j = strings.length;
+            DefaultedList<Ingredient> defaultedList = ShapedRecipe.parsePattern(strings, map, i, j);
+            ItemStack itemStack = ShapedRecipe.stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
+            return new ShapedRecipe(identifier, string, i, j, defaultedList, itemStack);
+        }
+
+        @Override
+        public String getName() {
+            return "crafting_shaped";
+        }
+
+        public ShapedRecipe deserialize(Identifier identifier, PacketByteBuf packetByteBuf) {
+            int i = packetByteBuf.readVarInt();
+            int j = packetByteBuf.readVarInt();
+            String string = packetByteBuf.readString(32767);
+            DefaultedList<Ingredient> defaultedList = DefaultedList.of(i * j, Ingredient.EMPTY);
+
+            for (int k = 0; k < defaultedList.size(); k++) {
+                defaultedList.set(k, Ingredient.deserialize(packetByteBuf));
+            }
+
+            ItemStack itemStack = packetByteBuf.readItem();
+            return new ShapedRecipe(identifier, string, i, j, defaultedList, itemStack);
+        }
+
+        public void serialize(PacketByteBuf packetByteBuf, ShapedRecipe shapedRecipe) {
+            packetByteBuf.writeVarInt(shapedRecipe.width);
+            packetByteBuf.writeVarInt(shapedRecipe.height);
+            packetByteBuf.writeString(shapedRecipe.group);
+
+            for (Ingredient ingredient : shapedRecipe.ingredients) {
+                ingredient.serialize(packetByteBuf);
+            }
+
+            packetByteBuf.writeItem(shapedRecipe.result);
+        }
     }
 }
 

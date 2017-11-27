@@ -1723,8 +1723,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
                 double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
                 double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
-                VoxelShape voxelShape = blockState.getShape(this.world, blockPos);
-                m_27126209(voxelShape, blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g, 0.0F, 0.0F, 0.0F, 0.4F);
+                m_27126209(blockState.getShape(this.world, blockPos), blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g, 0.0F, 0.0F, 0.0F, 0.4F);
                 GlStateManager.popMatrix();
                 GlStateManager.matrixMode(5888);
                 GlStateManager.depthMask(true);

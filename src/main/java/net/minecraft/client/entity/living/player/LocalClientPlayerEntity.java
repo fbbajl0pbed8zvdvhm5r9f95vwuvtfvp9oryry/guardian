@@ -9,6 +9,7 @@ import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.MinecartCommandBlockScreen;
 import net.minecraft.client.gui.screen.StructureBlockScreen;
@@ -31,7 +32,6 @@ import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.instance.ElytraOnPlayerSoundInstance;
 import net.minecraft.client.sound.instance.MinecartWithPlayerSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
-import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
@@ -83,7 +83,7 @@ import net.minecraft.world.village.trade.Trader;
 public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public final ClientPlayNetworkHandler networkHandler;
     private final PlayerStats stats;
-    private final RecipeBook recipeBook;
+    private final ClientRecipeBook recipeBook;
     private int clientPermissionLevel = 0;
     private double sentX;
     private double sentY;
@@ -116,12 +116,12 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private boolean falling;
 
     public LocalClientPlayerEntity(
-        Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats, RecipeBook recipeBook
+        Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats, ClientRecipeBook clientRecipeBook
     ) {
         super(world, clientPlayNetworkHandler.getProfile());
         this.networkHandler = clientPlayNetworkHandler;
         this.stats = playerStats;
-        this.recipeBook = recipeBook;
+        this.recipeBook = clientRecipeBook;
         this.minecraft = minecraft;
         this.dimension = 0;
     }
@@ -167,7 +167,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public float getYaw(float f) {
-        return this.yaw;
+        return this.isRiding() ? super.getYaw(f) : this.yaw;
     }
 
     @Override
@@ -355,7 +355,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         return this.stats;
     }
 
-    public RecipeBook getRecipeBook() {
+    public ClientRecipeBook getRecipeBook() {
         return this.recipeBook;
     }
 

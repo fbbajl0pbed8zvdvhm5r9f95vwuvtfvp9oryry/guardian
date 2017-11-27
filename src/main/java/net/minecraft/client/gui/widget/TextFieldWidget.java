@@ -4,6 +4,7 @@ import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -260,14 +261,6 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
             return true;
         } else {
             switch (i) {
-                case 258:
-                    if (this.suggestion != null && this.selectionStart == this.text.length()) {
-                        String string = this.suggestion;
-                        this.suggestion = null;
-                        this.write(string);
-                    }
-
-                    return true;
                 case 259:
                     if (Screen.isControlDown()) {
                         if (this.editable) {
@@ -580,7 +573,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
         this.visible = bl;
     }
 
-    public void setSuggestion(String string) {
+    public void setSuggestion(@Nullable String string) {
         this.suggestion = string;
     }
 

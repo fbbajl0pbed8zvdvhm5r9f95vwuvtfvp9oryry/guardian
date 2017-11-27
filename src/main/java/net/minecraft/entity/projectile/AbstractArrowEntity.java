@@ -159,6 +159,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.shake--;
         }
 
+        if (this.isInWaterOrRain()) {
+            this.extinguish();
+        }
+
         if (this.inGround) {
             if (this.block != blockState && this.world.getCollisions(null, this.getShape().expand(0.05))) {
                 this.inGround = false;
@@ -261,10 +265,6 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 }
 
                 h = 0.6F;
-            }
-
-            if (this.isInWaterOrRain()) {
-                this.extinguish();
             }
 
             this.velocityX *= h;

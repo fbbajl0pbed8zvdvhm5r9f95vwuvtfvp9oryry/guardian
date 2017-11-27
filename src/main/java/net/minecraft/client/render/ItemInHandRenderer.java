@@ -280,8 +280,7 @@ public class ItemInHandRenderer {
         if (clientPlayerEntity.isUsingItem()) {
             ItemStack itemStack = clientPlayerEntity.getItemInUse();
             if (itemStack.getItem() == Items.BOW) {
-                InteractionHand interactionHand2 = clientPlayerEntity.getHandInUse();
-                bl = interactionHand2 == InteractionHand.MAIN_HAND;
+                bl = clientPlayerEntity.getHandInUse() == InteractionHand.MAIN_HAND;
                 bl2 = !bl;
             }
         }

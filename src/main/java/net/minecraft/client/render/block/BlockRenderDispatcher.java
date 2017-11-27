@@ -40,8 +40,9 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     public void renderMiningProgress(BlockState blockState, BlockPos blockPos, TextureAtlasSprite textureAtlasSprite, WorldView worldView) {
         if (blockState.getRenderType() == RenderType.MODEL) {
             BakedModel bakedModel = this.modelShaper.getModel(blockState);
-            this.random.setSeed(MathHelper.hashCode(blockPos));
-            BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, this.random).build();
+            long l = MathHelper.hashCode(blockPos);
+            this.random.setSeed(l);
+            BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, this.random, l).build();
             this.random.setSeed(MathHelper.hashCode(blockPos));
             this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true, this.random);
         }

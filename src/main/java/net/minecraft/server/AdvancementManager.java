@@ -76,7 +76,7 @@ public class AdvancementManager implements ResourceReloadListener {
                     map.put(identifier2, builder);
                 }
             } catch (JsonParseException | IllegalArgumentException runtimeException) {
-                LOGGER.error("Parsing error loading custom advancement " + identifier2, runtimeException);
+                LOGGER.error("Parsing error loading custom advancement {}: {}", identifier2, runtimeException.getMessage());
                 this.error = true;
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't read custom advancement " + identifier2 + " from " + identifier, iOException);

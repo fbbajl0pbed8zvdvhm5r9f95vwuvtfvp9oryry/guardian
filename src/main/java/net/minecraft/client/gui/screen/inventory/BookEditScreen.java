@@ -65,6 +65,7 @@ public class BookEditScreen extends Screen {
             this.pagesNbt = nbtCompound.getList("pages", 8).copy();
             this.verticalMargin = this.pagesNbt.size();
             if (this.verticalMargin < 1) {
+                this.pagesNbt.addElement(new NbtString(""));
                 this.verticalMargin = 1;
             }
         }

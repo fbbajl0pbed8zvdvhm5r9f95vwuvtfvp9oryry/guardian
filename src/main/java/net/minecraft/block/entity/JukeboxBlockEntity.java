@@ -17,7 +17,7 @@ public class JukeboxBlockEntity extends BlockEntity {
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         if (nbtCompound.contains("RecordItem", 10)) {
-            this.setRecord(new ItemStack(nbtCompound.getCompound("RecordItem")));
+            this.setRecord(ItemStack.fromNbt(nbtCompound.getCompound("RecordItem")));
         }
     }
 

@@ -61,7 +61,7 @@ public class IronBarsBlock extends PaneBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        if (blockState.get(PROPERTIES_BY_DIRECTION.get(direction))) {
+        if (direction.getAxis().isHorizontal() && blockState.get(PROPERTIES_BY_DIRECTION.get(direction))) {
             BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
             if (blockState2.getBlock() == this && blockState2.get(PROPERTIES_BY_DIRECTION.get(direction.getOpposite()))) {
                 return false;

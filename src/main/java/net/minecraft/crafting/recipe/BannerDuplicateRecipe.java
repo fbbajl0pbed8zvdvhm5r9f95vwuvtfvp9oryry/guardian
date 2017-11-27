@@ -8,10 +8,15 @@ import net.minecraft.item.BannerItem;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class BannerDuplicateRecipe implements CustomRecipe {
+public class BannerDuplicateRecipe extends CustomRecipe {
+    public BannerDuplicateRecipe(Identifier identifier) {
+        super(identifier);
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         DyeColor dyeColor = null;
@@ -83,6 +88,11 @@ public class BannerDuplicateRecipe implements CustomRecipe {
         }
 
         return defaultedList;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.BANNER_DUPLICATE;
     }
 
     @Environment(EnvType.CLIENT)

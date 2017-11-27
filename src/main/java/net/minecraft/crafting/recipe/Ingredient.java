@@ -11,6 +11,7 @@ import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
+import net.minecraft.network.PacketByteBuf;
 
 public class Ingredient implements Predicate<ItemStack> {
     public static final Ingredient EMPTY = new Ingredient() {
@@ -59,6 +60,14 @@ public class Ingredient implements Predicate<ItemStack> {
         return this.ids;
     }
 
+    public void serialize(PacketByteBuf packetByteBuf) {
+        packetByteBuf.writeVarInt(this.items.length);
+
+        for (int i = 0; i < this.items.length; i++) {
+            packetByteBuf.writeItem(this.items[i]);
+        }
+    }
+
     public static Ingredient of(Item... items) {
         ItemStack[] itemStacks = new ItemStack[items.length];
 
@@ -89,6 +98,17 @@ public class Ingredient implements Predicate<ItemStack> {
         }
 
         return EMPTY;
+    }
+
+    public static Ingredient deserialize(PacketByteBuf packetByteBuf) {
+        int i = packetByteBuf.readVarInt();
+        ItemStack[] itemStacks = new ItemStack[i];
+
+        for (int j = 0; j < i; j++) {
+            itemStacks[j] = packetByteBuf.readItem();
+        }
+
+        return new Ingredient(itemStacks);
     }
 }
 

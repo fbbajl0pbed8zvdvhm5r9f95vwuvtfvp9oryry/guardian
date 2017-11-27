@@ -26,6 +26,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.predicate.MaterialPredicate;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -949,7 +950,6 @@ public abstract class World implements WorldView {
         int m = MathHelper.floor(voxelShape.min(Direction.Axis.Z)) - 1;
         int n = MathHelper.ceil(voxelShape.max(Direction.Axis.Z)) + 1;
         WorldBorder worldBorder = this.getWorldBorder();
-        BlockState blockState = Blocks.STONE.defaultState();
         VoxelShape voxelShape3 = VoxelShapes.empty();
         VoxelSet voxelSet = new BitSetVoxelSet(j - i, l - k, n - m);
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
@@ -967,26 +967,25 @@ public abstract class World implements WorldView {
                         for (int q = k; q < l; q++) {
                             if (!bl3 && !bl4 || q != l - 1) {
                                 pooledMutable.set(o, q, p);
-                                BlockState blockState3;
+                                VoxelShape voxelShape7;
                                 if (!worldBorder.contains(pooledMutable) && bl2) {
-                                    blockState3 = blockState;
+                                    voxelShape7 = VoxelShapes.block();
                                 } else {
-                                    blockState3 = this.getBlockState(pooledMutable);
+                                    voxelShape7 = this.getBlockState(pooledMutable).getCollisionShape(this, pooledMutable);
                                 }
 
-                                VoxelShape voxelShape6 = blockState3.getCollisionShape(this, pooledMutable);
-                                if (!voxelShape6.isEmpty()) {
-                                    VoxelShape voxelShape7 = voxelShape6.move(o, q, p);
-                                    if (VoxelShapes.overlap(voxelShape, voxelShape7, BooleanOp.AND)
-                                        && !VoxelShapes.overlap(voxelShape2, voxelShape7, BooleanOp.AND)) {
+                                if (!voxelShape7.isEmpty()) {
+                                    VoxelShape voxelShape8 = voxelShape7.move(o, q, p);
+                                    if (VoxelShapes.overlap(voxelShape, voxelShape8, BooleanOp.AND)
+                                        && !VoxelShapes.overlap(voxelShape2, voxelShape8, BooleanOp.AND)) {
                                         if (bl) {
                                             return VoxelShapes.block();
                                         }
 
-                                        if (voxelShape6 == VoxelShapes.block()) {
-                                            voxelSet.set(o - i, q - k, p - m, true);
+                                        if (voxelShape7 == VoxelShapes.block()) {
+                                            voxelSet.set(o - i, q - k, p - m, true, true);
                                         } else {
-                                            voxelShape5 = VoxelShapes.joinUnoptimized(voxelShape5, voxelShape7, BooleanOp.OR);
+                                            voxelShape5 = VoxelShapes.joinUnoptimized(voxelShape5, voxelShape8, BooleanOp.OR);
                                         }
                                     }
                                 }
@@ -1008,14 +1007,16 @@ public abstract class World implements WorldView {
         }
 
         voxelShape3 = voxelShape3.optimize();
-        VoxelShape voxelShape8 = new IntVoxelShape(voxelSet, i, k, m);
-        return VoxelShapes.joinUnoptimized(voxelShape3, voxelShape8, BooleanOp.OR);
+        VoxelShape voxelShape9 = new IntVoxelShape(voxelSet, i, k, m);
+        return VoxelShapes.joinUnoptimized(voxelShape3, voxelShape9, BooleanOp.OR);
     }
 
     public VoxelShape m_27291545(@Nullable Entity entity, Box box, double d, double e, double f) {
+        double g = 1.0E-7;
         VoxelShape voxelShape = VoxelShapes.block(box);
-        VoxelShape voxelShape2 = VoxelShapes.join(VoxelShapes.block(box.expanded(d, e, f).expand(1.0E-7)), voxelShape, BooleanOp.ONLY_FIRST);
-        return this.m_93330727(entity, voxelShape2, voxelShape, false);
+        VoxelShape voxelShape2 = VoxelShapes.block(box.moved(d > 0.0 ? -1.0E-7 : 1.0E-7, e > 0.0 ? -1.0E-7 : 1.0E-7, f > 0.0 ? -1.0E-7 : 1.0E-7));
+        VoxelShape voxelShape3 = VoxelShapes.joinUnoptimized(VoxelShapes.block(box.expanded(d, e, f).expand(1.0E-7)), voxelShape2, BooleanOp.ONLY_FIRST);
+        return this.m_93330727(entity, voxelShape3, voxelShape, false);
     }
 
     public VoxelShape m_96987242(@Nullable Entity entity, Box box) {
@@ -2858,5 +2859,7 @@ public abstract class World implements WorldView {
     public BlockPos findNearestStructure(String string, BlockPos blockPos, boolean bl) {
         return null;
     }
+
+    public abstract CraftingManager getCraftingManager();
 }
 

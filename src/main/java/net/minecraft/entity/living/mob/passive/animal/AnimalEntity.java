@@ -132,14 +132,14 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (!itemStack.isEmpty()) {
-            if (this.isBreedingItem(itemStack) && this.getBreedingAge() == 0 && this.inLoveTimer <= 0) {
+        if (this.isBreedingItem(itemStack)) {
+            if (this.getBreedingAge() == 0 && this.inLoveTimer <= 0) {
                 this.eat(playerEntity, itemStack);
                 this.lovePlayer(playerEntity);
                 return true;
             }
 
-            if (this.isBaby() && this.isBreedingItem(itemStack)) {
+            if (this.isBaby()) {
                 this.eat(playerEntity, itemStack);
                 this.growUp((int)(-this.getBreedingAge() / 20 * 0.1F), true);
                 return true;

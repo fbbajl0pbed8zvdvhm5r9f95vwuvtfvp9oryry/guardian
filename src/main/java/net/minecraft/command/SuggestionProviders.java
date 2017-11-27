@@ -7,7 +7,6 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entities;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -20,7 +19,7 @@ public class SuggestionProviders {
     );
     public static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> ALL_RECIPES = register(
         new Identifier("minecraft:all_recipes"),
-        (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(CraftingManager.REGISTRY.m_64981899(), suggestionsBuilder)
+        (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(commandContext.getSource().getAvailableRecipes(), suggestionsBuilder)
     );
     public static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> AVAILABLE_SOUNDS = register(
         new Identifier("minecraft:available_sounds"),

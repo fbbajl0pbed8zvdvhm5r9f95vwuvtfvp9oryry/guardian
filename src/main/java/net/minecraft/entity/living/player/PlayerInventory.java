@@ -464,7 +464,7 @@ public class PlayerInventory implements Inventory {
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
             int j = nbtCompound.getByte("Slot") & 255;
-            ItemStack itemStack = new ItemStack(nbtCompound);
+            ItemStack itemStack = ItemStack.fromNbt(nbtCompound);
             if (!itemStack.isEmpty()) {
                 if (j >= 0 && j < this.items.size()) {
                     this.items.set(j, itemStack);

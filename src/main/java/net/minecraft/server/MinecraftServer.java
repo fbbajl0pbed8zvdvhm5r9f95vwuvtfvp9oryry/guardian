@@ -39,6 +39,7 @@ import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.resource.manager.ReloadableResourceManager;
@@ -151,6 +152,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private final PackRepository<UnopenedPack> packRepository = new PackRepository<>(UnopenedPack::new);
     private DirectoryRepositorySource packSource;
     private final CommandManager commandHandler = new CommandManager();
+    private final CraftingManager craftingManager = new CraftingManager();
 
     public MinecraftServer(
         File file,
@@ -170,6 +172,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.connection = new ConnectionListener(this);
         this.worldStorageSource = new AnvilWorldStorageSource(file.toPath(), file.toPath().resolve("../backups"), dataFixerUpper);
         this.dfu = dataFixerUpper;
+        this.resourceManager.addListener(this.craftingManager);
     }
 
     public abstract boolean init() throws IOException;
@@ -441,7 +444,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w47b", 347));
+                this.status.setVersion(new ServerStatus.Version("17w48a", 348));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -800,7 +803,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "17w47b";
+        return "17w48a";
     }
 
     public int getPlayerCount() {
@@ -1320,6 +1323,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Override
     public boolean sendCommandFailure() {
         return true;
+    }
+
+    public CraftingManager getCraftingManager() {
+        return this.craftingManager;
     }
 }
 

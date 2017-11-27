@@ -133,7 +133,7 @@ public class SpawnEggItem extends Item {
         }
 
         VoxelShape voxelShape = world.m_96987242(null, box2);
-        return !bl && voxelShape.isEmpty() ? 0.0 : VoxelShapes.m_84966497(Direction.Axis.Y, box, voxelShape, bl ? -2.0 : -1.0);
+        return !bl && voxelShape.isEmpty() ? -1.0 : VoxelShapes.m_84966497(Direction.Axis.Y, box, voxelShape, bl ? -2.0 : -1.0);
     }
 
     public static void updateEntityNbt(World world, @Nullable PlayerEntity playerEntity, ItemStack itemStack, @Nullable Entity entity) {
