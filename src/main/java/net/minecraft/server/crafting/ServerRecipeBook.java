@@ -19,13 +19,18 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerRecipeBook extends RecipeBook {
     private static final Logger LOGGER = LogManager.getLogger();
+    private final CraftingManager craftingManager;
+
+    public ServerRecipeBook(CraftingManager craftingManager) {
+        this.craftingManager = craftingManager;
+    }
 
     public int addRecipes(Collection<Recipe> collection, ServerPlayerEntity serverPlayerEntity) {
         List<Recipe> list = Lists.newArrayList();
         int i = 0;
 
         for (Recipe recipe : collection) {
-            if (!this.recipes.get(getRecipeId(recipe)) && !recipe.isSpecial()) {
+            if (!this.recipes.contains(recipe) && !recipe.isSpecial()) {
                 this.add(recipe);
                 this.addHighlight(recipe);
                 list.add(recipe);
@@ -43,7 +48,7 @@ public class ServerRecipeBook extends RecipeBook {
         int i = 0;
 
         for (Recipe recipe : collection) {
-            if (this.recipes.get(getRecipeId(recipe))) {
+            if (this.recipes.contains(recipe)) {
                 this.remove(recipe);
                 list.add(recipe);
                 i++;
@@ -64,15 +69,15 @@ public class ServerRecipeBook extends RecipeBook {
         nbtCompound.putBoolean("isFilteringCraftable", this.filteringCraftable);
         NbtList nbtList = new NbtList();
 
-        for (Recipe recipe : this.getRecipes()) {
-            nbtList.addElement(new NbtString(CraftingManager.REGISTRY.getKey(recipe).toString()));
+        for (Recipe recipe : this.recipes) {
+            nbtList.addElement(new NbtString(recipe.getId().toString()));
         }
 
         nbtCompound.put("recipes", nbtList);
         NbtList nbtList2 = new NbtList();
 
-        for (Recipe recipe2 : this.getHighlight()) {
-            nbtList2.addElement(new NbtString(CraftingManager.REGISTRY.getKey(recipe2).toString()));
+        for (Recipe recipe2 : this.highlight) {
+            nbtList2.addElement(new NbtString(recipe2.getId().toString()));
         }
 
         nbtCompound.put("toBeDisplayed", nbtList2);
@@ -86,7 +91,7 @@ public class ServerRecipeBook extends RecipeBook {
 
         for (int i = 0; i < nbtList.size(); i++) {
             Identifier identifier = new Identifier(nbtList.getString(i));
-            Recipe recipe = CraftingManager.getRecipe(identifier);
+            Recipe recipe = this.craftingManager.getRecipe(identifier);
             if (recipe == null) {
                 LOGGER.info("Tried to load unrecognized recipe: {} removed now.", identifier);
             } else {
@@ -98,7 +103,7 @@ public class ServerRecipeBook extends RecipeBook {
 
         for (int j = 0; j < nbtList2.size(); j++) {
             Identifier identifier2 = new Identifier(nbtList2.getString(j));
-            Recipe recipe2 = CraftingManager.getRecipe(identifier2);
+            Recipe recipe2 = this.craftingManager.getRecipe(identifier2);
             if (recipe2 == null) {
                 LOGGER.info("Tried to load unrecognized recipe: {} removed now.", identifier2);
             } else {
@@ -107,29 +112,9 @@ public class ServerRecipeBook extends RecipeBook {
         }
     }
 
-    private List<Recipe> getRecipes() {
-        List<Recipe> list = Lists.newArrayList();
-
-        for (int i = this.recipes.nextSetBit(0); i >= 0; i = this.recipes.nextSetBit(i + 1)) {
-            list.add(CraftingManager.REGISTRY.get(i));
-        }
-
-        return list;
-    }
-
-    private List<Recipe> getHighlight() {
-        List<Recipe> list = Lists.newArrayList();
-
-        for (int i = this.highlight.nextSetBit(0); i >= 0; i = this.highlight.nextSetBit(i + 1)) {
-            list.add(CraftingManager.REGISTRY.get(i));
-        }
-
-        return list;
-    }
-
     public void sendInitRecipes(ServerPlayerEntity serverPlayerEntity) {
         serverPlayerEntity.networkHandler
-            .sendPacket(new RecipeS2CPacket(RecipeS2CPacket.State.INIT, this.getRecipes(), this.getHighlight(), this.guiOpen, this.filteringCraftable));
+            .sendPacket(new RecipeS2CPacket(RecipeS2CPacket.State.INIT, this.recipes, this.highlight, this.guiOpen, this.filteringCraftable));
     }
 }
 

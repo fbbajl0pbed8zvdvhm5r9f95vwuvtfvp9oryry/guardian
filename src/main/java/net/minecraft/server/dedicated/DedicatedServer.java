@@ -107,7 +107,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 17w47b");
+        LOGGER.info("Starting minecraft server version 17w48a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -248,6 +248,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
         if (this.getMaxTickTime() > 0L) {
             Thread thread2 = new Thread(new ServerWatchdog(this));
+            thread2.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(threadx.getName(), throwable));
             thread2.setName("Server Watchdog");
             thread2.setDaemon(true);
             thread2.start();

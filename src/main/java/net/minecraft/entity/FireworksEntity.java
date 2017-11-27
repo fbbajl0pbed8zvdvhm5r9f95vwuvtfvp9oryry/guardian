@@ -245,12 +245,9 @@ public class FireworksEntity extends Entity {
     public void readCustomNbt(NbtCompound nbtCompound) {
         this.age = nbtCompound.getInt("Life");
         this.maxAge = nbtCompound.getInt("LifeTime");
-        NbtCompound nbtCompound2 = nbtCompound.getCompound("FireworksItem");
-        if (nbtCompound2 != null) {
-            ItemStack itemStack = new ItemStack(nbtCompound2);
-            if (!itemStack.isEmpty()) {
-                this.syncedData.set(FIREWORKS_ITEM, itemStack);
-            }
+        ItemStack itemStack = ItemStack.fromNbt(nbtCompound.getCompound("FireworksItem"));
+        if (!itemStack.isEmpty()) {
+            this.syncedData.set(FIREWORKS_ITEM, itemStack);
         }
     }
 

@@ -281,7 +281,7 @@ public class ItemEntity extends Entity {
         }
 
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Item");
-        this.setItem(new ItemStack(nbtCompound2));
+        this.setItem(ItemStack.fromNbt(nbtCompound2));
         if (this.getItem().isEmpty()) {
             this.remove();
         }

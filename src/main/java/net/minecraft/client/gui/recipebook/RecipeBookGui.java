@@ -24,7 +24,6 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.Language;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.search.SearchRegistry;
-import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.ShapedRecipe;
@@ -56,7 +55,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     private Minecraft minecraft;
     private TextFieldWidget searchField;
     private String prevSearch = "";
-    private RecipeBook recipeBook;
+    private ClientRecipeBook recipeBook;
     private final RecipeBookPage page = new RecipeBookPage();
     private final StackedContents contents = new StackedContents();
     private int inventoryChangedCount;
@@ -139,7 +138,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     }
 
     private void updateCollections(boolean bl) {
-        List<RecipeCollection> list = ClientRecipeBook.COLLECTIONS_BY_TAB.get(this.selectedTabButton.getTab());
+        List<RecipeCollection> list = this.recipeBook.getResultsForGroup(this.selectedTabButton.getTab());
         list.forEach(
             recipeCollection -> recipeCollection.updateCraftableAndFittingRecipes(
                 this.contents, this.inventory.getWidth(), this.inventory.getHeight(), this.recipeBook
@@ -174,7 +173,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
             if (creativeModeTab == CreativeModeTab.SEARCH) {
                 recipeBookTabButton.visible = true;
                 recipeBookTabButton.setPosition(i, j + 27 * l++);
-            } else if (recipeBookTabButton.updateVisibility()) {
+            } else if (recipeBookTabButton.updateVisibility(this.recipeBook)) {
                 recipeBookTabButton.setPosition(i, j + 27 * l++);
                 recipeBookTabButton.startAnimation(this.minecraft);
             }

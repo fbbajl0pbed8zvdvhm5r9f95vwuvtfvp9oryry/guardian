@@ -21,6 +21,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.global.LightningBoltEntity;
@@ -1083,6 +1084,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     public BlockPos findNearestStructure(String string, BlockPos blockPos, boolean bl) {
         return this.getChunkSource().findNearestStructure(this, string, blockPos, bl);
+    }
+
+    @Override
+    public CraftingManager getCraftingManager() {
+        return this.server.getCraftingManager();
     }
 
     public AdvancementManager getAdvancements() {

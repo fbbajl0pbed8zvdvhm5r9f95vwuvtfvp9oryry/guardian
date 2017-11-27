@@ -203,7 +203,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
             tesselator.end();
             int p = this.getMaxScroll();
             if (p > 0) {
-                int q = (this.maxY - this.minY) * (this.maxY - this.minY) / this.getHeight();
+                int q = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
                 q = MathHelper.clamp(q, 32, this.maxY - this.minY - 8);
                 int r = (int)this.scrollAmount * (this.maxY - this.minY - q) / p + this.minY;
                 if (r < this.minY) {

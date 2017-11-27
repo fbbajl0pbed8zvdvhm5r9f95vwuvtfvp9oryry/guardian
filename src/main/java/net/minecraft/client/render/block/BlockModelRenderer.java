@@ -20,6 +20,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.WorldView;
@@ -57,16 +58,17 @@ public class BlockModelRenderer {
         float[] fs = new float[Direction.values().length * 2];
         BitSet bitSet = new BitSet(3);
         BlockModelRenderer.AmbientOcclusionFace ambientOcclusionFace = new BlockModelRenderer.AmbientOcclusionFace();
+        long l = MathHelper.hashCode(blockPos);
 
         for (Direction direction : Direction.values()) {
-            List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
+            List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random, l);
             if (!list.isEmpty() && (!bl || blockState.shouldRenderFace(worldView, blockPos, direction))) {
                 this.tesselateFaceWithAmbientOcclusion(worldView, blockState, blockPos, bufferBuilder, list, fs, bitSet, ambientOcclusionFace);
                 bl2 = true;
             }
         }
 
-        List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random);
+        List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random, l);
         if (!list2.isEmpty()) {
             this.tesselateFaceWithAmbientOcclusion(worldView, blockState, blockPos, bufferBuilder, list2, fs, bitSet, ambientOcclusionFace);
             bl2 = true;
@@ -79,10 +81,11 @@ public class BlockModelRenderer {
         WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, Random random
     ) {
         boolean bl2 = false;
+        long l = MathHelper.hashCode(blockPos);
         BitSet bitSet = new BitSet(3);
 
         for (Direction direction : Direction.values()) {
-            List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
+            List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random, l);
             if (!list.isEmpty() && (!bl || blockState.shouldRenderFace(worldView, blockPos, direction))) {
                 int i = blockState.getLightColor(worldView, blockPos.offset(direction));
                 this.tesselateFaceWithoutAmbientOcclusion(worldView, blockState, blockPos, i, false, bufferBuilder, list, bitSet);
@@ -90,7 +93,7 @@ public class BlockModelRenderer {
             }
         }
 
-        List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random);
+        List<BakedQuad> list2 = bakedModel.getQuads(blockState, null, random, l);
         if (!list2.isEmpty()) {
             this.tesselateFaceWithoutAmbientOcclusion(worldView, blockState, blockPos, -1, true, bufferBuilder, list2, bitSet);
             bl2 = true;
@@ -255,13 +258,14 @@ public class BlockModelRenderer {
     }
 
     public void render(@Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, float i) {
+        long l = 42L;
         Random random = new Random(42L);
 
         for (Direction direction : Direction.values()) {
-            this.renderQuads(f, g, h, i, bakedModel.getQuads(blockState, direction, random));
+            this.renderQuads(f, g, h, i, bakedModel.getQuads(blockState, direction, random, 42L));
         }
 
-        this.renderQuads(f, g, h, i, bakedModel.getQuads(blockState, null, random));
+        this.renderQuads(f, g, h, i, bakedModel.getQuads(blockState, null, random, 42L));
     }
 
     public void render(BakedModel bakedModel, BlockState blockState, float f, boolean bl) {

@@ -17,7 +17,7 @@ public abstract class VoxelSet {
         }
 
         @Override
-        public boolean set(int i, int j, int k, boolean bl) {
+        public boolean set(int i, int j, int k, boolean bl, boolean bl2) {
             throw new IllegalArgumentException();
         }
 
@@ -25,7 +25,18 @@ public abstract class VoxelSet {
         public boolean isEmpty() {
             return true;
         }
+
+        @Override
+        public int min(Direction.Axis axis) {
+            return 0;
+        }
+
+        @Override
+        public int max(Direction.Axis axis) {
+            return -1;
+        }
     };
+    private static final Direction.Axis[] AXES = Direction.Axis.values();
     protected final int sizeX;
     protected final int sizeY;
     protected final int sizeZ;
@@ -57,9 +68,21 @@ public abstract class VoxelSet {
 
     public abstract boolean contains(int i, int j, int k);
 
-    public abstract boolean set(int i, int j, int k, boolean bl);
+    public abstract boolean set(int i, int j, int k, boolean bl, boolean bl2);
 
-    public abstract boolean isEmpty();
+    public boolean isEmpty() {
+        for (Direction.Axis axis : AXES) {
+            if (this.min(axis) >= this.max(axis)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public abstract int min(Direction.Axis axis);
+
+    public abstract int max(Direction.Axis axis);
 
     public int size(Direction.Axis axis) {
         return axis.choose(this.sizeX, this.sizeY, this.sizeZ);
@@ -100,16 +123,16 @@ public abstract class VoxelSet {
 
                 for (int l = k - 1; l >= 0; l--) {
                     if (this.contains(axisCycle, l, i, j)) {
-                        return l;
+                        return l + 1;
                     }
                 }
 
-                return -1;
+                return 0;
             } else {
-                return -1;
+                return 0;
             }
         } else {
-            return -1;
+            return 0;
         }
     }
 
@@ -203,7 +226,7 @@ public abstract class VoxelSet {
 
     protected void setZ(int i, int j, int k, int l, boolean bl) {
         for (int m = i; m < j; m++) {
-            this.set(k, l, m, bl);
+            this.set(k, l, m, false, bl);
         }
     }
 
@@ -238,6 +261,7 @@ public abstract class VoxelSet {
                         int n = i;
                         int o = j;
                         int p = j;
+                        voxelSet.setZ(k, l, i, j, false);
 
                         while (voxelSet.containsWithinBoundsZ(k, l, m - 1, o)) {
                             voxelSet.setZ(k, l, m - 1, o, false);

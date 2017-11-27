@@ -28,7 +28,6 @@ import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_4431058;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
-import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class ChatScreen extends Screen {
@@ -143,13 +142,13 @@ public class ChatScreen extends Screen {
         if (this.pendingSuggestions != null && this.pendingSuggestions.isDone() && this.currentParse != null) {
             int i = 0;
             Suggestions suggestions = this.pendingSuggestions.join();
-            if (suggestions.getList().size() > 1) {
+            if (suggestions.getList().size() > 0) {
                 for (String string : suggestions.getList()) {
                     i = Math.max(i, this.textRenderer.getWidth(string));
                 }
 
                 int j = MathHelper.clamp(this.chatField.getScreenX(suggestions.getRange().getStart() + 1), 0, this.width - i);
-                this.suggestions = new ChatScreen.SuggestionsList(j, this.height - 12, i, suggestions);
+                this.suggestions = new ChatScreen.SuggestionsList(j, this.height - 12, i, suggestions, this.f_9725944.substring(1));
             }
         }
     }
@@ -167,14 +166,6 @@ public class ChatScreen extends Screen {
             this.pendingSuggestions = commandDispatcher.getCompletionSuggestions(this.currentParse);
             this.pendingSuggestions.thenRun(() -> {
                 if (this.pendingSuggestions.isDone()) {
-                    Suggestions suggestions = this.pendingSuggestions.join();
-                    if (suggestions.getRange().getLength() == 0 && suggestions.getRange().getStart() == string.length()) {
-                        String string2 = StringUtils.getCommonPrefix(suggestions.getList().toArray(new String[0]));
-                        if (string2.length() > string.length() - suggestions.getRange().getStart()) {
-                            this.chatField.setSuggestion(string2.substring(string.length() - suggestions.getRange().getStart()));
-                        }
-                    }
-
                     this.m_7853319();
                 }
             });
@@ -417,13 +408,16 @@ public class ChatScreen extends Screen {
     class SuggestionsList {
         private final C_4431058 box;
         private final Suggestions suggestions;
+        private final String input;
         private int offset;
         private int current = 0;
         private Vec2f mousePos = Vec2f.ZERO;
 
-        private SuggestionsList(int i, int j, int k, Suggestions suggestions) {
+        private SuggestionsList(int i, int j, int k, Suggestions suggestions, String string) {
+            this.input = string;
             this.box = new C_4431058(i - 1, j - 3 - Math.min(suggestions.getList().size(), 10) * 12, k + 1, Math.min(suggestions.getList().size(), 10) * 12);
             this.suggestions = suggestions;
+            this.select(0);
         }
 
         public void render(int i, int j) {
@@ -477,7 +471,7 @@ public class ChatScreen extends Screen {
                     && i < this.box.getX() + this.box.getWidth()
                     && j > this.box.getY() + 12 * o
                     && j < this.box.getY() + 12 * o + 12) {
-                    this.current = o + this.offset;
+                    this.select(o + this.offset);
                 }
 
                 ChatScreen.this.textRenderer
@@ -492,7 +486,7 @@ public class ChatScreen extends Screen {
 
             int l = (j - this.box.getY()) / 12 + this.offset;
             if (l >= 0 && l < this.suggestions.getList().size()) {
-                this.current = l;
+                this.select(l);
                 this.useSuggestion();
             }
 
@@ -520,11 +514,7 @@ public class ChatScreen extends Screen {
 
         public boolean keyPressed(int i, int j, int k) {
             if (i == 265) {
-                this.current--;
-                if (this.current < 0) {
-                    this.current = this.current + this.suggestions.getList().size();
-                }
-
+                this.select(this.current - 1);
                 int l = this.offset;
                 int m = this.offset + 10 - 1;
                 if (this.current < l) {
@@ -534,12 +524,8 @@ public class ChatScreen extends Screen {
                 }
 
                 return true;
-            } else if (i == 264 || i == 258) {
-                this.current++;
-                if (this.current >= this.suggestions.getList().size()) {
-                    this.current = this.current - this.suggestions.getList().size();
-                }
-
+            } else if (i == 264) {
+                this.select(this.current + 1);
                 int n = this.offset;
                 int o = this.offset + 10 - 1;
                 if (this.current < n) {
@@ -549,7 +535,7 @@ public class ChatScreen extends Screen {
                 }
 
                 return true;
-            } else if (i == 32 || i == 257) {
+            } else if (i == 258) {
                 this.useSuggestion();
                 return true;
             } else if (i == 256) {
@@ -560,10 +546,31 @@ public class ChatScreen extends Screen {
             }
         }
 
+        public void select(int i) {
+            this.current = i;
+            if (this.current < 0) {
+                this.current = this.current + this.suggestions.getList().size();
+            }
+
+            if (this.current >= this.suggestions.getList().size()) {
+                this.current = this.current - this.suggestions.getList().size();
+            }
+
+            Suggestion suggestion = new Suggestion(this.suggestions.getRange(), this.suggestions.getList().get(this.current));
+            String string = "/" + suggestion.apply(this.input);
+            if (string.startsWith(ChatScreen.this.chatField.getText())) {
+                ChatScreen.this.chatField.setSuggestion(string.substring(ChatScreen.this.chatField.getText().length()));
+            } else {
+                ChatScreen.this.chatField.setSuggestion(null);
+            }
+        }
+
         public void useSuggestion() {
             Suggestion suggestion = new Suggestion(this.suggestions.getRange(), this.suggestions.getList().get(this.current));
-            ChatScreen.this.chatField.setText("/" + suggestion.apply(ChatScreen.this.chatField.getText().substring(1)));
-            this.hide();
+            String string = "/" + suggestion.apply(this.input);
+            ChatScreen.this.f_9725944 = string;
+            ChatScreen.this.chatField.setText(string);
+            this.select(this.current);
         }
 
         public void hide() {

@@ -8,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ColoredBlocks;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ItemEntity;
@@ -321,7 +320,7 @@ public class SheepEntity extends AnimalEntity {
         DyeColor dyeColor2 = ((SheepEntity)animalEntity2).getColor();
         this.inventory.setItem(0, new ItemStack(DyeItem.byColor(dyeColor)));
         this.inventory.setItem(1, new ItemStack(DyeItem.byColor(dyeColor2)));
-        ItemStack itemStack = CraftingManager.getResult(this.inventory, ((SheepEntity)animalEntity).world);
+        ItemStack itemStack = animalEntity.world.getCraftingManager().getResult(this.inventory, ((SheepEntity)animalEntity).world);
         Item item = itemStack.getItem();
         DyeColor dyeColor3;
         if (item instanceof DyeItem) {

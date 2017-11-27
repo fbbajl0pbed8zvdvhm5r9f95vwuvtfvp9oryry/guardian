@@ -3,15 +3,15 @@ package net.minecraft.network.packet.c2s.play;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler> {
     private RecipeBookUpdateC2SPacket.Purpose purpose;
-    private Recipe recipe;
+    private Identifier recipe;
     private boolean guiOpen;
     private boolean filteringCraftable;
 
@@ -20,7 +20,7 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
 
     public RecipeBookUpdateC2SPacket(Recipe recipe) {
         this.purpose = RecipeBookUpdateC2SPacket.Purpose.SHOWN;
-        this.recipe = recipe;
+        this.recipe = recipe.getId();
     }
 
     @Environment(EnvType.CLIENT)
@@ -34,7 +34,7 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.purpose = packetByteBuf.readEnum(RecipeBookUpdateC2SPacket.Purpose.class);
         if (this.purpose == RecipeBookUpdateC2SPacket.Purpose.SHOWN) {
-            this.recipe = CraftingManager.getRecipe(packetByteBuf.readInt());
+            this.recipe = packetByteBuf.readIdentifier();
         } else if (this.purpose == RecipeBookUpdateC2SPacket.Purpose.SETTINGS) {
             this.guiOpen = packetByteBuf.readBoolean();
             this.filteringCraftable = packetByteBuf.readBoolean();
@@ -45,7 +45,7 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeEnum(this.purpose);
         if (this.purpose == RecipeBookUpdateC2SPacket.Purpose.SHOWN) {
-            packetByteBuf.writeInt(CraftingManager.getId(this.recipe));
+            packetByteBuf.writeIdentifier(this.recipe);
         } else if (this.purpose == RecipeBookUpdateC2SPacket.Purpose.SETTINGS) {
             packetByteBuf.writeBoolean(this.guiOpen);
             packetByteBuf.writeBoolean(this.filteringCraftable);
@@ -60,7 +60,7 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
         return this.purpose;
     }
 
-    public Recipe getRecipe() {
+    public Identifier getRecipe() {
         return this.recipe;
     }
 

@@ -14,6 +14,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLStreamHandler;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -95,7 +96,7 @@ public class SoundEngine {
     private synchronized void start() {
         if (!this.started) {
             try {
-                new Thread(new Runnable() {
+                Thread thread = new Thread(new Runnable() {
                     @Override
                     public void run() {
                         SoundSystemConfig.setLogger(new SoundSystemLogger() {
@@ -128,7 +129,9 @@ public class SoundEngine {
                         SoundEngine.this.system.setMasterVolume(SoundEngine.this.options.getSoundCategoryVolume(SoundCategory.MASTER));
                         SoundEngine.LOGGER.info(SoundEngine.MARKER, "Sound engine started");
                     }
-                }, "Sound Library Loader").start();
+                }, "Sound Library Loader");
+                thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
+                thread.start();
             } catch (RuntimeException runtimeException) {
                 LOGGER.error(MARKER, "Error starting SoundSystem. Turning off sounds & music", runtimeException);
                 this.options.setSoundCategoryVolume(SoundCategory.MASTER, 0.0F);
@@ -470,7 +473,12 @@ public class SoundEngine {
                     return false;
                 }
 
-                Source source = this.soundLibrary.getSources().get(string);
+                HashMap<String, Source> hashMap = this.soundLibrary.getSources();
+                if (hashMap == null) {
+                    return false;
+                }
+
+                Source source = hashMap.get(string);
                 return source == null ? false : source.playing() || source.paused() || source.preLoad;
             }
         }

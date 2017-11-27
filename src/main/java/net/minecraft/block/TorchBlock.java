@@ -53,8 +53,7 @@ public class TorchBlock extends Block {
             || block == Blocks.COBBLESTONE_WALL
             || block == Blocks.MOSSY_COBBLESTONE_WALL
             || blockState2.isFullBlock();
-        boolean bl2 = block == Blocks.END_GATEWAY || block == Blocks.LIT_PUMPKIN;
-        return bl && !bl2;
+        return bl && block != Blocks.END_GATEWAY;
     }
 
     @Environment(EnvType.CLIENT)

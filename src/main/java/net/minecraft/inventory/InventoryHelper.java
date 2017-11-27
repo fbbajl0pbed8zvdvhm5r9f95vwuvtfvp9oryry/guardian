@@ -46,7 +46,7 @@ public class InventoryHelper {
             NbtCompound nbtCompound2 = nbtList.getCompound(i);
             int j = nbtCompound2.getByte("Slot") & 255;
             if (j >= 0 && j < defaultedList.size()) {
-                defaultedList.set(j, new ItemStack(nbtCompound2));
+                defaultedList.set(j, ItemStack.fromNbt(nbtCompound2));
             }
         }
     }

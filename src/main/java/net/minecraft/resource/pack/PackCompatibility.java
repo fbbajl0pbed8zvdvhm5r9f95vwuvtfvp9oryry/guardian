@@ -24,10 +24,10 @@ public enum PackCompatibility {
     }
 
     public static PackCompatibility of(int i) {
-        if (i < 3) {
+        if (i < 4) {
             return TOO_OLD;
         } else {
-            return i > 3 ? TOO_NEW : COMPATIBLE;
+            return i > 4 ? TOO_NEW : COMPATIBLE;
         }
     }
 

@@ -34,7 +34,7 @@ public class ItemBlockEntityTagFix implements Schema {
             String string2 = convert(i, string);
             boolean bl;
             if (string2 == null) {
-                LOGGER.warn("Unable to resolve BlockEntity for ItemInstance: {}", string);
+                LOGGER.warn("Unable to resolve BlockEntity for ItemStack: {}", string);
                 bl = false;
             } else {
                 bl = !nbtCompound3.contains("id");

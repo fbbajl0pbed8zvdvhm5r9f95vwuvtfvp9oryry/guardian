@@ -10,7 +10,6 @@ import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
@@ -27,13 +26,15 @@ public class RecipeBookTabButton extends ToggleButton {
     }
 
     public void startAnimation(Minecraft minecraft) {
-        RecipeBook recipeBook = minecraft.player.getRecipeBook();
-
-        for (RecipeCollection recipeCollection : ClientRecipeBook.COLLECTIONS_BY_TAB.get(this.tab)) {
-            for (Recipe recipe : recipeCollection.getRecipes(recipeBook.isFilteringCraftable())) {
-                if (recipeBook.willHighlight(recipe)) {
-                    this.animationTime = 15.0F;
-                    return;
+        ClientRecipeBook clientRecipeBook = minecraft.player.getRecipeBook();
+        List<RecipeCollection> list = clientRecipeBook.getResultsForGroup(this.tab);
+        if (list != null) {
+            for (RecipeCollection recipeCollection : list) {
+                for (Recipe recipe : recipeCollection.getRecipes(clientRecipeBook.isFilteringCraftable())) {
+                    if (clientRecipeBook.willHighlight(recipe)) {
+                        this.animationTime = 15.0F;
+                        return;
+                    }
                 }
             }
         }
@@ -101,14 +102,15 @@ public class RecipeBookTabButton extends ToggleButton {
         return this.tab;
     }
 
-    public boolean updateVisibility() {
-        List<RecipeCollection> list = ClientRecipeBook.COLLECTIONS_BY_TAB.get(this.tab);
+    public boolean updateVisibility(ClientRecipeBook clientRecipeBook) {
+        List<RecipeCollection> list = clientRecipeBook.getResultsForGroup(this.tab);
         this.visible = false;
-
-        for (RecipeCollection recipeCollection : list) {
-            if (recipeCollection.hasKnownRecipes() && recipeCollection.hasFittingRecipes()) {
-                this.visible = true;
-                break;
+        if (list != null) {
+            for (RecipeCollection recipeCollection : list) {
+                if (recipeCollection.hasKnownRecipes() && recipeCollection.hasFittingRecipes()) {
+                    this.visible = true;
+                    break;
+                }
             }
         }
 

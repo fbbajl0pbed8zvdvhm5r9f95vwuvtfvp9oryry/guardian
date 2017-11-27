@@ -2052,8 +2052,7 @@ public abstract class LivingEntity extends Entity {
 
     protected void tickUsingItem() {
         if (this.isUsingItem()) {
-            ItemStack itemStack = this.getItemInHand(this.getHandInUse());
-            if (itemStack == this.itemInUse) {
+            if (this.getItemInHand(this.getHandInUse()) == this.itemInUse) {
                 if (this.getItemInUseDuration() <= 25 && this.getItemInUseDuration() % 4 == 0) {
                     this.addItemUseParticles(this.itemInUse, 5);
                 }

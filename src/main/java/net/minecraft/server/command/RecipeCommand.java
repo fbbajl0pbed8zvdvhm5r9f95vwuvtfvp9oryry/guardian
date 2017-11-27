@@ -1,6 +1,5 @@
 package net.minecraft.server.command;
 
-import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -9,7 +8,6 @@ import java.util.Collections;
 import net.minecraft.command.SuggestionProviders;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.IdentifierArgument;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -49,7 +47,7 @@ public class RecipeCommand {
                                             commandContext -> give(
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
-                                                Lists.newArrayList(CraftingManager.REGISTRY)
+                                                commandContext.getSource().getServer().getCraftingManager().getRecipes()
                                             )
                                         )
                                 )
@@ -76,7 +74,7 @@ public class RecipeCommand {
                                             commandContext -> take(
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
-                                                Lists.newArrayList(CraftingManager.REGISTRY)
+                                                commandContext.getSource().getServer().getCraftingManager().getRecipes()
                                             )
                                         )
                                 )

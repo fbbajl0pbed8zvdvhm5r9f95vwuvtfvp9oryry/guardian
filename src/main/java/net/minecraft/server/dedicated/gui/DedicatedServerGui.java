@@ -129,6 +129,7 @@ public class DedicatedServerGui extends JComponent {
                 }
             }
         });
+        thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
         thread.setDaemon(true);
         thread.start();
         return jPanel;

@@ -189,7 +189,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
                 try {
                     NbtElement nbtElement = SnbtParser.parse(hoverEvent.getValue().getString());
                     if (nbtElement instanceof NbtCompound) {
-                        itemStack = new ItemStack((NbtCompound)nbtElement);
+                        itemStack = ItemStack.fromNbt((NbtCompound)nbtElement);
                     }
                 } catch (CommandSyntaxException var9) {
                 }

@@ -48,6 +48,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private InventorySlot slot;
     private CreativeInventoryListener listener;
     private boolean isMouseButtonDown = false;
+    private boolean f_9857631;
 
     public CreativeInventoryScreen(PlayerEntity playerEntity) {
         super(new CreativeInventoryScreen.CreativePlayerMenu(playerEntity));
@@ -70,7 +71,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         actionType = i == -999 && actionType == ActionType.PICKUP ? ActionType.THROW : actionType;
         if (inventorySlot == null && selectedTab != CreativeModeTab.INVENTORY.getId() && actionType != ActionType.QUICK_CRAFT) {
             PlayerInventory playerInventory2 = this.minecraft.player.inventory;
-            if (!playerInventory2.getCursorItem().isEmpty()) {
+            if (!playerInventory2.getCursorItem().isEmpty() && this.f_9857631) {
                 if (j == 0) {
                     this.minecraft.player.dropItem(playerInventory2.getCursorItem(), true);
                     this.minecraft.interactionManager.dropItemFromCreativeMenu(playerInventory2.getCursorItem());
@@ -468,6 +469,13 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
         ((CreativeInventoryScreen.CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
         return true;
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double d, double e, int i, int j, int k) {
+        boolean bl = d < i || e < j || d >= i + this.backgroundWidth || e >= j + this.backgroundHeight;
+        this.f_9857631 = bl && !this.isInRow(CreativeModeTab.ALL[selectedTab], d, e);
+        return this.f_9857631;
     }
 
     protected boolean m_9908681(double d, double e) {

@@ -32,25 +32,15 @@ public class AttachedPlantStem extends PlantBlock {
     }
 
     @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
-        super.dropItems(blockState, world, blockPos, f, i);
-        if (!world.isClient) {
-            Item item = this.getSeedItem();
-            if (item != Items.AIR) {
-                for (int j = 0; j < 3; j++) {
-                    if (!(world.random.nextFloat() > 0.46666667F)) {
-                        dropItem(world, blockPos, new ItemStack(item));
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
         return blockState2.getBlock() != this.plant && direction == blockState.get(FACING)
             ? this.plant.getStemBlock().defaultState().set(StemBlock.AGE, 7)
             : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+    }
+
+    @Override
+    protected boolean canBePlacedOn(BlockState blockState) {
+        return blockState.getBlock() == Blocks.FARMLAND;
     }
 
     protected Item getSeedItem() {

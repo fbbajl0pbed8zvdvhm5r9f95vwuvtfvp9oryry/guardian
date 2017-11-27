@@ -375,7 +375,8 @@ public class GameGui extends GuiElement {
                     GlStateManager.DestFactor.ZERO
                 );
                 GlStateManager.enableAlphaTest();
-                this.drawTexture(this.f_2748637 / 2 - 7, this.f_0390887 / 2 - 7, 0, 0, 16, 16);
+                int i = 15;
+                this.drawTexture((float)(this.f_2748637 / 2.0F - 7.5F), (float)(this.f_0390887 / 2.0F - 7.5F), 0, 0, 15, 15);
                 if (this.minecraft.options.attackIndicator == 1) {
                     float g = this.minecraft.player.setAttackSpeed(0.0F);
                     boolean bl = false;
@@ -384,14 +385,14 @@ public class GameGui extends GuiElement {
                         bl &= ((LivingEntity)this.minecraft.targetEntity).isAlive();
                     }
 
-                    int i = this.f_0390887 / 2 - 7 + 16;
-                    int j = this.f_2748637 / 2 - 8;
+                    int j = this.f_0390887 / 2 - 7 + 16;
+                    int k = this.f_2748637 / 2 - 8;
                     if (bl) {
-                        this.drawTexture(j, i, 68, 94, 16, 16);
+                        this.drawTexture(k, j, 68, 94, 16, 16);
                     } else if (g < 1.0F) {
-                        int k = (int)(g * 17.0F);
-                        this.drawTexture(j, i, 36, 94, 16, 4);
-                        this.drawTexture(j, i, 52, 94, k, 4);
+                        int l = (int)(g * 17.0F);
+                        this.drawTexture(k, j, 36, 94, 16, 4);
+                        this.drawTexture(k, j, 52, 94, l, 4);
                     }
                 }
             }

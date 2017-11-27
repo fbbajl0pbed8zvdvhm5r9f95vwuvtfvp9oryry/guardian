@@ -33,7 +33,7 @@ import net.minecraft.world.WorldView;
 
 public class CauldronBlock extends Block {
     public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 3);
-    protected static final VoxelShape INSIDE_SHAPE = VoxelShapes.block(0.125, 0.3125, 0.125, 0.875, 1.0, 0.875);
+    protected static final VoxelShape INSIDE_SHAPE = VoxelShapes.block(0.125, 0.25, 0.125, 0.875, 1.0, 0.875);
     protected static final VoxelShape SHAPE = VoxelShapes.join(VoxelShapes.block(), INSIDE_SHAPE, BooleanOp.ONLY_FIRST);
 
     public CauldronBlock() {
@@ -50,6 +50,11 @@ public class CauldronBlock extends Block {
     @Override
     public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return VoxelShapes.empty();
+    }
+
+    @Override
+    public VoxelShape getInteractionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return INSIDE_SHAPE;
     }
 
     @Override

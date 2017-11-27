@@ -7,9 +7,14 @@ import net.minecraft.item.BannerItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
-public class ShieldDecorationRecipe implements CustomRecipe {
+public class ShieldDecorationRecipe extends CustomRecipe {
+    public ShieldDecorationRecipe(Identifier identifier) {
+        super(identifier);
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         ItemStack itemStack = ItemStack.EMPTY;
@@ -76,6 +81,11 @@ public class ShieldDecorationRecipe implements CustomRecipe {
     @Override
     public boolean fits(int i, int j) {
         return i * j >= 2;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.SHIELD_DECORATION;
     }
 }
 

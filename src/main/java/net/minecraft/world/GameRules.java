@@ -15,12 +15,12 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class GameRules {
-    private static final TreeMap<String, GameRules.Value> BY_NAME = new TreeMap<>();
+    private static final TreeMap<String, GameRules.GameRule> BY_NAME = new TreeMap<>();
     private final TreeMap<String, GameRules.Value> values = new TreeMap<>();
 
     public GameRules() {
-        for (Entry<String, GameRules.Value> entry : BY_NAME.entrySet()) {
-            this.values.put(entry.getKey(), entry.getValue().m_5400865());
+        for (Entry<String, GameRules.GameRule> entry : BY_NAME.entrySet()) {
+            this.values.put(entry.getKey(), entry.getValue().getValue());
         }
     }
 
@@ -67,35 +67,53 @@ public class GameRules {
         return this.values.get(string);
     }
 
-    public static TreeMap<String, GameRules.Value> getAll() {
+    public static TreeMap<String, GameRules.GameRule> getAll() {
         return BY_NAME;
     }
 
     static {
-        BY_NAME.put("doFireTick", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("mobGriefing", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("keepInventory", new GameRules.Value("false", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doMobSpawning", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doMobLoot", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doTileDrops", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doEntityDrops", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("commandBlockOutput", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("naturalRegeneration", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doDaylightCycle", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("logAdminCommands", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("showDeathMessages", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("randomTickSpeed", new GameRules.Value("3", GameRules.Type.NUMERICAL_VALUE));
-        BY_NAME.put("sendCommandFeedback", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("reducedDebugInfo", new GameRules.Value("false", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("spectatorsGenerateChunks", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("spawnRadius", new GameRules.Value("10", GameRules.Type.NUMERICAL_VALUE));
-        BY_NAME.put("disableElytraMovementCheck", new GameRules.Value("false", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("maxEntityCramming", new GameRules.Value("24", GameRules.Type.NUMERICAL_VALUE));
-        BY_NAME.put("doWeatherCycle", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doLimitedCrafting", new GameRules.Value("false", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("maxCommandChainLength", new GameRules.Value("65536", GameRules.Type.NUMERICAL_VALUE));
-        BY_NAME.put("announceAdvancements", new GameRules.Value("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("gameLoopFunction", new GameRules.Value("-", GameRules.Type.FUNCTION));
+        BY_NAME.put("doFireTick", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("mobGriefing", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("keepInventory", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doMobSpawning", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doMobLoot", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doTileDrops", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doEntityDrops", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("commandBlockOutput", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("naturalRegeneration", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doDaylightCycle", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("logAdminCommands", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("showDeathMessages", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("randomTickSpeed", new GameRules.GameRule("3", GameRules.Type.NUMERICAL_VALUE));
+        BY_NAME.put("sendCommandFeedback", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("reducedDebugInfo", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("spectatorsGenerateChunks", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("spawnRadius", new GameRules.GameRule("10", GameRules.Type.NUMERICAL_VALUE));
+        BY_NAME.put("disableElytraMovementCheck", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("maxEntityCramming", new GameRules.GameRule("24", GameRules.Type.NUMERICAL_VALUE));
+        BY_NAME.put("doWeatherCycle", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("doLimitedCrafting", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("maxCommandChainLength", new GameRules.GameRule("65536", GameRules.Type.NUMERICAL_VALUE));
+        BY_NAME.put("announceAdvancements", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("gameLoopFunction", new GameRules.GameRule("-", GameRules.Type.FUNCTION));
+    }
+
+    public static class GameRule {
+        private final GameRules.Type type;
+        private final String name;
+
+        public GameRule(String string, GameRules.Type type) {
+            this.type = type;
+            this.name = string;
+        }
+
+        public GameRules.Value getValue() {
+            return new GameRules.Value(this.name, this.type);
+        }
+
+        public GameRules.Type getType() {
+            return this.type;
+        }
     }
 
     public enum Type {
@@ -163,10 +181,6 @@ public class GameRules {
 
         public GameRules.Type getType() {
             return this.type;
-        }
-
-        public GameRules.Value m_5400865() {
-            return new GameRules.Value(this.value, this.type);
         }
     }
 }

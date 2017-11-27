@@ -47,8 +47,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public final class ItemStack {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final ItemStack EMPTY = new ItemStack((Item)null);
     public static final DecimalFormat MODIFIER_FORMAT = new DecimalFormat("#.##");
     private int size;
@@ -84,7 +87,7 @@ public final class ItemStack {
         this.cachedIsEmpty = this.isEmpty();
     }
 
-    public ItemStack(NbtCompound nbtCompound) {
+    private ItemStack(NbtCompound nbtCompound) {
         Item item = Item.REGISTRY.get(new Identifier(nbtCompound.getString("id")));
         this.item = item == null ? Items.AIR : item;
         this.size = nbtCompound.getByte("Count");
@@ -100,6 +103,15 @@ public final class ItemStack {
         this.cacheIsEmpty();
     }
 
+    public static ItemStack fromNbt(NbtCompound nbtCompound) {
+        try {
+            return new ItemStack(nbtCompound);
+        } catch (RuntimeException runtimeException) {
+            LOGGER.debug("Tried to load invalid item: {}", nbtCompound, runtimeException);
+            return EMPTY;
+        }
+    }
+
     public boolean isEmpty() {
         if (this == EMPTY) {
             return true;
@@ -109,8 +121,8 @@ public final class ItemStack {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ITEM_INSTANCE, new ItemBlockEntityTagFix());
-        dataFixerUpper.register(References.ITEM_INSTANCE, new ItemSpawnFix());
+        dataFixerUpper.register(References.f_0969557, new ItemBlockEntityTagFix());
+        dataFixerUpper.register(References.f_0969557, new ItemSpawnFix());
     }
 
     public ItemStack split(int i) {

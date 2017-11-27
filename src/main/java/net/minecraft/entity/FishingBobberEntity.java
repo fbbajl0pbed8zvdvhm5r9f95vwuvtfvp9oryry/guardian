@@ -491,6 +491,11 @@ public class FishingBobberEntity extends Entity {
         return this.owner;
     }
 
+    @Override
+    public boolean canUsePortals() {
+        return false;
+    }
+
     enum HookState {
         FLYING,
         HOOKED_IN_ENTITY,

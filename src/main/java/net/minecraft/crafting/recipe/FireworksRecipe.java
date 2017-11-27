@@ -7,12 +7,17 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
-public class FireworksRecipe implements CustomRecipe {
+public class FireworksRecipe extends CustomRecipe {
     private static final Ingredient PAPER = Ingredient.of(Items.PAPER);
     private static final Ingredient GUNPOWDER = Ingredient.of(Items.GUNPOWDER);
     private static final Ingredient FIREWORKS_CHARGE = Ingredient.of(Items.FIREWORKS_CHARGE);
+
+    public FireworksRecipe(Identifier identifier) {
+        super(identifier);
+    }
 
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
@@ -80,6 +85,11 @@ public class FireworksRecipe implements CustomRecipe {
     @Override
     public ItemStack getResult() {
         return new ItemStack(Items.FIREWORKS);
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.FIREWORKS;
     }
 }
 

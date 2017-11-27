@@ -49,6 +49,11 @@ public class ReloadableIdSearchTree<T> implements SearchTree<T> {
         this.index(object);
     }
 
+    public void clear() {
+        this.contents.clear();
+        this.ordered.clear();
+    }
+
     private void index(T object) {
         this.valueToIds.apply(object).forEach(identifier -> {
             this.namespaceTree.add(object, identifier.getNamespace().toLowerCase(Locale.ROOT));

@@ -9,11 +9,11 @@ import net.minecraft.block.CommandBlock;
 import net.minecraft.block.StructureBlock;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.crafting.ClientRecipeBook;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
@@ -368,8 +368,8 @@ public class ClientPlayerInteractionManager {
         return interactionResultHolder.getResult();
     }
 
-    public LocalClientPlayerEntity createPlayer(World world, PlayerStats playerStats, RecipeBook recipeBook) {
-        return new LocalClientPlayerEntity(this.minecraft, world, this.networkHandler, playerStats, recipeBook);
+    public LocalClientPlayerEntity createPlayer(World world, PlayerStats playerStats, ClientRecipeBook clientRecipeBook) {
+        return new LocalClientPlayerEntity(this.minecraft, world, this.networkHandler, playerStats, clientRecipeBook);
     }
 
     public void attackEntity(PlayerEntity playerEntity, Entity entity) {

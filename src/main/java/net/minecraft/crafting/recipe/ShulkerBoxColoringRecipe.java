@@ -9,9 +9,14 @@ import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
-public class ShulkerBoxColoringRecipe implements CustomRecipe {
+public class ShulkerBoxColoringRecipe extends CustomRecipe {
+    public ShulkerBoxColoringRecipe(Identifier identifier) {
+        super(identifier);
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
@@ -68,6 +73,11 @@ public class ShulkerBoxColoringRecipe implements CustomRecipe {
     @Override
     public boolean fits(int i, int j) {
         return i * j >= 2;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.SHULKER_BOX_COLORING;
     }
 }
 

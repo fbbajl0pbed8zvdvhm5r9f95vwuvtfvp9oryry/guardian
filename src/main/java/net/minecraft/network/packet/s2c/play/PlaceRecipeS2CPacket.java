@@ -4,25 +4,25 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.resource.Identifier;
 
 public class PlaceRecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int inventoryId;
-    private Recipe recipe;
+    private Identifier recipe;
 
     public PlaceRecipeS2CPacket() {
     }
 
     public PlaceRecipeS2CPacket(int i, Recipe recipe) {
         this.inventoryId = i;
-        this.recipe = recipe;
+        this.recipe = recipe.getId();
     }
 
     @Environment(EnvType.CLIENT)
-    public Recipe getRecipe() {
+    public Identifier getRecipe() {
         return this.recipe;
     }
 
@@ -34,13 +34,13 @@ public class PlaceRecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.inventoryId = packetByteBuf.readByte();
-        this.recipe = CraftingManager.getRecipe(packetByteBuf.readVarInt());
+        this.recipe = packetByteBuf.readIdentifier();
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeByte(this.inventoryId);
-        packetByteBuf.writeVarInt(CraftingManager.getId(this.recipe));
+        packetByteBuf.writeIdentifier(this.recipe);
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {

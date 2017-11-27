@@ -35,6 +35,7 @@ import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
+import net.minecraft.network.packet.s2c.play.RecipesS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
@@ -142,6 +143,7 @@ public abstract class PlayerManager {
         serverPlayNetworkHandler.sendPacket(new DifficultyS2CPacket(worldData.getDifficulty(), worldData.isDifficultyLocked()));
         serverPlayNetworkHandler.sendPacket(new PlayerAbilitiesS2CPacket(serverPlayerEntity.abilities));
         serverPlayNetworkHandler.sendPacket(new SelectSlotS2CPacket(serverPlayerEntity.inventory.selectedSlot));
+        serverPlayNetworkHandler.sendPacket(new RecipesS2CPacket(this.server.getCraftingManager().getRecipes()));
         this.updatePermissions(serverPlayerEntity);
         serverPlayerEntity.getStats().markAllDirty();
         serverPlayerEntity.getRecipeBook().sendInitRecipes(serverPlayerEntity);
@@ -905,6 +907,13 @@ public abstract class PlayerManager {
     public void reloadResources() {
         for (PlayerAdvancements playerAdvancements : this.advancements.values()) {
             playerAdvancements.reload();
+        }
+
+        RecipesS2CPacket recipesS2CPacket = new RecipesS2CPacket(this.server.getCraftingManager().getRecipes());
+
+        for (ServerPlayerEntity serverPlayerEntity : this.players) {
+            serverPlayerEntity.networkHandler.sendPacket(recipesS2CPacket);
+            serverPlayerEntity.getRecipeBook().sendInitRecipes(serverPlayerEntity);
         }
     }
 }

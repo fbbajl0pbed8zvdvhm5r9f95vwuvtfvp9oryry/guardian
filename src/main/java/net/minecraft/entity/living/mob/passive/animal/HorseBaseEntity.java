@@ -819,7 +819,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         }
 
         if (nbtCompound.contains("SaddleItem", 10)) {
-            ItemStack itemStack = new ItemStack(nbtCompound.getCompound("SaddleItem"));
+            ItemStack itemStack = ItemStack.fromNbt(nbtCompound.getCompound("SaddleItem"));
             if (itemStack.getItem() == Items.SADDLE) {
                 this.inventory.setItem(0, itemStack);
             }

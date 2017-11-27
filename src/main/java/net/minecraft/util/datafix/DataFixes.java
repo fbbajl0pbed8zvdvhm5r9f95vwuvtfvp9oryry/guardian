@@ -135,9 +135,9 @@ public class DataFixes {
     private static void addFixes(DataFixerUpper dataFixerUpper) {
         dataFixerUpper.register(References.ENTITY, new EquipmentToArmorAndHandFix(100));
         dataFixerUpper.register(References.BLOCK_ENTITY, new SignTextStrictJsonFix(101));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new ItemIdFix(102));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new PotionIdFix(102));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new SpawnEggFix(105));
+        dataFixerUpper.register(References.f_0969557, new ItemIdFix(102));
+        dataFixerUpper.register(References.f_0969557, new PotionIdFix(102));
+        dataFixerUpper.register(References.f_0969557, new SpawnEggFix(105));
         dataFixerUpper.register(References.ENTITY, new MinecartIdFix(106));
         dataFixerUpper.register(References.BLOCK_ENTITY, new MobSpawnerEntityIdFix(107));
         dataFixerUpper.register(References.ENTITY, new StringUuidFix(108));
@@ -147,8 +147,8 @@ public class DataFixes {
         dataFixerUpper.register(References.ENTITY, new RedundantChanceNbtFix(113));
         dataFixerUpper.register(References.ENTITY, new EntityRidingToPassengersFix(135));
         dataFixerUpper.register(References.ENTITY, new ArmorStandSilentFix(147));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new WrittenBookPagesStrictJsonFix(165));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new CookedFishedIdFix(502));
+        dataFixerUpper.register(References.f_0969557, new WrittenBookPagesStrictJsonFix(165));
+        dataFixerUpper.register(References.f_0969557, new CookedFishedIdFix(502));
         dataFixerUpper.register(References.ENTITY, new ZombieVillagerTypeFix(502));
         dataFixerUpper.register(References.OPTIONS, new OptionsForceVboFix(505));
         dataFixerUpper.register(References.ENTITY, new ElderGuardianSplitFix(700));
@@ -157,23 +157,23 @@ public class DataFixes {
         dataFixerUpper.register(References.ENTITY, new HorseSplitFix(703));
         dataFixerUpper.register(References.BLOCK_ENTITY, new BlockEntityIdFix(704));
         dataFixerUpper.register(References.ENTITY, new EntityIdFix(704));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new BannerColorFix(804));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new WaterPotionFix(806));
+        dataFixerUpper.register(References.f_0969557, new BannerColorFix(804));
+        dataFixerUpper.register(References.f_0969557, new WaterPotionFix(806));
         dataFixerUpper.register(References.ENTITY, new ShulkerColorFix(808));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new ShulkerBoxFix(813));
+        dataFixerUpper.register(References.f_0969557, new ShulkerBoxFix(813));
         dataFixerUpper.register(References.BLOCK_ENTITY, new ShulkerBoxColorFix(813));
         dataFixerUpper.register(References.OPTIONS, new LowerCaseLanguageFix(816));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new TotemIdFix(820));
+        dataFixerUpper.register(References.f_0969557, new TotemIdFix(820));
         dataFixerUpper.register(References.CHUNK, new BedBlockEntityFix(1125));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new BedColorFix(1125));
+        dataFixerUpper.register(References.f_0969557, new BedColorFix(1125));
         dataFixerUpper.register(References.OPTIONS, new C_6267884(1344));
         dataFixerUpper.register(References.OPTIONS, new C_7316932(1446));
         dataFixerUpper.register(References.f_0671132, new C_5323928(1450));
         dataFixerUpper.register(References.CHUNK, new C_3989423(1451));
         dataFixerUpper.register(References.BLOCK_ENTITY, new C_6106848(1451));
         dataFixerUpper.register(References.ENTITY, new C_0029341(1451));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new C_4434994(1451));
-        dataFixerUpper.register(References.ITEM_INSTANCE, new C_4676145(1451));
+        dataFixerUpper.register(References.f_0969557, new C_4434994(1451));
+        dataFixerUpper.register(References.f_0969557, new C_4676145(1451));
         dataFixerUpper.register(References.ENTITY, new C_5420043(1451));
         dataFixerUpper.register(References.BLOCK_ENTITY, new C_9441909(1451));
         dataFixerUpper.register(References.LEVEL, new C_3668844(1451));
@@ -183,7 +183,7 @@ public class DataFixes {
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(1452);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(1453);
         WorldData.registerSchema(dataFixerUpper);
         ServerPlayerEntity.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);
@@ -272,7 +272,7 @@ public class DataFixes {
 
     public static NbtCompound runCompound(DataFixer dataFixer, NbtCompound nbtCompound, int i, String string) {
         if (nbtCompound.contains(string, 10)) {
-            nbtCompound.put(string, dataFixer.run(References.ITEM_INSTANCE, nbtCompound.getCompound(string), i));
+            nbtCompound.put(string, dataFixer.run(References.f_0969557, nbtCompound.getCompound(string), i));
         }
 
         return nbtCompound;
@@ -283,7 +283,7 @@ public class DataFixes {
             NbtList nbtList = nbtCompound.getList(string, 10);
 
             for (int j = 0; j < nbtList.size(); j++) {
-                nbtList.setElement(j, dataFixer.run(References.ITEM_INSTANCE, nbtList.getCompound(j), i));
+                nbtList.setElement(j, dataFixer.run(References.f_0969557, nbtList.getCompound(j), i));
             }
         }
 

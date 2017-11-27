@@ -60,6 +60,7 @@ import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RecipeS2CPacket;
+import net.minecraft.network.packet.s2c.play.RecipesS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
@@ -239,5 +240,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleStopSound(StopSoundS2CPacket stopSoundS2CPacket);
 
     void handleCommandSuggestions(CommandSuggestionsS2CPacket commandSuggestionsS2CPacket);
+
+    void handleRecipes(RecipesS2CPacket recipesS2CPacket);
 }
 

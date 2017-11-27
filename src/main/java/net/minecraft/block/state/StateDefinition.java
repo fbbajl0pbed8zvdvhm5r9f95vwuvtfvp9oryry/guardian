@@ -401,14 +401,19 @@ public class StateDefinition {
         }
 
         @Override
-        public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-            return this.block.rayTrace(this, world, blockPos, vec3d, vec3d2);
+        public VoxelShape getInteractionShape(WorldView worldView, BlockPos blockPos) {
+            return this.block.getInteractionShape(this, worldView, blockPos);
         }
 
         @Environment(EnvType.CLIENT)
         @Override
         public VoxelShape getOcclusionShape(WorldView worldView, BlockPos blockPos) {
             return this.block.getOcclusionShape(this, worldView, blockPos);
+        }
+
+        @Override
+        public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
+            return this.block.rayTrace(this, world, blockPos, vec3d, vec3d2);
         }
 
         @Override

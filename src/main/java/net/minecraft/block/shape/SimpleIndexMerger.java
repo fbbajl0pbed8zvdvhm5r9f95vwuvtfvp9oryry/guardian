@@ -6,14 +6,18 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 
 final class SimpleIndexMerger extends AbstractDoubleList implements IndexMerger {
-    private final DoubleArrayList valueIndices = new DoubleArrayList();
-    private final IntArrayList minValues = new IntArrayList();
-    private final IntArrayList maxValues = new IntArrayList();
+    private final DoubleArrayList valueIndices;
+    private final IntArrayList minValues;
+    private final IntArrayList maxValues;
 
     SimpleIndexMerger(DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
         int i = 0;
         int j = 0;
         double d = Double.NaN;
+        int k = doubleList.size() + doubleList2.size();
+        this.valueIndices = new DoubleArrayList(k);
+        this.minValues = new IntArrayList(k);
+        this.maxValues = new IntArrayList(k);
 
         while (true) {
             boolean bl3 = i < doubleList.size();

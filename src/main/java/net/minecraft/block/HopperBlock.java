@@ -41,17 +41,18 @@ public class HopperBlock extends BlockWithBlockEntity {
     private static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.625, 0.0, 1.0, 1.0, 1.0);
     private static final VoxelShape f_6772931 = VoxelShapes.block(0.125, 0.6875, 0.125, 0.875, 1.0, 0.875);
     private static final VoxelShape FUNNEL_SHAPE = VoxelShapes.block(0.25, 0.25, 0.25, 0.75, 0.625, 0.75);
-    private static final VoxelShape BASE_SHAPE = VoxelShapes.or(FUNNEL_SHAPE, VoxelShapes.join(TOP_SHAPE, f_6772931, BooleanOp.ONLY_FIRST));
-    private static final VoxelShape DOWN_SHAPE = VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.25, 0.625);
-    private static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.75, 0.25, 0.375, 1.0, 0.5, 0.625);
-    private static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.375, 0.25, 0.0, 0.625, 0.5, 0.25);
-    private static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.375, 0.25, 0.75, 0.625, 0.5, 1.0);
-    private static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.0, 0.25, 0.375, 0.25, 0.5, 0.625);
-    private static final VoxelShape DOWN_INTERACTION_SHAPE = VoxelShapes.or(BASE_SHAPE, DOWN_SHAPE);
-    private static final VoxelShape EAST_INTERACTION_SHAPE = VoxelShapes.or(BASE_SHAPE, EAST_SHAPE);
-    private static final VoxelShape NORTH_INTERACTION_SHAPE = VoxelShapes.or(BASE_SHAPE, NORTH_SHAPE);
-    private static final VoxelShape SOUTH_INTERACTION_SHAPE = VoxelShapes.or(BASE_SHAPE, SOUTH_SHAPE);
-    private static final VoxelShape WEST_INTERACTION_SHAPE = VoxelShapes.or(BASE_SHAPE, WEST_SHAPE);
+    private static final VoxelShape CONVEX_BASE_SHAPE = VoxelShapes.or(FUNNEL_SHAPE, TOP_SHAPE);
+    private static final VoxelShape BASE_SHAPE = VoxelShapes.join(CONVEX_BASE_SHAPE, f_6772931, BooleanOp.ONLY_FIRST);
+    private static final VoxelShape DOWN_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.25, 0.625));
+    private static final VoxelShape EAST_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.75, 0.25, 0.375, 1.0, 0.5, 0.625));
+    private static final VoxelShape NORTH_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.375, 0.25, 0.0, 0.625, 0.5, 0.25));
+    private static final VoxelShape SOUTH_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.375, 0.25, 0.75, 0.625, 0.5, 1.0));
+    private static final VoxelShape WEST_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.0, 0.25, 0.375, 0.25, 0.5, 0.625));
+    private static final VoxelShape DOWN_INTERACTION_SHAPE = f_6772931;
+    private static final VoxelShape EAST_INTERACTION_SHAPE = VoxelShapes.or(f_6772931, VoxelShapes.block(0.75, 0.5, 0.375, 1.0, 0.625, 0.625));
+    private static final VoxelShape NORTH_INTERACTION_SHAPE = VoxelShapes.or(f_6772931, VoxelShapes.block(0.375, 0.5, 0.0, 0.625, 0.625, 0.25));
+    private static final VoxelShape SOUTH_INTERACTION_SHAPE = VoxelShapes.or(f_6772931, VoxelShapes.block(0.375, 0.5, 0.75, 0.625, 0.625, 1.0));
+    private static final VoxelShape WEST_INTERACTION_SHAPE = VoxelShapes.or(f_6772931, VoxelShapes.block(0.0, 0.5, 0.375, 0.25, 0.625, 0.625));
 
     public HopperBlock() {
         super(Material.IRON, MapColor.STONE);
@@ -61,6 +62,24 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Override
     public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        switch ((Direction)blockState.get(FACING)) {
+            case DOWN:
+                return DOWN_SHAPE;
+            case NORTH:
+                return NORTH_SHAPE;
+            case SOUTH:
+                return SOUTH_SHAPE;
+            case WEST:
+                return WEST_SHAPE;
+            case EAST:
+                return EAST_SHAPE;
+            default:
+                return BASE_SHAPE;
+        }
+    }
+
+    @Override
+    public VoxelShape getInteractionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         switch ((Direction)blockState.get(FACING)) {
             case DOWN:
                 return DOWN_INTERACTION_SHAPE;
@@ -73,7 +92,7 @@ public class HopperBlock extends BlockWithBlockEntity {
             case EAST:
                 return EAST_INTERACTION_SHAPE;
             default:
-                return BASE_SHAPE;
+                return f_6772931;
         }
     }
 

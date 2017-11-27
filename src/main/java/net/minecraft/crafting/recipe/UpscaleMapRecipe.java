@@ -4,14 +4,16 @@ import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 import net.minecraft.world.map.MapDecoration;
 import net.minecraft.world.map.SavedMapData;
 
 public class UpscaleMapRecipe extends ShapedRecipe {
-    public UpscaleMapRecipe() {
+    public UpscaleMapRecipe(Identifier identifier) {
         super(
+            identifier,
             "",
             3,
             3,
@@ -90,6 +92,11 @@ public class UpscaleMapRecipe extends ShapedRecipe {
     @Override
     public boolean isSpecial() {
         return true;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.UPSCALE_MAP;
     }
 }
 

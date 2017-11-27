@@ -204,7 +204,7 @@ public class PotionEntity extends ThrownEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        ItemStack itemStack = new ItemStack(nbtCompound.getCompound("Potion"));
+        ItemStack itemStack = ItemStack.fromNbt(nbtCompound.getCompound("Potion"));
         if (itemStack.isEmpty()) {
             this.remove();
         } else {

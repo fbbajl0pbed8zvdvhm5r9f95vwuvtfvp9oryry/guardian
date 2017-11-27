@@ -571,24 +571,26 @@ public abstract class Entity implements CommandSource {
                 }
             }
 
-            VoxelShape voxelShape = this.world.m_4715811(this, this.getShape(), d, e, f);
             Box box = this.getShape();
-            if (e != 0.0) {
-                e = VoxelShapes.m_8409842(Direction.Axis.Y, this.getShape(), voxelShape, e);
-                this.setShape(this.getShape().moved(0.0, e, 0.0));
-            }
-
-            if (d != 0.0) {
-                d = VoxelShapes.m_8409842(Direction.Axis.X, this.getShape(), voxelShape, d);
-                if (d != 0.0) {
-                    this.setShape(this.getShape().moved(d, 0.0, 0.0));
+            if (d != 0.0 || e != 0.0 || f != 0.0) {
+                VoxelShape voxelShape = this.world.m_4715811(this, this.getShape(), d, e, f);
+                if (e != 0.0) {
+                    e = VoxelShapes.m_8409842(Direction.Axis.Y, this.getShape(), voxelShape, e);
+                    this.setShape(this.getShape().moved(0.0, e, 0.0));
                 }
-            }
 
-            if (f != 0.0) {
-                f = VoxelShapes.m_8409842(Direction.Axis.Z, this.getShape(), voxelShape, f);
+                if (d != 0.0) {
+                    d = VoxelShapes.m_8409842(Direction.Axis.X, this.getShape(), voxelShape, d);
+                    if (d != 0.0) {
+                        this.setShape(this.getShape().moved(d, 0.0, 0.0));
+                    }
+                }
+
                 if (f != 0.0) {
-                    this.setShape(this.getShape().moved(0.0, 0.0, f));
+                    f = VoxelShapes.m_8409842(Direction.Axis.Z, this.getShape(), voxelShape, f);
+                    if (f != 0.0) {
+                        this.setShape(this.getShape().moved(0.0, 0.0, f));
+                    }
                 }
             }
 
@@ -602,57 +604,59 @@ public abstract class Entity implements CommandSource {
                 d = q;
                 e = this.stepHeight;
                 f = s;
-                VoxelShape voxelShape2 = this.world.m_4715811(this, this.getShape(), d, e, f);
-                Box box3 = this.getShape();
-                Box box4 = box3.expanded(d, 0.0, f);
-                double x = VoxelShapes.m_8409842(Direction.Axis.Y, box4, voxelShape2, e);
-                if (x != 0.0) {
-                    box3 = box3.moved(0.0, x, 0.0);
-                }
+                if (d != 0.0 || e != 0.0 || f != 0.0) {
+                    VoxelShape voxelShape2 = this.world.m_4715811(this, this.getShape(), d, e, f);
+                    Box box3 = this.getShape();
+                    Box box4 = box3.expanded(d, 0.0, f);
+                    double x = VoxelShapes.m_8409842(Direction.Axis.Y, box4, voxelShape2, e);
+                    if (x != 0.0) {
+                        box3 = box3.moved(0.0, x, 0.0);
+                    }
 
-                double y = VoxelShapes.m_8409842(Direction.Axis.X, box3, voxelShape2, d);
-                if (y != 0.0) {
-                    box3 = box3.moved(y, 0.0, 0.0);
-                }
+                    double y = VoxelShapes.m_8409842(Direction.Axis.X, box3, voxelShape2, d);
+                    if (y != 0.0) {
+                        box3 = box3.moved(y, 0.0, 0.0);
+                    }
 
-                double z = VoxelShapes.m_8409842(Direction.Axis.Z, box3, voxelShape2, f);
-                if (z != 0.0) {
-                    box3 = box3.moved(0.0, 0.0, z);
-                }
+                    double z = VoxelShapes.m_8409842(Direction.Axis.Z, box3, voxelShape2, f);
+                    if (z != 0.0) {
+                        box3 = box3.moved(0.0, 0.0, z);
+                    }
 
-                Box box5 = this.getShape();
-                double ab = VoxelShapes.m_8409842(Direction.Axis.Y, box5, voxelShape2, e);
-                if (ab != 0.0) {
-                    box5 = box5.moved(0.0, ab, 0.0);
-                }
+                    Box box5 = this.getShape();
+                    double ab = VoxelShapes.m_8409842(Direction.Axis.Y, box5, voxelShape2, e);
+                    if (ab != 0.0) {
+                        box5 = box5.moved(0.0, ab, 0.0);
+                    }
 
-                double bb = VoxelShapes.m_8409842(Direction.Axis.X, box5, voxelShape2, d);
-                if (bb != 0.0) {
-                    box5 = box5.moved(bb, 0.0, 0.0);
-                }
+                    double bb = VoxelShapes.m_8409842(Direction.Axis.X, box5, voxelShape2, d);
+                    if (bb != 0.0) {
+                        box5 = box5.moved(bb, 0.0, 0.0);
+                    }
 
-                double cb = VoxelShapes.m_8409842(Direction.Axis.Z, box5, voxelShape2, f);
-                if (cb != 0.0) {
-                    box5 = box5.moved(0.0, 0.0, cb);
-                }
+                    double cb = VoxelShapes.m_8409842(Direction.Axis.Z, box5, voxelShape2, f);
+                    if (cb != 0.0) {
+                        box5 = box5.moved(0.0, 0.0, cb);
+                    }
 
-                double db = y * y + z * z;
-                double eb = bb * bb + cb * cb;
-                if (db > eb) {
-                    d = y;
-                    f = z;
-                    e = -x;
-                    this.setShape(box3);
-                } else {
-                    d = bb;
-                    f = cb;
-                    e = -ab;
-                    this.setShape(box5);
-                }
+                    double db = y * y + z * z;
+                    double eb = bb * bb + cb * cb;
+                    if (db > eb) {
+                        d = y;
+                        f = z;
+                        e = -x;
+                        this.setShape(box3);
+                    } else {
+                        d = bb;
+                        f = cb;
+                        e = -ab;
+                        this.setShape(box5);
+                    }
 
-                e = VoxelShapes.m_8409842(Direction.Axis.Y, this.getShape(), voxelShape2, e);
-                if (e != 0.0) {
-                    this.setShape(this.getShape().moved(0.0, e, 0.0));
+                    e = VoxelShapes.m_8409842(Direction.Axis.Y, this.getShape(), voxelShape2, e);
+                    if (e != 0.0) {
+                        this.setShape(this.getShape().moved(0.0, e, 0.0));
+                    }
                 }
 
                 if (u * u + w * w >= d * d + f * f) {

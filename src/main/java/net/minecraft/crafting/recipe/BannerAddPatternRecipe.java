@@ -13,9 +13,14 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
-public class BannerAddPatternRecipe implements CustomRecipe {
+public class BannerAddPatternRecipe extends CustomRecipe {
+    public BannerAddPatternRecipe(Identifier identifier) {
+        super(identifier);
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         boolean bl = false;
@@ -162,6 +167,11 @@ public class BannerAddPatternRecipe implements CustomRecipe {
     @Override
     public boolean fits(int i, int j) {
         return i >= 3 && j >= 3;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.BANNER_ADD_PATTERN;
     }
 }
 

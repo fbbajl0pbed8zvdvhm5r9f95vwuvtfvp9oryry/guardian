@@ -9,9 +9,14 @@ import net.minecraft.item.ArmorItem;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
-public class DyeArmorRecipe implements CustomRecipe {
+public class DyeArmorRecipe extends CustomRecipe {
+    public DyeArmorRecipe(Identifier identifier) {
+        super(identifier);
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         ItemStack itemStack = ItemStack.EMPTY;
@@ -112,6 +117,11 @@ public class DyeArmorRecipe implements CustomRecipe {
     @Override
     public boolean fits(int i, int j) {
         return i * j >= 2;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.DYE_ARMOR;
     }
 }
 

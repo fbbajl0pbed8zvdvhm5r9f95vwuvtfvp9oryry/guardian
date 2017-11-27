@@ -93,7 +93,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
         super.readCustomNbt(nbtCompound);
         this.setVariant(nbtCompound.getInt("Variant"));
         if (nbtCompound.contains("DecorItem", 10)) {
-            this.inventory.setItem(1, new ItemStack(nbtCompound.getCompound("DecorItem")));
+            this.inventory.setItem(1, ItemStack.fromNbt(nbtCompound.getCompound("DecorItem")));
         }
 
         this.updateSaddle();

@@ -13,6 +13,11 @@ public class ProgressScreen extends Screen implements ProgressListener {
     private boolean done;
 
     @Override
+    public boolean shouldCloseOnEsc() {
+        return false;
+    }
+
+    @Override
     public void progressStartNoAbort(String string) {
         this.updateTitle(string);
     }

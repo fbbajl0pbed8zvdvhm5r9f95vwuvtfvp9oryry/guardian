@@ -23,8 +23,7 @@ public class LootTableLootEntry extends LootPoolEntry {
     @Override
     public void addItems(Collection<ItemStack> collection, Random random, LootContext lootContext) {
         LootTable lootTable = lootContext.getLootTables().get(this.id);
-        Collection<ItemStack> collection2 = lootTable.getRandomItems(random, lootContext);
-        collection.addAll(collection2);
+        collection.addAll(lootTable.getRandomItems(random, lootContext));
     }
 
     @Override

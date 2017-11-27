@@ -7,10 +7,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
-public class CloneBookRecipe implements CustomRecipe {
+public class CloneBookRecipe extends CustomRecipe {
+    public CloneBookRecipe(Identifier identifier) {
+        super(identifier);
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
@@ -90,6 +95,11 @@ public class CloneBookRecipe implements CustomRecipe {
         }
 
         return defaultedList;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.CLONE_BOOK;
     }
 
     @Environment(EnvType.CLIENT)

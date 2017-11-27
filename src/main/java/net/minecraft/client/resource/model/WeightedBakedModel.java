@@ -28,8 +28,8 @@ public class WeightedBakedModel implements BakedModel {
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random) {
-        return WeightedPicker.pick(this.entries, random.nextInt(this.totalWeight)).model.getQuads(blockState, direction, random);
+    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random, long l) {
+        return WeightedPicker.pick(this.entries, Math.abs((int)l) % this.totalWeight).model.getQuads(blockState, direction, random, l);
     }
 
     @Override

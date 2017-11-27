@@ -88,10 +88,9 @@ public class Utils {
             T object3 = iterator.next();
             if (object3 == object) {
                 if (object2 == null) {
-                    return Iterators.getLast(iterator);
+                    object2 = iterator.hasNext() ? Iterators.getLast(iterator) : object;
                 }
-
-                return object2;
+                break;
             }
 
             object2 = object3;

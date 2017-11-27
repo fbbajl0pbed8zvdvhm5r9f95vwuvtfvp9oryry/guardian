@@ -5,9 +5,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
-public class CloneMapRecipe implements CustomRecipe {
+public class CloneMapRecipe extends CustomRecipe {
+    public CloneMapRecipe(Identifier identifier) {
+        super(identifier);
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         int i = 0;
@@ -72,6 +77,11 @@ public class CloneMapRecipe implements CustomRecipe {
     @Override
     public boolean fits(int i, int j) {
         return i >= 3 && j >= 3;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.CLONE_MAP;
     }
 }
 

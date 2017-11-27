@@ -13,9 +13,10 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
-public class FireworksStarRecipe implements CustomRecipe {
+public class FireworksStarRecipe extends CustomRecipe {
     private static final Ingredient SHAPE = Ingredient.of(
         Items.FIRE_CHARGE,
         Items.FEATHER,
@@ -31,6 +32,10 @@ public class FireworksStarRecipe implements CustomRecipe {
     private static final Ingredient FLICKER = Ingredient.of(Items.GLOWSTONE_DUST);
     private static final Map<Item, FireworksItem.Shape> SHAPES = Maps.newHashMap();
     private static final Ingredient GUNPOWDER = Ingredient.of(Items.GUNPOWDER);
+
+    public FireworksStarRecipe(Identifier identifier) {
+        super(identifier);
+    }
 
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
@@ -117,6 +122,11 @@ public class FireworksStarRecipe implements CustomRecipe {
     @Override
     public ItemStack getResult() {
         return new ItemStack(Items.FIREWORKS_CHARGE);
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.FIREWORKS_STAR;
     }
 
     static {

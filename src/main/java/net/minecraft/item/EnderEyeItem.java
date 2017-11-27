@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import net.minecraft.advancement.criterion.CriterionTriggers;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.block.pattern.BlockPattern;
@@ -38,7 +39,9 @@ public class EnderEyeItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        world.setBlockState(blockPos, blockState.set(EndPortalFrameBlock.EYE, true), 2);
+        BlockState blockState2 = blockState.set(EndPortalFrameBlock.EYE, true);
+        Block.pushEntitiesUp(blockState, blockState2, world, blockPos);
+        world.setBlockState(blockPos, blockState2, 2);
         world.updateNeighborComparators(blockPos, Blocks.END_PORTAL_FRAME);
         itemUseContext.getItem().decrease(1);
 

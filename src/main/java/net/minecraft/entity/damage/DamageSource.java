@@ -90,6 +90,10 @@ public class DamageSource {
             : new DamageSource("explosion").setScaledWithDifficulty().setExplosive();
     }
 
+    public static DamageSource m_4023993() {
+        return new NetherBedDamageSource();
+    }
+
     public boolean isProjectile() {
         return this.isProjectile;
     }

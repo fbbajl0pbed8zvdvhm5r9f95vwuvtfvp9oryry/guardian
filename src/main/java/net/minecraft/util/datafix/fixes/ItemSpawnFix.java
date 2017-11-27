@@ -29,7 +29,7 @@ public class ItemSpawnFix implements Schema {
 
             boolean bl;
             if (string2 == null) {
-                LOGGER.warn("Unable to resolve Entity for ItemInstance: {}", string);
+                LOGGER.warn("Unable to resolve Entity for ItemStack: {}", string);
                 bl = false;
             } else {
                 bl = !nbtCompound3.contains("id", 8);

@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FireBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
@@ -23,9 +24,10 @@ public class FlintAndSteelItem extends Item {
         PlayerEntity playerEntity = itemUseContext.getPlayer();
         World world = itemUseContext.getWorld();
         BlockPos blockPos = itemUseContext.getPos().offset(itemUseContext.getFace());
-        if (world.getBlockState(blockPos).isAir()) {
+        BlockState blockState = ((FireBlock)Blocks.FIRE).getPlacementState(world, blockPos);
+        if (world.getBlockState(blockPos).isAir() && blockState.getOutlineShape(world, blockPos)) {
             world.playSound(playerEntity, blockPos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.4F + 0.8F);
-            world.setBlockState(blockPos, ((FireBlock)Blocks.FIRE).getPlacementState(world, blockPos), 11);
+            world.setBlockState(blockPos, blockState, 11);
         }
 
         ItemStack itemStack = itemUseContext.getItem();

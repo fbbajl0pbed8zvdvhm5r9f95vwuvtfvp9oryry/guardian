@@ -2,6 +2,7 @@ package net.minecraft.block.shape;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 final class CroppedVoxelSet extends VoxelSet {
@@ -30,13 +31,18 @@ final class CroppedVoxelSet extends VoxelSet {
     }
 
     @Override
-    public boolean set(int i, int j, int k, boolean bl) {
-        return this.parent.set(this.minX + i, this.minY + j, this.minZ + k, bl);
+    public boolean set(int i, int j, int k, boolean bl, boolean bl2) {
+        return this.parent.set(this.minX + i, this.minY + j, this.minZ + k, bl, bl2);
     }
 
     @Override
-    public boolean isEmpty() {
-        return false;
+    public int min(Direction.Axis axis) {
+        return Math.max(0, this.parent.min(axis) - axis.choose(this.minX, this.minY, this.minZ));
+    }
+
+    @Override
+    public int max(Direction.Axis axis) {
+        return Math.min(axis.choose(this.maxX, this.maxY, this.maxZ), this.parent.max(axis) - axis.choose(this.minX, this.minY, this.minZ));
     }
 }
 

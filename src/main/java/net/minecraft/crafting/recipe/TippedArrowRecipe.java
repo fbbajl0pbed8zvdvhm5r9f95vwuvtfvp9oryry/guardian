@@ -7,9 +7,14 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.potion.PotionUtils;
+import net.minecraft.resource.Identifier;
 import net.minecraft.world.World;
 
-public class TippedArrowRecipe implements CustomRecipe {
+public class TippedArrowRecipe extends CustomRecipe {
+    public TippedArrowRecipe(Identifier identifier) {
+        super(identifier);
+    }
+
     @Override
     public boolean matches(CraftingInventory craftingInventory, World world) {
         if (craftingInventory.getWidth() == 3 && craftingInventory.getHeight() == 3) {
@@ -54,6 +59,11 @@ public class TippedArrowRecipe implements CustomRecipe {
     @Override
     public boolean fits(int i, int j) {
         return i >= 2 && j >= 2;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return RecipeSerializers.TIPPED_ARROW;
     }
 }
 

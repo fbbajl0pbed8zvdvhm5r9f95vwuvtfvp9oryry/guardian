@@ -253,6 +253,10 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
             this.world.removeBlockEntity(this.pos);
             this.markRemoved();
             if (this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
+                if (this.source) {
+                    this.blockState = Blocks.AIR.defaultState();
+                }
+
                 this.world.setBlockState(this.pos, this.blockState, 3);
                 this.world.neighborChanged(this.pos, this.blockState.getBlock(), this.pos);
             }

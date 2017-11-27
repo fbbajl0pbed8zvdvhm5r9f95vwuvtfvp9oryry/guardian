@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.ProgressScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.NativeImage;
@@ -174,11 +175,22 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                             this.join();
                         },
                         I18n.translate("selectWorld.backupQuestion"),
-                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName(), "17w47b"),
+                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName(), "17w48a"),
                         I18n.translate("selectWorld.backupJoinConfirmButton"),
                         I18n.translate("selectWorld.backupJoinSkipButton"),
                         0
-                    )
+                    ) {
+                        @Override
+                        protected void init() {
+                            super.init();
+                            this.addButton(new ButtonWidget(1, this.width / 2 - 155 + 80, this.height / 6 + 120, 150, 20, I18n.translate("gui.cancel")) {
+                                @Override
+                                public void click(double d, double e) {
+                                    minecraft.openScreen(WorldSelectionEntry.this.screen);
+                                }
+                            });
+                        }
+                    }
                 );
         } else if (this.info.isTooNew()) {
             this.minecraft

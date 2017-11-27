@@ -48,7 +48,7 @@ public class NoteBlock extends Block {
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         boolean bl = world.hasNeighborSignal(blockPos);
         if (bl != blockState.get(POWERED)) {
-            if (bl && world.getBlockState(blockPos.up()).isAir()) {
+            if (bl) {
                 this.playNote(world, blockPos);
             }
 
@@ -57,7 +57,9 @@ public class NoteBlock extends Block {
     }
 
     private void playNote(World world, BlockPos blockPos) {
-        world.addBlockEvent(blockPos, this, 0, 0);
+        if (world.getBlockState(blockPos.up()).isAir()) {
+            world.addBlockEvent(blockPos, this, 0, 0);
+        }
     }
 
     @Override
@@ -135,42 +137,42 @@ public class NoteBlock extends Block {
         }
 
         public static NoteBlock.C_2808555 m_8350379(BlockState blockState) {
-            Material material = blockState.getMaterial();
-            if (material == Material.STONE) {
-                return f_6667972;
-            } else if (material == Material.SAND) {
-                return f_9652442;
-            } else if (material == Material.GLASS) {
-                return f_5758715;
-            } else if (material == Material.WOOD) {
-                return f_2901344;
+            Block block = blockState.getBlock();
+            if (block == Blocks.CLAY) {
+                return f_1021902;
+            } else if (block == Blocks.GOLD_BLOCK) {
+                return f_7982031;
+            } else if (block == Blocks.WHITE_WOOL
+                || block == Blocks.ORANGE_WOOL
+                || block == Blocks.MAGENTA_WOOL
+                || block == Blocks.LIGHT_BLUE_WOOL
+                || block == Blocks.YELLOW_WOOL
+                || block == Blocks.LIME_WOOL
+                || block == Blocks.PINK_WOOL
+                || block == Blocks.GRAY_WOOL
+                || block == Blocks.LIGHT_GRAY_WOOL
+                || block == Blocks.CYAN_WOOL
+                || block == Blocks.PURPLE_WOOL
+                || block == Blocks.BLUE_WOOL
+                || block == Blocks.BROWN_WOOL
+                || block == Blocks.GREEN_WOOL
+                || block == Blocks.RED_WOOL
+                || block == Blocks.BLACK_WOOL) {
+                return f_8180269;
+            } else if (block == Blocks.PACKED_ICE) {
+                return f_6978133;
+            } else if (block == Blocks.BONE_BLOCK) {
+                return f_2989852;
             } else {
-                Block block = blockState.getBlock();
-                if (block == Blocks.CLAY) {
-                    return f_1021902;
-                } else if (block == Blocks.GOLD_BLOCK) {
-                    return f_7982031;
-                } else if (block == Blocks.WHITE_WOOL
-                    || block == Blocks.ORANGE_WOOL
-                    || block == Blocks.MAGENTA_WOOL
-                    || block == Blocks.LIGHT_BLUE_WOOL
-                    || block == Blocks.YELLOW_WOOL
-                    || block == Blocks.LIME_WOOL
-                    || block == Blocks.PINK_WOOL
-                    || block == Blocks.GRAY_WOOL
-                    || block == Blocks.LIGHT_GRAY_WOOL
-                    || block == Blocks.CYAN_WOOL
-                    || block == Blocks.PURPLE_WOOL
-                    || block == Blocks.BLUE_WOOL
-                    || block == Blocks.BROWN_WOOL
-                    || block == Blocks.GREEN_WOOL
-                    || block == Blocks.RED_WOOL
-                    || block == Blocks.BLACK_WOOL) {
-                    return f_8180269;
-                } else if (block == Blocks.PACKED_ICE) {
-                    return f_6978133;
+                Material material = blockState.getMaterial();
+                if (material == Material.STONE) {
+                    return f_6667972;
+                } else if (material == Material.SAND) {
+                    return f_9652442;
+                } else if (material == Material.GLASS) {
+                    return f_5758715;
                 } else {
-                    return block == Blocks.BONE_BLOCK ? f_2989852 : f_1487142;
+                    return material == Material.WOOD ? f_2901344 : f_1487142;
                 }
             }
         }

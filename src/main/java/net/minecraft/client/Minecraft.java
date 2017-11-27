@@ -102,7 +102,7 @@ import net.minecraft.client.world.color.BlockColors;
 import net.minecraft.client.world.color.FoliageColorReloader;
 import net.minecraft.client.world.color.GrassColorReloader;
 import net.minecraft.client.world.color.ItemColors;
-import net.minecraft.crafting.RecipeBook;
+import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -500,7 +500,6 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
                 .map(recipe -> Item.REGISTRY.getKey(recipe.getResult().getItem()))
                 .collect(Collectors.toList())
         );
-        ClientRecipeBook.COLLECTIONS.forEach(reloadableIdSearchTree2::add);
         this.searchRegistry.register(SearchRegistry.CREATIVE_NAMES, reloadableIdSearchTree);
         this.searchRegistry.register(SearchRegistry.RECIPE_COLLECTIONS, reloadableIdSearchTree2);
     }
@@ -1414,7 +1413,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
             }
 
             if (this.player == null) {
-                this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats(), new ClientRecipeBook());
+                this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats(), new ClientRecipeBook(clientWorld.getCraftingManager()));
                 this.interactionManager.initPlayer(this.player);
             }
 
@@ -1449,7 +1448,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
             .createPlayer(
                 this.world,
                 this.player == null ? new PlayerStats() : this.player.getStats(),
-                this.player == null ? new RecipeBook() : this.player.getRecipeBook()
+                this.player == null ? new ClientRecipeBook(new CraftingManager()) : this.player.getRecipeBook()
             );
         this.player.getSyncedData().update(localClientPlayerEntity.getSyncedData().getAll());
         this.player.dimension = i;

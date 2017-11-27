@@ -92,21 +92,21 @@ public class DirectoryPack extends CustomPack {
         List<Identifier> list = Lists.newArrayList();
 
         for (String string2 : this.getNamespaces(packType)) {
-            this.collectResources(new File(new File(file, string2), string), i, string2, list, string + "/");
+            this.collectResources(new File(new File(file, string2), string), i, string2, list, string + "/", predicate);
         }
 
         return list;
     }
 
-    private void collectResources(File file, int i, String string, List<Identifier> list, String string2) {
+    private void collectResources(File file, int i, String string, List<Identifier> list, String string2, Predicate<String> predicate) {
         File[] files = file.listFiles();
         if (files != null) {
             for (File file2 : files) {
                 if (file2.isDirectory()) {
                     if (i > 0) {
-                        this.collectResources(file2, i - 1, string, list, string2 + file2.getName() + "/");
+                        this.collectResources(file2, i - 1, string, list, string2 + file2.getName() + "/", predicate);
                     }
-                } else if (!file2.getName().endsWith(".mcmeta")) {
+                } else if (!file2.getName().endsWith(".mcmeta") && predicate.test(file2.getName())) {
                     list.add(new Identifier(string, string2 + file2.getName()));
                 }
             }

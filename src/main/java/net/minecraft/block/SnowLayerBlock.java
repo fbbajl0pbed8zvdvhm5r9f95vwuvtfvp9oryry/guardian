@@ -9,6 +9,8 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
@@ -101,7 +103,19 @@ public class SnowLayerBlock extends Block {
     public void afterMinedByPlayer(
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
-        dropItem(world, blockPos, new ItemStack(Items.SNOWBALL, blockState.get(LAYERS)));
+        Integer integer = blockState.get(LAYERS);
+        if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
+            if (integer == 8) {
+                dropItem(world, blockPos, new ItemStack(Blocks.SNOW));
+            } else {
+                for (int i = 0; i < integer; i++) {
+                    dropItem(world, blockPos, this.getSilkTouchDrop(blockState));
+                }
+            }
+        } else {
+            dropItem(world, blockPos, new ItemStack(Items.SNOWBALL, integer));
+        }
+
         world.removeBlock(blockPos);
         playerEntity.incrementStat(Stats.MINED.get(this));
     }
@@ -146,6 +160,11 @@ public class SnowLayerBlock extends Block {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, LAYERS);
+    }
+
+    @Override
+    protected boolean hasSilkTouchDrops() {
+        return true;
     }
 }
 

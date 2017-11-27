@@ -38,21 +38,22 @@ public class Explosion {
     private final double z;
     private final Entity source;
     private final float power;
+    private DamageSource damageSource;
     private final List<BlockPos> damagedBlocks = Lists.newArrayList();
     private final Map<PlayerEntity, Vec3d> damagedPlayers = Maps.newHashMap();
 
     @Environment(EnvType.CLIENT)
-    public Explosion(World world, Entity entity, double d, double e, double f, float g, List<BlockPos> list) {
+    public Explosion(World world, @Nullable Entity entity, double d, double e, double f, float g, List<BlockPos> list) {
         this(world, entity, d, e, f, g, false, true, list);
     }
 
     @Environment(EnvType.CLIENT)
-    public Explosion(World world, Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2, List<BlockPos> list) {
+    public Explosion(World world, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2, List<BlockPos> list) {
         this(world, entity, d, e, f, g, bl, bl2);
         this.damagedBlocks.addAll(list);
     }
 
-    public Explosion(World world, Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2) {
+    public Explosion(World world, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, boolean bl2) {
         this.world = world;
         this.source = entity;
         this.power = g;
@@ -61,6 +62,7 @@ public class Explosion {
         this.z = f;
         this.createFire = bl;
         this.destructive = bl2;
+        this.damageSource = DamageSource.explosion(this);
     }
 
     public void damageEntities() {
@@ -134,7 +136,7 @@ public class Explosion {
                         cb /= db;
                         double eb = this.world.getBlockDensity(vec3d, entity.getShape());
                         double fb = (1.0 - z) * eb;
-                        entity.takeDamage(DamageSource.explosion(this), (int)((fb * fb + fb) / 2.0 * 7.0 * r + 1.0));
+                        entity.takeDamage(this.getDamageSource(), (int)((fb * fb + fb) / 2.0 * 7.0 * r + 1.0));
                         double gb = fb;
                         if (entity instanceof LivingEntity) {
                             gb = ProtectionEnchantment.modifyExplosionDamage((LivingEntity)entity, fb);
@@ -215,6 +217,14 @@ public class Explosion {
                 }
             }
         }
+    }
+
+    public DamageSource getDamageSource() {
+        return this.damageSource;
+    }
+
+    public void setDamageSource(DamageSource damageSource) {
+        this.damageSource = damageSource;
     }
 
     public Map<PlayerEntity, Vec3d> getDamagedPlayers() {

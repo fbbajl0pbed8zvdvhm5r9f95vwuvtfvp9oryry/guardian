@@ -177,7 +177,14 @@ public abstract class PathNavigation {
             if (!this.isDone()) {
                 Vec3d vec3d3 = this.path.getCurrentPos(this.mob);
                 BlockPos blockPos = new BlockPos(vec3d3);
-                this.mob.getMovementControl().update(vec3d3.x, WalkNodeEvaluator.m_9668633(this.world, blockPos), vec3d3.z, this.speed);
+                this.mob
+                    .getMovementControl()
+                    .update(
+                        vec3d3.x,
+                        this.world.getBlockState(blockPos.down()).isAir() ? vec3d3.y : WalkNodeEvaluator.m_9668633(this.world, blockPos),
+                        vec3d3.z,
+                        this.speed
+                    );
             }
         }
     }

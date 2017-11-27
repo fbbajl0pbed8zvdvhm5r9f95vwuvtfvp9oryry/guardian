@@ -15,7 +15,11 @@ public interface SuggestionProvider {
 
     Collection<Identifier> getAvailableSounds();
 
+    Collection<Identifier> getAvailableRecipes();
+
     CompletableFuture<Suggestions> suggest(CommandContext<SuggestionProvider> commandContext, SuggestionsBuilder suggestionsBuilder);
+
+    Collection<String> getCoordinates(boolean bl);
 
     static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder) {
         return suggestResource(iterable, suggestionsBuilder, suggestionsBuilder.getRemaining());

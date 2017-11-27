@@ -513,7 +513,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         NbtList nbtList = nbtCompound.getList("Inventory", 10);
 
         for (int i = 0; i < nbtList.size(); i++) {
-            ItemStack itemStack = new ItemStack(nbtList.getCompound(i));
+            ItemStack itemStack = ItemStack.fromNbt(nbtList.getCompound(i));
             if (!itemStack.isEmpty()) {
                 this.inventory.addItem(itemStack);
             }
@@ -1052,12 +1052,8 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
         @Override
         public void provide(Trader trader, TradeOffers tradeOffers, Random random) {
-            int i = 1;
-            if (this.cost != null) {
-                i = this.cost.pick(random);
-            }
-
-            tradeOffers.add(new TradeOffer(new ItemStack(this.item, i), Items.EMERALD));
+            ItemStack itemStack = new ItemStack(this.item, this.cost == null ? 1 : this.cost.pick(random));
+            tradeOffers.add(new TradeOffer(itemStack, Items.EMERALD));
         }
     }
 

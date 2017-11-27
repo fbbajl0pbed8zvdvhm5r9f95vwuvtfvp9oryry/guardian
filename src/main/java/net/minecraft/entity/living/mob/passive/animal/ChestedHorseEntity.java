@@ -117,7 +117,7 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
                 NbtCompound nbtCompound2 = nbtList.getCompound(i);
                 int j = nbtCompound2.getByte("Slot") & 255;
                 if (j >= 2 && j < this.inventory.getSize()) {
-                    this.inventory.setItem(j, new ItemStack(nbtCompound2));
+                    this.inventory.setItem(j, ItemStack.fromNbt(nbtCompound2));
                 }
             }
         }
@@ -164,25 +164,27 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
 
         if (!itemStack.isEmpty()) {
             boolean bl = this.receiveFood(playerEntity, itemStack);
-            if (!bl && !this.isTame()) {
-                if (itemStack.interact(playerEntity, this, interactionHand)) {
+            if (!bl) {
+                if (!this.isTame()) {
+                    if (itemStack.interact(playerEntity, this, interactionHand)) {
+                        return true;
+                    }
+
+                    this.playAngrySound();
                     return true;
                 }
 
-                this.playAngrySound();
-                return true;
-            }
+                if (!this.hasChest() && itemStack.getItem() == Item.byBlock(Blocks.CHEST)) {
+                    this.setChest(true);
+                    this.getChestSound();
+                    bl = true;
+                    this.updateInventory();
+                }
 
-            if (!bl && !this.hasChest() && itemStack.getItem() == Item.byBlock(Blocks.CHEST)) {
-                this.setChest(true);
-                this.getChestSound();
-                bl = true;
-                this.updateInventory();
-            }
-
-            if (!bl && !this.isBaby() && !this.isSaddled() && itemStack.getItem() == Items.SADDLE) {
-                this.openInventory(playerEntity);
-                return true;
+                if (!this.isBaby() && !this.isSaddled() && itemStack.getItem() == Items.SADDLE) {
+                    this.openInventory(playerEntity);
+                    return true;
+                }
             }
 
             if (bl) {
@@ -192,17 +194,14 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
 
                 return true;
             }
+        } else {
+            if (this.isBaby()) {
+                return super.interactMob(playerEntity, interactionHand);
+            }
+
+            this.putPlayerOnBack(playerEntity);
         }
 
-        if (this.isBaby()) {
-            return super.interactMob(playerEntity, interactionHand);
-        }
-
-        if (itemStack.interact(playerEntity, this, interactionHand)) {
-            return true;
-        }
-
-        this.putPlayerOnBack(playerEntity);
         return true;
     }
 

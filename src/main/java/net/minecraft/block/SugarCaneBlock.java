@@ -32,7 +32,7 @@ public class SugarCaneBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (blockState.getOutlineShape(world, blockPos) || world.isAir(blockPos.up())) {
+        if (blockState.getOutlineShape(world, blockPos) && world.isAir(blockPos.up())) {
             int i = 1;
 
             while (world.getBlockState(blockPos.down(i)).getBlock() == this) {

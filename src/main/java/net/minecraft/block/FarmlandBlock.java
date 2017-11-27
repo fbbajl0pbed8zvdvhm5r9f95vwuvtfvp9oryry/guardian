@@ -49,7 +49,7 @@ public class FarmlandBlock extends Block {
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!blockState.getOutlineShape(world, blockPos)) {
-            setDirt(world, blockPos);
+            setDirt(blockState, world, blockPos);
         }
 
         int i = blockState.get(MOISTURE);
@@ -57,7 +57,7 @@ public class FarmlandBlock extends Block {
             if (i > 0) {
                 world.setBlockState(blockPos, blockState.set(MOISTURE, i - 1), 2);
             } else if (!isUnderCrop(world, blockPos)) {
-                setDirt(world, blockPos);
+                setDirt(blockState, world, blockPos);
             }
         } else if (i < 7) {
             world.setBlockState(blockPos, blockState.set(MOISTURE, 7), 2);
@@ -71,24 +71,14 @@ public class FarmlandBlock extends Block {
             && entity instanceof LivingEntity
             && (entity instanceof PlayerEntity || world.getGameRules().getBoolean("mobGriefing"))
             && entity.width * entity.width * entity.height > 0.512F) {
-            setDirt(world, blockPos);
+            setDirt(world.getBlockState(blockPos), world, blockPos);
         }
 
         super.onFallenOn(world, blockPos, entity, f);
     }
 
-    protected static void setDirt(World world, BlockPos blockPos) {
-        world.setBlockState(blockPos, Blocks.DIRT.defaultState());
-        pushEntitiesUp(world, blockPos);
-    }
-
-    public static void pushEntitiesUp(World world, BlockPos blockPos) {
-        Box box = SHAPE_ABOVE.move(blockPos);
-
-        for (Entity entity : world.getEntities(null, box)) {
-            double d = Math.min(box.maxY - box.minY, box.maxY - entity.getShape().minY);
-            entity.teleport(entity.x, entity.y + d + 0.001, entity.z);
-        }
+    protected static void setDirt(BlockState blockState, World world, BlockPos blockPos) {
+        world.setBlockState(blockPos, pushEntitiesUp(blockState, Blocks.DIRT.defaultState(), world, blockPos));
     }
 
     private static boolean isUnderCrop(World world, BlockPos blockPos) {

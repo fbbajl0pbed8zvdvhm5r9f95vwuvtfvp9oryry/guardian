@@ -1,8 +1,9 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Lists;
-import java.util.BitSet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.RecipeBook;
@@ -13,9 +14,9 @@ import net.minecraft.item.StackedContents;
 @Environment(EnvType.CLIENT)
 public class RecipeCollection {
     private final List<Recipe> recipes = Lists.newArrayList();
-    private final BitSet craftable = new BitSet();
-    private final BitSet fitting = new BitSet();
-    private final BitSet known = new BitSet();
+    private final Set<Recipe> craftable = new HashSet<>();
+    private final Set<Recipe> fitting = new HashSet<>();
+    private final Set<Recipe> known = new HashSet<>();
     private boolean singleResultItem = true;
 
     public boolean hasKnownRecipes() {
@@ -23,8 +24,10 @@ public class RecipeCollection {
     }
 
     public void updateKnownRecipes(RecipeBook recipeBook) {
-        for (int i = 0; i < this.recipes.size(); i++) {
-            this.known.set(i, recipeBook.contains(this.recipes.get(i)));
+        for (Recipe recipe : this.recipes) {
+            if (recipeBook.contains(recipe)) {
+                this.known.add(recipe);
+            }
         }
     }
 
@@ -32,13 +35,22 @@ public class RecipeCollection {
         for (int k = 0; k < this.recipes.size(); k++) {
             Recipe recipe = this.recipes.get(k);
             boolean bl = recipe.fits(i, j) && recipeBook.contains(recipe);
-            this.fitting.set(k, bl);
-            this.craftable.set(k, bl && stackedContents.canCraft(recipe, null));
+            if (bl) {
+                this.fitting.add(recipe);
+            } else {
+                this.fitting.remove(recipe);
+            }
+
+            if (bl && stackedContents.canCraft(recipe, null)) {
+                this.craftable.add(recipe);
+            } else {
+                this.craftable.remove(recipe);
+            }
         }
     }
 
     public boolean isCraftable(Recipe recipe) {
-        return this.craftable.get(this.recipes.indexOf(recipe));
+        return this.craftable.contains(recipe);
     }
 
     public boolean hasCraftableRecipes() {
@@ -55,10 +67,11 @@ public class RecipeCollection {
 
     public List<Recipe> getRecipes(boolean bl) {
         List<Recipe> list = Lists.newArrayList();
+        Set<Recipe> set = bl ? this.craftable : this.fitting;
 
-        for (int i = this.known.nextSetBit(0); i >= 0; i = this.known.nextSetBit(i + 1)) {
-            if ((bl ? this.craftable : this.fitting).get(i)) {
-                list.add(this.recipes.get(i));
+        for (Recipe recipe : this.recipes) {
+            if (set.contains(recipe)) {
+                list.add(recipe);
             }
         }
 
@@ -68,9 +81,9 @@ public class RecipeCollection {
     public List<Recipe> getDisplayRecipes(boolean bl) {
         List<Recipe> list = Lists.newArrayList();
 
-        for (int i = this.known.nextSetBit(0); i >= 0; i = this.known.nextSetBit(i + 1)) {
-            if (this.fitting.get(i) && this.craftable.get(i) == bl) {
-                list.add(this.recipes.get(i));
+        for (Recipe recipe : this.recipes) {
+            if (this.fitting.contains(recipe) && this.craftable.contains(recipe) == bl) {
+                list.add(recipe);
             }
         }
 
