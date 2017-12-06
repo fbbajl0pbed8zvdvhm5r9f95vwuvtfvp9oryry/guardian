@@ -147,6 +147,7 @@ public class HttpTexture extends SimpleTexture {
             }
         };
         this.downloader.setDaemon(true);
+        this.downloader.setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(throwable));
         this.downloader.start();
     }
 }

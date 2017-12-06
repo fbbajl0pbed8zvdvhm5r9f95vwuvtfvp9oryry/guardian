@@ -92,20 +92,20 @@ public class NbtLongArray extends NbtElement implements NbtCollection<NbtLong> {
     }
 
     @Override
-    public Text getDisplayText() {
+    public Text getDisplayText(String string, int i) {
         LiteralText literalText = new LiteralText("[");
         LiteralText literalText2 = new LiteralText("L");
         literalText2.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER_TYPE);
         literalText.append(literalText2);
         literalText.append(";");
 
-        for (int i = 0; i < this.value.length; i++) {
+        for (int j = 0; j < this.value.length; j++) {
             literalText.append(" ");
-            LiteralText literalText3 = new LiteralText(String.valueOf(this.value[i]));
+            LiteralText literalText3 = new LiteralText(String.valueOf(this.value[j]));
             literalText3.getStyle().setColor(SYNTAX_HIGHLIGHT_NUMBER);
             literalText.append(literalText3);
             literalText.append(literalText2);
-            if (i != this.value.length - 1) {
+            if (j != this.value.length - 1) {
                 literalText.append(",");
             }
         }

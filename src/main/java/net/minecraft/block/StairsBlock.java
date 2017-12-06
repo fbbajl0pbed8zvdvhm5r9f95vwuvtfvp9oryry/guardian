@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
@@ -38,11 +39,44 @@ public class StairsBlock extends Block {
     protected static final VoxelShape TOP_SOUTH_EAST_SHAPE = VoxelShapes.block(0.5, 0.0, 0.5, 1.0, 0.5, 1.0);
     protected static final VoxelShape BOTTOM_NORTH_EAST_SHAPE = VoxelShapes.block(0.5, 0.5, 0.0, 1.0, 1.0, 0.5);
     protected static final VoxelShape BOTTOM_SOUTH_EAST_SHAPE = VoxelShapes.block(0.5, 0.5, 0.5, 1.0, 1.0, 1.0);
-    protected static final VoxelShape[] TOP_SHAPES = new VoxelShape[16];
-    protected static final VoxelShape[] BOTTOM_SHAPES = new VoxelShape[16];
-    private static final int[] SHAPE_INDICES;
+    protected static final VoxelShape[] TOP_SHAPES = makeShapes(
+        TOP_BASE_SHAPE, TOP_NORTH_WEST_SHAPE, TOP_NORTH_EAST_SHAPE, TOP_SOUTH_WEST_SHAPE, TOP_SOUTH_EAST_SHAPE
+    );
+    protected static final VoxelShape[] BOTTOM_SHAPES = makeShapes(
+        BOTTOM_BASE_SHAPE, BOTTOM_NORTH_WEST_SHAPE, BOTTOM_NORTH_EAST_SHAPE, BOTTOM_SOUTH_WEST_SHAPE, BOTTOM_SOUTH_EAST_SHAPE
+    );
+    private static final int[] SHAPE_INDICES = new int[]{12, 5, 3, 10, 14, 13, 7, 11, 13, 7, 11, 14, 8, 4, 1, 2, 4, 1, 2, 8};
     private final Block baseBlock;
     private final BlockState baseState;
+
+    private static VoxelShape[] makeShapes(
+        VoxelShape voxelShape, VoxelShape voxelShape2, VoxelShape voxelShape3, VoxelShape voxelShape4, VoxelShape voxelShape5
+    ) {
+        return IntStream.range(0, 16).mapToObj(i -> makeShape(i, voxelShape, voxelShape2, voxelShape3, voxelShape4, voxelShape5)).toArray(VoxelShape[]::new);
+    }
+
+    private static VoxelShape makeShape(
+        int i, VoxelShape voxelShape, VoxelShape voxelShape2, VoxelShape voxelShape3, VoxelShape voxelShape4, VoxelShape voxelShape5
+    ) {
+        VoxelShape voxelShape6 = voxelShape;
+        if ((i & 1) != 0) {
+            voxelShape6 = VoxelShapes.or(voxelShape6, voxelShape2);
+        }
+
+        if ((i & 2) != 0) {
+            voxelShape6 = VoxelShapes.or(voxelShape6, voxelShape3);
+        }
+
+        if ((i & 4) != 0) {
+            voxelShape6 = VoxelShapes.or(voxelShape6, voxelShape4);
+        }
+
+        if ((i & 8) != 0) {
+            voxelShape6 = VoxelShapes.or(voxelShape6, voxelShape5);
+        }
+
+        return voxelShape6;
+    }
 
     protected StairsBlock(BlockState blockState) {
         super(blockState.getMaterial());
@@ -315,37 +349,6 @@ public class StairsBlock extends Block {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, HALF, SHAPE);
-    }
-
-    static {
-        for (int i = 0; i < 16; i++) {
-            VoxelShape voxelShape = BOTTOM_BASE_SHAPE;
-            VoxelShape voxelShape2 = TOP_BASE_SHAPE;
-            if ((i & 1) != 0) {
-                voxelShape = VoxelShapes.or(voxelShape, BOTTOM_NORTH_WEST_SHAPE);
-                voxelShape2 = VoxelShapes.or(voxelShape2, TOP_NORTH_WEST_SHAPE);
-            }
-
-            if ((i & 2) != 0) {
-                voxelShape = VoxelShapes.or(voxelShape, BOTTOM_NORTH_EAST_SHAPE);
-                voxelShape2 = VoxelShapes.or(voxelShape2, TOP_NORTH_EAST_SHAPE);
-            }
-
-            if ((i & 4) != 0) {
-                voxelShape = VoxelShapes.or(voxelShape, BOTTOM_SOUTH_WEST_SHAPE);
-                voxelShape2 = VoxelShapes.or(voxelShape2, TOP_SOUTH_WEST_SHAPE);
-            }
-
-            if ((i & 8) != 0) {
-                voxelShape = VoxelShapes.or(voxelShape, BOTTOM_SOUTH_EAST_SHAPE);
-                voxelShape2 = VoxelShapes.or(voxelShape2, TOP_SOUTH_EAST_SHAPE);
-            }
-
-            TOP_SHAPES[i] = voxelShape2;
-            BOTTOM_SHAPES[i] = voxelShape;
-        }
-
-        SHAPE_INDICES = new int[]{12, 5, 3, 10, 14, 13, 7, 11, 13, 7, 11, 14, 8, 4, 1, 2, 4, 1, 2, 8};
     }
 
     public enum Half implements StringSerializable {

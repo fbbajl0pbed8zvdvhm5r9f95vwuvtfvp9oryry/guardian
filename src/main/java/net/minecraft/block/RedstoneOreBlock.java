@@ -10,7 +10,7 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.DustParticleOptions;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -74,7 +74,7 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.REDSTONE;
     }
 
@@ -91,7 +91,7 @@ public class RedstoneOreBlock extends Block {
     @Override
     public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
         super.dropItems(blockState, world, blockPos, f, i);
-        if (this.getDropItem(blockState, world, blockPos, i) != Item.byBlock(this)) {
+        if (this.getDropItem(blockState, world, blockPos, i) != this) {
             int j = 1 + world.random.nextInt(5);
             this.dropXp(world, blockPos, j);
         }

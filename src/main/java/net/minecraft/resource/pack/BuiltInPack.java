@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -28,6 +29,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class BuiltInPack implements Pack {
+    public static Path generatedDir = null;
     private static final Logger LOGGER = LogManager.getLogger();
     public final Set<String> namespaces;
 
@@ -38,6 +40,13 @@ public class BuiltInPack implements Pack {
     @Override
     public InputStream getRootResource(String string) throws IOException {
         if (!string.contains("/") && !string.contains("\\")) {
+            if (generatedDir != null) {
+                Path path = generatedDir.resolve(string);
+                if (Files.exists(path)) {
+                    return Files.newInputStream(path);
+                }
+            }
+
             return BuiltInPack.class.getResourceAsStream("/" + string);
         } else {
             throw new IllegalArgumentException("Root resources can only be filenames, not paths (no / allowed!)");
@@ -56,37 +65,44 @@ public class BuiltInPack implements Pack {
 
     @Override
     public Collection<Identifier> findResources(PackType packType, String string, int i, Predicate<String> predicate) {
+        Set<Identifier> set = new HashSet<>();
+        if (generatedDir != null) {
+            try {
+                set.addAll(this.getResources(i, "minecraft", generatedDir.resolve(packType.getDirectory()).resolve("minecraft"), string, predicate));
+            } catch (IOException var22) {
+            }
+        }
+
         try {
             URL uRL = BuiltInPack.class.getResource("/" + packType.getDirectory() + "/.mcassetsroot");
             if (uRL == null) {
                 LOGGER.error("Couldn't find .mcassetsroot, cannot load vanilla resources");
-                return Collections.emptyList();
+                return set;
             }
 
             URI uRI = uRL.toURI();
             if ("file".equals(uRI.getScheme())) {
-                URL uRL2 = BuiltInPack.class.getResource("/" + packType.getDirectory() + "/minecraft");
+                URL uRL2 = new URL(uRL.toString().substring(0, uRL.toString().length() - ".mcassetsroot".length()) + "minecraft");
                 if (uRL2 == null) {
-                    return Collections.emptyList();
+                    return set;
                 }
 
                 Path path = Paths.get(uRL2.toURI());
-                return this.getResources(i, "minecraft", path, string, predicate);
+                set.addAll(this.getResources(i, "minecraft", path, string, predicate));
             } else if ("jar".equals(uRI.getScheme())) {
                 try (FileSystem fileSystem = FileSystems.newFileSystem(uRI, Collections.emptyMap())) {
                     Path path2 = fileSystem.getPath("/" + packType.getDirectory() + "/minecraft");
-                    return this.getResources(i, "minecraft", path2, string, predicate);
+                    set.addAll(this.getResources(i, "minecraft", path2, string, predicate));
                 }
             } else {
                 LOGGER.error("Unsupported scheme " + uRI + " trying to list vanilla resources (NYI?)");
-                return Collections.emptyList();
             }
-        } catch (FileNotFoundException | NoSuchFileException iOException) {
-            return Collections.emptyList();
+        } catch (FileNotFoundException | NoSuchFileException var24) {
         } catch (URISyntaxException | IOException exception) {
             LOGGER.error("Couldn't get a list of all vanilla resources", exception);
-            return Collections.emptyList();
         }
+
+        return set;
     }
 
     private Collection<Identifier> getResources(int i, String string, Path path, String string2, Predicate<String> predicate) throws IOException {
@@ -106,6 +122,15 @@ public class BuiltInPack implements Pack {
     @Nullable
     protected InputStream openResource(PackType packType, Identifier identifier) {
         String string = "/" + packType.getDirectory() + "/" + identifier.getNamespace() + "/" + identifier.getPath();
+        if (generatedDir != null) {
+            Path path = generatedDir.resolve(packType.getDirectory() + "/" + identifier.getNamespace() + "/" + identifier.getPath());
+            if (Files.exists(path)) {
+                try {
+                    return Files.newInputStream(path);
+                } catch (IOException var7) {
+                }
+            }
+        }
 
         try {
             URL uRL = BuiltInPack.class.getResource(string);

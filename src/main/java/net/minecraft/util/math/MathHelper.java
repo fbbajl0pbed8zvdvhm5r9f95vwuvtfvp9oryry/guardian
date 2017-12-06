@@ -5,16 +5,27 @@ import java.util.UUID;
 import java.util.function.IntPredicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Utils;
 import org.apache.commons.lang3.math.NumberUtils;
 
 public class MathHelper {
     public static final float SQRT_TWO = sqrt(2.0F);
-    private static final float[] SINE_TABLE = new float[65536];
+    private static final float[] SINE_TABLE = Utils.make(() -> {
+        float[] fs = new float[65536];
+
+        for (int ix = 0; ix < 65536; ix++) {
+            fs[ix] = (float)Math.sin(ix * Math.PI * 2.0 / 65536.0);
+        }
+
+        return fs;
+    });
     private static final Random RANDOM = new Random();
-    private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION;
-    private static final double MAGIC_ATAN2_CONSTANT;
-    private static final double[] ASIN_TABLE;
-    private static final double[] Y_TO_X_TABLE;
+    private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
+        0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
+    };
+    private static final double MAGIC_ATAN2_CONSTANT = Double.longBitsToDouble(4805340802404319232L);
+    private static final double[] ASIN_TABLE = new double[257];
+    private static final double[] Y_TO_X_TABLE = new double[257];
 
     public static float sin(float f) {
         return SINE_TABLE[(int)(f * 10430.378F) & 65535];
@@ -455,22 +466,11 @@ public class MathHelper {
     }
 
     static {
-        for (int i = 0; i < 65536; i++) {
-            SINE_TABLE[i] = (float)Math.sin(i * Math.PI * 2.0 / 65536.0);
-        }
-
-        MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
-            0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
-        };
-        MAGIC_ATAN2_CONSTANT = Double.longBitsToDouble(4805340802404319232L);
-        ASIN_TABLE = new double[257];
-        Y_TO_X_TABLE = new double[257];
-
-        for (int j = 0; j < 257; j++) {
-            double d = j / 256.0;
+        for (int i = 0; i < 257; i++) {
+            double d = i / 256.0;
             double e = Math.asin(d);
-            Y_TO_X_TABLE[j] = Math.cos(e);
-            ASIN_TABLE[j] = e;
+            Y_TO_X_TABLE[i] = Math.cos(e);
+            ASIN_TABLE[i] = e;
         }
     }
 }

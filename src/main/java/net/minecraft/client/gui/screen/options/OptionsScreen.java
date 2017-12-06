@@ -189,7 +189,7 @@ public class OptionsScreen extends Screen {
         Text text = new LiteralText("");
         text.append(new TranslatableText("options.difficulty"));
         text.append(": ");
-        text.append(new TranslatableText(difficulty.getKey()));
+        text.append(difficulty.getDisplayName());
         return text.getFormattedString();
     }
 

@@ -37,6 +37,7 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.TooltipFlag;
@@ -45,6 +46,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Id2ObjectBiMap;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -58,12 +60,21 @@ import net.minecraft.world.explosion.Explosion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class Block {
+public class Block implements ItemLike {
     protected static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier AIR_KEY = new Identifier("air");
     public static final DefaultedIdRegistry<Identifier, Block> REGISTRY = new DefaultedIdRegistry<>(AIR_KEY);
     public static final Id2ObjectBiMap<BlockState> STATE_REGISTRY = new Id2ObjectBiMap<>();
-    private static final EnumMap<Direction, VoxelShape> f_9244610 = Maps.newEnumMap(Direction.class);
+    private static final EnumMap<Direction, VoxelShape> f_9244610 = Utils.make(() -> {
+        EnumMap<Direction, VoxelShape> enumMap = Maps.newEnumMap(Direction.class);
+        enumMap.put(Direction.DOWN, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0E-5, 1.0));
+        enumMap.put(Direction.UP, VoxelShapes.block(0.0, 0.99999, 0.0, 1.0, 1.0, 1.0));
+        enumMap.put(Direction.NORTH, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 1.0E-5));
+        enumMap.put(Direction.SOUTH, VoxelShapes.block(0.0, 0.0, 0.99999, 1.0, 1.0, 1.0));
+        enumMap.put(Direction.WEST, VoxelShapes.block(0.0, 0.0, 0.0, 1.0E-5, 1.0, 1.0));
+        enumMap.put(Direction.EAST, VoxelShapes.block(0.99999, 0.0, 0.0, 1.0, 1.0, 1.0));
+        return enumMap;
+    });
     private CreativeModeTab creativeModeTab;
     protected int opacity;
     protected boolean opaqueCube;
@@ -205,6 +216,18 @@ public class Block {
         }
     }
 
+    public static BlockState updateFromNeighborShapes(BlockState blockState, World world, BlockPos blockPos) {
+        BlockState blockState2 = blockState;
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+        for (Direction direction : Direction.values()) {
+            mutable.set(blockPos).move(direction);
+            blockState2 = blockState2.updateShape(direction, world.getBlockState(mutable), world, blockPos, mutable);
+        }
+
+        return blockState2;
+    }
+
     protected static void updateOrBreak(BlockState blockState, BlockState blockState2, World world, BlockPos blockPos, int i) {
         if (blockState2 != blockState) {
             if (blockState2.isAir()) {
@@ -323,14 +346,14 @@ public class Block {
     }
 
     @Deprecated
-    @Environment(EnvType.CLIENT)
-    public boolean hasCustomMiningProgress(BlockState blockState) {
-        return false;
+    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return !this.material.blocksMovement();
     }
 
     @Deprecated
-    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return !this.material.blocksMovement();
+    @Environment(EnvType.CLIENT)
+    public boolean hasCustomMiningProgress(BlockState blockState) {
+        return false;
     }
 
     @Deprecated
@@ -376,11 +399,6 @@ public class Block {
     }
 
     @Deprecated
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.SOLID;
-    }
-
-    @Deprecated
     @Environment(EnvType.CLIENT)
     public int getLightColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         int i = worldView.getLightColor(blockPos, blockState.getLight());
@@ -393,13 +411,28 @@ public class Block {
         }
     }
 
-    @Deprecated
     @Environment(EnvType.CLIENT)
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public static boolean shouldRender(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         VoxelShape voxelShape = blockState.getOcclusionShape(worldView, blockPos);
         BlockPos blockPos2 = blockPos.offset(direction);
-        VoxelShape voxelShape2 = worldView.getBlockState(blockPos2).getOcclusionShape(worldView, blockPos2);
-        return !VoxelShapes.isSideCovered(voxelShape, voxelShape2, direction);
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
+        if (blockState2.shouldRenderFace(blockState, worldView, blockPos, direction)) {
+            VoxelShape voxelShape2 = blockState2.getOcclusionShape(worldView, blockPos2);
+            return !VoxelShapes.isSideCovered(voxelShape, voxelShape2, direction);
+        } else {
+            return true;
+        }
+    }
+
+    @Deprecated
+    @Environment(EnvType.CLIENT)
+    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+        return this.hasCollision && blockState.getBlock().getRenderLayer() == BlockLayer.SOLID;
+    }
+
+    @Deprecated
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.SOLID;
     }
 
     @Deprecated
@@ -413,14 +446,14 @@ public class Block {
     }
 
     @Deprecated
-    @Environment(EnvType.CLIENT)
-    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return this.hasCollision && blockState.getBlock().getRenderLayer() == BlockLayer.SOLID ? blockState.getShape(worldView, blockPos) : VoxelShapes.empty();
+    public VoxelShape getInteractionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return VoxelShapes.empty();
     }
 
     @Deprecated
-    public VoxelShape getInteractionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return VoxelShapes.empty();
+    @Environment(EnvType.CLIENT)
+    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.getShape(worldView, blockPos);
     }
 
     @Deprecated
@@ -445,11 +478,11 @@ public class Block {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
     }
 
-    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
+    @Environment(EnvType.CLIENT)
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
     @Deprecated
@@ -472,8 +505,8 @@ public class Block {
         return 1;
     }
 
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Item.byBlock(this);
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return this;
     }
 
     @Deprecated
@@ -495,7 +528,7 @@ public class Block {
 
             for (int k = 0; k < j; k++) {
                 if (!(f < 1.0F) || !(world.random.nextFloat() > f)) {
-                    Item item = this.getDropItem(blockState, world, blockPos, i);
+                    Item item = this.getDropItem(blockState, world, blockPos, i).asItem();
                     if (item != Items.AIR) {
                         dropItem(world, blockPos, new ItemStack(item));
                     }
@@ -530,9 +563,8 @@ public class Block {
         return this.blastResistance / 5.0F;
     }
 
-    @Deprecated
     @Nullable
-    public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
+    public static HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
         HitResult hitResult = VoxelShapes.m_2116308(blockState.getShape(world, blockPos), vec3d, vec3d2, blockPos);
         if (hitResult != null) {
             HitResult hitResult2 = VoxelShapes.m_2116308(blockState.getInteractionShape(world, blockPos), vec3d, vec3d2, blockPos);
@@ -548,14 +580,14 @@ public class Block {
     public void onExploded(World world, BlockPos blockPos, Explosion explosion) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.SOLID;
-    }
-
     @Deprecated
     public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.SOLID;
     }
 
     @Deprecated
@@ -627,7 +659,7 @@ public class Block {
     }
 
     protected ItemStack getSilkTouchDrop(BlockState blockState) {
-        return new ItemStack(Item.byBlock(this));
+        return new ItemStack(this);
     }
 
     public int getDropCount(BlockState blockState, int i, World world, BlockPos blockPos, Random random) {
@@ -641,11 +673,6 @@ public class Block {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
-    @Environment(EnvType.CLIENT)
-    public String getName() {
-        return I18n.translate(this.getTranslationKey());
-    }
-
     public String getTranslationKey() {
         if (this.key == null) {
             Identifier identifier = REGISTRY.getKey(this);
@@ -653,6 +680,11 @@ public class Block {
         }
 
         return this.key;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getName() {
+        return I18n.translate(this.getTranslationKey());
     }
 
     @Deprecated
@@ -670,14 +702,14 @@ public class Block {
         return this.material.getPistonMoveBehavior();
     }
 
+    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
+        entity.takeFallDamage(f, 1.0F);
+    }
+
     @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState blockState) {
         return blockState.blocksAmbientLight() ? 0.2F : 1.0F;
-    }
-
-    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
-        entity.takeFallDamage(f, 1.0F);
     }
 
     public void beforeCollision(World world, Entity entity) {
@@ -685,7 +717,7 @@ public class Block {
     }
 
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Item.byBlock(this));
+        return new ItemStack(this);
     }
 
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
@@ -775,6 +807,11 @@ public class Block {
 
     public BlockSounds getSounds() {
         return this.sounds;
+    }
+
+    @Override
+    public Item asItem() {
+        return Item.byBlock(this);
     }
 
     @Override
@@ -2661,15 +2698,6 @@ public class Block {
 
     private static void register(String string, Block block) {
         register(new Identifier(string), block);
-    }
-
-    static {
-        f_9244610.put(Direction.DOWN, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0E-5, 1.0));
-        f_9244610.put(Direction.UP, VoxelShapes.block(0.0, 0.99999, 0.0, 1.0, 1.0, 1.0));
-        f_9244610.put(Direction.NORTH, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 1.0E-5));
-        f_9244610.put(Direction.SOUTH, VoxelShapes.block(0.0, 0.0, 0.99999, 1.0, 1.0, 1.0));
-        f_9244610.put(Direction.WEST, VoxelShapes.block(0.0, 0.0, 0.0, 1.0E-5, 1.0, 1.0));
-        f_9244610.put(Direction.EAST, VoxelShapes.block(0.99999, 0.0, 0.0, 1.0, 1.0, 1.0));
     }
 
     public enum OffsetType {

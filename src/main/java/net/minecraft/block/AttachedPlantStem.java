@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.block.shape.VoxelShape;
@@ -8,6 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -18,7 +20,18 @@ import net.minecraft.world.WorldView;
 public class AttachedPlantStem extends PlantBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     private final GrowableBlock plant;
-    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(Direction.class);
+    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
+        ImmutableMap.of(
+            Direction.SOUTH,
+            VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.625, 1.0),
+            Direction.WEST,
+            VoxelShapes.block(0.0, 0.0, 0.375, 0.625, 0.625, 0.625),
+            Direction.NORTH,
+            VoxelShapes.block(0.375, 0.0, 0.0, 0.625, 0.625, 0.625),
+            Direction.EAST,
+            VoxelShapes.block(0.375, 0.0, 0.375, 1.0, 0.625, 0.625)
+        )
+    );
 
     protected AttachedPlantStem(GrowableBlock growableBlock) {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
@@ -52,7 +65,7 @@ public class AttachedPlantStem extends PlantBlock {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
     }
 
@@ -74,13 +87,6 @@ public class AttachedPlantStem extends PlantBlock {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING);
-    }
-
-    static {
-        SHAPES.put(Direction.SOUTH, VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.625, 1.0));
-        SHAPES.put(Direction.WEST, VoxelShapes.block(0.0, 0.0, 0.375, 0.625, 0.625, 0.625));
-        SHAPES.put(Direction.NORTH, VoxelShapes.block(0.375, 0.0, 0.0, 0.625, 0.625, 0.625));
-        SHAPES.put(Direction.EAST, VoxelShapes.block(0.375, 0.0, 0.375, 1.0, 0.625, 0.625));
     }
 }
 

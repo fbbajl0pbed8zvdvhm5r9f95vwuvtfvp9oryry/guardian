@@ -57,7 +57,7 @@ public class VideoOptionsScreen extends Screen {
             }
         });
         if (GLX.useVbos) {
-            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 44, this.height - 44, 25, VIDEO_OPTIONS);
+            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
         } else {
             GameOptions.Option[] options = new GameOptions.Option[VIDEO_OPTIONS.length - 1];
             int i = 0;
@@ -71,7 +71,7 @@ public class VideoOptionsScreen extends Screen {
                 i++;
             }
 
-            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 44, this.height - 44, 25, options);
+            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, options);
         }
 
         this.children.add(this.listWidget);

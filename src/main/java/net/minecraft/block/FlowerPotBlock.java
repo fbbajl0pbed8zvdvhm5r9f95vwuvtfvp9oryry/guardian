@@ -13,6 +13,7 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.stat.Stats;
@@ -104,8 +105,8 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Item.byBlock(Blocks.FLOWER_POT);
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return Blocks.FLOWER_POT;
     }
 
     @Override

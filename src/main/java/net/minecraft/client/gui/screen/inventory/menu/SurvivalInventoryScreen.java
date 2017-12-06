@@ -1,8 +1,10 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
@@ -50,6 +52,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
         this.slim = this.width < 379;
         this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
+        this.children.add(this.recipeBookGui);
         this.addButton(
             new TexturedButtonWidget(10, this.x + 104, this.height / 2 - 22, 20, 18, 178, 0, 19, MENU_LOCATION) {
                 @Override
@@ -64,6 +67,12 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
                 }
             }
         );
+    }
+
+    @Nullable
+    @Override
+    public GuiEventListener getFocused() {
+        return this.recipeBookGui;
     }
 
     @Override
@@ -167,16 +176,6 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     protected boolean hasClickedOutside(double d, double e, int i, int j, int k) {
         boolean bl = d < i || e < j || d >= i + this.backgroundWidth || e >= j + this.backgroundHeight;
         return this.recipeBookGui.hasClickedOutside(d, e, this.x, this.y, this.backgroundWidth, this.backgroundHeight, k) && bl;
-    }
-
-    @Override
-    public boolean charTyped(char c, int i) {
-        return this.recipeBookGui.charTyped(c, i) ? true : super.charTyped(c, i);
-    }
-
-    @Override
-    public boolean keyPressed(int i, int j, int k) {
-        return this.recipeBookGui.keyPressed(i, j, k) ? true : super.keyPressed(i, j, k);
     }
 
     @Override

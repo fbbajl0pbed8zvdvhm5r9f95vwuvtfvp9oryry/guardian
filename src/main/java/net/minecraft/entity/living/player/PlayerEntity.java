@@ -4,7 +4,9 @@ import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -741,7 +743,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1453);
+        nbtCompound.putInt("DataVersion", 1454);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1960,7 +1962,9 @@ public abstract class PlayerEntity extends LivingEntity {
         SYSTEM(1, "options.chat.visibility.system"),
         HIDDEN(2, "options.chat.visibility.hidden");
 
-        private static final PlayerEntity.ChatVisibility[] ALL = new PlayerEntity.ChatVisibility[values().length];
+        private static final PlayerEntity.ChatVisibility[] ALL = Arrays.stream(values())
+            .sorted(Comparator.comparingInt(PlayerEntity.ChatVisibility::getIndex))
+            .toArray(PlayerEntity.ChatVisibility[]::new);
         private final int index;
         private final String id;
 
@@ -1969,7 +1973,6 @@ public abstract class PlayerEntity extends LivingEntity {
             this.id = string;
         }
 
-        @Environment(EnvType.CLIENT)
         public int getIndex() {
             return this.index;
         }
@@ -1982,12 +1985,6 @@ public abstract class PlayerEntity extends LivingEntity {
         @Environment(EnvType.CLIENT)
         public String getId() {
             return this.id;
-        }
-
-        static {
-            for (PlayerEntity.ChatVisibility chatVisibility : values()) {
-                ALL[chatVisibility.index] = chatVisibility;
-            }
         }
     }
 

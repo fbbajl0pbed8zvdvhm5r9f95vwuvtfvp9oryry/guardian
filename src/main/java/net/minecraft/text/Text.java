@@ -12,8 +12,8 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gson.stream.JsonReader;
-import com.mojang.brigadier.StringReader;
 import java.io.IOException;
+import java.io.StringReader;
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 import java.util.List;
@@ -23,6 +23,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
+import net.minecraft.util.Utils;
 
 public interface Text extends Iterable<Text> {
     Text setStyle(Style style);
@@ -45,8 +46,23 @@ public interface Text extends Iterable<Text> {
     Text copy();
 
     class Serializer implements JsonDeserializer<Text>, JsonSerializer<Text> {
-        private static final Gson GSON;
-        private static final Field POS_FIELD;
+        private static final Gson GSON = Utils.make(() -> {
+            GsonBuilder gsonBuilder = new GsonBuilder();
+            gsonBuilder.registerTypeHierarchyAdapter(Text.class, new Text.Serializer());
+            gsonBuilder.registerTypeHierarchyAdapter(Style.class, new Style.Serializer());
+            gsonBuilder.registerTypeAdapterFactory(new LowercaseEnumTypeAdapterFactory());
+            return gsonBuilder.create();
+        });
+        private static final Field POS_FIELD = Utils.make(() -> {
+            try {
+                new JsonReader(new StringReader(""));
+                Field field = JsonReader.class.getDeclaredField("pos");
+                field.setAccessible(true);
+                return field;
+            } catch (NoSuchFieldException noSuchFieldException) {
+                throw new IllegalStateException("Couldn't get field 'pos' for JsonReader", noSuchFieldException);
+            }
+        });
 
         public Text deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             if (jsonElement.isJsonPrimitive()) {
@@ -218,9 +234,9 @@ public interface Text extends Iterable<Text> {
             return JsonUtils.fromJson(GSON, string, Text.class, true);
         }
 
-        public static Text fromJson(StringReader stringReader) {
+        public static Text fromJson(com.mojang.brigadier.StringReader stringReader) {
             try {
-                JsonReader jsonReader = new JsonReader(new java.io.StringReader(stringReader.getRemaining()));
+                JsonReader jsonReader = new JsonReader(new StringReader(stringReader.getRemaining()));
                 jsonReader.setLenient(false);
                 Text text = GSON.getAdapter(Text.class).read(jsonReader);
                 stringReader.setCursor(stringReader.getCursor() + getPos(jsonReader));
@@ -235,22 +251,6 @@ public interface Text extends Iterable<Text> {
                 return POS_FIELD.getInt(jsonReader);
             } catch (IllegalAccessException illegalAccessException) {
                 throw new IllegalStateException("Couldn't read position of JsonReader", illegalAccessException);
-            }
-        }
-
-        static {
-            GsonBuilder gsonBuilder = new GsonBuilder();
-            gsonBuilder.registerTypeHierarchyAdapter(Text.class, new Text.Serializer());
-            gsonBuilder.registerTypeHierarchyAdapter(Style.class, new Style.Serializer());
-            gsonBuilder.registerTypeAdapterFactory(new LowercaseEnumTypeAdapterFactory());
-            GSON = gsonBuilder.create();
-
-            try {
-                new JsonReader(new java.io.StringReader(""));
-                POS_FIELD = JsonReader.class.getDeclaredField("pos");
-                POS_FIELD.setAccessible(true);
-            } catch (NoSuchFieldException noSuchFieldException) {
-                throw new IllegalStateException("Couldn't get field 'pos' for JsonReader", noSuchFieldException);
             }
         }
     }

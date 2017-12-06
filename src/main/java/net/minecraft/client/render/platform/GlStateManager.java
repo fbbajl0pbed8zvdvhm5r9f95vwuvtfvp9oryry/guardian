@@ -4,6 +4,7 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,24 +21,28 @@ public class GlStateManager {
     private static final FloatBuffer COLOR_BUFFER = MemoryUtil.memAllocFloat(4);
     private static final GlStateManager.Alpha ALPHA_TEST = new GlStateManager.Alpha();
     private static final GlStateManager.GlState LIGHTING = new GlStateManager.GlState(2896);
-    private static final GlStateManager.GlState[] LIGHT_STATES = new GlStateManager.GlState[8];
-    private static final GlStateManager.ColorMaterial COLOR_MATERIAL;
-    private static final GlStateManager.Blend BLEND;
-    private static final GlStateManager.Depth DEPTH;
-    private static final GlStateManager.Fog FOG;
-    private static final GlStateManager.Cull CULL;
-    private static final GlStateManager.PolygonOffset POLYGON_OFFSET;
-    private static final GlStateManager.ColorLogicOp COLOR_LOGIC;
-    private static final GlStateManager.TexGen TEX_GEN;
-    private static final GlStateManager.Clear CLEAR;
-    private static final GlStateManager.Stencil STENCIL;
-    private static final GlStateManager.GlState NORMALIZE;
+    private static final GlStateManager.GlState[] LIGHT_STATES = IntStream.range(0, 8)
+        .mapToObj(i -> new GlStateManager.GlState(16384 + i))
+        .toArray(GlStateManager.GlState[]::new);
+    private static final GlStateManager.ColorMaterial COLOR_MATERIAL = new GlStateManager.ColorMaterial();
+    private static final GlStateManager.Blend BLEND = new GlStateManager.Blend();
+    private static final GlStateManager.Depth DEPTH = new GlStateManager.Depth();
+    private static final GlStateManager.Fog FOG = new GlStateManager.Fog();
+    private static final GlStateManager.Cull CULL = new GlStateManager.Cull();
+    private static final GlStateManager.PolygonOffset POLYGON_OFFSET = new GlStateManager.PolygonOffset();
+    private static final GlStateManager.ColorLogicOp COLOR_LOGIC = new GlStateManager.ColorLogicOp();
+    private static final GlStateManager.TexGen TEX_GEN = new GlStateManager.TexGen();
+    private static final GlStateManager.Clear CLEAR = new GlStateManager.Clear();
+    private static final GlStateManager.Stencil STENCIL = new GlStateManager.Stencil();
+    private static final GlStateManager.GlState NORMALIZE = new GlStateManager.GlState(2977);
     private static int texture;
-    private static final GlStateManager.Texture[] TEXTURES;
-    private static int shadeModel;
-    private static final GlStateManager.GlState RESCALE_NORMAL;
-    private static final GlStateManager.ColorMask COLOR_MASK;
-    private static final GlStateManager.Color COLOR;
+    private static final GlStateManager.Texture[] TEXTURES = IntStream.range(0, 8)
+        .mapToObj(i -> new GlStateManager.Texture())
+        .toArray(GlStateManager.Texture[]::new);
+    private static int shadeModel = 7425;
+    private static final GlStateManager.GlState RESCALE_NORMAL = new GlStateManager.GlState(32826);
+    private static final GlStateManager.ColorMask COLOR_MASK = new GlStateManager.ColorMask();
+    private static final GlStateManager.Color COLOR = new GlStateManager.Color();
 
     public static void pushLightingAttributes() {
         GL11.glPushAttrib(8256);
@@ -669,32 +674,6 @@ public class GlStateManager {
     static {
         DebugMemoryUntracker.untrack(MemoryUtil.memAddress(MATRIX_BUFFER));
         DebugMemoryUntracker.untrack(MemoryUtil.memAddress(COLOR_BUFFER));
-
-        for (int i = 0; i < 8; i++) {
-            LIGHT_STATES[i] = new GlStateManager.GlState(16384 + i);
-        }
-
-        COLOR_MATERIAL = new GlStateManager.ColorMaterial();
-        BLEND = new GlStateManager.Blend();
-        DEPTH = new GlStateManager.Depth();
-        FOG = new GlStateManager.Fog();
-        CULL = new GlStateManager.Cull();
-        POLYGON_OFFSET = new GlStateManager.PolygonOffset();
-        COLOR_LOGIC = new GlStateManager.ColorLogicOp();
-        TEX_GEN = new GlStateManager.TexGen();
-        CLEAR = new GlStateManager.Clear();
-        STENCIL = new GlStateManager.Stencil();
-        NORMALIZE = new GlStateManager.GlState(2977);
-        TEXTURES = new GlStateManager.Texture[8];
-
-        for (int j = 0; j < 8; j++) {
-            TEXTURES[j] = new GlStateManager.Texture();
-        }
-
-        shadeModel = 7425;
-        RESCALE_NORMAL = new GlStateManager.GlState(32826);
-        COLOR_MASK = new GlStateManager.ColorMask();
-        COLOR = new GlStateManager.Color();
     }
 
     @Environment(EnvType.CLIENT)

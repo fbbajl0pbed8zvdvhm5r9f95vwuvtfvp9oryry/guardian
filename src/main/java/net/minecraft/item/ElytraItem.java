@@ -26,7 +26,7 @@ public class ElytraItem extends Item {
                 return ElytraItem.canFly(itemStack) ? 0.0F : 1.0F;
             }
         });
-        DispenserBlock.BEHAVIORS.put(this, ArmorItem.DISPENSE_BEHAVIOR);
+        DispenserBlock.registerDispenseBehavior(this, ArmorItem.DISPENSE_BEHAVIOR);
     }
 
     public static boolean canFly(ItemStack itemStack) {

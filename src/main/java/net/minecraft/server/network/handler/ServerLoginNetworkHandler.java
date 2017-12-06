@@ -147,56 +147,53 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
         this.secretKey = keyC2SPacket.getSecretKey(privateKey);
         this.stage = ServerLoginNetworkHandler.Stage.AUTHENTICATING;
         this.connection.setupEncryption(this.secretKey);
-        (new Thread("User Authenticator #" + authenticatorThreadId.incrementAndGet()) {
-                @Override
-                public void run() {
-                    GameProfile gameProfile = ServerLoginNetworkHandler.this.profile;
+        Thread thread = new Thread("User Authenticator #" + authenticatorThreadId.incrementAndGet()) {
+            @Override
+            public void run() {
+                GameProfile gameProfile = ServerLoginNetworkHandler.this.profile;
 
-                    try {
-                        String string = new BigInteger(
-                                EncryptionUtils.digest(
-                                    "", ServerLoginNetworkHandler.this.server.getKeyPair().getPublic(), ServerLoginNetworkHandler.this.secretKey
-                                )
-                            )
-                            .toString(16);
-                        ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.server
-                            .getSessionService()
-                            .hasJoinedServer(new GameProfile(null, gameProfile.getName()), string, this.getAddress());
-                        if (ServerLoginNetworkHandler.this.profile != null) {
-                            ServerLoginNetworkHandler.LOGGER
-                                .info(
-                                    "UUID of player {} is {}", ServerLoginNetworkHandler.this.profile.getName(), ServerLoginNetworkHandler.this.profile.getId()
-                                );
-                            ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
-                        } else if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {
-                            ServerLoginNetworkHandler.LOGGER.warn("Failed to verify username but will let them in anyway!");
-                            ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.createFakeProfile(gameProfile);
-                            ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
-                        } else {
-                            ServerLoginNetworkHandler.this.disconnect(new TranslatableText("multiplayer.disconnect.unverified_username"));
-                            ServerLoginNetworkHandler.LOGGER.error("Username '{}' tried to join with an invalid session", gameProfile.getName());
-                        }
-                    } catch (AuthenticationUnavailableException authenticationUnavailableException) {
-                        if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {
-                            ServerLoginNetworkHandler.LOGGER.warn("Authentication servers are down but will let them in anyway!");
-                            ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.createFakeProfile(gameProfile);
-                            ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
-                        } else {
-                            ServerLoginNetworkHandler.this.disconnect(new TranslatableText("multiplayer.disconnect.authservers_down"));
-                            ServerLoginNetworkHandler.LOGGER.error("Couldn't verify username because servers are unavailable");
-                        }
+                try {
+                    String string = new BigInteger(
+                            EncryptionUtils.digest("", ServerLoginNetworkHandler.this.server.getKeyPair().getPublic(), ServerLoginNetworkHandler.this.secretKey)
+                        )
+                        .toString(16);
+                    ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.server
+                        .getSessionService()
+                        .hasJoinedServer(new GameProfile(null, gameProfile.getName()), string, this.getAddress());
+                    if (ServerLoginNetworkHandler.this.profile != null) {
+                        ServerLoginNetworkHandler.LOGGER
+                            .info("UUID of player {} is {}", ServerLoginNetworkHandler.this.profile.getName(), ServerLoginNetworkHandler.this.profile.getId());
+                        ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
+                    } else if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {
+                        ServerLoginNetworkHandler.LOGGER.warn("Failed to verify username but will let them in anyway!");
+                        ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.createFakeProfile(gameProfile);
+                        ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
+                    } else {
+                        ServerLoginNetworkHandler.this.disconnect(new TranslatableText("multiplayer.disconnect.unverified_username"));
+                        ServerLoginNetworkHandler.LOGGER.error("Username '{}' tried to join with an invalid session", gameProfile.getName());
+                    }
+                } catch (AuthenticationUnavailableException authenticationUnavailableException) {
+                    if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {
+                        ServerLoginNetworkHandler.LOGGER.warn("Authentication servers are down but will let them in anyway!");
+                        ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.createFakeProfile(gameProfile);
+                        ServerLoginNetworkHandler.this.stage = ServerLoginNetworkHandler.Stage.READY_TO_ACCEPT;
+                    } else {
+                        ServerLoginNetworkHandler.this.disconnect(new TranslatableText("multiplayer.disconnect.authservers_down"));
+                        ServerLoginNetworkHandler.LOGGER.error("Couldn't verify username because servers are unavailable");
                     }
                 }
+            }
 
-                @Nullable
-                private InetAddress getAddress() {
-                    SocketAddress socketAddress = ServerLoginNetworkHandler.this.connection.getAddress();
-                    return ServerLoginNetworkHandler.this.server.shouldPreventProxyConnections() && socketAddress instanceof InetSocketAddress
-                        ? ((InetSocketAddress)socketAddress).getAddress()
-                        : null;
-                }
-            })
-            .start();
+            @Nullable
+            private InetAddress getAddress() {
+                SocketAddress socketAddress = ServerLoginNetworkHandler.this.connection.getAddress();
+                return ServerLoginNetworkHandler.this.server.shouldPreventProxyConnections() && socketAddress instanceof InetSocketAddress
+                    ? ((InetSocketAddress)socketAddress).getAddress()
+                    : null;
+            }
+        };
+        thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
+        thread.start();
     }
 
     protected GameProfile createFakeProfile(GameProfile gameProfile) {

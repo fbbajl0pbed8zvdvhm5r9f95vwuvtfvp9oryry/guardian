@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Map;
@@ -16,21 +17,28 @@ import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.ItemTags;
 
 public class ItemParser {
+    public static final SimpleCommandExceptionType NO_TAGS_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.item.tag.disallowed", "Tags aren't allowed here, only actual items"
+    );
     public static final ParameterizedCommandExceptionType INVALID_ID_EXCEPTION = new ParameterizedCommandExceptionType(
         "argument.item.id.invalid", "Unknown item '${id}'", "id"
     );
     private static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> NO_SUGGESTIONS = SuggestionsBuilder::buildFuture;
     private final StringReader reader;
+    private final boolean testing;
     private final Map<Property<?>, Comparable<?>> properties = Maps.newHashMap();
     private Item item;
     @Nullable
     private NbtCompound nbt;
+    private Identifier tag = new Identifier("");
     private Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions = NO_SUGGESTIONS;
 
-    public ItemParser(StringReader stringReader) {
+    public ItemParser(StringReader stringReader, boolean bl) {
         this.reader = stringReader;
+        this.testing = bl;
     }
 
     public Item getItem() {
@@ -40,6 +48,10 @@ public class ItemParser {
     @Nullable
     public NbtCompound getNbt() {
         return this.nbt;
+    }
+
+    public Identifier getTag() {
+        return this.tag;
     }
 
     public void parseItem() throws CommandSyntaxException {
@@ -53,13 +65,27 @@ public class ItemParser {
         }
     }
 
+    public void parseTag() throws CommandSyntaxException {
+        if (!this.testing) {
+            throw NO_TAGS_ALLOWED_EXCEPTION.create();
+        }
+
+        this.reader.expect('#');
+        this.tag = Identifier.parse(this.reader);
+    }
+
     public void parseNbt() throws CommandSyntaxException {
         this.nbt = new SnbtParser(this.reader).readCompound();
     }
 
     public ItemParser parse() throws CommandSyntaxException {
         this.suggestions = this::suggestItemIdOrTag;
-        this.parseItem();
+        if (this.reader.canRead() && this.reader.peek() == '#') {
+            this.parseTag();
+        } else {
+            this.parseItem();
+        }
+
         this.suggestions = this::suggestNbtStart;
         if (this.reader.canRead() && this.reader.peek() == '{') {
             this.suggestions = NO_SUGGESTIONS;
@@ -78,7 +104,11 @@ public class ItemParser {
     }
 
     private CompletableFuture<Suggestions> suggestItemIdOrTag(SuggestionsBuilder suggestionsBuilder) {
-        return SuggestionProvider.suggestResource(Item.REGISTRY.m_0448370(), suggestionsBuilder, this.reader.getRemaining());
+        if (this.testing) {
+            SuggestionProvider.suggestResource(ItemTags.getAll().getKeys(), suggestionsBuilder, String.valueOf('#'));
+        }
+
+        return SuggestionProvider.suggestResource(Item.REGISTRY.m_0448370(), suggestionsBuilder);
     }
 
     public CompletableFuture<Suggestions> addSuggestions(SuggestionsBuilder suggestionsBuilder) {

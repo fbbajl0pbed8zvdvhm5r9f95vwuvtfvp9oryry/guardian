@@ -8,7 +8,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.item.Item;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -30,7 +29,7 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
     public void dropItems(DamageSource damageSource) {
         super.dropItems(damageSource);
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
-            this.dropItem(Item.byBlock(Blocks.CHEST), 1, 0.0F);
+            this.dropItem(Blocks.CHEST);
         }
     }
 

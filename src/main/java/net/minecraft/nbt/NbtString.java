@@ -71,7 +71,7 @@ public class NbtString extends NbtElement {
     }
 
     @Override
-    public Text getDisplayText() {
+    public Text getDisplayText(String string, int i) {
         LiteralText literalText = new LiteralText("\"");
         LiteralText literalText2 = new LiteralText(of(this.value, false));
         literalText2.getStyle().setColor(SYNTAX_HIGHLIGHT_STRING);

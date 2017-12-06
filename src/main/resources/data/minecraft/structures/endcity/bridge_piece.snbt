@@ -112,26 +112,26 @@
         {pos: [2, 5, 3], state: "minecraft:air"},
         {pos: [3, 5, 3], state: "minecraft:air"},
         {pos: [4, 5, 3], state: "minecraft:air"},
-        {pos: [1, 0, 0], state: "minecraft:purpur_stairs{half:top,facing:east,shape:straight}"},
-        {pos: [3, 0, 0], state: "minecraft:purpur_stairs{half:top,facing:west,shape:straight}"},
-        {pos: [0, 1, 0], state: "minecraft:purpur_stairs{half:top,facing:east,shape:straight}"},
-        {pos: [4, 1, 0], state: "minecraft:purpur_stairs{half:top,facing:west,shape:straight}"},
-        {pos: [0, 2, 1], state: "minecraft:purpur_stairs{half:bottom,facing:east,shape:straight}"},
-        {pos: [4, 2, 1], state: "minecraft:purpur_stairs{half:bottom,facing:west,shape:straight}"},
-        {pos: [0, 2, 2], state: "minecraft:purpur_stairs{half:bottom,facing:east,shape:straight}"},
-        {pos: [4, 2, 2], state: "minecraft:purpur_stairs{half:bottom,facing:west,shape:straight}"},
-        {pos: [0, 2, 3], state: "minecraft:purpur_stairs{half:bottom,facing:east,shape:straight}"},
-        {pos: [4, 2, 3], state: "minecraft:purpur_stairs{half:bottom,facing:west,shape:straight}"}
+        {pos: [1, 0, 0], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:east}"},
+        {pos: [3, 0, 0], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:west}"},
+        {pos: [0, 1, 0], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:east}"},
+        {pos: [4, 1, 0], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:west}"},
+        {pos: [0, 2, 1], state: "minecraft:purpur_stairs{half:bottom,shape:straight,facing:east}"},
+        {pos: [4, 2, 1], state: "minecraft:purpur_stairs{half:bottom,shape:straight,facing:west}"},
+        {pos: [0, 2, 2], state: "minecraft:purpur_stairs{half:bottom,shape:straight,facing:east}"},
+        {pos: [4, 2, 2], state: "minecraft:purpur_stairs{half:bottom,shape:straight,facing:west}"},
+        {pos: [0, 2, 3], state: "minecraft:purpur_stairs{half:bottom,shape:straight,facing:east}"},
+        {pos: [4, 2, 3], state: "minecraft:purpur_stairs{half:bottom,shape:straight,facing:west}"}
     ],
     entities: [],
     palette: [
         "minecraft:air",
         "minecraft:purpur_pillar{axis:z}",
         "minecraft:purpur_block",
-        "minecraft:purpur_stairs{half:top,facing:east,shape:straight}",
-        "minecraft:purpur_stairs{half:top,facing:west,shape:straight}",
-        "minecraft:purpur_stairs{half:bottom,facing:east,shape:straight}",
-        "minecraft:purpur_stairs{half:bottom,facing:west,shape:straight}"
+        "minecraft:purpur_stairs{half:top,shape:straight,facing:east}",
+        "minecraft:purpur_stairs{half:top,shape:straight,facing:west}",
+        "minecraft:purpur_stairs{half:bottom,shape:straight,facing:east}",
+        "minecraft:purpur_stairs{half:bottom,shape:straight,facing:west}"
     ],
     version: 1
 }

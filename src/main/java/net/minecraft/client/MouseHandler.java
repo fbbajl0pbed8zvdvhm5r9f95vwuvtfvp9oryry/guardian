@@ -226,10 +226,10 @@ public class MouseHandler {
                 }
 
                 this.mouseGrabbed = true;
-                GLFW.glfwSetInputMode(this.minecraft.window.getWindow(), 208897, 212995);
                 this.xpos = this.minecraft.window.getScreenWidth() / 2;
                 this.ypos = this.minecraft.window.getScreenHeight() / 2;
                 GLFW.glfwSetCursorPos(this.minecraft.window.getWindow(), this.xpos, this.ypos);
+                GLFW.glfwSetInputMode(this.minecraft.window.getWindow(), 208897, 212995);
                 this.minecraft.openScreen(null);
                 this.minecraft.attackCooldown = 10000;
             }
@@ -240,7 +240,9 @@ public class MouseHandler {
         if (this.mouseGrabbed) {
             this.mouseGrabbed = false;
             GLFW.glfwSetInputMode(this.minecraft.window.getWindow(), 208897, 212993);
-            GLFW.glfwSetCursorPos(this.minecraft.window.getWindow(), this.minecraft.window.getScreenWidth() / 2, this.minecraft.window.getScreenHeight() / 2);
+            this.xpos = this.minecraft.window.getScreenWidth() / 2;
+            this.ypos = this.minecraft.window.getScreenHeight() / 2;
+            GLFW.glfwSetCursorPos(this.minecraft.window.getWindow(), this.xpos, this.ypos);
         }
     }
 }

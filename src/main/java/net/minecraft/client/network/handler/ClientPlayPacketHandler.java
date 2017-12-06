@@ -73,6 +73,7 @@ import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
+import net.minecraft.network.packet.s2c.play.TagsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateAdvancementsS2CPacket;
@@ -208,6 +209,8 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleEntityAttributes(EntityAttributesS2CPacket entityAttributesS2CPacket);
 
     void handleEntityStatusEffect(EntityStatusEffectS2CPacket entityStatusEffectS2CPacket);
+
+    void handleTags(TagsS2CPacket tagsS2CPacket);
 
     void handlePlayerCombat(PlayerCombatS2CPacket playerCombatS2CPacket);
 

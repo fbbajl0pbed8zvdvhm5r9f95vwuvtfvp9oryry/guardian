@@ -1,7 +1,9 @@
 package net.minecraft.client.resource.model;
 
-import com.google.common.collect.Maps;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Map;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.math.Quaternion;
@@ -28,7 +30,9 @@ public enum ModelRotation {
     X270_Y180(270, 180),
     X270_Y270(270, 270);
 
-    private static final Map<Integer, ModelRotation> BY_INDEX = Maps.newHashMap();
+    private static final Map<Integer, ModelRotation> BY_INDEX = Arrays.stream(values())
+        .sorted(Comparator.comparingInt(modelRotation -> modelRotation.index))
+        .collect(Collectors.toMap(modelRotation -> modelRotation.index, modelRotation -> (ModelRotation)modelRotation));
     private final int index;
     private final Quaternion rotation;
     private final int stepsX;
@@ -88,12 +92,6 @@ public enum ModelRotation {
 
     public static ModelRotation by(int i, int j) {
         return BY_INDEX.get(getIndex(MathHelper.floorMod(i, 360), MathHelper.floorMod(j, 360)));
-    }
-
-    static {
-        for (ModelRotation modelRotation : values()) {
-            BY_INDEX.put(modelRotation.index, modelRotation);
-        }
     }
 }
 

@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -12,8 +13,61 @@ import net.minecraft.util.datafix.DataFix;
 
 public class C_4434994 extends DataFix {
     private static final Map<String, String> f_1782531 = Maps.newHashMap();
-    private static final Set<String> f_5750909 = Sets.newHashSet();
-    private static final Set<String> f_1470466;
+    private static final Set<String> f_5750909 = f_1782531.keySet().stream().map(string -> string.substring(0, string.indexOf(46))).collect(Collectors.toSet());
+    private static final Set<String> f_1470466 = Sets.newHashSet(
+        "minecraft:bow",
+        "minecraft:carrot_on_a_stick",
+        "minecraft:chainmail_boots",
+        "minecraft:chainmail_chestplate",
+        "minecraft:chainmail_helmet",
+        "minecraft:chainmail_leggings",
+        "minecraft:diamond_axe",
+        "minecraft:diamond_boots",
+        "minecraft:diamond_chestplate",
+        "minecraft:diamond_helmet",
+        "minecraft:diamond_hoe",
+        "minecraft:diamond_leggings",
+        "minecraft:diamond_pickaxe",
+        "minecraft:diamond_shovel",
+        "minecraft:diamond_sword",
+        "minecraft:elytra",
+        "minecraft:fishing_rod",
+        "minecraft:flint_and_steel",
+        "minecraft:golden_axe",
+        "minecraft:golden_boots",
+        "minecraft:golden_chestplate",
+        "minecraft:golden_helmet",
+        "minecraft:golden_hoe",
+        "minecraft:golden_leggings",
+        "minecraft:golden_pickaxe",
+        "minecraft:golden_shovel",
+        "minecraft:golden_sword",
+        "minecraft:iron_axe",
+        "minecraft:iron_boots",
+        "minecraft:iron_chestplate",
+        "minecraft:iron_helmet",
+        "minecraft:iron_hoe",
+        "minecraft:iron_leggings",
+        "minecraft:iron_pickaxe",
+        "minecraft:iron_shovel",
+        "minecraft:iron_sword",
+        "minecraft:leather_boots",
+        "minecraft:leather_chestplate",
+        "minecraft:leather_helmet",
+        "minecraft:leather_leggings",
+        "minecraft:shears",
+        "minecraft:shield",
+        "minecraft:stone_axe",
+        "minecraft:stone_hoe",
+        "minecraft:stone_pickaxe",
+        "minecraft:stone_shovel",
+        "minecraft:stone_sword",
+        "minecraft:wooden_axe",
+        "minecraft:wooden_hoe",
+        "minecraft:wooden_pickaxe",
+        "minecraft:wooden_shovel",
+        "minecraft:wooden_sword"
+    );
 
     public C_4434994(int i) {
         super(i);
@@ -28,7 +82,7 @@ public class C_4434994 extends DataFix {
             nbtCompound.putString("id", string2);
         }
 
-        if (f_1470466.contains(nbtCompound.getString("id"))) {
+        if (f_1470466.contains(string)) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("tag");
             nbtCompound2.putInt("Damage", i);
             nbtCompound.put("tag", nbtCompound2);
@@ -385,65 +439,6 @@ public class C_4434994 extends DataFix {
         f_1782531.put("minecraft:record_strad.0", "minecraft:music_disc_strad");
         f_1782531.put("minecraft:record_wait.0", "minecraft:music_disc_wait");
         f_1782531.put("minecraft:record_ward.0", "minecraft:music_disc_ward");
-
-        for (String string : f_1782531.keySet()) {
-            f_5750909.add(string.substring(0, string.indexOf(46)));
-        }
-
-        f_1470466 = Sets.newHashSet(
-            "minecraft:bow",
-            "minecraft:carrot_on_a_stick",
-            "minecraft:chainmail_boots",
-            "minecraft:chainmail_chestplate",
-            "minecraft:chainmail_helmet",
-            "minecraft:chainmail_leggings",
-            "minecraft:diamond_axe",
-            "minecraft:diamond_boots",
-            "minecraft:diamond_chestplate",
-            "minecraft:diamond_helmet",
-            "minecraft:diamond_hoe",
-            "minecraft:diamond_leggings",
-            "minecraft:diamond_pickaxe",
-            "minecraft:diamond_shovel",
-            "minecraft:diamond_sword",
-            "minecraft:elytra",
-            "minecraft:fishing_rod",
-            "minecraft:flint_and_steel",
-            "minecraft:golden_axe",
-            "minecraft:golden_boots",
-            "minecraft:golden_chestplate",
-            "minecraft:golden_helmet",
-            "minecraft:golden_hoe",
-            "minecraft:golden_leggings",
-            "minecraft:golden_pickaxe",
-            "minecraft:golden_shovel",
-            "minecraft:golden_sword",
-            "minecraft:iron_axe",
-            "minecraft:iron_boots",
-            "minecraft:iron_chestplate",
-            "minecraft:iron_helmet",
-            "minecraft:iron_hoe",
-            "minecraft:iron_leggings",
-            "minecraft:iron_pickaxe",
-            "minecraft:iron_shovel",
-            "minecraft:iron_sword",
-            "minecraft:leather_boots",
-            "minecraft:leather_chestplate",
-            "minecraft:leather_helmet",
-            "minecraft:leather_leggings",
-            "minecraft:shears",
-            "minecraft:shield",
-            "minecraft:stone_axe",
-            "minecraft:stone_hoe",
-            "minecraft:stone_pickaxe",
-            "minecraft:stone_shovel",
-            "minecraft:stone_sword",
-            "minecraft:wooden_axe",
-            "minecraft:wooden_hoe",
-            "minecraft:wooden_pickaxe",
-            "minecraft:wooden_shovel",
-            "minecraft:wooden_sword"
-        );
     }
 }
 

@@ -38,7 +38,7 @@ public class DynamicTexture extends AbstractTexture implements AutoCloseable {
     }
 
     public void setPixels(NativeImage nativeImage) throws Exception {
-        this.close();
+        this.pixels.close();
         this.pixels = nativeImage;
     }
 

@@ -501,7 +501,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     protected void dropItems(boolean bl, int i) {
-        ItemEntity itemEntity = this.dropItem(Items.NETHER_STAR, 1);
+        ItemEntity itemEntity = this.dropItem(Items.NETHER_STAR);
         if (itemEntity != null) {
             itemEntity.setNeverDespawn();
         }

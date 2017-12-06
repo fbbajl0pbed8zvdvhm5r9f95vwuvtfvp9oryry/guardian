@@ -216,7 +216,7 @@ public class CustomizeFlatWorldScreen extends Screen {
                 .get(CustomizeFlatWorldScreen.this.generator.getLayers().size() - i - 1);
             BlockState blockState = flatWorldLayer.getBlockState();
             Block block = blockState.getBlock();
-            Item item = Item.byBlock(block);
+            Item item = block.asItem();
             if (item == Items.AIR) {
                 if (block == Blocks.WATER || block == Blocks.FLOWING_WATER) {
                     item = Items.WATER_BUCKET;

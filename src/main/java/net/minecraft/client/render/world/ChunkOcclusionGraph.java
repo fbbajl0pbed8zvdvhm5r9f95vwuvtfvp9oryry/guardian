@@ -1,13 +1,12 @@
 package net.minecraft.client.render.world;
 
-import com.google.common.collect.Queues;
+import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
+import it.unimi.dsi.fastutil.ints.IntPriorityQueue;
 import java.util.BitSet;
 import java.util.EnumSet;
-import java.util.Queue;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.util.IntegerBuffer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -56,19 +55,19 @@ public class ChunkOcclusionGraph {
 
     private Set<Direction> getFaces(int i) {
         Set<Direction> set = EnumSet.noneOf(Direction.class);
-        Queue<Integer> queue = Queues.newArrayDeque();
-        queue.add(IntegerBuffer.get(i));
+        IntPriorityQueue intPriorityQueue = new IntArrayFIFOQueue();
+        intPriorityQueue.enqueue(i);
         this.closed.set(i, true);
 
-        while (!queue.isEmpty()) {
-            int j = queue.poll();
+        while (!intPriorityQueue.isEmpty()) {
+            int j = intPriorityQueue.dequeueInt();
             this.addEdges(j, set);
 
             for (Direction direction : Direction.values()) {
                 int k = this.offset(j, direction);
                 if (k >= 0 && !this.closed.get(k)) {
                     this.closed.set(k, true);
-                    queue.add(IntegerBuffer.get(k));
+                    intPriorityQueue.enqueue(k);
                 }
             }
         }

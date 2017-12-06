@@ -24,7 +24,7 @@ public class SetNbtFunction extends LootItemFunction {
 
     @Override
     public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
-        this.nbt.merge(itemStack.getOrCreateNbt());
+        itemStack.getOrCreateNbt().merge(this.nbt);
         return itemStack;
     }
 

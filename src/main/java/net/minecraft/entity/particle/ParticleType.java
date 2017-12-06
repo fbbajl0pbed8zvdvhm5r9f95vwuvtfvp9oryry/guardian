@@ -86,7 +86,7 @@ public class ParticleType<T extends ParticleOptions> {
         BY_ID.register(i, new Identifier(string), new SimpleParticleType(new Identifier(string), i, bl));
     }
 
-    private static void register(String string, boolean bl, ParticleOptions.Deserializer<? extends ParticleOptions> deserializer) {
+    private static <T extends ParticleOptions> void register(String string, boolean bl, ParticleOptions.Deserializer<T> deserializer) {
         int i = f_5923619++;
         BY_ID.register(i, new Identifier(string), new ParticleType<>(new Identifier(string), i, bl, deserializer));
     }

@@ -69,12 +69,13 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
 
     @Override
     public Collection<Identifier> listResources(String string, Predicate<String> predicate) {
-        List<Identifier> list = Lists.newArrayList();
+        Set<Identifier> set = Sets.newHashSet();
 
         for (FallbackResourceManager fallbackResourceManager : this.packs.values()) {
-            list.addAll(fallbackResourceManager.listResources(string, predicate));
+            set.addAll(fallbackResourceManager.listResources(string, predicate));
         }
 
+        List<Identifier> list = Lists.newArrayList(set);
         Collections.sort(list);
         return list;
     }

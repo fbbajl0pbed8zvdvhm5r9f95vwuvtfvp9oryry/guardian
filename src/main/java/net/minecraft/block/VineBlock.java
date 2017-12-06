@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -17,22 +16,27 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class VineBlock extends Block {
-    public static final BooleanProperty UP = BooleanProperty.of("up");
-    public static final BooleanProperty NORTH = BooleanProperty.of("north");
-    public static final BooleanProperty EAST = BooleanProperty.of("east");
-    public static final BooleanProperty SOUTH = BooleanProperty.of("south");
-    public static final BooleanProperty WEST = BooleanProperty.of("west");
-    public static final Map<Direction, BooleanProperty> PROPERTIES = Maps.newEnumMap(Direction.class);
+    public static final BooleanProperty UP = PipeBlock.UP;
+    public static final BooleanProperty NORTH = PipeBlock.NORTH;
+    public static final BooleanProperty EAST = PipeBlock.EAST;
+    public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
+    public static final BooleanProperty WEST = PipeBlock.WEST;
+    public static final Map<Direction, BooleanProperty> PROPERTIES = PipeBlock.PROPERTIES_BY_DIRECTION
+        .entrySet()
+        .stream()
+        .filter(entry -> entry.getKey() != Direction.DOWN)
+        .collect(Utils.mapCollector());
     protected static final VoxelShape CEILING_SHAPE = VoxelShapes.block(0.0, 0.9375, 0.0, 1.0, 1.0, 1.0);
     protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.0625, 1.0, 1.0);
     protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.9375, 0.0, 0.0, 1.0, 1.0, 1.0);
@@ -311,7 +315,7 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
     }
 
@@ -380,14 +384,6 @@ public class VineBlock extends Block {
     @Override
     public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
-    }
-
-    static {
-        PROPERTIES.put(Direction.UP, UP);
-        PROPERTIES.put(Direction.NORTH, NORTH);
-        PROPERTIES.put(Direction.EAST, EAST);
-        PROPERTIES.put(Direction.SOUTH, SOUTH);
-        PROPERTIES.put(Direction.WEST, WEST);
     }
 }
 

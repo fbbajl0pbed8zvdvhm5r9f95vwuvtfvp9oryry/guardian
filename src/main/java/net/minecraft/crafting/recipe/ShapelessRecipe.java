@@ -95,7 +95,7 @@ public class ShapelessRecipe implements Recipe {
                 throw new JsonParseException("Too many ingredients for shapeless recipe");
             }
 
-            ItemStack itemStack = ShapedRecipe.stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
+            ItemStack itemStack = ShapedRecipe.stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"));
             return new ShapelessRecipe(identifier, string, itemStack, defaultedList);
         }
 
@@ -103,7 +103,7 @@ public class ShapelessRecipe implements Recipe {
             DefaultedList<Ingredient> defaultedList = DefaultedList.ofNull();
 
             for (int i = 0; i < jsonArray.size(); i++) {
-                Ingredient ingredient = ShapedRecipe.ingredientFromJson(jsonArray.get(i));
+                Ingredient ingredient = Ingredient.fromJson(jsonArray.get(i));
                 if (ingredient != Ingredient.EMPTY) {
                     defaultedList.add(ingredient);
                 }

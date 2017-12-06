@@ -5,7 +5,7 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -23,7 +23,7 @@ public class OreBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         if (this == Blocks.COAL_ORE) {
             return Items.COAL;
         } else if (this == Blocks.DIAMOND_ORE) {
@@ -33,7 +33,7 @@ public class OreBlock extends Block {
         } else if (this == Blocks.EMERALD_ORE) {
             return Items.EMERALD;
         } else {
-            return this == Blocks.QUARTZ_ORE ? Items.QUARTZ : Item.byBlock(this);
+            return this == Blocks.QUARTZ_ORE ? Items.QUARTZ : this;
         }
     }
 
@@ -44,7 +44,7 @@ public class OreBlock extends Block {
 
     @Override
     public int getDropCount(BlockState blockState, int i, World world, BlockPos blockPos, Random random) {
-        if (i > 0 && Item.byBlock(this) != this.getDropItem(this.stateDefinition().all().iterator().next(), world, blockPos, i)) {
+        if (i > 0 && this != this.getDropItem(this.stateDefinition().all().iterator().next(), world, blockPos, i)) {
             int j = random.nextInt(i + 2) - 1;
             if (j < 0) {
                 j = 0;
@@ -59,7 +59,7 @@ public class OreBlock extends Block {
     @Override
     public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
         super.dropItems(blockState, world, blockPos, f, i);
-        if (this.getDropItem(blockState, world, blockPos, i) != Item.byBlock(this)) {
+        if (this.getDropItem(blockState, world, blockPos, i) != this) {
             int j = 0;
             if (this == Blocks.COAL_ORE) {
                 j = MathHelper.nextInt(world.random, 0, 2);

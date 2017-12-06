@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.block.shape.VoxelShape;
@@ -16,7 +17,18 @@ import net.minecraft.world.WorldView;
 
 public class WallBannerBlock extends BannerBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(Direction.class);
+    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
+        ImmutableMap.of(
+            Direction.NORTH,
+            VoxelShapes.block(0.0, 0.0, 0.875, 1.0, 0.78125, 1.0),
+            Direction.SOUTH,
+            VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.78125, 0.125),
+            Direction.WEST,
+            VoxelShapes.block(0.875, 0.0, 0.0, 1.0, 0.78125, 1.0),
+            Direction.EAST,
+            VoxelShapes.block(0.0, 0.0, 0.0, 0.125, 0.78125, 1.0)
+        )
+    );
 
     public WallBannerBlock(DyeColor dyeColor) {
         super(dyeColor);
@@ -73,13 +85,6 @@ public class WallBannerBlock extends BannerBlock {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING);
-    }
-
-    static {
-        SHAPES.put(Direction.NORTH, VoxelShapes.block(0.0, 0.0, 0.875, 1.0, 0.78125, 1.0));
-        SHAPES.put(Direction.SOUTH, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.78125, 0.125));
-        SHAPES.put(Direction.WEST, VoxelShapes.block(0.875, 0.0, 0.0, 1.0, 0.78125, 1.0));
-        SHAPES.put(Direction.EAST, VoxelShapes.block(0.0, 0.0, 0.0, 0.125, 0.78125, 1.0));
     }
 }
 

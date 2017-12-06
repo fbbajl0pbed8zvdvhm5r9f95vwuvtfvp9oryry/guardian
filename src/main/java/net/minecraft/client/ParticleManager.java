@@ -81,7 +81,7 @@ public class ParticleManager {
     private final Queue<EmitterParticle> emitters = Queues.newArrayDeque();
     private final TextureManager textureManager;
     private final Random random = new Random();
-    private final Map<Integer, ParticleFactory> factories = Maps.newHashMap();
+    private final Map<Integer, ParticleFactory<?>> factories = Maps.newHashMap();
     private final Queue<Particle> queue = Queues.newArrayDeque();
 
     public ParticleManager(World world, TextureManager textureManager) {
@@ -146,7 +146,7 @@ public class ParticleManager {
         this.register(ParticleTypes.WITCH, new SpellParticle.WitchFactory());
     }
 
-    public <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleFactory particleFactory) {
+    public <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleFactory<T> particleFactory) {
         this.factories.put(particleType.getParameterCount(), particleFactory);
     }
 
@@ -160,16 +160,19 @@ public class ParticleManager {
 
     @Nullable
     public Particle addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
-        ParticleFactory particleFactory = this.factories.get(particleOptions.getType().getParameterCount());
-        if (particleFactory != null) {
-            Particle particle = particleFactory.create(particleOptions, this.world, d, e, f, g, h, i);
-            if (particle != null) {
-                this.add(particle);
-                return particle;
-            }
+        Particle particle = this.createParticle(particleOptions, d, e, f, g, h, i);
+        if (particle != null) {
+            this.add(particle);
+            return particle;
+        } else {
+            return null;
         }
+    }
 
-        return null;
+    @Nullable
+    private <T extends ParticleOptions> Particle createParticle(T particleOptions, double d, double e, double f, double g, double h, double i) {
+        ParticleFactory<T> particleFactory = (ParticleFactory<T>)this.factories.get(particleOptions.getType().getParameterCount());
+        return particleFactory == null ? null : particleFactory.create(particleOptions, this.world, d, e, f, g, h, i);
     }
 
     public void add(Particle particle) {

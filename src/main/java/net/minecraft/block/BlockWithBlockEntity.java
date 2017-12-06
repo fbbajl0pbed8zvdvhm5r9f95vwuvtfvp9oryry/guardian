@@ -62,7 +62,7 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
             }
 
             int i = EnchantmentHelper.getLevel(Enchantments.FORTUNE, itemStack);
-            Item item = this.getDropItem(blockState, world, blockPos, i);
+            Item item = this.getDropItem(blockState, world, blockPos, i).asItem();
             if (item == Items.AIR) {
                 return;
             }

@@ -58,7 +58,7 @@ public class Potions {
             throw new RuntimeException("Accessed Potions before Bootstrap!");
         }
 
-        ALL = Sets.newHashSet();
+        ALL = Sets.newHashSet((Potion)null);
         EMPTY = getOrThrow("empty");
         WATER = getOrThrow("water");
         MUNDANE = getOrThrow("mundane");

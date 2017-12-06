@@ -47,13 +47,13 @@ public class LiquidRenderer {
         float f = (i >> 16 & 0xFF) / 255.0F;
         float g = (i >> 8 & 0xFF) / 255.0F;
         float h = (i & 0xFF) / 255.0F;
-        boolean bl2 = blockState.shouldRenderFace(worldView, blockPos, Direction.UP);
-        boolean bl3 = blockState.shouldRenderFace(worldView, blockPos, Direction.DOWN);
+        boolean bl2 = Block.shouldRender(blockState, worldView, blockPos, Direction.UP);
+        boolean bl3 = Block.shouldRender(blockState, worldView, blockPos, Direction.DOWN);
         boolean[] bls = new boolean[]{
-            blockState.shouldRenderFace(worldView, blockPos, Direction.NORTH),
-            blockState.shouldRenderFace(worldView, blockPos, Direction.SOUTH),
-            blockState.shouldRenderFace(worldView, blockPos, Direction.WEST),
-            blockState.shouldRenderFace(worldView, blockPos, Direction.EAST)
+            Block.shouldRender(blockState, worldView, blockPos, Direction.NORTH),
+            Block.shouldRender(blockState, worldView, blockPos, Direction.SOUTH),
+            Block.shouldRender(blockState, worldView, blockPos, Direction.WEST),
+            Block.shouldRender(blockState, worldView, blockPos, Direction.EAST)
         };
         if (!bl2 && !bl3 && !bls[0] && !bls[1] && !bls[2] && !bls[3]) {
             return false;

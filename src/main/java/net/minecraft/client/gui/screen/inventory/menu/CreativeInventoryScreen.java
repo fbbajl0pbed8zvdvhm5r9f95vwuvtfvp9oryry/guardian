@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -46,6 +47,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private TextFieldWidget searchField;
     private List<InventorySlot> slots;
     private InventorySlot slot;
+    private boolean f_2020772;
     private CreativeInventoryListener listener;
     private boolean isMouseButtonDown = false;
     private boolean f_9857631;
@@ -67,6 +69,8 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     protected void clickSlot(@Nullable InventorySlot inventorySlot, int i, int j, ActionType actionType) {
+        this.f_2020772 = true;
+        this.searchField.setEditableColor(13421772);
         boolean bl = actionType == ActionType.QUICK_MOVE;
         actionType = i == -999 && actionType == ActionType.PICKUP ? ActionType.THROW : actionType;
         if (inventorySlot == null && selectedTab != CreativeModeTab.INVENTORY.getId() && actionType != ActionType.QUICK_CRAFT) {
@@ -247,9 +251,21 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     public boolean charTyped(char c, int i) {
         if (this.isMouseButtonDown) {
             return false;
-        } else if (selectedTab != CreativeModeTab.SEARCH.getId()) {
+        }
+
+        if (selectedTab != CreativeModeTab.SEARCH.getId()) {
             return false;
-        } else if (this.searchField.charTyped(c, i)) {
+        }
+
+        String string = this.searchField.getText();
+        if (this.searchField.charTyped(c, i)) {
+            if (!Objects.equals(string, this.searchField.getText()) && this.f_2020772) {
+                this.searchField.setText("");
+                this.searchField.charTyped(c, i);
+                this.f_2020772 = false;
+                this.searchField.setEditableColor(16777215);
+            }
+
             this.search();
             return true;
         } else {
@@ -262,19 +278,32 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         this.isMouseButtonDown = false;
         if (selectedTab != CreativeModeTab.SEARCH.getId()) {
             if (this.minecraft.options.chatKey.matches(i, j)) {
+                this.isMouseButtonDown = true;
                 this.setSelectedTab(CreativeModeTab.SEARCH);
                 return true;
             } else {
                 return super.keyPressed(i, j, k);
             }
-        } else if (this.moveHoveredSlotToHotbar(i, j)) {
-            this.isMouseButtonDown = true;
-            return true;
-        } else if (this.searchField.keyPressed(i, j, k)) {
-            this.search();
-            return true;
         } else {
-            return super.keyPressed(i, j, k);
+            if (this.moveHoveredSlotToHotbar(i, j)) {
+                this.isMouseButtonDown = true;
+                return true;
+            }
+
+            String string = this.searchField.getText();
+            if (this.searchField.keyPressed(i, j, k)) {
+                if (!Objects.equals(string, this.searchField.getText()) && this.f_2020772) {
+                    this.searchField.setText("");
+                    this.searchField.keyPressed(i, j, k);
+                    this.f_2020772 = false;
+                    this.searchField.setEditableColor(16777215);
+                }
+
+                this.search();
+                return true;
+            } else {
+                return super.keyPressed(i, j, k);
+            }
         }
     }
 

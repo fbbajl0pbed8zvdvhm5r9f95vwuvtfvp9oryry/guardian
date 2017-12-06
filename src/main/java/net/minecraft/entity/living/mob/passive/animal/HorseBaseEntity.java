@@ -442,7 +442,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             f = 1.0F;
             i = 30;
             j = 3;
-        } else if (item == Item.byBlock(Blocks.HAY)) {
+        } else if (item == Blocks.HAY.asItem()) {
             f = 20.0F;
             i = 180;
         } else if (item == Items.APPLE) {
@@ -535,7 +535,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             for (int i = 0; i < this.inventory.getSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
                 if (!itemStack.isEmpty()) {
-                    this.dropItem(itemStack, 0.0F);
+                    this.dropItem(itemStack);
                 }
             }
         }

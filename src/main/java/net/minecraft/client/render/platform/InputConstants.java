@@ -12,7 +12,6 @@ import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class InputConstants {
-    private static final Map<String, InputConstants.Key> KEYS_BY_NAME = Maps.newHashMap();
     public static final InputConstants.Key UNKNOWN = InputConstants.Type.KEYSYM.getOrCreate(-1);
 
     public static boolean getKey(int i) {
@@ -24,8 +23,8 @@ public class InputConstants {
     }
 
     public static InputConstants.Key getKey(String string) {
-        if (KEYS_BY_NAME.containsKey(string)) {
-            return KEYS_BY_NAME.get(string);
+        if (InputConstants.Key.NAME_MAP.containsKey(string)) {
+            return InputConstants.Key.NAME_MAP.get(string);
         }
 
         for (InputConstants.Type type : InputConstants.Type.values()) {
@@ -43,12 +42,13 @@ public class InputConstants {
         private final String name;
         private final InputConstants.Type type;
         private final int value;
+        private static final Map<String, InputConstants.Key> NAME_MAP = Maps.newHashMap();
 
         private Key(String string, InputConstants.Type type, int i) {
             this.name = string;
             this.type = type;
             this.value = i;
-            InputConstants.KEYS_BY_NAME.put(string, this);
+            NAME_MAP.put(string, this);
         }
 
         public String getDisplayName() {

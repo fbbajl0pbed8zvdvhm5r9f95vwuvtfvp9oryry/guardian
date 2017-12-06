@@ -2,13 +2,13 @@ package net.minecraft.client.world.color;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
@@ -118,15 +118,9 @@ public class ItemColors {
         return itemColor == null ? -1 : itemColor.getColor(itemStack, i);
     }
 
-    public void register(ItemColor itemColor, Block... blocks) {
-        for (Block block : blocks) {
-            this.registry.put(itemColor, Item.getId(Item.byBlock(block)));
-        }
-    }
-
-    public void register(ItemColor itemColor, Item... items) {
-        for (Item item : items) {
-            this.registry.put(itemColor, Item.getId(item));
+    public void register(ItemColor itemColor, ItemLike... itemLikes) {
+        for (ItemLike itemLike : itemLikes) {
+            this.registry.put(itemColor, Item.getId(itemLike.asItem()));
         }
     }
 }

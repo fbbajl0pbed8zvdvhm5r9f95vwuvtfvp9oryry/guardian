@@ -4,12 +4,11 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.DispenserBlock;
-import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -27,7 +26,7 @@ public class ShieldItem extends Item {
                 return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getItemInUse() == itemStack ? 1.0F : 0.0F;
             }
         });
-        DispenserBlock.BEHAVIORS.put(this, ArmorItem.DISPENSE_BEHAVIOR);
+        DispenserBlock.registerDispenseBehavior(this, ArmorItem.DISPENSE_BEHAVIOR);
     }
 
     @Override
@@ -62,9 +61,7 @@ public class ShieldItem extends Item {
 
     @Override
     public boolean isRepairable(ItemStack itemStack, ItemStack itemStack2) {
-        return Ingredient.of(Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.BIRCH_PLANKS, Blocks.JUNGLE_PLANKS, Blocks.ACACIA_PLANKS, Blocks.DARK_OAK_PLANKS)
-                .apply(itemStack2)
-            || super.isRepairable(itemStack, itemStack2);
+        return ItemTags.PLANKS.contains(itemStack2.getItem()) || super.isRepairable(itemStack, itemStack2);
     }
 
     public static DyeColor getBaseColor(ItemStack itemStack) {

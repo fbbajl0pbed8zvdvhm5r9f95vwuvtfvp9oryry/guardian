@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Maps;
+import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
@@ -8,6 +9,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
@@ -20,7 +22,16 @@ public class PipeBlock extends Block {
     public static final BooleanProperty WEST = BooleanProperty.of("west");
     public static final BooleanProperty UP = BooleanProperty.of("up");
     public static final BooleanProperty DOWN = BooleanProperty.of("down");
-    protected static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = Maps.newEnumMap(Direction.class);
+    public static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = Utils.make(() -> {
+        EnumMap<Direction, BooleanProperty> enumMap = Maps.newEnumMap(Direction.class);
+        enumMap.put(Direction.NORTH, NORTH);
+        enumMap.put(Direction.EAST, EAST);
+        enumMap.put(Direction.SOUTH, SOUTH);
+        enumMap.put(Direction.WEST, WEST);
+        enumMap.put(Direction.UP, UP);
+        enumMap.put(Direction.DOWN, DOWN);
+        return enumMap;
+    });
     protected final VoxelShape[] shapes;
 
     protected PipeBlock(Material material, MapColor mapColor, float f) {
@@ -78,15 +89,6 @@ public class PipeBlock extends Block {
         }
 
         return i;
-    }
-
-    static {
-        PROPERTIES_BY_DIRECTION.put(Direction.NORTH, NORTH);
-        PROPERTIES_BY_DIRECTION.put(Direction.EAST, EAST);
-        PROPERTIES_BY_DIRECTION.put(Direction.SOUTH, SOUTH);
-        PROPERTIES_BY_DIRECTION.put(Direction.WEST, WEST);
-        PROPERTIES_BY_DIRECTION.put(Direction.UP, UP);
-        PROPERTIES_BY_DIRECTION.put(Direction.DOWN, DOWN);
     }
 }
 

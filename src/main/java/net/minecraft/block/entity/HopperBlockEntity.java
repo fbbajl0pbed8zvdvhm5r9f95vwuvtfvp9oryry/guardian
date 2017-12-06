@@ -473,5 +473,10 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     protected DefaultedList<ItemStack> getInventory() {
         return this.inventory;
     }
+
+    @Override
+    protected void setInventory(DefaultedList<ItemStack> defaultedList) {
+        this.inventory = defaultedList;
+    }
 }
 

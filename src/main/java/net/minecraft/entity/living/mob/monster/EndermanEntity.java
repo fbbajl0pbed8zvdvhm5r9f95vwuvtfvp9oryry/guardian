@@ -32,7 +32,6 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
@@ -168,7 +167,7 @@ public class EndermanEntity extends MonsterEntity {
 
     private boolean isLookedAtBy(PlayerEntity playerEntity) {
         ItemStack itemStack = playerEntity.inventory.armor.get(3);
-        if (itemStack.getItem() == Item.byBlock(Blocks.CARVED_PUMPKIN)) {
+        if (itemStack.getItem() == Blocks.CARVED_PUMPKIN.asItem()) {
             return false;
         }
 
@@ -272,7 +271,7 @@ public class EndermanEntity extends MonsterEntity {
         super.dropEquipment(bl, i);
         BlockState blockState = this.getCarriedBlock();
         if (blockState != null) {
-            this.dropItem(new ItemStack(Item.byBlock(blockState.getBlock())), 0.0F);
+            this.dropItem(blockState.getBlock());
         }
     }
 

@@ -412,6 +412,7 @@ public class ChatScreen extends Screen {
         private int offset;
         private int current = 0;
         private Vec2f mousePos = Vec2f.ZERO;
+        private boolean cycle = false;
 
         private SuggestionsList(int i, int j, int k, Suggestions suggestions, String string) {
             this.input = string;
@@ -514,28 +515,20 @@ public class ChatScreen extends Screen {
 
         public boolean keyPressed(int i, int j, int k) {
             if (i == 265) {
-                this.select(this.current - 1);
-                int l = this.offset;
-                int m = this.offset + 10 - 1;
-                if (this.current < l) {
-                    this.offset = MathHelper.clamp(this.current, 0, Math.max(this.suggestions.getList().size() - 10, 0));
-                } else if (this.current > m) {
-                    this.offset = MathHelper.clamp(this.current + 1 - 10, 0, Math.max(this.suggestions.getList().size() - 10, 0));
+                this.cycle(-1);
+                return true;
+            }
+
+            if (i == 264) {
+                this.cycle(1);
+                return true;
+            }
+
+            if (i == 258) {
+                if (this.cycle) {
+                    this.cycle(Screen.isShiftDown() ? -1 : 1);
                 }
 
-                return true;
-            } else if (i == 264) {
-                this.select(this.current + 1);
-                int n = this.offset;
-                int o = this.offset + 10 - 1;
-                if (this.current < n) {
-                    this.offset = MathHelper.clamp(this.current, 0, Math.max(this.suggestions.getList().size() - 10, 0));
-                } else if (this.current > o) {
-                    this.offset = MathHelper.clamp(this.current + 1 - 10, 0, Math.max(this.suggestions.getList().size() - 10, 0));
-                }
-
-                return true;
-            } else if (i == 258) {
                 this.useSuggestion();
                 return true;
             } else if (i == 256) {
@@ -543,6 +536,17 @@ public class ChatScreen extends Screen {
                 return true;
             } else {
                 return false;
+            }
+        }
+
+        public void cycle(int i) {
+            this.select(this.current + i);
+            int j = this.offset;
+            int k = this.offset + 10 - 1;
+            if (this.current < j) {
+                this.offset = MathHelper.clamp(this.current, 0, Math.max(this.suggestions.getList().size() - 10, 0));
+            } else if (this.current > k) {
+                this.offset = MathHelper.clamp(this.current + 1 - 10, 0, Math.max(this.suggestions.getList().size() - 10, 0));
             }
         }
 
@@ -571,6 +575,7 @@ public class ChatScreen extends Screen {
             ChatScreen.this.f_9725944 = string;
             ChatScreen.this.chatField.setText(string);
             this.select(this.current);
+            this.cycle = true;
         }
 
         public void hide() {

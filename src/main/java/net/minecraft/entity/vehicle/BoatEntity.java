@@ -26,7 +26,6 @@ import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.c2s.play.BoatPaddleC2SPacket;
@@ -45,9 +44,8 @@ public class BoatEntity extends Entity {
     private static final DataAttribute<Integer> DAMAGE_WOBBLE_SIDE = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Float> DAMAGE_WOBBLE_STRENGTH = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.FLOAT);
     private static final DataAttribute<Integer> BOAT_TYPE = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.INTEGER);
-    private static final DataAttribute<Boolean>[] LEFT_PADDLE_MOVING = new DataAttribute[]{
-        SyncedData.registerSerializer(BoatEntity.class, DataSerializers.BOOLEAN), SyncedData.registerSerializer(BoatEntity.class, DataSerializers.BOOLEAN)
-    };
+    private static final DataAttribute<Boolean> RIGHT_PADDLE_MOVING = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Boolean> LEFT_PADDLE_MOVING = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.BOOLEAN);
     private final float[] paddlePhases = new float[2];
     private float velocityDecay;
     private float ticksUnderwater;
@@ -96,10 +94,8 @@ public class BoatEntity extends Entity {
         this.syncedData.register(DAMAGE_WOBBLE_SIDE, 1);
         this.syncedData.register(DAMAGE_WOBBLE_STRENGTH, 0.0F);
         this.syncedData.register(BOAT_TYPE, BoatEntity.Type.OAK.ordinal());
-
-        for (DataAttribute<Boolean> dataAttribute : LEFT_PADDLE_MOVING) {
-            this.syncedData.register(dataAttribute, false);
-        }
+        this.syncedData.register(RIGHT_PADDLE_MOVING, false);
+        this.syncedData.register(LEFT_PADDLE_MOVING, false);
     }
 
     @Nullable
@@ -145,7 +141,7 @@ public class BoatEntity extends Entity {
         boolean bl = damageSource.getAttacker() instanceof PlayerEntity && ((PlayerEntity)damageSource.getAttacker()).abilities.creativeMode;
         if (bl || this.getDamage() > 40.0F) {
             if (!bl && this.world.getGameRules().getBoolean("doEntityDrops")) {
-                this.dropItem(this.asItem(), 1, 0.0F);
+                this.dropItem(this.asItem());
             }
 
             this.remove();
@@ -332,8 +328,8 @@ public class BoatEntity extends Entity {
     }
 
     public void setPaddleMovings(boolean bl, boolean bl2) {
-        this.syncedData.set(LEFT_PADDLE_MOVING[0], bl);
-        this.syncedData.set(LEFT_PADDLE_MOVING[1], bl2);
+        this.syncedData.set(RIGHT_PADDLE_MOVING, bl);
+        this.syncedData.set(LEFT_PADDLE_MOVING, bl2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -668,11 +664,11 @@ public class BoatEntity extends Entity {
                         this.remove();
                         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
                             for (int i = 0; i < 3; i++) {
-                                this.dropItem(new ItemStack(this.getType().getMaterial()), 0.0F);
+                                this.dropItem(this.getType().getMaterial());
                             }
 
                             for (int j = 0; j < 2; j++) {
-                                this.dropItem(Items.STICK, 1, 0.0F);
+                                this.dropItem(Items.STICK);
                             }
                         }
                     }
@@ -686,7 +682,7 @@ public class BoatEntity extends Entity {
     }
 
     public boolean getPaddleState(int i) {
-        return this.syncedData.get(LEFT_PADDLE_MOVING[i]) && this.getControllingPassenger() != null;
+        return this.syncedData.get(i == 0 ? RIGHT_PADDLE_MOVING : LEFT_PADDLE_MOVING) && this.getControllingPassenger() != null;
     }
 
     public void setDamage(float f) {

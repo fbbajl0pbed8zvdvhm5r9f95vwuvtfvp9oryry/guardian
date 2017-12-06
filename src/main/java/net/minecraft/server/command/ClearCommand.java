@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.function.Predicate;
 import net.minecraft.command.argument.EntityArgument;
-import net.minecraft.command.argument.ItemArgument;
+import net.minecraft.command.argument.ItemPredicateArgument;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -38,12 +38,12 @@ public class ClearCommand {
                             commandContext -> clear(commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), itemStack -> true, -1)
                         )
                         .then(
-                            CommandManager.argument("item", ItemArgument.item())
+                            CommandManager.argument("item", ItemPredicateArgument.itemPredicate())
                                 .executes(
                                     commandContext -> clear(
                                         commandContext.getSource(),
                                         EntityArgument.getPlayers(commandContext, "targets"),
-                                        ItemArgument.getItem(commandContext, "item"),
+                                        ItemPredicateArgument.getItemPredicate(commandContext, "item"),
                                         -1
                                     )
                                 )
@@ -53,7 +53,7 @@ public class ClearCommand {
                                             commandContext -> clear(
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
-                                                ItemArgument.getItem(commandContext, "item"),
+                                                ItemPredicateArgument.getItemPredicate(commandContext, "item"),
                                                 IntegerArgumentType.getInteger(commandContext, "maxCount")
                                             )
                                         )

@@ -58,7 +58,7 @@ public class SkeletonEntity extends AbstractSkeletonEntity {
             CreeperEntity creeperEntity = (CreeperEntity)damageSource.getAttacker();
             if (creeperEntity.isCharged() && creeperEntity.shouldDropMobHead()) {
                 creeperEntity.addMobHeadDrop();
-                this.dropItem(new ItemStack(Items.SKELETON_SKULL), 0.0F);
+                this.dropItem(Items.SKELETON_SKULL);
             }
         }
     }

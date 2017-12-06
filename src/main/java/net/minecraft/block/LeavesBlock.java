@@ -13,7 +13,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
@@ -170,20 +170,20 @@ public class LeavesBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         Block block = blockState.getBlock();
         if (block == Blocks.OAK_LEAVES) {
-            return Item.byBlock(Blocks.OAK_SAPLING);
+            return Blocks.OAK_SAPLING;
         } else if (block == Blocks.SPRUCE_LEAVES) {
-            return Item.byBlock(Blocks.POTTED_CORNFLOWER);
+            return Blocks.POTTED_CORNFLOWER;
         } else if (block == Blocks.BIRCH_LEAVES) {
-            return Item.byBlock(Blocks.BIRCH_SAPLING);
+            return Blocks.BIRCH_SAPLING;
         } else if (block == Blocks.JUNGLE_LEAVES) {
-            return Item.byBlock(Blocks.JUNGLE_SAPLING);
+            return Blocks.JUNGLE_SAPLING;
         } else if (block == Blocks.ACACIA_LEAVES) {
-            return Item.byBlock(Blocks.ACACIA_SAPLING);
+            return Blocks.ACACIA_SAPLING;
         } else {
-            return block == Blocks.DARK_OAK_LEAVES ? Item.byBlock(Blocks.DARK_OAK_SAPLING) : Item.byBlock(Blocks.OAK_SAPLING);
+            return block == Blocks.DARK_OAK_LEAVES ? Blocks.DARK_OAK_SAPLING : Blocks.OAK_SAPLING;
         }
     }
 
@@ -199,8 +199,7 @@ public class LeavesBlock extends Block {
             }
 
             if (world.random.nextInt(j) == 0) {
-                Item item = this.getDropItem(blockState, world, blockPos, i);
-                dropItem(world, blockPos, new ItemStack(item));
+                dropItem(world, blockPos, new ItemStack(this.getDropItem(blockState, world, blockPos, i)));
             }
 
             j = 200;

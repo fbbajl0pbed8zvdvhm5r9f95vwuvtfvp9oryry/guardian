@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -34,7 +35,9 @@ public class RedstoneWireBlock extends Block {
     public static final EnumProperty<RedstoneWireBlock.ConnectionSide> SOUTH = EnumProperty.of("south", RedstoneWireBlock.ConnectionSide.class);
     public static final EnumProperty<RedstoneWireBlock.ConnectionSide> WEST = EnumProperty.of("west", RedstoneWireBlock.ConnectionSide.class);
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
-    public static final Map<Direction, EnumProperty<RedstoneWireBlock.ConnectionSide>> CONNECTION_PROPERTIES = Maps.newEnumMap(Direction.class);
+    public static final Map<Direction, EnumProperty<RedstoneWireBlock.ConnectionSide>> CONNECTION_PROPERTIES = Maps.newEnumMap(
+        ImmutableMap.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST)
+    );
     protected static final VoxelShape[] SHAPES = new VoxelShape[]{
         VoxelShapes.block(0.1875, 0.0, 0.1875, 0.8125, 0.0625, 0.8125),
         VoxelShapes.block(0.1875, 0.0, 0.1875, 0.8125, 0.0625, 1.0),
@@ -508,13 +511,6 @@ public class RedstoneWireBlock extends Block {
     @Override
     public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
-    }
-
-    static {
-        CONNECTION_PROPERTIES.put(Direction.NORTH, NORTH);
-        CONNECTION_PROPERTIES.put(Direction.EAST, EAST);
-        CONNECTION_PROPERTIES.put(Direction.SOUTH, SOUTH);
-        CONNECTION_PROPERTIES.put(Direction.WEST, WEST);
     }
 
     public enum ConnectionSide implements StringSerializable {

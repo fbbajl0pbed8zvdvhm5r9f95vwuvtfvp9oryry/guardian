@@ -1330,8 +1330,8 @@
         {pos: [2, 2, 6], state: "minecraft:structure_block{mode:save}", nbt: {author: "jeb_", id: "Structure", ignoreEntities: 0b, metadata: "Sentry", mirror: "NONE", mode: "DATA", name: "", posX: 1, posY: 1, posZ: 1, rotation: "NONE", sizeX: 0, sizeY: 0, sizeZ: 0}},
         {pos: [10, 2, 6], state: "minecraft:structure_block{mode:save}", nbt: {author: "jeb_", id: "Structure", ignoreEntities: 0b, metadata: "Sentry", mirror: "NONE", mode: "DATA", name: "", posX: 1, posY: 1, posZ: 1, rotation: "NONE", sizeX: 0, sizeY: 0, sizeZ: 0}},
         {pos: [6, 6, 10], state: "minecraft:structure_block{mode:save}", nbt: {author: "jeb_", id: "Structure", ignoreEntities: 0b, metadata: "Sentry", mirror: "NONE", mode: "DATA", name: "", posX: 1, posY: 1, posZ: 1, rotation: "NONE", sizeX: 0, sizeY: 0, sizeZ: 0}},
-        {pos: [6, 2, 0], state: "minecraft:purpur_stairs{half:top,facing:south,shape:straight}"},
-        {pos: [6, 6, 0], state: "minecraft:purpur_stairs{half:top,facing:south,shape:straight}"},
+        {pos: [6, 2, 0], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:south}"},
+        {pos: [6, 6, 0], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:south}"},
         {pos: [5, 0, 2], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
         {pos: [7, 1, 2], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
         {pos: [8, 2, 3], state: "minecraft:end_rod{facing:south}"},
@@ -1340,10 +1340,10 @@
         {pos: [3, 6, 4], state: "minecraft:end_rod{facing:east}"},
         {pos: [10, 4, 5], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
         {pos: [2, 5, 5], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
-        {pos: [0, 2, 6], state: "minecraft:purpur_stairs{half:top,facing:east,shape:straight}"},
-        {pos: [12, 2, 6], state: "minecraft:purpur_stairs{half:top,facing:west,shape:straight}"},
-        {pos: [0, 6, 6], state: "minecraft:purpur_stairs{half:top,facing:east,shape:straight}"},
-        {pos: [12, 6, 6], state: "minecraft:purpur_stairs{half:top,facing:west,shape:straight}"},
+        {pos: [0, 2, 6], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:east}"},
+        {pos: [12, 2, 6], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:west}"},
+        {pos: [0, 6, 6], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:east}"},
+        {pos: [12, 6, 6], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:west}"},
         {pos: [2, 4, 7], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
         {pos: [10, 5, 7], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
         {pos: [3, 3, 8], state: "minecraft:end_rod{facing:east}"},
@@ -1352,8 +1352,8 @@
         {pos: [8, 7, 9], state: "minecraft:end_rod{facing:north}"},
         {pos: [7, 0, 10], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
         {pos: [5, 1, 10], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
-        {pos: [6, 2, 12], state: "minecraft:purpur_stairs{half:top,facing:north,shape:straight}"},
-        {pos: [6, 6, 12], state: "minecraft:purpur_stairs{half:top,facing:north,shape:straight}"}
+        {pos: [6, 2, 12], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:north}"},
+        {pos: [6, 6, 12], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:north}"}
     ],
     entities: [],
     palette: [
@@ -1363,15 +1363,15 @@
         "minecraft:purpur_pillar{axis:y}",
         "minecraft:purpur_pillar{axis:x}",
         "minecraft:structure_block{mode:save}",
-        "minecraft:purpur_stairs{half:top,facing:south,shape:straight}",
+        "minecraft:purpur_stairs{half:top,shape:straight,facing:south}",
         "minecraft:purpur_slab{half:bottom,variant:default}",
         "minecraft:end_rod{facing:south}",
         "minecraft:end_rod{facing:west}",
         "minecraft:end_rod{facing:east}",
-        "minecraft:purpur_stairs{half:top,facing:east,shape:straight}",
-        "minecraft:purpur_stairs{half:top,facing:west,shape:straight}",
+        "minecraft:purpur_stairs{half:top,shape:straight,facing:east}",
+        "minecraft:purpur_stairs{half:top,shape:straight,facing:west}",
         "minecraft:end_rod{facing:north}",
-        "minecraft:purpur_stairs{half:top,facing:north,shape:straight}"
+        "minecraft:purpur_stairs{half:top,shape:straight,facing:north}"
     ],
     version: 1
 }

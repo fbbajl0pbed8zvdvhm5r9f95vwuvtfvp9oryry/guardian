@@ -84,7 +84,7 @@ public class ArmorItem extends Item {
         this.toughness = tier.getToughness();
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
-        DispenserBlock.BEHAVIORS.put(this, DISPENSE_BEHAVIOR);
+        DispenserBlock.registerDispenseBehavior(this, DISPENSE_BEHAVIOR);
     }
 
     @Environment(EnvType.CLIENT)

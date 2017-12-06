@@ -11,18 +11,18 @@ import net.minecraft.util.DefaultedList;
 
 public abstract class CreativeModeTab {
     public static final CreativeModeTab[] ALL = new CreativeModeTab[12];
-    public static final CreativeModeTab BUILDING_BLOCKS = new CreativeModeTab(0, "buildingBlocks") {
+    public static final CreativeModeTab BUILDING_BLOCKS = (new CreativeModeTab(0, "buildingBlocks") {
         @Environment(EnvType.CLIENT)
         @Override
         public ItemStack getIconItem() {
-            return new ItemStack(Item.byBlock(Blocks.BRICKS));
+            return new ItemStack(Blocks.BRICKS);
         }
-    };
+    }).setRecipeFolderName("building_blocks");
     public static final CreativeModeTab DECORATIONS = new CreativeModeTab(1, "decorations") {
         @Environment(EnvType.CLIENT)
         @Override
         public ItemStack getIconItem() {
-            return new ItemStack(Item.byBlock(Blocks.PEONY));
+            return new ItemStack(Blocks.PEONY);
         }
     };
     public static final CreativeModeTab REDSTONE = new CreativeModeTab(2, "redstone") {
@@ -36,7 +36,7 @@ public abstract class CreativeModeTab {
         @Environment(EnvType.CLIENT)
         @Override
         public ItemStack getIconItem() {
-            return new ItemStack(Item.byBlock(Blocks.POWERED_RAIL));
+            return new ItemStack(Blocks.POWERED_RAIL);
         }
     };
     public static final CreativeModeTab MISC = new CreativeModeTab(6, "misc") {
@@ -117,11 +117,12 @@ public abstract class CreativeModeTab {
         @Environment(EnvType.CLIENT)
         @Override
         public ItemStack getIconItem() {
-            return new ItemStack(Item.byBlock(Blocks.CHEST));
+            return new ItemStack(Blocks.CHEST);
         }
     }).setTexture("inventory.png").hideScrollbar().hideTooltips();
     private final int id;
     private final String name;
+    private String recipeFolderName;
     private String texture = "items.png";
     private boolean scrollbar = true;
     private boolean tooltips = true;
@@ -172,8 +173,8 @@ public abstract class CreativeModeTab {
         return this;
     }
 
-    public CreativeModeTab hideTooltips() {
-        this.tooltips = false;
+    public CreativeModeTab setRecipeFolderName(String string) {
+        this.recipeFolderName = string;
         return this;
     }
 
@@ -182,9 +183,9 @@ public abstract class CreativeModeTab {
         return this.tooltips;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasScrollbar() {
-        return this.scrollbar;
+    public CreativeModeTab hideTooltips() {
+        this.tooltips = false;
+        return this;
     }
 
     public CreativeModeTab hideScrollbar() {
@@ -192,8 +193,9 @@ public abstract class CreativeModeTab {
         return this;
     }
 
-    public EnchantmentCategory[] getEnchantmentCategories() {
-        return this.categories;
+    @Environment(EnvType.CLIENT)
+    public boolean hasScrollbar() {
+        return this.scrollbar;
     }
 
     @Environment(EnvType.CLIENT)
@@ -209,6 +211,10 @@ public abstract class CreativeModeTab {
     @Environment(EnvType.CLIENT)
     public boolean isRightAligned() {
         return this.getColumn() == 5;
+    }
+
+    public EnchantmentCategory[] getEnchantmentCategories() {
+        return this.categories;
     }
 
     public CreativeModeTab setEnchantmentCategories(EnchantmentCategory... enchantmentCategorys) {

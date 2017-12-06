@@ -56,6 +56,7 @@ import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -1041,12 +1042,8 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         public Item item;
         public VillagerEntity.RandomAmount cost;
 
-        public EmeraldsForVillagerTypeItem(Block block, VillagerEntity.RandomAmount randomAmount) {
-            this(Item.byBlock(block), randomAmount);
-        }
-
-        public EmeraldsForVillagerTypeItem(Item item, VillagerEntity.RandomAmount randomAmount) {
-            this.item = item;
+        public EmeraldsForVillagerTypeItem(ItemLike itemLike, VillagerEntity.RandomAmount randomAmount) {
+            this.item = itemLike.asItem();
             this.cost = randomAmount;
         }
 
@@ -1107,14 +1104,10 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         public ItemStack result;
         public VillagerEntity.RandomAmount amount;
 
-        public ItemsForItemsAndEmeralds(Block block, VillagerEntity.RandomAmount randomAmount, Item item, VillagerEntity.RandomAmount randomAmount2) {
-            this(Item.byBlock(block), randomAmount, item, randomAmount2);
-        }
-
-        public ItemsForItemsAndEmeralds(Item item, VillagerEntity.RandomAmount randomAmount, Item item2, VillagerEntity.RandomAmount randomAmount2) {
-            this.item = new ItemStack(item);
+        public ItemsForItemsAndEmeralds(ItemLike itemLike, VillagerEntity.RandomAmount randomAmount, Item item, VillagerEntity.RandomAmount randomAmount2) {
+            this.item = new ItemStack(itemLike);
             this.cost = randomAmount;
-            this.result = new ItemStack(item2);
+            this.result = new ItemStack(item);
             this.amount = randomAmount2;
         }
 

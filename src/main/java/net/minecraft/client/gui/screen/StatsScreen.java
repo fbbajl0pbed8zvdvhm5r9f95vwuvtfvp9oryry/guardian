@@ -219,24 +219,25 @@ public class StatsScreen extends Screen implements StatsListener {
             int p = StatsScreen.this.stats.get(Stats.KILLED_BY.get(class_));
             this.drawString(StatsScreen.this.textRenderer, string, j + 2 - 10, k + 1, 16777215);
             this.drawString(
-                StatsScreen.this.textRenderer,
-                this.m_7476666(Stats.KILLED, string, o),
-                j + 2,
-                k + 1 + StatsScreen.this.textRenderer.fontHeight,
-                o == 0 ? 6316128 : 9474192
+                StatsScreen.this.textRenderer, this.m_2063615(string, o), j + 2, k + 1 + StatsScreen.this.textRenderer.fontHeight, o == 0 ? 6316128 : 9474192
             );
             this.drawString(
                 StatsScreen.this.textRenderer,
-                this.m_7476666(Stats.KILLED_BY, string, p),
+                this.m_7152678(string, p),
                 j + 2,
                 k + 1 + StatsScreen.this.textRenderer.fontHeight * 2,
                 p == 0 ? 6316128 : 9474192
             );
         }
 
-        private String m_7476666(StatType<Class<? extends Entity>> statType, String string, int i) {
-            String string2 = statType.getTranslationKey();
+        private String m_2063615(String string, int i) {
+            String string2 = Stats.KILLED.getTranslationKey();
             return i == 0 ? I18n.translate(string2 + ".none", string) : I18n.translate(string2, i, string);
+        }
+
+        private String m_7152678(String string, int i) {
+            String string2 = Stats.KILLED_BY.getTranslationKey();
+            return i == 0 ? I18n.translate(string2 + ".none", string) : I18n.translate(string2, string, i);
         }
     }
 
@@ -331,7 +332,7 @@ public class StatsScreen extends Screen implements StatsListener {
                 }
 
                 if (bl2) {
-                    set.add(Item.byBlock(block));
+                    set.add(block.asItem());
                 }
             }
 
@@ -408,7 +409,7 @@ public class StatsScreen extends Screen implements StatsListener {
 
             for (int k = 0; k < this.f_8394694.length; k++) {
                 int l = i - StatsScreen.this.m_8258124(k);
-                if (l >= -36 && l < 0) {
+                if (l >= -36 && l <= 0) {
                     this.f_9762123 = k;
                     break;
                 }

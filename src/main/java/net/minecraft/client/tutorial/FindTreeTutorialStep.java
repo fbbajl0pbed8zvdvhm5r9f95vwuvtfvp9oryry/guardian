@@ -10,7 +10,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.toast.TutorialToast;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
@@ -101,7 +100,7 @@ public class FindTreeTutorialStep implements TutorialStep {
     @Override
     public void onPickUpItem(ItemStack itemStack) {
         for (Block block : TREE_BLOCKS) {
-            if (itemStack.getItem() == Item.byBlock(block)) {
+            if (itemStack.getItem() == block.asItem()) {
                 this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
                 return;
             }

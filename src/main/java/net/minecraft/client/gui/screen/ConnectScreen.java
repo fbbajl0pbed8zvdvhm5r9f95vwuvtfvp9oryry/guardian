@@ -46,54 +46,55 @@ public class ConnectScreen extends Screen {
 
     private void connect(final String string, final int i) {
         LOGGER.info("Connecting to {}, {}", string, i);
-        (new Thread("Server Connector #" + connectorThreadsCount.incrementAndGet()) {
-                @Override
-                public void run() {
-                    InetAddress inetAddress = null;
+        Thread thread = new Thread("Server Connector #" + connectorThreadsCount.incrementAndGet()) {
+            @Override
+            public void run() {
+                InetAddress inetAddress = null;
 
-                    try {
-                        if (ConnectScreen.this.aborted) {
-                            return;
-                        }
-
-                        inetAddress = InetAddress.getByName(string);
-                        ConnectScreen.this.connection = Connection.connect(inetAddress, i, ConnectScreen.this.minecraft.options.shouldUseNativeTransport());
-                        ConnectScreen.this.connection
-                            .setListener(new ClientLoginNetworkHandler(ConnectScreen.this.connection, ConnectScreen.this.minecraft, ConnectScreen.this.parent));
-                        ConnectScreen.this.connection.send(new HandshakeC2SPacket(string, i, NetworkProtocol.LOGIN));
-                        ConnectScreen.this.connection.send(new HelloC2SPacket(ConnectScreen.this.minecraft.getSession().getProfile()));
-                    } catch (UnknownHostException unknownHostException) {
-                        if (ConnectScreen.this.aborted) {
-                            return;
-                        }
-
-                        ConnectScreen.LOGGER.error("Couldn't connect to server", unknownHostException);
-                        ConnectScreen.this.minecraft
-                            .openScreen(
-                                new DisconnectedScreen(
-                                    ConnectScreen.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", "Unknown host")
-                                )
-                            );
-                    } catch (Exception exception) {
-                        if (ConnectScreen.this.aborted) {
-                            return;
-                        }
-
-                        ConnectScreen.LOGGER.error("Couldn't connect to server", exception);
-                        String stringx = exception.toString();
-                        if (inetAddress != null) {
-                            String string2 = inetAddress + ":" + i;
-                            stringx = stringx.replaceAll(string2, "");
-                        }
-
-                        ConnectScreen.this.minecraft
-                            .openScreen(
-                                new DisconnectedScreen(ConnectScreen.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", stringx))
-                            );
+                try {
+                    if (ConnectScreen.this.aborted) {
+                        return;
                     }
+
+                    inetAddress = InetAddress.getByName(string);
+                    ConnectScreen.this.connection = Connection.connect(inetAddress, i, ConnectScreen.this.minecraft.options.shouldUseNativeTransport());
+                    ConnectScreen.this.connection
+                        .setListener(new ClientLoginNetworkHandler(ConnectScreen.this.connection, ConnectScreen.this.minecraft, ConnectScreen.this.parent));
+                    ConnectScreen.this.connection.send(new HandshakeC2SPacket(string, i, NetworkProtocol.LOGIN));
+                    ConnectScreen.this.connection.send(new HelloC2SPacket(ConnectScreen.this.minecraft.getSession().getProfile()));
+                } catch (UnknownHostException unknownHostException) {
+                    if (ConnectScreen.this.aborted) {
+                        return;
+                    }
+
+                    ConnectScreen.LOGGER.error("Couldn't connect to server", unknownHostException);
+                    ConnectScreen.this.minecraft
+                        .openScreen(
+                            new DisconnectedScreen(
+                                ConnectScreen.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", "Unknown host")
+                            )
+                        );
+                } catch (Exception exception) {
+                    if (ConnectScreen.this.aborted) {
+                        return;
+                    }
+
+                    ConnectScreen.LOGGER.error("Couldn't connect to server", exception);
+                    String stringx = exception.toString();
+                    if (inetAddress != null) {
+                        String string2 = inetAddress + ":" + i;
+                        stringx = stringx.replaceAll(string2, "");
+                    }
+
+                    ConnectScreen.this.minecraft
+                        .openScreen(
+                            new DisconnectedScreen(ConnectScreen.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", stringx))
+                        );
                 }
-            })
-            .start();
+            }
+        };
+        thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
+        thread.start();
     }
 
     @Override

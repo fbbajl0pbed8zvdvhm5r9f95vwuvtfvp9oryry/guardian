@@ -6,6 +6,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -62,7 +63,7 @@ public class BlockModelRenderer {
 
         for (Direction direction : Direction.values()) {
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random, l);
-            if (!list.isEmpty() && (!bl || blockState.shouldRenderFace(worldView, blockPos, direction))) {
+            if (!list.isEmpty() && (!bl || Block.shouldRender(blockState, worldView, blockPos, direction))) {
                 this.tesselateFaceWithAmbientOcclusion(worldView, blockState, blockPos, bufferBuilder, list, fs, bitSet, ambientOcclusionFace);
                 bl2 = true;
             }
@@ -86,7 +87,7 @@ public class BlockModelRenderer {
 
         for (Direction direction : Direction.values()) {
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random, l);
-            if (!list.isEmpty() && (!bl || blockState.shouldRenderFace(worldView, blockPos, direction))) {
+            if (!list.isEmpty() && (!bl || Block.shouldRender(blockState, worldView, blockPos, direction))) {
                 int i = blockState.getLightColor(worldView, blockPos.offset(direction));
                 this.tesselateFaceWithoutAmbientOcclusion(worldView, blockState, blockPos, i, false, bufferBuilder, list, bitSet);
                 bl2 = true;

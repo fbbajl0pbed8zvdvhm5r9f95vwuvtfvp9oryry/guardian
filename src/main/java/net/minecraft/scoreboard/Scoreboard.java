@@ -41,7 +41,7 @@ public class Scoreboard {
         return this.objectivesByName.get(string);
     }
 
-    public void createObjective(String string, ScoreboardCriterion scoreboardCriterion, String string2) {
+    public ScoreboardObjective createObjective(String string, ScoreboardCriterion scoreboardCriterion, String string2) {
         if (string.length() > 16) {
             throw new IllegalArgumentException("The objective name '" + string + "' is too long!");
         }
@@ -54,6 +54,7 @@ public class Scoreboard {
         this.objectivesByCriterion.computeIfAbsent(scoreboardCriterion, scoreboardCriterionx -> Lists.newArrayList()).add(scoreboardObjective);
         this.objectivesByName.put(string, scoreboardObjective);
         this.onObjectiveCreated(scoreboardObjective);
+        return scoreboardObjective;
     }
 
     public final void forEachObjective(ScoreboardCriterion scoreboardCriterion, String string, Consumer<ScoreboardScore> consumer) {
@@ -249,6 +250,10 @@ public class Scoreboard {
     }
 
     public void onObjectiveCreated(ScoreboardObjective scoreboardObjective) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void onObjectiveChanged(ScoreboardObjective scoreboardObjective) {
     }
 
     public void onObjectiveRemoved(ScoreboardObjective scoreboardObjective) {

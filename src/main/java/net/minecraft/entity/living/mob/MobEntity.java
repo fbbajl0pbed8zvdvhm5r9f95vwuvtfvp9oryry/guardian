@@ -307,7 +307,7 @@ public abstract class MobEntity extends LivingEntity {
             }
 
             for (int k = 0; k < j; k++) {
-                this.dropItem(item, 1);
+                this.dropItem(item);
             }
         }
     }
@@ -463,7 +463,7 @@ public abstract class MobEntity extends LivingEntity {
             }
 
             for (ItemStack itemStack : lootTable.getRandomItems(this.lootTableSeed == 0L ? this.random : new Random(this.lootTableSeed), builder.build())) {
-                this.dropItem(itemStack, 0.0F);
+                this.dropItem(itemStack);
             }
 
             this.dropEquipment(bl, i);
@@ -558,7 +558,7 @@ public abstract class MobEntity extends LivingEntity {
             }
 
             if (!itemStack2.isEmpty() && this.random.nextFloat() - 0.1F < d) {
-                this.dropItem(itemStack2, 0.0F);
+                this.dropItem(itemStack2);
             }
 
             this.setEquipment(equipmentSlot, itemStack);
@@ -777,7 +777,7 @@ public abstract class MobEntity extends LivingEntity {
                     itemStack.setDamage(itemStack.getMaxDamage() - this.random.nextInt(1 + this.random.nextInt(Math.max(itemStack.getMaxDamage() - 3, 1))));
                 }
 
-                this.dropItem(itemStack, 0.0F);
+                this.dropItem(itemStack);
             }
         }
     }
@@ -821,7 +821,7 @@ public abstract class MobEntity extends LivingEntity {
 
     public static EquipmentSlot getEquipmentSlot(ItemStack itemStack) {
         Item item = itemStack.getItem();
-        if (item != Item.byBlock(Blocks.CARVED_PUMPKIN) && (!(item instanceof BlockItem) || !(((BlockItem)item).getBlock() instanceof SkullBlock))) {
+        if (item != Blocks.CARVED_PUMPKIN.asItem() && (!(item instanceof BlockItem) || !(((BlockItem)item).getBlock() instanceof SkullBlock))) {
             if (item instanceof ArmorItem) {
                 return ((ArmorItem)item).slot;
             } else if (item == Items.ELYTRA) {
@@ -995,7 +995,7 @@ public abstract class MobEntity extends LivingEntity {
             this.leashed = false;
             this.leashHolder = null;
             if (!this.world.isClient && bl2) {
-                this.dropItem(Items.LEAD, 1);
+                this.dropItem(Items.LEAD);
             }
 
             if (!this.world.isClient && bl && this.world instanceof ServerWorld) {

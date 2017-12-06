@@ -20,7 +20,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.MinecartEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
@@ -277,7 +276,7 @@ public class ClientWorld extends World {
         ItemStack itemStack = this.minecraft.player.getItemInMainHand();
         boolean bl = this.minecraft.interactionManager.getGameMode() == GameMode.CREATIVE
             && !itemStack.isEmpty()
-            && itemStack.getItem() == Item.byBlock(Blocks.BARRIER);
+            && itemStack.getItem() == Blocks.BARRIER.asItem();
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int m = 0; m < 667; m++) {

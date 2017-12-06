@@ -4,8 +4,8 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.network.PacketByteBuf;
 
-public interface ParticleOptions<T extends ParticleOptions> {
-    ParticleType<T> getType();
+public interface ParticleOptions {
+    ParticleType<?> getType();
 
     void write(PacketByteBuf packetByteBuf);
 

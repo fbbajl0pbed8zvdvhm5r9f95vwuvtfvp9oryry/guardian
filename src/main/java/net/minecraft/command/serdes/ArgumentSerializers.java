@@ -7,11 +7,13 @@ import javax.annotation.Nullable;
 import net.minecraft.command.argument.AxesArgument;
 import net.minecraft.command.argument.BlockArgument;
 import net.minecraft.command.argument.BlockPosArgument;
+import net.minecraft.command.argument.BlockPredicateArgument;
 import net.minecraft.command.argument.ColorArgument;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.GameProfileArgument;
 import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.command.argument.ItemArgument;
+import net.minecraft.command.argument.ItemPredicateArgument;
 import net.minecraft.command.argument.MessageArgument;
 import net.minecraft.command.argument.NbtCompoundArgument;
 import net.minecraft.command.argument.NbtPathArgument;
@@ -59,8 +61,12 @@ public class ArgumentSerializers {
         register(new Identifier("minecraft:block_pos"), BlockPosArgument.class, new EmptyArgumentSerializer<>(BlockPosArgument::blockPos));
         register(new Identifier("minecraft:vec3"), Vec3dArgument.class, new EmptyArgumentSerializer<>(Vec3dArgument::vec3d));
         register(new Identifier("minecraft:vec2"), Vec2fArgument.class, new EmptyArgumentSerializer<>(Vec2fArgument::vec2f));
-        register(new Identifier("minecraft:block"), BlockArgument.class, new EmptyArgumentSerializer<>(BlockArgument::block));
-        register(new Identifier("minecraft:item"), ItemArgument.class, new EmptyArgumentSerializer<>(ItemArgument::item));
+        register(new Identifier("minecraft:block_state"), BlockArgument.class, new EmptyArgumentSerializer<>(BlockArgument::block));
+        register(
+            new Identifier("minecraft:block_predicate"), BlockPredicateArgument.class, new EmptyArgumentSerializer<>(BlockPredicateArgument::blockPredicate)
+        );
+        register(new Identifier("minecraft:item_stack"), ItemArgument.class, new EmptyArgumentSerializer<>(ItemArgument::item));
+        register(new Identifier("minecraft:item_predicate"), ItemPredicateArgument.class, new EmptyArgumentSerializer<>(ItemPredicateArgument::itemPredicate));
         register(new Identifier("minecraft:color"), ColorArgument.class, new EmptyArgumentSerializer<>(ColorArgument::color));
         register(new Identifier("minecraft:component"), TextArgument.class, new EmptyArgumentSerializer<>(TextArgument::text));
         register(new Identifier("minecraft:message"), MessageArgument.class, new EmptyArgumentSerializer<>(MessageArgument::message));

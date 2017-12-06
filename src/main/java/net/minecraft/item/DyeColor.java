@@ -1,6 +1,9 @@
 package net.minecraft.item;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,8 +28,10 @@ public enum DyeColor implements StringSerializable {
     RED(14, "red", 11546150, MapColor.RED, 11743532),
     BLACK(15, "black", 1908001, MapColor.BLACK, 1973019);
 
-    private static final DyeColor[] BY_ID = new DyeColor[values().length];
-    private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(values().length);
+    private static final DyeColor[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(DyeColor::getId)).toArray(DyeColor[]::new);
+    private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(
+        Arrays.stream(values()).collect(Collectors.toMap(dyeColor -> dyeColor.fireworkColor, dyeColor -> (DyeColor)dyeColor))
+    );
     private final int id;
     private final String key;
     private final MapColor mapColor;
@@ -95,13 +100,6 @@ public enum DyeColor implements StringSerializable {
     @Override
     public String serializeToString() {
         return this.key;
-    }
-
-    static {
-        for (DyeColor dyeColor : values()) {
-            BY_ID[dyeColor.getId()] = dyeColor;
-            BY_FIREWORK_COLOR.put(dyeColor.fireworkColor, dyeColor);
-        }
     }
 }
 

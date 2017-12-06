@@ -20,9 +20,9 @@ public interface WorldEventListener {
 
     void playGlobalSound(SoundEvent soundEvent, BlockPos blockPos);
 
-    <T extends ParticleOptions> void addParticle(T particleOptions, boolean bl, double d, double e, double f, double g, double h, double i);
+    void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i);
 
-    <T extends ParticleOptions> void addParticle(T particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i);
+    void addParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i);
 
     void notifyEntityAdded(Entity entity);
 

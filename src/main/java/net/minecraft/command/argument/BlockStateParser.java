@@ -21,8 +21,12 @@ import net.minecraft.command.SuggestionProvider;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.BlockTags;
 
 public class BlockStateParser {
+    public static final SimpleCommandExceptionType NO_TAGS_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.block.tag.disallowed", "Tags aren't allowed here, only actual blocks"
+    );
     public static final ParameterizedCommandExceptionType INVALID_ID_EXCEPTION = new ParameterizedCommandExceptionType(
         "argument.block.id.invalid", "Unknown block type '${id}'", "id"
     );
@@ -43,16 +47,19 @@ public class BlockStateParser {
     );
     private static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> NO_SUGGESTIONS = SuggestionsBuilder::buildFuture;
     private final StringReader reader;
+    private final boolean testing;
     private final Map<Property<?>, Comparable<?>> properties = Maps.newHashMap();
     private Identifier id = new Identifier("");
     private StateDefinition definition;
     private BlockState state;
     @Nullable
     private NbtCompound nbt;
+    private Identifier tag = new Identifier("");
     private Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions = NO_SUGGESTIONS;
 
-    public BlockStateParser(StringReader stringReader) {
+    public BlockStateParser(StringReader stringReader, boolean bl) {
         this.reader = stringReader;
+        this.testing = bl;
     }
 
     public Map<Property<?>, Comparable<?>> getProperties() {
@@ -68,15 +75,23 @@ public class BlockStateParser {
         return this.nbt;
     }
 
+    public Identifier getTag() {
+        return this.tag;
+    }
+
     public BlockStateParser parse(boolean bl) throws CommandSyntaxException {
         this.suggestions = this::suggestBlockIdOrTag;
-        this.parseBlock();
-        this.suggestions = this::suggestStartPropertiesOrNbt;
-        if (this.reader.canRead() && this.reader.peek() == '[') {
-            this.parseProperties();
-            this.suggestions = this::suggestNbtStart;
+        if (this.reader.canRead() && this.reader.peek() == '#') {
+            this.parseTag();
+        } else {
+            this.parseBlock();
+            this.suggestions = this::suggestStartPropertiesOrNbt;
+            if (this.reader.canRead() && this.reader.peek() == '[') {
+                this.parseProperties();
+            }
         }
 
+        this.suggestions = this::suggestNbtStart;
         if (bl && this.reader.canRead() && this.reader.peek() == '{') {
             this.suggestions = NO_SUGGESTIONS;
             this.parseNbt();
@@ -114,7 +129,7 @@ public class BlockStateParser {
     }
 
     private CompletableFuture<Suggestions> suggestNbtStart(SuggestionsBuilder suggestionsBuilder) {
-        if (suggestionsBuilder.getRemaining().isEmpty() && this.state.getBlock().hasBlockEntity()) {
+        if (suggestionsBuilder.getRemaining().isEmpty() && (this.state == null || this.state.getBlock().hasBlockEntity())) {
             suggestionsBuilder.suggest(String.valueOf('{'));
         }
 
@@ -142,8 +157,6 @@ public class BlockStateParser {
     }
 
     private <T extends Comparable<T>> CompletableFuture<Suggestions> suggestValues(SuggestionsBuilder suggestionsBuilder, Property<T> property) {
-        String string = suggestionsBuilder.getRemaining().toLowerCase();
-
         for (Comparable<T> comparable : property.values()) {
             suggestionsBuilder.suggest(property.getName((T)comparable));
         }
@@ -166,7 +179,11 @@ public class BlockStateParser {
     }
 
     private CompletableFuture<Suggestions> suggestBlockIdOrTag(SuggestionsBuilder suggestionsBuilder) {
-        return SuggestionProvider.suggestResource(Block.REGISTRY.m_0448370(), suggestionsBuilder, this.reader.getRemaining());
+        if (this.testing) {
+            SuggestionProvider.suggestResource(BlockTags.getAll().getKeys(), suggestionsBuilder, String.valueOf('#'));
+        }
+
+        return SuggestionProvider.suggestResource(Block.REGISTRY.m_0448370(), suggestionsBuilder);
     }
 
     public void parseBlock() throws CommandSyntaxException {
@@ -180,6 +197,15 @@ public class BlockStateParser {
             this.reader.setCursor(i);
             throw INVALID_ID_EXCEPTION.createWithContext(this.reader, this.id.toString());
         }
+    }
+
+    public void parseTag() throws CommandSyntaxException {
+        if (!this.testing) {
+            throw NO_TAGS_ALLOWED_EXCEPTION.create();
+        }
+
+        this.reader.expect('#');
+        this.tag = Identifier.parse(this.reader);
     }
 
     public void parseProperties() throws CommandSyntaxException {

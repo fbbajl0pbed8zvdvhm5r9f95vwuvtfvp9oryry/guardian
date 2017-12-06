@@ -32,7 +32,12 @@ import org.lwjgl.system.MemoryStack;
 public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414 {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ThreadPoolExecutor EXECUTOR = new ScheduledThreadPoolExecutor(
-        5, new ThreadFactoryBuilder().setNameFormat("Server Pinger #%d").setDaemon(true).build()
+        5,
+        new ThreadFactoryBuilder()
+            .setNameFormat("Server Pinger #%d")
+            .setDaemon(true)
+            .setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(throwable))
+            .build()
     );
     private static final Identifier UNKNOWN_SERVER_LOCATION = new Identifier("textures/misc/unknown_server.png");
     private static final Identifier SERVER_SELECTION_LOCATION = new Identifier("textures/gui/server_selection.png");
@@ -77,8 +82,8 @@ public class ServerListEntryWidget extends MultiplayerServerListWidget.C_6890414
             });
         }
 
-        boolean bl2 = this.entry.protocol > 348;
-        boolean bl3 = this.entry.protocol < 348;
+        boolean bl2 = this.entry.protocol > 349;
+        boolean bl3 = this.entry.protocol < 349;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, n + 32 + 3, m + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, i - 32 - 2);

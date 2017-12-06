@@ -1,5 +1,7 @@
 package net.minecraft.world;
 
+import java.util.Arrays;
+import java.util.Comparator;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
@@ -9,7 +11,7 @@ public enum Difficulty {
     NORMAL(2, "normal"),
     HARD(3, "hard");
 
-    private static final Difficulty[] BY_ID = new Difficulty[values().length];
+    private static final Difficulty[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Difficulty::getId)).toArray(Difficulty[]::new);
     private final int id;
     private final String key;
 
@@ -32,12 +34,6 @@ public enum Difficulty {
 
     public String getKey() {
         return this.key;
-    }
-
-    static {
-        for (Difficulty difficulty : values()) {
-            BY_ID[difficulty.id] = difficulty;
-        }
     }
 }
 

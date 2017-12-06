@@ -48,10 +48,6 @@ public class BlockInput implements Predicate<BlockPointer> {
         return blockEntity != null && NbtUtils.matches(this.nbt, blockEntity.writeNbt(new NbtCompound()), true);
     }
 
-    public boolean m_6377949(ServerWorld serverWorld, BlockPos blockPos) {
-        return this.test(new BlockPointer(serverWorld, blockPos, false));
-    }
-
     public boolean set(ServerWorld serverWorld, BlockPos blockPos, int i) {
         if (!serverWorld.setBlockState(blockPos, this.state, i)) {
             return false;

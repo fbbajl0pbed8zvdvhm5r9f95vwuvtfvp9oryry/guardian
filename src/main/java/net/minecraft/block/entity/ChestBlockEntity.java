@@ -214,6 +214,11 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
         return this.inventory;
     }
 
+    @Override
+    protected void setInventory(DefaultedList<ItemStack> defaultedList) {
+        this.inventory = defaultedList;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public float getAnimationProgress(float f) {
@@ -230,6 +235,12 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
         }
 
         return 0;
+    }
+
+    public static void swapContents(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
+        DefaultedList<ItemStack> defaultedList = chestBlockEntity.getInventory();
+        chestBlockEntity.setInventory(chestBlockEntity2.getInventory());
+        chestBlockEntity2.setInventory(defaultedList);
     }
 }
 

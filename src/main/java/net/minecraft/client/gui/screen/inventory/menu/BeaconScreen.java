@@ -140,6 +140,13 @@ public class BeaconScreen extends InventoryMenuScreen {
         this.itemRenderer.zOffset = 0.0F;
     }
 
+    @Override
+    public void render(int i, int j, float f) {
+        this.renderBackground();
+        super.render(i, j, f);
+        this.renderTooltip(i, j);
+    }
+
     @Environment(EnvType.CLIENT)
     abstract static class BeaconButtonWidget extends ButtonWidget {
         private final Identifier textureLocation;

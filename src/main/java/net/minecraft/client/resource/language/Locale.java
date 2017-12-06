@@ -13,12 +13,16 @@ import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.IdentifierException;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Locale {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Splitter SPLITTER = Splitter.on('=').limit(2);
     private static final Pattern ILLEGAL_CHARACTERS_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
     Map<String, String> translations = Maps.newHashMap();
@@ -34,6 +38,8 @@ public class Locale {
                 try {
                     this.load(resourceManager.getResources(new Identifier(string3, string2)));
                 } catch (IOException var9) {
+                } catch (IdentifierException identifierException) {
+                    LOGGER.warn("Skipped language file: {}:{}: {}", string3, string2, identifierException.getMessage());
                 }
             }
         }

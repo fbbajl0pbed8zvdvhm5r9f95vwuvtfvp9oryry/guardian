@@ -3,16 +3,9 @@ package net.minecraft.block;
 import net.minecraft.util.math.Direction;
 
 public enum BlockMirror {
-    NONE("no_mirror"),
-    LEFT_RIGHT("mirror_left_right"),
-    FRONT_BACK("mirror_front_back");
-
-    private final String key;
-    private static final String[] KEYS = new String[values().length];
-
-    BlockMirror(String string) {
-        this.key = string;
-    }
+    NONE,
+    LEFT_RIGHT,
+    FRONT_BACK;
 
     public int apply(int i, int j) {
         int k = j / 2;
@@ -39,14 +32,6 @@ public enum BlockMirror {
             return direction.getOpposite();
         } else {
             return this == LEFT_RIGHT && direction.getAxis() == Direction.Axis.Z ? direction.getOpposite() : direction;
-        }
-    }
-
-    static {
-        int i = 0;
-
-        for (BlockMirror blockMirror : values()) {
-            KEYS[i++] = blockMirror.key;
         }
     }
 }

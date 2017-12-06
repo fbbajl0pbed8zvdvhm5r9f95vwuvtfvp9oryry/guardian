@@ -86,7 +86,12 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
             this.customName = nbtCompound.getString("CustomName");
         }
 
-        this.baseColor = null;
+        if (this.hasWorld()) {
+            this.baseColor = ((BannerBlock)this.getBlockState().getBlock()).getColor();
+        } else {
+            this.baseColor = null;
+        }
+
         this.patternsNbt = nbtCompound.getList("Patterns", 10);
         this.patterns = null;
         this.colors = null;

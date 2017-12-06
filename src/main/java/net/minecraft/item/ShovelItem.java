@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.Map;
@@ -48,7 +49,7 @@ public class ShovelItem extends ToolItem {
         Blocks.RED_CONCRETE_POWDER,
         Blocks.BLACK_CONCRETE_POWDER
     );
-    protected static final Map<Block, BlockState> FLATTENABLE_BLOCKS = Maps.newHashMap();
+    protected static final Map<Block, BlockState> FLATTENABLE_BLOCKS = Maps.newHashMap(ImmutableMap.of(Blocks.GRASS_BLOCK, Blocks.GRASS_PATH.defaultState()));
 
     public ShovelItem(Item.Tier tier) {
         super(1.5F, -3.0F, tier, EFFECTIVE_BLOCKS);
@@ -81,10 +82,6 @@ public class ShovelItem extends ToolItem {
         }
 
         return InteractionResult.PASS;
-    }
-
-    static {
-        FLATTENABLE_BLOCKS.put(Blocks.GRASS_BLOCK, Blocks.GRASS_PATH.defaultState());
     }
 }
 

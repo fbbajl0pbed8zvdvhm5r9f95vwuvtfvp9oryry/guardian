@@ -49,13 +49,13 @@ public class BanListCommand {
         );
     }
 
-    private static int listBans(CommandSourceStack commandSourceStack, Collection<? extends BanEntry> collection) {
+    private static int listBans(CommandSourceStack commandSourceStack, Collection<? extends BanEntry<?>> collection) {
         if (collection.isEmpty()) {
             commandSourceStack.sendSuccess(new TranslatableText("commands.banlist.none"), false);
         } else {
             commandSourceStack.sendSuccess(new TranslatableText("commands.banlist.list", collection.size()), false);
 
-            for (BanEntry banEntry : collection) {
+            for (BanEntry<?> banEntry : collection) {
                 commandSourceStack.sendSuccess(
                     new TranslatableText("commands.banlist.entry", banEntry.getDisplayName(), banEntry.getSource(), banEntry.getReason()), false
                 );

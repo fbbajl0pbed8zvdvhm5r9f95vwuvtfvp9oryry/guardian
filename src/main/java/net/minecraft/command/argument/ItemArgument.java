@@ -15,7 +15,7 @@ public class ItemArgument implements ArgumentType<ItemInput> {
     }
 
     public <S> ItemInput parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
-        ItemParser itemParser = new ItemParser(stringReader).parse();
+        ItemParser itemParser = new ItemParser(stringReader, false).parse();
         return new ItemInput(itemParser.getItem(), itemParser.getNbt());
     }
 
@@ -25,7 +25,7 @@ public class ItemArgument implements ArgumentType<ItemInput> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        ItemParser itemParser = new ItemParser(new StringReader(suggestionsBuilder.getRemaining()));
+        ItemParser itemParser = new ItemParser(new StringReader(suggestionsBuilder.getRemaining()), false);
 
         try {
             itemParser.parse();

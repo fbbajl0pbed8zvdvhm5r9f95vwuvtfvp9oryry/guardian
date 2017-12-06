@@ -7,6 +7,8 @@ import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -128,7 +130,7 @@ public class UpgradeData {
             int l = (worldChunk.chunkX << 4) + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 14);
             int m = (worldChunk.chunkZ << 4) + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 1);
             int n = (worldChunk.chunkZ << 4) + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 14);
-            Direction[] directions = set.toArray(new Direction[set.size()]);
+            Direction[] directions = Direction.values();
             BlockPos.Mutable mutable = new BlockPos.Mutable();
 
             for (BlockPos.Mutable mutable2 : BlockPos.iterateRegionMutable(k, 0, m, l, world.getHeight() - 1, n)) {
@@ -226,6 +228,14 @@ public class UpgradeData {
                     if (direction.getAxis() != direction2.getAxis() && direction2 == blockState2.get(ChestBlock.FACING)) {
                         ChestBlock.C_5106905 c_5106905 = direction == direction2.clockwiseY() ? ChestBlock.C_5106905.f_7231467 : ChestBlock.C_5106905.f_5860423;
                         world.setBlockState(blockPos2, blockState2.set(ChestBlock.TYPE, c_5106905.m_8683798()), 18);
+                        if (direction2 == Direction.NORTH || direction2 == Direction.EAST) {
+                            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                            BlockEntity blockEntity2 = world.getBlockEntity(blockPos2);
+                            if (blockEntity instanceof ChestBlockEntity && blockEntity2 instanceof ChestBlockEntity) {
+                                ChestBlockEntity.swapContents((ChestBlockEntity)blockEntity, (ChestBlockEntity)blockEntity2);
+                            }
+                        }
+
                         return blockState.set(ChestBlock.TYPE, c_5106905);
                     }
                 }

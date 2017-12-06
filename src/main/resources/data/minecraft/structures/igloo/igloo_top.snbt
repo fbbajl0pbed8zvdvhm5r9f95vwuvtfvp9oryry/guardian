@@ -145,12 +145,12 @@
         {pos: [2, 1, 4], state: "minecraft:carpet{color:white}"},
         {pos: [3, 1, 4], state: "minecraft:carpet{color:white}"},
         {pos: [4, 1, 4], state: "minecraft:carpet{color:white}"},
-        {pos: [5, 1, 4], state: "minecraft:bed{occupied:false,facing:south,part:foot}"},
-        {pos: [3, 0, 5], state: "minecraft:trapdoor{open:false,half:top,facing:north}"},
+        {pos: [5, 1, 4], state: "minecraft:bed{part:foot,facing:south,occupied:false}"},
+        {pos: [3, 0, 5], state: "minecraft:trapdoor{half:top,facing:north,open:false}"},
         {pos: [2, 1, 5], state: "minecraft:carpet{color:white}"},
         {pos: [3, 1, 5], state: "minecraft:carpet{color:white}"},
         {pos: [4, 1, 5], state: "minecraft:carpet{color:white}"},
-        {pos: [5, 1, 5], state: "minecraft:bed{occupied:false,facing:south,part:head}"},
+        {pos: [5, 1, 5], state: "minecraft:bed{part:head,facing:south,occupied:false}"},
         {pos: [2, 1, 6], state: "minecraft:carpet{color:silver}"},
         {pos: [3, 1, 6], state: "minecraft:carpet{color:silver}"},
         {pos: [4, 1, 6], state: "minecraft:carpet{color:silver}"}
@@ -164,9 +164,9 @@
         "minecraft:furnace{facing:east}",
         "minecraft:carpet{color:white}",
         "minecraft:redstone_torch{facing:up}",
-        "minecraft:bed{occupied:false,facing:south,part:foot}",
-        "minecraft:trapdoor{open:false,half:top,facing:north}",
-        "minecraft:bed{occupied:false,facing:south,part:head}",
+        "minecraft:bed{part:foot,facing:south,occupied:false}",
+        "minecraft:trapdoor{half:top,facing:north,open:false}",
+        "minecraft:bed{part:head,facing:south,occupied:false}",
         "minecraft:carpet{color:silver}"
     ],
     version: 1

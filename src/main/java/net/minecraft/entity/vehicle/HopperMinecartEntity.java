@@ -12,7 +12,6 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Hopper;
 import net.minecraft.inventory.menu.HopperMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
@@ -135,7 +134,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     public void dropItems(DamageSource damageSource) {
         super.dropItems(damageSource);
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
-            this.dropItem(Item.byBlock(Blocks.HOPPER), 1, 0.0F);
+            this.dropItem(Blocks.HOPPER);
         }
     }
 

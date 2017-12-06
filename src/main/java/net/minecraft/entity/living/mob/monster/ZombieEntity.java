@@ -464,7 +464,7 @@ public class ZombieEntity extends MonsterEntity {
                 creeperEntity.addMobHeadDrop();
                 ItemStack itemStack = this.getSkull();
                 if (!itemStack.isEmpty()) {
-                    this.dropItem(itemStack, 0.0F);
+                    this.dropItem(itemStack);
                 }
             }
         }

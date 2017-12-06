@@ -9,7 +9,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 
 public class FunctionCommand {
-    private static final SuggestionProvider<CommandSourceStack> SUGGESTIONS = (commandContext, suggestionsBuilder) -> net.minecraft.command.SuggestionProvider.suggestResource(
+    public static final SuggestionProvider<CommandSourceStack> SUGGESTIONS = (commandContext, suggestionsBuilder) -> net.minecraft.command.SuggestionProvider.suggestResource(
         commandContext.getSource().getServer().getFunctions().getFunctions().keySet(), suggestionsBuilder
     );
 

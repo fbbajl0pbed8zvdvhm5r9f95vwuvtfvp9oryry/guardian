@@ -42,7 +42,7 @@ public class UnopenedPack {
 
             LOGGER.warn("Couldn't find pack meta for " + pack);
         } catch (IOException iOException) {
-            LOGGER.warn("Couldn't get pack info for " + supplier.get(), iOException);
+            LOGGER.warn("Couldn't get pack info for: {}", iOException.toString());
         }
 
         return null;

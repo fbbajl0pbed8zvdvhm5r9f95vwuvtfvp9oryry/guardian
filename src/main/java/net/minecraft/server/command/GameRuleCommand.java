@@ -19,7 +19,9 @@ public class GameRuleCommand {
                 CommandManager.literal(entry.getKey())
                     .executes(commandContext -> query(commandContext.getSource(), entry.getKey()))
                     .then(
-                        CommandManager.argument("value", entry.getValue().getType().m_4526135())
+                        entry.getValue()
+                            .getType()
+                            .argument("value")
                             .executes(commandContext -> set(commandContext.getSource(), entry.getKey(), commandContext))
                     )
             );

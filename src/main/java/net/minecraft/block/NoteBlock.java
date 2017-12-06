@@ -14,6 +14,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -142,22 +143,7 @@ public class NoteBlock extends Block {
                 return f_1021902;
             } else if (block == Blocks.GOLD_BLOCK) {
                 return f_7982031;
-            } else if (block == Blocks.WHITE_WOOL
-                || block == Blocks.ORANGE_WOOL
-                || block == Blocks.MAGENTA_WOOL
-                || block == Blocks.LIGHT_BLUE_WOOL
-                || block == Blocks.YELLOW_WOOL
-                || block == Blocks.LIME_WOOL
-                || block == Blocks.PINK_WOOL
-                || block == Blocks.GRAY_WOOL
-                || block == Blocks.LIGHT_GRAY_WOOL
-                || block == Blocks.CYAN_WOOL
-                || block == Blocks.PURPLE_WOOL
-                || block == Blocks.BLUE_WOOL
-                || block == Blocks.BROWN_WOOL
-                || block == Blocks.GREEN_WOOL
-                || block == Blocks.RED_WOOL
-                || block == Blocks.BLACK_WOOL) {
+            } else if (BlockTags.WOOL.contains(block)) {
                 return f_8180269;
             } else if (block == Blocks.PACKED_ICE) {
                 return f_6978133;

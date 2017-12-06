@@ -164,5 +164,7 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
     }
 
     protected abstract DefaultedList<ItemStack> getInventory();
+
+    protected abstract void setInventory(DefaultedList<ItemStack> defaultedList);
 }
 

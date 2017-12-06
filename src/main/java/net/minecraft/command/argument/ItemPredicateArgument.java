@@ -1,0 +1,99 @@
+package net.minecraft.command.argument;
+
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resource.Identifier;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.tag.Tag;
+
+public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument.Result> {
+    private final ParameterizedCommandExceptionType UNKNOWN_TAG_EXCEPTION = new ParameterizedCommandExceptionType(
+        "arguments.item.tag.unknown", "Unknown item tag '${tag}'", "tag"
+    );
+
+    public static ItemPredicateArgument itemPredicate() {
+        return new ItemPredicateArgument();
+    }
+
+    public <S> ItemPredicateArgument.Result parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+        ItemParser itemParser = new ItemParser(stringReader, true).parse();
+        if (itemParser.getItem() != null) {
+            ItemPredicateArgument.ItemPredicate itemPredicate = new ItemPredicateArgument.ItemPredicate(itemParser.getItem(), itemParser.getNbt());
+            return commandContext -> itemPredicate;
+        } else {
+            Identifier identifier = itemParser.getTag();
+            return commandContext -> {
+                Tag<Item> tag = commandContext.getSource().getServer().getTags().getItemTags().get(identifier);
+                if (tag != null) {
+                    throw this.UNKNOWN_TAG_EXCEPTION.create(identifier.toString());
+                } else {
+                    return new ItemPredicateArgument.TagPredicate(tag, itemParser.getNbt());
+                }
+            };
+        }
+    }
+
+    public static Predicate<ItemStack> getItemPredicate(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        return commandContext.getArgument(string, ItemPredicateArgument.Result.class).create(commandContext);
+    }
+
+    @Override
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        ItemParser itemParser = new ItemParser(new StringReader(suggestionsBuilder.getRemaining()), true);
+
+        try {
+            itemParser.parse();
+        } catch (CommandSyntaxException var5) {
+        }
+
+        return itemParser.addSuggestions(suggestionsBuilder);
+    }
+
+    static class ItemPredicate implements Predicate<ItemStack> {
+        private final Item item;
+        @Nullable
+        private final NbtCompound nbt;
+
+        public ItemPredicate(Item item, @Nullable NbtCompound nbtCompound) {
+            this.item = item;
+            this.nbt = nbtCompound;
+        }
+
+        public boolean test(ItemStack itemStack) {
+            return itemStack.getItem() == this.item && NbtUtils.matches(this.nbt, itemStack.getNbt(), true);
+        }
+    }
+
+    public interface Result {
+        Predicate<ItemStack> create(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
+    }
+
+    static class TagPredicate implements Predicate<ItemStack> {
+        private final Tag<Item> tag;
+        @Nullable
+        private final NbtCompound nbt;
+
+        public TagPredicate(Tag<Item> tag, @Nullable NbtCompound nbtCompound) {
+            this.tag = tag;
+            this.nbt = nbtCompound;
+        }
+
+        public boolean test(ItemStack itemStack) {
+            return this.tag.contains(itemStack.getItem()) && NbtUtils.matches(this.nbt, itemStack.getNbt(), true);
+        }
+    }
+}
+

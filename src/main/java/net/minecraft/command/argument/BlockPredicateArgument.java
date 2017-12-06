@@ -1,0 +1,133 @@
+package net.minecraft.command.argument;
+
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.pattern.BlockPointer;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.Property;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resource.Identifier;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.tag.Tag;
+
+public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgument.Result> {
+    private final ParameterizedCommandExceptionType UNKNOWN_TAG_EXCEPTION = new ParameterizedCommandExceptionType(
+        "arguments.block.tag.unknown", "Unknown block tag '${tag}'", "tag"
+    );
+
+    public static BlockPredicateArgument blockPredicate() {
+        return new BlockPredicateArgument();
+    }
+
+    public <S> BlockPredicateArgument.Result parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+        BlockStateParser blockStateParser = new BlockStateParser(stringReader, true).parse(true);
+        if (blockStateParser.getState() != null) {
+            BlockPredicateArgument.BlockPredicate blockPredicate = new BlockPredicateArgument.BlockPredicate(
+                blockStateParser.getState(), blockStateParser.getProperties().keySet(), blockStateParser.getNbt()
+            );
+            return commandContext -> blockPredicate;
+        } else {
+            Identifier identifier = blockStateParser.getTag();
+            return commandContext -> {
+                Tag<Block> tag = commandContext.getSource().getServer().getTags().getBlockTags().get(identifier);
+                if (tag != null) {
+                    throw this.UNKNOWN_TAG_EXCEPTION.create(identifier.toString());
+                } else {
+                    return new BlockPredicateArgument.TagPredicate(tag, blockStateParser.getNbt());
+                }
+            };
+        }
+    }
+
+    public static Predicate<BlockPointer> getBlockPredicate(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        return commandContext.getArgument(string, BlockPredicateArgument.Result.class).create(commandContext);
+    }
+
+    @Override
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        BlockStateParser blockStateParser = new BlockStateParser(new StringReader(suggestionsBuilder.getRemaining()), true);
+
+        try {
+            blockStateParser.parse(true);
+        } catch (CommandSyntaxException var5) {
+        }
+
+        return blockStateParser.addSuggestions(suggestionsBuilder);
+    }
+
+    static class BlockPredicate implements Predicate<BlockPointer> {
+        private final BlockState state;
+        private final Set<Property<?>> properties;
+        @Nullable
+        private final NbtCompound nbt;
+
+        public BlockPredicate(BlockState blockState, Set<Property<?>> set, @Nullable NbtCompound nbtCompound) {
+            this.state = blockState;
+            this.properties = set;
+            this.nbt = nbtCompound;
+        }
+
+        public boolean test(BlockPointer blockPointer) {
+            BlockState blockState = blockPointer.getState();
+            if (blockState.getBlock() != this.state.getBlock()) {
+                return false;
+            }
+
+            for (Property<?> property : this.properties) {
+                if (blockState.get(property) != this.state.get(property)) {
+                    return false;
+                }
+            }
+
+            if (this.nbt == null) {
+                return true;
+            }
+
+            BlockEntity blockEntity = blockPointer.getBlockEntity();
+            return blockEntity != null && NbtUtils.matches(this.nbt, blockEntity.writeNbt(new NbtCompound()), true);
+        }
+    }
+
+    public interface Result {
+        Predicate<BlockPointer> create(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
+    }
+
+    static class TagPredicate implements Predicate<BlockPointer> {
+        private final Tag<Block> tag;
+        @Nullable
+        private final NbtCompound nbt;
+
+        private TagPredicate(Tag<Block> tag, @Nullable NbtCompound nbtCompound) {
+            this.tag = tag;
+            this.nbt = nbtCompound;
+        }
+
+        public boolean test(BlockPointer blockPointer) {
+            BlockState blockState = blockPointer.getState();
+            if (!this.tag.contains(blockState.getBlock())) {
+                return false;
+            }
+
+            if (this.nbt == null) {
+                return true;
+            }
+
+            BlockEntity blockEntity = blockPointer.getBlockEntity();
+            return blockEntity != null && NbtUtils.matches(this.nbt, blockEntity.writeNbt(new NbtCompound()), true);
+        }
+    }
+}
+

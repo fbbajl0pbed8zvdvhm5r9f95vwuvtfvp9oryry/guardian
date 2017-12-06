@@ -59,6 +59,8 @@ public class CraftingManager implements ResourceReloadListener {
                 this.loaded = true;
             }
         }
+
+        LOGGER.info("Loaded {} recipes", this.recipes.size());
     }
 
     public boolean m_9020046() {

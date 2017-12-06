@@ -82,6 +82,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.unmapped.C_0029341;
+import net.minecraft.unmapped.C_1104906;
 import net.minecraft.unmapped.C_3668844;
 import net.minecraft.unmapped.C_3989423;
 import net.minecraft.unmapped.C_4434994;
@@ -172,6 +173,7 @@ public class DataFixes {
         dataFixerUpper.register(References.CHUNK, new C_3989423(1451));
         dataFixerUpper.register(References.BLOCK_ENTITY, new C_6106848(1451));
         dataFixerUpper.register(References.ENTITY, new C_0029341(1451));
+        dataFixerUpper.register(References.f_0969557, new C_1104906(1451));
         dataFixerUpper.register(References.f_0969557, new C_4434994(1451));
         dataFixerUpper.register(References.f_0969557, new C_4676145(1451));
         dataFixerUpper.register(References.ENTITY, new C_5420043(1451));
@@ -183,7 +185,7 @@ public class DataFixes {
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(1453);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(1454);
         WorldData.registerSchema(dataFixerUpper);
         ServerPlayerEntity.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);

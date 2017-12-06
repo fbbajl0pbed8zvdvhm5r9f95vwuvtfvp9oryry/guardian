@@ -22,7 +22,7 @@ public interface SuggestionProvider {
     Collection<String> getCoordinates(boolean bl);
 
     static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder) {
-        return suggestResource(iterable, suggestionsBuilder, suggestionsBuilder.getRemaining());
+        return suggestResource(iterable, suggestionsBuilder, "");
     }
 
     static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder, String string) {
@@ -32,11 +32,11 @@ public interface SuggestionProvider {
         for (Identifier identifier : iterable) {
             if (bl) {
                 if (identifier.toString().startsWith(string2)) {
-                    suggestionsBuilder.suggest(identifier.toString());
+                    suggestionsBuilder.suggest(string + identifier.toString());
                 }
             } else if (identifier.getNamespace().startsWith(string2)
                 || identifier.getNamespace().equals("minecraft") && identifier.getPath().startsWith(string2)) {
-                suggestionsBuilder.suggest(identifier.toString());
+                suggestionsBuilder.suggest(string + identifier.toString());
             }
         }
 

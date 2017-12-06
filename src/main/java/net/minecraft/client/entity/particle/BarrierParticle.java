@@ -7,14 +7,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.SimpleParticleType;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BarrierParticle extends Particle {
-    protected BarrierParticle(World world, double d, double e, double f, Item item) {
+    protected BarrierParticle(World world, double d, double e, double f, ItemLike itemLike) {
         super(world, d, e, f, 0.0, 0.0, 0.0);
-        this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(item));
+        this.setTexture(Minecraft.getInstance().getItemRenderer().getModelShaper().getParticleIcon(itemLike));
         this.red = 1.0F;
         this.green = 1.0F;
         this.blue = 1.0F;
@@ -68,7 +68,7 @@ public class BarrierParticle extends Particle {
     @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory<SimpleParticleType> {
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            return new BarrierParticle(world, d, e, f, Item.byBlock(Blocks.BARRIER));
+            return new BarrierParticle(world, d, e, f, Blocks.BARRIER.asItem());
         }
     }
 }

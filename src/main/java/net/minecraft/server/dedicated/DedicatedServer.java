@@ -73,6 +73,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         new Thread("Server Infinisleeper") {
             {
                 this.setDaemon(true);
+                this.setUncaughtExceptionHandler((thread, throwable) -> DedicatedServer.LOGGER.error(throwable));
                 this.start();
             }
 
@@ -106,8 +107,9 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             }
         };
         thread.setDaemon(true);
+        thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
         thread.start();
-        LOGGER.info("Starting minecraft server version 17w48a");
+        LOGGER.info("Starting minecraft server version 17w49a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }

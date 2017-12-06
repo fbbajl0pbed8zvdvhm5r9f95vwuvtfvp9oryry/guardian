@@ -697,7 +697,7 @@ public abstract class World implements WorldView {
             BlockState blockState = this.getBlockState(blockPos);
             Block block = blockState.getBlock();
             if ((!bl2 || !blockState.getCollisionShape(this, blockPos).isEmpty()) && block.canRayTrace(blockState, bl)) {
-                HitResult hitResult = blockState.rayTrace(this, blockPos, vec3d, vec3d2);
+                HitResult hitResult = Block.rayTrace(blockState, this, blockPos, vec3d, vec3d2);
                 if (hitResult != null) {
                     return hitResult;
                 }
@@ -801,7 +801,7 @@ public abstract class World implements WorldView {
                 Block block2 = blockState2.getBlock();
                 if (!bl2 || blockState2.getMaterial() == Material.PORTAL || !blockState2.getCollisionShape(this, blockPos).isEmpty()) {
                     if (block2.canRayTrace(blockState2, bl)) {
-                        HitResult hitResult3 = blockState2.rayTrace(this, blockPos, vec3d, vec3d2);
+                        HitResult hitResult3 = Block.rayTrace(blockState2, this, blockPos, vec3d, vec3d2);
                         if (hitResult3 != null) {
                             return hitResult3;
                         }

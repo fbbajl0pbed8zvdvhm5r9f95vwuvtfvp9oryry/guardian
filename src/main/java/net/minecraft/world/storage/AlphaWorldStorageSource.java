@@ -33,7 +33,6 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
         try {
             Files.createDirectories(path);
-            Files.createDirectories(path2);
         } catch (IOException iOException) {
             throw new RuntimeException(iOException);
         }

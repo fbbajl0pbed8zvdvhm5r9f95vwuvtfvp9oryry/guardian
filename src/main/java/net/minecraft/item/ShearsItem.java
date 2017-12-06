@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -29,22 +30,7 @@ public class ShearsItem extends Item {
                 && block != Blocks.DEADBUSH
                 && block != Blocks.VINE
                 && block != Blocks.TRIPWIRE
-                && block != Blocks.WHITE_WOOL
-                && block != Blocks.ORANGE_WOOL
-                && block != Blocks.MAGENTA_WOOL
-                && block != Blocks.LIGHT_BLUE_WOOL
-                && block != Blocks.YELLOW_WOOL
-                && block != Blocks.LIME_WOOL
-                && block != Blocks.PINK_WOOL
-                && block != Blocks.GRAY_WOOL
-                && block != Blocks.LIGHT_GRAY_WOOL
-                && block != Blocks.CYAN_WOOL
-                && block != Blocks.PURPLE_WOOL
-                && block != Blocks.BLUE_WOOL
-                && block != Blocks.BROWN_WOOL
-                && block != Blocks.GREEN_WOOL
-                && block != Blocks.RED_WOOL
-                && block != Blocks.BLACK_WOOL
+                && !BlockTags.WOOL.contains(block)
             ? super.mineBlock(itemStack, world, blockState, blockPos, livingEntity)
             : true;
     }
@@ -61,24 +47,7 @@ public class ShearsItem extends Item {
         if (block == Blocks.WEB || blockState.getMaterial() == Material.LEAVES) {
             return 15.0F;
         } else {
-            return block != Blocks.WHITE_WOOL
-                    && block != Blocks.ORANGE_WOOL
-                    && block != Blocks.MAGENTA_WOOL
-                    && block != Blocks.LIGHT_BLUE_WOOL
-                    && block != Blocks.YELLOW_WOOL
-                    && block != Blocks.LIME_WOOL
-                    && block != Blocks.PINK_WOOL
-                    && block != Blocks.GRAY_WOOL
-                    && block != Blocks.LIGHT_GRAY_WOOL
-                    && block != Blocks.CYAN_WOOL
-                    && block != Blocks.PURPLE_WOOL
-                    && block != Blocks.BLUE_WOOL
-                    && block != Blocks.BROWN_WOOL
-                    && block != Blocks.GREEN_WOOL
-                    && block != Blocks.RED_WOOL
-                    && block != Blocks.BLACK_WOOL
-                ? super.getMiningSpeed(itemStack, blockState)
-                : 5.0F;
+            return BlockTags.WOOL.contains(block) ? 5.0F : super.getMiningSpeed(itemStack, blockState);
         }
     }
 }

@@ -1898,13 +1898,13 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     @Override
-    public <T extends ParticleOptions> void addParticle(T particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+    public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
         this.addParticle(particleOptions, bl, false, d, e, f, g, h, i);
     }
 
     @Override
-    public <T extends ParticleOptions> void addParticle(
-        T particleOptions, boolean bl, boolean bl2, final double d, final double e, final double f, double g, double h, double i
+    public void addParticle(
+        ParticleOptions particleOptions, boolean bl, boolean bl2, final double d, final double e, final double f, double g, double h, double i
     ) {
         try {
             this.tryAddParticle(particleOptions, bl, bl2, d, e, f, g, h, i);
@@ -1927,14 +1927,12 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     @Nullable
-    private <T extends ParticleOptions> Particle tryAddParticle(T particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+    private Particle tryAddParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
         return this.tryAddParticle(particleOptions, bl, false, d, e, f, g, h, i);
     }
 
     @Nullable
-    private <T extends ParticleOptions> Particle tryAddParticle(
-        T particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i
-    ) {
+    private Particle tryAddParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
         Entity entity = this.minecraft.getCamera();
         if (this.minecraft != null && entity != null && this.minecraft.particleManager != null) {
             int j = this.getParticleStatus(bl2);

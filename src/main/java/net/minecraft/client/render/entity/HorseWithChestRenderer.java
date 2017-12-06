@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -13,7 +14,11 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class HorseWithChestRenderer extends HorseBaseRenderer<HorseEntity> {
-    private static final Map<Class<?>, Identifier> TEXTURE_LOCATIONS = Maps.newHashMap();
+    private static final Map<Class<?>, Identifier> TEXTURE_LOCATIONS = Maps.newHashMap(
+        ImmutableMap.of(
+            DonkeyEntity.class, new Identifier("textures/entity/horse/donkey.png"), MuleEntity.class, new Identifier("textures/entity/horse/mule.png")
+        )
+    );
 
     public HorseWithChestRenderer(EntityRenderDispatcher entityRenderDispatcher, float f) {
         super(entityRenderDispatcher, new HorseWithChestModel(), f);
@@ -25,11 +30,6 @@ public class HorseWithChestRenderer extends HorseBaseRenderer<HorseEntity> {
 
     public void render(HorseBaseEntity horseBaseEntity, double d, double e, double f, float g, float h) {
         super.render(horseBaseEntity, d, e, f, g, h);
-    }
-
-    static {
-        TEXTURE_LOCATIONS.put(DonkeyEntity.class, new Identifier("textures/entity/horse/donkey.png"));
-        TEXTURE_LOCATIONS.put(MuleEntity.class, new Identifier("textures/entity/horse/mule.png"));
     }
 }
 

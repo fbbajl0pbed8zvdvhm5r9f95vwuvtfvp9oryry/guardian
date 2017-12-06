@@ -1,6 +1,7 @@
 package net.minecraft.advancement;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
@@ -152,14 +153,15 @@ public class Advancement {
     }
 
     public static class Builder {
-        private final Identifier parentId;
+        private Identifier parentId;
         private Advancement parent;
-        private final AdvancementInfo info;
-        private final AdvancementRewards rewards;
-        private final Map<String, Criterion> criteria;
-        private final String[][] requirements;
+        private AdvancementInfo info;
+        private AdvancementRewards rewards = AdvancementRewards.EMPTY;
+        private Map<String, Criterion> criteria = Maps.newLinkedHashMap();
+        private String[][] requirements;
+        private RequirementsStrategy strategy = RequirementsStrategy.AND;
 
-        Builder(
+        private Builder(
             @Nullable Identifier identifier,
             @Nullable AdvancementInfo advancementInfo,
             AdvancementRewards advancementRewards,
@@ -173,16 +175,30 @@ public class Advancement {
             this.requirements = strings;
         }
 
+        private Builder() {
+        }
+
         public boolean isValid(Function<Identifier, Advancement> function) {
             if (this.parentId == null) {
                 return true;
             }
 
-            this.parent = function.apply(this.parentId);
+            if (this.parent == null) {
+                this.parent = function.apply(this.parentId);
+            }
+
             return this.parent != null;
         }
 
         public Advancement build(Identifier identifier) {
+            if (!this.isValid(identifierx -> null)) {
+                throw new IllegalStateException("Tried to build incomplete advancement!");
+            }
+
+            if (this.requirements == null) {
+                this.requirements = this.strategy.createRequirements(this.criteria.keySet());
+            }
+
             return new Advancement(identifier, this.parent, this.info, this.rewards, this.criteria, this.requirements);
         }
 

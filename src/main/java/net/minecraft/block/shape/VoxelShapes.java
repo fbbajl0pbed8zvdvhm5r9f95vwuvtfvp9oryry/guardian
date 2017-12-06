@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.doubles.DoubleLists;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.AxisCycle;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -44,7 +45,11 @@ public final class VoxelShapes {
             return -Double.MAX_VALUE;
         }
     };
-    private static final VoxelShape BLOCK;
+    private static final VoxelShape BLOCK = Utils.make(() -> {
+        VoxelSet voxelSet = new BitSetVoxelSet(1, 1, 1);
+        voxelSet.set(0, 0, 0, true, true);
+        return new CubeVoxelShape(voxelSet);
+    });
 
     public static VoxelShape empty() {
         return EMPTY;
@@ -167,18 +172,19 @@ public final class VoxelShapes {
             return booleanOp.apply(!voxelShape.isEmpty(), false);
         }
 
+        boolean bl = booleanOp.apply(true, false);
+        boolean bl2 = booleanOp.apply(false, true);
+
         for (Direction.Axis axis : Direction.Axis.values()) {
             if (voxelShape.max(axis) < voxelShape2.min(axis) - 1.0E-7) {
-                return false;
+                return bl || bl2;
             }
 
             if (voxelShape2.max(axis) < voxelShape.min(axis) - 1.0E-7) {
-                return false;
+                return bl || bl2;
             }
         }
 
-        boolean bl = booleanOp.apply(true, false);
-        boolean bl2 = booleanOp.apply(false, true);
         IndexMerger indexMerger = createIndexMerger(1, voxelShape.getCoordinates(Direction.Axis.X), voxelShape2.getCoordinates(Direction.Axis.X), bl, bl2);
         IndexMerger indexMerger2 = createIndexMerger(
             indexMerger.size() - 1, voxelShape.getCoordinates(Direction.Axis.Y), voxelShape2.getCoordinates(Direction.Axis.Y), bl, bl2
@@ -311,12 +317,6 @@ public final class VoxelShapes {
         }
 
         return new SimpleIndexMerger(doubleList, doubleList2, bl, bl2);
-    }
-
-    static {
-        VoxelSet voxelSet = new BitSetVoxelSet(1, 1, 1);
-        voxelSet.set(0, 0, 0, true, true);
-        BLOCK = new CubeVoxelShape(voxelSet);
     }
 
     public interface EdgeConsumer {

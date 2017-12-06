@@ -52,7 +52,7 @@ public class ClientSuggestionProvider implements SuggestionProvider {
 
     @Override
     public Collection<Identifier> getAvailableRecipes() {
-        return Collections.emptyList();
+        return this.networkHandler.getCraftingManager().getLocations();
     }
 
     @Override

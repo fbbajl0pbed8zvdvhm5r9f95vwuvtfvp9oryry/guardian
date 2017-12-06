@@ -1,6 +1,8 @@
 package net.minecraft.client.render.entity;
 
 import com.mojang.authlib.GameProfile;
+import java.util.Arrays;
+import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
@@ -34,8 +36,11 @@ import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityItemRenderer {
-    private static final ShulkerBoxBlockEntity[] SHULKER_BOXES = new ShulkerBoxBlockEntity[16];
-    public static BlockEntityItemRenderer INSTANCE;
+    private static final ShulkerBoxBlockEntity[] SHULKER_BOXES = Arrays.stream(DyeColor.values())
+        .sorted(Comparator.comparingInt(DyeColor::getId))
+        .map(ShulkerBoxBlockEntity::new)
+        .toArray(ShulkerBoxBlockEntity[]::new);
+    public static BlockEntityItemRenderer INSTANCE = new BlockEntityItemRenderer();
     private final ChestBlockEntity chest = new ChestBlockEntity();
     private final ChestBlockEntity trappedChest = new TrappedChestBlockEntity();
     private final EnderChestBlockEntity enderChest = new EnderChestBlockEntity();
@@ -87,23 +92,15 @@ public class BlockEntityItemRenderer {
                 GlStateManager.enableCull();
                 GlStateManager.popMatrix();
             }
-        } else if (item == Item.byBlock(Blocks.ENDER_CHEST)) {
+        } else if (item == Blocks.ENDER_CHEST.asItem()) {
             BlockEntityRenderDispatcher.INSTANCE.render(this.enderChest, 0.0, 0.0, 0.0, 0.0F);
-        } else if (item == Item.byBlock(Blocks.TRAPPED_CHEST)) {
+        } else if (item == Blocks.TRAPPED_CHEST.asItem()) {
             BlockEntityRenderDispatcher.INSTANCE.render(this.trappedChest, 0.0, 0.0, 0.0, 0.0F);
         } else if (Block.byItem(item) instanceof ShulkerBoxBlock) {
             BlockEntityRenderDispatcher.INSTANCE.render(SHULKER_BOXES[ShulkerBoxBlock.getColor(item).getId()], 0.0, 0.0, 0.0, 0.0F);
         } else {
             BlockEntityRenderDispatcher.INSTANCE.render(this.chest, 0.0, 0.0, 0.0, 0.0F);
         }
-    }
-
-    static {
-        for (DyeColor dyeColor : DyeColor.values()) {
-            SHULKER_BOXES[dyeColor.getId()] = new ShulkerBoxBlockEntity(dyeColor);
-        }
-
-        INSTANCE = new BlockEntityItemRenderer();
     }
 }
 

@@ -173,7 +173,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
             i = 10;
             j = 3;
             f = 2.0F;
-        } else if (item == Item.byBlock(Blocks.HAY)) {
+        } else if (item == Blocks.HAY.asItem()) {
             i = 90;
             j = 6;
             f = 10.0F;
@@ -314,22 +314,22 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     @Override
     public boolean isHorseArmor(ItemStack itemStack) {
         Item item = itemStack.getItem();
-        return item == Item.byBlock(Blocks.WHITE_CARPET)
-            || item == Item.byBlock(Blocks.ORANGE_CARPET)
-            || item == Item.byBlock(Blocks.MAGENTA_CARPET)
-            || item == Item.byBlock(Blocks.LIGHT_BLUE_CARPET)
-            || item == Item.byBlock(Blocks.YELLOW_CARPET)
-            || item == Item.byBlock(Blocks.LIME_CARPET)
-            || item == Item.byBlock(Blocks.PINK_CARPET)
-            || item == Item.byBlock(Blocks.GRAY_CARPET)
-            || item == Item.byBlock(Blocks.LIGHT_GRAY_CARPET)
-            || item == Item.byBlock(Blocks.CYAN_CARPET)
-            || item == Item.byBlock(Blocks.PURPLE_CARPET)
-            || item == Item.byBlock(Blocks.BLUE_CARPET)
-            || item == Item.byBlock(Blocks.BROWN_CARPET)
-            || item == Item.byBlock(Blocks.GREEN_CARPET)
-            || item == Item.byBlock(Blocks.RED_CARPET)
-            || item == Item.byBlock(Blocks.BLACK_CARPET);
+        return item == Blocks.WHITE_CARPET.asItem()
+            || item == Blocks.ORANGE_CARPET.asItem()
+            || item == Blocks.MAGENTA_CARPET.asItem()
+            || item == Blocks.LIGHT_BLUE_CARPET.asItem()
+            || item == Blocks.YELLOW_CARPET.asItem()
+            || item == Blocks.LIME_CARPET.asItem()
+            || item == Blocks.PINK_CARPET.asItem()
+            || item == Blocks.GRAY_CARPET.asItem()
+            || item == Blocks.LIGHT_GRAY_CARPET.asItem()
+            || item == Blocks.CYAN_CARPET.asItem()
+            || item == Blocks.PURPLE_CARPET.asItem()
+            || item == Blocks.BLUE_CARPET.asItem()
+            || item == Blocks.BROWN_CARPET.asItem()
+            || item == Blocks.GREEN_CARPET.asItem()
+            || item == Blocks.RED_CARPET.asItem()
+            || item == Blocks.BLACK_CARPET.asItem();
     }
 
     @Override

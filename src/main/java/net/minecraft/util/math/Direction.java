@@ -2,11 +2,13 @@ package net.minecraft.util.math;
 
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterators;
-import com.google.common.collect.Maps;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,9 +30,13 @@ public enum Direction implements StringSerializable {
     private final Direction.Axis axis;
     private final Direction.AxisDirection axisDir;
     private final Vec3i normal;
-    private static final Direction[] ALL = new Direction[6];
-    private static final Direction[] BY_ID_HORIZONTAL = new Direction[4];
-    private static final Map<String, Direction> BY_KEY = Maps.newHashMap();
+    private static final Direction[] ALL = values();
+    private static final Map<String, Direction> BY_KEY = Arrays.stream(ALL).collect(Collectors.toMap(Direction::getKey, direction -> (Direction)direction));
+    private static final Direction[] BY_ID = Arrays.stream(ALL).sorted(Comparator.comparingInt(direction -> direction.id)).toArray(Direction[]::new);
+    private static final Direction[] BY_ID_HORIZONTAL = Arrays.stream(ALL)
+        .filter(direction -> direction.getAxis().isHorizontal())
+        .sorted(Comparator.comparingInt(direction -> direction.idHorizontal))
+        .toArray(Direction[]::new);
 
     Direction(int i, int j, int k, String string, Direction.AxisDirection axisDirection, Direction.Axis axis, Vec3i vec3i) {
         this.id = i;
@@ -205,7 +211,7 @@ public enum Direction implements StringSerializable {
     }
 
     public static Direction byId(int i) {
-        return ALL[MathHelper.abs(i % ALL.length)];
+        return BY_ID[MathHelper.abs(i % BY_ID.length)];
     }
 
     @Nullable
@@ -235,7 +241,7 @@ public enum Direction implements StringSerializable {
         Direction direction = NORTH;
         float i = Float.MIN_VALUE;
 
-        for (Direction direction2 : values()) {
+        for (Direction direction2 : ALL) {
             float j = f * direction2.normal.getX() + g * direction2.normal.getY() + h * direction2.normal.getZ();
             if (j > i) {
                 i = j;
@@ -264,17 +270,6 @@ public enum Direction implements StringSerializable {
         }
 
         throw new IllegalArgumentException("No such direction: " + axisDirection + " " + axis);
-    }
-
-    static {
-        for (Direction direction : values()) {
-            ALL[direction.id] = direction;
-            if (direction.getAxis().isHorizontal()) {
-                BY_ID_HORIZONTAL[direction.idHorizontal] = direction;
-            }
-
-            BY_KEY.put(direction.getKey().toLowerCase(Locale.ROOT), direction);
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -317,7 +312,8 @@ public enum Direction implements StringSerializable {
             }
         };
 
-        private static final Map<String, Direction.Axis> BY_NAME = Maps.newHashMap();
+        private static final Map<String, Direction.Axis> BY_NAME = Arrays.stream(values())
+            .collect(Collectors.toMap(Direction.Axis::getName, axis -> (Direction.Axis)axis));
         private final String name;
         private final Direction.Plane plane;
 
@@ -361,12 +357,6 @@ public enum Direction implements StringSerializable {
         public abstract int choose(int i, int j, int k);
 
         public abstract double choose(double d, double e, double f);
-
-        static {
-            for (Direction.Axis axis : values()) {
-                BY_NAME.put(axis.getName().toLowerCase(Locale.ROOT), axis);
-            }
-        }
     }
 
     public enum AxisDirection {

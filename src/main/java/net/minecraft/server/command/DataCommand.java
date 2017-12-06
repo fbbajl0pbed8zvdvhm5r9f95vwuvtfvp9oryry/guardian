@@ -27,7 +27,7 @@ public class DataCommand {
     private static final ParameterizedCommandExceptionType INVALID_DATA_EXCEPTION = new ParameterizedCommandExceptionType(
         "commands.data.get.invalid", "Can't get ${path}, only numeric tags are allowed", "path"
     );
-    public static final List<DataCommand.DataSource> DATA_SOURCES = Lists.newArrayList();
+    public static final List<DataCommand.DataSource> DATA_SOURCES = Lists.newArrayList(EntityDataAccess.SOURCE, BlockDataAccess.SOURCE);
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = CommandManager.literal("data")
@@ -129,11 +129,6 @@ public class DataCommand {
         dataAccess.setData(nbtCompound3);
         commandSourceStack.sendSuccess(dataAccess.getSuccessForModified(), true);
         return 1;
-    }
-
-    static {
-        DATA_SOURCES.add(EntityDataAccess.SOURCE);
-        DATA_SOURCES.add(BlockDataAccess.SOURCE);
     }
 
     public interface DataSource {

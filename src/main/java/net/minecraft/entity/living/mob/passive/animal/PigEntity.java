@@ -171,7 +171,7 @@ public class PigEntity extends AnimalEntity {
         super.die(damageSource);
         if (!this.world.isClient) {
             if (this.isSaddled()) {
-                this.dropItem(Items.SADDLE, 1);
+                this.dropItem(Items.SADDLE);
             }
         }
     }

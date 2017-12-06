@@ -12,7 +12,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -65,20 +64,12 @@ public final class ItemStack {
     private Block cachedPlaceOnBlockOverride;
     private boolean cachedPlaceOnBlockOverrideResult;
 
-    public ItemStack(Block block) {
-        this(block, 1);
+    public ItemStack(ItemLike itemLike) {
+        this(itemLike, 1);
     }
 
-    public ItemStack(Block block, int i) {
-        this(Item.byBlock(block), i);
-    }
-
-    public ItemStack(Item item) {
-        this(item, 1);
-    }
-
-    public ItemStack(Item item, int i) {
-        this.item = item;
+    public ItemStack(ItemLike itemLike, int i) {
+        this.item = itemLike == null ? null : itemLike.asItem();
         this.size = i;
         this.cacheIsEmpty();
     }
@@ -116,7 +107,7 @@ public final class ItemStack {
         if (this == EMPTY) {
             return true;
         } else {
-            return this.item == null || this.item == Item.byBlock(Blocks.AIR) ? true : this.size <= 0;
+            return this.item == null || this.item == Items.AIR ? true : this.size <= 0;
         }
     }
 
@@ -134,7 +125,7 @@ public final class ItemStack {
     }
 
     public Item getItem() {
-        return this.cachedIsEmpty ? Item.byBlock(Blocks.AIR) : this.item;
+        return this.cachedIsEmpty ? Items.AIR : this.item;
     }
 
     public InteractionResult useOn(ItemUseContext itemUseContext) {

@@ -1,5 +1,6 @@
 package net.minecraft.nbt;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import java.io.DataInput;
 import java.io.DataOutput;
@@ -232,17 +233,28 @@ public class NbtList extends NbtElement implements NbtCollection<NbtElement> {
     }
 
     @Override
-    public Text getDisplayText() {
-        LiteralText literalText = new LiteralText("[");
+    public Text getDisplayText(String string, int i) {
+        if (this.isEmpty()) {
+            return new LiteralText("[]");
+        }
 
-        for (int i = 0; i < this.elements.size(); i++) {
-            Text text = new LiteralText("");
-            text.append(this.elements.get(i).getDisplayText());
-            if (i != this.elements.size() - 1) {
-                text.append(", ");
+        LiteralText literalText = new LiteralText("[");
+        if (!string.isEmpty()) {
+            literalText.append("\n");
+        }
+
+        for (int j = 0; j < this.elements.size(); j++) {
+            Text text = new LiteralText(Strings.repeat(string, i + 1));
+            text.append(this.elements.get(j).getDisplayText(string, i + 1));
+            if (j != this.elements.size() - 1) {
+                text.append(',' + (string.isEmpty() ? " " : "\n"));
             }
 
             literalText.append(text);
+        }
+
+        if (!string.isEmpty()) {
+            literalText.append("\n" + Strings.repeat(string, i));
         }
 
         literalText.append("]");

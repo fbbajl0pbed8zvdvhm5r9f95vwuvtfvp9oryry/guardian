@@ -11,6 +11,7 @@ import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
@@ -23,8 +24,8 @@ public class ItemModelShaper {
         this.manager = modelManager;
     }
 
-    public TextureAtlasSprite getParticleIcon(Item item) {
-        return this.getParticleIcon(new ItemStack(item));
+    public TextureAtlasSprite getParticleIcon(ItemLike itemLike) {
+        return this.getParticleIcon(new ItemStack(itemLike));
     }
 
     public TextureAtlasSprite getParticleIcon(ItemStack itemStack) {

@@ -174,7 +174,10 @@ public class DataSerializers {
         }
 
         public ParticleOptions read(PacketByteBuf packetByteBuf) {
-            ParticleType particleType = ParticleType.BY_ID.get(packetByteBuf.readVarInt());
+            return this.m_2144123(packetByteBuf, ParticleType.BY_ID.get(packetByteBuf.readVarInt()));
+        }
+
+        private <T extends ParticleOptions> T m_2144123(PacketByteBuf packetByteBuf, ParticleType<T> particleType) {
             return particleType.getDeserializer().fromPacket(particleType, packetByteBuf);
         }
 

@@ -17,7 +17,6 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtUtils;
@@ -130,7 +129,7 @@ public class FallingBlockEntity extends Entity {
                 if (!this.onGround && !bl2) {
                     if (this.fallingTicks > 100 && !this.world.isClient && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.fallingTicks > 600) {
                         if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
-                            this.dropItem(new ItemStack(block), 0.0F);
+                            this.dropItem(block);
                         }
 
                         this.remove();
@@ -172,7 +171,7 @@ public class FallingBlockEntity extends Entity {
                                     }
                                 }
                             } else if (this.dropping && this.world.getGameRules().getBoolean("doEntityDrops")) {
-                                this.dropItem(new ItemStack(block), 0.0F);
+                                this.dropItem(block);
                             }
                         } else if (block instanceof FallingBlock) {
                             ((FallingBlock)block).pop(this.world, blockPos2);

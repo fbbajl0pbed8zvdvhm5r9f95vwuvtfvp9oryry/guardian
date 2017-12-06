@@ -13,47 +13,47 @@ public class RecipeSerializers {
     private static final Map<String, RecipeSerializer<?>> BY_NAME = Maps.newHashMap();
     public static final RecipeSerializer<ShapedRecipe> SHAPED_RECIPE = register(new ShapedRecipe.Serializer());
     public static final RecipeSerializer<ShapelessRecipe> SHAPELESS_RECIPE = register(new ShapelessRecipe.Serializer());
-    public static final RecipeSerializer<DyeArmorRecipe> DYE_ARMOR = register(
+    public static final RecipeSerializers.SimpleSerializer<DyeArmorRecipe> DYE_ARMOR = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_armordye", DyeArmorRecipe::new)
     );
-    public static final RecipeSerializer<CloneBookRecipe> CLONE_BOOK = register(
+    public static final RecipeSerializers.SimpleSerializer<CloneBookRecipe> CLONE_BOOK = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_bookcloning", CloneBookRecipe::new)
     );
-    public static final RecipeSerializer<CloneMapRecipe> CLONE_MAP = register(
+    public static final RecipeSerializers.SimpleSerializer<CloneMapRecipe> CLONE_MAP = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_mapcloning", CloneMapRecipe::new)
     );
-    public static final RecipeSerializer<UpscaleMapRecipe> UPSCALE_MAP = register(
+    public static final RecipeSerializers.SimpleSerializer<UpscaleMapRecipe> UPSCALE_MAP = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_mapextending", UpscaleMapRecipe::new)
     );
-    public static final RecipeSerializer<FireworksRecipe> FIREWORKS = register(
+    public static final RecipeSerializers.SimpleSerializer<FireworksRecipe> FIREWORKS = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_firework_rocket", FireworksRecipe::new)
     );
-    public static final RecipeSerializer<FireworksStarRecipe> FIREWORKS_STAR = register(
+    public static final RecipeSerializers.SimpleSerializer<FireworksStarRecipe> FIREWORKS_STAR = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_firework_star", FireworksStarRecipe::new)
     );
-    public static final RecipeSerializer<FireworksStarFadeRecipe> FIREWORKS_STAR_FADE = register(
+    public static final RecipeSerializers.SimpleSerializer<FireworksStarFadeRecipe> FIREWORKS_STAR_FADE = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_firework_star_fade", FireworksStarFadeRecipe::new)
     );
-    public static final RecipeSerializer<RepairRecipe> REPAIR = register(
+    public static final RecipeSerializers.SimpleSerializer<RepairRecipe> REPAIR = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_repairitem", RepairRecipe::new)
     );
-    public static final RecipeSerializer<TippedArrowRecipe> TIPPED_ARROW = register(
+    public static final RecipeSerializers.SimpleSerializer<TippedArrowRecipe> TIPPED_ARROW = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_tippedarrow", TippedArrowRecipe::new)
     );
-    public static final RecipeSerializer<BannerDuplicateRecipe> BANNER_DUPLICATE = register(
+    public static final RecipeSerializers.SimpleSerializer<BannerDuplicateRecipe> BANNER_DUPLICATE = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_bannerduplicate", BannerDuplicateRecipe::new)
     );
-    public static final RecipeSerializer<BannerAddPatternRecipe> BANNER_ADD_PATTERN = register(
+    public static final RecipeSerializers.SimpleSerializer<BannerAddPatternRecipe> BANNER_ADD_PATTERN = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_banneraddpattern", BannerAddPatternRecipe::new)
     );
-    public static final RecipeSerializer<ShieldDecorationRecipe> SHIELD_DECORATION = register(
+    public static final RecipeSerializers.SimpleSerializer<ShieldDecorationRecipe> SHIELD_DECORATION = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_shielddecoration", ShieldDecorationRecipe::new)
     );
-    public static final RecipeSerializer<ShulkerBoxColoringRecipe> SHULKER_BOX_COLORING = register(
+    public static final RecipeSerializers.SimpleSerializer<ShulkerBoxColoringRecipe> SHULKER_BOX_COLORING = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_shulkerboxcoloring", ShulkerBoxColoringRecipe::new)
     );
 
-    public static <T extends Recipe> RecipeSerializer<T> register(RecipeSerializer<T> recipeSerializer) {
+    public static <S extends RecipeSerializer<T>, T extends Recipe> S register(S recipeSerializer) {
         if (BY_NAME.containsKey(recipeSerializer.getName())) {
             throw new IllegalArgumentException("Duplicate recipe serializer " + recipeSerializer.getName());
         }

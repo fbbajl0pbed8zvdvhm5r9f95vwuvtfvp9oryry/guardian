@@ -31,6 +31,7 @@ public class LanServerQueryManager {
             super("LanServerDetector #" + LanServerQueryManager.threadId.incrementAndGet());
             this.serverList = lanServerList;
             this.setDaemon(true);
+            this.setUncaughtExceptionHandler((thread, throwable) -> LanServerQueryManager.LOGGER.error(throwable));
             this.socket = new MulticastSocket(4445);
             this.address = InetAddress.getByName("224.0.2.60");
             this.socket.setSoTimeout(5000);

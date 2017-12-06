@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Random;
@@ -20,7 +21,18 @@ import net.minecraft.world.WorldView;
 
 public class WallTorchBlock extends TorchBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(Direction.class);
+    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
+        ImmutableMap.of(
+            Direction.NORTH,
+            VoxelShapes.block(0.35F, 0.2F, 0.7F, 0.65F, 0.8F, 1.0),
+            Direction.SOUTH,
+            VoxelShapes.block(0.35F, 0.2F, 0.0, 0.65F, 0.8F, 0.3F),
+            Direction.WEST,
+            VoxelShapes.block(0.7F, 0.2F, 0.35F, 1.0, 0.8F, 0.65F),
+            Direction.EAST,
+            VoxelShapes.block(0.0, 0.2F, 0.35F, 0.3F, 0.8F, 0.65F)
+        )
+    );
 
     protected WallTorchBlock() {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
@@ -93,13 +105,6 @@ public class WallTorchBlock extends TorchBlock {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING);
-    }
-
-    static {
-        SHAPES.put(Direction.NORTH, VoxelShapes.block(0.35F, 0.2F, 0.7F, 0.65F, 0.8F, 1.0));
-        SHAPES.put(Direction.SOUTH, VoxelShapes.block(0.35F, 0.2F, 0.0, 0.65F, 0.8F, 0.3F));
-        SHAPES.put(Direction.WEST, VoxelShapes.block(0.7F, 0.2F, 0.35F, 1.0, 0.8F, 0.65F));
-        SHAPES.put(Direction.EAST, VoxelShapes.block(0.0, 0.2F, 0.35F, 0.3F, 0.8F, 0.65F));
     }
 }
 
