@@ -1,5 +1,7 @@
 package net.minecraft.client.render.block.entity;
 
+import java.util.Arrays;
+import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
@@ -13,7 +15,10 @@ import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class BedRenderer extends BlockEntityRenderer<BedBlockEntity> {
-    private static final Identifier[] BED_LOCATIONS;
+    private static final Identifier[] BED_LOCATIONS = Arrays.stream(DyeColor.values())
+        .sorted(Comparator.comparingInt(DyeColor::getId))
+        .map(dyeColor -> new Identifier("textures/entity/bed/" + dyeColor.getKey() + ".png"))
+        .toArray(Identifier[]::new);
     private final BedModel model = new BedModel();
 
     public void render(BedBlockEntity bedBlockEntity, double d, double e, double f, float g, int i) {
@@ -58,15 +63,6 @@ public class BedRenderer extends BlockEntityRenderer<BedBlockEntity> {
         this.model.render();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.popMatrix();
-    }
-
-    static {
-        DyeColor[] dyeColors = DyeColor.values();
-        BED_LOCATIONS = new Identifier[dyeColors.length];
-
-        for (DyeColor dyeColor : dyeColors) {
-            BED_LOCATIONS[dyeColor.getId()] = new Identifier("textures/entity/bed/" + dyeColor.getKey() + ".png");
-        }
     }
 }
 

@@ -175,7 +175,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                             this.join();
                         },
                         I18n.translate("selectWorld.backupQuestion"),
-                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName(), "17w48a"),
+                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName(), "17w49a"),
                         I18n.translate("selectWorld.backupJoinConfirmButton"),
                         I18n.translate("selectWorld.backupJoinSkipButton"),
                         0

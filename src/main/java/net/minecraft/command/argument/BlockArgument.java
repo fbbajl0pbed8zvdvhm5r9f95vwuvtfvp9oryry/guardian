@@ -16,7 +16,7 @@ public class BlockArgument implements ArgumentType<BlockInput> {
     }
 
     public <S> BlockInput parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
-        BlockStateParser blockStateParser = new BlockStateParser(stringReader).parse(true);
+        BlockStateParser blockStateParser = new BlockStateParser(stringReader, false).parse(true);
         return new BlockInput(blockStateParser.getState(), blockStateParser.getProperties().keySet(), blockStateParser.getNbt());
     }
 
@@ -26,7 +26,7 @@ public class BlockArgument implements ArgumentType<BlockInput> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        BlockStateParser blockStateParser = new BlockStateParser(new StringReader(suggestionsBuilder.getRemaining()));
+        BlockStateParser blockStateParser = new BlockStateParser(new StringReader(suggestionsBuilder.getRemaining()), false);
 
         try {
             blockStateParser.parse(true);

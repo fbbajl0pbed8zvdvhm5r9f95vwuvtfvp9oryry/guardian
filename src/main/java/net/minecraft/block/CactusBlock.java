@@ -70,8 +70,8 @@ public class CactusBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.getShape(worldView, blockPos);
+    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+        return true;
     }
 
     @Override

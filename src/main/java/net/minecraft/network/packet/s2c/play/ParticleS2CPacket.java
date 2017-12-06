@@ -40,7 +40,7 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        ParticleType particleType = ParticleType.BY_ID.get(packetByteBuf.readInt());
+        ParticleType<?> particleType = ParticleType.BY_ID.get(packetByteBuf.readInt());
         if (particleType == null) {
             particleType = ParticleTypes.BARRIER;
         }
@@ -54,7 +54,11 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.velocityZ = packetByteBuf.readFloat();
         this.velocityScale = packetByteBuf.readFloat();
         this.count = packetByteBuf.readInt();
-        this.type = particleType.getDeserializer().fromPacket(particleType, packetByteBuf);
+        this.type = this.readOptions(packetByteBuf, (ParticleType<ParticleOptions>)particleType);
+    }
+
+    private <T extends ParticleOptions> T readOptions(PacketByteBuf packetByteBuf, ParticleType<T> particleType) {
+        return particleType.getDeserializer().fromPacket(particleType, packetByteBuf);
     }
 
     @Override

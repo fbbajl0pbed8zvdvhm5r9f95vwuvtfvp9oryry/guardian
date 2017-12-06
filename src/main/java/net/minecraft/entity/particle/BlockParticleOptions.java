@@ -9,11 +9,11 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.BlockStateParser;
 import net.minecraft.network.PacketByteBuf;
 
-public class BlockParticleOptions implements ParticleOptions<BlockParticleOptions> {
+public class BlockParticleOptions implements ParticleOptions {
     public static final ParticleOptions.Deserializer<BlockParticleOptions> DESERIALIZER = new ParticleOptions.Deserializer<BlockParticleOptions>() {
         public BlockParticleOptions fromCommand(ParticleType<BlockParticleOptions> particleType, StringReader stringReader) throws CommandSyntaxException {
             stringReader.expect(' ');
-            return new BlockParticleOptions(particleType, new BlockStateParser(stringReader).parse(false).getState());
+            return new BlockParticleOptions(particleType, new BlockStateParser(stringReader, false).parse(false).getState());
         }
 
         public BlockParticleOptions fromPacket(ParticleType<BlockParticleOptions> particleType, PacketByteBuf packetByteBuf) {

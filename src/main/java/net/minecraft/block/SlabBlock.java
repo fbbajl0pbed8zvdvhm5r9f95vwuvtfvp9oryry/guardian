@@ -10,7 +10,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
@@ -112,7 +111,7 @@ public class SlabBlock extends Block {
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
         ItemStack itemStack = blockPlaceContext.getItem();
         SlabBlock.Half half = blockState.get(HALF);
-        if (half == SlabBlock.Half.DOUBLE || itemStack.getItem() != Item.byBlock(this)) {
+        if (half == SlabBlock.Half.DOUBLE || itemStack.getItem() != this.asItem()) {
             return false;
         } else if (blockPlaceContext.canReplace()) {
             boolean bl = blockPlaceContext.getFaceY() > 0.5;

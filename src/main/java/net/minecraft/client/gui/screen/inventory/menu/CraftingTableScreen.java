@@ -1,7 +1,9 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.recipebook.RecipeUpdateListener;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
@@ -35,6 +37,7 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
         this.f_39130147 = this.width < 379;
         this.recipeBook.init(this.width, this.height, this.minecraft, this.f_39130147, ((CraftingTableMenu)this.menu).inventory);
         this.x = this.recipeBook.updatePosition(this.f_39130147, this.width, this.backgroundWidth);
+        this.children.add(this.recipeBook);
         this.addButton(
             new TexturedButtonWidget(10, this.x + 5, this.height / 2 - 49, 20, 18, 0, 168, 19, MENU_LOCATION) {
                 @Override
@@ -48,6 +51,12 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
                 }
             }
         );
+    }
+
+    @Nullable
+    @Override
+    public GuiEventListener getFocused() {
+        return this.recipeBook;
     }
 
     @Override
@@ -105,16 +114,6 @@ public class CraftingTableScreen extends InventoryMenuScreen implements RecipeUp
     protected boolean hasClickedOutside(double d, double e, int i, int j, int k) {
         boolean bl = d < i || e < j || d >= i + this.backgroundWidth || e >= j + this.backgroundHeight;
         return this.recipeBook.hasClickedOutside(d, e, this.x, this.y, this.backgroundWidth, this.backgroundHeight, k) && bl;
-    }
-
-    @Override
-    public boolean keyPressed(int i, int j, int k) {
-        return this.recipeBook.keyPressed(i, j, k) ? false : super.keyPressed(i, j, k);
-    }
-
-    @Override
-    public boolean charTyped(char c, int i) {
-        return this.recipeBook.charTyped(c, i) ? true : super.charTyped(c, i);
     }
 
     @Override

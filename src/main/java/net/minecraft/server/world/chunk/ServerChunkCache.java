@@ -73,16 +73,26 @@ public class ServerChunkCache implements ChunkSource {
     @Nullable
     public WorldChunk getGeneratedChunk(int i, int j) {
         WorldChunk worldChunk = this.getLoadedChunk(i, j);
-        if (worldChunk == null) {
-            worldChunk = this.loadChunkFromStorage(i, j);
-            if (worldChunk != null) {
-                this.chunks.put(ChunkPos.toLong(i, j), worldChunk);
-                worldChunk.load();
-                worldChunk.populate(this, this.generator);
-            }
+        if (worldChunk != null) {
+            return worldChunk;
         }
 
-        return worldChunk;
+        try {
+            WorldChunk worldChunk2 = this.storage.loadChunk(this.world, i, j, worldChunkx -> {
+                worldChunkx.setLastSaveTime(this.world.getTime());
+                this.generator.placeStructures(worldChunkx, i, j);
+                this.chunks.put(ChunkPos.toLong(i, j), worldChunkx);
+            });
+            if (worldChunk2 != null) {
+                worldChunk2.load();
+                worldChunk2.populate(this, this.generator);
+            }
+
+            return worldChunk2;
+        } catch (Exception exception) {
+            LOGGER.error("Couldn't load chunk", exception);
+            return null;
+        }
     }
 
     @Override
@@ -108,22 +118,6 @@ public class ServerChunkCache implements ChunkSource {
         }
 
         return worldChunk;
-    }
-
-    @Nullable
-    private WorldChunk loadChunkFromStorage(int i, int j) {
-        try {
-            WorldChunk worldChunk = this.storage.loadChunk(this.world, i, j);
-            if (worldChunk != null) {
-                worldChunk.setLastSaveTime(this.world.getTime());
-                this.generator.placeStructures(worldChunk, i, j);
-            }
-
-            return worldChunk;
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't load chunk", exception);
-            return null;
-        }
     }
 
     private void saveEntities(WorldChunk worldChunk) {

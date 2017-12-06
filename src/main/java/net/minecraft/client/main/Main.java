@@ -20,9 +20,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
 import net.minecraft.util.JsonUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Main {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     public static void main(String[] strings) {
         OptionParser optionParser = new OptionParser();
         optionParser.allowsUnrecognizedOptions();
@@ -63,7 +67,7 @@ public class Main {
         if (string != null) {
             try {
                 proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, optionSet.valueOf(optionSpec7)));
-            } catch (Exception var52) {
+            } catch (Exception var53) {
             }
         }
 
@@ -105,12 +109,14 @@ public class Main {
             new RunArgs.Game(bl3, string4, string5),
             new RunArgs.Server(string8, integer)
         );
-        Runtime.getRuntime().addShutdownHook(new Thread("Client Shutdown Thread") {
+        Thread thread = new Thread("Client Shutdown Thread") {
             @Override
             public void run() {
                 Minecraft.stopServer();
             }
-        });
+        };
+        thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
+        Runtime.getRuntime().addShutdownHook(thread);
         Thread.currentThread().setName("Client thread");
         new Minecraft(runArgs).run();
     }

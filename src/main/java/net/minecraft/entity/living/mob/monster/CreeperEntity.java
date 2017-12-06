@@ -168,13 +168,13 @@ public class CreeperEntity extends MonsterEntity {
         super.die(damageSource);
         if (this.world.getGameRules().getBoolean("doMobLoot")) {
             if (damageSource.getAttacker() instanceof SkeletonEntity) {
-                this.dropItem(MusicDiscItem.pick(this.random), 1);
+                this.dropItem(MusicDiscItem.pick(this.random));
             } else if (damageSource.getAttacker() instanceof CreeperEntity
                 && damageSource.getAttacker() != this
                 && ((CreeperEntity)damageSource.getAttacker()).isCharged()
                 && ((CreeperEntity)damageSource.getAttacker()).shouldDropMobHead()) {
                 ((CreeperEntity)damageSource.getAttacker()).addMobHeadDrop();
-                this.dropItem(new ItemStack(Items.CREEPER_HEAD), 0.0F);
+                this.dropItem(Items.CREEPER_HEAD);
             }
         }
     }

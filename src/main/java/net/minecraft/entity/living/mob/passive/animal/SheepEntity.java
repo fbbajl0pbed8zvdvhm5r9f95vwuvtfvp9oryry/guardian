@@ -1,8 +1,10 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
 import com.google.common.collect.Maps;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Random;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -55,11 +57,17 @@ public class SheepEntity extends AnimalEntity {
             return false;
         }
     }, 2, 1);
-    private static final Map<DyeColor, float[]> DYE_COLOR_TO_RGB = Maps.newEnumMap(DyeColor.class);
+    private static final Map<DyeColor, float[]> DYE_COLOR_TO_RGB = Maps.newEnumMap(
+        Arrays.stream(DyeColor.values()).collect(Collectors.toMap(dyeColor -> (DyeColor)dyeColor, SheepEntity::getDyedColor))
+    );
     private int eatGrassTimer;
     private EatGrassGoal eatGrassGoal;
 
     private static float[] getDyedColor(DyeColor dyeColor) {
+        if (dyeColor == DyeColor.WHITE) {
+            return new float[]{0.9019608F, 0.9019608F, 0.9019608F};
+        }
+
         float[] fs = dyeColor.getTextureDiffuseColors();
         float f = 0.75F;
         return new float[]{fs[0] * 0.75F, fs[1] * 0.75F, fs[2] * 0.75F};
@@ -170,7 +178,7 @@ public class SheepEntity extends AnimalEntity {
                 int i = 1 + this.random.nextInt(3);
 
                 for (int j = 0; j < i; j++) {
-                    ItemEntity itemEntity = this.dropItem(new ItemStack(Item.byBlock(ColoredBlocks.wool(this.getColor()))), 1.0F);
+                    ItemEntity itemEntity = this.dropItem(ColoredBlocks.wool(this.getColor()), 1);
                     if (itemEntity != null) {
                         itemEntity.velocityY = itemEntity.velocityY + this.random.nextFloat() * 0.05F;
                         itemEntity.velocityX = itemEntity.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
@@ -335,14 +343,6 @@ public class SheepEntity extends AnimalEntity {
     @Override
     public float getEyeHeight() {
         return 0.95F * this.height;
-    }
-
-    static {
-        for (DyeColor dyeColor : DyeColor.values()) {
-            DYE_COLOR_TO_RGB.put(dyeColor, getDyedColor(dyeColor));
-        }
-
-        DYE_COLOR_TO_RGB.put(DyeColor.WHITE, new float[]{0.9019608F, 0.9019608F, 0.9019608F});
     }
 }
 

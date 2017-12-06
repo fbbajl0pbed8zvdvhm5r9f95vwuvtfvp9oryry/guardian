@@ -7,7 +7,6 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
@@ -72,7 +71,7 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
         super.die(damageSource);
         if (this.hasChest()) {
             if (!this.world.isClient) {
-                this.dropItem(Item.byBlock(Blocks.CHEST), 1);
+                this.dropItem(Blocks.CHEST);
             }
 
             this.setChest(false);
@@ -134,7 +133,7 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
                 return true;
             }
 
-            if (!this.hasChest() && itemStack.getItem() == Item.byBlock(Blocks.CHEST)) {
+            if (!this.hasChest() && itemStack.getItem() == Blocks.CHEST.asItem()) {
                 this.setChest(true);
                 this.updateInventory();
                 return true;
@@ -174,7 +173,7 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
                     return true;
                 }
 
-                if (!this.hasChest() && itemStack.getItem() == Item.byBlock(Blocks.CHEST)) {
+                if (!this.hasChest() && itemStack.getItem() == Blocks.CHEST.asItem()) {
                     this.setChest(true);
                     this.getChestSound();
                     bl = true;

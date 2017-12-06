@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.player;
 
+import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
@@ -15,6 +16,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.tag.Tag;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -29,7 +31,7 @@ public class PlayerInventory implements Inventory {
     public final DefaultedList<ItemStack> items = DefaultedList.of(36, ItemStack.EMPTY);
     public final DefaultedList<ItemStack> armor = DefaultedList.of(4, ItemStack.EMPTY);
     public final DefaultedList<ItemStack> offhand = DefaultedList.of(1, ItemStack.EMPTY);
-    private final DefaultedList<ItemStack>[] compartments = new DefaultedList[]{this.items, this.armor, this.offhand};
+    private final List<DefaultedList<ItemStack>> compartments = ImmutableList.of(this.items, this.armor, this.offhand);
     public int selectedSlot;
     public PlayerEntity player;
     private ItemStack cursorItem = ItemStack.EMPTY;
@@ -600,12 +602,22 @@ public class PlayerInventory implements Inventory {
     }
 
     public boolean contains(ItemStack itemStack) {
-        DefaultedList[] var2 = this.compartments;
-        int var3 = var2.length;
-
-        for (int var4 = 0; var4 < var3; var4++) {
-            for (ItemStack itemStack2 : var2[var4]) {
+        for (List<ItemStack> list : this.compartments) {
+            for (ItemStack itemStack2 : list) {
                 if (!itemStack2.isEmpty() && itemStack2.matchesItem(itemStack)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean contains(Tag<Item> tag) {
+        for (List<ItemStack> list : this.compartments) {
+            for (ItemStack itemStack : list) {
+                if (!itemStack.isEmpty() && tag.contains(itemStack.getItem())) {
                     return true;
                 }
             }

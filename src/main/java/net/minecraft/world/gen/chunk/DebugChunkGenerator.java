@@ -1,7 +1,8 @@
 package net.minecraft.world.gen.chunk;
 
-import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -16,9 +17,11 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.WorldChunk;
 
 public class DebugChunkGenerator implements ChunkGenerator {
-    private static final List<BlockState> BLOCK_STATES = Lists.newArrayList();
-    private static final int GRID_LENGTH;
-    private static final int GRID_WIDTH;
+    private static final List<BlockState> BLOCK_STATES = StreamSupport.stream(Block.REGISTRY.spliterator(), false)
+        .flatMap(block -> block.stateDefinition().all().stream())
+        .collect(Collectors.toList());
+    private static final int GRID_LENGTH = MathHelper.ceil(MathHelper.sqrt(BLOCK_STATES.size()));
+    private static final int GRID_WIDTH = MathHelper.ceil((float)BLOCK_STATES.size() / GRID_LENGTH);
     protected static final BlockState AIR = Blocks.AIR.defaultState();
     protected static final BlockState BARRIER = Blocks.BARRIER.defaultState();
     private final World world;
@@ -100,15 +103,6 @@ public class DebugChunkGenerator implements ChunkGenerator {
 
     @Override
     public void placeStructures(WorldChunk worldChunk, int i, int j) {
-    }
-
-    static {
-        for (Block block : Block.REGISTRY) {
-            BLOCK_STATES.addAll(block.stateDefinition().all());
-        }
-
-        GRID_LENGTH = MathHelper.ceil(MathHelper.sqrt(BLOCK_STATES.size()));
-        GRID_WIDTH = MathHelper.ceil((float)BLOCK_STATES.size() / GRID_LENGTH);
     }
 }
 

@@ -66,11 +66,11 @@ public class PathNavigationListener implements WorldEventListener {
     }
 
     @Override
-    public <T extends ParticleOptions> void addParticle(T particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+    public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
     }
 
     @Override
-    public <T extends ParticleOptions> void addParticle(T particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
+    public void addParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
     }
 
     @Override

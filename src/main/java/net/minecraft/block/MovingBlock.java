@@ -13,13 +13,11 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -67,8 +65,8 @@ public class MovingBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return VoxelShapes.empty();
+    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+        return false;
     }
 
     @Override
@@ -102,7 +100,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
     }
 
@@ -116,14 +114,13 @@ public class MovingBlock extends BlockWithBlockEntity {
         }
     }
 
-    @Nullable
     @Override
-    public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        return null;
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return VoxelShapes.empty();
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(worldView, blockPos);
         return movingBlockEntity != null ? movingBlockEntity.getCollisionShape(worldView, blockPos) : VoxelShapes.empty();
     }

@@ -61,6 +61,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldEventListener;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
+import net.minecraft.tag.TagManager;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.BlockableEventLoop;
@@ -153,6 +154,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private DirectoryRepositorySource packSource;
     private final CommandManager commandHandler = new CommandManager();
     private final CraftingManager craftingManager = new CraftingManager();
+    private final TagManager tags = new TagManager();
 
     public MinecraftServer(
         File file,
@@ -172,6 +174,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.connection = new ConnectionListener(this);
         this.worldStorageSource = new AnvilWorldStorageSource(file.toPath(), file.toPath().resolve("../backups"), dataFixerUpper);
         this.dfu = dataFixerUpper;
+        this.resourceManager.addListener(this.tags);
         this.resourceManager.addListener(this.craftingManager);
     }
 
@@ -444,7 +447,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w48a", 348));
+                this.status.setVersion(new ServerStatus.Version("17w49a", 349));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -705,7 +708,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
                     try {
                         i = Integer.parseInt(string5);
-                    } catch (NumberFormatException var13) {
+                    } catch (NumberFormatException var14) {
                     }
                 } else if ("--singleplayer".equals(string4) && string5 != null) {
                     bl4 = true;
@@ -764,12 +767,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
             }
 
             dedicatedServer.start();
-            Runtime.getRuntime().addShutdownHook(new Thread("Server Shutdown Thread") {
+            Thread thread = new Thread("Server Shutdown Thread") {
                 @Override
                 public void run() {
                     dedicatedServer.shutdown();
                 }
-            });
+            };
+            thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
+            Runtime.getRuntime().addShutdownHook(thread);
         } catch (Exception exception) {
             LOGGER.fatal("Failed to start the minecraft server", exception);
         }
@@ -803,7 +808,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "17w48a";
+        return "17w49a";
     }
 
     public int getPlayerCount() {
@@ -1327,6 +1332,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public CraftingManager getCraftingManager() {
         return this.craftingManager;
+    }
+
+    public TagManager getTags() {
+        return this.tags;
     }
 }
 

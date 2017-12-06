@@ -1,5 +1,6 @@
 package net.minecraft.nbt;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.io.DataInput;
@@ -442,7 +443,7 @@ public class NbtCompound extends NbtElement {
     }
 
     @Override
-    public Text getDisplayText() {
+    public Text getDisplayText(String string, int i) {
         if (this.elements.isEmpty()) {
             return new LiteralText("{}");
         }
@@ -455,19 +456,27 @@ public class NbtCompound extends NbtElement {
             collection = list;
         }
 
+        if (!string.isEmpty()) {
+            literalText.append("\n");
+        }
+
         Iterator<String> iterator = collection.iterator();
 
         while (iterator.hasNext()) {
-            String string = iterator.next();
-            LiteralText literalText2 = new LiteralText("");
-            literalText2.append(handleQuotesAndEscapesPretty(string));
+            String string2 = iterator.next();
+            LiteralText literalText2 = new LiteralText(Strings.repeat(string, i + 1));
+            literalText2.append(handleQuotesAndEscapesPretty(string2));
             literalText2.append(": ");
-            literalText2.append(this.elements.get(string).getDisplayText());
+            literalText2.append(this.elements.get(string2).getDisplayText(string, i + 1));
             if (iterator.hasNext()) {
-                literalText2.append(", ");
+                literalText2.append(',' + (string.isEmpty() ? " " : "\n"));
             }
 
             literalText.append(literalText2);
+        }
+
+        if (!string.isEmpty()) {
+            literalText.append("\n" + Strings.repeat(string, i));
         }
 
         literalText.append("}");

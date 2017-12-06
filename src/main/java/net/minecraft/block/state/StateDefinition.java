@@ -39,7 +39,6 @@ import net.minecraft.util.MapBuilder;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -380,19 +379,19 @@ public class StateDefinition {
         }
 
         @Override
-        public VoxelShape getShape(WorldView worldView, BlockPos blockPos) {
-            return this.block.getShape(this, worldView, blockPos);
-        }
-
-        @Override
         public boolean isSolidRender() {
             return this.block.isSolidRender(this);
         }
 
+        @Override
+        public VoxelShape getShape(WorldView worldView, BlockPos blockPos) {
+            return this.block.getShape(this, worldView, blockPos);
+        }
+
         @Environment(EnvType.CLIENT)
         @Override
-        public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
-            return this.block.shouldNotRender(this, worldView, blockPos, direction);
+        public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+            return this.block.shouldNotRender(this, worldView, blockPos, blockState, direction);
         }
 
         @Override
@@ -409,11 +408,6 @@ public class StateDefinition {
         @Override
         public VoxelShape getOcclusionShape(WorldView worldView, BlockPos blockPos) {
             return this.block.getOcclusionShape(this, worldView, blockPos);
-        }
-
-        @Override
-        public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-            return this.block.rayTrace(this, world, blockPos, vec3d, vec3d2);
         }
 
         @Override

@@ -13,8 +13,13 @@ import java.security.PrivilegedExceptionAction;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
+import java.util.function.Supplier;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,6 +29,10 @@ import org.apache.logging.log4j.Logger;
 
 public class Utils {
     private static final Logger LOGGER = LogManager.getLogger();
+
+    public static <K, V> Collector<Entry<? extends K, ? extends V>, ?, Map<K, V>> mapCollector() {
+        return Collectors.toMap(Entry::getKey, Entry::getValue);
+    }
 
     public static Utils.OperatingSystem getOS() {
         String string = System.getProperty("os.name").toLowerCase(Locale.ROOT);
@@ -97,6 +106,10 @@ public class Utils {
         }
 
         return object2;
+    }
+
+    public static <T> T make(Supplier<T> supplier) {
+        return supplier.get();
     }
 
     public enum OperatingSystem {

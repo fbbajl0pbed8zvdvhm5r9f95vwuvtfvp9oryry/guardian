@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.PistonHeadBlock;
@@ -269,9 +270,10 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         if (this.lastProgress >= 1.0F) {
             this.world.removeBlockEntity(this.pos);
             this.markRemoved();
-            if (this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
-                this.world.setBlockState(this.pos, this.blockState, 3);
-                this.world.neighborChanged(this.pos, this.blockState.getBlock(), this.pos);
+            if (this.blockState != null && this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
+                BlockState blockState = Block.updateFromNeighborShapes(this.blockState, this.world, this.pos);
+                this.world.setBlockState(this.pos, blockState, 3);
+                this.world.neighborChanged(this.pos, blockState.getBlock(), this.pos);
             }
         } else {
             float f = this.progress + 0.5F;

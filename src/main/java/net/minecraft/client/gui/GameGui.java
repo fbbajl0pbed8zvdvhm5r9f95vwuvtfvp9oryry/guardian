@@ -49,7 +49,6 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.HungerManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.Scoreboard;
@@ -147,7 +146,7 @@ public class GameGui extends GuiElement {
         }
 
         ItemStack itemStack = this.minecraft.player.inventory.getArmor(3);
-        if (this.minecraft.options.perspective == 0 && itemStack.getItem() == Item.byBlock(Blocks.CARVED_PUMPKIN)) {
+        if (this.minecraft.options.perspective == 0 && itemStack.getItem() == Blocks.CARVED_PUMPKIN.asItem()) {
             this.renderPumpkinOverlay();
         }
 

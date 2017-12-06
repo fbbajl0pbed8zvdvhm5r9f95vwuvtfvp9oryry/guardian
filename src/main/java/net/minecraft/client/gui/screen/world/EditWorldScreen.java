@@ -1,5 +1,8 @@
 package net.minecraft.client.gui.screen.world;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -64,7 +67,15 @@ public class EditWorldScreen extends Screen {
             @Override
             public void click(double d, double e) {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
-                Utils.getOS().openFile(worldStorageSource.getBackupDir().toFile());
+                Path path = worldStorageSource.getBackupDir();
+
+                try {
+                    Files.createDirectories(path);
+                } catch (IOException iOException) {
+                    throw new RuntimeException(iOException);
+                }
+
+                Utils.getOS().openFile(path.toFile());
             }
         });
         this.f_70498418 = this.addButton(

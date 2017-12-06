@@ -60,15 +60,13 @@ public class IronBarsBlock extends PaneBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        if (direction.getAxis().isHorizontal() && blockState.get(PROPERTIES_BY_DIRECTION.get(direction))) {
-            BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
-            if (blockState2.getBlock() == this && blockState2.get(PROPERTIES_BY_DIRECTION.get(direction.getOpposite()))) {
-                return false;
-            }
-        }
-
-        return super.shouldNotRender(blockState, worldView, blockPos, direction);
+    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+        return direction.getAxis().isHorizontal()
+                && blockState.get(PROPERTIES_BY_DIRECTION.get(direction.getOpposite()))
+                && blockState2.getBlock() == this
+                && blockState2.get(PROPERTIES_BY_DIRECTION.get(direction))
+            ? true
+            : super.shouldNotRender(blockState, worldView, blockPos, blockState2, direction);
     }
 
     public final boolean shouldConnectTo(BlockState blockState, FaceShape faceShape) {

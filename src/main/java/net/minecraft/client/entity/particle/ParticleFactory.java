@@ -7,7 +7,7 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public interface ParticleFactory<T extends ParticleOptions<T>> {
+public interface ParticleFactory<T extends ParticleOptions> {
     @Nullable
     Particle create(T particleOptions, World world, double d, double e, double f, double g, double h, double i);
 }

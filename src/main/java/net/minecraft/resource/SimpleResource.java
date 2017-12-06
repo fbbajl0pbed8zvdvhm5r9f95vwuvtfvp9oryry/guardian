@@ -16,10 +16,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.serializer.ResourceMetadataSerializer;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class SimpleResource implements Resource {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final Executor RESOURCE_IO = Executors.newSingleThreadExecutor(
-        new ThreadFactoryBuilder().setDaemon(true).setNameFormat("Resource IO {0}").build()
+        new ThreadFactoryBuilder()
+            .setDaemon(true)
+            .setNameFormat("Resource IO {0}")
+            .setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(throwable))
+            .build()
     );
     private final String sourceName;
     private final Identifier location;

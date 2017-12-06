@@ -19,6 +19,7 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -34,8 +35,12 @@ import net.minecraft.world.World;
 public class DispenserBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = FacingBlock.FACING;
     public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
-    public static final DefaultedRegistry<Item, DispenseBehavior> BEHAVIORS = new DefaultedRegistry<>(new DispenseItemBehavior());
+    private static final DefaultedRegistry<Item, DispenseBehavior> BEHAVIORS = new DefaultedRegistry<>(new DispenseItemBehavior());
     protected Random random = new Random();
+
+    public static void registerDispenseBehavior(ItemLike itemLike, DispenseBehavior dispenseBehavior) {
+        BEHAVIORS.put(itemLike.asItem(), dispenseBehavior);
+    }
 
     protected DispenserBlock() {
         super(Material.STONE);

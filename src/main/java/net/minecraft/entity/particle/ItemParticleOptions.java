@@ -9,11 +9,11 @@ import net.minecraft.command.argument.ItemParser;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 
-public class ItemParticleOptions implements ParticleOptions<ItemParticleOptions> {
+public class ItemParticleOptions implements ParticleOptions {
     public static final ParticleOptions.Deserializer<ItemParticleOptions> DESERIALIZER = new ParticleOptions.Deserializer<ItemParticleOptions>() {
         public ItemParticleOptions fromCommand(ParticleType<ItemParticleOptions> particleType, StringReader stringReader) throws CommandSyntaxException {
             stringReader.expect(' ');
-            ItemParser itemParser = new ItemParser(stringReader).parse();
+            ItemParser itemParser = new ItemParser(stringReader, false).parse();
             ItemStack itemStack = new ItemInput(itemParser.getItem(), itemParser.getNbt()).createItem(1, false);
             return new ItemParticleOptions(particleType, itemStack);
         }

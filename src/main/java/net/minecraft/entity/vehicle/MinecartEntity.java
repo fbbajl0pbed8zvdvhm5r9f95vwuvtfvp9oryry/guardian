@@ -1,8 +1,8 @@
 package net.minecraft.entity.vehicle;
 
-import com.google.common.collect.Maps;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -173,7 +173,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                 itemStack.setHoverName(this.getCustomName());
             }
 
-            this.dropItem(itemStack, 0.0F);
+            this.dropItem(itemStack);
         }
     }
 
@@ -824,7 +824,9 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         HOPPER(5, "MinecartHopper"),
         COMMAND_BLOCK(6, "MinecartCommandBlock");
 
-        private static final Map<Integer, MinecartEntity.Type> BY_INDEX = Maps.newHashMap();
+        private static final MinecartEntity.Type[] BY_INDEX = Arrays.stream(values())
+            .sorted(Comparator.comparingInt(MinecartEntity.Type::getIndex))
+            .toArray(MinecartEntity.Type[]::new);
         private final int index;
         private final String name;
 
@@ -843,14 +845,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
         @Environment(EnvType.CLIENT)
         public static MinecartEntity.Type byIndex(int i) {
-            MinecartEntity.Type type = BY_INDEX.get(i);
-            return type == null ? RIDEABLE : type;
-        }
-
-        static {
-            for (MinecartEntity.Type type : values()) {
-                BY_INDEX.put(type.getIndex(), type);
-            }
+            return i >= 0 && i < BY_INDEX.length ? BY_INDEX[i] : RIDEABLE;
         }
     }
 }

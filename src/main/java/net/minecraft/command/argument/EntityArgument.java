@@ -94,10 +94,10 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         if (entitySelector.getMax() > 1 && this.single) {
             if (this.players) {
                 stringReader.setCursor(0);
-                throw TOO_MANY_ENTITIES_EXCEPTION.createWithContext(stringReader);
+                throw TOO_MANY_PLAYERS_EXCEPTION.createWithContext(stringReader);
             } else {
                 stringReader.setCursor(0);
-                throw TOO_MANY_PLAYERS_EXCEPTION.createWithContext(stringReader);
+                throw TOO_MANY_ENTITIES_EXCEPTION.createWithContext(stringReader);
             }
         } else if (entitySelector.hasNonPlayers() && this.players && !entitySelector.hasSelf()) {
             stringReader.setCursor(0);

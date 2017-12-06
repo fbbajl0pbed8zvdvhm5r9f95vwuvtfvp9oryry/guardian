@@ -547,6 +547,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
             }
         };
         thread.setDaemon(true);
+        thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
         thread.start();
     }
 

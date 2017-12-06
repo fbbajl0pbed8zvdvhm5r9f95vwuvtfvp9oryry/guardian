@@ -1,11 +1,10 @@
 package net.minecraft.block.entity;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -41,7 +40,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         {StatusEffects.STRENGTH},
         {StatusEffects.REGENERATION}
     };
-    private static final Set<StatusEffect> VALID_EFFECTS = Sets.newHashSet();
+    private static final Set<StatusEffect> VALID_EFFECTS = Arrays.stream(EFFECTS).flatMap(Arrays::stream).collect(Collectors.toSet());
     private final List<BeaconBlockEntity.BeamSection> beamSections = Lists.newArrayList();
     @Environment(EnvType.CLIENT)
     private long lastBeamRenderTime;
@@ -415,12 +414,6 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     @Override
     public boolean canPullItem(int i, ItemStack itemStack, Direction direction) {
         return false;
-    }
-
-    static {
-        for (StatusEffect[] statusEffects : EFFECTS) {
-            Collections.addAll(VALID_EFFECTS, statusEffects);
-        }
     }
 
     public static class BeamSection {

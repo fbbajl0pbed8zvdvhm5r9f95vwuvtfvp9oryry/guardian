@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -16,11 +17,18 @@ import net.minecraft.world.WorldView;
 
 public class WallSignBlock extends SignBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.28125, 0.0, 0.125, 0.78125, 1.0);
-    protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.875, 0.28125, 0.0, 1.0, 0.78125, 1.0);
-    protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.28125, 0.0, 1.0, 0.78125, 0.125);
-    protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.0, 0.28125, 0.875, 1.0, 0.78125, 1.0);
-    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(Direction.class);
+    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
+        ImmutableMap.of(
+            Direction.NORTH,
+            VoxelShapes.block(0.0, 0.28125, 0.875, 1.0, 0.78125, 1.0),
+            Direction.SOUTH,
+            VoxelShapes.block(0.0, 0.28125, 0.0, 1.0, 0.78125, 0.125),
+            Direction.EAST,
+            VoxelShapes.block(0.0, 0.28125, 0.0, 0.125, 0.78125, 1.0),
+            Direction.WEST,
+            VoxelShapes.block(0.875, 0.28125, 0.0, 1.0, 0.78125, 1.0)
+        )
+    );
 
     public WallSignBlock() {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
@@ -75,13 +83,6 @@ public class WallSignBlock extends SignBlock {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING);
-    }
-
-    static {
-        SHAPES.put(Direction.NORTH, NORTH_SHAPE);
-        SHAPES.put(Direction.SOUTH, SOUTH_SHAPE);
-        SHAPES.put(Direction.EAST, EAST_SHAPE);
-        SHAPES.put(Direction.WEST, WEST_SHAPE);
     }
 }
 

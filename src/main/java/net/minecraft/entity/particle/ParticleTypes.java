@@ -49,7 +49,7 @@ public class ParticleTypes {
     public static final SimpleParticleType SPLASH;
     public static final SimpleParticleType WITCH;
 
-    private static <T extends ParticleType> T getOrThrow(String string) {
+    private static <T extends ParticleType<?>> T getOrThrow(String string) {
         T particleType = (T)ParticleType.BY_ID.get(new Identifier(string));
         if (particleType == null) {
             throw new IllegalStateException("Invalid or unknown particle type: " + string);

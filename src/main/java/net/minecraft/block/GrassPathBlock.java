@@ -4,7 +4,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -55,8 +55,8 @@ public class GrassPathBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Item.byBlock(Blocks.DIRT);
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return Blocks.DIRT;
     }
 
     @Override

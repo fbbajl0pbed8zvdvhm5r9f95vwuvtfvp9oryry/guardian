@@ -553,7 +553,7 @@ public class Blocks {
             throw new RuntimeException("Accessed Blocks before Bootstrap!");
         }
 
-        ALL = Sets.newHashSet();
+        ALL = Sets.newHashSet((Block)null);
         AIR = getOrThrow("air");
         STONE = getOrThrow("stone");
         GRANITE = getOrThrow("granite");

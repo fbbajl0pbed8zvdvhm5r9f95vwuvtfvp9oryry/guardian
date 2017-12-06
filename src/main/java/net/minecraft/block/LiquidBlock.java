@@ -13,7 +13,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -97,15 +97,10 @@ public abstract class LiquidBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
-        if (blockState2.getBlock() instanceof LiquidBlock && blockState2.getMaterial() == blockState.getMaterial()) {
-            return false;
-        }
-
-        BlockPos blockPos2 = blockPos.offset(direction);
-        VoxelShape voxelShape = worldView.getBlockState(blockPos2).getOcclusionShape(worldView, blockPos2);
-        return !VoxelShapes.isSideCovered(FULL_LIQUID_SHAPE, voxelShape, direction);
+    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+        return blockState2.getBlock() instanceof LiquidBlock && blockState2.getMaterial() == blockState.getMaterial()
+            ? true
+            : super.shouldNotRender(blockState, worldView, blockPos, blockState2, direction);
     }
 
     @Environment(EnvType.CLIENT)
@@ -128,7 +123,7 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
     }
 

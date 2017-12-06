@@ -16,6 +16,7 @@ import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.command.argument.BlockArgument;
 import net.minecraft.command.argument.BlockInput;
 import net.minecraft.command.argument.BlockPosArgument;
+import net.minecraft.command.argument.BlockPredicateArgument;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -68,7 +69,7 @@ public class FillCommand {
                                                     )
                                                 )
                                                 .then(
-                                                    CommandManager.argument("filter", BlockArgument.block())
+                                                    CommandManager.argument("filter", BlockPredicateArgument.blockPredicate())
                                                         .executes(
                                                             commandContext -> fillBlocks(
                                                                 commandContext.getSource(),
@@ -78,7 +79,7 @@ public class FillCommand {
                                                                 ),
                                                                 BlockArgument.getBlock(commandContext, "block"),
                                                                 FillCommand.Mode.REPLACE,
-                                                                BlockArgument.getBlock(commandContext, "filter")
+                                                                BlockPredicateArgument.getBlockPredicate(commandContext, "filter")
                                                             )
                                                         )
                                                 )

@@ -28,9 +28,8 @@ public class TransparentBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
-        return !this.culling && blockState2.getBlock() == this ? false : super.shouldNotRender(blockState, worldView, blockPos, direction);
+    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+        return !this.culling && blockState2.getBlock() == this ? true : super.shouldNotRender(blockState, worldView, blockPos, blockState2, direction);
     }
 }
 

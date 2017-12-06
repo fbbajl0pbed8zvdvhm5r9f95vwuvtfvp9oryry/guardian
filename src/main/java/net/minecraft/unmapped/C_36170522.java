@@ -583,7 +583,6 @@ public class C_36170522 extends DataFix {
                     boolean bl2 = k == 15;
                     boolean bl3 = m == 0;
                     boolean bl4 = m == 15;
-                    this.f_10804099.add(j);
                     if (bl3) {
                         if (bl2) {
                             i |= C_36170522.f_21545804;
@@ -604,6 +603,8 @@ public class C_36170522 extends DataFix {
                         i |= C_36170522.f_95031649;
                     } else if (bl) {
                         i |= C_36170522.f_83827897;
+                    } else {
+                        this.f_10804099.add(j);
                     }
                 }
 

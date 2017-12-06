@@ -34,7 +34,7 @@ public class NbtEnd extends NbtElement {
     }
 
     @Override
-    public Text getDisplayText() {
+    public Text getDisplayText(String string, int i) {
         return new LiteralText("");
     }
 }

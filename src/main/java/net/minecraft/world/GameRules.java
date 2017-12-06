@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.TreeMap;
 import java.util.Map.Entry;
@@ -12,6 +13,8 @@ import java.util.function.Supplier;
 import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.command.FunctionCommand;
+import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class GameRules {
@@ -120,7 +123,12 @@ public class GameRules {
         ANY_VALUE(StringArgumentType::greedyString, (commandContext, string) -> commandContext.getArgument(string, String.class)),
         BOOLEAN_VALUE(BoolArgumentType::bool, (commandContext, string) -> commandContext.getArgument(string, Boolean.class).toString()),
         NUMERICAL_VALUE(IntegerArgumentType::integer, (commandContext, string) -> commandContext.getArgument(string, Integer.class).toString()),
-        FUNCTION(IdentifierArgument::identifier, (commandContext, string) -> commandContext.getArgument(string, Identifier.class).toString());
+        FUNCTION(IdentifierArgument::identifier, (commandContext, string) -> commandContext.getArgument(string, Identifier.class).toString()) {
+            @Override
+            public RequiredArgumentBuilder<CommandSourceStack, ?> argument(String string) {
+                return super.argument(string).suggests(FunctionCommand.SUGGESTIONS);
+            }
+        };
 
         private final Supplier<ArgumentType<?>> argument;
         private final BiFunction<CommandContext<CommandSourceStack>, String, String> value;
@@ -130,8 +138,8 @@ public class GameRules {
             this.value = biFunction;
         }
 
-        public ArgumentType<?> m_02013011() {
-            return this.argument.get();
+        public RequiredArgumentBuilder<CommandSourceStack, ?> argument(String string) {
+            return CommandManager.argument(string, this.argument.get());
         }
 
         public void set(CommandContext<CommandSourceStack> commandContext, String string, GameRules.Value value) {

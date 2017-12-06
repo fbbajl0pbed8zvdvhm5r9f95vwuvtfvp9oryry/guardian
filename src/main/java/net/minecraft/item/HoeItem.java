@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import java.util.Map;
@@ -23,7 +24,18 @@ import net.minecraft.world.World;
 public class HoeItem extends Item {
     private final float attackSpeed;
     protected Item.Tier tier;
-    protected static final Map<Block, BlockState> TILLABLE_BLOCKS = Maps.newHashMap();
+    protected static final Map<Block, BlockState> TILLABLE_BLOCKS = Maps.newHashMap(
+        ImmutableMap.of(
+            Blocks.GRASS_BLOCK,
+            Blocks.FARMLAND.defaultState(),
+            Blocks.GRASS_PATH,
+            Blocks.FARMLAND.defaultState(),
+            Blocks.DIRT,
+            Blocks.FARMLAND.defaultState(),
+            Blocks.COARSE_DIRT,
+            Blocks.DIRT.defaultState()
+        )
+    );
 
     public HoeItem(Item.Tier tier) {
         this.tier = tier;
@@ -83,13 +95,6 @@ public class HoeItem extends Item {
         }
 
         return multimap;
-    }
-
-    static {
-        TILLABLE_BLOCKS.put(Blocks.GRASS_BLOCK, Blocks.FARMLAND.defaultState());
-        TILLABLE_BLOCKS.put(Blocks.GRASS_PATH, Blocks.FARMLAND.defaultState());
-        TILLABLE_BLOCKS.put(Blocks.DIRT, Blocks.FARMLAND.defaultState());
-        TILLABLE_BLOCKS.put(Blocks.COARSE_DIRT, Blocks.DIRT.defaultState());
     }
 }
 

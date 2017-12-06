@@ -84,7 +84,7 @@ public class Bootstrap {
     }
 
     static void registerDispenseBehaviors() {
-        DispenserBlock.BEHAVIORS.put(Items.ARROW, new DispenseProjectileBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.ARROW, new DispenseProjectileBehavior() {
             @Override
             protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 ArrowEntity arrowEntity = new ArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
@@ -92,7 +92,7 @@ public class Bootstrap {
                 return arrowEntity;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.TIPPED_ARROW, new DispenseProjectileBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.TIPPED_ARROW, new DispenseProjectileBehavior() {
             @Override
             protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 ArrowEntity arrowEntity = new ArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
@@ -101,7 +101,7 @@ public class Bootstrap {
                 return arrowEntity;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.SPECTRAL_ARROW, new DispenseProjectileBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.SPECTRAL_ARROW, new DispenseProjectileBehavior() {
             @Override
             protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 AbstractArrowEntity abstractArrowEntity = new SpectralArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
@@ -109,19 +109,19 @@ public class Bootstrap {
                 return abstractArrowEntity;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.EGG, new DispenseProjectileBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.EGG, new DispenseProjectileBehavior() {
             @Override
             protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 return new EggEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.SNOWBALL, new DispenseProjectileBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.SNOWBALL, new DispenseProjectileBehavior() {
             @Override
             protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 return new SnowballEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.EXPERIENCE_BOTTLE, new DispenseProjectileBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.EXPERIENCE_BOTTLE, new DispenseProjectileBehavior() {
             @Override
             protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 return new ExperienceBottleEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
@@ -137,7 +137,7 @@ public class Bootstrap {
                 return super.getForce() * 1.25F;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.SPLASH_POTION, new DispenseBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.SPLASH_POTION, new DispenseBehavior() {
             @Override
             public ItemStack dispense(IBlockSource iBlockSource, final ItemStack itemStack) {
                 return (new DispenseProjectileBehavior() {
@@ -158,7 +158,7 @@ public class Bootstrap {
                 }).dispense(iBlockSource, itemStack);
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.LINGERING_POTION, new DispenseBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.LINGERING_POTION, new DispenseBehavior() {
             @Override
             public ItemStack dispense(IBlockSource iBlockSource, final ItemStack itemStack) {
                 return (new DispenseProjectileBehavior() {
@@ -191,10 +191,10 @@ public class Bootstrap {
         };
 
         for (SpawnEggItem spawnEggItem : SpawnEggItem.getAll()) {
-            DispenserBlock.BEHAVIORS.put(spawnEggItem, dispenseItemBehavior);
+            DispenserBlock.registerDispenseBehavior(spawnEggItem, dispenseItemBehavior);
         }
 
-        DispenserBlock.BEHAVIORS.put(Items.FIREWORKS, new DispenseItemBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.FIREWORKS, new DispenseItemBehavior() {
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
@@ -212,7 +212,7 @@ public class Bootstrap {
                 iBlockSource.getWorld().doEvent(1004, iBlockSource.getPos(), 0);
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.FIRE_CHARGE, new DispenseItemBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.FIRE_CHARGE, new DispenseItemBehavior() {
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
@@ -235,12 +235,12 @@ public class Bootstrap {
                 iBlockSource.getWorld().doEvent(1018, iBlockSource.getPos(), 0);
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.OAK_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.OAK));
-        DispenserBlock.BEHAVIORS.put(Items.SPRUCE_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.SPRUCE));
-        DispenserBlock.BEHAVIORS.put(Items.BIRCH_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.BIRCH));
-        DispenserBlock.BEHAVIORS.put(Items.JUNGLE_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.JUNGLE));
-        DispenserBlock.BEHAVIORS.put(Items.DARK_OAK_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.DARK_OAK));
-        DispenserBlock.BEHAVIORS.put(Items.ACACIA_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.ACACIA));
+        DispenserBlock.registerDispenseBehavior(Items.OAK_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.OAK));
+        DispenserBlock.registerDispenseBehavior(Items.SPRUCE_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.SPRUCE));
+        DispenserBlock.registerDispenseBehavior(Items.BIRCH_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.BIRCH));
+        DispenserBlock.registerDispenseBehavior(Items.JUNGLE_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.JUNGLE));
+        DispenserBlock.registerDispenseBehavior(Items.DARK_OAK_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.DARK_OAK));
+        DispenserBlock.registerDispenseBehavior(Items.ACACIA_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.ACACIA));
         DispenseBehavior dispenseBehavior = new DispenseItemBehavior() {
             private final DispenseItemBehavior fallback = new DispenseItemBehavior();
 
@@ -253,9 +253,9 @@ public class Bootstrap {
                     : this.fallback.dispense(iBlockSource, itemStack);
             }
         };
-        DispenserBlock.BEHAVIORS.put(Items.LAVA_BUCKET, dispenseBehavior);
-        DispenserBlock.BEHAVIORS.put(Items.WATER_BUCKET, dispenseBehavior);
-        DispenserBlock.BEHAVIORS.put(Items.BUCKET, new DispenseItemBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.LAVA_BUCKET, dispenseBehavior);
+        DispenserBlock.registerDispenseBehavior(Items.WATER_BUCKET, dispenseBehavior);
+        DispenserBlock.registerDispenseBehavior(Items.BUCKET, new DispenseItemBehavior() {
             private final DispenseItemBehavior fallback = new DispenseItemBehavior();
 
             @Override
@@ -289,7 +289,7 @@ public class Bootstrap {
                 return itemStack;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.FLINT_AND_STEEL, new Bootstrap.OptionalDispenseBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.FLINT_AND_STEEL, new Bootstrap.OptionalDispenseBehavior() {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
@@ -313,7 +313,7 @@ public class Bootstrap {
                 return itemStack;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.BONE_MEAL, new Bootstrap.OptionalDispenseBehavior() {
+        DispenserBlock.registerDispenseBehavior(Items.BONE_MEAL, new Bootstrap.OptionalDispenseBehavior() {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 this.success = true;
@@ -330,7 +330,7 @@ public class Bootstrap {
                 return itemStack;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.TNT), new DispenseItemBehavior() {
+        DispenserBlock.registerDispenseBehavior(Blocks.TNT, new DispenseItemBehavior() {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
@@ -349,42 +349,41 @@ public class Bootstrap {
                 return itemStack;
             }
         };
-        DispenserBlock.BEHAVIORS.put(Items.CREEPER_HEAD, optionalDispenseBehavior);
-        DispenserBlock.BEHAVIORS.put(Items.ZOMBIE_HEAD, optionalDispenseBehavior);
-        DispenserBlock.BEHAVIORS.put(Items.DRAGON_HEAD, optionalDispenseBehavior);
-        DispenserBlock.BEHAVIORS.put(Items.SKELETON_SKULL, optionalDispenseBehavior);
-        DispenserBlock.BEHAVIORS.put(Items.PLAYER_HEAD, optionalDispenseBehavior);
-        DispenserBlock.BEHAVIORS
-            .put(
-                Items.WITHER_SKELETON_SKULL,
-                new Bootstrap.OptionalDispenseBehavior() {
-                    @Override
-                    protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-                        World world = iBlockSource.getWorld();
-                        Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
-                        BlockPos blockPos = iBlockSource.getPos().offset(direction);
-                        this.success = true;
-                        if (world.isAir(blockPos) && WitherFloorSkullBlock.canSpawn(world, blockPos, itemStack)) {
-                            world.setBlockState(
-                                blockPos,
-                                Blocks.WITHER_SKELETON_SKULL.defaultState().set(FloorSkullBlock.ROTATION, direction.getOpposite().getIdHorizontal() * 4),
-                                3
-                            );
-                            BlockEntity blockEntity = world.getBlockEntity(blockPos);
-                            if (blockEntity instanceof SkullBlockEntity) {
-                                WitherFloorSkullBlock.trySpawn(world, blockPos, (SkullBlockEntity)blockEntity);
-                            }
-
-                            itemStack.decrease(1);
-                        } else if (ArmorItem.dispense(iBlockSource, itemStack).isEmpty()) {
-                            this.success = false;
+        DispenserBlock.registerDispenseBehavior(Items.CREEPER_HEAD, optionalDispenseBehavior);
+        DispenserBlock.registerDispenseBehavior(Items.ZOMBIE_HEAD, optionalDispenseBehavior);
+        DispenserBlock.registerDispenseBehavior(Items.DRAGON_HEAD, optionalDispenseBehavior);
+        DispenserBlock.registerDispenseBehavior(Items.SKELETON_SKULL, optionalDispenseBehavior);
+        DispenserBlock.registerDispenseBehavior(Items.PLAYER_HEAD, optionalDispenseBehavior);
+        DispenserBlock.registerDispenseBehavior(
+            Items.WITHER_SKELETON_SKULL,
+            new Bootstrap.OptionalDispenseBehavior() {
+                @Override
+                protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+                    World world = iBlockSource.getWorld();
+                    Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
+                    BlockPos blockPos = iBlockSource.getPos().offset(direction);
+                    this.success = true;
+                    if (world.isAir(blockPos) && WitherFloorSkullBlock.canSpawn(world, blockPos, itemStack)) {
+                        world.setBlockState(
+                            blockPos,
+                            Blocks.WITHER_SKELETON_SKULL.defaultState().set(FloorSkullBlock.ROTATION, direction.getOpposite().getIdHorizontal() * 4),
+                            3
+                        );
+                        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                        if (blockEntity instanceof SkullBlockEntity) {
+                            WitherFloorSkullBlock.trySpawn(world, blockPos, (SkullBlockEntity)blockEntity);
                         }
 
-                        return itemStack;
+                        itemStack.decrease(1);
+                    } else if (ArmorItem.dispense(iBlockSource, itemStack).isEmpty()) {
+                        this.success = false;
                     }
+
+                    return itemStack;
                 }
-            );
-        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.CARVED_PUMPKIN), new Bootstrap.OptionalDispenseBehavior() {
+            }
+        );
+        DispenserBlock.registerDispenseBehavior(Blocks.CARVED_PUMPKIN, new Bootstrap.OptionalDispenseBehavior() {
             @Override
             protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 World world = iBlockSource.getWorld();
@@ -409,7 +408,7 @@ public class Bootstrap {
         });
 
         for (DyeColor dyeColor : DyeColor.values()) {
-            DispenserBlock.BEHAVIORS.put(Item.byBlock(ShulkerBoxBlock.byColor(dyeColor)), new Bootstrap.DispenseShulkerBoxBehavior());
+            DispenserBlock.registerDispenseBehavior(ShulkerBoxBlock.byColor(dyeColor).asItem(), new Bootstrap.DispenseShulkerBoxBehavior());
         }
     }
 

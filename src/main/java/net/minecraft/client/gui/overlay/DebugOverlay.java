@@ -17,6 +17,7 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.BlockPos;
@@ -94,7 +95,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 17w48a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 17w49a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -123,7 +124,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 17w48a ("
+            "Minecraft 17w49a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -239,6 +240,12 @@ public class DebugOverlay extends GuiElement {
                 }
 
                 list.add(property.getName() + ": " + string);
+            }
+
+            list.add("");
+
+            for (Identifier identifier : this.minecraft.getNetworkHandler().getTags().getBlockTags().getMatching(blockState.getBlock())) {
+                list.add(identifier.toString());
             }
         }
 

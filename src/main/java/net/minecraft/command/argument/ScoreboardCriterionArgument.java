@@ -1,5 +1,6 @@
 package net.minecraft.command.argument;
 
+import com.google.common.collect.Lists;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -8,10 +9,14 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.stat.Stat;
+import net.minecraft.stat.StatType;
+import net.minecraft.stat.Stats;
 
 public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCriterion> {
     public static final ParameterizedCommandExceptionType INVALID_CRITERION_EXCEPTION = new ParameterizedCommandExceptionType(
@@ -30,9 +35,16 @@ public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCrite
     }
 
     public <S> ScoreboardCriterion parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
-        ScoreboardCriterion scoreboardCriterion = ScoreboardCriterion.BY_NAME.get(string);
+        int i = stringReader.getCursor();
+
+        while (stringReader.canRead() && stringReader.peek() != ' ') {
+            stringReader.skip();
+        }
+
+        String string = stringReader.getString().substring(i, stringReader.getCursor());
+        ScoreboardCriterion scoreboardCriterion = ScoreboardCriterion.byName(string);
         if (scoreboardCriterion == null) {
+            stringReader.setCursor(i);
             throw INVALID_CRITERION_EXCEPTION.create(string);
         } else {
             return scoreboardCriterion;
@@ -41,7 +53,20 @@ public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCrite
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SuggestionProvider.suggestMatching(ScoreboardCriterion.BY_NAME.keySet(), suggestionsBuilder);
+        List<String> list = Lists.newArrayList(ScoreboardCriterion.BY_NAME.keySet());
+
+        for (StatType<?> statType : Stats.BY_KEY) {
+            for (Object object : statType.getRegistry()) {
+                String string = this.getName(statType, object);
+                list.add(string);
+            }
+        }
+
+        return SuggestionProvider.suggestMatching(list, suggestionsBuilder);
+    }
+
+    public <T> String getName(StatType<T> statType, Object object) {
+        return Stat.buildName(statType, (T)object);
     }
 }
 

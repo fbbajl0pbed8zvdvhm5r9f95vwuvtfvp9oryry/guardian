@@ -32,11 +32,17 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class HttpUtil {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final ListeningExecutorService DOWNLOAD_THREAD_FACTORY = MoreExecutors.listeningDecorator(
-        Executors.newCachedThreadPool(new ThreadFactoryBuilder().setDaemon(true).setNameFormat("Downloader %d").build())
+        Executors.newCachedThreadPool(
+            new ThreadFactoryBuilder()
+                .setDaemon(true)
+                .setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(throwable))
+                .setNameFormat("Downloader %d")
+                .build()
+        )
     );
     private static final AtomicInteger downloadThreadCounter = new AtomicInteger(0);
-    private static final Logger LOGGER = LogManager.getLogger();
 
     public static String buildString(Map<String, Object> map) {
         StringBuilder stringBuilder = new StringBuilder();

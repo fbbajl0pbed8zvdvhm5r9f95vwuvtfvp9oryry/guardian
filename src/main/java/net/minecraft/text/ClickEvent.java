@@ -1,7 +1,8 @@
 package net.minecraft.text;
 
-import com.google.common.collect.Maps;
+import java.util.Arrays;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class ClickEvent {
     private final ClickEvent.Action action;
@@ -56,7 +57,8 @@ public class ClickEvent {
         SUGGEST_COMMAND("suggest_command", true),
         CHANGE_PAGE("change_page", true);
 
-        private static final Map<String, ClickEvent.Action> BY_KEY = Maps.newHashMap();
+        private static final Map<String, ClickEvent.Action> BY_KEY = Arrays.stream(values())
+            .collect(Collectors.toMap(ClickEvent.Action::getKey, action -> (ClickEvent.Action)action));
         private final boolean allowFromRemoteSource;
         private final String key;
 
@@ -75,12 +77,6 @@ public class ClickEvent {
 
         public static ClickEvent.Action byKey(String string) {
             return BY_KEY.get(string);
-        }
-
-        static {
-            for (ClickEvent.Action action : values()) {
-                BY_KEY.put(action.getKey(), action);
-            }
         }
     }
 }

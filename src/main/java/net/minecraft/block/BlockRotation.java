@@ -3,17 +3,10 @@ package net.minecraft.block;
 import net.minecraft.util.math.Direction;
 
 public enum BlockRotation {
-    NONE("rotate_0"),
-    CLOCKWISE_90("rotate_90"),
-    CLOCKWISE_180("rotate_180"),
-    COUNTERCLOCKWISE_90("rotate_270");
-
-    private final String key;
-    private static final String[] KEYS = new String[values().length];
-
-    BlockRotation(String string) {
-        this.key = string;
-    }
+    NONE,
+    CLOCKWISE_90,
+    CLOCKWISE_180,
+    COUNTERCLOCKWISE_90;
 
     public BlockRotation apply(BlockRotation blockRotation) {
         switch (blockRotation) {
@@ -82,14 +75,6 @@ public enum BlockRotation {
                 return (i + j * 3 / 4) % j;
             default:
                 return i;
-        }
-    }
-
-    static {
-        int i = 0;
-
-        for (BlockRotation blockRotation : values()) {
-            KEYS[i++] = blockRotation.key;
         }
     }
 }

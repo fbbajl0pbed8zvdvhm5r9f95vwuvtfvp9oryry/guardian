@@ -247,8 +247,8 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
         this.updateScrollingState(d, e, i);
         if (this.isVisible() && this.isMouseInList(d, e)) {
             int j = this.getEntryAt(d, e);
-            if (j == -1 && this.isMouseInList(d, e) && i == 0) {
-                this.headerClicked((int)(d - this.minX), (int)(e - this.minY) + (int)this.scrollAmount - 4);
+            if (j == -1 && i == 0) {
+                this.headerClicked((int)(d - (this.minX + this.width / 2 - this.getRowWidth() / 2)), (int)(e - this.minY) + (int)this.scrollAmount - 4);
                 return true;
             }
 

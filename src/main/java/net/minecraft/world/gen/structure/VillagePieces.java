@@ -23,6 +23,7 @@ import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -1756,12 +1757,7 @@ public class VillagePieces {
                     return Blocks.SANDSTONE.defaultState();
                 }
 
-                if (block == Blocks.OAK_PLANKS
-                    || block == Blocks.SPRUCE_PLANKS
-                    || block == Blocks.BIRCH_PLANKS
-                    || block == Blocks.JUNGLE_PLANKS
-                    || block == Blocks.ACACIA_PLANKS
-                    || block == Blocks.DARK_OAK_PLANKS) {
+                if (BlockTags.PLANKS.contains(block)) {
                     return Blocks.CUT_SANDSTONE.defaultState();
                 }
 
@@ -1786,12 +1782,7 @@ public class VillagePieces {
                     return Blocks.SPRUCE_LOG.defaultState().set(AbstractLogBlock.AXIS, blockState.get(AbstractLogBlock.AXIS));
                 }
 
-                if (block == Blocks.OAK_PLANKS
-                    || block == Blocks.SPRUCE_PLANKS
-                    || block == Blocks.BIRCH_PLANKS
-                    || block == Blocks.JUNGLE_PLANKS
-                    || block == Blocks.ACACIA_PLANKS
-                    || block == Blocks.DARK_OAK_PLANKS) {
+                if (BlockTags.PLANKS.contains(block)) {
                     return Blocks.SPRUCE_PLANKS.defaultState();
                 }
 
@@ -1812,12 +1803,7 @@ public class VillagePieces {
                     return Blocks.ACACIA_LOG.defaultState().set(AbstractLogBlock.AXIS, blockState.get(AbstractLogBlock.AXIS));
                 }
 
-                if (block == Blocks.OAK_PLANKS
-                    || block == Blocks.SPRUCE_PLANKS
-                    || block == Blocks.BIRCH_PLANKS
-                    || block == Blocks.JUNGLE_PLANKS
-                    || block == Blocks.ACACIA_PLANKS
-                    || block == Blocks.DARK_OAK_PLANKS) {
+                if (BlockTags.PLANKS.contains(block)) {
                     return Blocks.ACACIA_PLANKS.defaultState();
                 }
 

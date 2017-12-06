@@ -14,7 +14,7 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
@@ -121,7 +121,7 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
     }
 
@@ -136,7 +136,7 @@ public class SnowLayerBlock extends Block {
     @Override
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
         int i = blockState.get(LAYERS);
-        if (blockPlaceContext.getItem().getItem() != Item.byBlock(this) || i >= 8) {
+        if (blockPlaceContext.getItem().getItem() != this.asItem() || i >= 8) {
             return i == 1;
         } else {
             return blockPlaceContext.canReplace() ? blockPlaceContext.getFace() == Direction.UP : true;

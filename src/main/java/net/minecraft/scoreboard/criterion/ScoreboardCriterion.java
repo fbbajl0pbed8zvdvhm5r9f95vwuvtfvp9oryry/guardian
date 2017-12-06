@@ -3,8 +3,6 @@ package net.minecraft.scoreboard.criterion;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
@@ -104,7 +102,6 @@ public class ScoreboardCriterion {
         return this.readOnly;
     }
 
-    @Environment(EnvType.CLIENT)
     public ScoreboardCriterion.RenderType getRenderType() {
         return this.renderType;
     }

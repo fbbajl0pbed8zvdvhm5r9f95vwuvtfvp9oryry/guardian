@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
@@ -8,16 +7,21 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 public class PaneBlock extends Block {
-    public static final BooleanProperty NORTH = BooleanProperty.of("north");
-    public static final BooleanProperty EAST = BooleanProperty.of("east");
-    public static final BooleanProperty SOUTH = BooleanProperty.of("south");
-    public static final BooleanProperty WEST = BooleanProperty.of("west");
-    protected static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = Maps.newEnumMap(Direction.class);
+    public static final BooleanProperty NORTH = PipeBlock.NORTH;
+    public static final BooleanProperty EAST = PipeBlock.EAST;
+    public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
+    public static final BooleanProperty WEST = PipeBlock.WEST;
+    protected static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = PipeBlock.PROPERTIES_BY_DIRECTION
+        .entrySet()
+        .stream()
+        .filter(entry -> entry.getKey().getAxis().isHorizontal())
+        .collect(Utils.mapCollector());
     protected final VoxelShape[] shapes;
     protected final VoxelShape[] collisionShapes;
 
@@ -102,13 +106,6 @@ public class PaneBlock extends Block {
         }
 
         return i;
-    }
-
-    static {
-        PROPERTIES_BY_DIRECTION.put(Direction.NORTH, NORTH);
-        PROPERTIES_BY_DIRECTION.put(Direction.EAST, EAST);
-        PROPERTIES_BY_DIRECTION.put(Direction.SOUTH, SOUTH);
-        PROPERTIES_BY_DIRECTION.put(Direction.WEST, WEST);
     }
 }
 

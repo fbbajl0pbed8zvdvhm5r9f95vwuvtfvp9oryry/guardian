@@ -2,6 +2,7 @@ package net.minecraft.client.resource.model;
 
 import com.google.common.base.Joiner;
 import com.google.common.base.Predicate;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -26,7 +27,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockModelShaper;
 import net.minecraft.client.render.model.block.BlockElement;
@@ -44,6 +44,7 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
@@ -104,7 +105,7 @@ public class ModelBakery {
             + MissingTextureAtlasSprite.getInstance().getName()
             + "'    },    'elements': [         {  'from': [ 0, 0, 0 ],            'to': [ 16, 16, 16 ],            'faces': {                'down':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'down',  'texture': '#missingno' },                'up':    { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'up',    'texture': '#missingno' },                'north': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'north', 'texture': '#missingno' },                'south': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'south', 'texture': '#missingno' },                'west':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'west',  'texture': '#missingno' },                'east':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'east',  'texture': '#missingno' }            }        }    ]}")
         .replace('\'', '"');
-    private static final Map<String, String> BUILT_IN = Maps.newHashMap();
+    private static final Map<String, String> BUILT_IN = Maps.newHashMap(ImmutableMap.of("missing", MISSING_MODEL_MESH));
     private static final Joiner PARENT_CHAIN_JOINER = Joiner.on(" -> ");
     private final ResourceManager resourceManager;
     private final Map<Identifier, BlockModel> blockModels = Maps.newLinkedHashMap();
@@ -361,7 +362,7 @@ public class ModelBakery {
     }
 
     private void registerItemVariants() {
-        this.itemVariants.put(Item.byBlock(Blocks.AIR), Collections.emptyList());
+        this.itemVariants.put(Items.AIR, Collections.emptyList());
     }
 
     private List<String> getItemVariants(Item item) {
@@ -701,7 +702,6 @@ public class ModelBakery {
     }
 
     static {
-        BUILT_IN.put("missing", MISSING_MODEL_MESH);
         GENERATION_MARKER.name = "generation marker";
         BLOCK_ENTITY_MARKER.name = "block entity marker";
     }

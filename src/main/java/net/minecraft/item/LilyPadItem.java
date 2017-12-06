@@ -44,7 +44,8 @@ public class LilyPadItem extends BlockItem {
 
             BlockPos blockPos2 = blockPos.up();
             BlockState blockState = world.getBlockState(blockPos);
-            if (blockState.getMaterial() == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0 && world.isAir(blockPos2)) {
+            Material material = blockState.getMaterial();
+            if ((material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0 || material == Material.ICE) && world.isAir(blockPos2)) {
                 world.setBlockState(blockPos2, Blocks.LILY_PAD.defaultState(), 11);
                 if (playerEntity instanceof ServerPlayerEntity) {
                     CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);

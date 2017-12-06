@@ -3,9 +3,8 @@ package net.minecraft.crafting;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
@@ -99,12 +98,8 @@ public class SmeltingManager {
         this.register(new ItemStack(Blocks.BLACK_TERRACOTTA), new ItemStack(Blocks.BLACK_GLAZED_TERRACOTTA), 0.1F);
     }
 
-    public void register(Block block, ItemStack itemStack, float f) {
-        this.register(Item.byBlock(block), itemStack, f);
-    }
-
-    public void register(Item item, ItemStack itemStack, float f) {
-        this.register(new ItemStack(item), itemStack, f);
+    public void register(ItemLike itemLike, ItemStack itemStack, float f) {
+        this.register(new ItemStack(itemLike), itemStack, f);
     }
 
     public void register(ItemStack itemStack, ItemStack itemStack2, float f) {

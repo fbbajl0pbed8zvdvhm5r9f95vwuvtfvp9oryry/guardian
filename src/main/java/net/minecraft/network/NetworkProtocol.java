@@ -117,6 +117,7 @@ import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
+import net.minecraft.network.packet.s2c.play.TagsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateAdvancementsS2CPacket;
@@ -220,6 +221,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, EntityAttributesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityStatusEffectS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, RecipesS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, TagsS2CPacket.class);
             this.register(PacketFlow.SERVERBOUND, AcceptTeleportC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ChatMessageC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ClientStatusC2SPacket.class);

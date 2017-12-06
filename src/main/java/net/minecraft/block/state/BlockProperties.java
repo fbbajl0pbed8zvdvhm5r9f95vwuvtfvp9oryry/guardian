@@ -16,7 +16,6 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -77,12 +76,12 @@ public interface BlockProperties {
 
     PistonMoveBehavior getPistonMoveBehavior();
 
-    VoxelShape getShape(WorldView worldView, BlockPos blockPos);
+    boolean isSolidRender();
 
     @Environment(EnvType.CLIENT)
-    boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction);
+    boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction);
 
-    boolean isSolidRender();
+    VoxelShape getShape(WorldView worldView, BlockPos blockPos);
 
     VoxelShape getCollisionShape(WorldView worldView, BlockPos blockPos);
 
@@ -90,8 +89,6 @@ public interface BlockProperties {
     VoxelShape getOcclusionShape(WorldView worldView, BlockPos blockPos);
 
     VoxelShape getInteractionShape(WorldView worldView, BlockPos blockPos);
-
-    HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2);
 
     boolean isFullBlock();
 

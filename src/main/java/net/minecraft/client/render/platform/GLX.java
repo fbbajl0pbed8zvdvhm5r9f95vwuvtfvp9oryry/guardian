@@ -1,9 +1,9 @@
 package net.minecraft.client.render.platform;
 
-import com.google.common.collect.Maps;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -13,6 +13,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.util.Utils;
 import org.lwjgl.opengl.ARBFramebufferObject;
 import org.lwjgl.opengl.ARBMultitexture;
 import org.lwjgl.opengl.ARBShaderObjects;
@@ -87,7 +88,19 @@ public class GLX {
     private static boolean useVboArb;
     public static int GL_ARRAY_BUFFER;
     public static int GL_STATIC_DRAW;
-    private static final Map<Integer, String> ERRORS = Maps.newHashMap();
+    private static final Map<Integer, String> ERRORS = Utils.make(() -> {
+        HashMap<Integer, String> hashMap = new HashMap<>();
+        hashMap.put(0, "No error");
+        hashMap.put(1280, "Enum parameter is invalid for this function");
+        hashMap.put(1281, "Parameter is invalid for this function");
+        hashMap.put(1282, "Current state is invalid for this function");
+        hashMap.put(1283, "Stack overflow");
+        hashMap.put(1284, "Stack underflow");
+        hashMap.put(1285, "Out of memory");
+        hashMap.put(1286, "Operation on incomplete framebuffer");
+        hashMap.put(1286, "Operation on incomplete framebuffer");
+        return hashMap;
+    });
 
     public static void init() {
         GLCapabilities gLCapabilities = GL.getCapabilities();
@@ -715,18 +728,6 @@ public class GLX {
 
     public static String getError(int i) {
         return ERRORS.get(i);
-    }
-
-    static {
-        ERRORS.put(0, "No error");
-        ERRORS.put(1280, "Enum parameter is invalid for this function");
-        ERRORS.put(1281, "Parameter is invalid for this function");
-        ERRORS.put(1282, "Current state is invalid for this function");
-        ERRORS.put(1283, "Stack overflow");
-        ERRORS.put(1284, "Stack underflow");
-        ERRORS.put(1285, "Out of memory");
-        ERRORS.put(1286, "Operation on incomplete framebuffer");
-        ERRORS.put(1286, "Operation on incomplete framebuffer");
     }
 
     @Environment(EnvType.CLIENT)

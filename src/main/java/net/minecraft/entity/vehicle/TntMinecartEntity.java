@@ -9,7 +9,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -84,7 +83,7 @@ public class TntMinecartEntity extends MinecartEntity {
         if (!damageSource.isFire() && !damageSource.isExplosive() && !(d >= 0.01F)) {
             super.dropItems(damageSource);
             if (!damageSource.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {
-                this.dropItem(new ItemStack(Blocks.TNT), 0.0F);
+                this.dropItem(Blocks.TNT);
             }
         } else {
             if (this.fuseTicks < 0) {

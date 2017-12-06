@@ -44,7 +44,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
                 int i = this.minecraft.window.getGuiScaledWidth() / 2;
                 float h = this.drawOffset;
                 this.drawOffset = -90.0F;
-                float j = this.minecraft.window.getScreenHeight() - 22.0F * g;
+                float j = this.minecraft.window.getGuiScaledHeight() - 22.0F * g;
                 SpectatorMenuPage spectatorMenuPage = this.menu.getSelectedPage();
                 this.renderMenu(g, i, j, spectatorMenuPage);
                 this.drawOffset = h;
@@ -71,7 +71,7 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
         Lighting.turnOnGui();
 
         for (int j = 0; j < 9; j++) {
-            this.renderSlot(j, this.minecraft.window.getScreenWidth() / 2 - 90 + j * 20 + 2, g + 3.0F, f, spectatorMenuPage.getItem(j));
+            this.renderSlot(j, this.minecraft.window.getGuiScaledWidth() / 2 - 90 + j * 20 + 2, g + 3.0F, f, spectatorMenuPage.getItem(j));
         }
 
         Lighting.turnOff();

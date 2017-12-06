@@ -72,7 +72,7 @@ public class MinecartItem extends Item {
         this.maxStackSize = 1;
         this.type = type;
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
-        DispenserBlock.BEHAVIORS.put(this, DISPENSE_BEHAVIOR);
+        DispenserBlock.registerDispenseBehavior(this, DISPENSE_BEHAVIOR);
     }
 
     @Override

@@ -1,6 +1,8 @@
 package net.minecraft.item;
 
 import com.google.common.collect.Lists;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -89,7 +91,9 @@ public class FireworksItem extends Item {
         CREEPER(3, "creeper"),
         BURST(4, "burst");
 
-        private static final FireworksItem.Shape[] BY_ID;
+        private static final FireworksItem.Shape[] BY_ID = Arrays.stream(values())
+            .sorted(Comparator.comparingInt(shape -> shape.id))
+            .toArray(FireworksItem.Shape[]::new);
         private final int id;
         private final String key;
 
@@ -110,15 +114,6 @@ public class FireworksItem extends Item {
         @Environment(EnvType.CLIENT)
         public static FireworksItem.Shape byIdOrDefault(int i) {
             return i >= 0 && i < BY_ID.length ? BY_ID[i] : SMALL_BALL;
-        }
-
-        static {
-            FireworksItem.Shape[] shapes = values();
-            BY_ID = new FireworksItem.Shape[shapes.length];
-
-            for (FireworksItem.Shape shape : shapes) {
-                BY_ID[shape.id] = shape;
-            }
         }
     }
 }

@@ -17,6 +17,7 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -25,12 +26,16 @@ import net.minecraft.world.dimension.TheEndDimension;
 
 public class FireBlock extends Block {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
-    public static final BooleanProperty NORTH = BooleanProperty.of("north");
-    public static final BooleanProperty EAST = BooleanProperty.of("east");
-    public static final BooleanProperty SOUTH = BooleanProperty.of("south");
-    public static final BooleanProperty WEST = BooleanProperty.of("west");
-    public static final BooleanProperty UP = BooleanProperty.of("up");
-    private static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = Maps.newEnumMap(Direction.class);
+    public static final BooleanProperty NORTH = PipeBlock.NORTH;
+    public static final BooleanProperty EAST = PipeBlock.EAST;
+    public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
+    public static final BooleanProperty WEST = PipeBlock.WEST;
+    public static final BooleanProperty UP = PipeBlock.UP;
+    private static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = PipeBlock.PROPERTIES_BY_DIRECTION
+        .entrySet()
+        .stream()
+        .filter(entry -> entry.getKey() != Direction.DOWN)
+        .collect(Utils.mapCollector());
     private final Map<Block, Integer> flammability = Maps.newIdentityHashMap();
     private final Map<Block, Integer> burnChance = Maps.newIdentityHashMap();
 
@@ -482,14 +487,6 @@ public class FireBlock extends Block {
         fireBlock.setFlammable(Blocks.GREEN_CARPET, 60, 20);
         fireBlock.setFlammable(Blocks.RED_CARPET, 60, 20);
         fireBlock.setFlammable(Blocks.BLACK_CARPET, 60, 20);
-    }
-
-    static {
-        PROPERTIES_BY_DIRECTION.put(Direction.NORTH, NORTH);
-        PROPERTIES_BY_DIRECTION.put(Direction.EAST, EAST);
-        PROPERTIES_BY_DIRECTION.put(Direction.SOUTH, SOUTH);
-        PROPERTIES_BY_DIRECTION.put(Direction.WEST, WEST);
-        PROPERTIES_BY_DIRECTION.put(Direction.UP, UP);
     }
 }
 

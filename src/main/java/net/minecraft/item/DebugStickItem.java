@@ -29,7 +29,7 @@ public class DebugStickItem extends Item {
 
     @Override
     public boolean canMineBlock(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity) {
-        if (!world.isClient && playerEntity.abilities.creativeMode) {
+        if (!world.isClient) {
             handleInteraction(playerEntity, blockState, world, blockPos, false, playerEntity.getItemInHand(InteractionHand.MAIN_HAND));
         }
 
@@ -40,7 +40,7 @@ public class DebugStickItem extends Item {
     public InteractionResult useOn(ItemUseContext itemUseContext) {
         PlayerEntity playerEntity = itemUseContext.getPlayer();
         World world = itemUseContext.getWorld();
-        if (!world.isClient && playerEntity != null && playerEntity.isCreative()) {
+        if (!world.isClient && playerEntity != null) {
             BlockPos blockPos = itemUseContext.getPos();
             handleInteraction(playerEntity, world.getBlockState(blockPos), world, blockPos, true, itemUseContext.getItem());
         }
@@ -49,29 +49,31 @@ public class DebugStickItem extends Item {
     }
 
     private static void handleInteraction(PlayerEntity playerEntity, BlockState blockState, World world, BlockPos blockPos, boolean bl, ItemStack itemStack) {
-        Block block = blockState.getBlock();
-        StateDefinition stateDefinition = block.stateDefinition();
-        Collection<Property<?>> collection = stateDefinition.properties();
-        String string = Block.REGISTRY.getKey(block).toString();
-        if (collection.isEmpty()) {
-            sendMessage(playerEntity, new LiteralText(string + " has no properties"));
-        } else {
-            NbtCompound nbtCompound = itemStack.getOrCreateNbt("DebugProperty");
-            String string2 = nbtCompound.getString(string);
-            Property<?> property = stateDefinition.getProperty(string2);
-            if (bl) {
-                if (property == null) {
-                    property = collection.iterator().next();
-                }
-
-                BlockState blockState2 = cycleValue(blockState, property, playerEntity.isSneaking());
-                world.setBlockState(blockPos, blockState2, 18);
-                sendMessage(playerEntity, new LiteralText("\"" + property.getName() + "\" to " + getValueName(blockState2, property)));
+        if (playerEntity.canUseMasterBlocks()) {
+            Block block = blockState.getBlock();
+            StateDefinition stateDefinition = block.stateDefinition();
+            Collection<Property<?>> collection = stateDefinition.properties();
+            String string = Block.REGISTRY.getKey(block).toString();
+            if (collection.isEmpty()) {
+                sendMessage(playerEntity, new LiteralText(string + " has no properties"));
             } else {
-                property = cycleValue(collection, property, playerEntity.isSneaking());
-                String string3 = property.getName();
-                nbtCompound.putString(string, string3);
-                sendMessage(playerEntity, new LiteralText("selected \"" + string3 + "\" (" + getValueName(blockState, property) + ")"));
+                NbtCompound nbtCompound = itemStack.getOrCreateNbt("DebugProperty");
+                String string2 = nbtCompound.getString(string);
+                Property<?> property = stateDefinition.getProperty(string2);
+                if (bl) {
+                    if (property == null) {
+                        property = collection.iterator().next();
+                    }
+
+                    BlockState blockState2 = cycleValue(blockState, property, playerEntity.isSneaking());
+                    world.setBlockState(blockPos, blockState2, 18);
+                    sendMessage(playerEntity, new LiteralText("\"" + property.getName() + "\" to " + getValueName(blockState2, property)));
+                } else {
+                    property = cycleValue(collection, property, playerEntity.isSneaking());
+                    String string3 = property.getName();
+                    nbtCompound.putString(string, string3);
+                    sendMessage(playerEntity, new LiteralText("selected \"" + string3 + "\" (" + getValueName(blockState, property) + ")"));
+                }
             }
         }
     }

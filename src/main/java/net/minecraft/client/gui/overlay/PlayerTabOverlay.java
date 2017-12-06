@@ -63,7 +63,7 @@ public class PlayerTabOverlay extends GuiElement {
         for (PlayerInfo playerInfo : list) {
             int l = this.minecraft.textRenderer.getWidth(this.getDisplayName(playerInfo));
             j = Math.max(j, l);
-            if (scoreboardObjective != null && scoreboardObjective.getCriterion().getRenderType() != ScoreboardCriterion.RenderType.HEARTS) {
+            if (scoreboardObjective != null && scoreboardObjective.getRenderType() != ScoreboardCriterion.RenderType.HEARTS) {
                 l = this.minecraft.textRenderer.getWidth(" " + scoreboard.getScore(playerInfo.getProfile().getName(), scoreboardObjective).get());
                 k = Math.max(k, l);
             }
@@ -81,7 +81,7 @@ public class PlayerTabOverlay extends GuiElement {
         boolean bl = this.minecraft.isIntegratedServerRunning() || this.minecraft.getNetworkHandler().getConnection().isEncrypted();
         int p;
         if (scoreboardObjective != null) {
-            if (scoreboardObjective.getCriterion().getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
+            if (scoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
                 p = 90;
             } else {
                 p = k;
@@ -219,7 +219,7 @@ public class PlayerTabOverlay extends GuiElement {
 
     private void renderDisplayScore(ScoreboardObjective scoreboardObjective, int i, String string, int j, int k, PlayerInfo playerInfo) {
         int l = scoreboardObjective.getScoreboard().getScore(string, scoreboardObjective).get();
-        if (scoreboardObjective.getCriterion().getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
+        if (scoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
             this.minecraft.getTextureManager().bind(ICONS_LOCATION);
             if (this.visibility == playerInfo.getRenderVisibility()) {
                 if (l < playerInfo.getLastHealth()) {

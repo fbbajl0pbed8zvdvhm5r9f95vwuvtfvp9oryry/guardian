@@ -29,7 +29,11 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ChunkRenderDispatcher {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final ThreadFactory CHUNK_BATCHER_FACTORY = new ThreadFactoryBuilder().setNameFormat("Chunk Batcher %d").setDaemon(true).build();
+    private static final ThreadFactory CHUNK_BATCHER_FACTORY = new ThreadFactoryBuilder()
+        .setNameFormat("Chunk Batcher %d")
+        .setDaemon(true)
+        .setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(throwable))
+        .build();
     private final int bufferCount;
     private final List<Thread> threads = Lists.newArrayList();
     private final List<ChunkRenderWorker> workers = Lists.newArrayList();

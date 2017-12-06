@@ -12,6 +12,7 @@ import net.minecraft.client.resource.metadata.AnimationFrame;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -39,7 +40,15 @@ public class TextureAtlasSprite {
     protected int activeFrame;
     protected int frameTicks;
     private static final int[] f_05176976 = new int[4];
-    private static final float[] f_52676814 = new float[256];
+    private static final float[] f_52676814 = Utils.make(() -> {
+        float[] fs = new float[256];
+
+        for (int i = 0; i < fs.length; i++) {
+            fs[i] = (float)Math.pow(i / 255.0F, 2.2);
+        }
+
+        return fs;
+    });
 
     protected TextureAtlasSprite(Identifier identifier, int i, int j) {
         this.name = identifier;
@@ -464,12 +473,6 @@ public class TextureAtlasSprite {
 
     public void clearFrames() {
         this.expandFrames(0);
-    }
-
-    static {
-        for (int i = 0; i < f_52676814.length; i++) {
-            f_52676814[i] = (float)Math.pow(i / 255.0F, 2.2);
-        }
     }
 }
 

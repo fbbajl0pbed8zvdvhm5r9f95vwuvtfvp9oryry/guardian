@@ -1,12 +1,13 @@
 package net.minecraft.text;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 public enum Formatting {
@@ -33,7 +34,8 @@ public enum Formatting {
     ITALIC("ITALIC", 'o', true),
     RESET("RESET", 'r', -1);
 
-    private static final Map<String, Formatting> BY_NAME = Maps.newHashMap();
+    private static final Map<String, Formatting> BY_NAME = Arrays.stream(values())
+        .collect(Collectors.toMap(formatting -> formatting.name, formatting -> (Formatting)formatting));
     private static final Pattern CODE_PATTERN = Pattern.compile("(?i)§[0-9A-FK-OR]");
     private final String name;
     private final char code;
@@ -117,12 +119,6 @@ public enum Formatting {
         }
 
         return list;
-    }
-
-    static {
-        for (Formatting formatting : values()) {
-            BY_NAME.put(condenseName(formatting.name), formatting);
-        }
     }
 }
 

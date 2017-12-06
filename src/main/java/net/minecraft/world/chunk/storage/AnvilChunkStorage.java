@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
@@ -51,7 +52,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
     @Nullable
     @Override
-    public WorldChunk loadChunk(World world, int i, int j) throws IOException {
+    public WorldChunk loadChunk(World world, int i, int j, Consumer<WorldChunk> consumer) throws IOException {
         ChunkPos chunkPos = new ChunkPos(i, j);
         NbtCompound nbtCompound = this.chunkSaveQueue.get(chunkPos);
         if (nbtCompound == null) {
@@ -63,7 +64,10 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             nbtCompound = this.dfu.run(References.CHUNK, NbtIo.read(dataInputStream));
         }
 
-        return this.loadChunk(world, i, j, nbtCompound);
+        WorldChunk worldChunk = this.loadChunk(world, i, j, nbtCompound);
+        consumer.accept(worldChunk);
+        this.readChunkFromNbt(nbtCompound.getCompound("Level"), worldChunk);
+        return worldChunk;
     }
 
     @Override
@@ -107,7 +111,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 1453);
+            nbtCompound.putInt("DataVersion", 1454);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
@@ -332,42 +336,45 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             worldChunk.setBiomes(nbtCompound.getByteArray("Biomes"));
         }
 
-        NbtList nbtList2 = nbtCompound.getList("Entities", 10);
+        return worldChunk;
+    }
 
-        for (int n = 0; n < nbtList2.size(); n++) {
-            NbtCompound nbtCompound3 = nbtList2.getCompound(n);
-            loadEntity(nbtCompound3, world, worldChunk);
+    private void readChunkFromNbt(NbtCompound nbtCompound, WorldChunk worldChunk) {
+        NbtList nbtList = nbtCompound.getList("Entities", 10);
+        World world = worldChunk.getWorld();
+
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound2 = nbtList.getCompound(i);
+            loadEntity(nbtCompound2, world, worldChunk);
             worldChunk.setHasEntities(true);
         }
 
-        NbtList nbtList3 = nbtCompound.getList("TileEntities", 10);
+        NbtList nbtList2 = nbtCompound.getList("TileEntities", 10);
 
-        for (int o = 0; o < nbtList3.size(); o++) {
-            NbtCompound nbtCompound4 = nbtList3.getCompound(o);
-            BlockEntity blockEntity = BlockEntity.fromNbt(world, nbtCompound4);
+        for (int j = 0; j < nbtList2.size(); j++) {
+            NbtCompound nbtCompound3 = nbtList2.getCompound(j);
+            BlockEntity blockEntity = BlockEntity.fromNbt(world, nbtCompound3);
             if (blockEntity != null) {
                 worldChunk.addBlockEntity(blockEntity);
             }
         }
 
         if (nbtCompound.contains("TileTicks", 9)) {
-            NbtList nbtList4 = nbtCompound.getList("TileTicks", 10);
+            NbtList nbtList3 = nbtCompound.getList("TileTicks", 10);
 
-            for (int p = 0; p < nbtList4.size(); p++) {
-                NbtCompound nbtCompound5 = nbtList4.getCompound(p);
-                Block block = Block.byKey(nbtCompound5.getString("i"));
+            for (int k = 0; k < nbtList3.size(); k++) {
+                NbtCompound nbtCompound4 = nbtList3.getCompound(k);
+                Block block = Block.byKey(nbtCompound4.getString("i"));
                 if (block != null) {
                     world.loadScheduledTick(
-                        new BlockPos(nbtCompound5.getInt("x"), nbtCompound5.getInt("y"), nbtCompound5.getInt("z")),
+                        new BlockPos(nbtCompound4.getInt("x"), nbtCompound4.getInt("y"), nbtCompound4.getInt("z")),
                         block,
-                        nbtCompound5.getInt("t"),
-                        nbtCompound5.getInt("p")
+                        nbtCompound4.getInt("t"),
+                        nbtCompound4.getInt("p")
                     );
                 }
             }
         }
-
-        return worldChunk;
     }
 
     @Nullable

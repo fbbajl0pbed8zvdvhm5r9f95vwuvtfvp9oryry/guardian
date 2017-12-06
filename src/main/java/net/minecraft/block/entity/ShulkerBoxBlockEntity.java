@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import java.util.List;
+import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,7 +33,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 
 public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements Tickable, SidedInventory {
-    private static final int[] SLOTS = new int[27];
+    private static final int[] SLOTS = IntStream.range(0, 27).toArray();
     private DefaultedList<ItemStack> inventory = DefaultedList.of(27, ItemStack.EMPTY);
     private boolean cleared;
     private int viewerCount;
@@ -277,6 +278,11 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
     }
 
     @Override
+    protected void setInventory(DefaultedList<ItemStack> defaultedList) {
+        this.inventory = defaultedList;
+    }
+
+    @Override
     public boolean isEmpty() {
         for (ItemStack itemStack : this.inventory) {
             if (!itemStack.isEmpty()) {
@@ -341,14 +347,6 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
 
     public boolean shouldSave() {
         return !this.wasBrokenInCreativeMode() || !this.isEmpty() || this.hasCustomName() || this.lootTableId != null;
-    }
-
-    static {
-        int i = 0;
-
-        while (i < SLOTS.length) {
-            SLOTS[i] = i++;
-        }
     }
 
     public enum AnimationStage {

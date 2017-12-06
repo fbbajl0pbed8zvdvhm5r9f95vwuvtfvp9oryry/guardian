@@ -30,6 +30,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.ItemTags;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -43,7 +44,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
-public class Item {
+public class Item implements ItemLike {
     public static final IdRegistry<Identifier, Item> REGISTRY = new IdRegistry<>();
     private static final Map<Block, Item> BLOCK_ITEMS = Maps.newHashMap();
     private static final ItemProperty DAMAGED = new ItemProperty() {
@@ -95,6 +96,7 @@ public class Item {
         return REGISTRY.get(i);
     }
 
+    @Deprecated
     public static Item byBlock(Block block) {
         Item item = BLOCK_ITEMS.get(block);
         return item == null ? Items.AIR : item;
@@ -121,6 +123,11 @@ public class Item {
 
     public boolean canMineBlock(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity) {
         return true;
+    }
+
+    @Override
+    public Item asItem() {
+        return this;
     }
 
     public Item() {
@@ -192,15 +199,6 @@ public class Item {
         return this;
     }
 
-    protected String makeTranslationKey() {
-        if (this.key == null) {
-            Identifier identifier = REGISTRY.getKey(this);
-            this.key = "item." + identifier.getNamespace() + "." + identifier.getPath().replace('/', '.');
-        }
-
-        return this.key;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isHandheld() {
         return this.handheld;
@@ -214,6 +212,15 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public String getName() {
         return I18n.translate(this.getTranslationKey());
+    }
+
+    protected String makeTranslationKey() {
+        if (this.key == null) {
+            Identifier identifier = REGISTRY.getKey(this);
+            this.key = "item." + identifier.getNamespace() + "." + identifier.getPath().replace('/', '.');
+        }
+
+        return this.key;
     }
 
     public String getTranslationKey() {
@@ -263,21 +270,21 @@ public class Item {
     public void stopUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
-    }
-
     public String getName(ItemStack itemStack) {
         return I18n.translate(this.getTranslationKey(itemStack));
     }
 
-    public Rarity getRarity(ItemStack itemStack) {
-        return itemStack.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
+    @Environment(EnvType.CLIENT)
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
     }
 
     @Environment(EnvType.CLIENT)
     public boolean hasEnchantmentGlint(ItemStack itemStack) {
         return itemStack.hasEnchantments();
+    }
+
+    public Rarity getRarity(ItemStack itemStack) {
+        return itemStack.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
     }
 
     public boolean isEnchantable(ItemStack itemStack) {
@@ -1131,11 +1138,7 @@ public class Item {
             } else if (this == IRON) {
                 return Ingredient.of(Items.IRON_INGOT);
             } else {
-                return this == DIAMOND
-                    ? Ingredient.of(Items.DIAMOND)
-                    : Ingredient.of(
-                        Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.BIRCH_PLANKS, Blocks.JUNGLE_PLANKS, Blocks.ACACIA_PLANKS, Blocks.DARK_OAK_PLANKS
-                    );
+                return this == DIAMOND ? Ingredient.of(Items.DIAMOND) : Ingredient.of(ItemTags.PLANKS);
             }
         }
     }

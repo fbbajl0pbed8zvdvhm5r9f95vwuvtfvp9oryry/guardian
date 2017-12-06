@@ -115,6 +115,10 @@ public abstract class NbtElement {
         return this.toString();
     }
 
-    public abstract Text getDisplayText();
+    public Text getDisplayText() {
+        return this.getDisplayText("", 0);
+    }
+
+    public abstract Text getDisplayText(String string, int i);
 }
 

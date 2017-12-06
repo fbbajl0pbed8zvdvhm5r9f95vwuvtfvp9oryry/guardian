@@ -13,7 +13,7 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -34,7 +34,7 @@ public class ChorusFlowerBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
     }
 
@@ -182,7 +182,7 @@ public class ChorusFlowerBlock extends Block {
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
     ) {
         super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
-        dropItem(world, blockPos, new ItemStack(Item.byBlock(this)));
+        dropItem(world, blockPos, new ItemStack(this));
     }
 
     @Override

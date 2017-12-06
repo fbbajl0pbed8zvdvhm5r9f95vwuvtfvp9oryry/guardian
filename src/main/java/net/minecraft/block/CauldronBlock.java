@@ -48,8 +48,8 @@ public class CauldronBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return VoxelShapes.empty();
+    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+        return false;
     }
 
     @Override

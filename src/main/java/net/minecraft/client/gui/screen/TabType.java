@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
@@ -13,7 +14,7 @@ enum TabType {
     LEFT(0, 64, 32, 28, 5),
     RIGHT(96, 64, 32, 28, 5);
 
-    public static final int MAX;
+    public static final int MAX = Arrays.stream(values()).mapToInt(tabType -> tabType.max).sum();
     private final int u;
     private final int v;
     private final int width;
@@ -104,16 +105,6 @@ enum TabType {
         int l = i + this.getX(k);
         int m = j + this.getY(k);
         return d > l && d < l + this.width && e > m && e < m + this.height;
-    }
-
-    static {
-        int i = 0;
-
-        for (TabType tabType : values()) {
-            i += tabType.max;
-        }
-
-        MAX = i;
     }
 }
 

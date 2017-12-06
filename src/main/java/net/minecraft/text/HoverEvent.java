@@ -1,7 +1,8 @@
 package net.minecraft.text;
 
-import com.google.common.collect.Maps;
+import java.util.Arrays;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class HoverEvent {
     private final HoverEvent.Action action;
@@ -54,7 +55,8 @@ public class HoverEvent {
         SHOW_ITEM("show_item", true),
         SHOW_ENTITY("show_entity", true);
 
-        private static final Map<String, HoverEvent.Action> BY_KEY = Maps.newHashMap();
+        private static final Map<String, HoverEvent.Action> BY_KEY = Arrays.stream(values())
+            .collect(Collectors.toMap(HoverEvent.Action::getKey, action -> (HoverEvent.Action)action));
         private final boolean allowFromRemoteSource;
         private final String key;
 
@@ -73,12 +75,6 @@ public class HoverEvent {
 
         public static HoverEvent.Action byKey(String string) {
             return BY_KEY.get(string);
-        }
-
-        static {
-            for (HoverEvent.Action action : values()) {
-                BY_KEY.put(action.getKey(), action);
-            }
         }
     }
 }

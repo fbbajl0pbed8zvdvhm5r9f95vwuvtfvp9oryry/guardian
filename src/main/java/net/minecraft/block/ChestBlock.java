@@ -218,7 +218,7 @@ public class ChestBlock extends BlockWithBlockEntity {
         if (blockState2.getBlock() == this) {
             ChestBlock.C_25610809 c_256108092 = blockState2.get(TYPE);
             if (c_256108092 != ChestBlock.C_25610809.SINGLE && c_25610809 != c_256108092 && blockState2.get(FACING) == blockState.get(FACING)) {
-                if (this.isLocked(world, blockPos2)) {
+                if (!bl && this.isLocked(world, blockPos2)) {
                     return null;
                 }
 

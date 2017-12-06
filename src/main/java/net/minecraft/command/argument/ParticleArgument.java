@@ -24,7 +24,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
         return new ParticleArgument();
     }
 
-    public static <T extends ParticleOptions> ParticleOptions<T> getParticle(CommandContext<CommandSourceStack> commandContext, String string) {
+    public static ParticleOptions getParticle(CommandContext<CommandSourceStack> commandContext, String string) {
         return commandContext.getArgument(string, ParticleOptions.class);
     }
 
@@ -34,12 +34,16 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
 
     public static ParticleOptions parseParticle(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.parse(stringReader);
-        ParticleType particleType = ParticleType.BY_ID.get(identifier);
+        ParticleType<?> particleType = ParticleType.BY_ID.get(identifier);
         if (particleType == null) {
             throw UNKNOWN_PARTICLE_EXCEPTION.create(identifier);
         } else {
-            return particleType.getDeserializer().fromCommand(particleType, stringReader);
+            return parseParticle(stringReader, (ParticleType<ParticleOptions>)particleType);
         }
+    }
+
+    private static <T extends ParticleOptions> T parseParticle(StringReader stringReader, ParticleType<T> particleType) throws CommandSyntaxException {
+        return particleType.getDeserializer().fromCommand(particleType, stringReader);
     }
 
     @Override

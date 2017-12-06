@@ -1,8 +1,9 @@
 package net.minecraft.scoreboard.team;
 
-import com.google.common.collect.Maps;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -41,7 +42,8 @@ public abstract class AbstractTeam {
         HIDE_FOR_OTHER_TEAMS("pushOtherTeams", 2),
         HIDE_FOR_OWN_TEAM("pushOwnTeam", 3);
 
-        private static final Map<String, AbstractTeam.CollisionRule> BY_KEY = Maps.newHashMap();
+        private static final Map<String, AbstractTeam.CollisionRule> BY_KEY = Arrays.stream(values())
+            .collect(Collectors.toMap(collisionRule -> collisionRule.key, collisionRule -> (AbstractTeam.CollisionRule)collisionRule));
         public final String key;
         public final int id;
 
@@ -58,12 +60,6 @@ public abstract class AbstractTeam {
         public Text getDisplayName() {
             return new TranslatableText("team.collision." + this.key);
         }
-
-        static {
-            for (AbstractTeam.CollisionRule collisionRule : values()) {
-                BY_KEY.put(collisionRule.key, collisionRule);
-            }
-        }
     }
 
     public enum Visibility {
@@ -72,7 +68,8 @@ public abstract class AbstractTeam {
         HIDE_FOR_OTHER_TEAMS("hideForOtherTeams", 2),
         HIDE_FOR_OWN_TEAM("hideForOwnTeam", 3);
 
-        private static final Map<String, AbstractTeam.Visibility> BY_KEY = Maps.newHashMap();
+        private static final Map<String, AbstractTeam.Visibility> BY_KEY = Arrays.stream(values())
+            .collect(Collectors.toMap(visibility -> visibility.key, visibility -> (AbstractTeam.Visibility)visibility));
         public final String key;
         public final int id;
 
@@ -88,12 +85,6 @@ public abstract class AbstractTeam {
 
         public Text getDisplayName() {
             return new TranslatableText("team.visibility." + this.key);
-        }
-
-        static {
-            for (AbstractTeam.Visibility visibility : values()) {
-                BY_KEY.put(visibility.key, visibility);
-            }
         }
     }
 }

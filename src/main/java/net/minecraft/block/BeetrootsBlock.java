@@ -6,7 +6,7 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -32,12 +32,12 @@ public class BeetrootsBlock extends WheatBlock {
     }
 
     @Override
-    protected Item getSeedItem() {
+    protected ItemLike getSeedItem() {
         return Items.BEETROOT_SEEDS;
     }
 
     @Override
-    protected Item getPlantItem() {
+    protected ItemLike getPlantItem() {
         return Items.BEETROOT;
     }
 

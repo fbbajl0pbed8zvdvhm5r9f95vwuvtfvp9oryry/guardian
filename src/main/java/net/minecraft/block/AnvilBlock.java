@@ -106,9 +106,9 @@ public class AnvilBlock extends FallingBlock {
     public static BlockState damage(BlockState blockState) {
         Block block = blockState.getBlock();
         if (block == Blocks.ANVIL) {
-            return Blocks.CHIPPED_ANVIL.defaultState();
+            return Blocks.CHIPPED_ANVIL.defaultState().set(FACING, blockState.get(FACING));
         } else {
-            return block == Blocks.CHIPPED_ANVIL ? Blocks.DAMAGED_ANVIL.defaultState() : null;
+            return block == Blocks.CHIPPED_ANVIL ? Blocks.DAMAGED_ANVIL.defaultState().set(FACING, blockState.get(FACING)) : null;
         }
     }
 

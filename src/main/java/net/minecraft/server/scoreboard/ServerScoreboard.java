@@ -6,6 +6,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
@@ -101,6 +103,17 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void onObjectiveCreated(ScoreboardObjective scoreboardObjective) {
         super.onObjectiveCreated(scoreboardObjective);
+        this.markDirty();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void onObjectiveChanged(ScoreboardObjective scoreboardObjective) {
+        super.onObjectiveChanged(scoreboardObjective);
+        if (this.displayedObjectives.contains(scoreboardObjective)) {
+            this.server.getPlayerManager().sendPacket(new ScoreboardObjectiveS2CPacket(scoreboardObjective, 2));
+        }
+
         this.markDirty();
     }
 

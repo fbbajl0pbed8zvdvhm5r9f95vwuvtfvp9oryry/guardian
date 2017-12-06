@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -26,11 +25,11 @@ public class TripwireBlock extends Block {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
     public static final BooleanProperty DISARMED = BooleanProperty.of("disarmed");
-    public static final BooleanProperty NORTH = BooleanProperty.of("north");
-    public static final BooleanProperty EAST = BooleanProperty.of("east");
-    public static final BooleanProperty SOUTH = BooleanProperty.of("south");
-    public static final BooleanProperty WEST = BooleanProperty.of("west");
-    private static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = Maps.newEnumMap(Direction.class);
+    public static final BooleanProperty NORTH = PipeBlock.NORTH;
+    public static final BooleanProperty EAST = PipeBlock.EAST;
+    public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
+    public static final BooleanProperty WEST = PipeBlock.WEST;
+    private static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = PaneBlock.PROPERTIES_BY_DIRECTION;
     protected static final VoxelShape ATTACHED_SHAPE = VoxelShapes.block(0.0, 0.0625, 0.0, 1.0, 0.15625, 1.0);
     protected static final VoxelShape FREE_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
     private final TripwireHookBlock hook;
@@ -228,13 +227,6 @@ public class TripwireBlock extends Block {
     @Override
     public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
-    }
-
-    static {
-        PROPERTIES_BY_DIRECTION.put(Direction.NORTH, NORTH);
-        PROPERTIES_BY_DIRECTION.put(Direction.EAST, EAST);
-        PROPERTIES_BY_DIRECTION.put(Direction.SOUTH, SOUTH);
-        PROPERTIES_BY_DIRECTION.put(Direction.WEST, WEST);
     }
 }
 

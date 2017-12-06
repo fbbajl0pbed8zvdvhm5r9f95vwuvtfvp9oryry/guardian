@@ -17,7 +17,7 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -62,8 +62,8 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Item.byBlock(Blocks.OBSIDIAN);
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return Blocks.OBSIDIAN;
     }
 
     @Override

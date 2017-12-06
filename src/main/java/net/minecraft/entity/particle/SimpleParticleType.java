@@ -5,7 +5,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
 
-public class SimpleParticleType extends ParticleType<SimpleParticleType> implements ParticleOptions<SimpleParticleType> {
+public class SimpleParticleType extends ParticleType<SimpleParticleType> implements ParticleOptions {
     private static final ParticleOptions.Deserializer<SimpleParticleType> DESERIALIZER = new ParticleOptions.Deserializer<SimpleParticleType>() {
         public SimpleParticleType fromCommand(ParticleType<SimpleParticleType> particleType, StringReader stringReader) throws CommandSyntaxException {
             return (SimpleParticleType)particleType;

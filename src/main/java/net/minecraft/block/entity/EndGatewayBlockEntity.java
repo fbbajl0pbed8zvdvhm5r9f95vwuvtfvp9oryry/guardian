@@ -5,6 +5,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -250,7 +251,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(Direction direction) {
-        return this.getBlockState().shouldRenderFace(this.world, this.getPos(), direction);
+        return Block.shouldRender(this.getBlockState(), this.world, this.getPos(), direction);
     }
 
     @Environment(EnvType.CLIENT)

@@ -190,14 +190,14 @@
         {pos: [4, 3, 6], state: "minecraft:air"},
         {pos: [5, 3, 6], state: "minecraft:air"},
         {pos: [6, 3, 6], state: "minecraft:air"},
-        {pos: [3, 2, 0], state: "minecraft:purpur_stairs{half:top,facing:south,shape:straight}"},
+        {pos: [3, 2, 0], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:south}"},
         {pos: [3, 1, 2], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
         {pos: [2, 0, 3], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
-        {pos: [0, 2, 3], state: "minecraft:purpur_stairs{half:top,facing:east,shape:straight}"},
+        {pos: [0, 2, 3], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:east}"},
         {pos: [4, 2, 3], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
-        {pos: [6, 2, 3], state: "minecraft:purpur_stairs{half:top,facing:west,shape:straight}"},
+        {pos: [6, 2, 3], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:west}"},
         {pos: [3, 3, 4], state: "minecraft:purpur_slab{half:bottom,variant:default}"},
-        {pos: [3, 2, 6], state: "minecraft:purpur_stairs{half:top,facing:north,shape:straight}"}
+        {pos: [3, 2, 6], state: "minecraft:purpur_stairs{half:top,shape:straight,facing:north}"}
     ],
     entities: [],
     palette: [
@@ -206,11 +206,11 @@
         "minecraft:purpur_pillar{axis:y}",
         "minecraft:purpur_pillar{axis:z}",
         "minecraft:purpur_pillar{axis:x}",
-        "minecraft:purpur_stairs{half:top,facing:south,shape:straight}",
+        "minecraft:purpur_stairs{half:top,shape:straight,facing:south}",
         "minecraft:purpur_slab{half:bottom,variant:default}",
-        "minecraft:purpur_stairs{half:top,facing:east,shape:straight}",
-        "minecraft:purpur_stairs{half:top,facing:west,shape:straight}",
-        "minecraft:purpur_stairs{half:top,facing:north,shape:straight}"
+        "minecraft:purpur_stairs{half:top,shape:straight,facing:east}",
+        "minecraft:purpur_stairs{half:top,shape:straight,facing:west}",
+        "minecraft:purpur_stairs{half:top,shape:straight,facing:north}"
     ],
     version: 1
 }

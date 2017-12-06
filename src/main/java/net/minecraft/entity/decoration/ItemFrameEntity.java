@@ -112,13 +112,13 @@ public class ItemFrameEntity extends DecorationEntity {
             }
 
             if (bl) {
-                this.dropItem(new ItemStack(Items.ITEM_FRAME), 0.0F);
+                this.dropItem(Items.ITEM_FRAME);
             }
 
             if (!itemStack.isEmpty() && this.random.nextFloat() < this.setDropChance) {
                 itemStack = itemStack.copy();
                 this.removeItem(itemStack);
-                this.dropItem(itemStack, 0.0F);
+                this.dropItem(itemStack);
             }
         }
     }

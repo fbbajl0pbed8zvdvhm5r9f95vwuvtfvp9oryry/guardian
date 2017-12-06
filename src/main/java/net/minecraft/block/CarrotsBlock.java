@@ -3,7 +3,7 @@ package net.minecraft.block;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
@@ -21,12 +21,12 @@ public class CarrotsBlock extends WheatBlock {
     };
 
     @Override
-    protected Item getSeedItem() {
+    protected ItemLike getSeedItem() {
         return Items.CARROT;
     }
 
     @Override
-    protected Item getPlantItem() {
+    protected ItemLike getPlantItem() {
         return Items.CARROT;
     }
 

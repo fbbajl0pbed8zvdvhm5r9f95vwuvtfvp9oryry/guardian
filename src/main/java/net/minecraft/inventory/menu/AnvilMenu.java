@@ -86,20 +86,19 @@ public class AnvilMenu extends InventoryMenu {
 
                     AnvilMenu.this.repairCost = 0;
                     BlockState blockState = world.getBlockState(blockPos);
-                    if (!playerEntity.abilities.creativeMode
-                        && !world.isClient
-                        && Block.isAnvil(blockState.getBlock())
-                        && playerEntity.getRandom().nextFloat() < 0.12F) {
-                        BlockState blockState2 = AnvilBlock.damage(blockState);
-                        if (blockState2 == null) {
-                            world.removeBlock(blockPos);
-                            world.doEvent(1029, blockPos, 0);
+                    if (!world.isClient) {
+                        if (!playerEntity.abilities.creativeMode && Block.isAnvil(blockState.getBlock()) && playerEntity.getRandom().nextFloat() < 0.12F) {
+                            BlockState blockState2 = AnvilBlock.damage(blockState);
+                            if (blockState2 == null) {
+                                world.removeBlock(blockPos);
+                                world.doEvent(1029, blockPos, 0);
+                            } else {
+                                world.setBlockState(blockPos, blockState2, 2);
+                                world.doEvent(1030, blockPos, 0);
+                            }
                         } else {
-                            world.setBlockState(blockPos, blockState2, 2);
                             world.doEvent(1030, blockPos, 0);
                         }
-                    } else if (!world.isClient) {
-                        world.doEvent(1030, blockPos, 0);
                     }
 
                     return itemStack;

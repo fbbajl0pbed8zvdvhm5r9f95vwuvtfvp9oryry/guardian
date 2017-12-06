@@ -59,6 +59,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     private final RecipeBookPage page = new RecipeBookPage();
     private final StackedContents contents = new StackedContents();
     private int inventoryChangedCount;
+    private boolean f_31213007;
 
     public void init(int i, int j, Minecraft minecraft, boolean bl, CraftingInventory craftingInventory) {
         this.minecraft = minecraft;
@@ -320,6 +321,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
+        this.f_31213007 = false;
         if (!this.isGuiOpen() || this.minecraft.player.isSpectator()) {
             return false;
         } else if (i == 256 && !this.isOffset()) {
@@ -329,6 +331,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
             this.m_07291786();
             return true;
         } else if (this.minecraft.options.chatKey.matches(i, j) && !this.searchField.isFocused()) {
+            this.f_31213007 = true;
             this.searchField.setFocused(true);
             return true;
         } else {
@@ -337,8 +340,16 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     }
 
     @Override
+    public boolean keyReleased(int i, int j, int k) {
+        this.f_31213007 = false;
+        return GuiEventListener.super.keyReleased(i, j, k);
+    }
+
+    @Override
     public boolean charTyped(char c, int i) {
-        if (!this.isGuiOpen() || this.minecraft.player.isSpectator()) {
+        if (this.f_31213007) {
+            return false;
+        } else if (!this.isGuiOpen() || this.minecraft.player.isSpectator()) {
             return false;
         } else if (this.searchField.charTyped(c, i)) {
             this.m_07291786();

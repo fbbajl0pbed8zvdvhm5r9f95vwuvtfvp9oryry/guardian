@@ -19,6 +19,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.text.Formatting;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -26,7 +27,19 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer<T extends LivingEntity> extends EntityRenderer<T> {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final DynamicTexture WHITE_TEXTURE = new DynamicTexture(16, 16, false);
+    private static final DynamicTexture WHITE_TEXTURE = Utils.make(() -> {
+        DynamicTexture dynamicTexture = new DynamicTexture(16, 16, false);
+        dynamicTexture.getPixels().untrack();
+
+        for (int i = 0; i < 16; i++) {
+            for (int j = 0; j < 16; j++) {
+                dynamicTexture.getPixels().setPixelRGBA(j, i, -1);
+            }
+        }
+
+        dynamicTexture.upload();
+        return dynamicTexture;
+    });
     protected Model model;
     protected FloatBuffer tintBuffer = MemoryTracker.createFloatBuffer(4);
     protected List<EntityRenderLayer<T>> layers = Lists.newArrayList();
@@ -413,18 +426,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         }
 
         return Minecraft.isDisplayGui() && livingEntity != this.dispatcher.camera && bl && !livingEntity.hasPassengers();
-    }
-
-    static {
-        WHITE_TEXTURE.getPixels().untrack();
-
-        for (int i = 0; i < 16; i++) {
-            for (int j = 0; j < 16; j++) {
-                WHITE_TEXTURE.getPixels().setPixelRGBA(j, i, -1);
-            }
-        }
-
-        WHITE_TEXTURE.upload();
     }
 }
 

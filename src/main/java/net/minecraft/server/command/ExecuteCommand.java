@@ -17,10 +17,11 @@ import java.util.function.BiPredicate;
 import java.util.function.IntFunction;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.AxesArgument;
-import net.minecraft.command.argument.BlockArgument;
 import net.minecraft.command.argument.BlockPosArgument;
+import net.minecraft.command.argument.BlockPredicateArgument;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.NbtPathArgument;
 import net.minecraft.command.argument.ObjectiveArgument;
@@ -291,21 +292,29 @@ public class ExecuteCommand {
                     .then(
                         CommandManager.argument("pos", BlockPosArgument.blockPos())
                             .then(
-                                CommandManager.argument("block", BlockArgument.block())
+                                CommandManager.argument("block", BlockPredicateArgument.blockPredicate())
                                     .redirect(
                                         commandNode,
                                         commandContext -> getSourceOrEmptyForConditionFork(
                                             commandContext,
                                             bl,
-                                            BlockArgument.getBlock(commandContext, "block")
-                                                .m_22988025(commandContext.getSource().getWorld(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"))
+                                            BlockPredicateArgument.getBlockPredicate(commandContext, "block")
+                                                .test(
+                                                    new BlockPointer(
+                                                        commandContext.getSource().getWorld(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), true
+                                                    )
+                                                )
                                         )
                                     )
                                     .executes(
                                         commandContext -> bl
-                                                == BlockArgument.getBlock(commandContext, "block")
-                                                    .m_22988025(
-                                                        commandContext.getSource().getWorld(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos")
+                                                == BlockPredicateArgument.getBlockPredicate(commandContext, "block")
+                                                    .test(
+                                                        new BlockPointer(
+                                                            commandContext.getSource().getWorld(),
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                                            true
+                                                        )
                                                     )
                                             ? 1
                                             : 0

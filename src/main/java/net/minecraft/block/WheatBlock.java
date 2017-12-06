@@ -7,7 +7,7 @@ import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -144,11 +144,11 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         return (world.getActualLight(blockPos) >= 8 || world.hasSkyAccess(blockPos)) && super.canBePlaced(blockState, world, blockPos);
     }
 
-    protected Item getSeedItem() {
+    protected ItemLike getSeedItem() {
         return Items.WHEAT_SEEDS;
     }
 
-    protected Item getPlantItem() {
+    protected ItemLike getPlantItem() {
         return Items.WHEAT;
     }
 
@@ -170,7 +170,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return this.isMaxAge(blockState) ? this.getPlantItem() : this.getSeedItem();
     }
 

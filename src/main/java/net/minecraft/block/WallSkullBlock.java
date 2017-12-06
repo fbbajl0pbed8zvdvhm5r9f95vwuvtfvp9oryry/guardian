@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.block.shape.VoxelShape;
@@ -15,11 +16,18 @@ import net.minecraft.world.WorldView;
 
 public class WallSkullBlock extends SkullBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    protected static final VoxelShape f_74655062 = VoxelShapes.block(0.25, 0.25, 0.5, 0.75, 0.75, 1.0);
-    protected static final VoxelShape f_93936718 = VoxelShapes.block(0.25, 0.25, 0.0, 0.75, 0.75, 0.5);
-    protected static final VoxelShape f_14021435 = VoxelShapes.block(0.5, 0.25, 0.25, 1.0, 0.75, 0.75);
-    protected static final VoxelShape f_15793188 = VoxelShapes.block(0.0, 0.25, 0.25, 0.5, 0.75, 0.75);
-    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(Direction.class);
+    private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
+        ImmutableMap.of(
+            Direction.NORTH,
+            VoxelShapes.block(0.25, 0.25, 0.5, 0.75, 0.75, 1.0),
+            Direction.SOUTH,
+            VoxelShapes.block(0.25, 0.25, 0.0, 0.75, 0.75, 0.5),
+            Direction.EAST,
+            VoxelShapes.block(0.0, 0.25, 0.25, 0.5, 0.75, 0.75),
+            Direction.WEST,
+            VoxelShapes.block(0.5, 0.25, 0.25, 1.0, 0.75, 0.75)
+        )
+    );
 
     protected WallSkullBlock(FloorSkullBlock.Type type) {
         super(type);
@@ -64,13 +72,6 @@ public class WallSkullBlock extends SkullBlock {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING);
-    }
-
-    static {
-        SHAPES.put(Direction.NORTH, f_74655062);
-        SHAPES.put(Direction.SOUTH, f_93936718);
-        SHAPES.put(Direction.EAST, f_15793188);
-        SHAPES.put(Direction.WEST, f_14021435);
     }
 }
 

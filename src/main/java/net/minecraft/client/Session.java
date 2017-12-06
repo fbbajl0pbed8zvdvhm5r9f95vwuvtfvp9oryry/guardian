@@ -1,11 +1,13 @@
 package net.minecraft.client;
 
-import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
 import com.mojang.util.UUIDTypeAdapter;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -54,7 +56,7 @@ public class Session {
         LEGACY("legacy"),
         MOJANG("mojang");
 
-        private static final Map<String, Session.Type> BY_ID = Maps.newHashMap();
+        private static final Map<String, Session.Type> BY_ID = Arrays.stream(values()).collect(Collectors.toMap(type -> type.id, Function.identity()));
         private final String id;
 
         Type(String string) {
@@ -64,12 +66,6 @@ public class Session {
         @Nullable
         public static Session.Type byId(String string) {
             return BY_ID.get(string.toLowerCase(Locale.ROOT));
-        }
-
-        static {
-            for (Session.Type type : values()) {
-                BY_ID.put(type.id, type);
-            }
         }
     }
 }

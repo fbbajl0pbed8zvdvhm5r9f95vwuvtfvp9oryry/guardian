@@ -19,7 +19,7 @@ public class Stat<T> extends ScoreboardCriterion {
         this.value = object;
     }
 
-    protected static <T> String buildName(StatType<T> statType, T object) {
+    public static <T> String buildName(StatType<T> statType, T object) {
         return getName(Stats.BY_KEY.getKey(statType)) + ":" + getName(statType.getRegistry().getKey(object));
     }
 

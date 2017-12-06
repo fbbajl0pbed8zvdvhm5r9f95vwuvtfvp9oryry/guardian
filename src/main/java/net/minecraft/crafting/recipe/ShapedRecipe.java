@@ -11,7 +11,6 @@ import com.google.gson.JsonSyntaxException;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
@@ -244,41 +243,14 @@ public class ShapedRecipe implements Recipe {
                 throw new JsonSyntaxException("Invalid key entry: ' ' is a reserved symbol.");
             }
 
-            map.put(entry.getKey(), ingredientFromJson(entry.getValue()));
+            map.put(entry.getKey(), Ingredient.fromJson(entry.getValue()));
         }
 
         map.put(" ", Ingredient.EMPTY);
         return map;
     }
 
-    public static Ingredient ingredientFromJson(@Nullable JsonElement jsonElement) {
-        if (jsonElement == null || jsonElement.isJsonNull()) {
-            throw new JsonSyntaxException("Item cannot be null");
-        }
-
-        if (jsonElement.isJsonObject()) {
-            return Ingredient.of(stackFromJson(jsonElement.getAsJsonObject(), false));
-        }
-
-        if (!jsonElement.isJsonArray()) {
-            throw new JsonSyntaxException("Expected item to be object or array of objects");
-        }
-
-        JsonArray jsonArray = jsonElement.getAsJsonArray();
-        if (jsonArray.size() == 0) {
-            throw new JsonSyntaxException("Item array cannot be empty, at least one item must be defined");
-        }
-
-        ItemStack[] itemStacks = new ItemStack[jsonArray.size()];
-
-        for (int i = 0; i < jsonArray.size(); i++) {
-            itemStacks[i] = stackFromJson(JsonUtils.asJsonObject(jsonArray.get(i), "item"), false);
-        }
-
-        return Ingredient.of(itemStacks);
-    }
-
-    public static ItemStack stackFromJson(JsonObject jsonObject, boolean bl) {
+    public static ItemStack stackFromJson(JsonObject jsonObject) {
         String string = JsonUtils.getString(jsonObject, "item");
         Item item = Item.REGISTRY.get(new Identifier(string));
         if (item == null) {
@@ -289,7 +261,7 @@ public class ShapedRecipe implements Recipe {
             throw new JsonParseException("Disallowed data tag found");
         }
 
-        int i = bl ? JsonUtils.getIntegerOrDefault(jsonObject, "count", 1) : 1;
+        int i = JsonUtils.getIntegerOrDefault(jsonObject, "count", 1);
         return new ItemStack(item, i);
     }
 
@@ -301,7 +273,7 @@ public class ShapedRecipe implements Recipe {
             int i = strings[0].length();
             int j = strings.length;
             DefaultedList<Ingredient> defaultedList = ShapedRecipe.parsePattern(strings, map, i, j);
-            ItemStack itemStack = ShapedRecipe.stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"), true);
+            ItemStack itemStack = ShapedRecipe.stackFromJson(JsonUtils.getJsonObject(jsonObject, "result"));
             return new ShapedRecipe(identifier, string, i, j, defaultedList, itemStack);
         }
 

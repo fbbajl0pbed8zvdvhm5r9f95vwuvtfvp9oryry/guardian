@@ -167,7 +167,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
             if (blockEntity instanceof ShulkerBoxBlockEntity) {
                 ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
                 if (!shulkerBoxBlockEntity.isCleared() && shulkerBoxBlockEntity.shouldSave()) {
-                    ItemStack itemStack = new ItemStack(Item.byBlock(this));
+                    ItemStack itemStack = new ItemStack(this);
                     itemStack.getOrCreateNbt().put("BlockEntityTag", ((ShulkerBoxBlockEntity)blockEntity).saveNbt(new NbtCompound()));
                     if (shulkerBoxBlockEntity.hasCustomName()) {
                         itemStack.setHoverName(shulkerBoxBlockEntity.getName());
@@ -232,8 +232,8 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return VoxelShapes.empty();
+    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+        return false;
     }
 
     @Override

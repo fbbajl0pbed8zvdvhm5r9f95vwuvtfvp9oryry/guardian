@@ -224,6 +224,7 @@ import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
+import net.minecraft.network.packet.s2c.play.TagsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateAdvancementsS2CPacket;
@@ -245,6 +246,9 @@ import net.minecraft.server.EntityMap;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
+import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.ItemTags;
+import net.minecraft.tag.TagManager;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -277,6 +281,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private boolean hasAchievements;
     private final ClientAdvancements advancements;
     private final ClientSuggestionProvider suggestionProvider = new ClientSuggestionProvider(this);
+    private TagManager tags = new TagManager();
     private final Random random = new Random();
     private CommandDispatcher<SuggestionProvider> commands = new CommandDispatcher<>();
     private final CraftingManager craftingManager = new CraftingManager();
@@ -1439,6 +1444,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void handleTags(TagsS2CPacket tagsS2CPacket) {
+        PacketUtils.ensureOnSameThread(tagsS2CPacket, this, this.minecraft);
+        this.tags = tagsS2CPacket.getTags();
+        if (!this.connection.isLocal()) {
+            BlockTags.reset(this.tags.getBlockTags());
+            ItemTags.reset(this.tags.getItemTags());
+        }
+    }
+
+    @Override
     public void handlePlayerCombat(PlayerCombatS2CPacket playerCombatS2CPacket) {
         PacketUtils.ensureOnSameThread(playerCombatS2CPacket, this, this.minecraft);
         if (playerCombatS2CPacket.event == PlayerCombatS2CPacket.Event.ENTITY_DIED) {
@@ -1791,9 +1806,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         Scoreboard scoreboard = this.world.getScoreboard();
         String string = scoreboardObjectiveS2CPacket.getName();
         if (scoreboardObjectiveS2CPacket.getAction() == 0) {
-            scoreboard.createObjective(string, ScoreboardCriterion.DUMMY, scoreboardObjectiveS2CPacket.getDisplayName());
+            scoreboard.createObjective(string, ScoreboardCriterion.DUMMY, scoreboardObjectiveS2CPacket.getDisplayName())
+                .setRenderType(scoreboardObjectiveS2CPacket.getRenderType());
         } else if (scoreboardObjectiveS2CPacket.getAction() == 1 && scoreboard.containsObjective(string)) {
-            scoreboard.removeObjective(scoreboard.getObjective(string));
+            ScoreboardObjective scoreboardObjective = scoreboard.getObjective(string);
+            if (scoreboardObjectiveS2CPacket.getAction() == 1) {
+                scoreboard.removeObjective(scoreboardObjective);
+            } else if (scoreboardObjectiveS2CPacket.getAction() == 2) {
+                scoreboardObjective.setRenderType(scoreboardObjectiveS2CPacket.getRenderType());
+                scoreboardObjective.setDisplayName(scoreboardObjectiveS2CPacket.getDisplayName());
+            }
         }
     }
 
@@ -2000,6 +2022,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     public ClientWorld getWorld() {
         return this.world;
+    }
+
+    public TagManager getTags() {
+        return this.tags;
     }
 }
 

@@ -14,8 +14,8 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.command.argument.BlockArgument;
 import net.minecraft.command.argument.BlockPosArgument;
+import net.minecraft.command.argument.BlockPredicateArgument;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.handler.CommandManager;
@@ -163,14 +163,14 @@ public class CloneCommand {
                                         .then(
                                             CommandManager.literal("filtered")
                                                 .then(
-                                                    CommandManager.argument("filter", BlockArgument.block())
+                                                    CommandManager.argument("filter", BlockPredicateArgument.blockPredicate())
                                                         .executes(
                                                             commandContext -> clone(
                                                                 commandContext.getSource(),
                                                                 BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
                                                                 BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
                                                                 BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
-                                                                BlockArgument.getBlock(commandContext, "filter"),
+                                                                BlockPredicateArgument.getBlockPredicate(commandContext, "filter"),
                                                                 CloneCommand.Mode.NORMAL
                                                             )
                                                         )
@@ -182,7 +182,7 @@ public class CloneCommand {
                                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
                                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
                                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
-                                                                        BlockArgument.getBlock(commandContext, "filter"),
+                                                                        BlockPredicateArgument.getBlockPredicate(commandContext, "filter"),
                                                                         CloneCommand.Mode.FORCE
                                                                     )
                                                                 )
@@ -195,7 +195,7 @@ public class CloneCommand {
                                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
                                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
                                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
-                                                                        BlockArgument.getBlock(commandContext, "filter"),
+                                                                        BlockPredicateArgument.getBlockPredicate(commandContext, "filter"),
                                                                         CloneCommand.Mode.MOVE
                                                                     )
                                                                 )
@@ -208,7 +208,7 @@ public class CloneCommand {
                                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "begin"),
                                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "end"),
                                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "destination"),
-                                                                        BlockArgument.getBlock(commandContext, "filter"),
+                                                                        BlockPredicateArgument.getBlockPredicate(commandContext, "filter"),
                                                                         CloneCommand.Mode.NORMAL
                                                                     )
                                                                 )

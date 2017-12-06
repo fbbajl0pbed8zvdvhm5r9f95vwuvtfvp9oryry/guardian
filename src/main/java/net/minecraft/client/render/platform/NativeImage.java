@@ -255,8 +255,13 @@ public final class NativeImage implements AutoCloseable {
 
     public void write(String string) throws IOException {
         this.checkAllocated();
-        if (!STBImageWrite.stbi_write_png(string, this.getWidth(), this.getHeight(), 4, MemoryUtil.memByteBuffer(this.pixels, this.size), 0)) {
-            throw new IOException("Could not write image to the PNG file \"" + string + "\": " + STBImage.stbi_failure_reason());
+
+        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+            if (!STBImageWrite.stbi_write_png(
+                memoryStack.UTF8(string, true), this.getWidth(), this.getHeight(), 4, MemoryUtil.memByteBuffer(this.pixels, this.size), 0
+            )) {
+                throw new IOException("Could not write image to the PNG file \"" + string + "\": " + STBImage.stbi_failure_reason());
+            }
         }
     }
 

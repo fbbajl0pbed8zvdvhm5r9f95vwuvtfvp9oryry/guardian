@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -10,20 +9,20 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
-    public static final BooleanProperty NORTH = BooleanProperty.of("north");
-    public static final BooleanProperty EAST = BooleanProperty.of("east");
-    public static final BooleanProperty SOUTH = BooleanProperty.of("south");
-    public static final BooleanProperty WEST = BooleanProperty.of("west");
-    public static final BooleanProperty UP = BooleanProperty.of("up");
-    public static final BooleanProperty DOWN = BooleanProperty.of("down");
-    private static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = Maps.newEnumMap(Direction.class);
+    public static final BooleanProperty NORTH = PipeBlock.NORTH;
+    public static final BooleanProperty EAST = PipeBlock.EAST;
+    public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
+    public static final BooleanProperty WEST = PipeBlock.WEST;
+    public static final BooleanProperty UP = PipeBlock.UP;
+    public static final BooleanProperty DOWN = PipeBlock.DOWN;
+    private static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = PipeBlock.PROPERTIES_BY_DIRECTION;
     @Nullable
     private final Block plant;
 
@@ -39,8 +38,8 @@ public class MushroomBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return this.plant == null ? Items.AIR : Item.byBlock(this.plant);
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return this.plant == null ? Items.AIR : this.plant;
     }
 
     @Override
@@ -84,15 +83,6 @@ public class MushroomBlock extends Block {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, UP, DOWN, NORTH, EAST, SOUTH, WEST);
-    }
-
-    static {
-        PROPERTIES_BY_DIRECTION.put(Direction.NORTH, NORTH);
-        PROPERTIES_BY_DIRECTION.put(Direction.EAST, EAST);
-        PROPERTIES_BY_DIRECTION.put(Direction.SOUTH, SOUTH);
-        PROPERTIES_BY_DIRECTION.put(Direction.WEST, WEST);
-        PROPERTIES_BY_DIRECTION.put(Direction.UP, UP);
-        PROPERTIES_BY_DIRECTION.put(Direction.DOWN, DOWN);
     }
 }
 
