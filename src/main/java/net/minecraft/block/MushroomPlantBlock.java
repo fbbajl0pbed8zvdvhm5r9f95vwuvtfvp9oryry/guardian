@@ -52,15 +52,18 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    protected boolean canBePlacedOn(BlockState blockState) {
-        return blockState.isOpaque();
+    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.isSolidRender(worldView, blockPos);
     }
 
     @Override
     public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        BlockState blockState2 = world.getBlockState(blockPos.down());
+        BlockPos blockPos2 = blockPos.down();
+        BlockState blockState2 = world.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
-        return block != Blocks.MYCELIUM && block != Blocks.PODZOL ? world.getActualLight(blockPos) < 13 && this.canBePlacedOn(blockState2) : true;
+        return block != Blocks.MYCELIUM && block != Blocks.PODZOL
+            ? world.getActualLight(blockPos) < 13 && this.canBePlacedOn(blockState2, world, blockPos2)
+            : true;
     }
 
     public boolean grow(World world, BlockPos blockPos, BlockState blockState, Random random) {

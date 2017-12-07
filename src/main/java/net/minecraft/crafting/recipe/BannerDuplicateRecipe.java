@@ -26,30 +26,28 @@ public class BannerDuplicateRecipe extends CustomRecipe {
         for (int i = 0; i < craftingInventory.getSize(); i++) {
             ItemStack itemStack3 = craftingInventory.getItem(i);
             Item item = itemStack3.getItem();
-            if (!(item instanceof BannerItem)) {
-                return false;
-            }
-
-            BannerItem bannerItem = (BannerItem)item;
-            if (dyeColor == null) {
-                dyeColor = bannerItem.getBaseColor();
-            } else if (dyeColor != bannerItem.getBaseColor()) {
-                return false;
-            }
-
-            boolean bl = BannerBlockEntity.getPatternCount(itemStack3) > 0;
-            if (bl) {
-                if (itemStack != null) {
+            if (item instanceof BannerItem) {
+                BannerItem bannerItem = (BannerItem)item;
+                if (dyeColor == null) {
+                    dyeColor = bannerItem.getBaseColor();
+                } else if (dyeColor != bannerItem.getBaseColor()) {
                     return false;
                 }
 
-                itemStack = itemStack3;
-            } else {
-                if (itemStack2 != null) {
-                    return false;
-                }
+                boolean bl = BannerBlockEntity.getPatternCount(itemStack3) > 0;
+                if (bl) {
+                    if (itemStack != null) {
+                        return false;
+                    }
 
-                itemStack2 = itemStack3;
+                    itemStack = itemStack3;
+                } else {
+                    if (itemStack2 != null) {
+                        return false;
+                    }
+
+                    itemStack2 = itemStack3;
+                }
             }
         }
 

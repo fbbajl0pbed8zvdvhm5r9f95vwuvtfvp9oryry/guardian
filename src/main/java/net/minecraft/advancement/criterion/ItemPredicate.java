@@ -14,18 +14,25 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.ItemTags;
+import net.minecraft.tag.Tag;
 import net.minecraft.util.JsonUtils;
 
 public class ItemPredicate {
     public static final ItemPredicate ANY = new ItemPredicate();
+    @Nullable
+    private final Tag<Item> tag;
+    @Nullable
     private final Item item;
     private final NumberPredicate count;
     private final NumberPredicate durability;
     private final EnchantmentPredicate[] enchantments;
+    @Nullable
     private final Potion potion;
     private final NbtPredicate nbt;
 
     public ItemPredicate() {
+        this.tag = null;
         this.item = null;
         this.potion = null;
         this.count = NumberPredicate.ANY;
@@ -35,6 +42,7 @@ public class ItemPredicate {
     }
 
     public ItemPredicate(
+        @Nullable Tag<Item> tag,
         @Nullable Item item,
         NumberPredicate numberPredicate,
         NumberPredicate numberPredicate2,
@@ -42,6 +50,7 @@ public class ItemPredicate {
         @Nullable Potion potion,
         NbtPredicate nbtPredicate
     ) {
+        this.tag = tag;
         this.item = item;
         this.count = numberPredicate;
         this.durability = numberPredicate2;
@@ -51,6 +60,10 @@ public class ItemPredicate {
     }
 
     public boolean matches(ItemStack itemStack) {
+        if (this.tag != null && !this.tag.contains(itemStack.getItem())) {
+            return false;
+        }
+
         if (this.item != null && itemStack.getItem() != this.item) {
             return false;
         }
@@ -102,18 +115,27 @@ public class ItemPredicate {
                 }
             }
 
+            Tag<Item> tag = null;
+            if (jsonObject.has("tag")) {
+                Identifier identifier2 = new Identifier(JsonUtils.getString(jsonObject, "tag"));
+                tag = ItemTags.getAll().get(identifier2);
+                if (tag == null) {
+                    throw new JsonSyntaxException("Unknown item tag '" + identifier2 + "'");
+                }
+            }
+
             EnchantmentPredicate[] enchantmentPredicates = EnchantmentPredicate.fromJsonArray(jsonObject.get("enchantments"));
             Potion potion = null;
             if (jsonObject.has("potion")) {
-                Identifier identifier2 = new Identifier(JsonUtils.getString(jsonObject, "potion"));
-                if (!Potion.REGISTRY.containsKey(identifier2)) {
-                    throw new JsonSyntaxException("Unknown potion '" + identifier2 + "'");
+                Identifier identifier3 = new Identifier(JsonUtils.getString(jsonObject, "potion"));
+                if (!Potion.REGISTRY.containsKey(identifier3)) {
+                    throw new JsonSyntaxException("Unknown potion '" + identifier3 + "'");
                 }
 
-                potion = Potion.REGISTRY.get(identifier2);
+                potion = Potion.REGISTRY.get(identifier3);
             }
 
-            return new ItemPredicate(item, numberPredicate, numberPredicate2, enchantmentPredicates, potion, nbtPredicate);
+            return new ItemPredicate(tag, item, numberPredicate, numberPredicate2, enchantmentPredicates, potion, nbtPredicate);
         } else {
             return ANY;
         }

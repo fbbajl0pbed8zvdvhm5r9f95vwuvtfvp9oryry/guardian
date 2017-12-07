@@ -43,7 +43,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
             Identifier identifier = blockStateParser.getTag();
             return commandContext -> {
                 Tag<Block> tag = commandContext.getSource().getServer().getTags().getBlockTags().get(identifier);
-                if (tag != null) {
+                if (tag == null) {
                     throw this.UNKNOWN_TAG_EXCEPTION.create(identifier.toString());
                 } else {
                     return new BlockPredicateArgument.TagPredicate(tag, blockStateParser.getNbt());

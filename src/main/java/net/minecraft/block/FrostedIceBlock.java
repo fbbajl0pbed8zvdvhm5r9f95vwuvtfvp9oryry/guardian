@@ -22,7 +22,7 @@ public class FrostedIceBlock extends IceBlock {
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if ((random.nextInt(3) == 0 || this.hasFewerNeighborsThan(world, blockPos))
-            && world.getRawBrightness(blockPos) > 11 - blockState.get(AGE) - blockState.getOpacity()
+            && world.getRawBrightness(blockPos) > 11 - blockState.get(AGE) - blockState.getOpacity(world, blockPos)
             && this.melt(blockState, world, blockPos)) {
             BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 

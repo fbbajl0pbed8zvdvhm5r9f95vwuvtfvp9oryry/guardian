@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
@@ -37,16 +35,10 @@ public class MobSpawnerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.MODEL;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;

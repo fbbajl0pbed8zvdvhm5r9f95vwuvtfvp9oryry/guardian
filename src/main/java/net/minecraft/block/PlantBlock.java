@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -31,7 +29,7 @@ public class PlantBlock extends Block {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
-    protected boolean canBePlacedOn(BlockState blockState) {
+    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return blockState.getBlock() == Blocks.GRASS_BLOCK || Block.isDirt(blockState.getBlock()) || blockState.getBlock() == Blocks.FARMLAND;
     }
 
@@ -44,12 +42,8 @@ public class PlantBlock extends Block {
 
     @Override
     public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        return this.canBePlacedOn(world.getBlockState(blockPos.down()));
-    }
-
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
+        BlockPos blockPos2 = blockPos.down();
+        return this.canBePlacedOn(world.getBlockState(blockPos2), world, blockPos2);
     }
 
     @Override
@@ -57,7 +51,6 @@ public class PlantBlock extends Block {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;

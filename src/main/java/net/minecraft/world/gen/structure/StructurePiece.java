@@ -345,12 +345,13 @@ public abstract class StructurePiece {
         Direction direction = null;
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            BlockState blockState2 = world.getBlockState(blockPos.offset(direction2));
+            BlockPos blockPos2 = blockPos.offset(direction2);
+            BlockState blockState2 = world.getBlockState(blockPos2);
             if (blockState2.getBlock() == Blocks.CHEST) {
                 return blockState;
             }
 
-            if (blockState2.isOpaque()) {
+            if (blockState2.isSolidRender(world, blockPos2)) {
                 if (direction != null) {
                     direction = null;
                     break;
@@ -365,16 +366,20 @@ public abstract class StructurePiece {
         }
 
         Direction direction3 = blockState.get(HorizontalFacingBlock.FACING);
-        if (world.getBlockState(blockPos.offset(direction3)).isOpaque()) {
+        BlockPos blockPos3 = blockPos.offset(direction3);
+        if (world.getBlockState(blockPos3).isSolidRender(world, blockPos3)) {
             direction3 = direction3.getOpposite();
+            blockPos3 = blockPos.offset(direction3);
         }
 
-        if (world.getBlockState(blockPos.offset(direction3)).isOpaque()) {
+        if (world.getBlockState(blockPos3).isSolidRender(world, blockPos3)) {
             direction3 = direction3.clockwiseY();
+            blockPos3 = blockPos.offset(direction3);
         }
 
-        if (world.getBlockState(blockPos.offset(direction3)).isOpaque()) {
+        if (world.getBlockState(blockPos3).isSolidRender(world, blockPos3)) {
             direction3 = direction3.getOpposite();
+            blockPos3 = blockPos.offset(direction3);
         }
 
         return blockState.set(HorizontalFacingBlock.FACING, direction3);

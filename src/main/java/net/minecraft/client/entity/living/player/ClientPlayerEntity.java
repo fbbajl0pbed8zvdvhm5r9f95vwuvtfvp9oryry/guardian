@@ -1,5 +1,6 @@
 package net.minecraft.client.entity.living.player;
 
+import com.google.common.hash.Hashing;
 import com.mojang.authlib.GameProfile;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -99,7 +100,7 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
     }
 
     public static Identifier getSkinTextureLocation(String string) {
-        return new Identifier("skins/" + StringUtils.stripFormatting(string));
+        return new Identifier("skins/" + Hashing.sha1().hashUnencodedChars(StringUtils.stripFormatting(string)));
     }
 
     public String getModelType() {

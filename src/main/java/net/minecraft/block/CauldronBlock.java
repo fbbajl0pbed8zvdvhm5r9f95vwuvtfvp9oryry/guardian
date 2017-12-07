@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
@@ -46,20 +45,14 @@ public class CauldronBlock extends Block {
         return SHAPE;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
         return false;
     }
 
     @Override
     public VoxelShape getInteractionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return INSIDE_SHAPE;
-    }
-
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
     }
 
     @Override

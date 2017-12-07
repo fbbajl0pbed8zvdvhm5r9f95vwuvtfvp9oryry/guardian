@@ -35,7 +35,7 @@ public enum Formatting {
     RESET("RESET", 'r', -1);
 
     private static final Map<String, Formatting> BY_NAME = Arrays.stream(values())
-        .collect(Collectors.toMap(formatting -> formatting.name, formatting -> (Formatting)formatting));
+        .collect(Collectors.toMap(formatting -> condenseName(formatting.name), formatting -> (Formatting)formatting));
     private static final Pattern CODE_PATTERN = Pattern.compile("(?i)§[0-9A-FK-OR]");
     private final String name;
     private final char code;

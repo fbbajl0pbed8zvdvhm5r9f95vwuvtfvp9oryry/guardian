@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -66,11 +64,6 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     @Override
     public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
@@ -149,7 +142,6 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         world.setBlockState(blockPos, blockState.set(AGE, blockState.get(AGE) + 1), 2);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;

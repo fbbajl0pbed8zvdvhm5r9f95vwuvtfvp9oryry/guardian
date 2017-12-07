@@ -1,8 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -188,11 +187,6 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         world.updateNeighborsExcept(blockPos2, this, direction);
     }
 
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
     protected boolean isValidSideInput(BlockState blockState) {
         return blockState.isSignalSource();
     }
@@ -213,15 +207,13 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
 
     protected abstract int getDelay(BlockState blockState);
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
         return true;
     }
 

@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -43,11 +41,6 @@ public class LadderBlock extends Block {
             default:
                 return EAST_SHAPE;
         }
-    }
-
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
     }
 
     @Override
@@ -98,7 +91,6 @@ public class LadderBlock extends Block {
         return null;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;

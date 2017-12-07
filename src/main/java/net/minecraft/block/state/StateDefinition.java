@@ -250,18 +250,13 @@ public class StateDefinition {
         }
 
         @Override
-        public boolean isOpaque() {
-            return this.block.isOpaque(this);
-        }
-
-        @Override
         public boolean canSpawn(Entity entity) {
             return this.block.canSpawn(this, entity);
         }
 
         @Override
-        public int getOpacity() {
-            return this.block.getOpacity(this);
+        public int getOpacity(WorldView worldView, BlockPos blockPos) {
+            return this.block.getOpacity(this, worldView, blockPos);
         }
 
         @Override
@@ -269,15 +264,15 @@ public class StateDefinition {
             return this.block.getLight(this);
         }
 
-        @Override
-        public boolean isAir() {
-            return this.block.isAir(this);
-        }
-
         @Environment(EnvType.CLIENT)
         @Override
         public boolean isTranslucent() {
             return this.block.isTranslucent(this);
+        }
+
+        @Override
+        public boolean isAir() {
+            return this.block.isAir(this);
         }
 
         @Override
@@ -305,15 +300,20 @@ public class StateDefinition {
             return this.block.isCube(this);
         }
 
+        @Environment(EnvType.CLIENT)
+        @Override
+        public boolean hasCustomMiningProgress() {
+            return this.block.hasCustomMiningProgress(this);
+        }
+
         @Override
         public RenderType getRenderType() {
             return this.block.getRenderType(this);
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
-        public boolean hasCustomMiningProgress() {
-            return this.block.hasCustomMiningProgress(this);
+        public boolean blocksAmbientLight() {
+            return this.block.blocksAmbientLight(this);
         }
 
         @Environment(EnvType.CLIENT)
@@ -326,11 +326,6 @@ public class StateDefinition {
         @Override
         public float getAmbientOcclusionLight() {
             return this.block.getAmbientOcclusionLightLevel(this);
-        }
-
-        @Override
-        public boolean blocksAmbientLight() {
-            return this.block.blocksAmbientLight(this);
         }
 
         @Override
@@ -379,19 +374,18 @@ public class StateDefinition {
         }
 
         @Override
-        public boolean isSolidRender() {
-            return this.block.isSolidRender(this);
+        public boolean isSolidRender(WorldView worldView, BlockPos blockPos) {
+            return this.block.isSolidRender(this, worldView, blockPos);
+        }
+
+        @Override
+        public boolean shouldRenderFace(@Nullable BlockState blockState, @Nullable Direction direction) {
+            return this.block.shouldNotRender(this, blockState, direction);
         }
 
         @Override
         public VoxelShape getShape(WorldView worldView, BlockPos blockPos) {
             return this.block.getShape(this, worldView, blockPos);
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
-        public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-            return this.block.shouldNotRender(this, worldView, blockPos, blockState, direction);
         }
 
         @Override
@@ -400,14 +394,13 @@ public class StateDefinition {
         }
 
         @Override
-        public VoxelShape getInteractionShape(WorldView worldView, BlockPos blockPos) {
-            return this.block.getInteractionShape(this, worldView, blockPos);
-        }
-
-        @Environment(EnvType.CLIENT)
-        @Override
         public VoxelShape getOcclusionShape(WorldView worldView, BlockPos blockPos) {
             return this.block.getOcclusionShape(this, worldView, blockPos);
+        }
+
+        @Override
+        public VoxelShape getInteractionShape(WorldView worldView, BlockPos blockPos) {
+            return this.block.getInteractionShape(this, worldView, blockPos);
         }
 
         @Override

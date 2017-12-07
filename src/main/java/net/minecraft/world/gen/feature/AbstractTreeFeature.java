@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -20,24 +21,8 @@ public abstract class AbstractTreeFeature extends Feature {
             || material == Material.LEAVES
             || block == Blocks.GRASS_BLOCK
             || Block.isDirt(block)
-            || block == Blocks.OAK_WOOD
-            || block == Blocks.SPRUCE_WOOD
-            || block == Blocks.BIRCH_WOOD
-            || block == Blocks.JUNGLE_WOOD
-            || block == Blocks.ACACIA_WOOD
-            || block == Blocks.DARK_OAK_WOOD
-            || block == Blocks.OAK_LOG
-            || block == Blocks.SPRUCE_LOG
-            || block == Blocks.BIRCH_LOG
-            || block == Blocks.JUNGLE_LOG
-            || block == Blocks.ACACIA_LOG
-            || block == Blocks.DARK_OAK_LOG
-            || block == Blocks.OAK_SAPLING
-            || block == Blocks.POTTED_CORNFLOWER
-            || block == Blocks.BIRCH_SAPLING
-            || block == Blocks.JUNGLE_SAPLING
-            || block == Blocks.ACACIA_SAPLING
-            || block == Blocks.DARK_OAK_SAPLING
+            || BlockTags.LOGS.contains(block)
+            || BlockTags.SAPLINGS.contains(block)
             || block == Blocks.VINE;
     }
 

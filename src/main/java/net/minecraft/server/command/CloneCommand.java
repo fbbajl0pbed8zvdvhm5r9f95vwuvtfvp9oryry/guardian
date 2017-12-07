@@ -263,7 +263,7 @@ public class CloneCommand {
                                 NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
                                 list2.add(new CloneCommand.ClonedBlock(blockPos6, blockState, nbtCompound));
                                 deque.addLast(blockPos5);
-                            } else if (!blockState.isOpaque() && !blockState.isCube()) {
+                            } else if (!blockState.isSolidRender(serverWorld, blockPos5) && !blockState.isCube()) {
                                 list3.add(new CloneCommand.ClonedBlock(blockPos6, blockState, null));
                                 deque.addFirst(blockPos5);
                             } else {

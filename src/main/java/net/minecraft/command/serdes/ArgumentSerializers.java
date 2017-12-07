@@ -10,6 +10,7 @@ import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.BlockPredicateArgument;
 import net.minecraft.command.argument.ColorArgument;
 import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.FunctionArgument;
 import net.minecraft.command.argument.GameProfileArgument;
 import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.command.argument.ItemArgument;
@@ -92,6 +93,7 @@ public class ArgumentSerializers {
         register(new Identifier("minecraft:item_slot"), SlotArgument.class, new EmptyArgumentSerializer<>(SlotArgument::slot));
         register(new Identifier("minecraft:resource_location"), IdentifierArgument.class, new EmptyArgumentSerializer<>(IdentifierArgument::identifier));
         register(new Identifier("minecraft:mob_effect"), StatusEffectArgument.class, new EmptyArgumentSerializer<>(StatusEffectArgument::effect));
+        register(new Identifier("minecraft:function"), FunctionArgument.class, new EmptyArgumentSerializer<>(FunctionArgument::functions));
     }
 
     @Nullable

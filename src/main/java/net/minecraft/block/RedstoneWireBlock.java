@@ -177,11 +177,6 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean isCube(BlockState blockState) {
         return false;
     }
@@ -462,7 +457,6 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;

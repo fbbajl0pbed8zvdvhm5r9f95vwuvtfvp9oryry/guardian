@@ -26,7 +26,7 @@ public class BuiltInResourcePack extends BuiltInPack {
     protected InputStream openResource(PackType packType, Identifier identifier) {
         if (packType == PackType.CLIENT_RESOURCES) {
             File file = this.assets.getFile(identifier);
-            if (file != null) {
+            if (file != null && file.exists()) {
                 try {
                     return new FileInputStream(file);
                 } catch (FileNotFoundException var5) {
@@ -35,6 +35,20 @@ public class BuiltInResourcePack extends BuiltInPack {
         }
 
         return super.openResource(packType, identifier);
+    }
+
+    @Nullable
+    @Override
+    protected InputStream openResource(String string) {
+        File file = this.assets.getFile(string);
+        if (file != null && file.exists()) {
+            try {
+                return new FileInputStream(file);
+            } catch (FileNotFoundException var4) {
+            }
+        }
+
+        return super.openResource(string);
     }
 }
 

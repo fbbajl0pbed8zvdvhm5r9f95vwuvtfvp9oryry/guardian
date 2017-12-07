@@ -410,9 +410,9 @@ public class ChatScreen extends Screen {
         private final Suggestions suggestions;
         private final String input;
         private int offset;
-        private int current = 0;
+        private int current;
         private Vec2f mousePos = Vec2f.ZERO;
-        private boolean cycle = false;
+        private boolean cycle;
 
         private SuggestionsList(int i, int j, int k, Suggestions suggestions, String string) {
             this.input = string;

@@ -52,7 +52,7 @@ public class AttachedPlantStem extends PlantBlock {
     }
 
     @Override
-    protected boolean canBePlacedOn(BlockState blockState) {
+    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return blockState.getBlock() == Blocks.FARMLAND;
     }
 

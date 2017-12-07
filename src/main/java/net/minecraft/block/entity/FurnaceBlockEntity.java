@@ -251,52 +251,24 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     public static int getFuelTime(ItemStack itemStack) {
         if (itemStack.isEmpty()) {
             return 0;
-        }
-
-        Item item = itemStack.getItem();
-        if (item == Blocks.OAK_SLAB.asItem()
-            || item == Blocks.SPRUCE_SLAB.asItem()
-            || item == Blocks.BIRCH_SLAB.asItem()
-            || item == Blocks.JUNGLE_SLAB.asItem()
-            || item == Blocks.ACACIA_SLAB.asItem()
-            || item == Blocks.DARK_OAK_SLAB.asItem()) {
-            return 150;
-        }
-
-        if (ItemTags.WOOL.contains(item)) {
-            return 100;
-        }
-
-        if (item == Blocks.WHITE_CARPET.asItem()
-            || item == Blocks.ORANGE_CARPET.asItem()
-            || item == Blocks.MAGENTA_CARPET.asItem()
-            || item == Blocks.LIGHT_BLUE_CARPET.asItem()
-            || item == Blocks.YELLOW_CARPET.asItem()
-            || item == Blocks.LIME_CARPET.asItem()
-            || item == Blocks.PINK_CARPET.asItem()
-            || item == Blocks.GRAY_CARPET.asItem()
-            || item == Blocks.LIGHT_GRAY_CARPET.asItem()
-            || item == Blocks.CYAN_CARPET.asItem()
-            || item == Blocks.PURPLE_CARPET.asItem()
-            || item == Blocks.BLUE_CARPET.asItem()
-            || item == Blocks.BROWN_CARPET.asItem()
-            || item == Blocks.GREEN_CARPET.asItem()
-            || item == Blocks.RED_CARPET.asItem()
-            || item == Blocks.BLACK_CARPET.asItem()) {
-            return 67;
-        }
-
-        if (item == Blocks.LADDER.asItem()) {
-            return 300;
-        }
-
-        if (item != Blocks.OAK_BUTTON.asItem()
-            && item != Blocks.SPRUCE_BUTTON.asItem()
-            && item != Blocks.BIRCH_BUTTON.asItem()
-            && item != Blocks.JUNGLE_BUTTON.asItem()
-            && item != Blocks.ACACIA_BUTTON.asItem()
-            && item != Blocks.DARK_OAK_BUTTON.asItem()) {
-            if (Block.byItem(item).defaultState().getMaterial() == Material.WOOD) {
+        } else {
+            Item item = itemStack.getItem();
+            if (item == Blocks.OAK_SLAB.asItem()
+                || item == Blocks.SPRUCE_SLAB.asItem()
+                || item == Blocks.BIRCH_SLAB.asItem()
+                || item == Blocks.JUNGLE_SLAB.asItem()
+                || item == Blocks.ACACIA_SLAB.asItem()
+                || item == Blocks.DARK_OAK_SLAB.asItem()) {
+                return 150;
+            } else if (ItemTags.WOOL.contains(item)) {
+                return 100;
+            } else if (ItemTags.CARPETS.contains(item)) {
+                return 67;
+            } else if (item == Blocks.LADDER.asItem()) {
+                return 300;
+            } else if (ItemTags.BUTTONS.contains(item)) {
+                return 100;
+            } else if (Block.byItem(item).defaultState().getMaterial() == Material.WOOD) {
                 return 300;
             } else if (item == Blocks.COAL_BLOCK.asItem()) {
                 return 16000;
@@ -316,28 +288,15 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                 return 1600;
             } else if (item == Items.LAVA_BUCKET) {
                 return 20000;
-            } else if (item == Blocks.OAK_SAPLING.asItem()
-                || item == Blocks.POTTED_CORNFLOWER.asItem()
-                || item == Blocks.BIRCH_SAPLING.asItem()
-                || item == Blocks.JUNGLE_SAPLING.asItem()
-                || item == Blocks.ACACIA_SAPLING.asItem()
-                || item == Blocks.DARK_OAK_SAPLING.asItem()
-                || item == Items.BOWL) {
+            } else if (ItemTags.SAPLINGS.contains(item)) {
                 return 100;
             } else if (item == Items.BLAZE_ROD) {
                 return 2400;
-            } else if (item == Blocks.WOODEN_DOOR.asItem()
-                || item == Blocks.SPRUCE_DOOR.asItem()
-                || item == Blocks.BIRCH_DOOR.asItem()
-                || item == Blocks.JUNGLE_DOOR.asItem()
-                || item == Blocks.ACACIA_DOOR.asItem()
-                || item == Blocks.DARK_OAK_DOOR.asItem()) {
+            } else if (ItemTags.DOORS.contains(item)) {
                 return 200;
             } else {
                 return item instanceof BoatItem ? 400 : 0;
             }
-        } else {
-            return 100;
         }
     }
 

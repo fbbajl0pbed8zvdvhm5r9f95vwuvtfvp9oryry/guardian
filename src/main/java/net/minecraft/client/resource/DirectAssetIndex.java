@@ -17,5 +17,10 @@ public class DirectAssetIndex extends AssetIndex {
     public File getFile(Identifier identifier) {
         return new File(this.dir, identifier.toString().replace(':', '/'));
     }
+
+    @Override
+    public File getFile(String string) {
+        return new File(this.dir, string);
+    }
 }
 

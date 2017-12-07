@@ -64,7 +64,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
                             int v = u - blockPos.getZ();
                             if (Math.abs(t) != q || Math.abs(v) != q || q <= 0) {
                                 BlockPos blockPos2 = new BlockPos(s, r, u);
-                                if (!world.getBlockState(blockPos2).isOpaque()) {
+                                if (!world.getBlockState(blockPos2).isSolidRender(world, blockPos2)) {
                                     this.setBlockState(world, blockPos2, LEAVES);
                                 }
                             }

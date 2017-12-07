@@ -65,7 +65,7 @@ public class HugeRedMushroomFeature extends Feature {
                         boolean bl6 = bl3 || bl4;
                         if (o >= i || bl5 != bl6) {
                             mutable.set(blockPos).move(r, o, s);
-                            if (!world.getBlockState(mutable).isOpaque()) {
+                            if (!world.getBlockState(mutable).isSolidRender(world, mutable)) {
                                 this.setBlockState(
                                     world,
                                     mutable,
@@ -85,7 +85,7 @@ public class HugeRedMushroomFeature extends Feature {
 
             for (int t = 0; t < i; t++) {
                 mutable.set(blockPos).move(Direction.UP, t);
-                if (!world.getBlockState(mutable).isOpaque()) {
+                if (!world.getBlockState(mutable).isSolidRender(world, mutable)) {
                     this.setBlockState(world, mutable, blockState3);
                 }
             }

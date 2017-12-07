@@ -35,11 +35,6 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return blockState.get(EYE) ? COMBINED_SHAPE : SHAPE;
     }

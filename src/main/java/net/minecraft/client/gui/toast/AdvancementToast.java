@@ -16,7 +16,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class AdvancementToast implements Toast {
     private final Advancement advancement;
-    private boolean hasPlayedSound = false;
+    private boolean hasPlayedSound;
 
     public AdvancementToast(Advancement advancement) {
         this.advancement = advancement;

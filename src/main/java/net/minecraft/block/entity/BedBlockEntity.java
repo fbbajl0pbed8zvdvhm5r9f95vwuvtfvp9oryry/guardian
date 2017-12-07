@@ -7,7 +7,7 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 
 public class BedBlockEntity extends BlockEntity {
-    private DyeColor color = null;
+    private DyeColor color;
 
     public BedBlockEntity() {
     }

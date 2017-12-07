@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
@@ -36,11 +34,6 @@ public abstract class AbstractRailBlock extends Block {
         super(Material.DECORATION, false);
         this.alwaysStraight = bl;
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
-    }
-
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
     }
 
     @Override
@@ -162,7 +155,6 @@ public abstract class AbstractRailBlock extends Block {
         return PistonMoveBehavior.NORMAL;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
@@ -170,8 +162,7 @@ public abstract class AbstractRailBlock extends Block {
 
     @Override
     public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        if (blockState.getBlock() != blockState2.getBlock()) {
-            super.onRemoved(blockState, world, blockPos, blockState2);
+        if (blockState.getBlock() != blockState2.getBlock() && blockState2.getBlock() != Blocks.MOVING_BLOCK) {
             if (blockState.get(this.getShapeProperty()).isAscending()) {
                 world.updateNeighbors(blockPos.up(), this);
             }

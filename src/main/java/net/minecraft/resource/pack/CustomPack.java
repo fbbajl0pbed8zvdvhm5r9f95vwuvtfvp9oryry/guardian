@@ -15,7 +15,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.serializer.ResourceMetadataSerializer;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
-import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -72,16 +71,12 @@ public abstract class CustomPack implements Pack {
     @Nullable
     public static <T> T getMetadataSection(ResourceMetadataSerializer<T> resourceMetadataSerializer, InputStream inputStream) {
         JsonObject jsonObject = null;
-        BufferedReader bufferedReader = null;
 
-        try {
-            bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             jsonObject = new JsonParser().parse(bufferedReader).getAsJsonObject();
-        } catch (RuntimeException runtimeException) {
-            LOGGER.error("Couldn't load " + resourceMetadataSerializer.getName() + " metadata", runtimeException);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't load " + resourceMetadataSerializer.getName() + " metadata", iOException);
             return null;
-        } finally {
-            IOUtils.closeQuietly(bufferedReader);
         }
 
         if (!jsonObject.has(resourceMetadataSerializer.getName())) {

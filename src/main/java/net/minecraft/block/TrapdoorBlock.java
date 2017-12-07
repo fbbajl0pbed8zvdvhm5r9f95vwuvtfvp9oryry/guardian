@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
@@ -60,11 +58,6 @@ public class TrapdoorBlock extends HorizontalFacingBlock {
             case EAST:
                 return EAST_SHAPE;
         }
-    }
-
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
     }
 
     @Override
@@ -142,7 +135,6 @@ public class TrapdoorBlock extends HorizontalFacingBlock {
         return blockState;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;

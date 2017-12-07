@@ -96,11 +96,6 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.MODEL;
     }

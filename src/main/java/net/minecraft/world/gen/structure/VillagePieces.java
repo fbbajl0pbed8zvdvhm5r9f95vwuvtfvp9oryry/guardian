@@ -1747,13 +1747,7 @@ public class VillagePieces {
         protected BlockState getBlockForVariant(BlockState blockState) {
             Block block = blockState.getBlock();
             if (this.variant == 1) {
-                if (block == Blocks.OAK_LOG
-                    || block == Blocks.SPRUCE_LOG
-                    || block == Blocks.BIRCH_LOG
-                    || block == Blocks.JUNGLE_LOG
-                    || block == Blocks.ACACIA_LOG
-                    || block == Blocks.DARK_OAK_LOG
-                    || block == Blocks.COBBLESTONE) {
+                if (BlockTags.LOGS.contains(block) || block == Blocks.COBBLESTONE) {
                     return Blocks.SANDSTONE.defaultState();
                 }
 
@@ -1773,12 +1767,7 @@ public class VillagePieces {
                     return Blocks.SANDSTONE.defaultState();
                 }
             } else if (this.variant == 3) {
-                if (block == Blocks.OAK_LOG
-                    || block == Blocks.SPRUCE_LOG
-                    || block == Blocks.BIRCH_LOG
-                    || block == Blocks.JUNGLE_LOG
-                    || block == Blocks.ACACIA_LOG
-                    || block == Blocks.DARK_OAK_LOG) {
+                if (BlockTags.LOGS.contains(block)) {
                     return Blocks.SPRUCE_LOG.defaultState().set(AbstractLogBlock.AXIS, blockState.get(AbstractLogBlock.AXIS));
                 }
 
@@ -1794,12 +1783,7 @@ public class VillagePieces {
                     return Blocks.SPRUCE_FENCE.defaultState();
                 }
             } else if (this.variant == 2) {
-                if (block == Blocks.OAK_LOG
-                    || block == Blocks.SPRUCE_LOG
-                    || block == Blocks.BIRCH_LOG
-                    || block == Blocks.JUNGLE_LOG
-                    || block == Blocks.ACACIA_LOG
-                    || block == Blocks.DARK_OAK_LOG) {
+                if (BlockTags.LOGS.contains(block)) {
                     return Blocks.ACACIA_LOG.defaultState().set(AbstractLogBlock.AXIS, blockState.get(AbstractLogBlock.AXIS));
                 }
 

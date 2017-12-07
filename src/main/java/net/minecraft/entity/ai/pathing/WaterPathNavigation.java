@@ -54,7 +54,7 @@ public class WaterPathNavigation extends PathNavigation {
 
     @Override
     public boolean isStableDestination(BlockPos blockPos) {
-        return !this.world.getBlockState(blockPos).isOpaque();
+        return !this.world.getBlockState(blockPos).isSolidRender(this.world, blockPos);
     }
 }
 

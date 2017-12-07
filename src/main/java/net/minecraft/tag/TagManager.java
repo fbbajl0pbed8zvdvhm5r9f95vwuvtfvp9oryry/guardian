@@ -7,14 +7,14 @@ import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 
 public class TagManager implements ResourceReloadListener {
-    private final TagCollection<Block> blockTags = new TagCollection<>(Block.REGISTRY, "tags/blocks");
-    private final TagCollection<Item> itemTags = new TagCollection<>(Item.REGISTRY, "tags/items");
+    private final SerializableTagCollection<Block> blockTags = new SerializableTagCollection<>(Block.REGISTRY, "tags/blocks");
+    private final SerializableTagCollection<Item> itemTags = new SerializableTagCollection<>(Item.REGISTRY, "tags/items");
 
-    public TagCollection<Block> getBlockTags() {
+    public SerializableTagCollection<Block> getBlockTags() {
         return this.blockTags;
     }
 
-    public TagCollection<Item> getItemTags() {
+    public SerializableTagCollection<Item> getItemTags() {
         return this.itemTags;
     }
 
@@ -33,14 +33,14 @@ public class TagManager implements ResourceReloadListener {
     }
 
     public void serialize(PacketByteBuf packetByteBuf) {
-        this.blockTags.m_2909272(packetByteBuf);
-        this.itemTags.m_2909272(packetByteBuf);
+        this.blockTags.serialize(packetByteBuf);
+        this.itemTags.serialize(packetByteBuf);
     }
 
     public static TagManager deserialize(PacketByteBuf packetByteBuf) {
         TagManager tagManager = new TagManager();
-        tagManager.getBlockTags().m_6139665(packetByteBuf);
-        tagManager.getItemTags().m_6139665(packetByteBuf);
+        tagManager.getBlockTags().deserialize(packetByteBuf);
+        tagManager.getItemTags().deserialize(packetByteBuf);
         return tagManager;
     }
 }

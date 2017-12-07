@@ -132,6 +132,10 @@ public final class VoxelShapes {
             throw new IllegalArgumentException();
         }
 
+        if (voxelShape == voxelShape2) {
+            return booleanOp.apply(true, true) ? voxelShape : empty();
+        }
+
         boolean bl = booleanOp.apply(true, false);
         boolean bl2 = booleanOp.apply(false, true);
         if (voxelShape.isEmpty()) {
@@ -164,6 +168,10 @@ public final class VoxelShapes {
             throw new IllegalArgumentException();
         }
 
+        if (voxelShape == voxelShape2) {
+            return booleanOp.apply(true, true);
+        }
+
         if (voxelShape.isEmpty()) {
             return booleanOp.apply(false, !voxelShape2.isEmpty());
         }
@@ -175,7 +183,7 @@ public final class VoxelShapes {
         boolean bl = booleanOp.apply(true, false);
         boolean bl2 = booleanOp.apply(false, true);
 
-        for (Direction.Axis axis : Direction.Axis.values()) {
+        for (Direction.Axis axis : AxisCycle.AXES) {
             if (voxelShape.max(axis) < voxelShape2.min(axis) - 1.0E-7) {
                 return bl || bl2;
             }

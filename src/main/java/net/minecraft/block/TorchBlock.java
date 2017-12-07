@@ -29,11 +29,6 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean isCube(BlockState blockState) {
         return false;
     }
@@ -66,7 +61,6 @@ public class TorchBlock extends Block {
         world.addParticle(ParticleTypes.FLAME, d, e, f, 0.0, 0.0, 0.0);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;

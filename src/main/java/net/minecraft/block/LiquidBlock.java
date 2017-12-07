@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -66,11 +67,6 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canRayTrace(BlockState blockState, boolean bl) {
         return bl && blockState.get(LEVEL) == 0;
     }
@@ -95,20 +91,26 @@ public abstract class LiquidBlock extends Block {
         return !bl && blockState.getFaceShape(worldView, blockPos, direction) == FaceShape.SOLID;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
-        return blockState2.getBlock() instanceof LiquidBlock && blockState2.getMaterial() == blockState.getMaterial()
+    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
+        return blockState2 != null && blockState2.getBlock() instanceof LiquidBlock && blockState2.getMaterial() == blockState.getMaterial()
             ? true
-            : super.shouldNotRender(blockState, worldView, blockPos, blockState2, direction);
+            : super.shouldNotRender(blockState, blockState2, direction);
+    }
+
+    @Override
+    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.up());
+        return blockState2.getBlock() instanceof LiquidBlock && blockState2.getMaterial() == blockState.getMaterial() ? VoxelShapes.block() : FULL_LIQUID_SHAPE;
     }
 
     @Environment(EnvType.CLIENT)
     public boolean isNeighboringGap(WorldView worldView, BlockPos blockPos) {
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
-                BlockState blockState = worldView.getBlockState(blockPos.add(i, 0, j));
-                if (blockState.getMaterial() != this.material && !blockState.isOpaque()) {
+                BlockPos blockPos2 = blockPos.add(i, 0, j);
+                BlockState blockState = worldView.getBlockState(blockPos2);
+                if (blockState.getMaterial() != this.material && !blockState.isSolidRender(worldView, blockPos2)) {
                     return true;
                 }
             }
@@ -187,10 +189,8 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        if (blockState2.getBlock() != blockState.getBlock()) {
-            this.checkSpreadCollisions(world, blockPos, blockState);
-        }
+    public BlockLayer getRenderLayer() {
+        return this.material == Material.WATER ? BlockLayer.TRANSLUCENT : BlockLayer.SOLID;
     }
 
     @Environment(EnvType.CLIENT)
@@ -203,12 +203,6 @@ public abstract class LiquidBlock extends Block {
         int m = i >> 16 & 0xFF;
         int n = j >> 16 & 0xFF;
         return (k > l ? k : l) | (m > n ? m : n) << 16;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return this.material == Material.WATER ? BlockLayer.TRANSLUCENT : BlockLayer.SOLID;
     }
 
     @Environment(EnvType.CLIENT)
@@ -237,21 +231,31 @@ public abstract class LiquidBlock extends Block {
             }
         }
 
-        if (this.material == Material.LAVA && world.getBlockState(blockPos.up()).isAir() && !world.getBlockState(blockPos.up()).isSolidRender()) {
-            if (random.nextInt(100) == 0) {
-                double g = d + random.nextFloat();
-                double h = e + 1.0;
-                double j = f + random.nextFloat();
-                world.addParticle(ParticleTypes.LAVA, g, h, j, 0.0, 0.0, 0.0);
-                world.playSound(
-                    g, h, j, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
-                );
-            }
+        if (this.material == Material.LAVA) {
+            BlockPos blockPos2 = blockPos.up();
+            if (world.getBlockState(blockPos2).isAir() && !world.getBlockState(blockPos2).isSolidRender(world, blockPos2)) {
+                if (random.nextInt(100) == 0) {
+                    double g = d + random.nextFloat();
+                    double h = e + 1.0;
+                    double j = f + random.nextFloat();
+                    world.addParticle(ParticleTypes.LAVA, g, h, j, 0.0, 0.0, 0.0);
+                    world.playSound(
+                        g, h, j, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
+                    );
+                }
 
-            if (random.nextInt(200) == 0) {
-                world.playSound(
-                    d, e, f, SoundEvents.BLOCK_LAVA_AMBIENT, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
-                );
+                if (random.nextInt(200) == 0) {
+                    world.playSound(
+                        d,
+                        e,
+                        f,
+                        SoundEvents.BLOCK_LAVA_AMBIENT,
+                        SoundCategory.BLOCKS,
+                        0.2F + random.nextFloat() * 0.2F,
+                        0.9F + random.nextFloat() * 0.15F,
+                        false
+                    );
+                }
             }
         }
 
@@ -274,6 +278,13 @@ public abstract class LiquidBlock extends Block {
     public static float getFlowAngle(WorldView worldView, BlockPos blockPos, Material material, BlockState blockState) {
         Vec3d vec3d = getFlowing(material).getFlow(worldView, blockPos, blockState);
         return vec3d.x == 0.0 && vec3d.z == 0.0 ? -1000.0F : (float)MathHelper.fastAtan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
+    }
+
+    @Override
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState2.getBlock() != blockState.getBlock()) {
+            this.checkSpreadCollisions(world, blockPos, blockState);
+        }
     }
 
     @Override

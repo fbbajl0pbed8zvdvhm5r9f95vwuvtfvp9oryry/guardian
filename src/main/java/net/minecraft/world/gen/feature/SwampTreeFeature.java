@@ -79,7 +79,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                             int t = s - blockPos.getZ();
                             if (Math.abs(r) != p || Math.abs(t) != p || random.nextInt(2) != 0 && o != 0) {
                                 BlockPos blockPos2 = new BlockPos(q, n, s);
-                                if (!world.getBlockState(blockPos2).isOpaque()) {
+                                if (!world.getBlockState(blockPos2).isSolidRender(world, blockPos2)) {
                                     this.setBlockState(world, blockPos2, LEAVES);
                                 }
                             }

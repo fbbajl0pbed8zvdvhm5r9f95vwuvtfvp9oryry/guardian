@@ -49,7 +49,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private InventorySlot slot;
     private boolean f_2020772;
     private CreativeInventoryListener listener;
-    private boolean isMouseButtonDown = false;
+    private boolean isMouseButtonDown;
     private boolean f_9857631;
 
     public CreativeInventoryScreen(PlayerEntity playerEntity) {
