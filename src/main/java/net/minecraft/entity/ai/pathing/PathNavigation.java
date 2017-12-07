@@ -292,7 +292,8 @@ public abstract class PathNavigation {
     protected abstract boolean canMoveDirectly(Vec3d vec3d, Vec3d vec3d2, int i, int j, int k);
 
     public boolean isStableDestination(BlockPos blockPos) {
-        return this.world.getBlockState(blockPos.down()).isOpaque();
+        BlockPos blockPos2 = blockPos.down();
+        return this.world.getBlockState(blockPos2).isSolidRender(this.world, blockPos2);
     }
 
     public NodeEvaluator getNodeEvaluator() {

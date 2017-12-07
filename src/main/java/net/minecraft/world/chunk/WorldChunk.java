@@ -152,7 +152,7 @@ public class WorldChunk {
 
                 for (int l = i + 16; l > 0; l--) {
                     BlockState blockState = this.getBlockState(j, l - 1, k);
-                    if (blockState.getOpacity() != 0) {
+                    if (blockState.getOpacity(this.world, new BlockPos(j, l - 1, k)) != 0) {
                         this.heightMap[k << 4 | j] = l;
                         if (l < this.lowestHeight) {
                             this.lowestHeight = l;
@@ -355,11 +355,11 @@ public class WorldChunk {
     }
 
     public int getOpacity(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getOpacity();
+        return this.getBlockState(blockPos).getOpacity(this.world, blockPos);
     }
 
     private int getOpacity(int i, int j, int k) {
-        return this.getBlockState(i, j, k).getOpacity();
+        return this.getBlockState(i, j, k).getOpacity(this.world, new BlockPos(i, j, k));
     }
 
     public BlockState getBlockState(BlockPos blockPos) {
@@ -445,8 +445,8 @@ public class WorldChunk {
         if (bl) {
             this.populateHeightMap();
         } else {
-            int n = blockState.getOpacity();
-            int o = blockState2.getOpacity();
+            int n = blockState.getOpacity(this.world, blockPos);
+            int o = blockState2.getOpacity(this.world, blockPos);
             if (n > 0) {
                 if (j >= m) {
                     this.updateHeightMap(i, j + 1, k);

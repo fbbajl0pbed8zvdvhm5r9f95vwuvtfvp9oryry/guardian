@@ -79,7 +79,7 @@ public class StructureTemplate {
                         nbtCompound.remove("y");
                         nbtCompound.remove("z");
                         list2.add(new StructureTemplate.StructureBlock(blockPos6, blockState, nbtCompound));
-                    } else if (!blockState.isOpaque() && !blockState.isCube()) {
+                    } else if (!blockState.isSolidRender(world, mutable) && !blockState.isCube()) {
                         list3.add(new StructureTemplate.StructureBlock(blockPos6, blockState, null));
                     } else {
                         list.add(new StructureTemplate.StructureBlock(blockPos6, blockState, null));
@@ -436,7 +436,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList2);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1454);
+        nbtCompound.putInt("DataVersion", 1455);
         return nbtCompound;
     }
 

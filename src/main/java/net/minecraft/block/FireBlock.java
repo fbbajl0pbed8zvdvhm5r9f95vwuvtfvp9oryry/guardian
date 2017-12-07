@@ -89,11 +89,6 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean isCube(BlockState blockState) {
         return false;
     }
@@ -361,14 +356,13 @@ public class FireBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, AGE, NORTH, EAST, SOUTH, WEST, UP);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, AGE, NORTH, EAST, SOUTH, WEST, UP);
     }
 
     @Override

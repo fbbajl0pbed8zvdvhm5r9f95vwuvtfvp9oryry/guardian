@@ -53,11 +53,6 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         return this.defaultState().set(FACING, blockPlaceContext.getFacing().clockwiseY());
     }

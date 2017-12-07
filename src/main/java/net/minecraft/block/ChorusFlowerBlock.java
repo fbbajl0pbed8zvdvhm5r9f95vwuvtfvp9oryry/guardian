@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
@@ -134,11 +132,6 @@ public class ChorusFlowerBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
         if (direction != Direction.UP && !blockState.getOutlineShape(world, blockPos)) {
             world.scheduleTick(blockPos, this, 1);
@@ -190,7 +183,6 @@ public class ChorusFlowerBlock extends Block {
         return ItemStack.EMPTY;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;

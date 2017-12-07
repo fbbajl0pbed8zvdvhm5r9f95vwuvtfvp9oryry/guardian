@@ -1,0 +1,76 @@
+package net.minecraft.command.argument;
+
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.resource.Identifier;
+import net.minecraft.server.command.function.CommandFunction;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.tag.Tag;
+
+public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
+    private static final ParameterizedCommandExceptionType UNKNOWN_FUNCTION_TAG_EXCEPTION = new ParameterizedCommandExceptionType(
+        "arguments.function.tag.unknown", "Unknown function tag '${tag}'", "tag"
+    );
+    private static final ParameterizedCommandExceptionType UNKNOWN_FUNCTION_EXCEPTION = new ParameterizedCommandExceptionType(
+        "arguments.function.unknown", "Unknown function ${value}", "value"
+    );
+
+    public static FunctionArgument functions() {
+        return new FunctionArgument();
+    }
+
+    public <S> FunctionArgument.Result parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+        if (stringReader.canRead() && stringReader.peek() == '#') {
+            stringReader.skip();
+            Identifier identifier = Identifier.parse(stringReader);
+            return commandContext -> {
+                Tag<CommandFunction> tag = ((CommandSourceStack)commandContext.getSource()).getServer().getFunctions().getFunctionTags().get(identifier);
+                if (tag == null) {
+                    throw UNKNOWN_FUNCTION_TAG_EXCEPTION.create(identifier.toString());
+                } else {
+                    return tag.values();
+                }
+            };
+        } else {
+            Identifier identifier2 = Identifier.parse(stringReader);
+            return commandContext -> {
+                CommandFunction commandFunction = ((CommandSourceStack)commandContext.getSource()).getServer().getFunctions().get(identifier2);
+                if (commandFunction == null) {
+                    throw UNKNOWN_FUNCTION_EXCEPTION.create(identifier2.toString());
+                } else {
+                    return Collections.singleton(commandFunction);
+                }
+            };
+        }
+    }
+
+    public static Collection<CommandFunction> getFunctions(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        return commandContext.getArgument(string, FunctionArgument.Result.class).getFunctions(commandContext);
+    }
+
+    @Override
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        ItemParser itemParser = new ItemParser(new StringReader(suggestionsBuilder.getRemaining()), true);
+
+        try {
+            itemParser.parse();
+        } catch (CommandSyntaxException var5) {
+        }
+
+        return itemParser.addSuggestions(suggestionsBuilder);
+    }
+
+    public interface Result {
+        Collection<CommandFunction> getFunctions(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
+    }
+}
+

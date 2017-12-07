@@ -102,6 +102,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     private static final Identifier CLOUDS_LOCATION = new Identifier("textures/environment/clouds.png");
     private static final Identifier END_SKY_LOCATION = new Identifier("textures/environment/end_sky.png");
     private static final Identifier WORLD_BORDER_LOCATION = new Identifier("textures/misc/forcefield.png");
+    public static final Direction[] DIRECTIONS = Direction.values();
     private final Minecraft minecraft;
     private final TextureManager textureManager;
     private final EntityRenderDispatcher entityRenderDispatcher;
@@ -760,7 +761,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 if (bl4 && !bl) {
                     this.compiledChunks.add(renderChunkInfo);
                 } else {
-                    if (bl && this.world.getBlockState(blockPos).isSolidRender()) {
+                    if (bl && this.world.getBlockState(blockPos).isSolidRender(this.world, blockPos)) {
                         bl3 = false;
                     }
 
@@ -789,7 +790,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 Direction direction2 = renderChunkInfo2.sourceDir;
                 this.compiledChunks.add(renderChunkInfo2);
 
-                for (Direction direction3 : Direction.values()) {
+                for (Direction direction3 : DIRECTIONS) {
                     RenderChunk renderChunk4 = this.getNeighborChunk(blockPos2, renderChunk3, direction3);
                     if ((!bl3 || !renderChunkInfo2.hasDirection(direction3.getOpposite()))
                         && (!bl3 || direction2 == null || renderChunk3.getCompiledChunk().isVisible(direction2.getOpposite(), direction3))
@@ -843,7 +844,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         WorldChunk worldChunk = this.world.getChunk(blockPos2);
 
         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos2, blockPos2.add(15, 15, 15))) {
-            if (worldChunk.getBlockState(mutable).isSolidRender()) {
+            if (worldChunk.getBlockState(mutable).isSolidRender(this.world, mutable)) {
                 chunkOcclusionGraph.close(mutable);
             }
         }
@@ -1714,7 +1715,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     GlStateManager.SourceFactor.ONE,
                     GlStateManager.DestFactor.ZERO
                 );
-                GlStateManager.lineWidth(2.5F);
+                GlStateManager.lineWidth(Math.max(2.5F, this.minecraft.window.getWidth() / 1920.0F * 2.5F));
                 GlStateManager.disableTexture();
                 GlStateManager.depthMask(false);
                 GlStateManager.matrixMode(5889);

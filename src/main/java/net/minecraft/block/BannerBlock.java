@@ -34,11 +34,6 @@ public abstract class BannerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canRespawnIn() {
         return true;
     }

@@ -690,7 +690,8 @@ public class BlockModelRenderer {
             }
 
             int db = blockState.getLightColor(worldView, blockPos);
-            if (bitSet.get(0) || !worldView.getBlockState(blockPos.offset(direction)).isSolidRender()) {
+            BlockPos blockPos7 = blockPos.offset(direction);
+            if (bitSet.get(0) || !worldView.getBlockState(blockPos7).isSolidRender(worldView, blockPos7)) {
                 db = blockState.getLightColor(worldView, blockPos.offset(direction));
             }
 

@@ -1,15 +1,13 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable {
     public GrassBlock() {
@@ -51,13 +49,11 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable 
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;

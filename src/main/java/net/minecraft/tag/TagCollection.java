@@ -11,15 +11,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.util.JsonUtils;
-import net.minecraft.util.registry.IdRegistry;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -29,12 +28,14 @@ public class TagCollection<T> {
     private static final Gson GSON = new Gson();
     private static final int EXTENSION_LENGTH = ".json".length();
     private final Map<Identifier, Tag<T>> tags = Maps.newHashMap();
-    private final IdRegistry<Identifier, T> getter;
+    private final Function<Identifier, T> getter;
     private final String dir;
+    private final boolean ordered;
 
-    public TagCollection(IdRegistry<Identifier, T> idRegistry, String string) {
-        this.getter = idRegistry;
+    public TagCollection(Function<Identifier, T> function, String string, boolean bl) {
+        this.getter = function;
         this.dir = string;
+        this.ordered = bl;
     }
 
     public void add(Tag<T> tag) {
@@ -52,7 +53,7 @@ public class TagCollection<T> {
 
     public Tag<T> getOrEmpty(Identifier identifier) {
         Tag<T> tag = this.tags.get(identifier);
-        return tag == null ? new Tag<>(identifier, Collections.emptyList()) : tag;
+        return tag == null ? new Tag<>(identifier, Collections.emptyList(), false) : tag;
     }
 
     public Collection<Identifier> getKeys() {
@@ -77,6 +78,8 @@ public class TagCollection<T> {
     }
 
     public void load(ResourceManager resourceManager) {
+        Map<Identifier, Tag.Builder<T>> map = Maps.newHashMap();
+
         for (Identifier identifier : resourceManager.listResources(this.dir, stringx -> stringx.endsWith(".json"))) {
             String string = identifier.getPath();
             Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(this.dir.length() + 1, string.length() - EXTENSION_LENGTH));
@@ -86,41 +89,22 @@ public class TagCollection<T> {
                 if (jsonObject == null) {
                     LOGGER.error("Couldn't load tag list " + identifier2 + " from " + identifier + " as it's empty or null");
                 } else {
-                    this.add(Tag.m_56493639(this.getter, identifier2, jsonObject));
+                    Tag.Builder<T> builder = map.getOrDefault(identifier2, Tag.Builder.create());
+                    builder.add(Tag.Builder.add(this.getter, jsonObject).m_08713903());
+                    map.put(identifier2, builder);
                 }
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't read tag list " + identifier2 + " from " + identifier, iOException);
             }
         }
-    }
 
-    public void m_76686831(PacketByteBuf packetByteBuf) {
-        packetByteBuf.writeVarInt(this.tags.size());
-
-        for (Entry<Identifier, Tag<T>> entry : this.tags.entrySet()) {
-            packetByteBuf.writeIdentifier(entry.getKey());
-            packetByteBuf.writeVarInt(entry.getValue().values().size());
-
-            for (T object : entry.getValue().values()) {
-                packetByteBuf.writeVarInt(this.getter.getId(object));
-            }
+        for (Entry<Identifier, Tag.Builder<T>> entry : map.entrySet()) {
+            this.add(entry.getValue().setOrdered(this.ordered).build(entry.getKey()));
         }
     }
 
-    public void m_41042709(PacketByteBuf packetByteBuf) {
-        int i = packetByteBuf.readVarInt();
-
-        for (int j = 0; j < i; j++) {
-            Identifier identifier = packetByteBuf.readIdentifier();
-            int k = packetByteBuf.readVarInt();
-            List<T> list = Lists.newArrayList();
-
-            for (int l = 0; l < k; l++) {
-                list.add(this.getter.get(packetByteBuf.readVarInt()));
-            }
-
-            this.tags.put(identifier, new Tag<>(identifier, list));
-        }
+    public Map<Identifier, Tag<T>> getAll() {
+        return this.tags;
     }
 }
 

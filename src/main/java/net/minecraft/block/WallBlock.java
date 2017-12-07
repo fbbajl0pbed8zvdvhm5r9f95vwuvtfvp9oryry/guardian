@@ -43,11 +43,6 @@ public class WallBlock extends PaneBlock {
         return false;
     }
 
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
     private boolean shouldConnectTo(BlockState blockState, FaceShape faceShape) {
         Block block = blockState.getBlock();
         boolean bl = faceShape == FaceShape.MIDDLE_POLE_THICK || faceShape == FaceShape.MIDDLE_POLE && block instanceof FenceGateBlock;

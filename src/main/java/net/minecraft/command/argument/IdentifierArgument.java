@@ -10,7 +10,6 @@ import net.minecraft.advancement.Advancement;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entities;
 import net.minecraft.resource.Identifier;
-import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class IdentifierArgument implements ArgumentType<Identifier> {
@@ -19,9 +18,6 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
     );
     public static final ParameterizedCommandExceptionType UNKNOWN_ADVANCEMENT_EXCEPTION = new ParameterizedCommandExceptionType(
         "advancement.advancementNotFound", "Unknown advancement: ${value}", "value"
-    );
-    public static final ParameterizedCommandExceptionType f_68647912 = new ParameterizedCommandExceptionType(
-        "function.notFound", "Unknown function: ${value}", "value"
     );
     public static final ParameterizedCommandExceptionType UNKNOWN_RECIPE_EXCEPTION = new ParameterizedCommandExceptionType(
         "recipe.notFound", "Unknown recipe: ${value}", "value"
@@ -60,16 +56,6 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
             throw UNKNOWN_ENTITY_EXCEPTION.create(identifier);
         } else {
             return identifier;
-        }
-    }
-
-    public static CommandFunction m_44499310(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        Identifier identifier = commandContext.getArgument(string, Identifier.class);
-        CommandFunction commandFunction = commandContext.getSource().getServer().getFunctions().get(identifier);
-        if (commandFunction == null) {
-            throw f_68647912.create(identifier);
-        } else {
-            return commandFunction;
         }
     }
 

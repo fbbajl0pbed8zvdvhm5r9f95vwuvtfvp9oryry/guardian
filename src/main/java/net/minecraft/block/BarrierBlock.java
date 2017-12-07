@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -8,7 +9,6 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class BarrierBlock extends Block {
     protected BarrierBlock() {
@@ -23,25 +23,19 @@ public class BarrierBlock extends Block {
         return RenderType.INVISIBLE;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
         return false;
-    }
-
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
-    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public float getAmbientOcclusionLightLevel(BlockState blockState) {
         return 1.0F;
+    }
+
+    @Override
+    public void dropItems(BlockState blockState, World world, BlockPos blockPos, float f, int i) {
     }
 }
 

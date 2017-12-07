@@ -17,12 +17,12 @@ public abstract class SpreadingSnowyDirtBlock extends PodzolBlock {
 
     private static boolean canBeGrass(World world, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        return world.getRawBrightness(blockPos2) >= 4 || world.getBlockState(blockPos2).getOpacity() <= 2;
+        return world.getRawBrightness(blockPos2) >= 4 || world.getBlockState(blockPos2).getOpacity(world, blockPos2) <= 2;
     }
 
     private static boolean canSpread(World world, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        return world.getRawBrightness(blockPos2) >= 4 && world.getBlockState(blockPos2).getOpacity() <= 2;
+        return world.getRawBrightness(blockPos2) >= 4 && world.getBlockState(blockPos2).getOpacity(world, blockPos2) <= 2;
     }
 
     @Override

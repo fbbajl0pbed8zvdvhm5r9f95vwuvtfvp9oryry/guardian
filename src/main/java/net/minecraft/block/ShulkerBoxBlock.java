@@ -55,11 +55,6 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean isViewBlocking(BlockState blockState) {
         return true;
     }
@@ -230,9 +225,8 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
             : VoxelShapes.block();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
         return false;
     }
 
@@ -256,6 +250,16 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         }
 
         return itemStack;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DyeColor getColor(Item item) {
+        return getColor(Block.byItem(item));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static DyeColor getColor(Block block) {
+        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : DyeColor.PURPLE;
     }
 
     public static Block byColor(DyeColor dyeColor) {
@@ -296,23 +300,13 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public static DyeColor getColor(Item item) {
-        return getColor(Block.byItem(item));
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static DyeColor getColor(Block block) {
-        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : DyeColor.PURPLE;
+    public static ItemStack getItemForColor(DyeColor dyeColor) {
+        return new ItemStack(byColor(dyeColor));
     }
 
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
-    }
-
-    public static ItemStack getItemForColor(DyeColor dyeColor) {
-        return new ItemStack(byColor(dyeColor));
     }
 
     @Override

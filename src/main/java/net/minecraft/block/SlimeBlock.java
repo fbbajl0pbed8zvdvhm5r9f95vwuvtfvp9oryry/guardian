@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.block.BlockLayer;
@@ -18,7 +16,6 @@ public class SlimeBlock extends TransparentBlock {
         this.slipperiness = 0.8F;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;

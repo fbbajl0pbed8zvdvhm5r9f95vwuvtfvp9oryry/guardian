@@ -10,10 +10,7 @@ import java.util.TreeMap;
 import java.util.Map.Entry;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
-import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
-import net.minecraft.server.command.FunctionCommand;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 
@@ -32,11 +29,6 @@ public class GameRules {
         if (value != null) {
             value.set(string2);
         }
-    }
-
-    public String get(String string) {
-        GameRules.Value value = this.values.get(string);
-        return value != null ? value.get() : "";
     }
 
     public boolean getBoolean(String string) {
@@ -98,7 +90,6 @@ public class GameRules {
         BY_NAME.put("doLimitedCrafting", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
         BY_NAME.put("maxCommandChainLength", new GameRules.GameRule("65536", GameRules.Type.NUMERICAL_VALUE));
         BY_NAME.put("announceAdvancements", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("gameLoopFunction", new GameRules.GameRule("-", GameRules.Type.FUNCTION));
     }
 
     public static class GameRule {
@@ -122,13 +113,7 @@ public class GameRules {
     public enum Type {
         ANY_VALUE(StringArgumentType::greedyString, (commandContext, string) -> commandContext.getArgument(string, String.class)),
         BOOLEAN_VALUE(BoolArgumentType::bool, (commandContext, string) -> commandContext.getArgument(string, Boolean.class).toString()),
-        NUMERICAL_VALUE(IntegerArgumentType::integer, (commandContext, string) -> commandContext.getArgument(string, Integer.class).toString()),
-        FUNCTION(IdentifierArgument::identifier, (commandContext, string) -> commandContext.getArgument(string, Identifier.class).toString()) {
-            @Override
-            public RequiredArgumentBuilder<CommandSourceStack, ?> argument(String string) {
-                return super.argument(string).suggests(FunctionCommand.SUGGESTIONS);
-            }
-        };
+        NUMERICAL_VALUE(IntegerArgumentType::integer, (commandContext, string) -> commandContext.getArgument(string, Integer.class).toString());
 
         private final Supplier<ArgumentType<?>> argument;
         private final BiFunction<CommandContext<CommandSourceStack>, String, String> value;

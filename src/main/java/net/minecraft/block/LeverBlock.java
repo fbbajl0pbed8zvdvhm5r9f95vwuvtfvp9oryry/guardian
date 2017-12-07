@@ -38,11 +38,6 @@ public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean isCube(BlockState blockState) {
         return false;
     }

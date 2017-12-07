@@ -110,7 +110,8 @@ public class RedstoneOreBlock extends Block {
         Random random = world.random;
 
         for (Direction direction : Direction.values()) {
-            if (!world.getBlockState(blockPos.offset(direction)).isSolidRender()) {
+            BlockPos blockPos2 = blockPos.offset(direction);
+            if (!world.getBlockState(blockPos2).isSolidRender(world, blockPos2)) {
                 Direction.Axis axis = direction.getAxis();
                 double e = axis == Direction.Axis.X ? 0.5 + 0.5625 * direction.getOffsetX() : random.nextFloat();
                 double f = axis == Direction.Axis.Y ? 0.5 + 0.5625 * direction.getOffsetY() : random.nextFloat();

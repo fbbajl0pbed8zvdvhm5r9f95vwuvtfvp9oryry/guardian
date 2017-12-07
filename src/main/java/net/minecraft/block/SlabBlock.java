@@ -25,16 +25,12 @@ public class SlabBlock extends Block {
         super(material, mapColor);
         this.setDefaultState(this.defaultState().set(HALF, SlabBlock.Half.BOTTOM));
         this.setOpacity(255);
+        this.useNeighborLight = true;
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, HALF);
-    }
-
-    @Override
-    public boolean isOpaque(BlockState blockState) {
-        return blockState.get(HALF) == SlabBlock.Half.DOUBLE;
     }
 
     @Override
@@ -75,11 +71,6 @@ public class SlabBlock extends Block {
         } else {
             return direction == Direction.DOWN && half == SlabBlock.Half.BOTTOM ? FaceShape.SOLID : FaceShape.UNDEFINED;
         }
-    }
-
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return blockState.get(HALF) == SlabBlock.Half.DOUBLE;
     }
 
     @Nullable

@@ -17,6 +17,7 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -28,6 +29,7 @@ public class LeavesBlock extends Block {
 
     public LeavesBlock() {
         super(Material.LEAVES);
+        this.useNeighborLight = true;
         this.setDefaultState(this.stateDefinition.any().set(CHECK_DECAY, true).set(DECAYABLE, true));
     }
 
@@ -79,25 +81,12 @@ public class LeavesBlock extends Block {
                             for (int s = -4; s <= 4; s++) {
                                 BlockState blockState2 = world.getBlockState(mutable.set(k + q, l + r, m + s));
                                 Block block = blockState2.getBlock();
-                                if (block != Blocks.OAK_LOG
-                                    && block != Blocks.SPRUCE_LOG
-                                    && block != Blocks.BIRCH_LOG
-                                    && block != Blocks.JUNGLE_LOG
-                                    && block != Blocks.ACACIA_LOG
-                                    && block != Blocks.DARK_OAK_LOG
-                                    && block != Blocks.OAK_WOOD
-                                    && block != Blocks.SPRUCE_WOOD
-                                    && block != Blocks.BIRCH_WOOD
-                                    && block != Blocks.JUNGLE_WOOD
-                                    && block != Blocks.ACACIA_WOOD
-                                    && block != Blocks.DARK_OAK_WOOD) {
-                                    if (blockState2.getMaterial() == Material.LEAVES) {
-                                        this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = -2;
-                                    } else {
-                                        this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = -1;
-                                    }
-                                } else {
+                                if (BlockTags.LOGS.contains(block)) {
                                     this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = 0;
+                                } else if (blockState2.getMaterial() == Material.LEAVES) {
+                                    this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = -2;
+                                } else {
+                                    this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = -1;
                                 }
                             }
                         }
@@ -224,25 +213,19 @@ public class LeavesBlock extends Block {
         return blockState.getBlock() == Blocks.JUNGLE_LEAVES ? 40 : 20;
     }
 
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return !culling;
-    }
-
-    @Override
-    public boolean isViewBlocking(BlockState blockState) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public static void setCulling(boolean bl) {
         culling = bl;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return culling ? BlockLayer.CUTOUT_MIPPED : BlockLayer.SOLID;
+    }
+
+    @Override
+    public boolean isViewBlocking(BlockState blockState) {
+        return false;
     }
 
     @Override

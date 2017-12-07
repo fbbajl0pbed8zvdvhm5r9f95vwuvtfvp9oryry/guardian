@@ -1,8 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -68,19 +67,13 @@ public class CactusBlock extends Block {
         return OUTLINE_SHAPE;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
+    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
         return true;
     }
 
     @Override
     public boolean isCube(BlockState blockState) {
-        return false;
-    }
-
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
@@ -112,14 +105,13 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, AGE);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, AGE);
     }
 
     @Override

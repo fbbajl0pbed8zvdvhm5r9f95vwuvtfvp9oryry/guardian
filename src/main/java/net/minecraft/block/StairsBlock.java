@@ -125,11 +125,6 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean isCube(BlockState blockState) {
         return false;
     }
@@ -162,14 +157,13 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public int getTickRate(World world) {
-        return this.baseBlock.getTickRate(world);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public BlockLayer getRenderLayer() {
         return this.baseBlock.getRenderLayer();
+    }
+
+    @Override
+    public int getTickRate(World world) {
+        return this.baseBlock.getTickRate(world);
     }
 
     @Override

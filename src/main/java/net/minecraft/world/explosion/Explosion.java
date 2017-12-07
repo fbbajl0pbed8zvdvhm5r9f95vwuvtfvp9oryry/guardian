@@ -212,7 +212,9 @@ public class Explosion {
 
         if (this.createFire) {
             for (BlockPos blockPos2 : this.damagedBlocks) {
-                if (this.world.getBlockState(blockPos2).isAir() && this.world.getBlockState(blockPos2.down()).isOpaque() && this.random.nextInt(3) == 0) {
+                if (this.world.getBlockState(blockPos2).isAir()
+                    && this.world.getBlockState(blockPos2.down()).isSolidRender(this.world, blockPos2.down())
+                    && this.random.nextInt(3) == 0) {
                     this.world.setBlockState(blockPos2, Blocks.FIRE.defaultState());
                 }
             }

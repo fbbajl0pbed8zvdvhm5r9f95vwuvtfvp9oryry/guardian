@@ -75,6 +75,7 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class World implements WorldView {
     protected static final Logger LOGGER = LogManager.getLogger();
+    private static final Direction[] DIRECTIONS = Direction.values();
     private int seaLevel = 63;
     protected boolean doTicksImmediately;
     public final List<Entity> entities = Lists.newArrayList();
@@ -285,7 +286,7 @@ public abstract class World implements WorldView {
         }
 
         BlockState blockState3 = this.getBlockState(blockPos);
-        if (blockState3.getOpacity() != blockState2.getOpacity() || blockState3.getLight() != blockState2.getLight()) {
+        if (blockState3.getOpacity(this, blockPos) != blockState2.getOpacity(this, blockPos) || blockState3.getLight() != blockState2.getLight()) {
             this.profiler.push("checkLight");
             this.checkLight(blockPos);
             this.profiler.pop();
@@ -458,7 +459,7 @@ public abstract class World implements WorldView {
 
         for (BlockPos var4 = blockPos2.down(); var4.getY() > blockPos.getY(); var4 = var4.down()) {
             BlockState blockState = this.getBlockState(var4);
-            if (blockState.getOpacity() > 0 && !blockState.getMaterial().isLiquid()) {
+            if (blockState.getOpacity(this, var4) > 0 && !blockState.getMaterial().isLiquid()) {
                 return false;
             }
         }
@@ -2033,7 +2034,7 @@ public abstract class World implements WorldView {
 
         BlockState blockState = this.getBlockState(blockPos);
         int i = lightType == LightType.SKY ? 0 : blockState.getLight();
-        int j = blockState.getOpacity();
+        int j = blockState.getOpacity(this, blockPos);
         if (j >= 15 && blockState.getLight() > 0) {
             j = 1;
         }
@@ -2053,7 +2054,7 @@ public abstract class World implements WorldView {
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         try {
-            for (Direction direction : Direction.values()) {
+            for (Direction direction : DIRECTIONS) {
                 pooledMutable.set(blockPos).move(direction);
                 int k = this.getLight(lightType, pooledMutable) - j;
                 if (k > i) {
@@ -2111,7 +2112,7 @@ public abstract class World implements WorldView {
                                 int z = r + direction.getOffsetY();
                                 int ab = s + direction.getOffsetZ();
                                 pooledMutable.set(y, z, ab);
-                                int bb = Math.max(1, this.getBlockState(pooledMutable).getOpacity());
+                                int bb = Math.max(1, this.getBlockState(pooledMutable).getOpacity(this, pooledMutable));
                                 u = this.getLight(lightType, pooledMutable);
                                 if (u == t - bb && j < this.lightPropagation.length) {
                                     this.lightPropagation[j++] = y - m + 32 | z - n + 32 << 6 | ab - o + 32 << 12 | t - bb << 18;

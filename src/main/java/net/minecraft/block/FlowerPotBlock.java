@@ -46,11 +46,6 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.MODEL;
     }
@@ -129,7 +124,6 @@ public class FlowerPotBlock extends Block {
         return world.getBlockState(blockPos.down()).isFullBlock();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;

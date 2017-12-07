@@ -15,6 +15,7 @@ public class ChunkOcclusionGraph {
     private static final int STEP_X = (int)Math.pow(16.0, 0.0);
     private static final int STEP_Y = (int)Math.pow(16.0, 1.0);
     private static final int STEP_Z = (int)Math.pow(16.0, 2.0);
+    private static final Direction[] f_41862502 = Direction.values();
     private final BitSet closed = new BitSet(4096);
     private static final int[] EDGE_POINTS = new int[1352];
     private int empty = 4096;
@@ -63,7 +64,7 @@ public class ChunkOcclusionGraph {
             int j = intPriorityQueue.dequeueInt();
             this.addEdges(j, set);
 
-            for (Direction direction : Direction.values()) {
+            for (Direction direction : f_41862502) {
                 int k = this.offset(j, direction);
                 if (k >= 0 && !this.closed.get(k)) {
                     this.closed.set(k, true);

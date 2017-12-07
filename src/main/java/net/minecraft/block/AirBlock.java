@@ -20,11 +20,6 @@ public class AirBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canRayTrace(BlockState blockState, boolean bl) {
         return false;
     }

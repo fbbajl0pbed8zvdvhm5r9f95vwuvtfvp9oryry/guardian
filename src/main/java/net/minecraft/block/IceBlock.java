@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
@@ -28,7 +26,6 @@ public class IceBlock extends TransparentBlock {
         this.useNeighborLight = false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
@@ -64,7 +61,7 @@ public class IceBlock extends TransparentBlock {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (world.getLight(LightType.BLOCK, blockPos) > 11 - this.defaultState().getOpacity()) {
+        if (world.getLight(LightType.BLOCK, blockPos) > 11 - blockState.getOpacity(world, blockPos)) {
             this.melt(blockState, world, blockPos);
         }
     }

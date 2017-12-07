@@ -46,11 +46,6 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean use(
         BlockState blockState,
         World world,

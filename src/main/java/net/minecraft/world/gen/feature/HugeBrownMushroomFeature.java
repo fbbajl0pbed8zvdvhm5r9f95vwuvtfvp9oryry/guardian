@@ -57,7 +57,7 @@ public class HugeBrownMushroomFeature extends Feature {
                     boolean bl6 = bl3 || bl4;
                     if (!bl5 || !bl6) {
                         mutable.set(blockPos).move(p, i, q);
-                        if (!world.getBlockState(mutable).isOpaque()) {
+                        if (!world.getBlockState(mutable).isSolidRender(world, mutable)) {
                             boolean bl7 = bl || bl6 && p == -2;
                             boolean bl8 = bl2 || bl6 && p == 2;
                             boolean bl9 = bl3 || bl5 && q == -2;
@@ -79,7 +79,7 @@ public class HugeBrownMushroomFeature extends Feature {
 
             for (int r = 0; r < i; r++) {
                 mutable.set(blockPos).move(Direction.UP, r);
-                if (!world.getBlockState(mutable).isOpaque()) {
+                if (!world.getBlockState(mutable).isSolidRender(world, mutable)) {
                     this.setBlockState(world, mutable, blockState3);
                 }
             }

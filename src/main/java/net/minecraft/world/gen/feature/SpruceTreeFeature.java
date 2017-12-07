@@ -70,7 +70,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                             int z = y - blockPos.getZ();
                             if (Math.abs(x) != r || Math.abs(z) != r || r <= 0) {
                                 BlockPos blockPos2 = new BlockPos(w, v, y);
-                                if (!world.getBlockState(blockPos2).isOpaque()) {
+                                if (!world.getBlockState(blockPos2).isSolidRender(world, blockPos2)) {
                                     this.setBlockState(world, blockPos2, LEAVES);
                                 }
                             }

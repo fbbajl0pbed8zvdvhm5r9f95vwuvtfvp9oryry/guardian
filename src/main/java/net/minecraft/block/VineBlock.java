@@ -3,8 +3,6 @@ package net.minecraft.block;
 import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
@@ -74,11 +72,6 @@ public class VineBlock extends Block {
         }
 
         return voxelShape;
-    }
-
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
     }
 
     @Override
@@ -331,7 +324,6 @@ public class VineBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;

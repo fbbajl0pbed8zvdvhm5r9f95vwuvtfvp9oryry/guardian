@@ -101,16 +101,10 @@ public class PortalBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public int getBaseDropCount(BlockState blockState, Random random) {
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.TRANSLUCENT;
@@ -121,11 +115,6 @@ public class PortalBlock extends Block {
         if (!entity.isRiding() && !entity.hasPassengers() && entity.canUsePortals()) {
             entity.onPortalCollision(blockPos);
         }
-    }
-
-    @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return ItemStack.EMPTY;
     }
 
     @Environment(EnvType.CLIENT)
@@ -162,6 +151,11 @@ public class PortalBlock extends Block {
 
             world.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, j);
         }
+    }
+
+    @Override
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return ItemStack.EMPTY;
     }
 
     @Override

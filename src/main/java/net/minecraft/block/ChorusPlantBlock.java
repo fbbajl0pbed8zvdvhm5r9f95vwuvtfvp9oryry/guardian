@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -80,11 +78,6 @@ public class ChorusPlantBlock extends PipeBlock {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
         BlockState blockState2 = world.getBlockState(blockPos.down());
         boolean bl = !world.getBlockState(blockPos.up()).isAir() && !blockState2.isAir();
@@ -108,7 +101,6 @@ public class ChorusPlantBlock extends PipeBlock {
         return block3 == this || block3 == Blocks.END_STONE;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;

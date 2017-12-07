@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
@@ -29,15 +27,9 @@ public class FenceBlock extends PaneBlock {
         this.shapes = this.makeShapes(0.125F, 0.0625F, 1.0F, 0.9375F);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return this.shapes[this.getShapeIndex(blockState)];
-    }
-
-    @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
     }
 
     @Override

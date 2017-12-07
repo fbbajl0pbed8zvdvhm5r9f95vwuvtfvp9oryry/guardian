@@ -29,7 +29,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class BuiltInPack implements Pack {
-    public static Path generatedDir = null;
+    public static Path generatedDir;
     private static final Logger LOGGER = LogManager.getLogger();
     public final Set<String> namespaces;
 
@@ -47,7 +47,7 @@ public class BuiltInPack implements Pack {
                 }
             }
 
-            return BuiltInPack.class.getResourceAsStream("/" + string);
+            return this.openResource("/" + string);
         } else {
             throw new IllegalArgumentException("Root resources can only be filenames, not paths (no / allowed!)");
         }
@@ -138,6 +138,11 @@ public class BuiltInPack implements Pack {
         } catch (IOException iOException) {
             return BuiltInPack.class.getResourceAsStream(string);
         }
+    }
+
+    @Nullable
+    protected InputStream openResource(String string) {
+        return BuiltInPack.class.getResourceAsStream(string);
     }
 
     @Override

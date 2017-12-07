@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -49,24 +48,20 @@ public class IronBarsBlock extends PaneBlock {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean isCube(BlockState blockState) {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, WorldView worldView, BlockPos blockPos, BlockState blockState2, Direction direction) {
-        return direction.getAxis().isHorizontal()
+    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
+        return blockState2 != null
+                && direction != null
+                && direction.getAxis().isHorizontal()
                 && blockState.get(PROPERTIES_BY_DIRECTION.get(direction.getOpposite()))
                 && blockState2.getBlock() == this
                 && blockState2.get(PROPERTIES_BY_DIRECTION.get(direction))
             ? true
-            : super.shouldNotRender(blockState, worldView, blockPos, blockState2, direction);
+            : super.shouldNotRender(blockState, blockState2, direction);
     }
 
     public final boolean shouldConnectTo(BlockState blockState, FaceShape faceShape) {
@@ -98,6 +93,11 @@ public class IronBarsBlock extends PaneBlock {
     }
 
     @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT_MIPPED;
+    }
+
+    @Override
     public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
         switch (blockRotation) {
             case CLOCKWISE_180:
@@ -118,12 +118,6 @@ public class IronBarsBlock extends PaneBlock {
             default:
                 return blockState;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT_MIPPED;
     }
 
     @Override

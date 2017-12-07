@@ -19,6 +19,7 @@ import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.server.command.function.CommandFunction;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.tag.TagCollection;
 import net.minecraft.util.Tickable;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -26,14 +27,15 @@ import org.apache.logging.log4j.Logger;
 
 public class FunctionManager implements Tickable, ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final Identifier TICK_TAG_LOCATION = new Identifier("tick");
     public static final int PATH_PREFIX_LENGTH = "functions/".length();
     public static final int PATH_SUFFIX_LENGTH = ".mcfunction".length();
     private final MinecraftServer server;
     private final Map<Identifier, CommandFunction> customFunctions = Maps.newHashMap();
-    private String name = "-";
-    private CommandFunction gameLoopFunction;
     private final ArrayDeque<FunctionManager.QueuedCommand> queuedCommands = new ArrayDeque<>();
-    private boolean isInFunction = false;
+    private boolean isInFunction;
+    private final TagCollection<CommandFunction> tags = new TagCollection<>(this::get, "tags/functions", true);
+    private final List<CommandFunction> functions = Lists.newArrayList();
 
     public FunctionManager(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
@@ -63,14 +65,8 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
 
     @Override
     public void tick() {
-        String string = this.server.worlds[0].getGameRules().get("gameLoopFunction");
-        if (!string.equals(this.name)) {
-            this.name = string;
-            this.gameLoopFunction = this.get(new Identifier(string));
-        }
-
-        if (this.gameLoopFunction != null) {
-            this.run(this.gameLoopFunction, this.getCommandHandler());
+        for (CommandFunction commandFunction : this.functions) {
+            this.run(commandFunction, this.getCommandHandler());
         }
     }
 
@@ -110,8 +106,8 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
     @Override
     public void reload(ResourceManager resourceManager) {
         this.customFunctions.clear();
-        this.gameLoopFunction = null;
-        this.name = "-";
+        this.functions.clear();
+        this.tags.clear();
         Collection<Identifier> collection = resourceManager.listResources("functions", stringx -> stringx.endsWith(".mcfunction"));
         List<CompletableFuture<CommandFunction>> list = Lists.newArrayList();
 
@@ -129,6 +125,9 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
         if (!this.customFunctions.isEmpty()) {
             LOGGER.info("Loaded " + this.customFunctions.size() + " custom command functions");
         }
+
+        this.tags.load(resourceManager);
+        this.functions.addAll(this.tags.getOrEmpty(TICK_TAG_LOCATION).values());
     }
 
     @Nullable
@@ -152,6 +151,10 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
 
     public CommandSourceStack getCommandHandler() {
         return this.server.createCommandSourceStack().withPermissions(2).silent();
+    }
+
+    public TagCollection<CommandFunction> getFunctionTags() {
+        return this.tags;
     }
 
     public static class QueuedCommand {

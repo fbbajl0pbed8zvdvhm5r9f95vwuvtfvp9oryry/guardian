@@ -63,5 +63,10 @@ public class AssetIndex {
         String string = identifier.toString();
         return this.index.get(string);
     }
+
+    @Nullable
+    public File getFile(String string) {
+        return this.index.get(string);
+    }
 }
 

@@ -37,7 +37,7 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
             Identifier identifier = itemParser.getTag();
             return commandContext -> {
                 Tag<Item> tag = commandContext.getSource().getServer().getTags().getItemTags().get(identifier);
-                if (tag != null) {
+                if (tag == null) {
                     throw this.UNKNOWN_TAG_EXCEPTION.create(identifier.toString());
                 } else {
                     return new ItemPredicateArgument.TagPredicate(tag, itemParser.getNbt());

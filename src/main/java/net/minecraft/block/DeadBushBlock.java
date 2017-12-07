@@ -29,7 +29,7 @@ public class DeadBushBlock extends PlantBlock {
     }
 
     @Override
-    protected boolean canBePlacedOn(BlockState blockState) {
+    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Block block = blockState.getBlock();
         return block == Blocks.SAND
             || block == Blocks.RED_SAND

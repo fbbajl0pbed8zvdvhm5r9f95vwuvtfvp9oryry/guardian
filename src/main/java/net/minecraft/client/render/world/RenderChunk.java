@@ -131,7 +131,7 @@ public class RenderChunk {
             for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
                 BlockState blockState = this.region.getBlockState(mutable);
                 Block block = blockState.getBlock();
-                if (blockState.isSolidRender()) {
+                if (blockState.isSolidRender(this.region, mutable)) {
                     chunkOcclusionGraph.close(mutable);
                 }
 

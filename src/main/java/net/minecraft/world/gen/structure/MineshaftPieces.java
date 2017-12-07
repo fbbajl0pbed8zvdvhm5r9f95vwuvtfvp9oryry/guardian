@@ -388,7 +388,8 @@ public class MineshaftPieces {
 
                 for (int x = 0; x <= m; x++) {
                     BlockState blockState4 = this.getBlockState(world, 1, -1, x, structureBox);
-                    if (!blockState4.isAir() && blockState4.isOpaque()) {
+                    if (!blockState4.isAir()
+                        && blockState4.isSolidRender(world, new BlockPos(this.transformX(1, x), this.transformY(-1), this.transformZ(1, x)))) {
                         float f = this.getLight(world, 1, 0, x, structureBox) > 8 ? 0.9F : 0.7F;
                         this.setBlockStateWithThreshold(world, structureBox, random, f, 1, 0, x, blockState3);
                     }

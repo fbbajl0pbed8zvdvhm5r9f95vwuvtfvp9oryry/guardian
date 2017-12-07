@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import com.google.common.base.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.material.MapColor;
@@ -190,11 +188,6 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
@@ -204,7 +197,6 @@ public class HopperBlock extends BlockWithBlockEntity {
         return InventoryMenu.getAnalogSignal(world.getBlockEntity(blockPos));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT_MIPPED;

@@ -138,11 +138,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public boolean isSolidRender(BlockState blockState) {
-        return false;
-    }
-
-    @Override
     public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
         super.onFallenOn(world, blockPos, entity, f * 0.5F);
     }
@@ -278,14 +273,13 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public RenderType getRenderType(BlockState blockState) {
-        return RenderType.ENTITYBLOCK_ANIMATED;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.ENTITYBLOCK_ANIMATED;
     }
 
     @Override

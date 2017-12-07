@@ -40,7 +40,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
     private int editableColor = 14737632;
     private int uneditableColor = 7368816;
     private boolean visible = true;
-    private String suggestion = null;
+    private String suggestion;
     private BiConsumer<Integer, String> responder;
     private Predicate<String> filter = Predicates.alwaysTrue();
     private BiFunction<String, Integer, String> formatter = (string, integer) -> string;

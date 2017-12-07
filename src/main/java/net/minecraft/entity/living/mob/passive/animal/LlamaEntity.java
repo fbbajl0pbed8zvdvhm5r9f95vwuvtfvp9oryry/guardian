@@ -43,6 +43,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.ItemTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
@@ -314,22 +315,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     @Override
     public boolean isHorseArmor(ItemStack itemStack) {
         Item item = itemStack.getItem();
-        return item == Blocks.WHITE_CARPET.asItem()
-            || item == Blocks.ORANGE_CARPET.asItem()
-            || item == Blocks.MAGENTA_CARPET.asItem()
-            || item == Blocks.LIGHT_BLUE_CARPET.asItem()
-            || item == Blocks.YELLOW_CARPET.asItem()
-            || item == Blocks.LIME_CARPET.asItem()
-            || item == Blocks.PINK_CARPET.asItem()
-            || item == Blocks.GRAY_CARPET.asItem()
-            || item == Blocks.LIGHT_GRAY_CARPET.asItem()
-            || item == Blocks.CYAN_CARPET.asItem()
-            || item == Blocks.PURPLE_CARPET.asItem()
-            || item == Blocks.BLUE_CARPET.asItem()
-            || item == Blocks.BROWN_CARPET.asItem()
-            || item == Blocks.GREEN_CARPET.asItem()
-            || item == Blocks.RED_CARPET.asItem()
-            || item == Blocks.BLACK_CARPET.asItem();
+        return ItemTags.CARPETS.contains(item);
     }
 
     @Override
