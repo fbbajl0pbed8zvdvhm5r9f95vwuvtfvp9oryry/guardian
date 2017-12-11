@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionResult;
@@ -22,7 +23,8 @@ public class DecorationItem extends Item {
         BlockPos blockPos = itemUseContext.getPos();
         Direction direction = itemUseContext.getFace();
         BlockPos blockPos2 = blockPos.offset(direction);
-        if (direction.getAxis() == Direction.Axis.Y) {
+        PlayerEntity playerEntity = itemUseContext.getPlayer();
+        if (playerEntity != null && !this.canPlace(playerEntity, direction, itemUseContext.getItem(), blockPos2)) {
             return InteractionResult.FAIL;
         }
 
@@ -38,6 +40,10 @@ public class DecorationItem extends Item {
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    protected boolean canPlace(PlayerEntity playerEntity, Direction direction, ItemStack itemStack, BlockPos blockPos) {
+        return !direction.getAxis().isVertical() && playerEntity.canUseItemOn(blockPos, direction, itemStack);
     }
 
     @Nullable

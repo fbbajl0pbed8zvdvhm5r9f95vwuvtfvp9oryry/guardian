@@ -106,7 +106,7 @@ public abstract class BlockEntity {
         if (this.world != null) {
             this.blockState = this.world.getBlockState(this.pos);
             this.world.notifyBlockEntityChanged(this.pos, this);
-            if (this.blockState.isAir()) {
+            if (!this.blockState.isAir()) {
                 this.world.updateNeighborComparators(this.pos, this.blockState.getBlock());
             }
         }

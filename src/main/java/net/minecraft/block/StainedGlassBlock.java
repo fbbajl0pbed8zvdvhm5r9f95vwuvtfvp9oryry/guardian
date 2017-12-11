@@ -7,13 +7,19 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.DyeColor;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class StainedGlassBlock extends TransparentBlock {
     private final DyeColor color;
 
     public StainedGlassBlock(DyeColor dyeColor) {
-        super(Material.GLASS, false, dyeColor.getMapColor());
+        super(Material.GLASS, dyeColor.getMapColor());
         this.color = dyeColor;
+    }
+
+    @Override
+    public boolean propagatesSkyLight(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return true;
     }
 
     public DyeColor getColor() {

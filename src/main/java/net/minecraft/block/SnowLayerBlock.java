@@ -51,7 +51,7 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public boolean isFullBlock(BlockState blockState) {
+    public boolean isCube(BlockState blockState) {
         return blockState.get(LAYERS) == 8;
     }
 
@@ -68,11 +68,6 @@ public class SnowLayerBlock extends Block {
     @Override
     public VoxelShape getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return SHAPES[blockState.get(LAYERS) - 1];
-    }
-
-    @Override
-    public boolean isCube(BlockState blockState) {
-        return false;
     }
 
     @Override

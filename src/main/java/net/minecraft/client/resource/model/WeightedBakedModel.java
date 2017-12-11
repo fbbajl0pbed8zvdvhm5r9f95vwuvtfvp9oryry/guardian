@@ -1,8 +1,6 @@
 package net.minecraft.client.resource.model;
 
-import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -28,8 +26,8 @@ public class WeightedBakedModel implements BakedModel {
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random, long l) {
-        return WeightedPicker.pick(this.entries, Math.abs((int)l) % this.totalWeight).model.getQuads(blockState, direction, random, l);
+    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random) {
+        return WeightedPicker.pick(this.entries, Math.abs((int)random.nextLong()) % this.totalWeight).model.getQuads(blockState, direction, random);
     }
 
     @Override
@@ -72,7 +70,6 @@ public class WeightedBakedModel implements BakedModel {
         }
 
         public WeightedBakedModel build() {
-            Collections.sort(this.entries);
             return new WeightedBakedModel(this.entries);
         }
 
@@ -82,21 +79,12 @@ public class WeightedBakedModel implements BakedModel {
     }
 
     @Environment(EnvType.CLIENT)
-    static class ModelEntry extends WeightedPicker.Entry implements Comparable<WeightedBakedModel.ModelEntry> {
+    static class ModelEntry extends WeightedPicker.Entry {
         protected final BakedModel model;
 
         public ModelEntry(BakedModel bakedModel, int i) {
             super(i);
             this.model = bakedModel;
-        }
-
-        public int compareTo(WeightedBakedModel.ModelEntry modelEntry) {
-            return ComparisonChain.start().compare(modelEntry.weight, this.weight).result();
-        }
-
-        @Override
-        public String toString() {
-            return "MyWeighedRandomItem{weight=" + this.weight + ", model=" + this.model + '}';
         }
     }
 }

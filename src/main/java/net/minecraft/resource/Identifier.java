@@ -8,11 +8,14 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.lang.reflect.Type;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.lang3.StringUtils;
 
 public class Identifier implements Comparable<Identifier> {
+    private static final SimpleCommandExceptionType INVALID_IDENTIFIER_EXCEPTION = new SimpleCommandExceptionType("argument.id.invalid", "Invalid ID");
     protected final String namespace;
     protected final String path;
 
@@ -94,7 +97,7 @@ public class Identifier implements Comparable<Identifier> {
         return i;
     }
 
-    public static Identifier parse(StringReader stringReader) {
+    public static Identifier parse(StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
 
         while (stringReader.canRead() && isCharAllowed(stringReader.peek())) {
@@ -102,7 +105,13 @@ public class Identifier implements Comparable<Identifier> {
         }
 
         String string = stringReader.getString().substring(i, stringReader.getCursor());
-        return new Identifier(string);
+
+        try {
+            return new Identifier(string);
+        } catch (IdentifierException identifierException) {
+            stringReader.setCursor(i);
+            throw INVALID_IDENTIFIER_EXCEPTION.createWithContext(stringReader);
+        }
     }
 
     public static boolean isCharAllowed(char c) {

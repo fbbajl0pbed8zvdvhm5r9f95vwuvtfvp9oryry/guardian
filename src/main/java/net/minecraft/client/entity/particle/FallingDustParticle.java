@@ -71,7 +71,7 @@ public class FallingDustParticle extends Particle {
         @Nullable
         public Particle create(BlockParticleOptions blockParticleOptions, World world, double d, double e, double f, double g, double h, double i) {
             BlockState blockState = blockParticleOptions.getBlockState();
-            if (blockState.isAir() && blockState.getRenderType() == RenderType.INVISIBLE) {
+            if (!blockState.isAir() && blockState.getRenderType() == RenderType.INVISIBLE) {
                 return null;
             }
 

@@ -128,7 +128,7 @@ public class EntitySelectorParser {
         }
 
         if (this.yaw != NumberPredicate.ANY) {
-            this.predicate = this.predicate.and(this.buildRotationPredicate(this.yaw, entity -> entity.pitch));
+            this.predicate = this.predicate.and(this.buildRotationPredicate(this.yaw, entity -> entity.yaw));
         }
 
         if (this.xp != NumberPredicate.ANY) {

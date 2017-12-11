@@ -315,7 +315,8 @@ public class MathHelper {
 
     public static long hashCode(int i, int j, int k) {
         long l = i * 3129871 ^ k * 116129781L ^ j;
-        return l * l * 42317861L + l * 11L;
+        l = l * l * 42317861L + l * 11L;
+        return l >> 16;
     }
 
     public static UUID nextUuid(Random random) {

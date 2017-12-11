@@ -668,7 +668,7 @@ public final class ItemStack {
         return this.itemFrame != null;
     }
 
-    public void setItemFrame(ItemFrameEntity itemFrameEntity) {
+    public void setItemFrame(@Nullable ItemFrameEntity itemFrameEntity) {
         this.itemFrame = itemFrameEntity;
     }
 

@@ -1,12 +1,10 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable {
@@ -50,7 +48,7 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable 
     }
 
     @Override
-    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
+    public boolean hasAmbientOcclusion(BlockState blockState) {
         return true;
     }
 

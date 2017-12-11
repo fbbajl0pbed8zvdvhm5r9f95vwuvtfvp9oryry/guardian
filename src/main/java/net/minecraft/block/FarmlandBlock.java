@@ -27,8 +27,11 @@ public class FarmlandBlock extends Block {
         super(Material.DIRT);
         this.setDefaultState(this.stateDefinition.any().set(MOISTURE, 0));
         this.setTicksRandomly(true);
-        this.setOpacity(255);
-        this.useNeighborLight = true;
+    }
+
+    @Override
+    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return worldView.getMaxLight();
     }
 
     @Override

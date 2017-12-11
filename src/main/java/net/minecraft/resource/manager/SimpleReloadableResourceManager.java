@@ -68,6 +68,16 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     }
 
     @Override
+    public List<Resource> getResources(Identifier identifier) throws IOException {
+        ResourceManager resourceManager = this.packs.get(identifier.getNamespace());
+        if (resourceManager != null) {
+            return resourceManager.getResources(identifier);
+        } else {
+            throw new FileNotFoundException(identifier.toString());
+        }
+    }
+
+    @Override
     public Collection<Identifier> listResources(String string, Predicate<String> predicate) {
         Set<Identifier> set = Sets.newHashSet();
 
@@ -78,17 +88,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         List<Identifier> list = Lists.newArrayList(set);
         Collections.sort(list);
         return list;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public List<Resource> getResources(Identifier identifier) throws IOException {
-        ResourceManager resourceManager = this.packs.get(identifier.getNamespace());
-        if (resourceManager != null) {
-            return resourceManager.getResources(identifier);
-        } else {
-            throw new FileNotFoundException(identifier.toString());
-        }
     }
 
     private void clear() {

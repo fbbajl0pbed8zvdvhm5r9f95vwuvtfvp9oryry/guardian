@@ -407,7 +407,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     @Override
-    public boolean canPushItem(int i, ItemStack itemStack, Direction direction) {
+    public boolean canPushItem(int i, ItemStack itemStack, @Nullable Direction direction) {
         return false;
     }
 

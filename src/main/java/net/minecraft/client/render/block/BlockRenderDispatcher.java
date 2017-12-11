@@ -42,8 +42,8 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
             BakedModel bakedModel = this.modelShaper.getModel(blockState);
             long l = MathHelper.hashCode(blockPos);
             this.random.setSeed(l);
-            BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, this.random, l).build();
-            this.random.setSeed(MathHelper.hashCode(blockPos));
+            BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, this.random).build();
+            this.random.setSeed(l);
             this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true, this.random);
         }
     }

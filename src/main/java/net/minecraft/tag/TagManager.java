@@ -7,8 +7,8 @@ import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 
 public class TagManager implements ResourceReloadListener {
-    private final SerializableTagCollection<Block> blockTags = new SerializableTagCollection<>(Block.REGISTRY, "tags/blocks");
-    private final SerializableTagCollection<Item> itemTags = new SerializableTagCollection<>(Item.REGISTRY, "tags/items");
+    private final SerializableTagCollection<Block> blockTags = new SerializableTagCollection<>(Block.REGISTRY, "tags/blocks", "block");
+    private final SerializableTagCollection<Item> itemTags = new SerializableTagCollection<>(Item.REGISTRY, "tags/items", "item");
 
     public SerializableTagCollection<Block> getBlockTags() {
         return this.blockTags;

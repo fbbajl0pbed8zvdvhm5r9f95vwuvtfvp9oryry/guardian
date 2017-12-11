@@ -56,19 +56,8 @@ public class SimpleResource implements Resource {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (!(object instanceof SimpleResource)) {
-            return false;
-        } else {
-            SimpleResource simpleResource = (SimpleResource)object;
-            if (this.location != null ? this.location.equals(simpleResource.location) : simpleResource.location == null) {
-                return this.sourceName != null ? this.sourceName.equals(simpleResource.sourceName) : simpleResource.sourceName == null;
-            } else {
-                return false;
-            }
-        }
+    public String getSourceName() {
+        return this.sourceName;
     }
 
     @Environment(EnvType.CLIENT)
@@ -105,10 +94,20 @@ public class SimpleResource implements Resource {
         return resourceMetadataSerializer.deserialize(JsonUtils.getJsonObject(this.metadataJson, string));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public String getSourceName() {
-        return this.sourceName;
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        } else if (!(object instanceof SimpleResource)) {
+            return false;
+        } else {
+            SimpleResource simpleResource = (SimpleResource)object;
+            if (this.location != null ? this.location.equals(simpleResource.location) : simpleResource.location == null) {
+                return this.sourceName != null ? this.sourceName.equals(simpleResource.sourceName) : simpleResource.sourceName == null;
+            } else {
+                return false;
+            }
+        }
     }
 
     @Override

@@ -12,6 +12,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUseContext;
+import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -145,6 +146,7 @@ public class ServerPlayerInteractionManager {
                 this.target = blockPos;
                 int i = (int)(f * 10.0F);
                 this.world.updateBlockMiningProgress(this.player.getNetworkId(), blockPos, i);
+                this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(this.world, blockPos));
                 this.prevMiningProgress = i;
             }
         }

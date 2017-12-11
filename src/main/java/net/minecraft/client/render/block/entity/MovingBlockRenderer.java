@@ -50,7 +50,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
             World world = this.getWorld();
             if (blockState.getBlock() == Blocks.PISTON_HEAD && movingBlockEntity.getProgress(g) <= 0.25F) {
                 blockState = blockState.set(PistonHeadBlock.SHORT, true);
-                this.renderBlock(blockPos, blockState, bufferBuilder, world, true);
+                this.renderBlock(blockPos, blockState, bufferBuilder, world, false);
             } else if (movingBlockEntity.isSource() && !movingBlockEntity.isExtending()) {
                 PistonHeadBlock.Type type = blockState.getBlock() == Blocks.STICKY_PISTON ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT;
                 BlockState blockState2 = Blocks.PISTON_HEAD
@@ -58,10 +58,11 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
                     .set(PistonHeadBlock.TYPE, type)
                     .set(PistonHeadBlock.FACING, blockState.get(PistonBaseBlock.FACING));
                 blockState2 = blockState2.set(PistonHeadBlock.SHORT, movingBlockEntity.getProgress(g) >= 0.5F);
-                this.renderBlock(blockPos, blockState2, bufferBuilder, world, true);
-                bufferBuilder.offset(d - blockPos.getX(), e - blockPos.getY(), f - blockPos.getZ());
+                this.renderBlock(blockPos, blockState2, bufferBuilder, world, false);
+                BlockPos blockPos2 = blockPos.offset(movingBlockEntity.getMoveDirection());
+                bufferBuilder.offset(d - blockPos2.getX(), e - blockPos2.getY(), f - blockPos2.getZ());
                 blockState = blockState.set(PistonBaseBlock.EXTENDED, true);
-                this.renderBlock(blockPos, blockState, bufferBuilder, world, true);
+                this.renderBlock(blockPos2, blockState, bufferBuilder, world, true);
             } else {
                 this.renderBlock(blockPos, blockState, bufferBuilder, world, false);
             }

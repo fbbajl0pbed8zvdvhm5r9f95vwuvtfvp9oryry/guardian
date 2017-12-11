@@ -255,6 +255,11 @@ public class StateDefinition {
         }
 
         @Override
+        public boolean propagatesSkyLight(WorldView worldView, BlockPos blockPos) {
+            return this.block.propagatesSkyLight(this, worldView, blockPos);
+        }
+
+        @Override
         public int getOpacity(WorldView worldView, BlockPos blockPos) {
             return this.block.getOpacity(this, worldView, blockPos);
         }
@@ -264,20 +269,14 @@ public class StateDefinition {
             return this.block.getLight(this);
         }
 
-        @Environment(EnvType.CLIENT)
-        @Override
-        public boolean isTranslucent() {
-            return this.block.isTranslucent(this);
-        }
-
         @Override
         public boolean isAir() {
             return this.block.isAir(this);
         }
 
         @Override
-        public boolean usesNeighborLight() {
-            return this.block.usesNeighborLight(this);
+        public boolean usesNeighborLight(WorldView worldView, BlockPos blockPos) {
+            return this.block.usesNeighborLight(this, worldView, blockPos);
         }
 
         @Override
@@ -300,20 +299,15 @@ public class StateDefinition {
             return this.block.isCube(this);
         }
 
-        @Environment(EnvType.CLIENT)
-        @Override
-        public boolean hasCustomMiningProgress() {
-            return this.block.hasCustomMiningProgress(this);
-        }
-
         @Override
         public RenderType getRenderType() {
             return this.block.getRenderType(this);
         }
 
+        @Environment(EnvType.CLIENT)
         @Override
-        public boolean blocksAmbientLight() {
-            return this.block.blocksAmbientLight(this);
+        public boolean hasCustomMiningProgress() {
+            return this.block.hasCustomMiningProgress(this);
         }
 
         @Environment(EnvType.CLIENT)
@@ -326,6 +320,11 @@ public class StateDefinition {
         @Override
         public float getAmbientOcclusionLight() {
             return this.block.getAmbientOcclusionLightLevel(this);
+        }
+
+        @Override
+        public boolean blocksAmbientLight() {
+            return this.block.blocksAmbientLight(this);
         }
 
         @Override
@@ -379,7 +378,13 @@ public class StateDefinition {
         }
 
         @Override
-        public boolean shouldRenderFace(@Nullable BlockState blockState, @Nullable Direction direction) {
+        public boolean isTranslucent() {
+            return this.block.hasAmbientOcclusion(this);
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public boolean shouldRenderFace(BlockState blockState, Direction direction) {
             return this.block.shouldNotRender(this, blockState, direction);
         }
 

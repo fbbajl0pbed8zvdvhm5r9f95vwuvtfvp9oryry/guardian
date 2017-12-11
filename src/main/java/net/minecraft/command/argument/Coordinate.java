@@ -5,7 +5,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 
 public class Coordinate {
-    public static final Coordinate f_46086416 = new Coordinate(true, 0.0);
     public static final SimpleCommandExceptionType NOT_DOUBLE_EXCEPTION = new SimpleCommandExceptionType("argument.pos.missing.double", "Expected a coordinate");
     public static final SimpleCommandExceptionType NOT_INT_EXCEPTION = new SimpleCommandExceptionType("argument.pos.missing.int", "Expected a block position");
     private final boolean relative;
@@ -21,6 +20,10 @@ public class Coordinate {
     }
 
     public static Coordinate parseDouble(StringReader stringReader, boolean bl) throws CommandSyntaxException {
+        if (stringReader.canRead() && stringReader.peek() == '^') {
+            throw Vec3dArgument.MIXED_TYPE_EXCEPTION.createWithContext(stringReader);
+        }
+
         if (!stringReader.canRead()) {
             throw NOT_DOUBLE_EXCEPTION.createWithContext(stringReader);
         }
@@ -41,6 +44,10 @@ public class Coordinate {
     }
 
     public static Coordinate parseInt(StringReader stringReader) throws CommandSyntaxException {
+        if (stringReader.canRead() && stringReader.peek() == '^') {
+            throw Vec3dArgument.MIXED_TYPE_EXCEPTION.createWithContext(stringReader);
+        }
+
         if (!stringReader.canRead()) {
             throw NOT_INT_EXCEPTION.createWithContext(stringReader);
         }

@@ -54,7 +54,7 @@ public class ObserverBlock extends FacingBlock {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        if (blockState.get(FACING) == direction) {
+        if (blockState.get(FACING) == direction && !blockState.get(POWERED)) {
             this.update(blockState, world, blockPos);
         }
 

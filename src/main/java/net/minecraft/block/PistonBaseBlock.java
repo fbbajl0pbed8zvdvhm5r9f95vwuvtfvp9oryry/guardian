@@ -297,7 +297,7 @@ public class PistonBaseBlock extends FacingBlock {
             BlockState blockState2 = world.getBlockState(blockPos5);
             blockPos5 = blockPos5.offset(direction2);
             set.remove(blockPos5);
-            world.setBlockState(blockPos5, Blocks.MOVING_BLOCK.defaultState().set(FACING, direction), 4);
+            world.setBlockState(blockPos5, Blocks.MOVING_BLOCK.defaultState().set(FACING, direction), 20);
             world.setBlockEntity(blockPos5, MovingBlock.createMovingBlockEntity(list2.get(l), direction, bl, false));
             blockStates[--j] = blockState2;
         }
@@ -309,12 +309,13 @@ public class PistonBaseBlock extends FacingBlock {
                 .defaultState()
                 .set(MovingBlock.FACING, direction)
                 .set(MovingBlock.TYPE, this.sticky ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT);
+            set.remove(blockPos2);
             world.setBlockState(blockPos2, blockState4, 4);
             world.setBlockEntity(blockPos2, MovingBlock.createMovingBlockEntity(blockState3, direction, true, true));
         }
 
         for (BlockPos blockPos6 : set) {
-            world.setBlockState(blockPos6, Blocks.AIR.defaultState(), 2);
+            world.setBlockState(blockPos6, Blocks.AIR.defaultState(), 18);
         }
 
         for (int m = list3.size() - 1; m >= 0; m--) {

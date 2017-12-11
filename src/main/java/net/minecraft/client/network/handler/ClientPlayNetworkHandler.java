@@ -362,7 +362,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 addEntityS2CPacket.getVelocityZ() / 8000.0
             );
         } else if (addEntityS2CPacket.getType() == 71) {
-            entity = new ItemFrameEntity(this.world, new BlockPos(d, e, f), Direction.byIdHorizontal(addEntityS2CPacket.getData()));
+            entity = new ItemFrameEntity(this.world, new BlockPos(d, e, f), Direction.byId(addEntityS2CPacket.getData()));
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 77) {
             entity = new LeadKnotEntity(this.world, new BlockPos(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f)));

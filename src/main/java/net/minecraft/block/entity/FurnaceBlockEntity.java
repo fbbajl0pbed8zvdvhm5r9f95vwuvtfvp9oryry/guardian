@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -266,7 +267,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                 return 67;
             } else if (item == Blocks.LADDER.asItem()) {
                 return 300;
-            } else if (ItemTags.BUTTONS.contains(item)) {
+            } else if (ItemTags.WOODEN_BUTTONS.contains(item)) {
                 return 100;
             } else if (Block.byItem(item).defaultState().getMaterial() == Material.WOOD) {
                 return 300;
@@ -292,7 +293,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                 return 100;
             } else if (item == Items.BLAZE_ROD) {
                 return 2400;
-            } else if (ItemTags.DOORS.contains(item)) {
+            } else if (ItemTags.WOODEN_DOORS.contains(item)) {
                 return 200;
             } else {
                 return item instanceof BoatItem ? 400 : 0;
@@ -343,7 +344,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     }
 
     @Override
-    public boolean canPushItem(int i, ItemStack itemStack, Direction direction) {
+    public boolean canPushItem(int i, ItemStack itemStack, @Nullable Direction direction) {
         return this.isItemAllowed(i, itemStack);
     }
 

@@ -1,5 +1,6 @@
 package net.minecraft.command.argument;
 
+import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -7,7 +8,6 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
 public class GlobalCoordinates implements Coordinates {
-    public static GlobalCoordinates f_85193797 = new GlobalCoordinates(Coordinate.f_46086416, Coordinate.f_46086416, Coordinate.f_46086416);
     private final Coordinate x;
     private final Coordinate y;
     private final Coordinate z;
@@ -44,6 +44,46 @@ public class GlobalCoordinates implements Coordinates {
             } else {
                 return !this.y.equals(globalCoordinates.y) ? false : this.z.equals(globalCoordinates.z);
             }
+        }
+    }
+
+    public static GlobalCoordinates parseInt(StringReader stringReader) throws CommandSyntaxException {
+        int i = stringReader.getCursor();
+        Coordinate coordinate = Coordinate.parseInt(stringReader);
+        if (stringReader.canRead() && stringReader.peek() == ' ') {
+            stringReader.skip();
+            Coordinate coordinate2 = Coordinate.parseInt(stringReader);
+            if (stringReader.canRead() && stringReader.peek() == ' ') {
+                stringReader.skip();
+                Coordinate coordinate3 = Coordinate.parseInt(stringReader);
+                return new GlobalCoordinates(coordinate, coordinate2, coordinate3);
+            } else {
+                stringReader.setCursor(i);
+                throw Vec3dArgument.INCOMPLETE_EXCEPTION.createWithContext(stringReader);
+            }
+        } else {
+            stringReader.setCursor(i);
+            throw Vec3dArgument.INCOMPLETE_EXCEPTION.createWithContext(stringReader);
+        }
+    }
+
+    public static GlobalCoordinates parseDouble(StringReader stringReader, boolean bl) throws CommandSyntaxException {
+        int i = stringReader.getCursor();
+        Coordinate coordinate = Coordinate.parseDouble(stringReader, bl);
+        if (stringReader.canRead() && stringReader.peek() == ' ') {
+            stringReader.skip();
+            Coordinate coordinate2 = Coordinate.parseDouble(stringReader, bl);
+            if (stringReader.canRead() && stringReader.peek() == ' ') {
+                stringReader.skip();
+                Coordinate coordinate3 = Coordinate.parseDouble(stringReader, bl);
+                return new GlobalCoordinates(coordinate, coordinate2, coordinate3);
+            } else {
+                stringReader.setCursor(i);
+                throw Vec3dArgument.INCOMPLETE_EXCEPTION.createWithContext(stringReader);
+            }
+        } else {
+            stringReader.setCursor(i);
+            throw Vec3dArgument.INCOMPLETE_EXCEPTION.createWithContext(stringReader);
         }
     }
 

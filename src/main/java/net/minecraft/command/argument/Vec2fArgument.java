@@ -24,7 +24,7 @@ public class Vec2fArgument implements ArgumentType<Coordinates> {
         return new Vec2fArgument(true);
     }
 
-    public static Vec2f getVec2f(CommandContext<CommandSourceStack> commandContext, String string) {
+    public static Vec2f getVec2f(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         Vec3d vec3d = commandContext.getArgument(string, Coordinates.class).getPosition(commandContext.getSource());
         return new Vec2f((float)vec3d.x, (float)vec3d.z);
     }

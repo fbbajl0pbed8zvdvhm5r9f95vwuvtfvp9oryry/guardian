@@ -1047,13 +1047,8 @@ public abstract class Entity implements CommandSource {
 
     @Environment(EnvType.CLIENT)
     public int getLightLevel() {
-        BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
-        if (this.world.isChunkLoaded(mutable)) {
-            mutable.setY(MathHelper.floor(this.y + this.getEyeHeight()));
-            return this.world.getLightColor(mutable, 0);
-        } else {
-            return 0;
-        }
+        BlockPos blockPos = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
+        return this.world.isChunkLoaded(blockPos) ? this.world.getLightColor(blockPos, 0) : 0;
     }
 
     public void setWorld(World world) {

@@ -1,10 +1,14 @@
 package net.minecraft.block.entity;
 
 import java.util.List;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.HopperBlock;
+import net.minecraft.block.shape.BooleanOp;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -105,12 +109,12 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
             this.lastTickTime = this.world.getTime();
             if (!this.isOnCooldown()) {
                 this.setCooldown(0);
-                this.transferItems();
+                this.transferItems(() -> pullItem(this));
             }
         }
     }
 
-    private boolean transferItems() {
+    private boolean transferItems(Supplier<Boolean> supplier) {
         if (this.world != null && !this.world.isClient) {
             if (!this.isOnCooldown() && this.getBlockState().get(HopperBlock.ENABLED)) {
                 boolean bl = false;
@@ -119,7 +123,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
                 }
 
                 if (!this.isFull()) {
-                    bl = pullItem(this) || bl;
+                    bl |= supplier.get();
                 }
 
                 if (bl) {
@@ -262,8 +266,8 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
                 }
             }
         } else {
-            for (ItemEntity itemEntity : getItem(hopper.getWorld(), hopper.getX(), hopper.getY(), hopper.getZ())) {
-                if (pickUpItem(null, hopper, itemEntity)) {
+            for (ItemEntity itemEntity : getItem(hopper)) {
+                if (pickUpItem(hopper, itemEntity)) {
                     return true;
                 }
             }
@@ -288,14 +292,10 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return false;
     }
 
-    public static boolean pickUpItem(Inventory inventory, Inventory inventory2, ItemEntity itemEntity) {
+    public static boolean pickUpItem(Inventory inventory, ItemEntity itemEntity) {
         boolean bl = false;
-        if (itemEntity == null) {
-            return false;
-        }
-
         ItemStack itemStack = itemEntity.getItem().copy();
-        ItemStack itemStack2 = pushItem(inventory, inventory2, itemStack, null);
+        ItemStack itemStack2 = pushItem(null, inventory, itemStack, null);
         if (itemStack2.isEmpty()) {
             bl = true;
             itemEntity.remove();
@@ -306,7 +306,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return bl;
     }
 
-    public static ItemStack pushItem(Inventory inventory, Inventory inventory2, ItemStack itemStack, @Nullable Direction direction) {
+    public static ItemStack pushItem(@Nullable Inventory inventory, Inventory inventory2, ItemStack itemStack, @Nullable Direction direction) {
         if (inventory2 instanceof SidedInventory && direction != null) {
             SidedInventory sidedInventory = (SidedInventory)inventory2;
             int[] is = sidedInventory.getSlots(direction);
@@ -325,7 +325,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return itemStack;
     }
 
-    private static boolean canPushItem(Inventory inventory, ItemStack itemStack, int i, Direction direction) {
+    private static boolean canPushItem(Inventory inventory, ItemStack itemStack, int i, @Nullable Direction direction) {
         return !inventory.isItemAllowed(i, itemStack)
             ? false
             : !(inventory instanceof SidedInventory) || ((SidedInventory)inventory).canPushItem(i, itemStack, direction);
@@ -335,7 +335,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return !(inventory instanceof SidedInventory) || ((SidedInventory)inventory).canPullItem(i, itemStack, direction);
     }
 
-    private static ItemStack pushItem(Inventory inventory, Inventory inventory2, ItemStack itemStack, int i, Direction direction) {
+    private static ItemStack pushItem(@Nullable Inventory inventory, Inventory inventory2, ItemStack itemStack, int i, @Nullable Direction direction) {
         ItemStack itemStack2 = inventory2.getItem(i);
         if (canPushItem(inventory2, itemStack, i, direction)) {
             boolean bl = false;
@@ -386,8 +386,16 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         return getInventoryAt(hopper.getWorld(), hopper.getX(), hopper.getY() + 1.0, hopper.getZ());
     }
 
-    public static List<ItemEntity> getItem(World world, double d, double e, double f) {
-        return world.getEntitiesOfType(ItemEntity.class, new Box(d - 0.5, e, f - 0.5, d + 0.5, e + 1.5, f + 0.5), EntityFilter.ALIVE);
+    public static List<ItemEntity> getItem(Hopper hopper) {
+        return hopper.getSuckArea()
+            .getBoundingBoxes()
+            .stream()
+            .flatMap(
+                box -> hopper.getWorld()
+                    .getEntitiesOfType(ItemEntity.class, box.moved(hopper.getX() - 0.5, hopper.getY() - 0.5, hopper.getZ() - 0.5), EntityFilter.ALIVE)
+                    .stream()
+            )
+            .collect(Collectors.toList());
     }
 
     @Nullable
@@ -477,6 +485,17 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     @Override
     protected void setInventory(DefaultedList<ItemStack> defaultedList) {
         this.inventory = defaultedList;
+    }
+
+    public void onEntityCollision(Entity entity) {
+        if (entity instanceof ItemEntity) {
+            BlockPos blockPos = this.getPos();
+            if (VoxelShapes.overlap(
+                VoxelShapes.block(entity.getShape().moved(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ())), this.getSuckArea(), BooleanOp.AND
+            )) {
+                this.transferItems(() -> pickUpItem(this, (ItemEntity)entity));
+            }
+        }
     }
 }
 

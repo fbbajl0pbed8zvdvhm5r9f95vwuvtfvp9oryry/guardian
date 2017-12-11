@@ -22,5 +22,9 @@ public interface WorldView {
 
     @Environment(EnvType.CLIENT)
     Biome getBiome(BlockPos blockPos);
+
+    default int getMaxLight() {
+        return 15;
+    }
 }
 

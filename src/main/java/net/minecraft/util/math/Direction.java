@@ -332,6 +332,10 @@ public enum Direction implements StringSerializable {
             return this.name;
         }
 
+        public boolean isVertical() {
+            return this.plane == Direction.Plane.VERTICAL;
+        }
+
         public boolean isHorizontal() {
             return this.plane == Direction.Plane.HORIZONTAL;
         }
