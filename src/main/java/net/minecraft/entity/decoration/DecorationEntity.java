@@ -22,7 +22,7 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.Validate;
 
 public abstract class DecorationEntity extends Entity {
-    private static final Predicate<Entity> HANGING_ENTITY = new Predicate<Entity>() {
+    protected static final Predicate<Entity> HANGING_ENTITY = new Predicate<Entity>() {
         public boolean apply(@Nullable Entity entity) {
             return entity instanceof DecorationEntity;
         }

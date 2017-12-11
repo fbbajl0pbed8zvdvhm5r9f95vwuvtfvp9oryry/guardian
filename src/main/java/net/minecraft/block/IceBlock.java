@@ -16,14 +16,19 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class IceBlock extends TransparentBlock {
     public IceBlock() {
-        super(Material.ICE, false);
+        super(Material.ICE);
         this.slipperiness = 0.98F;
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-        this.useNeighborLight = false;
+    }
+
+    @Override
+    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return Blocks.WATER.defaultState().getOpacity(worldView, blockPos);
     }
 
     @Override

@@ -189,14 +189,15 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         BlockPos blockPos2 = blockPos.offset(getConnectedDirection(part, blockState.get(FACING)));
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == this && blockState2.get(PART) != part) {
-            world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 19);
+            if (part == BedBlock.Part.HEAD) {
+                this.beforeMinedByPlayer(world, blockPos2, blockState2, playerEntity);
+                return;
+            }
+
+            world.setBlockState(blockPos2, Blocks.AIR.defaultState(), 3);
             world.doEvent(playerEntity, 2001, blockPos2, Block.serialize(blockState2));
             if (!world.isClient && !playerEntity.isCreative()) {
-                if (part == BedBlock.Part.HEAD) {
-                    blockState.dropItems(world, blockPos, 0);
-                } else {
-                    blockState2.dropItems(world, blockPos2, 0);
-                }
+                blockState2.dropItems(world, blockPos2, 0);
             }
         }
 
@@ -300,8 +301,12 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
         super.onPlaced(world, blockPos, blockState, livingEntity, itemStack);
-        BlockPos blockPos2 = blockPos.offset(blockState.get(FACING));
-        world.setBlockState(blockPos2, blockState.set(PART, BedBlock.Part.HEAD), 3);
+        if (!world.isClient) {
+            BlockPos blockPos2 = blockPos.offset(blockState.get(FACING));
+            world.setBlockState(blockPos2, blockState.set(PART, BedBlock.Part.HEAD), 3);
+            world.onBlockChanged(blockPos, Blocks.AIR);
+            blockState.updateNeighborShapes(world, blockPos, 3);
+        }
     }
 
     @Environment(EnvType.CLIENT)

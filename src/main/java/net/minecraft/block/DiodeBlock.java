@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -213,7 +212,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
+    public boolean hasAmbientOcclusion(BlockState blockState) {
         return true;
     }
 

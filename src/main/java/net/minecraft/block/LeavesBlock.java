@@ -20,6 +20,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class LeavesBlock extends Block {
     public static final BooleanProperty DECAYABLE = BooleanProperty.of("decayable");
@@ -29,8 +30,12 @@ public class LeavesBlock extends Block {
 
     public LeavesBlock() {
         super(Material.LEAVES);
-        this.useNeighborLight = true;
         this.setDefaultState(this.stateDefinition.any().set(CHECK_DECAY, true).set(DECAYABLE, true));
+    }
+
+    @Override
+    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return 1;
     }
 
     @Override

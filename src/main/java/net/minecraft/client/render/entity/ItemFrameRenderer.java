@@ -40,6 +40,7 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
         double j = blockPos.getY() - itemFrameEntity.y + e;
         double k = blockPos.getZ() - itemFrameEntity.z + f;
         GlStateManager.translated(i + 0.5, j + 0.5, k + 0.5);
+        GlStateManager.rotatef(itemFrameEntity.pitch, 1.0F, 0.0F, 0.0F);
         GlStateManager.rotatef(180.0F - itemFrameEntity.yaw, 0.0F, 1.0F, 0.0F);
         this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         BlockRenderDispatcher blockRenderDispatcher = this.minecraft.getBlockRenderDispatcher();

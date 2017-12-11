@@ -1,6 +1,5 @@
 package net.minecraft.block.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockMirror;
@@ -25,16 +24,15 @@ public interface BlockProperties {
 
     boolean canSpawn(Entity entity);
 
+    boolean propagatesSkyLight(WorldView worldView, BlockPos blockPos);
+
     int getOpacity(WorldView worldView, BlockPos blockPos);
 
     int getLight();
 
-    @Environment(EnvType.CLIENT)
-    boolean isTranslucent();
-
     boolean isAir();
 
-    boolean usesNeighborLight();
+    boolean usesNeighborLight(WorldView worldView, BlockPos blockPos);
 
     MapColor getMapColor(WorldView worldView, BlockPos blockPos);
 
@@ -77,9 +75,12 @@ public interface BlockProperties {
 
     boolean isSolidRender(WorldView worldView, BlockPos blockPos);
 
-    boolean shouldRenderFace(@Nullable BlockState blockState, @Nullable Direction direction);
+    boolean isTranslucent();
 
     VoxelShape getShape(WorldView worldView, BlockPos blockPos);
+
+    @Environment(EnvType.CLIENT)
+    boolean shouldRenderFace(BlockState blockState, Direction direction);
 
     VoxelShape getCollisionShape(WorldView worldView, BlockPos blockPos);
 

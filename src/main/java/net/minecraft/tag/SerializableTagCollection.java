@@ -10,8 +10,8 @@ import net.minecraft.util.registry.IdRegistry;
 public class SerializableTagCollection<T> extends TagCollection<T> {
     private final IdRegistry<Identifier, T> registry;
 
-    public SerializableTagCollection(IdRegistry<Identifier, T> idRegistry, String string) {
-        super(idRegistry::get, string, false);
+    public SerializableTagCollection(IdRegistry<Identifier, T> idRegistry, String string, String string2) {
+        super(idRegistry::containsKey, idRegistry::get, string, false, string2);
         this.registry = idRegistry;
     }
 
@@ -40,7 +40,7 @@ public class SerializableTagCollection<T> extends TagCollection<T> {
                 list.add(this.registry.get(packetByteBuf.readVarInt()));
             }
 
-            this.getAll().put(identifier, new Tag<>(identifier, list, false));
+            this.getAll().put(identifier, Tag.Builder.<T>create().add(list).build(identifier));
         }
     }
 }

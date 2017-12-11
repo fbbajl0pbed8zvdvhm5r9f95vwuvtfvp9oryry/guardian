@@ -4,6 +4,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DiodeBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -19,10 +21,12 @@ import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
+import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -42,9 +46,72 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     @Override
+    public float getEyeHeight() {
+        return 0.0F;
+    }
+
+    @Override
     protected void registerSyncedData() {
         this.getSyncedData().register(STACK, ItemStack.EMPTY);
         this.getSyncedData().register(ROTATION, 0);
+    }
+
+    @Override
+    protected void setDirection(Direction direction) {
+        Validate.notNull(direction);
+        this.dir = direction;
+        if (direction.getAxis().isHorizontal()) {
+            this.pitch = 0.0F;
+            this.yaw = this.dir.getIdHorizontal() * 90;
+        } else {
+            this.pitch = -90 * direction.getAxisDirection().getOffset();
+            this.yaw = 0.0F;
+        }
+
+        this.lastPitch = this.pitch;
+        this.lastYaw = this.yaw;
+        this.updateShape();
+    }
+
+    @Override
+    protected void updateShape() {
+        if (this.dir != null) {
+            double d = 0.46875;
+            this.x = this.pos.getX() + 0.5 - this.dir.getOffsetX() * 0.46875;
+            this.y = this.pos.getY() + 0.5 - this.dir.getOffsetY() * 0.46875;
+            this.z = this.pos.getZ() + 0.5 - this.dir.getOffsetZ() * 0.46875;
+            double e = this.getWidth();
+            double f = this.getHeight();
+            double g = this.getWidth();
+            Direction.Axis axis = this.dir.getAxis();
+            switch (axis) {
+                case X:
+                    e = 1.0;
+                    break;
+                case Y:
+                    f = 1.0;
+                    break;
+                case Z:
+                    g = 1.0;
+            }
+
+            e /= 32.0;
+            f /= 32.0;
+            g /= 32.0;
+            this.setShape(new Box(this.x - e, this.y - f, this.z - g, this.x + e, this.y + f, this.z + g));
+        }
+    }
+
+    @Override
+    public boolean canSurvive() {
+        if (!this.world.getCollisions(this, this.getShape())) {
+            return false;
+        }
+
+        BlockState blockState = this.world.getBlockState(this.pos.offset(this.dir.getOpposite()));
+        return blockState.getMaterial().isSolid() || this.dir.getAxis().isHorizontal() && DiodeBlock.isDiode(blockState)
+            ? this.world.getEntities(this, this.getShape(), HANGING_ENTITY).isEmpty()
+            : false;
     }
 
     @Override
@@ -124,14 +191,12 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     private void removeItem(ItemStack itemStack) {
-        if (!itemStack.isEmpty()) {
-            if (itemStack.getItem() == Items.FILLED_MAP) {
-                SavedMapData savedMapData = FilledMapItem.getSavedMapData(itemStack, this.world);
-                savedMapData.decorations.remove("frame-" + this.getNetworkId());
-            }
-
-            itemStack.setItemFrame(null);
+        if (itemStack.getItem() == Items.FILLED_MAP) {
+            SavedMapData savedMapData = FilledMapItem.getSavedMapData(itemStack, this.world);
+            savedMapData.decorations.remove("frame-" + this.getNetworkId());
         }
+
+        itemStack.setItemFrame(null);
     }
 
     public ItemStack getDisplayItem() {
@@ -190,17 +255,19 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
+        super.writeCustomNbt(nbtCompound);
         if (!this.getDisplayItem().isEmpty()) {
             nbtCompound.put("Item", this.getDisplayItem().writeNbt(new NbtCompound()));
             nbtCompound.putByte("ItemRotation", (byte)this.rotation());
             nbtCompound.putFloat("ItemDropChance", this.setDropChance);
         }
 
-        super.writeCustomNbt(nbtCompound);
+        nbtCompound.putByte("Facing", (byte)this.dir.getId());
     }
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
+        super.readCustomNbt(nbtCompound);
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Item");
         if (nbtCompound2 != null && !nbtCompound2.isEmpty()) {
             ItemStack itemStack = ItemStack.fromNbt(nbtCompound2);
@@ -215,7 +282,7 @@ public class ItemFrameEntity extends DecorationEntity {
             }
         }
 
-        super.readCustomNbt(nbtCompound);
+        this.setDirection(Direction.byId(nbtCompound.getByte("Facing")));
     }
 
     @Override

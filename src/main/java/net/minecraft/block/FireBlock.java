@@ -8,6 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -43,6 +45,11 @@ public class FireBlock extends Block {
         super(Material.FIRE, false);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(UP, false));
         this.setTicksRandomly(true);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return VoxelShapes.empty();
     }
 
     @Override

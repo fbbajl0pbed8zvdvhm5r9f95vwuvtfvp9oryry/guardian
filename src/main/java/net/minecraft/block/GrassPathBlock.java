@@ -15,8 +15,11 @@ public class GrassPathBlock extends Block {
 
     protected GrassPathBlock() {
         super(Material.DIRT);
-        this.setOpacity(255);
-        this.useNeighborLight = true;
+    }
+
+    @Override
+    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return worldView.getMaxLight();
     }
 
     @Override

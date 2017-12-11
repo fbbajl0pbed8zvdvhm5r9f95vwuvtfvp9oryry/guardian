@@ -36,12 +36,12 @@ public class MultiPartBakedModel implements BakedModel {
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random, long l) {
+    public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random) {
         List<BakedQuad> list = Lists.newArrayList();
         if (blockState != null) {
             for (Entry<Predicate<BlockState>, BakedModel> entry : this.selectors.entrySet()) {
                 if (entry.getKey().apply(blockState)) {
-                    list.addAll(entry.getValue().getQuads(blockState, direction, random, l));
+                    list.addAll(entry.getValue().getQuads(blockState, direction, random));
                 }
             }
         }

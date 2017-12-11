@@ -86,9 +86,12 @@ public class StairsBlock extends Block {
         this.setStrength(this.baseBlock.miningTime);
         this.setBlastResistance(this.baseBlock.blastResistance / 3.0F);
         this.setSounds(this.baseBlock.sounds);
-        this.setOpacity(255);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-        this.useNeighborLight = true;
+    }
+
+    @Override
+    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return worldView.getMaxLight();
     }
 
     @Override

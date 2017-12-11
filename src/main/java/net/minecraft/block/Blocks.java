@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.google.common.collect.Sets;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
 
@@ -538,7 +537,6 @@ public class Blocks {
     public static final Block BLACK_CONCRETE_POWDER;
     public static final Block STRUCTURE_BLOCK;
 
-    @Nullable
     private static Block getOrThrow(String string) {
         Block block = Block.REGISTRY.get(new Identifier(string));
         if (!ALL.add(block)) {

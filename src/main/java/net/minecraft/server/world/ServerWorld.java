@@ -449,12 +449,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
                         if (!blockState.isAir() && blockState.getBlock() == block) {
                             blockState.tick(this, blockPos, this.random);
                         }
+
+                        return;
                     }
-
-                    return;
+                } else {
+                    i = 1;
                 }
-
-                i = 1;
             }
 
             if (this.isChunkLoaded(blockPos)) {

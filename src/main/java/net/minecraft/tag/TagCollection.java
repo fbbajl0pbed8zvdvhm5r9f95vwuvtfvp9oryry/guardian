@@ -7,11 +7,12 @@ import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -29,18 +30,22 @@ public class TagCollection<T> {
     private static final int EXTENSION_LENGTH = ".json".length();
     private final Map<Identifier, Tag<T>> tags = Maps.newHashMap();
     private final Function<Identifier, T> getter;
+    private final Predicate<Identifier> validator;
     private final String dir;
     private final boolean ordered;
+    private final String name;
 
-    public TagCollection(Function<Identifier, T> function, String string, boolean bl) {
+    public TagCollection(Predicate<Identifier> predicate, Function<Identifier, T> function, String string, boolean bl, String string2) {
+        this.validator = predicate;
         this.getter = function;
         this.dir = string;
         this.ordered = bl;
+        this.name = string2;
     }
 
     public void add(Tag<T> tag) {
         if (this.tags.containsKey(tag.getId())) {
-            throw new IllegalArgumentException("Duplicate tag '" + tag.getId() + "'");
+            throw new IllegalArgumentException("Duplicate " + this.name + " tag '" + tag.getId() + "'");
         }
 
         this.tags.put(tag.getId(), tag);
@@ -53,7 +58,7 @@ public class TagCollection<T> {
 
     public Tag<T> getOrEmpty(Identifier identifier) {
         Tag<T> tag = this.tags.get(identifier);
-        return tag == null ? new Tag<>(identifier, Collections.emptyList(), false) : tag;
+        return tag == null ? new Tag<>(identifier) : tag;
     }
 
     public Collection<Identifier> getKeys() {
@@ -80,26 +85,74 @@ public class TagCollection<T> {
     public void load(ResourceManager resourceManager) {
         Map<Identifier, Tag.Builder<T>> map = Maps.newHashMap();
 
-        for (Identifier identifier : resourceManager.listResources(this.dir, stringx -> stringx.endsWith(".json"))) {
+        for (Identifier identifier : resourceManager.listResources(this.dir, string -> string.endsWith(".json"))) {
             String string = identifier.getPath();
             Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(this.dir.length() + 1, string.length() - EXTENSION_LENGTH));
 
-            try (Resource resource = resourceManager.getResource(identifier)) {
-                JsonObject jsonObject = JsonUtils.fromJson(GSON, IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8), JsonObject.class);
-                if (jsonObject == null) {
-                    LOGGER.error("Couldn't load tag list " + identifier2 + " from " + identifier + " as it's empty or null");
-                } else {
-                    Tag.Builder<T> builder = map.getOrDefault(identifier2, Tag.Builder.create());
-                    builder.add(Tag.Builder.add(this.getter, jsonObject).m_5971120());
-                    map.put(identifier2, builder);
+            try {
+                for (Resource resource : resourceManager.getResources(identifier)) {
+                    try {
+                        JsonObject jsonObject = JsonUtils.fromJson(GSON, IOUtils.toString(resource.asStream(), StandardCharsets.UTF_8), JsonObject.class);
+                        if (jsonObject == null) {
+                            LOGGER.error(
+                                "Couldn't load "
+                                    + this.name
+                                    + " tag list "
+                                    + identifier2
+                                    + " from "
+                                    + identifier
+                                    + " in data pack "
+                                    + resource.getSourceName()
+                                    + " as it's empty or null"
+                            );
+                        } else {
+                            Tag.Builder<T> builder = map.getOrDefault(identifier2, Tag.Builder.create());
+                            builder.add(this.validator, this.getter, jsonObject);
+                            map.put(identifier2, builder);
+                        }
+                    } catch (IOException | RuntimeException exception) {
+                        LOGGER.error(
+                            "Couldn't read " + this.name + " tag list " + identifier2 + " from " + identifier + " in data pack " + resource.getSourceName(),
+                            exception
+                        );
+                    } finally {
+                        IOUtils.closeQuietly(resource);
+                    }
                 }
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't read tag list " + identifier2 + " from " + identifier, iOException);
+                LOGGER.error("Couldn't read " + this.name + " tag list " + identifier2 + " from " + identifier, iOException);
             }
         }
 
-        for (Entry<Identifier, Tag.Builder<T>> entry : map.entrySet()) {
-            this.add(entry.getValue().setOrdered(this.ordered).build(entry.getKey()));
+        while (!map.isEmpty()) {
+            boolean bl = false;
+            Iterator<Entry<Identifier, Tag.Builder<T>>> iterator = map.entrySet().iterator();
+
+            while (iterator.hasNext()) {
+                Entry<Identifier, Tag.Builder<T>> entry = iterator.next();
+                if (entry.getValue().canBuild(this::get)) {
+                    bl = true;
+                    this.add(entry.getValue().build(entry.getKey()));
+                    iterator.remove();
+                }
+            }
+
+            if (!bl) {
+                for (Entry<Identifier, Tag.Builder<T>> entry2 : map.entrySet()) {
+                    LOGGER.error(
+                        "Couldn't load "
+                            + this.name
+                            + " tag "
+                            + entry2.getKey()
+                            + " as it either references another tag that doesn't exist, or ultimately references itself"
+                    );
+                }
+                break;
+            }
+        }
+
+        for (Entry<Identifier, Tag.Builder<T>> entry3 : map.entrySet()) {
+            this.add(entry3.getValue().setOrdered(this.ordered).build(entry3.getKey()));
         }
     }
 

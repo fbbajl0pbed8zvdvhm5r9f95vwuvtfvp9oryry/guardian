@@ -124,7 +124,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
 
         List<ItemEntity> list = this.world.getEntitiesOfType(ItemEntity.class, this.getShape().grown(0.25, 0.0, 0.25), EntityFilter.ALIVE);
         if (!list.isEmpty()) {
-            HopperBlockEntity.pickUpItem(null, this, list.get(0));
+            HopperBlockEntity.pickUpItem(this, list.get(0));
         }
 
         return false;

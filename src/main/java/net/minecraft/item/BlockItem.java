@@ -149,5 +149,9 @@ public class BlockItem extends Item {
     public void register(Map<Block, Item> map, Item item) {
         map.put(this.block, item);
     }
+
+    public BlockItem setMaxStackSize(int i) {
+        return (BlockItem)super.setMaxStackSize(i);
+    }
 }
 

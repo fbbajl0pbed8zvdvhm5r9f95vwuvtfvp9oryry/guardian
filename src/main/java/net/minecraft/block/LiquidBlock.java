@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
@@ -34,8 +33,16 @@ public abstract class LiquidBlock extends Block {
         this.setDefaultState(this.stateDefinition.any().set(LEVEL, 0));
         this.setTicksRandomly(true);
         if (material == Material.WATER) {
-            this.useNeighborLight = false;
         }
+    }
+
+    @Override
+    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+    }
+
+    @Override
+    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return 3;
     }
 
     @Override
@@ -91,17 +98,23 @@ public abstract class LiquidBlock extends Block {
         return !bl && blockState.getFaceShape(worldView, blockPos, direction) == FaceShape.SOLID;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
-        return blockState2 != null && blockState2.getBlock() instanceof LiquidBlock && blockState2.getMaterial() == blockState.getMaterial()
+    public boolean shouldNotRender(BlockState blockState, BlockState blockState2, Direction direction) {
+        return blockState2.getBlock() instanceof LiquidBlock && blockState2.getMaterial() == blockState.getMaterial()
             ? true
-            : super.shouldNotRender(blockState, blockState2, direction);
+            : super.hasAmbientOcclusion(blockState);
     }
 
     @Override
     public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockState blockState2 = worldView.getBlockState(blockPos.up());
         return blockState2.getBlock() instanceof LiquidBlock && blockState2.getMaterial() == blockState.getMaterial() ? VoxelShapes.block() : FULL_LIQUID_SHAPE;
+    }
+
+    @Override
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.LIQUID;
     }
 
     @Environment(EnvType.CLIENT)
@@ -117,11 +130,6 @@ public abstract class LiquidBlock extends Block {
         }
 
         return false;
-    }
-
-    @Override
-    public RenderType getRenderType(BlockState blockState) {
-        return RenderType.LIQUID;
     }
 
     @Override
@@ -188,11 +196,6 @@ public abstract class LiquidBlock extends Block {
         }
     }
 
-    @Override
-    public BlockLayer getRenderLayer() {
-        return this.material == Material.WATER ? BlockLayer.TRANSLUCENT : BlockLayer.SOLID;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
@@ -203,6 +206,18 @@ public abstract class LiquidBlock extends Block {
         int m = i >> 16 & 0xFF;
         int n = j >> 16 & 0xFF;
         return (k > l ? k : l) | (m > n ? m : n) << 16;
+    }
+
+    @Override
+    public BlockLayer getRenderLayer() {
+        return this.material == Material.WATER ? BlockLayer.TRANSLUCENT : BlockLayer.SOLID;
+    }
+
+    @Override
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState2.getBlock() != blockState.getBlock()) {
+            this.checkSpreadCollisions(world, blockPos, blockState);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -278,13 +293,6 @@ public abstract class LiquidBlock extends Block {
     public static float getFlowAngle(WorldView worldView, BlockPos blockPos, Material material, BlockState blockState) {
         Vec3d vec3d = getFlowing(material).getFlow(worldView, blockPos, blockState);
         return vec3d.x == 0.0 && vec3d.z == 0.0 ? -1000.0F : (float)MathHelper.fastAtan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
-    }
-
-    @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        if (blockState2.getBlock() != blockState.getBlock()) {
-            this.checkSpreadCollisions(world, blockPos, blockState);
-        }
     }
 
     @Override

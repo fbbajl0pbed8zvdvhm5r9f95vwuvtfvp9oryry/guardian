@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 
 public class SlimeBlock extends TransparentBlock {
     public SlimeBlock() {
-        super(Material.CLAY, false, MapColor.GRASS);
+        super(Material.CLAY, MapColor.GRASS);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.slipperiness = 0.8F;
     }

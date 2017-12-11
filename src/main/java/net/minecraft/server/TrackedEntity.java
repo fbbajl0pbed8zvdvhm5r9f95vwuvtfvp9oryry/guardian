@@ -530,7 +530,7 @@ public class TrackedEntity {
             return new AddEntityS2CPacket(this.entity, 78);
         } else if (this.entity instanceof ItemFrameEntity) {
             ItemFrameEntity itemFrameEntity = (ItemFrameEntity)this.entity;
-            return new AddEntityS2CPacket(this.entity, 71, itemFrameEntity.dir.getIdHorizontal(), itemFrameEntity.getBlockPos());
+            return new AddEntityS2CPacket(this.entity, 71, itemFrameEntity.dir.getId(), itemFrameEntity.getBlockPos());
         } else if (this.entity instanceof LeadKnotEntity) {
             LeadKnotEntity leadKnotEntity = (LeadKnotEntity)this.entity;
             return new AddEntityS2CPacket(this.entity, 77, 0, leadKnotEntity.getBlockPos());

@@ -55,7 +55,7 @@ public class EnderCrystalEntity extends Entity {
         this.renderTicks++;
         if (!this.world.isClient) {
             BlockPos blockPos = new BlockPos(this);
-            if (this.world.dimension instanceof TheEndDimension && this.world.getBlockState(blockPos).getBlock() != Blocks.FIRE) {
+            if (this.world.dimension instanceof TheEndDimension && this.world.getBlockState(blockPos).isAir()) {
                 this.world.setBlockState(blockPos, Blocks.FIRE.defaultState());
             }
         }

@@ -13,14 +13,13 @@ public interface Resource extends Closeable {
 
     InputStream asStream();
 
+    String getSourceName();
+
     @Environment(EnvType.CLIENT)
     boolean hasMetadata();
 
     @Nullable
     @Environment(EnvType.CLIENT)
     <T> T getMetadata(ResourceMetadataSerializer<T> resourceMetadataSerializer);
-
-    @Environment(EnvType.CLIENT)
-    String getSourceName();
 }
 

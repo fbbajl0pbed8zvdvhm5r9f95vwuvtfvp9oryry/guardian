@@ -8,7 +8,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Map;
 import java.util.Set;
+import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -46,7 +48,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
                 if (tag == null) {
                     throw this.UNKNOWN_TAG_EXCEPTION.create(identifier.toString());
                 } else {
-                    return new BlockPredicateArgument.TagPredicate(tag, blockStateParser.getNbt());
+                    return new BlockPredicateArgument.TagPredicate(tag, blockStateParser.getVagueProperties(), blockStateParser.getNbt());
                 }
             };
         }
@@ -109,9 +111,11 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
         private final Tag<Block> tag;
         @Nullable
         private final NbtCompound nbt;
+        private final Map<String, String> vagueProperties;
 
-        private TagPredicate(Tag<Block> tag, @Nullable NbtCompound nbtCompound) {
+        private TagPredicate(Tag<Block> tag, Map<String, String> map, @Nullable NbtCompound nbtCompound) {
             this.tag = tag;
+            this.vagueProperties = map;
             this.nbt = nbtCompound;
         }
 
@@ -119,6 +123,22 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
             BlockState blockState = blockPointer.getState();
             if (!this.tag.contains(blockState.getBlock())) {
                 return false;
+            }
+
+            for (Entry<String, String> entry : this.vagueProperties.entrySet()) {
+                Property<?> property = blockState.getBlock().stateDefinition().getProperty(entry.getKey());
+                if (property == null) {
+                    return false;
+                }
+
+                Comparable<?> comparable = (Comparable<?>)property.getValue(entry.getValue()).orNull();
+                if (comparable == null) {
+                    return false;
+                }
+
+                if (blockState.get(property) != comparable) {
+                    return false;
+                }
             }
 
             if (this.nbt == null) {

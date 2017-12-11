@@ -77,19 +77,6 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     @Override
-    public Collection<Identifier> listResources(String string, Predicate<String> predicate) {
-        List<Identifier> list = Lists.newArrayList();
-
-        for (Pack pack : this.fallbacks) {
-            list.addAll(pack.findResources(this.type, string, Integer.MAX_VALUE, predicate));
-        }
-
-        Collections.sort(list);
-        return list;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public List<Resource> getResources(Identifier identifier) throws IOException {
         this.validateLocation(identifier);
         List<Resource> list = Lists.newArrayList();
@@ -107,6 +94,18 @@ public class FallbackResourceManager implements ResourceManager {
         } else {
             return list;
         }
+    }
+
+    @Override
+    public Collection<Identifier> listResources(String string, Predicate<String> predicate) {
+        List<Identifier> list = Lists.newArrayList();
+
+        for (Pack pack : this.fallbacks) {
+            list.addAll(pack.findResources(this.type, string, Integer.MAX_VALUE, predicate));
+        }
+
+        Collections.sort(list);
+        return list;
     }
 
     static Identifier getMetadataLocation(Identifier identifier) {

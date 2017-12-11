@@ -21,7 +21,6 @@ public class CobwebBlock extends Block {
     public CobwebBlock() {
         super(Material.COBWEB, false);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.useNeighborLight = false;
     }
 
     @Override

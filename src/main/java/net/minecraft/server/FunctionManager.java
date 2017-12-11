@@ -34,7 +34,9 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
     private final Map<Identifier, CommandFunction> customFunctions = Maps.newHashMap();
     private final ArrayDeque<FunctionManager.QueuedCommand> queuedCommands = new ArrayDeque<>();
     private boolean isInFunction;
-    private final TagCollection<CommandFunction> tags = new TagCollection<>(this::get, "tags/functions", true);
+    private final TagCollection<CommandFunction> tags = new TagCollection<>(
+        identifier -> this.get(identifier) != null, this::get, "tags/functions", true, "function"
+    );
     private final List<CommandFunction> functions = Lists.newArrayList();
 
     public FunctionManager(MinecraftServer minecraftServer) {

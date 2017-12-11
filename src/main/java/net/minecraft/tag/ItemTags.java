@@ -1,7 +1,6 @@
 package net.minecraft.tag;
 
 import java.util.Collection;
-import java.util.Collections;
 import net.minecraft.item.Item;
 import net.minecraft.resource.Identifier;
 
@@ -11,8 +10,10 @@ public class ItemTags {
     public static final Tag<Item> WOOL = register("wool");
     public static final Tag<Item> PLANKS = register("planks");
     public static final Tag<Item> STONE_BRICKS = register("stone_bricks");
+    public static final Tag<Item> WOODEN_BUTTONS = register("wooden_buttons");
     public static final Tag<Item> BUTTONS = register("buttons");
     public static final Tag<Item> CARPETS = register("carpets");
+    public static final Tag<Item> WOODEN_DOORS = register("wooden_doors");
     public static final Tag<Item> DOORS = register("doors");
     public static final Tag<Item> SAPLINGS = register("saplings");
     public static final Tag<Item> LOGS = register("logs");
@@ -35,7 +36,7 @@ public class ItemTags {
         private Tag<Item> delegate;
 
         public ItemTag(Identifier identifier) {
-            super(identifier, Collections.emptyList(), false);
+            super(identifier);
         }
 
         public boolean contains(Item item) {

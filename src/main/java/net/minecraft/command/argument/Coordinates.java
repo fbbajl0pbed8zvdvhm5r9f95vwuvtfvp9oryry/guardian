@@ -7,11 +7,11 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
 public interface Coordinates {
-    Vec3d getPosition(CommandSourceStack commandSourceStack);
+    Vec3d getPosition(CommandSourceStack commandSourceStack) throws CommandSyntaxException;
 
     Vec2f getRotation(CommandSourceStack commandSourceStack) throws CommandSyntaxException;
 
-    default BlockPos getBlockPos(CommandSourceStack commandSourceStack) {
+    default BlockPos getBlockPos(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
         return new BlockPos(this.getPosition(commandSourceStack));
     }
 }

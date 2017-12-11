@@ -12,11 +12,6 @@ public class AirMaterial extends Material {
     }
 
     @Override
-    public boolean isOpaque() {
-        return false;
-    }
-
-    @Override
     public boolean blocksMovement() {
         return false;
     }

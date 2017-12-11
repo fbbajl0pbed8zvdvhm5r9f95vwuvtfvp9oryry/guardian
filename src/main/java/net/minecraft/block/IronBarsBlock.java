@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
-import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -52,16 +53,20 @@ public class IronBarsBlock extends PaneBlock {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
-        return blockState2 != null
-                && direction != null
-                && direction.getAxis().isHorizontal()
-                && blockState.get(PROPERTIES_BY_DIRECTION.get(direction.getOpposite()))
-                && blockState2.getBlock() == this
-                && blockState2.get(PROPERTIES_BY_DIRECTION.get(direction))
-            ? true
-            : super.shouldNotRender(blockState, blockState2, direction);
+    public boolean shouldNotRender(BlockState blockState, BlockState blockState2, Direction direction) {
+        if (blockState2.getBlock() == this) {
+            if (!direction.getAxis().isHorizontal()) {
+                return true;
+            }
+
+            if (blockState.get(PROPERTIES_BY_DIRECTION.get(direction)) && blockState2.get(PROPERTIES_BY_DIRECTION.get(direction.getOpposite()))) {
+                return true;
+            }
+        }
+
+        return super.shouldNotRender(blockState, blockState2, direction);
     }
 
     public final boolean shouldConnectTo(BlockState blockState, FaceShape faceShape) {

@@ -24,18 +24,16 @@ public class SlabBlock extends Block {
     public SlabBlock(Material material, MapColor mapColor) {
         super(material, mapColor);
         this.setDefaultState(this.defaultState().set(HALF, SlabBlock.Half.BOTTOM));
-        this.setOpacity(255);
-        this.useNeighborLight = true;
+    }
+
+    @Override
+    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return worldView.getMaxLight();
     }
 
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, HALF);
-    }
-
-    @Override
-    public boolean usesNeighborLight(BlockState blockState) {
-        return blockState.get(HALF) != SlabBlock.Half.f_2858758;
     }
 
     @Override

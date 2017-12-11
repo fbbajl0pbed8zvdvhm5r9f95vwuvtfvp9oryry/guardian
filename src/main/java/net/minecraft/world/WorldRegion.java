@@ -109,7 +109,7 @@ public class WorldRegion implements WorldView {
         }
 
         if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
-            if (this.getBlockState(blockPos).usesNeighborLight()) {
+            if (this.getBlockState(blockPos).usesNeighborLight(this, blockPos)) {
                 int i = 0;
 
                 for (Direction direction : Direction.values()) {

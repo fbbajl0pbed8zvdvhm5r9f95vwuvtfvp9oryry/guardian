@@ -22,6 +22,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.Tag;
 
 public class BlockStateParser {
     public static final SimpleCommandExceptionType NO_TAGS_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(
@@ -49,6 +50,7 @@ public class BlockStateParser {
     private final StringReader reader;
     private final boolean testing;
     private final Map<Property<?>, Comparable<?>> properties = Maps.newHashMap();
+    private final Map<String, String> vagueProperties = Maps.newHashMap();
     private Identifier id = new Identifier("");
     private StateDefinition definition;
     private BlockState state;
@@ -83,15 +85,21 @@ public class BlockStateParser {
         this.suggestions = this::suggestBlockIdOrTag;
         if (this.reader.canRead() && this.reader.peek() == '#') {
             this.parseTag();
+            this.suggestions = this::m_3874747;
+            if (this.reader.canRead() && this.reader.peek() == '[') {
+                this.parseVagueProperties();
+                this.suggestions = this::suggestNbtStart;
+            }
         } else {
             this.parseBlock();
             this.suggestions = this::suggestStartPropertiesOrNbt;
             if (this.reader.canRead() && this.reader.peek() == '[') {
                 this.parseProperties();
             }
+
+            this.suggestions = this::suggestNbtStart;
         }
 
-        this.suggestions = this::suggestNbtStart;
         if (bl && this.reader.canRead() && this.reader.peek() == '{') {
             this.suggestions = NO_SUGGESTIONS;
             this.parseNbt();
@@ -116,12 +124,38 @@ public class BlockStateParser {
         return suggestionsBuilder.buildFuture();
     }
 
+    private CompletableFuture<Suggestions> suggestVaguePropertyOrEnd(SuggestionsBuilder suggestionsBuilder) {
+        if (suggestionsBuilder.getRemaining().isEmpty()) {
+            suggestionsBuilder.suggest(String.valueOf(']'));
+        }
+
+        return this.suggestVagueProperty(suggestionsBuilder);
+    }
+
     private CompletableFuture<Suggestions> suggestProperty(SuggestionsBuilder suggestionsBuilder) {
         String string = suggestionsBuilder.getRemaining().toLowerCase();
 
         for (Property<?> property : this.state.properties()) {
             if (!this.properties.containsKey(property) && property.getName().startsWith(string)) {
-                suggestionsBuilder.suggest(property.getName());
+                suggestionsBuilder.suggest(property.getName() + '=');
+            }
+        }
+
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestVagueProperty(SuggestionsBuilder suggestionsBuilder) {
+        String string = suggestionsBuilder.getRemaining().toLowerCase();
+        if (this.tag != null && !this.tag.getPath().isEmpty()) {
+            Tag<Block> tag = BlockTags.getAll().get(this.tag);
+            if (tag != null) {
+                for (Block block : tag.values()) {
+                    for (Property<?> property : block.stateDefinition().properties()) {
+                        if (!this.vagueProperties.containsKey(property.getName()) && property.getName().startsWith(string)) {
+                            suggestionsBuilder.suggest(property.getName() + '=');
+                        }
+                    }
+                }
             }
         }
 
@@ -164,6 +198,39 @@ public class BlockStateParser {
         return suggestionsBuilder.buildFuture();
     }
 
+    private <T extends Comparable<T>> CompletableFuture<Suggestions> suggestVagueValue(SuggestionsBuilder suggestionsBuilder, String string) {
+        boolean bl = false;
+        if (this.tag != null && !this.tag.getPath().isEmpty()) {
+            Tag<Block> tag = BlockTags.getAll().get(this.tag);
+            if (tag != null) {
+                for (Block block : tag.values()) {
+                    Property<T> property = (Property<T>)block.stateDefinition().getProperty(string);
+                    if (property != null) {
+                        for (Comparable<T> comparable : property.values()) {
+                            suggestionsBuilder.suggest(property.getName((T)comparable));
+                        }
+                    }
+
+                    if (!bl) {
+                        for (Property<?> property2 : block.stateDefinition().properties()) {
+                            if (!this.vagueProperties.containsKey(property2.getName())) {
+                                bl = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (bl) {
+            suggestionsBuilder.suggest(String.valueOf(','));
+        }
+
+        suggestionsBuilder.suggest(String.valueOf(']'));
+        return suggestionsBuilder.buildFuture();
+    }
+
     private CompletableFuture<Suggestions> suggestStartPropertiesOrNbt(SuggestionsBuilder suggestionsBuilder) {
         if (suggestionsBuilder.getRemaining().isEmpty()) {
             if (!this.state.getBlock().stateDefinition().properties().isEmpty()) {
@@ -171,6 +238,37 @@ public class BlockStateParser {
             }
 
             if (this.state.getBlock().hasBlockEntity()) {
+                suggestionsBuilder.suggest(String.valueOf('{'));
+            }
+        }
+
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> m_3874747(SuggestionsBuilder suggestionsBuilder) {
+        if (suggestionsBuilder.getRemaining().isEmpty()) {
+            boolean bl = false;
+            boolean bl2 = false;
+            if (this.tag != null && !this.tag.getPath().isEmpty()) {
+                Tag<Block> tag = BlockTags.getAll().get(this.tag);
+                if (tag != null) {
+                    for (Block block : tag.values()) {
+                        if (!block.stateDefinition().properties().isEmpty()) {
+                            bl = true;
+                        }
+
+                        if (block.hasBlockEntity()) {
+                            bl2 = true;
+                        }
+                    }
+                }
+            }
+
+            if (bl) {
+                suggestionsBuilder.suggest(String.valueOf('['));
+            }
+
+            if (bl2) {
                 suggestionsBuilder.suggest(String.valueOf('{'));
             }
         }
@@ -256,6 +354,53 @@ public class BlockStateParser {
         }
     }
 
+    public void parseVagueProperties() throws CommandSyntaxException {
+        this.reader.skip();
+        this.suggestions = this::suggestVaguePropertyOrEnd;
+        int i = -1;
+
+        while (this.reader.canRead() && this.reader.peek() != ']') {
+            int j = this.reader.getCursor();
+            String string = this.reader.readString();
+            if (this.vagueProperties.containsKey(string)) {
+                this.reader.setCursor(j);
+                throw DUPLICATE_PROPERTY_EXCEPTION.createWithContext(this.reader, this.id.toString(), string);
+            }
+
+            if (!this.reader.canRead() || this.reader.peek() != '=') {
+                throw NO_VALUE_EXCEPTION.createWithContext(this.reader, this.id.toString(), string);
+            }
+
+            this.reader.skip();
+            this.suggestions = suggestionsBuilder -> this.suggestVagueValue(suggestionsBuilder, string);
+            i = this.reader.getCursor();
+            String string2 = this.reader.readString();
+            this.vagueProperties.put(string, string2);
+            if (this.reader.canRead()) {
+                i = -1;
+                if (this.reader.peek() == ',') {
+                    this.reader.skip();
+                    this.suggestions = this::suggestVagueProperty;
+                } else {
+                    if (this.reader.peek() != ']') {
+                        continue;
+                    }
+                    break;
+                }
+            }
+        }
+
+        if (this.reader.canRead()) {
+            this.reader.skip();
+        } else {
+            if (i >= 0) {
+                this.reader.setCursor(i);
+            }
+
+            throw UNCLOSED_PROPERTY_EXCEPTION.createWithContext(this.reader);
+        }
+    }
+
     public void parseNbt() throws CommandSyntaxException {
         this.nbt = new SnbtParser(this.reader).readCompound();
     }
@@ -300,6 +445,10 @@ public class BlockStateParser {
 
     public CompletableFuture<Suggestions> addSuggestions(SuggestionsBuilder suggestionsBuilder) {
         return this.suggestions.apply(new SuggestionsBuilder(suggestionsBuilder.getInput(), suggestionsBuilder.getStart() + this.reader.getCursor()));
+    }
+
+    public Map<String, String> getVagueProperties() {
+        return this.vagueProperties;
     }
 }
 

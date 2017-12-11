@@ -25,6 +25,11 @@ public class FloorSkullBlock extends SkullBlock {
     }
 
     @Override
+    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return VoxelShapes.empty();
+    }
+
+    @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         return this.defaultState().set(ROTATION, MathHelper.floor(blockPlaceContext.getRotation() * 16.0F / 360.0F + 0.5) & 15);
     }

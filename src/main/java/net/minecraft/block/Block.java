@@ -76,10 +76,7 @@ public class Block implements ItemLike {
         return enumMap;
     });
     private CreativeModeTab creativeModeTab;
-    protected int opacity;
-    protected boolean opaqueCube;
     protected int light;
-    protected boolean useNeighborLight;
     protected float miningTime;
     protected float blastResistance;
     protected boolean stats = true;
@@ -150,22 +147,8 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public boolean isFullBlock(BlockState blockState) {
-        return blockState.getMaterial().isSolidBlocking() && blockState.isCube();
-    }
-
-    @Deprecated
     public boolean canSpawn(BlockState blockState, Entity entity) {
         return true;
-    }
-
-    @Deprecated
-    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        if (this.opacity == -1) {
-            return blockState.isSolidRender(worldView, blockPos) ? 255 : 0;
-        } else {
-            return this.opacity;
-        }
     }
 
     @Deprecated
@@ -174,19 +157,8 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    @Environment(EnvType.CLIENT)
-    public boolean isTranslucent(BlockState blockState) {
-        return this.opaqueCube;
-    }
-
-    @Deprecated
     public int getLight(BlockState blockState) {
         return this.light;
-    }
-
-    @Deprecated
-    public boolean usesNeighborLight(BlockState blockState) {
-        return this.useNeighborLight;
     }
 
     @Deprecated
@@ -227,11 +199,11 @@ public class Block implements ItemLike {
         return blockState2;
     }
 
-    protected static void updateOrBreak(BlockState blockState, BlockState blockState2, World world, BlockPos blockPos, int i) {
+    public static void updateOrBreak(BlockState blockState, BlockState blockState2, World world, BlockPos blockPos, int i) {
         if (blockState2 != blockState) {
             if (blockState2.isAir()) {
                 if (!world.isClient) {
-                    world.breakBlock(blockPos, !world.isClient);
+                    world.breakBlock(blockPos, true);
                 }
             } else {
                 world.setBlockState(blockPos, blockState2, i);
@@ -268,11 +240,6 @@ public class Block implements ItemLike {
         this.hasCollision = bl;
         this.stateDefinition = this.createStateDefinition();
         this.setDefaultState(this.stateDefinition.any());
-        this.opacity = -1;
-        this.opaqueCube = !material.isOpaque();
-        if (this.opaqueCube) {
-            this.useNeighborLight = true;
-        }
     }
 
     protected Block(Material material, boolean bl) {
@@ -285,15 +252,6 @@ public class Block implements ItemLike {
 
     protected Block setSounds(BlockSounds blockSounds) {
         this.sounds = blockSounds;
-        return this;
-    }
-
-    protected Block setOpacity(int i) {
-        if (i == 0) {
-            this.useNeighborLight = true;
-        }
-
-        this.opacity = i;
         return this;
     }
 
@@ -345,14 +303,19 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return !this.material.blocksMovement();
+    public boolean isFullBlock(BlockState blockState) {
+        return blockState.getMaterial().isSolidBlocking() && blockState.isCube();
     }
 
     @Deprecated
     @Environment(EnvType.CLIENT)
     public boolean hasCustomMiningProgress(BlockState blockState) {
         return false;
+    }
+
+    @Deprecated
+    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return !this.material.blocksMovement();
     }
 
     @Deprecated
@@ -398,6 +361,11 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
+    public boolean hasAmbientOcclusion(BlockState blockState) {
+        return this.hasCollision && blockState.getBlock().getRenderLayer() == BlockLayer.SOLID;
+    }
+
+    @Deprecated
     @Environment(EnvType.CLIENT)
     public int getLightColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         int i = worldView.getLightColor(blockPos, blockState.getLight());
@@ -412,10 +380,12 @@ public class Block implements ItemLike {
 
     @Environment(EnvType.CLIENT)
     public static boolean shouldRender(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        VoxelShape voxelShape = blockState.getOcclusionShape(worldView, blockPos);
         BlockPos blockPos2 = blockPos.offset(direction);
         BlockState blockState2 = worldView.getBlockState(blockPos2);
-        if (blockState2.shouldRenderFace(blockState, direction)) {
+        if (blockState.shouldRenderFace(blockState2, direction)) {
+            return false;
+        } else if (blockState2.isTranslucent()) {
+            VoxelShape voxelShape = blockState.getOcclusionShape(worldView, blockPos);
             VoxelShape voxelShape2 = blockState2.getOcclusionShape(worldView, blockPos2);
             return !VoxelShapes.isSideCovered(voxelShape, voxelShape2, direction);
         } else {
@@ -424,8 +394,9 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
-        return this.hasCollision && blockState.getBlock().getRenderLayer() == BlockLayer.SOLID;
+    @Environment(EnvType.CLIENT)
+    public boolean shouldNotRender(BlockState blockState, BlockState blockState2, Direction direction) {
+        return false;
     }
 
     @Deprecated
@@ -455,9 +426,27 @@ public class Block implements ItemLike {
 
     @Deprecated
     public final boolean isSolidRender(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        boolean bl = blockState.shouldRenderFace(null, null);
+        boolean bl = blockState.isTranslucent();
         VoxelShape voxelShape = bl ? blockState.getOcclusionShape(worldView, blockPos) : VoxelShapes.empty();
         return !VoxelShapes.overlap(VoxelShapes.block(), voxelShape, BooleanOp.ONLY_FIRST);
+    }
+
+    public boolean propagatesSkyLight(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return VoxelShapes.overlap(VoxelShapes.block(), blockState.getShape(worldView, blockPos), BooleanOp.ONLY_FIRST);
+    }
+
+    @Deprecated
+    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        if (blockState.isSolidRender(worldView, blockPos)) {
+            return 255;
+        } else {
+            return blockState.propagatesSkyLight(worldView, blockPos) ? 0 : 1;
+        }
+    }
+
+    @Deprecated
+    public final boolean usesNeighborLight(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return !blockState.isSolidRender(worldView, blockPos) && blockState.getOpacity(worldView, blockPos) == 255;
     }
 
     public boolean canRayTrace(BlockState blockState, boolean bl) {
@@ -797,9 +786,9 @@ public class Block implements ItemLike {
 
         long l = MathHelper.hashCode(blockPos.getX(), 0, blockPos.getZ());
         return new Vec3d(
-            ((float)(l >> 16 & 15L) / 15.0F - 0.5) * 0.5,
-            offsetType == Block.OffsetType.XYZ ? ((float)(l >> 20 & 15L) / 15.0F - 1.0) * 0.2 : 0.0,
-            ((float)(l >> 24 & 15L) / 15.0F - 0.5) * 0.5
+            ((float)(l & 15L) / 15.0F - 0.5) * 0.5,
+            offsetType == Block.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * 0.2 : 0.0,
+            ((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5
         );
     }
 
@@ -986,8 +975,8 @@ public class Block implements ItemLike {
                 .disableStats()
                 .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
-        register("flowing_water", new FlowingLiquidBlock(Material.WATER).setStrength(100.0F).setOpacity(3).disableStats());
-        register("water", new LiquidSourceBlock(Material.WATER).setStrength(100.0F).setOpacity(3).disableStats());
+        register("flowing_water", new FlowingLiquidBlock(Material.WATER).setStrength(100.0F).disableStats());
+        register("water", new LiquidSourceBlock(Material.WATER).setStrength(100.0F).disableStats());
         register("flowing_lava", new FlowingLiquidBlock(Material.LAVA).setStrength(100.0F).setLight(1.0F).disableStats());
         register("lava", new LiquidSourceBlock(Material.LAVA).setStrength(100.0F).setLight(1.0F).disableStats());
         register(
@@ -1076,57 +1065,27 @@ public class Block implements ItemLike {
         );
         register(
             "oak_leaves",
-            new LeavesBlock()
-                .setStrength(0.2F)
-                .setOpacity(1)
-                .setTicksRandomly(true)
-                .setSounds(BlockSounds.GRASS)
-                .setCreativeModeTab(CreativeModeTab.DECORATIONS)
+            new LeavesBlock().setStrength(0.2F).setTicksRandomly(true).setSounds(BlockSounds.GRASS).setCreativeModeTab(CreativeModeTab.DECORATIONS)
         );
         register(
             "spruce_leaves",
-            new LeavesBlock()
-                .setStrength(0.2F)
-                .setOpacity(1)
-                .setTicksRandomly(true)
-                .setSounds(BlockSounds.GRASS)
-                .setCreativeModeTab(CreativeModeTab.DECORATIONS)
+            new LeavesBlock().setStrength(0.2F).setTicksRandomly(true).setSounds(BlockSounds.GRASS).setCreativeModeTab(CreativeModeTab.DECORATIONS)
         );
         register(
             "birch_leaves",
-            new LeavesBlock()
-                .setStrength(0.2F)
-                .setOpacity(1)
-                .setTicksRandomly(true)
-                .setSounds(BlockSounds.GRASS)
-                .setCreativeModeTab(CreativeModeTab.DECORATIONS)
+            new LeavesBlock().setStrength(0.2F).setTicksRandomly(true).setSounds(BlockSounds.GRASS).setCreativeModeTab(CreativeModeTab.DECORATIONS)
         );
         register(
             "jungle_leaves",
-            new LeavesBlock()
-                .setStrength(0.2F)
-                .setOpacity(1)
-                .setTicksRandomly(true)
-                .setSounds(BlockSounds.GRASS)
-                .setCreativeModeTab(CreativeModeTab.DECORATIONS)
+            new LeavesBlock().setStrength(0.2F).setTicksRandomly(true).setSounds(BlockSounds.GRASS).setCreativeModeTab(CreativeModeTab.DECORATIONS)
         );
         register(
             "acacia_leaves",
-            new LeavesBlock()
-                .setStrength(0.2F)
-                .setOpacity(1)
-                .setTicksRandomly(true)
-                .setSounds(BlockSounds.GRASS)
-                .setCreativeModeTab(CreativeModeTab.DECORATIONS)
+            new LeavesBlock().setStrength(0.2F).setTicksRandomly(true).setSounds(BlockSounds.GRASS).setCreativeModeTab(CreativeModeTab.DECORATIONS)
         );
         register(
             "dark_oak_leaves",
-            new LeavesBlock()
-                .setStrength(0.2F)
-                .setOpacity(1)
-                .setTicksRandomly(true)
-                .setSounds(BlockSounds.GRASS)
-                .setCreativeModeTab(CreativeModeTab.DECORATIONS)
+            new LeavesBlock().setStrength(0.2F).setTicksRandomly(true).setSounds(BlockSounds.GRASS).setCreativeModeTab(CreativeModeTab.DECORATIONS)
         );
         register("sponge", new SpongeBlock(Material.SPONGE).setStrength(0.6F).setSounds(BlockSounds.GRASS).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS));
         register(
@@ -1179,7 +1138,7 @@ public class Block implements ItemLike {
         register("powered_rail", new PoweredRailBlock().setStrength(0.7F).setSounds(BlockSounds.METAL));
         register("detector_rail", new DetectorRailBlock().setStrength(0.7F).setSounds(BlockSounds.METAL));
         register("sticky_piston", new PistonBaseBlock(true));
-        register("cobweb", new CobwebBlock().setOpacity(1).setStrength(4.0F));
+        register("cobweb", new CobwebBlock().setStrength(4.0F));
         Block block16 = new TallPlantBlock(Material.REPLACEABLE_PLANT).setStrength(0.0F).setSounds(BlockSounds.GRASS);
         Block block17 = new TallPlantBlock(Material.REPLACEABLE_PLANT).setStrength(0.0F).setSounds(BlockSounds.GRASS);
         Block block18 = new DeadBushBlock().setStrength(0.0F).setSounds(BlockSounds.GRASS);
@@ -1390,7 +1349,7 @@ public class Block implements ItemLike {
         );
         register("stone_button", new StoneButtonBlock().setStrength(0.5F).setSounds(BlockSounds.STONE));
         register("snow", new SnowLayerBlock().setStrength(0.1F).setSounds(BlockSounds.SNOW));
-        register("ice", new IceBlock().setStrength(0.5F).setOpacity(3).setSounds(BlockSounds.GLASS));
+        register("ice", new IceBlock().setStrength(0.5F).setSounds(BlockSounds.GLASS));
         register("snow_block", new SnowBlock().setStrength(0.2F).setSounds(BlockSounds.SNOW));
         Block block33 = new CactusBlock().setStrength(0.4F).setSounds(BlockSounds.CLOTH);
         register("cactus", block33);
@@ -2411,7 +2370,7 @@ public class Block implements ItemLike {
         register("end_gateway", new EndGatewayBlock(Material.PORTAL).setStrength(-1.0F).setBlastResistance(6000000.0F));
         register("repeating_command_block", new CommandBlock(MapColor.PURPLE).setUnbreakable().setBlastResistance(6000000.0F));
         register("chain_command_block", new CommandBlock(MapColor.GREEN).setUnbreakable().setBlastResistance(6000000.0F));
-        register("frosted_ice", new FrostedIceBlock().setStrength(0.5F).setOpacity(3).setSounds(BlockSounds.GLASS));
+        register("frosted_ice", new FrostedIceBlock().setStrength(0.5F).setSounds(BlockSounds.GLASS));
         register("magma_block", new MagmaBlock().setStrength(0.5F).setSounds(BlockSounds.STONE));
         register(
             "nether_wart_block",

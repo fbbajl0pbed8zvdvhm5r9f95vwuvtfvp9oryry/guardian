@@ -488,7 +488,7 @@ public abstract class World implements WorldView {
             return 15;
         }
 
-        if (bl && this.getBlockState(blockPos).usesNeighborLight()) {
+        if (bl && this.getBlockState(blockPos).usesNeighborLight(this, blockPos)) {
             int i = this.getRawBrightness(blockPos.up(), false);
             int j = this.getRawBrightness(blockPos.east(), false);
             int k = this.getRawBrightness(blockPos.west(), false);
@@ -576,7 +576,7 @@ public abstract class World implements WorldView {
             return lightType.defaultValue;
         }
 
-        if (this.getBlockState(blockPos).usesNeighborLight()) {
+        if (this.getBlockState(blockPos).usesNeighborLight(this, blockPos)) {
             int i = this.getLight(lightType, blockPos.up());
             int j = this.getLight(lightType, blockPos.east());
             int k = this.getLight(lightType, blockPos.west());

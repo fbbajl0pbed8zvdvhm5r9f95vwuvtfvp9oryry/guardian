@@ -226,7 +226,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean shouldNotRender(BlockState blockState, @Nullable BlockState blockState2, @Nullable Direction direction) {
+    public boolean hasAmbientOcclusion(BlockState blockState) {
         return false;
     }
 

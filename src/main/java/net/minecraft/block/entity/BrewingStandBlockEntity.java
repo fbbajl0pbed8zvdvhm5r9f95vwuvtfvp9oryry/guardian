@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import java.util.Arrays;
+import javax.annotation.Nullable;
 import net.minecraft.block.BrewingStandBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -263,7 +264,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     }
 
     @Override
-    public boolean canPushItem(int i, ItemStack itemStack, Direction direction) {
+    public boolean canPushItem(int i, ItemStack itemStack, @Nullable Direction direction) {
         return this.isItemAllowed(i, itemStack);
     }
 

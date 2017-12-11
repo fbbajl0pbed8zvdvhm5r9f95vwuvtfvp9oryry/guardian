@@ -1,24 +1,40 @@
 package net.minecraft.tag;
 
 import com.google.common.collect.Sets;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
 
 public class Tag<T> {
     private final Identifier id;
     private final Set<T> values;
+    private final Collection<Tag.Entry<T>> entries;
 
-    public Tag(Identifier identifier, Collection<T> collection, boolean bl) {
+    public Tag(Identifier identifier) {
         this.id = identifier;
-        this.values = bl ? new LinkedHashSet<>(collection) : new HashSet<>(collection);
+        this.values = Collections.emptySet();
+        this.entries = Collections.emptyList();
+    }
+
+    public Tag(Identifier identifier, Collection<Tag.Entry<T>> collection, boolean bl) {
+        this.id = identifier;
+        this.values = bl ? new LinkedHashSet<>() : new HashSet<>();
+        this.entries = collection;
+
+        for (Tag.Entry<T> entry : collection) {
+            entry.build(this.values);
+        }
     }
 
     public boolean contains(T object) {
@@ -34,7 +50,7 @@ public class Tag<T> {
     }
 
     public static class Builder<T> {
-        private final Set<T> values = Sets.newLinkedHashSet();
+        private final Set<Tag.Entry<T>> values = Sets.newLinkedHashSet();
         private boolean ordered = false;
 
         public static <T> Tag.Builder<T> create() {
@@ -42,12 +58,17 @@ public class Tag<T> {
         }
 
         public Tag.Builder<T> add(T object) {
-            this.values.add(object);
+            this.values.add(new Tag.ValuesEntry<>(Collections.singleton(object)));
             return this;
         }
 
         public Tag.Builder<T> add(Collection<T> collection) {
-            this.values.addAll(collection);
+            this.values.add(new Tag.ValuesEntry<>(collection));
+            return this;
+        }
+
+        public Tag.Builder<T> add(Identifier identifier) {
+            this.values.add(new Tag.TagEntry<>(identifier));
             return this;
         }
 
@@ -56,28 +77,97 @@ public class Tag<T> {
             return this;
         }
 
+        public boolean canBuild(Function<Identifier, Tag<T>> function) {
+            for (Tag.Entry<T> entry : this.values) {
+                if (!entry.canBuild(function)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         public Tag<T> build(Identifier identifier) {
             return new Tag<>(identifier, this.values, this.ordered);
         }
 
-        public Set<T> m_5971120() {
-            return this.values;
-        }
-
-        public static <T> Tag.Builder<T> add(Function<Identifier, T> function, JsonObject jsonObject) {
-            Tag.Builder<T> builder = create();
-
-            for (JsonElement jsonElement : JsonUtils.getJsonArray(jsonObject, "values")) {
-                Identifier identifier = new Identifier(JsonUtils.asString(jsonElement, "value"));
-                T object = function.apply(identifier);
-                if (object == null) {
-                    throw new JsonParseException("Unknown value '" + identifier + "'");
-                }
-
-                builder.add(object);
+        public Tag.Builder<T> add(Predicate<Identifier> predicate, Function<Identifier, T> function, JsonObject jsonObject) {
+            JsonArray jsonArray = JsonUtils.getJsonArray(jsonObject, "values");
+            if (JsonUtils.getBooleanOrDefault(jsonObject, "replace", false)) {
+                this.values.clear();
             }
 
-            return builder;
+            for (JsonElement jsonElement : jsonArray) {
+                String string = JsonUtils.asString(jsonElement, "value");
+                if (!string.startsWith("#")) {
+                    Identifier identifier = new Identifier(string);
+                    T object = function.apply(identifier);
+                    if (object == null || !predicate.test(identifier)) {
+                        throw new JsonParseException("Unknown value '" + identifier + "'");
+                    }
+
+                    this.add(object);
+                } else {
+                    this.add(new Identifier(string.substring(1)));
+                }
+            }
+
+            return this;
+        }
+    }
+
+    public interface Entry<T> {
+        default boolean canBuild(Function<Identifier, Tag<T>> function) {
+            return true;
+        }
+
+        void build(Collection<T> collection);
+    }
+
+    public static class TagEntry<T> implements Tag.Entry<T> {
+        @Nullable
+        private final Identifier id;
+        @Nullable
+        private Tag<T> tag;
+
+        public TagEntry(Identifier identifier) {
+            this.id = identifier;
+        }
+
+        public TagEntry(Tag<T> tag) {
+            this.id = tag.getId();
+            this.tag = tag;
+        }
+
+        @Override
+        public boolean canBuild(Function<Identifier, Tag<T>> function) {
+            if (this.tag == null) {
+                this.tag = function.apply(this.id);
+            }
+
+            return this.tag != null;
+        }
+
+        @Override
+        public void build(Collection<T> collection) {
+            if (this.tag == null) {
+                throw new IllegalStateException("Cannot build unresolved tag entry");
+            }
+
+            collection.addAll(this.tag.values());
+        }
+    }
+
+    public static class ValuesEntry<T> implements Tag.Entry<T> {
+        private final Collection<T> values;
+
+        public ValuesEntry(Collection<T> collection) {
+            this.values = collection;
+        }
+
+        @Override
+        public void build(Collection<T> collection) {
+            collection.addAll(this.values);
         }
     }
 }

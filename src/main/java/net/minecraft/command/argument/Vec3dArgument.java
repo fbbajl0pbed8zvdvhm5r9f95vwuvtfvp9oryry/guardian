@@ -17,6 +17,9 @@ public class Vec3dArgument implements ArgumentType<Coordinates> {
     public static final SimpleCommandExceptionType INCOMPLETE_EXCEPTION = new SimpleCommandExceptionType(
         "argument.pos.incomplete", "Incomplete (expected 3 coordinates)"
     );
+    public static final SimpleCommandExceptionType MIXED_TYPE_EXCEPTION = new SimpleCommandExceptionType(
+        "argument.pos.mixed", "Cannot mix world & local coordinates (everything must either use ^ or not)"
+    );
     private final boolean centered;
 
     public Vec3dArgument(boolean bl) {
@@ -31,32 +34,14 @@ public class Vec3dArgument implements ArgumentType<Coordinates> {
         return new Vec3dArgument(bl);
     }
 
-    public static Vec3d getVec3d(CommandContext<CommandSourceStack> commandContext, String string) {
+    public static Vec3d getVec3d(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         return commandContext.getArgument(string, Coordinates.class).getPosition(commandContext.getSource());
     }
 
     public <S> Coordinates parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        if (!stringReader.canRead()) {
-            throw INCOMPLETE_EXCEPTION.createWithContext(stringReader);
-        }
-
-        Coordinate coordinate = Coordinate.parseDouble(stringReader, this.centered);
-        if (stringReader.canRead() && stringReader.peek() == ' ') {
-            stringReader.skip();
-            Coordinate coordinate2 = Coordinate.parseDouble(stringReader, false);
-            if (stringReader.canRead() && stringReader.peek() == ' ') {
-                stringReader.skip();
-                Coordinate coordinate3 = Coordinate.parseDouble(stringReader, this.centered);
-                return new GlobalCoordinates(coordinate, coordinate2, coordinate3);
-            } else {
-                stringReader.setCursor(i);
-                throw INCOMPLETE_EXCEPTION.createWithContext(stringReader);
-            }
-        } else {
-            stringReader.setCursor(i);
-            throw INCOMPLETE_EXCEPTION.createWithContext(stringReader);
-        }
+        return stringReader.canRead() && stringReader.peek() == '^'
+            ? LocalCoordinates.parse(stringReader)
+            : GlobalCoordinates.parseDouble(stringReader, this.centered);
     }
 
     @Override

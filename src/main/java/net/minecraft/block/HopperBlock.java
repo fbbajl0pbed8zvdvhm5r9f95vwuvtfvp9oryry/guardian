@@ -15,8 +15,10 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.Hopper;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.BlockPlaceContext;
@@ -37,20 +39,19 @@ public class HopperBlock extends BlockWithBlockEntity {
     });
     public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
     private static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.625, 0.0, 1.0, 1.0, 1.0);
-    private static final VoxelShape f_6772931 = VoxelShapes.block(0.125, 0.6875, 0.125, 0.875, 1.0, 0.875);
     private static final VoxelShape FUNNEL_SHAPE = VoxelShapes.block(0.25, 0.25, 0.25, 0.75, 0.625, 0.75);
     private static final VoxelShape CONVEX_BASE_SHAPE = VoxelShapes.or(FUNNEL_SHAPE, TOP_SHAPE);
-    private static final VoxelShape BASE_SHAPE = VoxelShapes.join(CONVEX_BASE_SHAPE, f_6772931, BooleanOp.ONLY_FIRST);
+    private static final VoxelShape BASE_SHAPE = VoxelShapes.join(CONVEX_BASE_SHAPE, Hopper.INSIDE, BooleanOp.ONLY_FIRST);
     private static final VoxelShape DOWN_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.25, 0.625));
     private static final VoxelShape EAST_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.75, 0.25, 0.375, 1.0, 0.5, 0.625));
     private static final VoxelShape NORTH_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.375, 0.25, 0.0, 0.625, 0.5, 0.25));
     private static final VoxelShape SOUTH_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.375, 0.25, 0.75, 0.625, 0.5, 1.0));
     private static final VoxelShape WEST_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.0, 0.25, 0.375, 0.25, 0.5, 0.625));
-    private static final VoxelShape DOWN_INTERACTION_SHAPE = f_6772931;
-    private static final VoxelShape EAST_INTERACTION_SHAPE = VoxelShapes.or(f_6772931, VoxelShapes.block(0.75, 0.5, 0.375, 1.0, 0.625, 0.625));
-    private static final VoxelShape NORTH_INTERACTION_SHAPE = VoxelShapes.or(f_6772931, VoxelShapes.block(0.375, 0.5, 0.0, 0.625, 0.625, 0.25));
-    private static final VoxelShape SOUTH_INTERACTION_SHAPE = VoxelShapes.or(f_6772931, VoxelShapes.block(0.375, 0.5, 0.75, 0.625, 0.625, 1.0));
-    private static final VoxelShape WEST_INTERACTION_SHAPE = VoxelShapes.or(f_6772931, VoxelShapes.block(0.0, 0.5, 0.375, 0.25, 0.625, 0.625));
+    private static final VoxelShape DOWN_INTERACTION_SHAPE = Hopper.INSIDE;
+    private static final VoxelShape EAST_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, VoxelShapes.block(0.75, 0.5, 0.375, 1.0, 0.625, 0.625));
+    private static final VoxelShape NORTH_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, VoxelShapes.block(0.375, 0.5, 0.0, 0.625, 0.625, 0.25));
+    private static final VoxelShape SOUTH_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, VoxelShapes.block(0.375, 0.5, 0.75, 0.625, 0.625, 1.0));
+    private static final VoxelShape WEST_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, VoxelShapes.block(0.0, 0.5, 0.375, 0.25, 0.625, 0.625));
 
     public HopperBlock() {
         super(Material.IRON, MapColor.STONE);
@@ -90,7 +91,7 @@ public class HopperBlock extends BlockWithBlockEntity {
             case EAST:
                 return EAST_INTERACTION_SHAPE;
             default:
-                return f_6772931;
+                return Hopper.INSIDE;
         }
     }
 
@@ -220,6 +221,14 @@ public class HopperBlock extends BlockWithBlockEntity {
     @Override
     public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction == Direction.UP ? FaceShape.BOWL : FaceShape.UNDEFINED;
+    }
+
+    @Override
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof HopperBlockEntity) {
+            ((HopperBlockEntity)blockEntity).onEntityCollision(entity);
+        }
     }
 }
 

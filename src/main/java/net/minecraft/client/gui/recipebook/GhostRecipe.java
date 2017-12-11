@@ -106,7 +106,8 @@ public class GhostRecipe {
 
         public ItemStack getItem() {
             ItemStack[] itemStacks = this.ingredient.getItems();
-            return itemStacks[MathHelper.floor(GhostRecipe.this.time / 30.0F) % itemStacks.length];
+            int i = itemStacks.length;
+            return itemStacks[MathHelper.floor(GhostRecipe.this.time / 30.0F) % i];
         }
     }
 }
