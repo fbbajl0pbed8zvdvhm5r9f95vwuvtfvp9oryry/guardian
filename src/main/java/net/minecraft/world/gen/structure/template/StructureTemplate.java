@@ -186,7 +186,7 @@ public class StructureTemplate {
                         && (!structurePlaceSettings.removeStructureBlocks() || block2 != Blocks.STRUCTURE_BLOCK)
                         && (structureBox == null || structureBox.contains(blockPos2))) {
                         BlockState blockState = structureBlock2.state.mirror(structurePlaceSettings.getMirror());
-                        BlockState blockState2 = blockState.rotate(structurePlaceSettings.getRotation());
+                        BlockState blockState2 = Block.updateFromNeighborShapes(blockState.rotate(structurePlaceSettings.getRotation()), world, blockPos2);
                         if (structureBlock2.nbt != null) {
                             BlockEntity blockEntity = world.getBlockEntity(blockPos2);
                             if (blockEntity != null) {
@@ -198,7 +198,7 @@ public class StructureTemplate {
                             }
                         }
 
-                        if (world.setBlockState(blockPos2, blockState2, i | 16) && structureBlock2.nbt != null) {
+                        if (world.setBlockState(blockPos2, blockState2, i) && structureBlock2.nbt != null) {
                             BlockEntity blockEntity2 = world.getBlockEntity(blockPos2);
                             if (blockEntity2 != null) {
                                 structureBlock2.nbt.putInt("x", blockPos2.getX());
@@ -436,7 +436,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList2);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1457);
+        nbtCompound.putInt("DataVersion", 1459);
         return nbtCompound;
     }
 

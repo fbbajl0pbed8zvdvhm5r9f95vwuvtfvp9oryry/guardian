@@ -28,6 +28,7 @@ import org.apache.logging.log4j.Logger;
 public class FunctionManager implements Tickable, ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier TICK_TAG_LOCATION = new Identifier("tick");
+    private static final Identifier LOAD_TAG_LOCATION = new Identifier("load");
     public static final int PATH_PREFIX_LENGTH = "functions/".length();
     public static final int PATH_SUFFIX_LENGTH = ".mcfunction".length();
     private final MinecraftServer server;
@@ -38,10 +39,10 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
         identifier -> this.get(identifier) != null, this::get, "tags/functions", true, "function"
     );
     private final List<CommandFunction> functions = Lists.newArrayList();
+    private boolean loaded;
 
     public FunctionManager(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
-        minecraftServer.getResourceManager().addListener(this);
     }
 
     @Nullable
@@ -54,7 +55,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
     }
 
     public int getMaxCommandChainLength() {
-        return this.server.worlds[0].getGameRules().getInt("maxCommandChainLength");
+        return this.server.getGameRules().getInt("maxCommandChainLength");
     }
 
     public Map<Identifier, CommandFunction> getFunctions() {
@@ -69,6 +70,14 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
     public void tick() {
         for (CommandFunction commandFunction : this.functions) {
             this.run(commandFunction, this.getCommandHandler());
+        }
+
+        if (this.loaded) {
+            this.loaded = false;
+
+            for (CommandFunction commandFunction2 : this.getFunctionTags().getOrEmpty(LOAD_TAG_LOCATION).values()) {
+                this.run(commandFunction2, this.getCommandHandler());
+            }
         }
     }
 
@@ -130,6 +139,7 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
 
         this.tags.load(resourceManager);
         this.functions.addAll(this.tags.getOrEmpty(TICK_TAG_LOCATION).values());
+        this.loaded = true;
     }
 
     @Nullable

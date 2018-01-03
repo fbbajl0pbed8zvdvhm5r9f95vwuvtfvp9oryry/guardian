@@ -11,7 +11,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public abstract class SkullBlock extends BlockWithBlockEntity {
     private final FloorSkullBlock.Type type;
@@ -48,6 +50,11 @@ public abstract class SkullBlock extends BlockWithBlockEntity {
         }
 
         super.beforeMinedByPlayer(world, blockPos, blockState, playerEntity);
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
     }
 
     @Override

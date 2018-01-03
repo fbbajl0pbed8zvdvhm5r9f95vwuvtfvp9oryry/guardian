@@ -30,7 +30,7 @@ public class SugarCaneBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (blockState.getOutlineShape(world, blockPos) && world.isAir(blockPos.up())) {
+        if (blockState.canSurvive(world, blockPos) && world.isAir(blockPos.up())) {
             int i = 1;
 
             while (world.getBlockState(blockPos.down(i)).getBlock() == this) {
@@ -51,7 +51,7 @@ public class SugarCaneBlock extends Block {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return !blockState.getOutlineShape(world, blockPos)
+        return !blockState.canSurvive(world, blockPos)
             ? Blocks.AIR.defaultState()
             : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
@@ -63,7 +63,12 @@ public class SugarCaneBlock extends Block {
             return true;
         }
 
-        if (block == Blocks.GRASS_BLOCK || Block.isDirt(block) || block == Blocks.SAND || block == Blocks.RED_SAND) {
+        if (block == Blocks.GRASS_BLOCK
+            || block == Blocks.DIRT
+            || block == Blocks.COARSE_DIRT
+            || block == Blocks.PODZOL
+            || block == Blocks.SAND
+            || block == Blocks.RED_SAND) {
             BlockPos blockPos2 = blockPos.down();
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {

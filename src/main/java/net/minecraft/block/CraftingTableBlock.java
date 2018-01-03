@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -52,8 +53,8 @@ public class CraftingTableBlock extends Block {
         }
 
         @Override
-        public String getName() {
-            return "crafting_table";
+        public Text getName() {
+            return new TranslatableText(Blocks.CRAFTING_TABLE.getTranslationKey() + ".name");
         }
 
         @Override
@@ -61,9 +62,10 @@ public class CraftingTableBlock extends Block {
             return false;
         }
 
+        @Nullable
         @Override
-        public Text getDisplayName() {
-            return new TranslatableText(Blocks.CRAFTING_TABLE.getTranslationKey() + ".name");
+        public Text getCustomName() {
+            return null;
         }
 
         @Override

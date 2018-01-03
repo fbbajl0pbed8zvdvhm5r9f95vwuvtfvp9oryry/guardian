@@ -43,8 +43,8 @@ public class FossilFeature extends Feature {
         BlockRotation blockRotation = blockRotations[random2.nextInt(blockRotations.length)];
         int i = random2.nextInt(FOSSILS.length);
         StructureManager structureManager = world.getStorage().getStructureManager();
-        StructureTemplate structureTemplate = structureManager.getOrCreate(minecraftServer, FOSSILS[i]);
-        StructureTemplate structureTemplate2 = structureManager.getOrCreate(minecraftServer, COAL_FOSSILS[i]);
+        StructureTemplate structureTemplate = structureManager.getOrCreate(FOSSILS[i]);
+        StructureTemplate structureTemplate2 = structureManager.getOrCreate(COAL_FOSSILS[i]);
         ChunkPos chunkPos = new ChunkPos(blockPos);
         StructureBox structureBox = new StructureBox(
             chunkPos.getMinBlockPosX(), 0, chunkPos.getMinBlockPosZ(), chunkPos.getMaxBlockPosX(), 256, chunkPos.getMaxBlockPosZ()

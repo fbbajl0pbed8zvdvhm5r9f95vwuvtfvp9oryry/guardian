@@ -21,6 +21,7 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
@@ -40,10 +41,10 @@ public class PlayerTabOverlay extends GuiElement {
         this.gui = gameGui;
     }
 
-    public String getDisplayName(PlayerInfo playerInfo) {
+    public Text getDisplayName(PlayerInfo playerInfo) {
         return playerInfo.getDisplayName() != null
-            ? playerInfo.getDisplayName().getFormattedString()
-            : Team.getMemberDisplayName(playerInfo.getTeam(), playerInfo.getProfile().getName());
+            ? playerInfo.getDisplayName()
+            : Team.getMemberDisplayName(playerInfo.getTeam(), new LiteralText(playerInfo.getProfile().getName()));
     }
 
     public void setVisible(boolean bl) {
@@ -61,7 +62,7 @@ public class PlayerTabOverlay extends GuiElement {
         int k = 0;
 
         for (PlayerInfo playerInfo : list) {
-            int l = this.minecraft.textRenderer.getWidth(this.getDisplayName(playerInfo));
+            int l = this.minecraft.textRenderer.getWidth(this.getDisplayName(playerInfo).getFormattedString());
             j = Math.max(j, l);
             if (scoreboardObjective != null && scoreboardObjective.getRenderType() != ScoreboardCriterion.RenderType.HEARTS) {
                 l = this.minecraft.textRenderer.getWidth(" " + scoreboard.getScore(playerInfo.getProfile().getName(), scoreboardObjective).get());
@@ -162,7 +163,7 @@ public class PlayerTabOverlay extends GuiElement {
                     ab += 9;
                 }
 
-                String string4 = this.getDisplayName(playerInfo2);
+                String string4 = this.getDisplayName(playerInfo2).getFormattedString();
                 if (playerInfo2.getGameMode() == GameMode.SPECTATOR) {
                     this.minecraft.textRenderer.drawWithShadow(Formatting.ITALIC + string4, ab, bb, -1862270977);
                 } else {

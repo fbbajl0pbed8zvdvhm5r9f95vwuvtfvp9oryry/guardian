@@ -16,12 +16,9 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServerAccess;
 
-@Environment(EnvType.SERVER)
 public class QueryResponseHandler extends RconBase {
     private long lastQueryTime;
     private int queryPort;
@@ -282,7 +279,6 @@ public class QueryResponseHandler extends RconBase {
         return false;
     }
 
-    @Environment(EnvType.SERVER)
     class Query {
         private final long startTime = new Date().getTime();
         private final int id;

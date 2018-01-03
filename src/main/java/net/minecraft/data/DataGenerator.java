@@ -1,0 +1,54 @@
+package net.minecraft.data;
+
+import com.google.common.base.Stopwatch;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import net.minecraft.Bootstrap;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class DataGenerator {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final Collection<Path> inputs;
+    private final Path output;
+    private final List<DataProvider> providers = new ArrayList<>();
+
+    public DataGenerator(Path path, Collection<Path> collection) {
+        this.output = path;
+        this.inputs = collection;
+    }
+
+    public Collection<Path> getInputs() {
+        return this.inputs;
+    }
+
+    public Path getOutput() {
+        return this.output;
+    }
+
+    public void run() throws IOException {
+        Stopwatch stopwatch = Stopwatch.createUnstarted();
+
+        for (DataProvider dataProvider : this.providers) {
+            LOGGER.info("Starting provider: " + dataProvider.getName());
+            stopwatch.start();
+            dataProvider.run();
+            stopwatch.stop();
+            LOGGER.info(dataProvider.getName() + " finished after " + stopwatch.elapsed(TimeUnit.MILLISECONDS) + " ms");
+            stopwatch.reset();
+        }
+    }
+
+    public void addProvider(DataProvider dataProvider) {
+        this.providers.add(dataProvider);
+    }
+
+    static {
+        Bootstrap.init();
+    }
+}
+

@@ -92,15 +92,23 @@ public class BasicBakedModel implements BakedModel {
             this(blockModel.usesAmbientOcclusion(), blockModel.isGui3d(), blockModel.getTransformations(), itemOverrides);
         }
 
-        public Builder(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, Random random) {
+        public Builder(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, Random random, long l) {
             this(bakedModel.useAmbientOcclusion(), bakedModel.isGui3d(), bakedModel.getTransformations(), bakedModel.getItemOverrides());
             this.particleIcon = bakedModel.getParticleIcon();
 
             for (Direction direction : Direction.values()) {
-                this.culledMiningFaces(blockState, bakedModel, textureAtlasSprite, direction, random);
+                random.setSeed(l);
+
+                for (BakedQuad bakedQuad : bakedModel.getQuads(blockState, direction, random)) {
+                    this.culledFace(direction, new MiningQuad(bakedQuad, textureAtlasSprite));
+                }
             }
 
-            this.unculledMiningFaces(blockState, bakedModel, textureAtlasSprite, random);
+            random.setSeed(l);
+
+            for (BakedQuad bakedQuad2 : bakedModel.getQuads(blockState, null, random)) {
+                this.unculledFace(new MiningQuad(bakedQuad2, textureAtlasSprite));
+            }
         }
 
         private Builder(boolean bl, boolean bl2, ModelTransformations modelTransformations, ItemOverrides itemOverrides) {
@@ -112,18 +120,6 @@ public class BasicBakedModel implements BakedModel {
             this.ambientOcclusion = bl;
             this.gui3d = bl2;
             this.transforms = modelTransformations;
-        }
-
-        private void culledMiningFaces(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, Direction direction, Random random) {
-            for (BakedQuad bakedQuad : bakedModel.getQuads(blockState, direction, random)) {
-                this.culledFace(direction, new MiningQuad(bakedQuad, textureAtlasSprite));
-            }
-        }
-
-        private void unculledMiningFaces(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, Random random) {
-            for (BakedQuad bakedQuad : bakedModel.getQuads(blockState, null, random)) {
-                this.unculledFace(new MiningQuad(bakedQuad, textureAtlasSprite));
-            }
         }
 
         public BasicBakedModel.Builder culledFace(Direction direction, BakedQuad bakedQuad) {

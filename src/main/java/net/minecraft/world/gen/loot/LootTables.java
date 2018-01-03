@@ -7,7 +7,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
-import net.minecraft.resource.manager.ReloadableResourceManager;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.util.JsonUtils;
@@ -34,10 +33,6 @@ public class LootTables implements ResourceReloadListener {
     private final Map<Identifier, LootTable> tables = Maps.newHashMap();
     public static final int RESOURCE_PATH = "loot_tables/".length();
     public static final int EXTENSION = ".json".length();
-
-    public LootTables(ReloadableResourceManager reloadableResourceManager) {
-        reloadableResourceManager.addListener(this);
-    }
 
     public LootTable get(Identifier identifier) {
         return this.tables.getOrDefault(identifier, LootTable.EMPTY);

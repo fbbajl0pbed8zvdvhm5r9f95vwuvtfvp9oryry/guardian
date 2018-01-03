@@ -82,13 +82,13 @@ public class LightningBoltEntity extends GlobalEntity {
         if (!this.trap && !this.world.isClient && this.world.getGameRules().getBoolean("doFireTick")) {
             BlockState blockState = Blocks.FIRE.defaultState();
             BlockPos blockPos = new BlockPos(this);
-            if (this.world.isAreaLoaded(blockPos, 10) && this.world.getBlockState(blockPos).isAir() && blockState.getOutlineShape(this.world, blockPos)) {
+            if (this.world.isAreaLoaded(blockPos, 10) && this.world.getBlockState(blockPos).isAir() && blockState.canSurvive(this.world, blockPos)) {
                 this.world.setBlockState(blockPos, blockState);
             }
 
             for (int j = 0; j < i; j++) {
                 BlockPos blockPos2 = blockPos.add(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
-                if (this.world.getBlockState(blockPos2).isAir() && blockState.getOutlineShape(this.world, blockPos2)) {
+                if (this.world.getBlockState(blockPos2).isAir() && blockState.canSurvive(this.world, blockPos2)) {
                     this.world.setBlockState(blockPos2, blockState);
                 }
             }

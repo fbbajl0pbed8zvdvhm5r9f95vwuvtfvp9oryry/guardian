@@ -3,6 +3,8 @@ package net.minecraft.client.gui.screen;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.ProgressListener;
 
 @Environment(EnvType.CLIENT)
@@ -18,19 +20,19 @@ public class ProgressScreen extends Screen implements ProgressListener {
     }
 
     @Override
-    public void progressStartNoAbort(String string) {
-        this.updateTitle(string);
+    public void progressStartNoAbort(Text text) {
+        this.updateTitle(text);
     }
 
     @Override
-    public void updateTitle(String string) {
-        this.title = string;
-        this.progressStage("Working...");
+    public void updateTitle(Text text) {
+        this.title = text.getFormattedString();
+        this.progressStage(new LiteralText("Working..."));
     }
 
     @Override
-    public void progressStage(String string) {
-        this.task = string;
+    public void progressStage(Text text) {
+        this.task = text.getFormattedString();
         this.progressStagePercentage(0);
     }
 

@@ -107,7 +107,7 @@ public class BlockColors {
     }
 
     public int get(BlockState blockState, World world, BlockPos blockPos) {
-        BlockColor blockColor = this.registry.get(Block.getId(blockState.getBlock()));
+        BlockColor blockColor = this.registry.get(Block.REGISTRY.getId(blockState.getBlock()));
         if (blockColor != null) {
             return blockColor.getColor(blockState, null, null, 0);
         }
@@ -117,13 +117,13 @@ public class BlockColors {
     }
 
     public int get(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
-        BlockColor blockColor = this.registry.get(Block.getId(blockState.getBlock()));
+        BlockColor blockColor = this.registry.get(Block.REGISTRY.getId(blockState.getBlock()));
         return blockColor == null ? -1 : blockColor.getColor(blockState, worldView, blockPos, i);
     }
 
     public void register(BlockColor blockColor, Block... blocks) {
         for (Block block : blocks) {
-            this.registry.put(blockColor, Block.getId(block));
+            this.registry.put(blockColor, Block.REGISTRY.getId(block));
         }
     }
 }

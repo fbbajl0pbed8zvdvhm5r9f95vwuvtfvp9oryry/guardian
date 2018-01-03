@@ -23,7 +23,7 @@ public class RabbitRenderer extends MobRenderer<RabbitEntity> {
     }
 
     protected Identifier getTextureLocation(RabbitEntity rabbitEntity) {
-        String string = Formatting.strip(rabbitEntity.getName());
+        String string = Formatting.strip(rabbitEntity.getName().getString());
         if (string != null && "Toast".equals(string)) {
             return TOAST_LOCATION;
         }

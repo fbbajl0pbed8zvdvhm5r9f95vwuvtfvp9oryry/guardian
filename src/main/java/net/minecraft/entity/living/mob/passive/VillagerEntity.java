@@ -113,7 +113,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     private int careerLevel;
     private boolean convertedZombie;
     private boolean hasAgeDependentGoals;
-    private final SimpleInventory inventory = new SimpleInventory("Items", false, 8);
+    private final SimpleInventory inventory = new SimpleInventory(new LiteralText("Items"), 8);
     private static final VillagerEntity.TradeSource[][][][] TRADE_SOURCES = new VillagerEntity.TradeSource[][][][]{
         {
                 {
@@ -585,7 +585,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                     i = -3;
                 }
 
-                this.village.updateReputation(livingEntity.getName(), i);
+                this.village.updateReputation(((PlayerEntity)livingEntity).getGameProfile().getName(), i);
                 if (this.isAlive()) {
                     this.world.doEntityEvent(this, (byte)13);
                 }
@@ -599,7 +599,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
             Entity entity = damageSource.getAttacker();
             if (entity != null) {
                 if (entity instanceof PlayerEntity) {
-                    this.village.updateReputation(entity.getName(), -2);
+                    this.village.updateReputation(((PlayerEntity)entity).getGameProfile().getName(), -2);
                 } else if (entity instanceof Monster) {
                     this.village.stopMating();
                 }
@@ -671,7 +671,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
             this.levelUp = true;
             this.willing = true;
             if (this.customer != null) {
-                this.lastSuccessfulTradeCustomer = this.customer.getName();
+                this.lastSuccessfulTradeCustomer = this.customer.getGameProfile().getName();
             } else {
                 this.lastSuccessfulTradeCustomer = null;
             }
@@ -755,70 +755,70 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     @Override
     public Text getDisplayName() {
         AbstractTeam abstractTeam = this.getTeam();
-        String string = this.getCustomName();
-        if (string != null && !string.isEmpty()) {
-            LiteralText literalText = new LiteralText(Team.getMemberDisplayName(abstractTeam, string));
-            literalText.getStyle().setHoverEvent(this.getHoverEvent());
-            literalText.getStyle().setInsertion(this.getUuidString());
-            return literalText;
+        Text text = this.getCustomName();
+        if (text != null) {
+            Text text2 = Team.getMemberDisplayName(abstractTeam, text);
+            text2.getStyle().setHoverEvent(this.getHoverEvent());
+            text2.getStyle().setInsertion(this.getUuidString());
+            return text2;
         }
 
         if (this.traderOffers == null) {
             this.levelUp();
         }
 
-        String string2 = null;
+        String string = null;
         switch (this.getProfession()) {
             case 0:
                 if (this.career == 1) {
-                    string2 = "farmer";
+                    string = "farmer";
                 } else if (this.career == 2) {
-                    string2 = "fisherman";
+                    string = "fisherman";
                 } else if (this.career == 3) {
-                    string2 = "shepherd";
+                    string = "shepherd";
                 } else if (this.career == 4) {
-                    string2 = "fletcher";
+                    string = "fletcher";
                 }
                 break;
             case 1:
                 if (this.career == 1) {
-                    string2 = "librarian";
+                    string = "librarian";
                 } else if (this.career == 2) {
-                    string2 = "cartographer";
+                    string = "cartographer";
                 }
                 break;
             case 2:
-                string2 = "cleric";
+                string = "cleric";
                 break;
             case 3:
                 if (this.career == 1) {
-                    string2 = "armor";
+                    string = "armor";
                 } else if (this.career == 2) {
-                    string2 = "weapon";
+                    string = "weapon";
                 } else if (this.career == 3) {
-                    string2 = "tool";
+                    string = "tool";
                 }
                 break;
             case 4:
                 if (this.career == 1) {
-                    string2 = "butcher";
+                    string = "butcher";
                 } else if (this.career == 2) {
-                    string2 = "leather";
+                    string = "leather";
                 }
                 break;
             case 5:
-                string2 = "nitwit";
+                string = "nitwit";
         }
 
-        if (string2 != null) {
-            Text text = new TranslatableText("entity.Villager." + string2);
-            text.getStyle().setHoverEvent(this.getHoverEvent());
-            text.getStyle().setInsertion(this.getUuidString());
+        if (string != null) {
+            Text text3 = new TranslatableText("entity.Villager." + string);
+            text3.getStyle().setHoverEvent(this.getHoverEvent());
+            text3.getStyle().setInsertion(this.getUuidString());
             if (abstractTeam != null) {
-                text.getStyle().setColor(abstractTeam.getColor());
+                text3.getStyle().setColor(abstractTeam.getColor());
             }
 
-            return text;
+            return text3;
         } else {
             return super.getDisplayName();
         }
@@ -1139,7 +1139,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                 ItemStack itemStack = FilledMapItem.of(world, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
                 FilledMapItem.updateExplorationMap(world, itemStack);
                 SavedMapData.addDecoration(itemStack, blockPos, "+", this.structureType);
-                itemStack.setLocalizedName("filled_map." + this.structureName.toLowerCase(Locale.ROOT));
+                itemStack.setHoverName(new TranslatableText("filled_map." + this.structureName.toLowerCase(Locale.ROOT)));
                 tradeOffers.add(new TradeOffer(new ItemStack(Items.EMERALD, i), new ItemStack(Items.COMPASS), itemStack));
             }
         }

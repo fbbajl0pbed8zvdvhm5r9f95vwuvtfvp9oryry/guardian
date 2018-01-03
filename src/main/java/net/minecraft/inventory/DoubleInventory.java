@@ -1,22 +1,21 @@
 package net.minecraft.inventory;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 
 public class DoubleInventory implements LockableMenuProvider {
-    private final String name;
+    private final Text name;
     private final LockableMenuProvider inventory1;
     private final LockableMenuProvider inventory2;
 
-    public DoubleInventory(String string, LockableMenuProvider lockableMenuProvider, LockableMenuProvider lockableMenuProvider2) {
-        this.name = string;
+    public DoubleInventory(Text text, LockableMenuProvider lockableMenuProvider, LockableMenuProvider lockableMenuProvider2) {
+        this.name = text;
         if (lockableMenuProvider == null) {
             lockableMenuProvider = lockableMenuProvider2;
         }
@@ -49,7 +48,7 @@ public class DoubleInventory implements LockableMenuProvider {
     }
 
     @Override
-    public String getName() {
+    public Text getName() {
         if (this.inventory1.hasCustomName()) {
             return this.inventory1.getName();
         } else {
@@ -62,9 +61,10 @@ public class DoubleInventory implements LockableMenuProvider {
         return this.inventory1.hasCustomName() || this.inventory2.hasCustomName();
     }
 
+    @Nullable
     @Override
-    public Text getDisplayName() {
-        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
+    public Text getCustomName() {
+        return this.inventory1.hasCustomName() ? this.inventory1.getCustomName() : this.inventory2.getCustomName();
     }
 
     @Override

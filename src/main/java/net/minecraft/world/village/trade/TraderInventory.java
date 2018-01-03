@@ -1,10 +1,10 @@
 package net.minecraft.world.village.trade;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
@@ -79,8 +79,8 @@ public class TraderInventory implements Inventory {
     }
 
     @Override
-    public String getName() {
-        return "mob.villager";
+    public Text getName() {
+        return new TranslatableText("mob.villager");
     }
 
     @Override
@@ -88,9 +88,10 @@ public class TraderInventory implements Inventory {
         return false;
     }
 
+    @Nullable
     @Override
-    public Text getDisplayName() {
-        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
+    public Text getCustomName() {
+        return null;
     }
 
     @Override

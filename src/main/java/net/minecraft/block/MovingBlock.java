@@ -101,7 +101,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         if (!world.isClient) {
             MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(world, blockPos);
             if (movingBlockEntity != null) {
-                movingBlockEntity.getBlockState().dropItems(world, blockPos, 0);
+                movingBlockEntity.getMovedState().dropItems(world, blockPos, 0);
             }
         }
     }

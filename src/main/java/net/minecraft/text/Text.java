@@ -19,8 +19,6 @@ import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 import net.minecraft.util.Utils;
@@ -38,7 +36,6 @@ public interface Text extends Iterable<Text> {
 
     String getString();
 
-    @Environment(EnvType.CLIENT)
     String getFormattedString();
 
     List<Text> getSiblings();
@@ -61,6 +58,16 @@ public interface Text extends Iterable<Text> {
                 return field;
             } catch (NoSuchFieldException noSuchFieldException) {
                 throw new IllegalStateException("Couldn't get field 'pos' for JsonReader", noSuchFieldException);
+            }
+        });
+        private static final Field LINE_START_FIELD = Utils.make(() -> {
+            try {
+                new JsonReader(new StringReader(""));
+                Field field = JsonReader.class.getDeclaredField("lineStart");
+                field.setAccessible(true);
+                return field;
+            } catch (NoSuchFieldException noSuchFieldException) {
+                throw new IllegalStateException("Couldn't get field 'lineStart' for JsonReader", noSuchFieldException);
             }
         });
 
@@ -219,6 +226,10 @@ public interface Text extends Iterable<Text> {
             return GSON.toJson(text);
         }
 
+        public static JsonElement toJsonTree(Text text) {
+            return GSON.toJsonTree(text);
+        }
+
         @Nullable
         public static Text fromJson(String string) {
             return JsonUtils.fromJson(GSON, string, Text.class, false);
@@ -248,7 +259,7 @@ public interface Text extends Iterable<Text> {
 
         private static int getPos(JsonReader jsonReader) {
             try {
-                return POS_FIELD.getInt(jsonReader);
+                return POS_FIELD.getInt(jsonReader) - LINE_START_FIELD.getInt(jsonReader) + 1;
             } catch (IllegalAccessException illegalAccessException) {
                 throw new IllegalStateException("Couldn't read position of JsonReader", illegalAccessException);
             }

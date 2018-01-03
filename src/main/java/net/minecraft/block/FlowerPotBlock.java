@@ -15,8 +15,9 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
-import net.minecraft.locale.I18n;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -36,8 +37,8 @@ public class FlowerPotBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public String getName() {
-        return I18n.translate("item.flowerPot.name");
+    public Text getName() {
+        return new TranslatableText("item.flowerPot.name");
     }
 
     @Override
@@ -96,7 +97,7 @@ public class FlowerPotBlock extends Block {
 
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(this.content);
+        return this.content == Blocks.AIR ? super.getPickItem(world, blockPos, blockState) : new ItemStack(this.content);
     }
 
     @Override
@@ -114,7 +115,7 @@ public class FlowerPotBlock extends Block {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction == Direction.DOWN && !blockState.getOutlineShape(world, blockPos)
+        return direction == Direction.DOWN && !blockState.canSurvive(world, blockPos)
             ? Blocks.AIR.defaultState()
             : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }

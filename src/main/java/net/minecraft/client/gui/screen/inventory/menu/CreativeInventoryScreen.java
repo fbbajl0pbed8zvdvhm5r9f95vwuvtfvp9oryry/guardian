@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -33,6 +34,8 @@ import net.minecraft.item.Items;
 import net.minecraft.item.TooltipFlag;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.MathHelper;
@@ -40,7 +43,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/creative_inventory/tabs.png");
-    private static final SimpleInventory INVENTORY = new SimpleInventory("tmp", true, 45);
+    private static final SimpleInventory INVENTORY = new SimpleInventory(new LiteralText("tmp"), 45);
     private static int selectedTab = CreativeModeTab.BUILDING_BLOCKS.getId();
     private float scrollPosition;
     private boolean hasScrollBar;
@@ -259,14 +262,17 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
         String string = this.searchField.getText();
         if (this.searchField.charTyped(c, i)) {
-            if (!Objects.equals(string, this.searchField.getText()) && this.f_58816544) {
-                this.searchField.setText("");
-                this.searchField.charTyped(c, i);
-                this.f_58816544 = false;
-                this.searchField.setEditableColor(16777215);
+            if (!Objects.equals(string, this.searchField.getText())) {
+                if (this.f_58816544) {
+                    this.searchField.setText("");
+                    this.searchField.charTyped(c, i);
+                    this.f_58816544 = false;
+                    this.searchField.setEditableColor(16777215);
+                }
+
+                this.search();
             }
 
-            this.search();
             return true;
         } else {
             return false;
@@ -292,14 +298,17 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
             String string = this.searchField.getText();
             if (this.searchField.keyPressed(i, j, k)) {
-                if (!Objects.equals(string, this.searchField.getText()) && this.f_58816544) {
-                    this.searchField.setText("");
-                    this.searchField.keyPressed(i, j, k);
-                    this.f_58816544 = false;
-                    this.searchField.setEditableColor(16777215);
+                if (!Objects.equals(string, this.searchField.getText())) {
+                    if (this.f_58816544) {
+                        this.searchField.setText("");
+                        this.searchField.keyPressed(i, j, k);
+                        this.f_58816544 = false;
+                        this.searchField.setEditableColor(16777215);
+                    }
+
+                    this.search();
                 }
 
-                this.search();
                 return true;
             } else {
                 return super.keyPressed(i, j, k);
@@ -401,7 +410,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                             itemStack.getOrCreateNbt("CustomCreativeLock");
                             String string = this.minecraft.options.hotbarKeyBindings[j].getDisplayName();
                             String string2 = this.minecraft.options.saveToolbarKey.getDisplayName();
-                            itemStack.setHoverName(new TranslatableText("inventory.hotbarInfo", string2, string).getString());
+                            itemStack.setHoverName(new TranslatableText("inventory.hotbarInfo", string2, string));
                             creativePlayerMenu.items.add(itemStack);
                         } else {
                             creativePlayerMenu.items.add(ItemStack.EMPTY);
@@ -486,14 +495,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
 
         int i = (((CreativeInventoryScreen.CreativePlayerMenu)this.menu).items.size() + 9 - 1) / 9 - 5;
-        if (d > 0.0) {
-            d = 1.0;
-        }
-
-        if (d < 0.0) {
-            d = -1.0;
-        }
-
         this.scrollPosition = (float)(this.scrollPosition - d / i);
         this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
         ((CreativeInventoryScreen.CreativePlayerMenu)this.menu).scrollItems(this.scrollPosition);
@@ -554,9 +555,15 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     @Override
     protected void renderTooltip(ItemStack itemStack, int i, int j) {
         if (selectedTab == CreativeModeTab.SEARCH.getId()) {
-            List<String> list = itemStack.getTooltip(
+            List<Text> list = itemStack.getTooltip(
                 this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL
             );
+            List<String> list2 = new ArrayList<>(list.size());
+
+            for (Text text : list) {
+                list2.add(text.getFormattedString());
+            }
+
             CreativeModeTab creativeModeTab = itemStack.getItem().getCreativeModeTab();
             if (creativeModeTab == null && itemStack.getItem() == Items.ENCHANTED_BOOK) {
                 Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
@@ -573,18 +580,18 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
 
             if (creativeModeTab != null) {
-                list.add(1, "" + Formatting.BOLD + Formatting.BLUE + I18n.translate(creativeModeTab.getDisplayName()));
+                list2.add(1, "" + Formatting.BOLD + Formatting.BLUE + I18n.translate(creativeModeTab.getDisplayName()));
             }
 
-            for (int k = 0; k < list.size(); k++) {
+            for (int k = 0; k < list2.size(); k++) {
                 if (k == 0) {
-                    list.set(k, itemStack.getRarity().formatting + list.get(k));
+                    list2.set(k, itemStack.getRarity().formatting + list2.get(k));
                 } else {
-                    list.set(k, Formatting.GRAY + list.get(k));
+                    list2.set(k, Formatting.GRAY + list2.get(k));
                 }
             }
 
-            this.renderTooltip(list, i, j);
+            this.renderTooltip(list2, i, j);
         } else {
             super.renderTooltip(itemStack, i, j);
         }

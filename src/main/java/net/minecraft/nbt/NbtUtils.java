@@ -1,9 +1,9 @@
 package net.minecraft.nbt;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.base.Optional;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.authlib.GameProfile;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;

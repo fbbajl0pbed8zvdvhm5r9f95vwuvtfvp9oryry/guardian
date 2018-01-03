@@ -50,10 +50,13 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
         for (int i = 0; i < 4; i++) {
             String string = nbtCompound.getString("Text" + (i + 1));
             Text text = Text.Serializer.fromJson(string);
-
-            try {
-                this.lines[i] = TextUtils.updateForEntity(null, text, null);
-            } catch (CommandSyntaxException commandSyntaxException) {
+            if (this.world instanceof ServerWorld) {
+                try {
+                    this.lines[i] = TextUtils.updateForEntity(this.createCommandSourceStack(null), text, null);
+                } catch (CommandSyntaxException commandSyntaxException) {
+                    this.lines[i] = text;
+                }
+            } else {
                 this.lines[i] = text;
             }
         }
@@ -114,7 +117,7 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
     }
 
     public CommandSourceStack createCommandSourceStack(@Nullable ServerPlayerEntity serverPlayerEntity) {
-        String string = serverPlayerEntity == null ? "Sign" : serverPlayerEntity.getName();
+        String string = serverPlayerEntity == null ? "Sign" : serverPlayerEntity.getName().getString();
         Text text = serverPlayerEntity == null ? new LiteralText("Sign") : serverPlayerEntity.getDisplayName();
         return new CommandSourceStack(
             this,

@@ -1,6 +1,5 @@
 package net.minecraft.block.state.property;
 
-import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Collections2;
@@ -9,6 +8,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.util.StringSerializable;
 
 public class EnumProperty<T extends Enum<T> & StringSerializable> extends AbstractProperty<T> {
@@ -36,7 +36,7 @@ public class EnumProperty<T extends Enum<T> & StringSerializable> extends Abstra
 
     @Override
     public Optional<T> getValue(String string) {
-        return Optional.fromNullable(this.valuesByName.get(string));
+        return Optional.ofNullable(this.valuesByName.get(string));
     }
 
     public String getName(T enum_) {

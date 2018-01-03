@@ -591,7 +591,7 @@ public abstract class PlayerEntity extends LivingEntity {
         ItemEntity itemEntity = new ItemEntity(this.world, this.x, d, this.z, itemStack);
         itemEntity.setPickUpDelay(40);
         if (bl2) {
-            itemEntity.setThrower(this.getName());
+            itemEntity.setThrower(this.getUuid());
         }
 
         if (bl) {
@@ -743,7 +743,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1457);
+        nbtCompound.putInt("DataVersion", 1459);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1659,8 +1659,8 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public String getName() {
-        return this.profile.getName();
+    public Text getName() {
+        return new LiteralText(this.profile.getName());
     }
 
     public EnderChestInventory getEnderChestInventory() {
@@ -1769,16 +1769,11 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public AbstractTeam getTeam() {
-        return this.getScoreboard().getTeamOfMember(this.getName());
-    }
-
-    @Override
     public Text getDisplayName() {
-        Text text = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
+        Text text = Team.getMemberDisplayName(this.getTeam(), this.getName());
         text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + this.getName() + " "));
         text.getStyle().setHoverEvent(this.getHoverEvent());
-        text.getStyle().setInsertion(this.getName());
+        text.getStyle().setInsertion(this.getGameProfile().getName());
         return text;
     }
 
@@ -1829,7 +1824,12 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         ItemStack itemStack = this.getItemInMainHand();
-        return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? itemStack.getHoverName().equals(inventoryLock.getKey()) : false;
+        return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? itemStack.getHoverName().getFormattedString().equals(inventoryLock.getKey()) : false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
+        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
     }
 
     @Override
@@ -1886,9 +1886,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
-        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1899,11 +1899,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

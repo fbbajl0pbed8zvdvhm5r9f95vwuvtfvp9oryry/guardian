@@ -25,6 +25,8 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.tag.ItemTags;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -42,7 +44,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     private int totalFuelTime;
     private int cookTime;
     private int totalCookTime;
-    private String customName;
+    private Text customName;
 
     @Override
     public int getSize() {
@@ -92,17 +94,23 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     }
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : "container.furnace";
+    public Text getName() {
+        return this.customName != null ? this.customName : new TranslatableText("container.furnace");
     }
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && !this.customName.isEmpty();
+        return this.customName != null;
     }
 
-    public void setCustomName(String string) {
-        this.customName = string;
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return this.customName;
+    }
+
+    public void setCustomName(@Nullable Text text) {
+        this.customName = text;
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -119,7 +127,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         this.totalCookTime = nbtCompound.getShort("CookTimeTotal");
         this.totalFuelTime = getFuelTime(this.inventory.get(1));
         if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = nbtCompound.getString("CustomName");
+            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
     }
 
@@ -130,8 +138,8 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         nbtCompound.putShort("CookTime", (short)this.cookTime);
         nbtCompound.putShort("CookTimeTotal", (short)this.totalCookTime);
         InventoryHelper.toNbt(nbtCompound, this.inventory);
-        if (this.hasCustomName()) {
-            nbtCompound.putString("CustomName", this.customName);
+        if (this.customName != null) {
+            nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
         }
 
         return nbtCompound;
@@ -289,7 +297,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                 return 1600;
             } else if (item == Items.LAVA_BUCKET) {
                 return 20000;
-            } else if (ItemTags.SAPLINGS.contains(item)) {
+            } else if (ItemTags.SAPLINGS.contains(item) || item == Items.BOWL) {
                 return 100;
             } else if (item == Items.BLAZE_ROD) {
                 return 2400;

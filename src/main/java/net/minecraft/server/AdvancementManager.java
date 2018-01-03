@@ -20,7 +20,6 @@ import net.minecraft.advancement.AdvancementRewards;
 import net.minecraft.advancement.Advancements;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
-import net.minecraft.resource.manager.ReloadableResourceManager;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.text.Style;
@@ -52,10 +51,6 @@ public class AdvancementManager implements ResourceReloadListener {
     public static final int PATH_PREFIX_LENGTH = "advancements/".length();
     public static final int PATH_SUFFIX_LENGTH = ".json".length();
     private boolean error;
-
-    public AdvancementManager(ReloadableResourceManager reloadableResourceManager) {
-        reloadableResourceManager.addListener(this);
-    }
 
     public boolean hasError() {
         return this.error;

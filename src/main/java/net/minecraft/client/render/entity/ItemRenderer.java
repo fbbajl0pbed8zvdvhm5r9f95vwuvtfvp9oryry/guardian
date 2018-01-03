@@ -78,12 +78,15 @@ public class ItemRenderer implements ResourceReloadListener {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.BLOCK_NORMALS);
-        Random random = new Random(42L);
+        Random random = new Random();
+        long l = 42L;
 
         for (Direction direction : Direction.values()) {
+            random.setSeed(42L);
             this.renderQuads(bufferBuilder, bakedModel.getQuads(null, direction, random), i, itemStack);
         }
 
+        random.setSeed(42L);
         this.renderQuads(bufferBuilder, bakedModel.getQuads(null, null, random), i, itemStack);
         tesselator.end();
     }

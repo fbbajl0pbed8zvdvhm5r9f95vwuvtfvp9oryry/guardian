@@ -11,9 +11,10 @@ import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.registry.IdRegistry;
 
 public abstract class Enchantment {
@@ -99,13 +100,17 @@ public abstract class Enchantment {
     }
 
     @Environment(EnvType.CLIENT)
-    public String getName(int i) {
-        String string = I18n.translate(this.getTranslationKey());
+    public Text getName(int i) {
+        Text text = new TranslatableText(this.getTranslationKey());
         if (this.isCurse()) {
-            string = Formatting.RED + string;
+            text.getStyle().setColor(Formatting.RED);
         }
 
-        return i == 1 && this.getMaxLevel() == 1 ? string : string + " " + I18n.translate("enchantment.level." + i);
+        if (i != 1 || this.getMaxLevel() != 1) {
+            text.append(new TranslatableText("enchantment.level." + i));
+        }
+
+        return text;
     }
 
     public boolean canEnchant(ItemStack itemStack) {

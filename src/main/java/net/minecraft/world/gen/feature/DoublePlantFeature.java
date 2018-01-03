@@ -29,9 +29,9 @@ public class DoublePlantFeature extends Feature {
             BlockPos blockPos2 = blockPos.add(
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
-            if (world.isAir(blockPos2)
-                && (!world.dimension.hasCeiling() || blockPos2.getY() < 254)
-                && this.variant.defaultState().getOutlineShape(world, blockPos2)) {
+            if (world.isAir(blockPos2) && (!world.dimension.hasCeiling() || blockPos2.getY() < 254) && this.variant.defaultState().canSurvive(world, blockPos2)
+                )
+             {
                 this.variant.place(world, blockPos2, 2);
                 bl = true;
             }

@@ -40,7 +40,7 @@ public class UnopenedPack {
                 return factory.create(string, bl, supplier, pack, packMetadataSection, position);
             }
 
-            LOGGER.warn("Couldn't find pack meta for " + pack);
+            LOGGER.warn("Couldn't find pack meta for pack " + string);
         } catch (IOException iOException) {
             LOGGER.warn("Couldn't get pack info for: {}", iOException.toString());
         }
@@ -100,13 +100,12 @@ public class UnopenedPack {
         return text;
     }
 
-    public Pack build() {
-        return this.builder.get();
-    }
-
-    @Environment(EnvType.CLIENT)
     public PackCompatibility getCompatibility() {
         return this.compatibility;
+    }
+
+    public Pack build() {
+        return this.builder.get();
     }
 
     public String getId() {

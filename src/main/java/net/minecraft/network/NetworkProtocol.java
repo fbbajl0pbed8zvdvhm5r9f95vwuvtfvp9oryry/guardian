@@ -90,6 +90,7 @@ import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.ItemCooldownS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
+import net.minecraft.network.packet.s2c.play.LookAtS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
@@ -186,6 +187,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, PlayerAbilitiesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerCombatS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerInfoS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, LookAtS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerMoveS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, PlayerSleepS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, RecipeS2CPacket.class);

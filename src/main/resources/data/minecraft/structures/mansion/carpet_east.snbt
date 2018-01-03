@@ -2,19 +2,18 @@
     author: "Player640",
     size: [2, 1, 5],
     data: [
-        {pos: [1, 0, 0], state: "minecraft:carpet{color:white}"},
-        {pos: [0, 0, 1], state: "minecraft:carpet{color:red}"},
-        {pos: [1, 0, 1], state: "minecraft:carpet{color:red}"},
-        {pos: [0, 0, 2], state: "minecraft:carpet{color:red}"},
-        {pos: [1, 0, 2], state: "minecraft:carpet{color:red}"},
-        {pos: [0, 0, 3], state: "minecraft:carpet{color:red}"},
-        {pos: [1, 0, 3], state: "minecraft:carpet{color:red}"},
-        {pos: [1, 0, 4], state: "minecraft:carpet{color:white}"}
+        {pos: [1, 0, 0], state: "minecraft:white_carpet"},
+        {pos: [0, 0, 1], state: "minecraft:red_carpet"},
+        {pos: [1, 0, 1], state: "minecraft:red_carpet"},
+        {pos: [0, 0, 2], state: "minecraft:red_carpet"},
+        {pos: [1, 0, 2], state: "minecraft:red_carpet"},
+        {pos: [0, 0, 3], state: "minecraft:red_carpet"},
+        {pos: [1, 0, 3], state: "minecraft:red_carpet"},
+        {pos: [1, 0, 4], state: "minecraft:white_carpet"}
     ],
     entities: [],
     palette: [
-        "minecraft:carpet{color:white}",
-        "minecraft:carpet{color:red}"
-    ],
-    version: 1
+        "minecraft:white_carpet",
+        "minecraft:red_carpet"
+    ]
 }

@@ -95,5 +95,9 @@ public class Coordinate {
         long l = Double.doubleToLongBits(this.coordinate);
         return 31 * i + (int)(l ^ l >>> 32);
     }
+
+    public boolean isRelative() {
+        return this.relative;
+    }
 }
 

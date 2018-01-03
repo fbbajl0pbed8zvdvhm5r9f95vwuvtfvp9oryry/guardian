@@ -3,9 +3,10 @@ package net.minecraft.item;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.SkullBlockEntity;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import org.apache.commons.lang3.StringUtils;
 
 public class SkullItem extends WheatSeedsItem {
@@ -14,7 +15,7 @@ public class SkullItem extends WheatSeedsItem {
     }
 
     @Override
-    public String getName(ItemStack itemStack) {
+    public Text getName(ItemStack itemStack) {
         if (itemStack.getItem() == Items.PLAYER_HEAD && itemStack.hasNbt()) {
             String string = null;
             NbtCompound nbtCompound = itemStack.getNbt();
@@ -28,7 +29,7 @@ public class SkullItem extends WheatSeedsItem {
             }
 
             if (string != null) {
-                return I18n.translate(this.getTranslationKey() + ".named", string);
+                return new TranslatableText(this.getTranslationKey() + ".named", string);
             }
         }
 

@@ -239,7 +239,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         }
     }
 
-    private void resetPosition() {
+    public void resetPosition() {
         this.firstGoodX = this.player.x;
         this.firstGoodY = this.player.y;
         this.firstGoodZ = this.player.z;
@@ -575,24 +575,16 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         double i = set.contains(PlayerMoveS2CPacket.Argument.X) ? this.player.x : 0.0;
         double j = set.contains(PlayerMoveS2CPacket.Argument.Y) ? this.player.y : 0.0;
         double k = set.contains(PlayerMoveS2CPacket.Argument.Z) ? this.player.z : 0.0;
-        this.requestedTeleportPosition = new Vec3d(d + i, e + j, f + k);
-        float l = g;
-        float m = h;
-        if (set.contains(PlayerMoveS2CPacket.Argument.YAW)) {
-            l += this.player.yaw;
-        }
-
-        if (set.contains(PlayerMoveS2CPacket.Argument.PITCH)) {
-            m += this.player.pitch;
-        }
-
+        float l = set.contains(PlayerMoveS2CPacket.Argument.YAW) ? this.player.yaw : 0.0F;
+        float m = set.contains(PlayerMoveS2CPacket.Argument.PITCH) ? this.player.pitch : 0.0F;
+        this.requestedTeleportPosition = new Vec3d(d, e, f);
         if (++this.requestedTeleportId == Integer.MAX_VALUE) {
             this.requestedTeleportId = 0;
         }
 
         this.requestedTeleportTime = this.ticks;
-        this.player.updatePositionAndAngles(this.requestedTeleportPosition.x, this.requestedTeleportPosition.y, this.requestedTeleportPosition.z, l, m);
-        this.player.networkHandler.sendPacket(new PlayerMoveS2CPacket(d, e, f, g, h, set, this.requestedTeleportId));
+        this.player.updatePositionAndAngles(d, e, f, g, h);
+        this.player.networkHandler.sendPacket(new PlayerMoveS2CPacket(d - i, e - j, f - k, g - l, h - m, set, this.requestedTeleportId));
     }
 
     @Override
@@ -1234,7 +1226,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                 if (itemStack3.getItem() == Items.WRITABLE_BOOK && itemStack4.getItem() == Items.WRITABLE_BOOK) {
                     ItemStack itemStack5 = new ItemStack(Items.WRITTEN_BOOK);
-                    itemStack5.addToNbt("author", new NbtString(this.player.getName()));
+                    itemStack5.addToNbt("author", new NbtString(this.player.getName().getString()));
                     itemStack5.addToNbt("title", new NbtString(itemStack3.getNbt().getString("title")));
                     NbtList nbtList = itemStack3.getNbt().getList("pages", 8);
 

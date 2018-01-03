@@ -1,5 +1,6 @@
 package net.minecraft.entity;
 
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,10 +13,12 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.EntitySlotFix;
@@ -31,8 +34,8 @@ public class ItemEntity extends Entity {
     private int age;
     private int pickUpDelay;
     private int health = 5;
-    private String thrower;
-    private String owner;
+    private UUID thrower;
+    private UUID owner;
     public float bobOffset = (float)(Math.random() * Math.PI * 2.0);
 
     public ItemEntity(World world, double d, double e, double f) {
@@ -252,11 +255,11 @@ public class ItemEntity extends Entity {
         nbtCompound.putShort("Age", (short)this.age);
         nbtCompound.putShort("PickupDelay", (short)this.pickUpDelay);
         if (this.getThrower() != null) {
-            nbtCompound.putString("Thrower", this.thrower);
+            nbtCompound.put("Thrower", NbtUtils.writeUuid(this.getThrower()));
         }
 
         if (this.getOwner() != null) {
-            nbtCompound.putString("Owner", this.owner);
+            nbtCompound.put("Owner", NbtUtils.writeUuid(this.getOwner()));
         }
 
         if (!this.getItem().isEmpty()) {
@@ -272,12 +275,12 @@ public class ItemEntity extends Entity {
             this.pickUpDelay = nbtCompound.getShort("PickupDelay");
         }
 
-        if (nbtCompound.contains("Owner")) {
-            this.owner = nbtCompound.getString("Owner");
+        if (nbtCompound.contains("Owner", 10)) {
+            this.owner = NbtUtils.readUuid(nbtCompound.getCompound("Owner"));
         }
 
-        if (nbtCompound.contains("Thrower")) {
-            this.thrower = nbtCompound.getString("Thrower");
+        if (nbtCompound.contains("Thrower", 10)) {
+            this.thrower = NbtUtils.readUuid(nbtCompound.getCompound("Thrower"));
         }
 
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Item");
@@ -308,8 +311,9 @@ public class ItemEntity extends Entity {
     }
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.getCustomName() : I18n.translate(this.getItem().getTranslationKey());
+    public Text getName() {
+        Text text = this.getCustomName();
+        return text != null ? text : new TranslatableText(this.getItem().getTranslationKey());
     }
 
     @Override
@@ -336,20 +340,22 @@ public class ItemEntity extends Entity {
         this.getSyncedData().set(ITEM, itemStack);
     }
 
-    public String getOwner() {
+    @Nullable
+    public UUID getOwner() {
         return this.owner;
     }
 
-    public void setOwner(String string) {
-        this.owner = string;
+    public void setOwner(@Nullable UUID uUID) {
+        this.owner = uUID;
     }
 
-    public String getThrower() {
+    @Nullable
+    public UUID getThrower() {
         return this.thrower;
     }
 
-    public void setThrower(String string) {
-        this.thrower = string;
+    public void setThrower(@Nullable UUID uUID) {
+        this.thrower = uUID;
     }
 
     @Environment(EnvType.CLIENT)

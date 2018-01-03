@@ -22,6 +22,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
+import net.minecraft.text.Formatting;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -424,7 +425,7 @@ public class TextRenderer implements ResourceReloadListener {
         for (int j = 0; j < string.length(); j++) {
             char c = string.charAt(j);
             int k = this.getWidth(c);
-            if (k < 0 && j < string.length() - 1) {
+            if (c == 167 && j < string.length() - 1) {
                 c = string.charAt(++j);
                 if (c == 'l' || c == 'L') {
                     bl = true;
@@ -444,9 +445,9 @@ public class TextRenderer implements ResourceReloadListener {
         return i;
     }
 
-    public int getWidth(char c) {
+    private int getWidth(char c) {
         if (c == 167) {
-            return -1;
+            return 0;
         } else if (c == ' ') {
             return 4;
         } else {
@@ -488,7 +489,7 @@ public class TextRenderer implements ResourceReloadListener {
                 } else if (c == 'r' || c == 'R') {
                     bl3 = false;
                 }
-            } else if (n < 0) {
+            } else if (c == 167) {
                 bl2 = true;
             } else {
                 j += n;
@@ -553,43 +554,55 @@ public class TextRenderer implements ResourceReloadListener {
         return Arrays.asList(this.insertLineBreaks(string, i).split("\n"));
     }
 
-    String insertLineBreaks(String string, int i) {
-        int j = this.indexAtWidth(string, i);
-        if (string.length() <= j) {
-            return string;
+    private String insertLineBreaks(String string, int i) {
+        String string2 = "";
+
+        while (!string.isEmpty()) {
+            int j = this.indexAtWidth(string, i);
+            if (string.length() <= j) {
+                return string2 + string;
+            }
+
+            String string3 = string.substring(0, j);
+            char c = string.charAt(j);
+            boolean bl = c == ' ' || c == '\n';
+            string = isolateFormatting(string3) + string.substring(j + (bl ? 1 : 0));
+            string2 = string2 + string3 + "\n";
         }
 
-        String string2 = string.substring(0, j);
-        char c = string.charAt(j);
-        boolean bl = c == ' ' || c == '\n';
-        String string3 = isolateFormatting(string2) + string.substring(j + (bl ? 1 : 0));
-        return string2 + "\n" + this.insertLineBreaks(string3, i);
+        return string2;
     }
 
     private int indexAtWidth(String string, int i) {
-        int j = string.length();
-        int k = 0;
+        int j = Math.max(1, i);
+        int k = string.length();
         int l = 0;
-        int m = -1;
+        int m = 0;
+        int n = -1;
         boolean bl = false;
+        boolean bl2 = true;
 
-        while (l < j) {
-            char c = string.charAt(l);
+        while (m < k) {
+            char c = string.charAt(m);
             switch (c) {
                 case '\n':
-                    l--;
+                    m--;
                     break;
                 case ' ':
-                    m = l;
+                    n = m;
                 default:
-                    k += this.getWidth(c);
+                    if (l != 0) {
+                        bl2 = false;
+                    }
+
+                    l += this.getWidth(c);
                     if (bl) {
-                        k++;
+                        l++;
                     }
                     break;
                 case '§':
-                    if (l < j - 1) {
-                        char d = string.charAt(++l);
+                    if (m < k - 1) {
+                        char d = string.charAt(++m);
                         if (d == 'l' || d == 'L') {
                             bl = true;
                         } else if (d == 'r' || d == 'R' || isColor(d)) {
@@ -599,18 +612,21 @@ public class TextRenderer implements ResourceReloadListener {
             }
 
             if (c == '\n') {
-                m = ++l;
+                n = ++m;
                 break;
             }
 
-            if (k > i) {
+            if (l > j) {
+                if (bl2) {
+                    m++;
+                }
                 break;
             }
 
-            l++;
+            m++;
         }
 
-        return l != j && m != -1 && m < l ? m : l;
+        return m != k && n != -1 && n < m ? n : m;
     }
 
     private static boolean isColor(char c) {
@@ -622,7 +638,8 @@ public class TextRenderer implements ResourceReloadListener {
     }
 
     public static String isolateFormatting(String string) {
-        String string2 = "";
+        String string2 = Character.toString('§');
+        String string3 = "";
         int i = -1;
         int j = string.length();
 
@@ -630,22 +647,22 @@ public class TextRenderer implements ResourceReloadListener {
             if (i < j - 1) {
                 char c = string.charAt(i + 1);
                 if (isColor(c)) {
-                    string2 = "§" + c;
+                    string3 = string2 + c;
                 } else if (isFormatting(c)) {
-                    string2 = string2 + "§" + c;
+                    string3 = string3 + string2 + c;
                 }
             }
         }
 
-        return string2;
+        return string3;
     }
 
     public boolean isBidirectional() {
         return this.bidirectional;
     }
 
-    public int getColor(char c) {
-        int i = "0123456789abcdef".indexOf(c);
+    public int getColor(Formatting formatting) {
+        int i = formatting.getId();
         return i >= 0 && i < this.colors.length ? this.colors[i] : -1;
     }
 }

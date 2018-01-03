@@ -161,7 +161,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        if (direction == Direction.DOWN && !blockState.getOutlineShape(world, blockPos)) {
+        if (direction == Direction.DOWN && !blockState.canSurvive(world, blockPos)) {
             return Blocks.AIR.defaultState();
         } else if (direction == getConnectedDirection(blockState.get(PART), blockState.get(FACING))) {
             return blockState2.getBlock() == this && blockState2.get(PART) != blockState.get(PART)
@@ -211,7 +211,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         BlockPos blockPos = blockPlaceContext.getPos();
         BlockPos blockPos2 = blockPos.offset(direction);
         return blockPlaceContext.getWorld().getBlockState(blockPos2).canBeReplaced(blockPlaceContext)
-                && this.defaultState().getOutlineShape(blockPlaceContext.getWorld(), blockPos2)
+                && this.defaultState().canSurvive(blockPlaceContext.getWorld(), blockPos2)
             ? this.defaultState().set(FACING, direction)
             : null;
     }

@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.network.PlayerInfo;
-import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.resource.Identifier;
@@ -106,12 +105,7 @@ public class TeleportToTeamCategory implements SpectatorMenuCategory, SpectatorM
 
         @Override
         public void render(float f, int i) {
-            int j = -1;
-            String string = TextRenderer.isolateFormatting(this.team.getPrefix());
-            if (string.length() >= 2) {
-                j = Minecraft.getInstance().textRenderer.getColor(string.charAt(1));
-            }
-
+            int j = Minecraft.getInstance().textRenderer.getColor(this.team.getColor());
             if (j >= 0) {
                 float g = (j >> 16 & 0xFF) / 255.0F;
                 float h = (j >> 8 & 0xFF) / 255.0F;

@@ -53,7 +53,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction == Direction.DOWN && !blockState.getOutlineShape(world, blockPos) ? Blocks.AIR.defaultState() : blockState;
+        return direction == Direction.DOWN && !blockState.canSurvive(world, blockPos) ? Blocks.AIR.defaultState() : blockState;
     }
 
     @Override

@@ -21,7 +21,7 @@ public class PublishCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             CommandManager.literal("publish")
-                .requires(commandSourceStack -> commandSourceStack.getServer().isSingleplayer())
+                .requires(commandSourceStack -> commandSourceStack.getServer().isSingleplayer() && commandSourceStack.hasPermissions(4))
                 .executes(commandContext -> publish(commandContext.getSource(), HttpUtil.getLocalPort()))
                 .then(
                     CommandManager.argument("port", IntegerArgumentType.integer(0, 65535))

@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.slot.InventorySlot;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
@@ -18,6 +17,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -46,12 +46,12 @@ public class WrittenBookItem extends Item {
     }
 
     @Override
-    public String getName(ItemStack itemStack) {
+    public Text getName(ItemStack itemStack) {
         if (itemStack.hasNbt()) {
             NbtCompound nbtCompound = itemStack.getNbt();
             String string = nbtCompound.getString("title");
             if (!StringUtils.isStringEmpty(string)) {
-                return string;
+                return new LiteralText(string);
             }
         }
 
@@ -60,15 +60,19 @@ public class WrittenBookItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         if (itemStack.hasNbt()) {
             NbtCompound nbtCompound = itemStack.getNbt();
             String string = nbtCompound.getString("author");
             if (!StringUtils.isStringEmpty(string)) {
-                list.add(Formatting.GRAY + I18n.translate("book.byAuthor", string));
+                Text text = new TranslatableText("book.byAuthor", string);
+                text.getStyle().setColor(Formatting.GRAY);
+                list.add(text);
             }
 
-            list.add(Formatting.GRAY + I18n.translate("book.generation." + nbtCompound.getInt("generation")));
+            Text text2 = new TranslatableText("book.generation." + nbtCompound.getInt("generation"));
+            text2.getStyle().setColor(Formatting.GRAY);
+            list.add(text2);
         }
     }
 

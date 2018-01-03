@@ -93,7 +93,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {
             if (direction.getAxis().isHorizontal()) {
                 blockState = blockState.set(FACING, direction);
-                if (blockState.getOutlineShape(world, blockPos)) {
+                if (blockState.canSurvive(world, blockPos)) {
                     return blockState;
                 }
             }
@@ -104,7 +104,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction == blockState.get(FACING) && !blockState.getOutlineShape(world, blockPos)
+        return direction == blockState.get(FACING) && !blockState.canSurvive(world, blockPos)
             ? Blocks.AIR.defaultState()
             : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }

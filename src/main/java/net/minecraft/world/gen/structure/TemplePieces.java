@@ -340,11 +340,11 @@ public class TemplePieces {
                 .setRotation(blockRotations[random.nextInt(blockRotations.length)])
                 .setIgnoredBlock(Blocks.STRUCTURE_VOID)
                 .setBox(structureBox2);
-            StructureTemplate structureTemplate = structureManager.getOrCreate(minecraftServer, TOP_LOCATION);
+            StructureTemplate structureTemplate = structureManager.getOrCreate(TOP_LOCATION);
             structureTemplate.placeInChunk(world, blockPos, structurePlaceSettings);
             if (random.nextDouble() < 0.5) {
-                StructureTemplate structureTemplate2 = structureManager.getOrCreate(minecraftServer, MIDDLE_LOCATION);
-                StructureTemplate structureTemplate3 = structureManager.getOrCreate(minecraftServer, BOTTOM_LOCATION);
+                StructureTemplate structureTemplate2 = structureManager.getOrCreate(MIDDLE_LOCATION);
+                StructureTemplate structureTemplate3 = structureManager.getOrCreate(BOTTOM_LOCATION);
                 int i = random.nextInt(8) + 4;
 
                 for (int j = 0; j < i; j++) {

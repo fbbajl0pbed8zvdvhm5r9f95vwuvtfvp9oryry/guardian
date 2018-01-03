@@ -146,6 +146,15 @@ public abstract class CreativeModeTab {
         return this.name;
     }
 
+    public String getRecipeFolderName() {
+        return this.recipeFolderName == null ? this.name : this.recipeFolderName;
+    }
+
+    public CreativeModeTab setTexture(String string) {
+        this.texture = string;
+        return this;
+    }
+
     @Environment(EnvType.CLIENT)
     public String getDisplayName() {
         return "itemGroup." + this.getName();
@@ -168,13 +177,13 @@ public abstract class CreativeModeTab {
         return this.texture;
     }
 
-    public CreativeModeTab setTexture(String string) {
-        this.texture = string;
+    public CreativeModeTab setRecipeFolderName(String string) {
+        this.recipeFolderName = string;
         return this;
     }
 
-    public CreativeModeTab setRecipeFolderName(String string) {
-        this.recipeFolderName = string;
+    public CreativeModeTab hideTooltips() {
+        this.tooltips = false;
         return this;
     }
 
@@ -183,9 +192,9 @@ public abstract class CreativeModeTab {
         return this.tooltips;
     }
 
-    public CreativeModeTab hideTooltips() {
-        this.tooltips = false;
-        return this;
+    @Environment(EnvType.CLIENT)
+    public boolean hasScrollbar() {
+        return this.scrollbar;
     }
 
     public CreativeModeTab hideScrollbar() {
@@ -193,9 +202,8 @@ public abstract class CreativeModeTab {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasScrollbar() {
-        return this.scrollbar;
+    public EnchantmentCategory[] getEnchantmentCategories() {
+        return this.categories;
     }
 
     @Environment(EnvType.CLIENT)
@@ -211,10 +219,6 @@ public abstract class CreativeModeTab {
     @Environment(EnvType.CLIENT)
     public boolean isRightAligned() {
         return this.getColumn() == 5;
-    }
-
-    public EnchantmentCategory[] getEnchantmentCategories() {
-        return this.categories;
     }
 
     public CreativeModeTab setEnchantmentCategories(EnchantmentCategory... enchantmentCategorys) {

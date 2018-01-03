@@ -21,6 +21,9 @@ public class ObjectiveArgument implements ArgumentType<String> {
     private static final ParameterizedCommandExceptionType READ_ONLY_EXCEPTION = new ParameterizedCommandExceptionType(
         "arguments.objective.readonly", "Scoreboard objective '${name}' is read-only", "name"
     );
+    public static final ParameterizedCommandExceptionType NAME_TOO_LONG_EXCEPTION = new ParameterizedCommandExceptionType(
+        "commands.scoreboard.objectives.add.longName", "Objective names cannot be longer than ${max} characters", "max"
+    );
 
     public static ObjectiveArgument objective() {
         return new ObjectiveArgument();
@@ -28,7 +31,7 @@ public class ObjectiveArgument implements ArgumentType<String> {
 
     public static ScoreboardObjective getObjective(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         String string2 = commandContext.getArgument(string, String.class);
-        Scoreboard scoreboard = commandContext.getSource().getServer().worlds[0].getScoreboard();
+        Scoreboard scoreboard = commandContext.getSource().getServer().getScoreboard();
         ScoreboardObjective scoreboardObjective = scoreboard.getObjective(string2);
         if (scoreboardObjective == null) {
             throw NOT_FOUND_EXCEPTION.create(string2);
@@ -47,14 +50,19 @@ public class ObjectiveArgument implements ArgumentType<String> {
     }
 
     public <S> String parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
-        return stringReader.readUnquotedString();
+        String string = stringReader.readUnquotedString();
+        if (string.length() > 16) {
+            throw NAME_TOO_LONG_EXCEPTION.create(16);
+        } else {
+            return string;
+        }
     }
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         if (commandContext.getSource() instanceof CommandSourceStack) {
             return SuggestionProvider.suggestMatching(
-                ((CommandSourceStack)commandContext.getSource()).getWorld().getScoreboard().getObjectiveNames(), suggestionsBuilder
+                ((CommandSourceStack)commandContext.getSource()).getServer().getScoreboard().getObjectiveNames(), suggestionsBuilder
             );
         } else if (commandContext.getSource() instanceof SuggestionProvider) {
             SuggestionProvider suggestionProvider = (SuggestionProvider)commandContext.getSource();

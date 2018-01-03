@@ -117,7 +117,7 @@ public class LootContext {
         }
 
         public LootContext build() {
-            return new LootContext(this.luck, this.world, this.world.getLootTables(), this.thisEntity, this.killerPlayer, this.damageSource);
+            return new LootContext(this.luck, this.world, this.world.getServer().getLootTables(), this.thisEntity, this.killerPlayer, this.damageSource);
         }
     }
 

@@ -82,7 +82,16 @@ public class CommandSourceStack implements SuggestionProvider {
         return this.entity == entity
             ? this
             : new CommandSourceStack(
-                this.source, this.pos, this.world, this.permissions, entity.getName(), entity.getDisplayName(), this.server, entity, this.silent, this.callback
+                this.source,
+                this.pos,
+                this.world,
+                this.permissions,
+                entity.getName().getString(),
+                entity.getDisplayName(),
+                this.server,
+                entity,
+                this.silent,
+                this.callback
             );
     }
 
@@ -168,7 +177,7 @@ public class CommandSourceStack implements SuggestionProvider {
     }
 
     public void sendSuccess(Text text, boolean bl) {
-        if (this.source.sendCommandSuccess() && this.server.worlds[0].getGameRules().getBoolean("sendCommandFeedback") && !this.silent) {
+        if (this.source.sendCommandSuccess() && this.server.getGameRules().getBoolean("sendCommandFeedback") && !this.silent) {
             this.source.sendMessage(text);
         }
 
@@ -181,7 +190,7 @@ public class CommandSourceStack implements SuggestionProvider {
         Text text2 = new TranslatableText("chat.type.admin", this.getDisplayName(), text);
         text2.getStyle().setColor(Formatting.GRAY);
         text2.getStyle().setItalic(true);
-        if (this.server.worlds[0].getGameRules().getBoolean("sendCommandFeedback")) {
+        if (this.server.getGameRules().getBoolean("sendCommandFeedback")) {
             for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getAll()) {
                 if (serverPlayerEntity != this.source && this.server.getPlayerManager().isOp(serverPlayerEntity.getGameProfile())) {
                     serverPlayerEntity.sendMessage(text2);
@@ -189,7 +198,7 @@ public class CommandSourceStack implements SuggestionProvider {
             }
         }
 
-        if (this.source != this.server && this.server.worlds[0].getGameRules().getBoolean("logAdminCommands")) {
+        if (this.source != this.server && this.server.getGameRules().getBoolean("logAdminCommands")) {
             this.server.sendMessage(text2);
         }
     }

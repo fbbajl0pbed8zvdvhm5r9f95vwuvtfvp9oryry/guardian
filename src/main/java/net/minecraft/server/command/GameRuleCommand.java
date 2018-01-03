@@ -31,14 +31,14 @@ public class GameRuleCommand {
     }
 
     private static int set(CommandSourceStack commandSourceStack, String string, CommandContext<CommandSourceStack> commandContext) {
-        GameRules.Value value = commandSourceStack.getWorld().getGameRules().getValue(string);
+        GameRules.Value value = commandSourceStack.getServer().getGameRules().getValue(string);
         value.getType().set(commandContext, "value", value);
         commandSourceStack.sendSuccess(new TranslatableText("commands.gamerule.set", string, value.get()), true);
         return value.getInt();
     }
 
     private static int query(CommandSourceStack commandSourceStack, String string) {
-        GameRules.Value value = commandSourceStack.getWorld().getGameRules().getValue(string);
+        GameRules.Value value = commandSourceStack.getServer().getGameRules().getValue(string);
         commandSourceStack.sendSuccess(new TranslatableText("commands.gamerule.query", string, value.get()), false);
         return value.getInt();
     }

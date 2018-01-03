@@ -38,6 +38,10 @@ public class Vec3dArgument implements ArgumentType<Coordinates> {
         return commandContext.getArgument(string, Coordinates.class).getPosition(commandContext.getSource());
     }
 
+    public static Coordinates getCoordinates(CommandContext<CommandSourceStack> commandContext, String string) {
+        return commandContext.getArgument(string, Coordinates.class);
+    }
+
     public <S> Coordinates parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
         return stringReader.canRead() && stringReader.peek() == '^'
             ? LocalCoordinates.parse(stringReader)

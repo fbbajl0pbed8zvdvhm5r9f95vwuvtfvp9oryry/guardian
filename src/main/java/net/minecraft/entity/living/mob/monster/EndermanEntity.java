@@ -1,8 +1,8 @@
 package net.minecraft.entity.living.mob.monster;
 
-import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Sets;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -45,6 +45,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
@@ -114,7 +115,7 @@ public class EndermanEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(CARRIED_BLOCK, Optional.absent());
+        this.syncedData.register(CARRIED_BLOCK, Optional.empty());
         this.syncedData.register(ANGRY, false);
     }
 
@@ -282,12 +283,12 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     public void setCarriedBlock(@Nullable BlockState blockState) {
-        this.syncedData.set(CARRIED_BLOCK, Optional.fromNullable(blockState));
+        this.syncedData.set(CARRIED_BLOCK, Optional.ofNullable(blockState));
     }
 
     @Nullable
     public BlockState getCarriedBlock() {
-        return this.syncedData.get(CARRIED_BLOCK).orNull();
+        return this.syncedData.get(CARRIED_BLOCK).orElse(null);
     }
 
     @Override
@@ -455,7 +456,7 @@ public class EndermanEntity extends MonsterEntity {
             HitResult hitResult = world.rayTrace(
                 new Vec3d(MathHelper.floor(this.enderman.x) + 0.5F, j + 0.5F, MathHelper.floor(this.enderman.z) + 0.5F),
                 new Vec3d(i + 0.5F, j + 0.5F, k + 0.5F),
-                false,
+                RayTraceFluidContext.NEVER,
                 true,
                 false
             );
@@ -501,7 +502,7 @@ public class EndermanEntity extends MonsterEntity {
         }
 
         private boolean canPlaceBlock(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, BlockState blockState3) {
-            return blockState2.isAir() && !blockState3.isAir() && blockState3.isCube() && blockState.getOutlineShape(world, blockPos);
+            return blockState2.isAir() && !blockState3.isAir() && blockState3.isCube() && blockState.canSurvive(world, blockPos);
         }
     }
 }

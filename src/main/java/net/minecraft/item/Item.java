@@ -25,11 +25,12 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.ItemTags;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -41,6 +42,7 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public class Item implements ItemLike {
@@ -209,8 +211,8 @@ public class Item implements ItemLike {
     }
 
     @Environment(EnvType.CLIENT)
-    public String getName() {
-        return I18n.translate(this.getTranslationKey());
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
     }
 
     protected String makeTranslationKey() {
@@ -269,12 +271,12 @@ public class Item implements ItemLike {
     public void stopUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
     }
 
-    public String getName(ItemStack itemStack) {
-        return I18n.translate(this.getTranslationKey(itemStack));
+    public Text getName(ItemStack itemStack) {
+        return new TranslatableText(this.getTranslationKey(itemStack));
     }
 
     @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -307,7 +309,7 @@ public class Item implements ItemLike {
         float o = i * k;
         double p = 5.0;
         Vec3d vec3d2 = vec3d.add(m * 5.0, n * 5.0, o * 5.0);
-        return world.rayTrace(vec3d, vec3d2, bl, !bl, false);
+        return world.rayTrace(vec3d, vec3d2, bl ? RayTraceFluidContext.SOURCE_ONLY : RayTraceFluidContext.NEVER, false, false);
     }
 
     public int getEnchantability() {
@@ -631,7 +633,7 @@ public class Item implements ItemLike {
         register(Blocks.ACACIA_STAIRS);
         register(Blocks.DARK_OAK_STAIRS);
         register(Blocks.SLIME);
-        register(new DoubleBlockItem(Blocks.GRASS_PATH));
+        register(Blocks.GRASS_PATH);
         register(new DoubleBlockItem(Blocks.SUNFLOWER));
         register(new DoubleBlockItem(Blocks.LILAC));
         register(new DoubleBlockItem(Blocks.ROSE_BUSH));

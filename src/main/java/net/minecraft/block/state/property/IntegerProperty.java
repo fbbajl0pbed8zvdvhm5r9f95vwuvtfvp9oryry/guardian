@@ -1,9 +1,9 @@
 package net.minecraft.block.state.property;
 
-import com.google.common.base.Optional;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.Set;
 
 public class IntegerProperty extends AbstractProperty<Integer> {
@@ -58,9 +58,9 @@ public class IntegerProperty extends AbstractProperty<Integer> {
     public Optional<Integer> getValue(String string) {
         try {
             Integer integer = Integer.valueOf(string);
-            return this.values.contains(integer) ? Optional.of(integer) : Optional.absent();
+            return this.values.contains(integer) ? Optional.of(integer) : Optional.empty();
         } catch (NumberFormatException numberFormatException) {
-            return Optional.absent();
+            return Optional.empty();
         }
     }
 

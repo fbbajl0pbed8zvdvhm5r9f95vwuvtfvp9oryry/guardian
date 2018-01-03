@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -68,6 +69,13 @@ public class RecipeUnlockedTrigger implements CriterionTrigger<RecipeUnlockedTri
         public Instance(Identifier identifier) {
             super(RecipeUnlockedTrigger.ID);
             this.recipe = identifier;
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("recipe", this.recipe.toString());
+            return jsonObject;
         }
 
         public boolean run(Recipe recipe) {

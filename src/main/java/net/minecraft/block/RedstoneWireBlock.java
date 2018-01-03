@@ -330,7 +330,7 @@ public class RedstoneWireBlock extends Block {
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient) {
-            if (blockState.getOutlineShape(world, blockPos)) {
+            if (blockState.canSurvive(world, blockPos)) {
                 this.updatePower(world, blockPos, blockState);
             } else {
                 blockState.dropItems(world, blockPos, 0);

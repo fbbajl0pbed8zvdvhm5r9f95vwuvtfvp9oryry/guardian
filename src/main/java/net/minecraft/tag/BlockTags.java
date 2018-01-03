@@ -17,6 +17,7 @@ public class BlockTags {
     public static final Tag<Block> DOORS = register("doors");
     public static final Tag<Block> SAPLINGS = register("saplings");
     public static final Tag<Block> LOGS = register("logs");
+    public static final Tag<Block> ANVIL = register("anvil");
     public static final Tag<Block> FLOWER_POTS = register("flower_pots");
 
     public static void reset(TagCollection<Block> tagCollection) {
@@ -57,6 +58,16 @@ public class BlockTags {
             }
 
             return this.delegate.values();
+        }
+
+        @Override
+        public Collection<Tag.Entry<Block>> entries() {
+            if (this.lastResetCount != BlockTags.resetCount) {
+                this.delegate = BlockTags.all.getOrEmpty(this.getId());
+                this.lastResetCount = BlockTags.resetCount;
+            }
+
+            return this.delegate.entries();
         }
     }
 }

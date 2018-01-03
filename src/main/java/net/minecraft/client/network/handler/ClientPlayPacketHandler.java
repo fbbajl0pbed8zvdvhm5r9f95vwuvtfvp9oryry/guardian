@@ -46,6 +46,7 @@ import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.ItemCooldownS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
+import net.minecraft.network.packet.s2c.play.LookAtS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
@@ -245,5 +246,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleCommandSuggestions(CommandSuggestionsS2CPacket commandSuggestionsS2CPacket);
 
     void handleRecipes(RecipesS2CPacket recipesS2CPacket);
+
+    void handleLookAt(LookAtS2CPacket lookAtS2CPacket);
 }
 

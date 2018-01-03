@@ -79,8 +79,10 @@ public class EntitySelector {
 
     public Entity findSingleEntity(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
         List<? extends Entity> list = this.findEntities(commandSourceStack);
-        if (list.size() != 1) {
+        if (list.isEmpty()) {
             throw EntityArgument.ENTITY_NOT_FOUND_EXCEPTION.create();
+        } else if (list.size() > 1) {
+            throw EntityArgument.TOO_MANY_ENTITIES_EXCEPTION.create();
         } else {
             return list.get(0);
         }

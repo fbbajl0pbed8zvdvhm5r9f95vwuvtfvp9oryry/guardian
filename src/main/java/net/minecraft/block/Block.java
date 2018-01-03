@@ -1,8 +1,8 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Maps;
-import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -41,9 +41,10 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.TooltipFlag;
-import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.Utils;
@@ -54,6 +55,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.DefaultedIdRegistry;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
@@ -65,15 +67,15 @@ public class Block implements ItemLike {
     private static final Identifier AIR_KEY = new Identifier("air");
     public static final DefaultedIdRegistry<Identifier, Block> REGISTRY = new DefaultedIdRegistry<>(AIR_KEY);
     public static final Id2ObjectBiMap<BlockState> STATE_REGISTRY = new Id2ObjectBiMap<>();
-    private static final EnumMap<Direction, VoxelShape> f_00356802 = Utils.make(() -> {
-        EnumMap<Direction, VoxelShape> enumMap = Maps.newEnumMap(Direction.class);
-        enumMap.put(Direction.DOWN, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0E-5, 1.0));
-        enumMap.put(Direction.UP, VoxelShapes.block(0.0, 0.99999, 0.0, 1.0, 1.0, 1.0));
-        enumMap.put(Direction.NORTH, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 1.0E-5));
-        enumMap.put(Direction.SOUTH, VoxelShapes.block(0.0, 0.0, 0.99999, 1.0, 1.0, 1.0));
-        enumMap.put(Direction.WEST, VoxelShapes.block(0.0, 0.0, 0.0, 1.0E-5, 1.0, 1.0));
-        enumMap.put(Direction.EAST, VoxelShapes.block(0.99999, 0.0, 0.0, 1.0, 1.0, 1.0));
-        return enumMap;
+    private static final Map<Direction, VoxelShape> f_00356802 = Utils.make(() -> {
+        Map<Direction, VoxelShape> map = Maps.newEnumMap(Direction.class);
+        map.put(Direction.DOWN, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0E-5, 1.0));
+        map.put(Direction.UP, VoxelShapes.block(0.0, 0.99999, 0.0, 1.0, 1.0, 1.0));
+        map.put(Direction.NORTH, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 1.0E-5));
+        map.put(Direction.SOUTH, VoxelShapes.block(0.0, 0.0, 0.99999, 1.0, 1.0, 1.0));
+        map.put(Direction.WEST, VoxelShapes.block(0.0, 0.0, 0.0, 1.0E-5, 1.0, 1.0));
+        map.put(Direction.EAST, VoxelShapes.block(0.99999, 0.0, 0.0, 1.0, 1.0, 1.0));
+        return map;
     });
     private CreativeModeTab creativeModeTab;
     protected int light;
@@ -91,10 +93,6 @@ public class Block implements ItemLike {
     private BlockState defaultState;
     protected final boolean hasCollision;
     public String key;
-
-    public static int getId(Block block) {
-        return REGISTRY.getId(block);
-    }
 
     public static int serialize(@Nullable BlockState blockState) {
         if (blockState == null) {
@@ -382,9 +380,9 @@ public class Block implements ItemLike {
     public static boolean shouldRender(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
         BlockState blockState2 = worldView.getBlockState(blockPos2);
-        if (blockState.shouldRenderFace(blockState2, direction)) {
+        if (blockState.shouldNotRender(blockState2, direction)) {
             return false;
-        } else if (blockState2.isTranslucent()) {
+        } else if (blockState2.hasAmbientOcclusion()) {
             VoxelShape voxelShape = blockState.getOcclusionShape(worldView, blockPos);
             VoxelShape voxelShape2 = blockState2.getOcclusionShape(worldView, blockPos2);
             return !VoxelShapes.isSideCovered(voxelShape, voxelShape2, direction);
@@ -426,7 +424,7 @@ public class Block implements ItemLike {
 
     @Deprecated
     public final boolean isSolidRender(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        boolean bl = blockState.isTranslucent();
+        boolean bl = blockState.hasAmbientOcclusion();
         VoxelShape voxelShape = bl ? blockState.getOcclusionShape(worldView, blockPos) : VoxelShapes.empty();
         return !VoxelShapes.overlap(VoxelShapes.block(), voxelShape, BooleanOp.ONLY_FIRST);
     }
@@ -438,18 +436,18 @@ public class Block implements ItemLike {
     @Deprecated
     public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         if (blockState.isSolidRender(worldView, blockPos)) {
-            return 255;
+            return worldView.getMaxLight();
         } else {
-            return blockState.propagatesSkyLight(worldView, blockPos) ? 0 : 1;
+            return blockState.propagateSkylight(worldView, blockPos) ? 0 : 1;
         }
     }
 
     @Deprecated
     public final boolean usesNeighborLight(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return !blockState.isSolidRender(worldView, blockPos) && blockState.getOpacity(worldView, blockPos) == 255;
+        return !blockState.isSolidRender(worldView, blockPos) && blockState.getOpacity(worldView, blockPos) == worldView.getMaxLight();
     }
 
-    public boolean canRayTrace(BlockState blockState, boolean bl) {
+    public boolean canRayTrace(BlockState blockState, RayTraceFluidContext rayTraceFluidContext) {
         return this.canRayTrace();
     }
 
@@ -661,8 +659,8 @@ public class Block implements ItemLike {
     }
 
     @Environment(EnvType.CLIENT)
-    public String getName() {
-        return I18n.translate(this.getTranslationKey());
+    public Text getName() {
+        return new TranslatableText(this.getTranslationKey());
     }
 
     public String getTranslationKey() {
@@ -735,18 +733,6 @@ public class Block implements ItemLike {
         return true;
     }
 
-    public boolean is(Block block) {
-        return this == block;
-    }
-
-    public static boolean areEqual(Block block, Block block2) {
-        if (block == null || block2 == null) {
-            return false;
-        } else {
-            return block == block2 ? true : block.is(block2);
-        }
-    }
-
     @Deprecated
     public boolean isAnalogSignalSource(BlockState blockState) {
         return false;
@@ -807,25 +793,15 @@ public class Block implements ItemLike {
     }
 
     public static boolean isStone(Block block) {
-        return block == Blocks.STONE
-            || block == Blocks.GRANITE
-            || block == Blocks.POLISHED_GRANITE
-            || block == Blocks.DIORITE
-            || block == Blocks.POLISHED_DIORITE
-            || block == Blocks.ANDESITE
-            || block == Blocks.POLISHED_ANDESITE;
+        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
     }
 
     @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
     }
 
     public static boolean isDirt(Block block) {
         return block == Blocks.DIRT || block == Blocks.COARSE_DIRT || block == Blocks.PODZOL;
-    }
-
-    public static boolean isAnvil(Block block) {
-        return block == Blocks.ANVIL || block == Blocks.CHIPPED_ANVIL || block == Blocks.DAMAGED_ANVIL;
     }
 
     public static void init() {
@@ -2463,187 +2439,161 @@ public class Block implements ItemLike {
             "black_glazed_terracotta",
             new GlazedTerracottaBlock(DyeColor.BLACK).setStrength(1.4F).setSounds(BlockSounds.STONE).setCreativeModeTab(CreativeModeTab.DECORATIONS)
         );
-        register(
-            "white_concrete",
-            new Block(Material.STONE, DyeColor.WHITE.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "orange_concrete",
-            new Block(Material.STONE, DyeColor.ORANGE.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "magenta_concrete",
-            new Block(Material.STONE, DyeColor.MAGENTA.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "light_blue_concrete",
-            new Block(Material.STONE, DyeColor.LIGHT_BLUE.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "yellow_concrete",
-            new Block(Material.STONE, DyeColor.YELLOW.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "lime_concrete",
-            new Block(Material.STONE, DyeColor.LIME.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "pink_concrete",
-            new Block(Material.STONE, DyeColor.PINK.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "gray_concrete",
-            new Block(Material.STONE, DyeColor.GRAY.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "light_gray_concrete",
-            new Block(Material.STONE, DyeColor.SILVER.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "cyan_concrete",
-            new Block(Material.STONE, DyeColor.CYAN.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "purple_concrete",
-            new Block(Material.STONE, DyeColor.PURPLE.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "blue_concrete",
-            new Block(Material.STONE, DyeColor.BLUE.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "brown_concrete",
-            new Block(Material.STONE, DyeColor.BROWN.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "green_concrete",
-            new Block(Material.STONE, DyeColor.GREEN.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "red_concrete",
-            new Block(Material.STONE, DyeColor.RED.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
-        register(
-            "black_concrete",
-            new Block(Material.STONE, DyeColor.BLACK.getMapColor())
-                .setStrength(1.8F)
-                .setSounds(BlockSounds.STONE)
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-        );
+        Block block45 = new Block(Material.STONE, DyeColor.WHITE.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block46 = new Block(Material.STONE, DyeColor.ORANGE.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block47 = new Block(Material.STONE, DyeColor.MAGENTA.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block48 = new Block(Material.STONE, DyeColor.LIGHT_BLUE.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block49 = new Block(Material.STONE, DyeColor.YELLOW.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block50 = new Block(Material.STONE, DyeColor.LIME.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block51 = new Block(Material.STONE, DyeColor.PINK.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block52 = new Block(Material.STONE, DyeColor.GRAY.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block53 = new Block(Material.STONE, DyeColor.SILVER.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block54 = new Block(Material.STONE, DyeColor.CYAN.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block55 = new Block(Material.STONE, DyeColor.PURPLE.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block56 = new Block(Material.STONE, DyeColor.BLUE.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block57 = new Block(Material.STONE, DyeColor.BROWN.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block58 = new Block(Material.STONE, DyeColor.GREEN.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block59 = new Block(Material.STONE, DyeColor.RED.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        Block block60 = new Block(Material.STONE, DyeColor.BLACK.getMapColor())
+            .setStrength(1.8F)
+            .setSounds(BlockSounds.STONE)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+        register("white_concrete", block45);
+        register("orange_concrete", block46);
+        register("magenta_concrete", block47);
+        register("light_blue_concrete", block48);
+        register("yellow_concrete", block49);
+        register("lime_concrete", block50);
+        register("pink_concrete", block51);
+        register("gray_concrete", block52);
+        register("light_gray_concrete", block53);
+        register("cyan_concrete", block54);
+        register("purple_concrete", block55);
+        register("blue_concrete", block56);
+        register("brown_concrete", block57);
+        register("green_concrete", block58);
+        register("red_concrete", block59);
+        register("black_concrete", block60);
         register(
             "white_concrete_powder",
-            new ConcretePowderBlock(DyeColor.WHITE).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.WHITE, block45).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "orange_concrete_powder",
-            new ConcretePowderBlock(DyeColor.ORANGE).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.ORANGE, block46).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "magenta_concrete_powder",
-            new ConcretePowderBlock(DyeColor.MAGENTA).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.MAGENTA, block47)
+                .setStrength(0.5F)
+                .setSounds(BlockSounds.SAND)
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "light_blue_concrete_powder",
-            new ConcretePowderBlock(DyeColor.LIGHT_BLUE).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.LIGHT_BLUE, block48)
+                .setStrength(0.5F)
+                .setSounds(BlockSounds.SAND)
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "yellow_concrete_powder",
-            new ConcretePowderBlock(DyeColor.YELLOW).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.YELLOW, block49).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "lime_concrete_powder",
-            new ConcretePowderBlock(DyeColor.LIME).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.LIME, block50).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "pink_concrete_powder",
-            new ConcretePowderBlock(DyeColor.PINK).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.PINK, block51).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "gray_concrete_powder",
-            new ConcretePowderBlock(DyeColor.GRAY).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.GRAY, block52).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "light_gray_concrete_powder",
-            new ConcretePowderBlock(DyeColor.SILVER).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.SILVER, block53).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "cyan_concrete_powder",
-            new ConcretePowderBlock(DyeColor.CYAN).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.CYAN, block54).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "purple_concrete_powder",
-            new ConcretePowderBlock(DyeColor.PURPLE).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.PURPLE, block55).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "blue_concrete_powder",
-            new ConcretePowderBlock(DyeColor.BLUE).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.BLUE, block56).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "brown_concrete_powder",
-            new ConcretePowderBlock(DyeColor.BROWN).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.BROWN, block57).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "green_concrete_powder",
-            new ConcretePowderBlock(DyeColor.GREEN).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.GREEN, block58).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "red_concrete_powder",
-            new ConcretePowderBlock(DyeColor.RED).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.RED, block59).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register(
             "black_concrete_powder",
-            new ConcretePowderBlock(DyeColor.BLACK).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            new ConcretePowderBlock(DyeColor.BLACK, block60).setStrength(0.5F).setSounds(BlockSounds.SAND).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
         );
         register("structure_block", new StructureBlock().setUnbreakable().setBlastResistance(6000000.0F));
         REGISTRY.validate();
 
-        for (Block block45 : REGISTRY) {
-            for (BlockState blockState : block45.stateDefinition().all()) {
+        for (Block block61 : REGISTRY) {
+            for (BlockState blockState : block61.stateDefinition().all()) {
                 STATE_REGISTRY.put(blockState);
             }
         }

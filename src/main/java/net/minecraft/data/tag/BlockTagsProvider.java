@@ -1,0 +1,125 @@
+package net.minecraft.data.tag;
+
+import java.nio.file.Path;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.data.DataGenerator;
+import net.minecraft.resource.Identifier;
+import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.TagCollection;
+
+public class BlockTagsProvider extends TagsProvider<Block> {
+    public BlockTagsProvider(DataGenerator dataGenerator) {
+        super(dataGenerator, Block.REGISTRY);
+    }
+
+    @Override
+    protected void addTags() {
+        this.getBuilder(BlockTags.WOOL)
+            .add(
+                Blocks.WHITE_WOOL,
+                Blocks.ORANGE_WOOL,
+                Blocks.MAGENTA_WOOL,
+                Blocks.LIGHT_BLUE_WOOL,
+                Blocks.YELLOW_WOOL,
+                Blocks.LIME_WOOL,
+                Blocks.PINK_WOOL,
+                Blocks.GRAY_WOOL,
+                Blocks.LIGHT_GRAY_WOOL,
+                Blocks.CYAN_WOOL,
+                Blocks.PURPLE_WOOL,
+                Blocks.BLUE_WOOL,
+                Blocks.BROWN_WOOL,
+                Blocks.GREEN_WOOL,
+                Blocks.RED_WOOL,
+                Blocks.BLACK_WOOL
+            );
+        this.getBuilder(BlockTags.PLANKS)
+            .add(Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.BIRCH_PLANKS, Blocks.JUNGLE_PLANKS, Blocks.ACACIA_PLANKS, Blocks.DARK_OAK_PLANKS);
+        this.getBuilder(BlockTags.STONE_BRICKS).add(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.CHISELED_STONE_BRICKS);
+        this.getBuilder(BlockTags.WOODEN_BUTTONS)
+            .add(Blocks.OAK_BUTTON, Blocks.SPRUCE_BUTTON, Blocks.BIRCH_BUTTON, Blocks.JUNGLE_BUTTON, Blocks.ACACIA_BUTTON, Blocks.DARK_OAK_BUTTON);
+        this.getBuilder(BlockTags.BUTTONS).add(BlockTags.WOODEN_BUTTONS).add(Blocks.STONE_BUTTON);
+        this.getBuilder(BlockTags.CARPETS)
+            .add(
+                Blocks.WHITE_CARPET,
+                Blocks.ORANGE_CARPET,
+                Blocks.MAGENTA_CARPET,
+                Blocks.LIGHT_BLUE_CARPET,
+                Blocks.YELLOW_CARPET,
+                Blocks.LIME_CARPET,
+                Blocks.PINK_CARPET,
+                Blocks.GRAY_CARPET,
+                Blocks.LIGHT_GRAY_CARPET,
+                Blocks.CYAN_CARPET,
+                Blocks.PURPLE_CARPET,
+                Blocks.BLUE_CARPET,
+                Blocks.BROWN_CARPET,
+                Blocks.GREEN_CARPET,
+                Blocks.RED_CARPET,
+                Blocks.BLACK_CARPET
+            );
+        this.getBuilder(BlockTags.WOODEN_DOORS)
+            .add(Blocks.WOODEN_DOOR, Blocks.SPRUCE_DOOR, Blocks.BIRCH_DOOR, Blocks.JUNGLE_DOOR, Blocks.ACACIA_DOOR, Blocks.DARK_OAK_DOOR);
+        this.getBuilder(BlockTags.DOORS).add(BlockTags.WOODEN_DOORS).add(Blocks.IRON_DOOR);
+        this.getBuilder(BlockTags.SAPLINGS)
+            .add(Blocks.OAK_SAPLING, Blocks.POTTED_CORNFLOWER, Blocks.BIRCH_SAPLING, Blocks.JUNGLE_SAPLING, Blocks.ACACIA_SAPLING, Blocks.DARK_OAK_SAPLING);
+        this.getBuilder(BlockTags.LOGS)
+            .add(
+                Blocks.OAK_LOG,
+                Blocks.SPRUCE_LOG,
+                Blocks.BIRCH_LOG,
+                Blocks.JUNGLE_LOG,
+                Blocks.ACACIA_LOG,
+                Blocks.DARK_OAK_LOG,
+                Blocks.OAK_WOOD,
+                Blocks.SPRUCE_WOOD,
+                Blocks.BIRCH_WOOD,
+                Blocks.JUNGLE_WOOD,
+                Blocks.ACACIA_WOOD,
+                Blocks.DARK_OAK_WOOD
+            );
+        this.getBuilder(BlockTags.ANVIL).add(Blocks.ANVIL, Blocks.CHIPPED_ANVIL, Blocks.DAMAGED_ANVIL);
+        this.getBuilder(BlockTags.FLOWER_POTS)
+            .add(
+                Blocks.FLOWER_POT,
+                Blocks.POTTED_POPPY,
+                Blocks.POTTED_BLUE_ORCHID,
+                Blocks.POTTED_ALLIUM,
+                Blocks.POTTED_AZURE_BLUET,
+                Blocks.POTTED_RED_TULIP,
+                Blocks.POTTED_ORANGE_TULIP,
+                Blocks.POTTED_WHITE_TULIP,
+                Blocks.POTTED_PINK_TULIP,
+                Blocks.POTTED_OXEYE_DAISY,
+                Blocks.POTTED_DANDELION,
+                Blocks.POTTED_OAK_SAPLING,
+                Blocks.POTTED_SPRUCE_SAPLING,
+                Blocks.POTTED_BIRCH_SAPLING,
+                Blocks.POTTED_JUNGLE_SAPLING,
+                Blocks.POTTED_ACACIA_SAPLING,
+                Blocks.POTTED_DARK_OAK_SAPLING,
+                Blocks.POTTED_RED_MUSHROOM,
+                Blocks.POTTED_BROWN_MUSHROOM,
+                Blocks.POTTED_DEAD_BUSH,
+                Blocks.POTTED_FERN,
+                Blocks.POTTED_CACTUS
+            );
+    }
+
+    @Override
+    protected Path getPath(Identifier identifier) {
+        return this.generator.getOutput().resolve("data/" + identifier.getNamespace() + "/tags/blocks/" + identifier.getPath() + ".json");
+    }
+
+    @Override
+    public String getName() {
+        return "Block Tags";
+    }
+
+    @Override
+    protected void useTags(TagCollection<Block> tagCollection) {
+        BlockTags.reset(tagCollection);
+    }
+}
+

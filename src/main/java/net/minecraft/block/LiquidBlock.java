@@ -21,6 +21,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -74,8 +75,8 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public boolean canRayTrace(BlockState blockState, boolean bl) {
-        return bl && blockState.get(LEVEL) == 0;
+    public boolean canRayTrace(BlockState blockState, RayTraceFluidContext rayTraceFluidContext) {
+        return rayTraceFluidContext == RayTraceFluidContext.ALWAYS || rayTraceFluidContext == RayTraceFluidContext.SOURCE_ONLY && blockState.get(LEVEL) == 0;
     }
 
     private boolean isFaceSolid(WorldView worldView, BlockPos blockPos, Direction direction) {
@@ -107,7 +108,7 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockState blockState2 = worldView.getBlockState(blockPos.up());
         return blockState2.getBlock() instanceof LiquidBlock && blockState2.getMaterial() == blockState.getMaterial() ? VoxelShapes.block() : FULL_LIQUID_SHAPE;
     }

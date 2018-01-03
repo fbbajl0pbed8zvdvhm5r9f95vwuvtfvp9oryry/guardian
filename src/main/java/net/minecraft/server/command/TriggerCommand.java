@@ -75,7 +75,7 @@ public class TriggerCommand {
         Entity entity = commandSourceStack.getEntity();
         List<String> list = Lists.newArrayList();
         if (entity != null) {
-            Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+            Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
             String string = entity.getScoreboardName();
 
             for (ScoreboardObjective scoreboardObjective : scoreboard.getObjectives()) {

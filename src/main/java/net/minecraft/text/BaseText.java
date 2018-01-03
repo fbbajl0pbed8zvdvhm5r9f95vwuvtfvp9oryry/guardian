@@ -6,8 +6,6 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public abstract class BaseText implements Text {
     protected List<Text> siblings = Lists.newArrayList();
@@ -70,7 +68,6 @@ public abstract class BaseText implements Text {
         return stringBuilder.toString();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public final String getFormattedString() {
         StringBuilder stringBuilder = new StringBuilder();

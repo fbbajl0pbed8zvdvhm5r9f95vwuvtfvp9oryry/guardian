@@ -10,6 +10,7 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
+import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
@@ -40,7 +41,7 @@ public class TippedArrowItem extends ArrowItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         PotionUtils.buildTooltip(itemStack, list, 0.125F);
     }
 

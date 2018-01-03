@@ -47,7 +47,6 @@ import net.minecraft.world.gen.WorldGeneratorType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Environment(EnvType.SERVER)
 public class DedicatedServer extends MinecraftServer implements DedicatedServerAccess {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
@@ -109,7 +108,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
         thread.start();
-        LOGGER.info("Starting minecraft server version 17w50a");
+        LOGGER.info("Starting minecraft server version 18w01a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -231,7 +230,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         String string4 = String.format("%.3fs", o / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", string4);
         if (this.properties.has("announce-player-achievements")) {
-            this.worlds[0].getGameRules().set("announceAdvancements", this.properties.getBoolean("announce-player-achievements", true) ? "true" : "false");
+            this.getGameRules().set("announceAdvancements", this.properties.getBoolean("announce-player-achievements", true) ? "true" : "false");
             this.properties.remove("announce-player-achievements");
             this.properties.save();
         }
@@ -436,14 +435,10 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         return this.getServerMotd();
     }
 
+    @Environment(EnvType.SERVER)
     public void createGui() {
         DedicatedServerGui.create(this);
         this.hasGui = true;
-    }
-
-    @Override
-    public boolean hasGui() {
-        return this.hasGui;
     }
 
     @Override
@@ -452,13 +447,23 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public boolean areCommandBlocksEnabled() {
-        return this.properties.getBoolean("enable-command-block", false);
+    public boolean hasGui() {
+        return this.hasGui;
     }
 
     @Override
     public int getSpawnProtectionRadius() {
         return this.properties.getInt("spawn-protection", super.getSpawnProtectionRadius());
+    }
+
+    @Override
+    public boolean areCommandBlocksEnabled() {
+        return this.properties.getBoolean("enable-command-block", false);
+    }
+
+    @Override
+    public int getOpPermissionLevel() {
+        return this.properties.getInt("op-permission-level", 4);
     }
 
     @Override
@@ -487,8 +492,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public int getOpPermissionLevel() {
-        return this.properties.getInt("op-permission-level", 4);
+    public boolean broadcastRconToOps() {
+        return this.properties.getBoolean("broadcast-rcon-to-ops", true);
     }
 
     @Override
@@ -496,16 +501,6 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         super.setPlayerIdleTimeout(i);
         this.properties.set("player-idle-timeout", i);
         this.saveProperties();
-    }
-
-    @Override
-    public boolean broadcastRconToOps() {
-        return this.properties.getBoolean("broadcast-rcon-to-ops", true);
-    }
-
-    @Override
-    public boolean sendCommandSuccessToOps() {
-        return this.properties.getBoolean("broadcast-console-to-ops", true);
     }
 
     @Override
@@ -521,8 +516,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public int getNetworkCompressionThreshold() {
-        return this.properties.getInt("network-compression-threshold", super.getNetworkCompressionThreshold());
+    public boolean sendCommandSuccessToOps() {
+        return this.properties.getBoolean("broadcast-console-to-ops", true);
     }
 
     protected boolean convertUsers() {
@@ -584,6 +579,15 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         return bl || bl2 || bl3 || bl4 || bl5;
     }
 
+    @Override
+    public int getNetworkCompressionThreshold() {
+        return this.properties.getInt("network-compression-threshold", super.getNetworkCompressionThreshold());
+    }
+
+    public long getMaxTickTime() {
+        return this.properties.getOrDefault("max-tick-time", TimeUnit.MINUTES.toMillis(1L));
+    }
+
     private void sleep() {
         try {
             Thread.sleep(5000L);
@@ -591,20 +595,16 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         }
     }
 
-    public long getMaxTickTime() {
-        return this.properties.getOrDefault("max-tick-time", TimeUnit.MINUTES.toMillis(1L));
-    }
-
-    @Override
-    public String getPlugins() {
-        return "";
-    }
-
     @Override
     public String runRconCommand(String string) {
         this.console.destroy();
         this.getCommandHandler().run(this.console.createCommandSourceStack(), string);
         return this.console.getTextAsString();
+    }
+
+    @Override
+    public String getPlugins() {
+        return "";
     }
 }
 

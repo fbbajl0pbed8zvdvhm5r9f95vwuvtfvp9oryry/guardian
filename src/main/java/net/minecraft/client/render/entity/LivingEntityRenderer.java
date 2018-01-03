@@ -351,7 +351,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
 
             GlStateManager.rotatef(i * this.getDeathYaw(livingEntity), 0.0F, 0.0F, 1.0F);
         } else {
-            String string = Formatting.strip(livingEntity.getName());
+            String string = Formatting.strip(livingEntity.getName().getString());
             if (string != null
                 && ("Dinnerbone".equals(string) || "Grumm".equals(string))
                 && (!(livingEntity instanceof PlayerEntity) || ((PlayerEntity)livingEntity).isModelPartVisible(PlayerModelPart.CAPE))) {

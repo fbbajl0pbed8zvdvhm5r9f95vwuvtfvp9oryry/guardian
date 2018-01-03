@@ -182,7 +182,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
 
     @Override
     public void render(int i, int j, float f) {
-        f = this.minecraft.getTickDelta();
+        f = this.minecraft.getPartialTick();
         this.renderBackground();
         super.render(i, j, f);
         this.renderTooltip(i, j);
@@ -196,7 +196,7 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
             int o = l + 1;
             if (this.isMouseInRegion(60, 14 + 19 * l, 108, 17, i, j) && m > 0 && n >= 0 && enchantment != null) {
                 List<String> list = Lists.newArrayList();
-                list.add("" + Formatting.WHITE + Formatting.ITALIC + I18n.translate("container.enchant.clue", enchantment.getName(n)));
+                list.add("" + Formatting.WHITE + Formatting.ITALIC + I18n.translate("container.enchant.clue", enchantment.getName(n).getFormattedString()));
                 if (!bl) {
                     list.add("");
                     if (this.minecraft.player.xpLevel < m) {

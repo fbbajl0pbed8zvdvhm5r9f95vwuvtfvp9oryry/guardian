@@ -7,7 +7,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.GameProfileArgument;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -31,7 +30,7 @@ public class OpCommand {
                                     playerManager.getAll()
                                         .stream()
                                         .filter(serverPlayerEntity -> !playerManager.isOp(serverPlayerEntity.getGameProfile()))
-                                        .map(PlayerEntity::getName),
+                                        .map(serverPlayerEntity -> serverPlayerEntity.getGameProfile().getName()),
                                     suggestionsBuilder
                                 );
                             }

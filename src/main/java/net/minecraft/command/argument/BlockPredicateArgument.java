@@ -131,7 +131,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
                     return false;
                 }
 
-                Comparable<?> comparable = (Comparable<?>)property.getValue(entry.getValue()).orNull();
+                Comparable<?> comparable = (Comparable<?>)property.getValue(entry.getValue()).orElse(null);
                 if (comparable == null) {
                     return false;
                 }

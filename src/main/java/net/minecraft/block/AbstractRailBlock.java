@@ -138,7 +138,7 @@ public abstract class AbstractRailBlock extends Block {
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!world.isClient) {
-            if (!blockState.getOutlineShape(world, blockPos)) {
+            if (!blockState.canSurvive(world, blockPos)) {
                 blockState.dropItems(world, blockPos, 0);
                 world.removeBlock(blockPos);
             } else {

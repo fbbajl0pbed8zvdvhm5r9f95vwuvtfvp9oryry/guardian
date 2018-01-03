@@ -1,5 +1,6 @@
 package net.minecraft.tag;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -37,12 +38,29 @@ public class Tag<T> {
         }
     }
 
+    public JsonObject serialize(Function<T, Identifier> function) {
+        JsonObject jsonObject = new JsonObject();
+        JsonArray jsonArray = new JsonArray();
+
+        for (Tag.Entry<T> entry : this.entries) {
+            entry.serialize(jsonArray, function);
+        }
+
+        jsonObject.addProperty("replace", false);
+        jsonObject.add("values", jsonArray);
+        return jsonObject;
+    }
+
     public boolean contains(T object) {
         return this.values.contains(object);
     }
 
     public Collection<T> values() {
         return this.values;
+    }
+
+    public Collection<Tag.Entry<T>> entries() {
+        return this.entries;
     }
 
     public Identifier getId() {
@@ -57,8 +75,19 @@ public class Tag<T> {
             return new Tag.Builder<>();
         }
 
+        public Tag.Builder<T> add(Tag.Entry<T> entry) {
+            this.values.add(entry);
+            return this;
+        }
+
         public Tag.Builder<T> add(T object) {
             this.values.add(new Tag.ValuesEntry<>(Collections.singleton(object)));
+            return this;
+        }
+
+        @SafeVarargs
+        public final Tag.Builder<T> add(T... objects) {
+            this.values.add(new Tag.ValuesEntry<>(Lists.newArrayList(objects)));
             return this;
         }
 
@@ -69,6 +98,11 @@ public class Tag<T> {
 
         public Tag.Builder<T> add(Identifier identifier) {
             this.values.add(new Tag.TagEntry<>(identifier));
+            return this;
+        }
+
+        public Tag.Builder<T> add(Tag<T> tag) {
+            this.values.add(new Tag.TagEntry<>(tag));
             return this;
         }
 
@@ -122,6 +156,8 @@ public class Tag<T> {
         }
 
         void build(Collection<T> collection);
+
+        void serialize(JsonArray jsonArray, Function<T, Identifier> function);
     }
 
     public static class TagEntry<T> implements Tag.Entry<T> {
@@ -156,6 +192,21 @@ public class Tag<T> {
 
             collection.addAll(this.tag.values());
         }
+
+        public Identifier getId() {
+            if (this.tag != null) {
+                return this.tag.getId();
+            } else if (this.id != null) {
+                return this.id;
+            } else {
+                throw new IllegalStateException("Cannot serialize an anonymous tag to json!");
+            }
+        }
+
+        @Override
+        public void serialize(JsonArray jsonArray, Function<T, Identifier> function) {
+            jsonArray.add("#" + this.getId());
+        }
     }
 
     public static class ValuesEntry<T> implements Tag.Entry<T> {
@@ -168,6 +219,22 @@ public class Tag<T> {
         @Override
         public void build(Collection<T> collection) {
             collection.addAll(this.values);
+        }
+
+        @Override
+        public void serialize(JsonArray jsonArray, Function<T, Identifier> function) {
+            for (T object : this.values) {
+                Identifier identifier = function.apply(object);
+                if (identifier == null) {
+                    throw new IllegalStateException("Unable to serialize an anonymous value to json!");
+                }
+
+                jsonArray.add(identifier.toString());
+            }
+        }
+
+        public Collection<T> values() {
+            return this.values;
         }
     }
 }

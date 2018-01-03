@@ -9,9 +9,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -59,22 +61,22 @@ public class FireworksItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         NbtCompound nbtCompound = itemStack.getNbt("Fireworks");
         if (nbtCompound != null) {
             if (nbtCompound.contains("Flight", 99)) {
-                list.add(I18n.translate("item.minecraft.firework_rocket.flight") + " " + nbtCompound.getByte("Flight"));
+                list.add(new TranslatableText("item.minecraft.firework_rocket.flight").append(" " + nbtCompound.getByte("Flight")));
             }
 
             NbtList nbtList = nbtCompound.getList("Explosions", 10);
             if (!nbtList.isEmpty()) {
                 for (int i = 0; i < nbtList.size(); i++) {
                     NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                    List<String> list2 = Lists.newArrayList();
+                    List<Text> list2 = Lists.newArrayList();
                     FireworksChargeItem.addExplosionInfo(nbtCompound2, list2);
                     if (!list2.isEmpty()) {
                         for (int j = 1; j < list2.size(); j++) {
-                            list2.set(j, "  " + list2.get(j));
+                            list2.set(j, new LiteralText("  ").append(list2.get(j)));
                         }
 
                         list.addAll(list2);

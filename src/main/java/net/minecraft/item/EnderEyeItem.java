@@ -32,7 +32,7 @@ public class EnderEyeItem extends Item {
         BlockPos blockPos = itemUseContext.getPos();
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() != Blocks.END_PORTAL_FRAME || blockState.get(EndPortalFrameBlock.EYE)) {
-            return InteractionResult.FAIL;
+            return InteractionResult.PASS;
         }
 
         if (world.isClient) {

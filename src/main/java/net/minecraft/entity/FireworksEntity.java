@@ -19,6 +19,7 @@ import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public class FireworksEntity extends Entity {
@@ -195,7 +196,13 @@ public class FireworksEntity extends Entity {
 
                     for (int i = 0; i < 2; i++) {
                         HitResult hitResult = this.world
-                            .rayTrace(vec3d, new Vec3d(livingEntity.x, livingEntity.y + livingEntity.height * 0.5 * i, livingEntity.z), false, true, false);
+                            .rayTrace(
+                                vec3d,
+                                new Vec3d(livingEntity.x, livingEntity.y + livingEntity.height * 0.5 * i, livingEntity.z),
+                                RayTraceFluidContext.NEVER,
+                                true,
+                                false
+                            );
                         if (hitResult == null || hitResult.type == HitResult.Type.MISS) {
                             bl = true;
                             break;

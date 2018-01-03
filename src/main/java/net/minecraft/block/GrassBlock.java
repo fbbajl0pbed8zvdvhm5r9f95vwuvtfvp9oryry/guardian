@@ -40,7 +40,7 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable 
 
             if (world.getBlockState(blockPos3).isAir()) {
                 BlockState blockState3 = random.nextInt(8) == 0 ? world.getBiome(blockPos3).getRandomFlower(random, blockPos3) : blockState2;
-                if (blockState3.getOutlineShape(world, blockPos3)) {
+                if (blockState3.canSurvive(world, blockPos3)) {
                     world.setBlockState(blockPos3, blockState3, 3);
                 }
             }

@@ -25,7 +25,7 @@ public class FlintAndSteelItem extends Item {
         World world = itemUseContext.getWorld();
         BlockPos blockPos = itemUseContext.getPos().offset(itemUseContext.getFace());
         BlockState blockState = ((FireBlock)Blocks.FIRE).getPlacementState(world, blockPos);
-        if (world.getBlockState(blockPos).isAir() && blockState.getOutlineShape(world, blockPos)) {
+        if (world.getBlockState(blockPos).isAir() && blockState.canSurvive(world, blockPos)) {
             world.playSound(playerEntity, blockPos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.4F + 0.8F);
             world.setBlockState(blockPos, blockState, 11);
         }

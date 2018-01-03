@@ -14,5 +14,11 @@ public interface Coordinates {
     default BlockPos getBlockPos(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
         return new BlockPos(this.getPosition(commandSourceStack));
     }
+
+    boolean isXRelative();
+
+    boolean isYRelative();
+
+    boolean isZRelative();
 }
 

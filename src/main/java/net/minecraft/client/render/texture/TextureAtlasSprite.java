@@ -2,6 +2,7 @@ package net.minecraft.client.render.texture;
 
 import com.google.common.collect.Lists;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -344,9 +345,11 @@ public class TextureAtlasSprite {
         }
 
         if (this.animation != null && this.animation.getFrameCount() > 0) {
-            int n = this.animation.getUniqueFrameIndices().size();
+            int n = this.animation.getUniqueFrameIndices().stream().max(Integer::compareTo).get() + 1;
             this.framesX = new int[n];
             this.framesY = new int[n];
+            Arrays.fill(this.framesX, -1);
+            Arrays.fill(this.framesY, -1);
 
             for (int o : this.animation.getUniqueFrameIndices()) {
                 if (o >= j * l) {

@@ -149,6 +149,11 @@ public class CommandFunction {
 
             return this.function;
         }
+
+        @Nullable
+        public Identifier getLocation() {
+            return this.location;
+        }
     }
 }
 

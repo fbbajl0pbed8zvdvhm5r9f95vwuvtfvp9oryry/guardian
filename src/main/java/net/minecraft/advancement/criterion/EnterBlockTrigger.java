@@ -1,6 +1,5 @@
 package net.minecraft.advancement.criterion;
 
-import com.google.common.base.Optional;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -10,6 +9,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
@@ -21,6 +21,7 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.Utils;
 
 public class EnterBlockTrigger implements CriterionTrigger<EnterBlockTrigger.Instance> {
     private static final Identifier ID = new Identifier("enter_block");
@@ -117,6 +118,25 @@ public class EnterBlockTrigger implements CriterionTrigger<EnterBlockTrigger.Ins
             super(EnterBlockTrigger.ID);
             this.block = block;
             this.properties = map;
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            if (this.block != null) {
+                jsonObject.addProperty("block", Block.REGISTRY.getKey(this.block).toString());
+                if (this.properties != null && !this.properties.isEmpty()) {
+                    JsonObject jsonObject2 = new JsonObject();
+
+                    for (Entry<Property<?>, ?> entry : this.properties.entrySet()) {
+                        jsonObject2.addProperty(entry.getKey().getName(), Utils.getValueName(entry.getKey(), entry.getValue()));
+                    }
+
+                    jsonObject.add("state", jsonObject2);
+                }
+            }
+
+            return jsonObject;
         }
 
         public boolean run(BlockState blockState) {

@@ -55,6 +55,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.resource.pack.DataPacks;
+import net.minecraft.server.scoreboard.ServerScoreboard;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
 import net.minecraft.server.world.ServerWorld;
@@ -64,6 +65,7 @@ import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Tickable;
@@ -79,10 +81,12 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.loot.LootTables;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
@@ -103,58 +107,61 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private final ServerStatus status = new ServerStatus();
     private final Random random = new Random();
     private final DataFixerUpper dfu;
-    @Environment(EnvType.SERVER)
     private String serverIp;
-    public ServerWorld[] worlds;
     private int serverPort = -1;
-    private boolean running = true;
+    public ServerWorld[] worlds;
     private PlayerManager playerManager;
-    private int ticks;
+    private boolean running = true;
     private boolean stopped;
-    private String progressType;
+    private int ticks;
     protected final Proxy proxy;
-    private boolean onlineMode;
+    private Text progressType;
     private int progress;
-    private boolean spawnAnimals;
+    private boolean onlineMode;
     private boolean preventProxyConnections;
-    private boolean pvpEnabled;
+    private boolean spawnAnimals;
     private boolean spawnNpcs;
-    private String motd;
+    private boolean pvpEnabled;
     private boolean flightEnabled;
-    private int playerIdleTimeout;
+    private String motd;
     private int worldHeight;
-    public long[][] worldTickTimes;
+    private int playerIdleTimeout;
     public final long[] averageTickTimes = new long[100];
-    private String username;
+    public long[][] worldTickTimes;
     private KeyPair keyPair;
+    private String username;
+    private String worldSaveName;
     @Environment(EnvType.CLIENT)
     private String worldName;
     private boolean demo;
-    private String worldSaveName;
-    private String resourcePackUrl = "";
     private boolean bonusChestEnabled;
-    private boolean loading;
+    private String resourcePackUrl = "";
     private String resourcePackHash = "";
-    private String loadingStage;
+    private boolean loading;
     private long lastWarnTime;
-    private boolean forceGameMode;
+    private Text loadingStage;
     private boolean profiling;
-    private final MinecraftSessionService sessionService;
+    private boolean forceGameMode;
     private final YggdrasilAuthenticationService authService;
-    private final GameProfileCache gameProfileCache;
+    private final MinecraftSessionService sessionService;
     private final GameProfileRepository gameProfileRepository;
-    public final Queue<FutureTask<?>> pendingEvents = Queues.newArrayDeque();
+    private final GameProfileCache gameProfileCache;
     private long lastPlayerSampleUpdate;
-    private long nextTickTime = getTimeMillis();
+    public final Queue<FutureTask<?>> pendingEvents = Queues.newArrayDeque();
     private Thread thread;
+    private long nextTickTime = getTimeMillis();
+    private final ReloadableResourceManager resourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
     @Environment(EnvType.CLIENT)
     private boolean hasIcon;
-    private final ReloadableResourceManager resourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
     private final PackRepository<UnopenedPack> packRepository = new PackRepository<>(UnopenedPack::new);
     private DirectoryRepositorySource packSource;
     private final CommandManager commandHandler = new CommandManager();
     private final CraftingManager craftingManager = new CraftingManager();
     private final TagManager tags = new TagManager();
+    private final ServerScoreboard scoreboard = new ServerScoreboard(this);
+    private final LootTables lootTables = new LootTables();
+    private final AdvancementManager advancements = new AdvancementManager();
+    private final FunctionManager functions = new FunctionManager(this);
 
     public MinecraftServer(
         File file,
@@ -176,6 +183,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.dfu = dataFixerUpper;
         this.resourceManager.addListener(this.tags);
         this.resourceManager.addListener(this.craftingManager);
+        this.resourceManager.addListener(this.lootTables);
+        this.resourceManager.addListener(this.functions);
+        this.resourceManager.addListener(this.advancements);
     }
 
     public abstract boolean init() throws IOException;
@@ -183,17 +193,17 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     public void convertWorld(String string) {
         if (this.getWorldStorageSource().needsConversion(string)) {
             LOGGER.info("Converting map!");
-            this.setLoadingStage("menu.convertingLevel");
+            this.setLoadingStage(new TranslatableText("menu.convertingLevel"));
             this.getWorldStorageSource().convert(string, new ProgressListener() {
                 private long lastLogTime = MinecraftServer.getTimeMillis();
 
                 @Override
-                public void progressStartNoAbort(String string) {
+                public void progressStartNoAbort(Text text) {
                 }
 
                 @Environment(EnvType.CLIENT)
                 @Override
-                public void updateTitle(String string) {
+                public void updateTitle(Text text) {
                 }
 
                 @Override
@@ -205,7 +215,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 }
 
                 @Override
-                public void progressStage(String string) {
+                public void progressStage(Text text) {
                 }
 
                 @Environment(EnvType.CLIENT)
@@ -216,19 +226,19 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         }
     }
 
-    protected synchronized void setLoadingStage(String string) {
-        this.loadingStage = string;
+    protected synchronized void setLoadingStage(Text text) {
+        this.loadingStage = text;
     }
 
     @Nullable
     @Environment(EnvType.CLIENT)
-    public synchronized String getLoadingStage() {
+    public synchronized Text getLoadingStage() {
         return this.loadingStage;
     }
 
     public void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, String string3) {
         this.convertWorld(string);
-        this.setLoadingStage("menu.loadingLevel");
+        this.setLoadingStage(new TranslatableText("menu.loadingLevel"));
         this.worlds = new ServerWorld[3];
         this.worldTickTimes = new long[this.worlds.length][100];
         WorldStorage worldStorage = this.worldStorageSource.get(string, this);
@@ -313,7 +323,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         int k = 192;
         int l = 625;
         int m = 0;
-        this.setLoadingStage("menu.generatingTerrain");
+        this.setLoadingStage(new TranslatableText("menu.generatingTerrain"));
         int n = 0;
         LOGGER.info("Preparing start region for level 0");
         ServerWorld serverWorld = this.worlds[0];
@@ -324,7 +334,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
             for (int q = -192; q <= 192 && this.isRunning(); q += 16) {
                 long r = getTimeMillis();
                 if (r - o > 1000L) {
-                    this.logProgress("Preparing spawn area", m * 100 / 625);
+                    this.logProgress(new LiteralText("Preparing spawn area"), m * 100 / 625);
                     o = r;
                 }
 
@@ -357,13 +367,12 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public abstract int getOpPermissionLevel();
 
-    @Environment(EnvType.SERVER)
     public abstract boolean broadcastRconToOps();
 
-    protected void logProgress(String string, int i) {
-        this.progressType = string;
+    protected void logProgress(Text text, int i) {
+        this.progressType = text;
         this.progress = i;
-        LOGGER.info("{}: {}%", string, i);
+        LOGGER.info("{}: {}%", text.getString(), i);
     }
 
     protected void clearProgress() {
@@ -422,12 +431,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         }
     }
 
-    @Environment(EnvType.SERVER)
     public String getServerIp() {
         return this.serverIp;
     }
 
-    @Environment(EnvType.SERVER)
     public void setServerIp(String string) {
         this.serverIp = string;
     }
@@ -447,7 +454,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("17w50a", 351));
+                this.status.setVersion(new ServerStatus.Version("18w01a", 352));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -539,10 +546,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         }
     }
 
-    public File getRunDir() {
-        return new File(".");
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean hasIcon() {
         this.hasIcon = this.hasIcon || this.getIcon().isFile();
@@ -552,6 +555,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.CLIENT)
     public File getIcon() {
         return this.getWorldStorageSource().getFile(this.getWorldSaveName(), "icon.png");
+    }
+
+    public File getRunDir() {
+        return new File(".");
     }
 
     public void onServerCrashed(CrashReport crashReport) {
@@ -684,6 +691,12 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.tickables.add(tickable);
     }
 
+    public void start() {
+        this.thread = new Thread(this, "Server thread");
+        this.thread.setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(throwable));
+        this.thread.start();
+    }
+
     @Environment(EnvType.SERVER)
     public static void main(String[] strings) {
         Bootstrap.init();
@@ -780,17 +793,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         }
     }
 
-    public void start() {
-        this.thread = new Thread(this, "Server thread");
-        this.thread.setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(throwable));
-        this.thread.start();
-    }
-
     public File getFile(String string) {
         return new File(this.getRunDir(), string);
     }
 
-    @Environment(EnvType.SERVER)
     public void info(String string) {
         LOGGER.info(string);
     }
@@ -808,7 +814,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "17w50a";
+        return "18w01a";
     }
 
     public int getPlayerCount() {
@@ -819,30 +825,26 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.playerManager.getMaxCount();
     }
 
-    @Environment(EnvType.SERVER)
     public String[] getPlayerNames() {
         return this.playerManager.getNames();
     }
 
-    public String getServerModName() {
-        return "vanilla";
-    }
-
-    @Environment(EnvType.SERVER)
     public boolean isDebuggingEnabled() {
         return false;
     }
 
-    @Environment(EnvType.SERVER)
     public void error(String string) {
         LOGGER.error(string);
     }
 
-    @Environment(EnvType.SERVER)
     public void log(String string) {
         if (this.isDebuggingEnabled()) {
             LOGGER.info(string);
         }
+    }
+
+    public String getServerModName() {
+        return "vanilla";
     }
 
     public CrashReport populateCrashReport(CrashReport crashReport) {
@@ -867,6 +869,22 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 );
         }
 
+        crashReport.getSystemDetails().add("Data Packs", () -> {
+            StringBuilder stringBuilder = new StringBuilder();
+
+            for (UnopenedPack unopenedPack : this.packRepository.getSelected()) {
+                if (stringBuilder.length() > 0) {
+                    stringBuilder.append(", ");
+                }
+
+                stringBuilder.append(unopenedPack.getId());
+                if (!unopenedPack.getCompatibility().isCompatible()) {
+                    stringBuilder.append(" (incompatible)");
+                }
+            }
+
+            return stringBuilder.toString();
+        });
         return crashReport;
     }
 
@@ -887,7 +905,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.serverPort;
     }
 
-    @Environment(EnvType.SERVER)
     public void setServerPort(int i) {
         this.serverPort = i;
     }
@@ -912,10 +929,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.worldSaveName = string;
     }
 
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setWorldName(String string) {
         this.worldName = string;
@@ -924,6 +937,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
+    }
+
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty) {
@@ -1038,7 +1055,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.preventProxyConnections;
     }
 
-    @Environment(EnvType.SERVER)
     public void setPreventProxyConnections(boolean bl) {
         this.preventProxyConnections = bl;
     }
@@ -1138,21 +1154,19 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.profiling = true;
     }
 
-    @Environment(EnvType.SERVER)
-    public int getSpawnProtectionRadius() {
-        return 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    public int getSpawnProtectionRadius() {
+        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
         return false;
     }
 
-    @Environment(EnvType.SERVER)
     public void setForceGameMode(boolean bl) {
         this.forceGameMode = bl;
     }
@@ -1233,18 +1247,16 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return 256;
     }
 
-    @Environment(EnvType.SERVER)
     public long getNextTickTime() {
         return this.nextTickTime;
     }
 
-    public DataFixerUpper getDataFixerUpper() {
-        return this.dfu;
-    }
-
-    @Environment(EnvType.SERVER)
     public Thread getThread() {
         return this.thread;
+    }
+
+    public DataFixerUpper getDataFixerUpper() {
+        return this.dfu;
     }
 
     public int getSpawnRadius(@Nullable ServerWorld serverWorld) {
@@ -1252,11 +1264,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public AdvancementManager getAdvancements() {
-        return this.worlds[0].getAdvancements();
+        return this.advancements;
     }
 
     public FunctionManager getFunctions() {
-        return this.worlds[0].getFunctions();
+        return this.functions;
     }
 
     public void reloadResources() {
@@ -1303,7 +1315,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     @Environment(EnvType.CLIENT)
-    public String getProgressType() {
+    public Text getProgressType() {
         return this.progressType;
     }
 
@@ -1336,6 +1348,18 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public TagManager getTags() {
         return this.tags;
+    }
+
+    public ServerScoreboard getScoreboard() {
+        return this.scoreboard;
+    }
+
+    public LootTables getLootTables() {
+        return this.lootTables;
+    }
+
+    public GameRules getGameRules() {
+        return this.worlds[0].getGameRules();
     }
 }
 

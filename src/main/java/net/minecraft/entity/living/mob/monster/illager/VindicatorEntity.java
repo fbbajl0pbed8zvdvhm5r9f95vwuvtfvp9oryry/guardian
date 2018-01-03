@@ -27,6 +27,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -146,9 +147,9 @@ public class VindicatorEntity extends IllagerEntity {
     }
 
     @Override
-    public void setCustomName(String string) {
-        super.setCustomName(string);
-        if (!this.isJohnny && "Johnny".equals(string)) {
+    public void setCustomName(@Nullable Text text) {
+        super.setCustomName(text);
+        if (!this.isJohnny && text != null && text.getString().equals("Johnny")) {
             this.isJohnny = true;
         }
     }

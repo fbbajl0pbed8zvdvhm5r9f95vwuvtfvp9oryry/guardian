@@ -7,8 +7,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class TextUtils {
@@ -18,18 +18,22 @@ public class TextUtils {
             ScoreText scoreText = (ScoreText)text;
             String string;
             if (scoreText.getSelector() != null) {
-                Entity entity2 = scoreText.getSelector().findSingleEntity(commandSourceStack);
-                if (entity2 instanceof PlayerEntity) {
-                    string = entity2.getName();
+                List<? extends Entity> list = scoreText.getSelector().findEntities(commandSourceStack);
+                if (list.isEmpty()) {
+                    string = scoreText.getOwner();
                 } else {
-                    string = entity2.getUuidString();
+                    if (list.size() != 1) {
+                        throw EntityArgument.TOO_MANY_ENTITIES_EXCEPTION.create();
+                    }
+
+                    string = list.get(0).getScoreboardName();
                 }
             } else {
                 string = scoreText.getOwner();
             }
 
-            String string4 = entity != null && string.equals("*") ? entity.getName() : string;
-            text2 = new ScoreText(string4, scoreText.getObjective());
+            String string5 = entity != null && string.equals("*") ? entity.getScoreboardName() : string;
+            text2 = new ScoreText(string5, scoreText.getObjective());
             ((ScoreText)text2).setValue(scoreText.getContent());
             ((ScoreText)text2).resolve(commandSourceStack);
         } else if (text instanceof SelectorText && commandSourceStack != null) {

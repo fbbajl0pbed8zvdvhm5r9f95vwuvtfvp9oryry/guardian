@@ -1,0 +1,60 @@
+package net.minecraft.data.structure;
+
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.minecraft.data.DataGenerator;
+import net.minecraft.data.DataProvider;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.text.Text;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class NbtToSnbt implements DataProvider {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final DataGenerator generator;
+
+    public NbtToSnbt(DataGenerator dataGenerator) {
+        this.generator = dataGenerator;
+    }
+
+    @Override
+    public void run() throws IOException {
+        Path path = this.generator.getOutput();
+
+        for (Path path2 : this.generator.getInputs()) {
+            Files.walk(path2).filter(pathx -> pathx.toString().endsWith(".nbt")).forEach(path3 -> this.convert(path3, this.getName(path2, path3), path));
+        }
+    }
+
+    @Override
+    public String getName() {
+        return "NBT to SNBT";
+    }
+
+    private String getName(Path path, Path path2) {
+        String string = path.relativize(path2).toString().replaceAll("\\\\", "/");
+        return string.substring(0, string.length() - ".nbt".length());
+    }
+
+    private void convert(Path path, String string, Path path2) {
+        try {
+            NbtCompound nbtCompound = NbtIo.readCompressed(Files.newInputStream(path));
+            Text text = nbtCompound.getDisplayText("    ", 0);
+            String string2 = text.getString();
+            Path path3 = path2.resolve(string + ".snbt");
+            Files.createDirectories(path3.getParent());
+
+            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path3)) {
+                bufferedWriter.write(string2);
+            }
+
+            LOGGER.info("Converted " + string + " from NBT to SNBT");
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't convert " + string + " from NBT to SNBT at " + path, iOException);
+        }
+    }
+}
+

@@ -36,6 +36,7 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
@@ -462,26 +463,25 @@ public class StatsScreen extends Screen implements StatsListener {
                     Item item = this.m_47326345(k);
                     this.m_35581973(this.m_80279886(item), i, j);
                 } else {
-                    String string = null;
+                    Text text = null;
                     int m = i - l;
 
                     for (int n = 0; n < this.f_70423008.length; n++) {
                         int o = StatsScreen.this.m_90756019(n);
                         if (m >= o - 18 && m <= o) {
-                            string = this.m_83206077(n).getTranslationKey();
+                            text = new TranslatableText(this.m_83206077(n).getTranslationKey());
                             break;
                         }
                     }
 
-                    if (string != null) {
-                        this.m_35581973(I18n.translate(string), i, j);
-                    }
+                    this.m_35581973(text, i, j);
                 }
             }
         }
 
-        protected void m_35581973(String string, int i, int j) {
-            if (!string.isEmpty()) {
+        protected void m_35581973(@Nullable Text text, int i, int j) {
+            if (text != null) {
+                String string = text.getFormattedString();
                 int k = i + 12;
                 int l = j - 12;
                 int m = StatsScreen.this.textRenderer.getWidth(string);
@@ -490,7 +490,7 @@ public class StatsScreen extends Screen implements StatsListener {
             }
         }
 
-        protected String m_80279886(Item item) {
+        protected Text m_80279886(Item item) {
             return item.getName();
         }
 

@@ -10,6 +10,7 @@ import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
@@ -29,7 +30,10 @@ public class ItemModelShaper {
     }
 
     public TextureAtlasSprite getParticleIcon(ItemStack itemStack) {
-        return this.getModel(itemStack).getParticleIcon();
+        BakedModel bakedModel = this.getModel(itemStack);
+        return (bakedModel == this.manager.getMissingModel() || bakedModel.isCustomRenderer()) && itemStack.getItem() instanceof BlockItem
+            ? this.manager.getModelShaper().getParticleIcon(((BlockItem)itemStack.getItem()).getBlock().defaultState())
+            : bakedModel.getParticleIcon();
     }
 
     public BakedModel getModel(ItemStack itemStack) {

@@ -1,6 +1,7 @@
 package net.minecraft.advancement;
 
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
@@ -158,6 +159,28 @@ public class AdvancementInfo {
         AdvancementInfo advancementInfo = new AdvancementInfo(itemStack, text, text2, identifier, frameType, bl, false, bl2);
         advancementInfo.setPosition(packetByteBuf.readFloat(), packetByteBuf.readFloat());
         return advancementInfo;
+    }
+
+    public JsonElement toJson() {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.add("title", Text.Serializer.toJsonTree(this.title));
+        jsonObject.add("description", Text.Serializer.toJsonTree(this.description));
+        jsonObject.add("icon", this.iconToJson());
+        jsonObject.addProperty("frame", this.frameType.getKey());
+        jsonObject.addProperty("show_toast", this.toast);
+        jsonObject.addProperty("announce_to_chat", this.chat);
+        jsonObject.addProperty("hidden", this.hidden);
+        if (this.background != null) {
+            jsonObject.addProperty("background", this.background.toString());
+        }
+
+        return jsonObject;
+    }
+
+    private JsonObject iconToJson() {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("item", Item.REGISTRY.getKey(this.icon.getItem()).toString());
+        return jsonObject;
     }
 }
 

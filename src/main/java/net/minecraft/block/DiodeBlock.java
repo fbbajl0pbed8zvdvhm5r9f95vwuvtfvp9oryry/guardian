@@ -76,7 +76,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (blockState.getOutlineShape(world, blockPos)) {
+        if (blockState.canSurvive(world, blockPos)) {
             this.checkOutputState(world, blockPos, blockState);
         } else {
             blockState.dropItems(world, blockPos, 0);

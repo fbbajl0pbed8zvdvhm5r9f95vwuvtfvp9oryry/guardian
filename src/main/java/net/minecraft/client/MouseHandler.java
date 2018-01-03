@@ -26,6 +26,7 @@ public class MouseHandler {
     private final SmoothUtil smoothTurnY = new SmoothUtil();
     private double accumulatedDX;
     private double accumulatedDY;
+    private double accumulatedScroll;
     private double lastMouseEventTime = Double.MIN_VALUE;
     private boolean mouseGrabbed;
 
@@ -97,12 +98,21 @@ public class MouseHandler {
 
     private void onScroll(long l, double d, double e) {
         if (l == Minecraft.getInstance().window.getWindow()) {
-            double f = e;
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.mouseScrolled(f);
+                this.minecraft.screen.mouseScrolled(e);
             } else if (this.minecraft.player != null) {
+                if (this.accumulatedScroll != 0.0 && Math.signum(e) != Math.signum(this.accumulatedScroll)) {
+                    this.accumulatedScroll = 0.0;
+                }
+
+                this.accumulatedScroll += e;
+                double f = (int)this.accumulatedScroll;
+                if (f == 0.0) {
+                    return;
+                }
+
+                this.accumulatedScroll -= f;
                 if (this.minecraft.player.isSpectator()) {
-                    f = f < 0.0 ? -1.0 : 1.0;
                     if (this.minecraft.gui.getSpectatorGui().isMenuActive()) {
                         this.minecraft.gui.getSpectatorGui().mouseScrolled(-f);
                     } else {

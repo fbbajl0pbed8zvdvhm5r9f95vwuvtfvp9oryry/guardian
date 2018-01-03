@@ -68,7 +68,7 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
             }
 
             ItemStack itemStack2 = new ItemStack(item, this.getBaseDropCount(blockState, world.random));
-            itemStack2.setHoverName(((Nameable)blockEntity).getName());
+            itemStack2.setHoverName(((Nameable)blockEntity).getCustomName());
             dropItem(world, blockPos, itemStack2);
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, null, itemStack);

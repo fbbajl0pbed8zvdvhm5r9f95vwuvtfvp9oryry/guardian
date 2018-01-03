@@ -33,9 +33,6 @@ public class ScoreboardCommand {
     private static final SimpleCommandExceptionType OBJECTIVE_ALREADY_EXISTS_EXCEPTION = new SimpleCommandExceptionType(
         "commands.scoreboard.objectives.add.duplicate", "An objective already exists by that name"
     );
-    private static final ParameterizedCommandExceptionType f_58595812 = new ParameterizedCommandExceptionType(
-        "commands.scoreboard.objectives.add.longName", "Objective names cannot be longer than ${max} characters", "max"
-    );
     private static final ParameterizedCommandExceptionType f_94501109 = new ParameterizedCommandExceptionType(
         "commands.scoreboard.objectives.add.longDisplayName", "Objective display names cannot be longer than ${max} characters", "max"
     );
@@ -52,7 +49,7 @@ public class ScoreboardCommand {
         "commands.scoreboard.players.enable.invalid", "Enable only works on trigger-objectives"
     );
     private static final ParameterizedCommandExceptionType NO_SUCH_SCORE_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.scoreboard.players.get.null", "Can't get value of %s for %s, none is set", "objective", "target"
+        "commands.scoreboard.players.get.null", "Can't get value of ${objective} for ${target}, none is set", "objective", "target"
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
@@ -151,7 +148,7 @@ public class ScoreboardCommand {
                                                                 ScoreHolderArgument.getNames(
                                                                     commandContext,
                                                                     "targets",
-                                                                    commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                                                    commandContext.getSource().getServer().getScoreboard()::getScoreOwners
                                                                 ),
                                                                 ObjectiveArgument.getWritableObjective(commandContext, "objective"),
                                                                 IntegerArgumentType.getInteger(commandContext, "score")
@@ -191,7 +188,7 @@ public class ScoreboardCommand {
                                                                 ScoreHolderArgument.getNames(
                                                                     commandContext,
                                                                     "targets",
-                                                                    commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                                                    commandContext.getSource().getServer().getScoreboard()::getScoreOwners
                                                                 ),
                                                                 ObjectiveArgument.getWritableObjective(commandContext, "objective"),
                                                                 IntegerArgumentType.getInteger(commandContext, "score")
@@ -215,7 +212,7 @@ public class ScoreboardCommand {
                                                                 ScoreHolderArgument.getNames(
                                                                     commandContext,
                                                                     "targets",
-                                                                    commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                                                    commandContext.getSource().getServer().getScoreboard()::getScoreOwners
                                                                 ),
                                                                 ObjectiveArgument.getWritableObjective(commandContext, "objective"),
                                                                 IntegerArgumentType.getInteger(commandContext, "score")
@@ -233,7 +230,7 @@ public class ScoreboardCommand {
                                             commandContext -> resetAll(
                                                 commandContext.getSource(),
                                                 ScoreHolderArgument.getNames(
-                                                    commandContext, "targets", commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                                    commandContext, "targets", commandContext.getSource().getServer().getScoreboard()::getScoreOwners
                                                 )
                                             )
                                         )
@@ -243,7 +240,7 @@ public class ScoreboardCommand {
                                                     commandContext -> reset(
                                                         commandContext.getSource(),
                                                         ScoreHolderArgument.getNames(
-                                                            commandContext, "targets", commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                                            commandContext, "targets", commandContext.getSource().getServer().getScoreboard()::getScoreOwners
                                                         ),
                                                         ObjectiveArgument.getObjective(commandContext, "objective")
                                                     )
@@ -261,7 +258,7 @@ public class ScoreboardCommand {
                                                     (commandContext, suggestionsBuilder) -> suggestTriggers(
                                                         commandContext.getSource(),
                                                         ScoreHolderArgument.getNames(
-                                                            commandContext, "targets", commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                                            commandContext, "targets", commandContext.getSource().getServer().getScoreboard()::getScoreOwners
                                                         ),
                                                         suggestionsBuilder
                                                     )
@@ -270,7 +267,7 @@ public class ScoreboardCommand {
                                                     commandContext -> enableTrigger(
                                                         commandContext.getSource(),
                                                         ScoreHolderArgument.getNames(
-                                                            commandContext, "targets", commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                                            commandContext, "targets", commandContext.getSource().getServer().getScoreboard()::getScoreOwners
                                                         ),
                                                         ObjectiveArgument.getObjective(commandContext, "objective")
                                                     )
@@ -314,7 +311,7 @@ public class ScoreboardCommand {
         CommandSourceStack commandSourceStack, Collection<String> collection, SuggestionsBuilder suggestionsBuilder
     ) {
         List<String> list = Lists.newArrayList();
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
 
         for (ScoreboardObjective scoreboardObjective : scoreboard.getObjectives()) {
             if (scoreboardObjective.getCriterion() == ScoreboardCriterion.TRIGGER) {
@@ -337,9 +334,9 @@ public class ScoreboardCommand {
     }
 
     private static int query(CommandSourceStack commandSourceStack, String string, ScoreboardObjective scoreboardObjective) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         if (!scoreboard.hasScore(string, scoreboardObjective)) {
-            throw NO_SUCH_SCORE_EXCEPTION.create(scoreboardObjective.getName(), scoreboardObjective.getName());
+            throw NO_SUCH_SCORE_EXCEPTION.create(scoreboardObjective.getName(), string);
         }
 
         ScoreboardScore scoreboardScore = scoreboard.getScore(string, scoreboardObjective);
@@ -358,7 +355,7 @@ public class ScoreboardCommand {
         Collection<String> collection2,
         ScoreboardObjective scoreboardObjective2
     ) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         int i = 0;
 
         for (String string : collection) {
@@ -396,7 +393,7 @@ public class ScoreboardCommand {
             throw INVALID_TRIGGER_EXCEPTION.create();
         }
 
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         int i = 0;
 
         for (String string : collection) {
@@ -431,7 +428,7 @@ public class ScoreboardCommand {
     }
 
     private static int resetAll(CommandSourceStack commandSourceStack, Collection<String> collection) {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
 
         for (String string : collection) {
             scoreboard.removeScore(string, null);
@@ -447,7 +444,7 @@ public class ScoreboardCommand {
     }
 
     private static int reset(CommandSourceStack commandSourceStack, Collection<String> collection, ScoreboardObjective scoreboardObjective) {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
 
         for (String string : collection) {
             scoreboard.removeScore(string, scoreboardObjective);
@@ -473,7 +470,7 @@ public class ScoreboardCommand {
     }
 
     private static int set(CommandSourceStack commandSourceStack, Collection<String> collection, ScoreboardObjective scoreboardObjective, int i) {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
 
         for (String string : collection) {
             ScoreboardScore scoreboardScore = scoreboard.getScore(string, scoreboardObjective);
@@ -500,7 +497,7 @@ public class ScoreboardCommand {
     }
 
     private static int add(CommandSourceStack commandSourceStack, Collection<String> collection, ScoreboardObjective scoreboardObjective, int i) {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         int j = 0;
 
         for (String string : collection) {
@@ -529,7 +526,7 @@ public class ScoreboardCommand {
     }
 
     private static int remove(CommandSourceStack commandSourceStack, Collection<String> collection, ScoreboardObjective scoreboardObjective, int i) {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         int j = 0;
 
         for (String string : collection) {
@@ -558,7 +555,7 @@ public class ScoreboardCommand {
     }
 
     private static int listPlayers(CommandSourceStack commandSourceStack) {
-        Collection<String> collection = commandSourceStack.getWorld().getScoreboard().getScoreOwners();
+        Collection<String> collection = commandSourceStack.getServer().getScoreboard().getScoreOwners();
         if (collection.isEmpty()) {
             commandSourceStack.sendSuccess(new TranslatableText("commands.scoreboard.players.list.empty"), false);
         } else {
@@ -571,7 +568,7 @@ public class ScoreboardCommand {
     }
 
     private static int listPlayerScores(CommandSourceStack commandSourceStack, String string) {
-        Map<ScoreboardObjective, ScoreboardScore> map = commandSourceStack.getWorld().getScoreboard().getScores(string);
+        Map<ScoreboardObjective, ScoreboardScore> map = commandSourceStack.getServer().getScoreboard().getScores(string);
         if (map.isEmpty()) {
             commandSourceStack.sendSuccess(new TranslatableText("commands.scoreboard.players.list.entity.empty", string), false);
         } else {
@@ -589,7 +586,7 @@ public class ScoreboardCommand {
     }
 
     private static int clearDisplay(CommandSourceStack commandSourceStack, int i) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         if (scoreboard.getDisplayObjective(i) == null) {
             throw DISPLAY_SLOT_ALREADY_EMPTY_EXCEPTION.create();
         }
@@ -600,7 +597,7 @@ public class ScoreboardCommand {
     }
 
     private static int setDisplay(CommandSourceStack commandSourceStack, int i, ScoreboardObjective scoreboardObjective) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         if (scoreboard.getDisplayObjective(i) == scoreboardObjective) {
             throw DISPLAY_SLOT_ALREADY_SET_EXCEPTION.create();
         }
@@ -613,7 +610,7 @@ public class ScoreboardCommand {
     }
 
     private static int removeObjective(CommandSourceStack commandSourceStack, ScoreboardObjective scoreboardObjective) {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         scoreboard.removeObjective(scoreboardObjective);
         commandSourceStack.sendSuccess(
             new TranslatableText("commands.scoreboard.objectives.remove.success", scoreboardObjective.generateBracketedDisplayName()), true
@@ -622,13 +619,13 @@ public class ScoreboardCommand {
     }
 
     private static int addObjective(CommandSourceStack commandSourceStack, String string, ScoreboardCriterion scoreboardCriterion, String string2) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         if (scoreboard.getObjective(string) != null) {
             throw OBJECTIVE_ALREADY_EXISTS_EXCEPTION.create();
         }
 
         if (string.length() > 16) {
-            throw f_58595812.create(16);
+            throw ObjectiveArgument.NAME_TOO_LONG_EXCEPTION.create(16);
         }
 
         if (string2.length() > 32) {
@@ -644,7 +641,7 @@ public class ScoreboardCommand {
     }
 
     private static int listObjectives(CommandSourceStack commandSourceStack) {
-        Collection<ScoreboardObjective> collection = commandSourceStack.getWorld().getScoreboard().getObjectives();
+        Collection<ScoreboardObjective> collection = commandSourceStack.getServer().getScoreboard().getObjectives();
         if (collection.isEmpty()) {
             commandSourceStack.sendSuccess(new TranslatableText("commands.scoreboard.objectives.list.empty"), false);
         } else {

@@ -38,7 +38,7 @@ public class BlockEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeBlockPos(this.pos);
         packetByteBuf.writeByte(this.type);
         packetByteBuf.writeByte(this.data);
-        packetByteBuf.writeVarInt(Block.getId(this.block));
+        packetByteBuf.writeVarInt(Block.REGISTRY.getId(this.block));
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {

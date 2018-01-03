@@ -197,6 +197,7 @@ import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.ItemCooldownS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
+import net.minecraft.network.packet.s2c.play.LookAtS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
@@ -249,12 +250,12 @@ import net.minecraft.stat.Stat;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.TagManager;
-import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldSettings;
@@ -1360,6 +1361,15 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void handleLookAt(LookAtS2CPacket lookAtS2CPacket) {
+        PacketUtils.ensureOnSameThread(lookAtS2CPacket, this, this.minecraft);
+        Vec3d vec3d = lookAtS2CPacket.getTo(this.world);
+        if (vec3d != null) {
+            this.minecraft.player.lookAt(vec3d);
+        }
+    }
+
+    @Override
     public void handleStats(StatsS2CPacket statsS2CPacket) {
         PacketUtils.ensureOnSameThread(statsS2CPacket, this, this.minecraft);
 
@@ -1546,6 +1556,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                         case ADD_PLAYER:
                             playerInfo.setGameMode(entry.getGameMode());
                             playerInfo.setPing(entry.getPing());
+                            playerInfo.setDisplayName(entry.getDisplayName());
                             break;
                         case UPDATE_GAME_MODE:
                             playerInfo.setGameMode(entry.getGameMode());
@@ -1760,43 +1771,55 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleCustomPayload(CustomPayloadS2CPacket customPayloadS2CPacket) {
         PacketUtils.ensureOnSameThread(customPayloadS2CPacket, this, this.minecraft);
-        if ("MC|TrList".equals(customPayloadS2CPacket.getChannel())) {
-            PacketByteBuf packetByteBuf = customPayloadS2CPacket.getData();
+        String string = customPayloadS2CPacket.getChannel();
+        PacketByteBuf packetByteBuf = null;
 
-            try {
-                int i = packetByteBuf.readInt();
-                Screen screen = this.minecraft.screen;
-                if (screen != null && screen instanceof VillagerScreen && i == this.minecraft.player.menu.networkId) {
-                    Trader trader = ((VillagerScreen)screen).getTrader();
-                    TradeOffers tradeOffers = TradeOffers.deserialize(packetByteBuf);
-                    trader.setOffers(tradeOffers);
-                }
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't load trade info", iOException);
-            } finally {
+        try {
+            packetByteBuf = customPayloadS2CPacket.getData();
+            switch (string) {
+                case "MC|TrList":
+                    try {
+                        int i = packetByteBuf.readInt();
+                        Screen screen = this.minecraft.screen;
+                        if (screen instanceof VillagerScreen && i == this.minecraft.player.menu.networkId) {
+                            Trader trader = ((VillagerScreen)screen).getTrader();
+                            TradeOffers tradeOffers = TradeOffers.deserialize(packetByteBuf);
+                            trader.setOffers(tradeOffers);
+                        }
+                    } catch (IOException iOException) {
+                        LOGGER.error("Couldn't load trade info", iOException);
+                    }
+                    break;
+                case "MC|Brand":
+                    this.minecraft.player.setServerBrand(packetByteBuf.readString(32767));
+                    break;
+                case "MC|BOpen":
+                    InteractionHand interactionHand = packetByteBuf.readEnum(InteractionHand.class);
+                    ItemStack itemStack = interactionHand == InteractionHand.OFF_HAND
+                        ? this.minecraft.player.getItemInOffHand()
+                        : this.minecraft.player.getItemInMainHand();
+                    if (itemStack.getItem() == Items.WRITTEN_BOOK) {
+                        this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false));
+                    }
+                    break;
+                case "MC|DebugPath":
+                    int j = packetByteBuf.readInt();
+                    float f = packetByteBuf.readFloat();
+                    Path path = Path.fromPacket(packetByteBuf);
+                    ((PathfindingRenderer)this.minecraft.debugRenderer.pathfindingRenderer).addPath(j, path, f);
+                    break;
+                case "MC|DebugNeighborsUpdate":
+                    long l = packetByteBuf.readVarLong();
+                    BlockPos blockPos = packetByteBuf.readBlockPos();
+                    ((BlockUpdateRenderer)this.minecraft.debugRenderer.blockUpdateRenderer).addUpdate(l, blockPos);
+                    break;
+                default:
+                    LOGGER.warn("Unknown custom packed identifier: {}", string);
+            }
+        } finally {
+            if (packetByteBuf != null) {
                 packetByteBuf.release();
             }
-        } else if ("MC|Brand".equals(customPayloadS2CPacket.getChannel())) {
-            this.minecraft.player.setServerBrand(customPayloadS2CPacket.getData().readString(32767));
-        } else if ("MC|BOpen".equals(customPayloadS2CPacket.getChannel())) {
-            InteractionHand interactionHand = customPayloadS2CPacket.getData().readEnum(InteractionHand.class);
-            ItemStack itemStack = interactionHand == InteractionHand.OFF_HAND
-                ? this.minecraft.player.getItemInOffHand()
-                : this.minecraft.player.getItemInMainHand();
-            if (itemStack.getItem() == Items.WRITTEN_BOOK) {
-                this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false));
-            }
-        } else if ("MC|DebugPath".equals(customPayloadS2CPacket.getChannel())) {
-            PacketByteBuf packetByteBuf2 = customPayloadS2CPacket.getData();
-            int j = packetByteBuf2.readInt();
-            float f = packetByteBuf2.readFloat();
-            Path path = Path.fromPacket(packetByteBuf2);
-            ((PathfindingRenderer)this.minecraft.debugRenderer.pathfindingRenderer).addPath(j, path, f);
-        } else if ("MC|DebugNeighborsUpdate".equals(customPayloadS2CPacket.getChannel())) {
-            PacketByteBuf packetByteBuf3 = customPayloadS2CPacket.getData();
-            long l = packetByteBuf3.readVarLong();
-            BlockPos blockPos = packetByteBuf3.readBlockPos();
-            ((BlockUpdateRenderer)this.minecraft.debugRenderer.blockUpdateRenderer).addUpdate(l, blockPos);
         }
     }
 
@@ -1857,9 +1880,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
         if (teamS2CPacket.getAction() == 0 || teamS2CPacket.getAction() == 2) {
             team.setDisplayName(teamS2CPacket.getDisplayName());
-            team.setPrefix(teamS2CPacket.getPrefix());
-            team.setSuffix(teamS2CPacket.getSuffix());
-            team.setColor(Formatting.byId(teamS2CPacket.getColor()));
+            team.setColor(teamS2CPacket.getColor());
             team.unpackFriendlyFlags(teamS2CPacket.getFlags());
             AbstractTeam.Visibility visibility = AbstractTeam.Visibility.byKey(teamS2CPacket.getNameTagVisibility());
             if (visibility != null) {

@@ -31,7 +31,7 @@ public class BushBlock extends PlantBlock {
         if (direction.getAxis() != Direction.Axis.Y
             || half == BushBlock.Half.LOWER != (direction == Direction.UP)
             || blockState2.getBlock() == this && blockState2.get(HALF) != half) {
-            return half == BushBlock.Half.LOWER && direction == Direction.DOWN && !blockState.getOutlineShape(world, blockPos)
+            return half == BushBlock.Half.LOWER && direction == Direction.DOWN && !blockState.canSurvive(world, blockPos)
                 ? Blocks.AIR.defaultState()
                 : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
         } else {

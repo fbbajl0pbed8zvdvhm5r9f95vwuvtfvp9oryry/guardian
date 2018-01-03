@@ -53,9 +53,11 @@ public class WallBlock extends PaneBlock {
         return Block.isExceptionForAttachment(block)
             || block == Blocks.BARRIER
             || block == Blocks.MELON_BLOCK
-            || block == Blocks.CARVED_PUMPKIN
             || block == Blocks.PUMPKIN
-            || block == Blocks.LIT_PUMPKIN;
+            || block == Blocks.CARVED_PUMPKIN
+            || block == Blocks.LIT_PUMPKIN
+            || block == Blocks.FROSTED_ICE
+            || block == Blocks.TNT;
     }
 
     @Override

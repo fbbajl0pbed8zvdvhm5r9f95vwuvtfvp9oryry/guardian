@@ -63,7 +63,7 @@ public class SystemToast implements Toast {
     public enum Type {
         TUTORIAL_HINT,
         NARRATOR_TOGGLE,
-        BACKUP_CREATED;
+        WORLD_BACKUP;
     }
 }
 

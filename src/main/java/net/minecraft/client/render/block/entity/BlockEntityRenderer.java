@@ -10,7 +10,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
-import net.minecraft.text.Text;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -30,10 +30,11 @@ public abstract class BlockEntityRenderer<T extends BlockEntity> {
     protected BlockEntityRenderDispatcher dispatcher;
 
     public void render(T blockEntity, double d, double e, double f, float g, int i) {
-        Text text = blockEntity.getDisplayName();
-        if (text != null && this.dispatcher.crosshairTarget != null && blockEntity.getPos().equals(this.dispatcher.crosshairTarget.getPos())) {
+        if (blockEntity instanceof Nameable && this.dispatcher.crosshairTarget != null && blockEntity.getPos().equals(this.dispatcher.crosshairTarget.getPos())
+            )
+         {
             this.glTexture(true);
-            this.renderNameTag(blockEntity, text.getFormattedString(), d, e, f, 12);
+            this.renderNameTag(blockEntity, ((Nameable)blockEntity).getDisplayName().getFormattedString(), d, e, f, 12);
             this.glTexture(false);
         }
     }

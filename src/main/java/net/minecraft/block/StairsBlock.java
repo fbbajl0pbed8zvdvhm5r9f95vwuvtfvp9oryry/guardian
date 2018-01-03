@@ -21,6 +21,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
@@ -180,8 +181,8 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public boolean canRayTrace(BlockState blockState, boolean bl) {
-        return this.baseBlock.canRayTrace(blockState, bl);
+    public boolean canRayTrace(BlockState blockState, RayTraceFluidContext rayTraceFluidContext) {
+        return this.baseBlock.canRayTrace(blockState, rayTraceFluidContext);
     }
 
     @Override

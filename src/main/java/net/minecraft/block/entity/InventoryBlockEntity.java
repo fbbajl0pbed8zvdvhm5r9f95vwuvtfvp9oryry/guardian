@@ -3,9 +3,6 @@ package net.minecraft.block.entity;
 import net.minecraft.inventory.InventoryLock;
 import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 
 public abstract class InventoryBlockEntity extends BlockEntity implements LockableMenuProvider {
     private InventoryLock lock = InventoryLock.NONE;
@@ -39,11 +36,6 @@ public abstract class InventoryBlockEntity extends BlockEntity implements Lockab
     @Override
     public void setLock(InventoryLock inventoryLock) {
         this.lock = inventoryLock;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 }
 

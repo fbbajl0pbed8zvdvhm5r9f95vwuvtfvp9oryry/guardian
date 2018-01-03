@@ -10,11 +10,8 @@ import java.net.SocketTimeoutException;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.server.dedicated.DedicatedServerAccess;
 
-@Environment(EnvType.SERVER)
 public class RconServer extends RconBase {
     private int port;
     private final int serverPort;

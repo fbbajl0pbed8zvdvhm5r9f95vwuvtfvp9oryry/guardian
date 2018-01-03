@@ -28,6 +28,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -225,7 +226,7 @@ public class ChestBlock extends BlockWithBlockEntity {
                     LockableMenuProvider lockableMenuProvider3 = c_25610809 == ChestBlock.C_25610809.RIGHT
                         ? (LockableMenuProvider)blockEntity2
                         : lockableMenuProvider;
-                    lockableMenuProvider = new DoubleInventory("container.chestDouble", lockableMenuProvider2, lockableMenuProvider3);
+                    lockableMenuProvider = new DoubleInventory(new TranslatableText("container.chestDouble"), lockableMenuProvider2, lockableMenuProvider3);
                 }
             }
         }
@@ -243,7 +244,7 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     private boolean isLockedByBlock(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos.up()).blocksAmbientLight();
+        return world.getBlockState(blockPos.up()).isSolid();
     }
 
     private boolean isLockedByOcelot(World world, BlockPos blockPos) {

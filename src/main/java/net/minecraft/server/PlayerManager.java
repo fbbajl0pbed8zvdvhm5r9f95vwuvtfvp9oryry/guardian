@@ -149,10 +149,10 @@ public abstract class PlayerManager {
         this.updatePermissions(serverPlayerEntity);
         serverPlayerEntity.getStats().markAllDirty();
         serverPlayerEntity.getRecipeBook().sendInitRecipes(serverPlayerEntity);
-        this.updateScoreboard((ServerScoreboard)serverWorld.getScoreboard(), serverPlayerEntity);
+        this.updateScoreboard(serverWorld.getScoreboard(), serverPlayerEntity);
         this.server.forcePlayerSampleUpdate();
         TranslatableText translatableText;
-        if (serverPlayerEntity.getName().equalsIgnoreCase(string)) {
+        if (serverPlayerEntity.getGameProfile().getName().equalsIgnoreCase(string)) {
             translatableText = new TranslatableText("multiplayer.player.joined", serverPlayerEntity.getDisplayName());
         } else {
             translatableText = new TranslatableText("multiplayer.player.joined.renamed", serverPlayerEntity.getDisplayName(), string);
@@ -632,31 +632,22 @@ public abstract class PlayerManager {
         }
     }
 
-    @Environment(EnvType.SERVER)
     public String[] getNames() {
         String[] strings = new String[this.players.size()];
 
         for (int i = 0; i < this.players.size(); i++) {
-            strings[i] = this.players.get(i).getName();
+            strings[i] = this.players.get(i).getGameProfile().getName();
         }
 
         return strings;
-    }
-
-    public IpBans getIpBans() {
-        return this.ipBans;
     }
 
     public PlayerBans getBans() {
         return this.bans;
     }
 
-    public void removeOp(GameProfile gameProfile) {
-        this.ops.remove(gameProfile);
-        ServerPlayerEntity serverPlayerEntity = this.get(gameProfile.getId());
-        if (serverPlayerEntity != null) {
-            this.updatePermissions(serverPlayerEntity, 0);
-        }
+    public IpBans getIpBans() {
+        return this.ipBans;
     }
 
     public void addOp(GameProfile gameProfile) {
@@ -668,8 +659,12 @@ public abstract class PlayerManager {
         }
     }
 
-    public boolean isWhitelisted(GameProfile gameProfile) {
-        return !this.enforceWhitelist || this.ops.contains(gameProfile) || this.whitelist.contains(gameProfile);
+    public void removeOp(GameProfile gameProfile) {
+        this.ops.remove(gameProfile);
+        ServerPlayerEntity serverPlayerEntity = this.get(gameProfile.getId());
+        if (serverPlayerEntity != null) {
+            this.updatePermissions(serverPlayerEntity, 0);
+        }
     }
 
     private void updatePermissions(ServerPlayerEntity serverPlayerEntity, int i) {
@@ -689,15 +684,8 @@ public abstract class PlayerManager {
         this.server.getCommandHandler().sendCommands(serverPlayerEntity);
     }
 
-    @Nullable
-    public ServerPlayerEntity get(String string) {
-        for (ServerPlayerEntity serverPlayerEntity : this.players) {
-            if (serverPlayerEntity.getName().equalsIgnoreCase(string)) {
-                return serverPlayerEntity;
-            }
-        }
-
-        return null;
+    public boolean isWhitelisted(GameProfile gameProfile) {
+        return !this.enforceWhitelist || this.ops.contains(gameProfile) || this.whitelist.contains(gameProfile);
     }
 
     public boolean isOp(GameProfile gameProfile) {
@@ -708,10 +696,15 @@ public abstract class PlayerManager {
             || this.allowCommands;
     }
 
-    public void saveAll() {
-        for (int i = 0; i < this.players.size(); i++) {
-            this.save(this.players.get(i));
+    @Nullable
+    public ServerPlayerEntity get(String string) {
+        for (ServerPlayerEntity serverPlayerEntity : this.players) {
+            if (serverPlayerEntity.getGameProfile().getName().equalsIgnoreCase(string)) {
+                return serverPlayerEntity;
+            }
         }
+
+        return null;
     }
 
     public void sendPacket(@Nullable PlayerEntity playerEntity, double d, double e, double f, double g, int i, Packet<?> packet) {
@@ -728,20 +721,29 @@ public abstract class PlayerManager {
         }
     }
 
-    public String[] getWhitelistNames() {
-        return this.whitelist.getNames();
+    public void saveAll() {
+        for (int i = 0; i < this.players.size(); i++) {
+            this.save(this.players.get(i));
+        }
     }
 
     public Whitelist getWhitelist() {
         return this.whitelist;
     }
 
-    public String[] getOpNames() {
-        return this.ops.getNames();
+    public String[] getWhitelistNames() {
+        return this.whitelist.getNames();
     }
 
     public Ops getOps() {
         return this.ops;
+    }
+
+    public String[] getOpNames() {
+        return this.ops.getNames();
+    }
+
+    public void reloadWhitelist() {
     }
 
     public void sendWorldInfo(ServerPlayerEntity serverPlayerEntity, ServerWorld serverWorld) {
@@ -758,37 +760,30 @@ public abstract class PlayerManager {
         }
     }
 
-    public void reloadWhitelist() {
-    }
-
-    public int getCount() {
-        return this.players.size();
-    }
-
     public void sendPlayerInfo(ServerPlayerEntity serverPlayerEntity) {
         serverPlayerEntity.setMenu(serverPlayerEntity.playerMenu);
         serverPlayerEntity.markHealthDirty();
         serverPlayerEntity.networkHandler.sendPacket(new SelectSlotS2CPacket(serverPlayerEntity.inventory.selectedSlot));
     }
 
-    public String[] getSavedIds() {
-        return this.server.worlds[0].getStorage().getPlayerDataStorage().getSavedPlayerIds();
+    public int getCount() {
+        return this.players.size();
     }
 
     public int getMaxCount() {
         return this.maxPlayerCount;
     }
 
-    public void setEnforceWhitelist(boolean bl) {
-        this.enforceWhitelist = bl;
+    public String[] getSavedIds() {
+        return this.server.worlds[0].getStorage().getPlayerDataStorage().getSavedPlayerIds();
     }
 
     public boolean isWhitelistEnforced() {
         return this.enforceWhitelist;
     }
 
-    public int getChunkViewDistance() {
-        return this.viewDistance;
+    public void setEnforceWhitelist(boolean bl) {
+        this.enforceWhitelist = bl;
     }
 
     public List<ServerPlayerEntity> getAtIp(String string) {
@@ -803,12 +798,16 @@ public abstract class PlayerManager {
         return list;
     }
 
-    public NbtCompound getSingleplayerData() {
-        return null;
+    public int getChunkViewDistance() {
+        return this.viewDistance;
     }
 
     public MinecraftServer getServer() {
         return this.server;
+    }
+
+    public NbtCompound getSingleplayerData() {
+        return null;
     }
 
     @Environment(EnvType.CLIENT)

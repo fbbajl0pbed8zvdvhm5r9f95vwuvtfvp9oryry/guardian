@@ -440,7 +440,8 @@ public class Bootstrap {
                     LOGGER.error("Errors with built-in recipes!");
                 }
 
-                AdvancementManager advancementManager = new AdvancementManager(simpleReloadableResourceManager);
+                AdvancementManager advancementManager = new AdvancementManager();
+                simpleReloadableResourceManager.addListener(advancementManager);
                 if (advancementManager.hasError()) {
                     error = true;
                     LOGGER.error("Errors with built-in advancements!");

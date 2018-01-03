@@ -26,7 +26,7 @@ public class TallPlantFeature extends Feature {
             BlockPos blockPos2 = blockPos.add(
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
-            if (world.isAir(blockPos2) && this.state.getOutlineShape(world, blockPos2)) {
+            if (world.isAir(blockPos2) && this.state.canSurvive(world, blockPos2)) {
                 world.setBlockState(blockPos2, this.state, 2);
             }
         }

@@ -22,8 +22,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.StringUtils;
-import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -167,9 +165,7 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public void setAuthor(LivingEntity livingEntity) {
-        if (!StringUtils.isStringEmpty(livingEntity.getName())) {
-            this.author = livingEntity.getName();
-        }
+        this.author = livingEntity.getName().getString();
     }
 
     @Environment(EnvType.CLIENT)
@@ -384,7 +380,7 @@ public class StructureBlockEntity extends BlockEntity {
             ServerWorld serverWorld = (ServerWorld)this.world;
             MinecraftServer minecraftServer = this.world.getServer();
             StructureManager structureManager = serverWorld.getStructureManager();
-            StructureTemplate structureTemplate = structureManager.getOrCreate(minecraftServer, new Identifier(this.structureName));
+            StructureTemplate structureTemplate = structureManager.getOrCreate(new Identifier(this.structureName));
             structureTemplate.fill(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
             structureTemplate.setAuthor(this.author);
             return !bl || structureManager.save(new Identifier(this.structureName));
@@ -404,7 +400,7 @@ public class StructureBlockEntity extends BlockEntity {
             ServerWorld serverWorld = (ServerWorld)this.world;
             MinecraftServer minecraftServer = this.world.getServer();
             StructureManager structureManager = serverWorld.getStructureManager();
-            StructureTemplate structureTemplate = structureManager.getStructure(minecraftServer, new Identifier(this.structureName));
+            StructureTemplate structureTemplate = structureManager.getStructure(new Identifier(this.structureName));
             if (structureTemplate == null) {
                 return false;
             }
@@ -455,7 +451,7 @@ public class StructureBlockEntity extends BlockEntity {
             ServerWorld serverWorld = (ServerWorld)this.world;
             MinecraftServer minecraftServer = this.world.getServer();
             StructureManager structureManager = serverWorld.getStructureManager();
-            return structureManager.getStructure(minecraftServer, new Identifier(this.structureName)) != null;
+            return structureManager.getStructure(new Identifier(this.structureName)) != null;
         } else {
             return false;
         }
@@ -485,14 +481,6 @@ public class StructureBlockEntity extends BlockEntity {
     @Environment(EnvType.CLIENT)
     public boolean showBoundingBox() {
         return this.showBoundingBox;
-    }
-
-    @Nullable
-    @Override
-    public Text getDisplayName() {
-        return new TranslatableText(
-            "structure_block.hover." + this.mode.name, this.mode == StructureBlockEntity.Mode.DATA ? this.structureMetadata : this.structureName
-        );
     }
 
     public enum Mode implements StringSerializable {

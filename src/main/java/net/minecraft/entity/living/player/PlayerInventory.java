@@ -3,6 +3,7 @@ package net.minecraft.entity.living.player;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -17,7 +18,6 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.tag.Tag;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
@@ -328,7 +328,7 @@ public class PlayerInventory implements Inventory {
             crashReportCategory.add("Item data", itemStack.getDamage());
             crashReportCategory.add("Item name", new CrashReportDetail<String>() {
                 public String call() throws Exception {
-                    return itemStack.getHoverName();
+                    return itemStack.getHoverName().getString();
                 }
             });
             throw new CrashException(crashReport);
@@ -524,18 +524,19 @@ public class PlayerInventory implements Inventory {
     }
 
     @Override
-    public String getName() {
-        return "container.inventory";
+    public Text getName() {
+        return new TranslatableText("container.inventory");
+    }
+
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return null;
     }
 
     @Override
     public boolean hasCustomName() {
         return false;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 
     @Override

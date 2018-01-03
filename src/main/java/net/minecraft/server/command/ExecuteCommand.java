@@ -2,7 +2,7 @@ package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -65,7 +65,7 @@ public class ExecuteCommand {
                         .then(CommandManager.argument("targets", EntityArgument.entities()).redirect(literalCommandNode, commandContext -> {
                             List<CommandSourceStack> list = Lists.newArrayList();
 
-                            for (Entity entity : EntityArgument.getEntities(commandContext, "targets")) {
+                            for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
                                 list.add(commandContext.getSource().withEntity(entity));
                             }
 
@@ -77,7 +77,7 @@ public class ExecuteCommand {
                         .then(CommandManager.argument("targets", EntityArgument.entities()).redirect(literalCommandNode, commandContext -> {
                             List<CommandSourceStack> list = Lists.newArrayList();
 
-                            for (Entity entity : EntityArgument.getEntities(commandContext, "targets")) {
+                            for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
                                 list.add(commandContext.getSource().withPos(commandContext.getSource().getWorld(), entity.getSourcePos()));
                             }
 
@@ -135,7 +135,7 @@ public class ExecuteCommand {
                                     commandContext -> storeValue(
                                         commandContext.getSource(),
                                         ScoreHolderArgument.getNames(
-                                            commandContext, "targets", commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                            commandContext, "targets", commandContext.getSource().getServer().getScoreboard()::getScoreOwners
                                         ),
                                         ObjectiveArgument.getObjective(commandContext, "objective"),
                                         bl
@@ -153,14 +153,14 @@ public class ExecuteCommand {
                         .then(
                             CommandManager.literal("int")
                                 .then(
-                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                    CommandManager.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             literalCommandNode,
                                             commandContext -> storeData(
                                                 commandContext.getSource(),
                                                 dataSource.get(commandContext),
                                                 NbtPathArgument.getNbtPath(commandContext, "path"),
-                                                i -> new NbtInt((int)(i * FloatArgumentType.getFloat(commandContext, "scale"))),
+                                                i -> new NbtInt((int)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 bl
                                             )
                                         )
@@ -169,14 +169,14 @@ public class ExecuteCommand {
                         .then(
                             CommandManager.literal("float")
                                 .then(
-                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                    CommandManager.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             literalCommandNode,
                                             commandContext -> storeData(
                                                 commandContext.getSource(),
                                                 dataSource.get(commandContext),
                                                 NbtPathArgument.getNbtPath(commandContext, "path"),
-                                                i -> new NbtFloat(i * FloatArgumentType.getFloat(commandContext, "scale")),
+                                                i -> new NbtFloat((float)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 bl
                                             )
                                         )
@@ -185,14 +185,14 @@ public class ExecuteCommand {
                         .then(
                             CommandManager.literal("short")
                                 .then(
-                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                    CommandManager.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             literalCommandNode,
                                             commandContext -> storeData(
                                                 commandContext.getSource(),
                                                 dataSource.get(commandContext),
                                                 NbtPathArgument.getNbtPath(commandContext, "path"),
-                                                i -> new NbtShort((short)(i * FloatArgumentType.getFloat(commandContext, "scale"))),
+                                                i -> new NbtShort((short)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 bl
                                             )
                                         )
@@ -201,14 +201,14 @@ public class ExecuteCommand {
                         .then(
                             CommandManager.literal("long")
                                 .then(
-                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                    CommandManager.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             literalCommandNode,
                                             commandContext -> storeData(
                                                 commandContext.getSource(),
                                                 dataSource.get(commandContext),
                                                 NbtPathArgument.getNbtPath(commandContext, "path"),
-                                                i -> new NbtLong((long)(i * FloatArgumentType.getFloat(commandContext, "scale"))),
+                                                i -> new NbtLong((long)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 bl
                                             )
                                         )
@@ -217,14 +217,14 @@ public class ExecuteCommand {
                         .then(
                             CommandManager.literal("double")
                                 .then(
-                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                    CommandManager.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             literalCommandNode,
                                             commandContext -> storeData(
                                                 commandContext.getSource(),
                                                 dataSource.get(commandContext),
                                                 NbtPathArgument.getNbtPath(commandContext, "path"),
-                                                i -> new NbtDouble(i * FloatArgumentType.getFloat(commandContext, "scale")),
+                                                i -> new NbtDouble(i * DoubleArgumentType.getDouble(commandContext, "scale")),
                                                 bl
                                             )
                                         )
@@ -233,14 +233,14 @@ public class ExecuteCommand {
                         .then(
                             CommandManager.literal("byte")
                                 .then(
-                                    CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                    CommandManager.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             literalCommandNode,
                                             commandContext -> storeData(
                                                 commandContext.getSource(),
                                                 dataSource.get(commandContext),
                                                 NbtPathArgument.getNbtPath(commandContext, "path"),
-                                                i -> new NbtByte((byte)(i * FloatArgumentType.getFloat(commandContext, "scale"))),
+                                                i -> new NbtByte((byte)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 bl
                                             )
                                         )
@@ -256,7 +256,7 @@ public class ExecuteCommand {
     private static Collection<CommandSourceStack> storeValue(
         CommandSourceStack commandSourceStack, Collection<String> collection, ScoreboardObjective scoreboardObjective, boolean bl
     ) {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         List<CommandSourceStack> list = Lists.newArrayList();
         list.add(commandSourceStack.withCallback((commandContext, bl2, i) -> {
             for (String string : collection) {
@@ -532,14 +532,18 @@ public class ExecuteCommand {
     }
 
     private static boolean testScoreCondition(CommandContext<CommandSourceStack> commandContext, BiPredicate<Integer, Integer> biPredicate) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandContext.getSource().getWorld().getScoreboard();
-        ScoreboardScore scoreboardScore = scoreboard.getScore(
-            ScoreHolderArgument.getName(commandContext, "target"), ObjectiveArgument.getObjective(commandContext, "targetObjective")
-        );
-        ScoreboardScore scoreboardScore2 = scoreboard.getScore(
-            ScoreHolderArgument.getName(commandContext, "source"), ObjectiveArgument.getObjective(commandContext, "sourceObjective")
-        );
-        return biPredicate.test(scoreboardScore.get(), scoreboardScore2.get());
+        String string = ScoreHolderArgument.getName(commandContext, "target");
+        ScoreboardObjective scoreboardObjective = ObjectiveArgument.getObjective(commandContext, "targetObjective");
+        String string2 = ScoreHolderArgument.getName(commandContext, "source");
+        ScoreboardObjective scoreboardObjective2 = ObjectiveArgument.getObjective(commandContext, "sourceObjective");
+        Scoreboard scoreboard = commandContext.getSource().getServer().getScoreboard();
+        if (scoreboard.hasScore(string, scoreboardObjective) && scoreboard.hasScore(string2, scoreboardObjective2)) {
+            ScoreboardScore scoreboardScore = scoreboard.getScore(string, scoreboardObjective);
+            ScoreboardScore scoreboardScore2 = scoreboard.getScore(string2, scoreboardObjective2);
+            return biPredicate.test(scoreboardScore.get(), scoreboardScore2.get());
+        } else {
+            return false;
+        }
     }
 
     private static Collection<CommandSourceStack> getSourceOrEmptyForConditionFork(CommandContext<CommandSourceStack> commandContext, boolean bl, boolean bl2) {
@@ -553,7 +557,7 @@ public class ExecuteCommand {
             structureBox2.minX - structureBox.minX, structureBox2.minY - structureBox.minY, structureBox2.minZ - structureBox.minZ
         );
         int i = structureBox.getSpanX() * structureBox.getSpanY() * structureBox.getSpanZ();
-        if (i >= 32768) {
+        if (i > 32768) {
             throw TOO_MANY_BLOCKS_EXCEPTION.create(32768, i);
         }
 

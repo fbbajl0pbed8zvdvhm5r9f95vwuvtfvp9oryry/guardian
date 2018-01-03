@@ -1,7 +1,9 @@
 package net.minecraft.advancement.criterion;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -26,6 +28,10 @@ public class NumberPredicate {
         this.max = float_2;
     }
 
+    public static NumberPredicate min(float f) {
+        return new NumberPredicate(f, null);
+    }
+
     public boolean matches(float f) {
         return this.min != null && this.min > f ? false : this.max == null || !(this.max < f);
     }
@@ -42,6 +48,27 @@ public class NumberPredicate {
     @Nullable
     public Float getMax() {
         return this.max;
+    }
+
+    public JsonElement toJson() {
+        if (this == ANY) {
+            return JsonNull.INSTANCE;
+        }
+
+        if (this.min != null && this.max != null && this.min.equals(this.max)) {
+            return new JsonPrimitive(this.min);
+        }
+
+        JsonObject jsonObject = new JsonObject();
+        if (this.min != null) {
+            jsonObject.addProperty("min", this.min);
+        }
+
+        if (this.max != null) {
+            jsonObject.addProperty("max", this.min);
+        }
+
+        return jsonObject;
     }
 
     public static NumberPredicate fromJson(@Nullable JsonElement jsonElement) {

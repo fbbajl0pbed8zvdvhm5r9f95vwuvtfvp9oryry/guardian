@@ -36,8 +36,8 @@ public class StructureManager implements ResourceReloadListener {
         minecraftServer.getResourceManager().addListener(this);
     }
 
-    public StructureTemplate getOrCreate(@Nullable MinecraftServer minecraftServer, Identifier identifier) {
-        StructureTemplate structureTemplate = this.getStructure(minecraftServer, identifier);
+    public StructureTemplate getOrCreate(Identifier identifier) {
+        StructureTemplate structureTemplate = this.getStructure(identifier);
         if (structureTemplate == null) {
             structureTemplate = new StructureTemplate();
             this.templates.put(identifier, structureTemplate);
@@ -47,13 +47,18 @@ public class StructureManager implements ResourceReloadListener {
     }
 
     @Nullable
-    public StructureTemplate getStructure(@Nullable MinecraftServer minecraftServer, Identifier identifier) {
-        if (this.templates.containsKey(identifier)) {
-            return this.templates.get(identifier);
+    public StructureTemplate getStructure(Identifier identifier) {
+        if (!this.templates.containsKey(identifier) && !this.loadGeneratedStructure(identifier)) {
+            try (Resource resource = this.server
+                    .getResourceManager()
+                    .getResource(new Identifier(identifier.getNamespace(), "structures/" + identifier.getPath() + ".nbt"))) {
+                this.loadStructure(identifier, resource.asStream());
+            } catch (Throwable throwable) {
+                LOGGER.error("Couldn't load structure {}: {}", identifier, throwable.toString());
+            }
         }
 
-        this.loadFromNbt(identifier);
-        return this.templates.containsKey(identifier) ? this.templates.get(identifier) : null;
+        return this.templates.get(identifier);
     }
 
     @Override
@@ -75,22 +80,6 @@ public class StructureManager implements ResourceReloadListener {
             return false;
         } catch (IOException iOException) {
             LOGGER.error("Couldn't load structure from " + file, iOException);
-            return false;
-        }
-    }
-
-    public boolean loadFromNbt(Identifier identifier) {
-        if (this.loadGeneratedStructure(identifier)) {
-            return true;
-        }
-
-        try (Resource resource = this.server
-                .getResourceManager()
-                .getResource(new Identifier(identifier.getNamespace(), "structures/" + identifier.getPath() + ".nbt"))) {
-            this.loadStructure(identifier, resource.asStream());
-            return true;
-        } catch (Throwable throwable) {
-            LOGGER.error("Couldn't load structure " + identifier, throwable);
             return false;
         }
     }

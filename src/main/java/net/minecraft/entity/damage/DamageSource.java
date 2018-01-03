@@ -6,7 +6,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.locale.I18n;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Vec3d;
@@ -42,7 +41,7 @@ public class DamageSource {
     private boolean scaledWithDifficulty;
     private boolean magic;
     private boolean explosive;
-    public String name;
+    public final String name;
 
     public static DamageSource mob(LivingEntity livingEntity) {
         return new EntityDamageSource("mob", livingEntity);
@@ -168,7 +167,7 @@ public class DamageSource {
         LivingEntity livingEntity2 = livingEntity.getLastAttacker();
         String string = "death.attack." + this.name;
         String string2 = string + ".player";
-        return livingEntity2 != null && I18n.hasTranslation(string2)
+        return livingEntity2 != null
             ? new TranslatableText(string2, livingEntity.getDisplayName(), livingEntity2.getDisplayName())
             : new TranslatableText(string, livingEntity.getDisplayName());
     }

@@ -408,7 +408,7 @@ public class MansionPieces {
         }
 
         private void load(StructureManager structureManager) {
-            StructureTemplate structureTemplate = structureManager.getOrCreate(null, new Identifier("mansion/" + this.name));
+            StructureTemplate structureTemplate = structureManager.getOrCreate(new Identifier("mansion/" + this.name));
             StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
                 .setIgnoreEntities(true)
                 .setRotation(this.rotation)

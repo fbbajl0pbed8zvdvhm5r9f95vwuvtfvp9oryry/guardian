@@ -24,6 +24,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -225,8 +227,9 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
     }
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : "container.shulkerBox";
+    public Text getName() {
+        Text text = this.getCustomName();
+        return text != null ? text : new TranslatableText("container.shulkerBox");
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -252,7 +255,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
         }
 
         if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = nbtCompound.getString("CustomName");
+            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
     }
 
@@ -261,8 +264,9 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
             InventoryHelper.toNbt(nbtCompound, this.inventory, false);
         }
 
-        if (this.hasCustomName()) {
-            nbtCompound.putString("CustomName", this.customName);
+        Text text = this.getCustomName();
+        if (text != null) {
+            nbtCompound.putString("CustomName", Text.Serializer.toJson(text));
         }
 
         if (!nbtCompound.contains("Lock") && this.isLocked()) {

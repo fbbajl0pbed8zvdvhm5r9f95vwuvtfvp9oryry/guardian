@@ -22,7 +22,7 @@ public class PlaceableItem extends Item {
     public InteractionResult useOn(ItemUseContext itemUseContext) {
         World world = itemUseContext.getWorld();
         BlockPos blockPos = itemUseContext.getPos().up();
-        if (itemUseContext.getFace() == Direction.UP && world.isAir(blockPos) && this.block.getOutlineShape(world, blockPos)) {
+        if (itemUseContext.getFace() == Direction.UP && world.isAir(blockPos) && this.block.canSurvive(world, blockPos)) {
             world.setBlockState(blockPos, this.block, 11);
             ItemStack itemStack = itemUseContext.getItem();
             PlayerEntity playerEntity = itemUseContext.getPlayer();

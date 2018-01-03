@@ -1,5 +1,6 @@
 package net.minecraft.command.argument;
 
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -131,6 +132,11 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         public EntityArgument deserialize(PacketByteBuf packetByteBuf) {
             byte b = packetByteBuf.readByte();
             return new EntityArgument((b & 1) != 0, (b & 2) != 0);
+        }
+
+        public void serialize(EntityArgument entityArgument, JsonObject jsonObject) {
+            jsonObject.addProperty("amount", entityArgument.single ? "single" : "multiple");
+            jsonObject.addProperty("type", entityArgument.players ? "players" : "entities");
         }
     }
 }

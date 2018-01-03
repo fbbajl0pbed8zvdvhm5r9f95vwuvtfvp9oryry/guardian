@@ -47,23 +47,12 @@ public class Selector {
 
     @Override
     public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        }
-
-        if (object instanceof Selector) {
-            Selector selector = (Selector)object;
-            if (this.condition.equals(selector.condition)) {
-                return this.variant.equals(selector.variant);
-            }
-        }
-
-        return false;
+        return this == object;
     }
 
     @Override
     public int hashCode() {
-        return 31 * this.condition.hashCode() + this.variant.hashCode();
+        return System.identityHashCode(this);
     }
 
     @Environment(EnvType.CLIENT)

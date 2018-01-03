@@ -96,19 +96,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
     }
 
     public List<String> getTooltip(ItemStack itemStack) {
-        List<String> list = itemStack.getTooltip(
+        List<Text> list = itemStack.getTooltip(
             this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL
         );
+        List<String> list2 = Lists.newArrayList();
 
-        for (int i = 0; i < list.size(); i++) {
-            if (i == 0) {
-                list.set(i, itemStack.getRarity().formatting + list.get(i));
-            } else {
-                list.set(i, Formatting.GRAY + list.get(i));
-            }
+        for (Text text : list) {
+            list2.add(text.copy().getFormattedString());
         }
 
-        return list;
+        return list2;
     }
 
     public void renderTooltip(String string, int i, int j) {
@@ -204,7 +201,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
                     try {
                         NbtCompound nbtCompound = SnbtParser.parse(hoverEvent.getValue().getString());
                         List<String> list = Lists.newArrayList();
-                        list.add(nbtCompound.getString("name"));
+                        list.add(Text.Serializer.fromJson(nbtCompound.getString("name")).getFormattedString());
                         if (nbtCompound.contains("type", 8)) {
                             String string = nbtCompound.getString("type");
                             list.add("Type: " + string);

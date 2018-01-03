@@ -52,7 +52,7 @@ public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
                 blockState = this.defaultState().set(FACE, FaceAttachedHorizontalFacingBlock.AttachmentFace.WALL).set(FACING, direction.getOpposite());
             }
 
-            if (blockState.getOutlineShape(blockPlaceContext.getWorld(), blockPlaceContext.getPos())) {
+            if (blockState.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())) {
                 return blockState;
             }
         }
@@ -62,7 +62,7 @@ public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return getFacing(blockState).getOpposite() == direction && !blockState.getOutlineShape(world, blockPos)
+        return getFacing(blockState).getOpposite() == direction && !blockState.canSurvive(world, blockPos)
             ? Blocks.AIR.defaultState()
             : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }

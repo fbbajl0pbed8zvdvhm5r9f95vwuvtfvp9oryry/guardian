@@ -455,7 +455,7 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         if (identifier != null) {
-            LootTable lootTable = this.world.getLootTables().get(identifier);
+            LootTable lootTable = this.world.getServer().getLootTables().get(identifier);
             this.lootTable = null;
             LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world).setThisEntity(this).setDamageSource(damageSource);
             if (bl && this.attackingPlayer != null) {

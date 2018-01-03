@@ -58,16 +58,8 @@ public abstract class EntityRenderer<T extends Entity> {
     }
 
     protected int getTeamColor(T entity) {
-        int i = 16777215;
         Team team = (Team)entity.getTeam();
-        if (team != null) {
-            String string = TextRenderer.isolateFormatting(team.getPrefix());
-            if (string.length() >= 2) {
-                i = this.getTextRenderer().getColor(string.charAt(1));
-            }
-        }
-
-        return i;
+        return team != null && team.getColor().isColor() ? this.getTextRenderer().getColor(team.getColor()) : 16777215;
     }
 
     protected void renderNameTag(T entity, double d, double e, double f) {

@@ -15,7 +15,7 @@ public class LilyPadFeature extends Feature {
             BlockPos blockPos2 = blockPos.add(
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
-            if (world.isAir(blockPos2) && blockState.getOutlineShape(world, blockPos2)) {
+            if (world.isAir(blockPos2) && blockState.canSurvive(world, blockPos2)) {
                 world.setBlockState(blockPos2, blockState, 2);
             }
         }

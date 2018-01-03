@@ -1,6 +1,7 @@
 package net.minecraft.command.argument;
 
 import com.google.common.collect.Lists;
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -126,6 +127,10 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
             byte b = packetByteBuf.readByte();
             boolean bl = (b & 1) != 0;
             return new ScoreHolderArgument(bl);
+        }
+
+        public void serialize(ScoreHolderArgument scoreHolderArgument, JsonObject jsonObject) {
+            jsonObject.addProperty("amount", scoreHolderArgument.multiple ? "multiple" : "single");
         }
     }
 }

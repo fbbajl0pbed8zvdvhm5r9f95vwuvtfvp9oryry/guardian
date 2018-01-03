@@ -32,6 +32,21 @@ public class GlobalCoordinates implements Coordinates {
     }
 
     @Override
+    public boolean isXRelative() {
+        return this.x.isRelative();
+    }
+
+    @Override
+    public boolean isYRelative() {
+        return this.y.isRelative();
+    }
+
+    @Override
+    public boolean isZRelative() {
+        return this.z.isRelative();
+    }
+
+    @Override
     public boolean equals(Object object) {
         if (this == object) {
             return true;
@@ -72,7 +87,7 @@ public class GlobalCoordinates implements Coordinates {
         Coordinate coordinate = Coordinate.parseDouble(stringReader, bl);
         if (stringReader.canRead() && stringReader.peek() == ' ') {
             stringReader.skip();
-            Coordinate coordinate2 = Coordinate.parseDouble(stringReader, bl);
+            Coordinate coordinate2 = Coordinate.parseDouble(stringReader, false);
             if (stringReader.canRead() && stringReader.peek() == ' ') {
                 stringReader.skip();
                 Coordinate coordinate3 = Coordinate.parseDouble(stringReader, bl);
@@ -85,6 +100,10 @@ public class GlobalCoordinates implements Coordinates {
             stringReader.setCursor(i);
             throw Vec3dArgument.INCOMPLETE_EXCEPTION.createWithContext(stringReader);
         }
+    }
+
+    public static GlobalCoordinates self() {
+        return new GlobalCoordinates(new Coordinate(true, 0.0), new Coordinate(true, 0.0), new Coordinate(true, 0.0));
     }
 
     @Override

@@ -226,7 +226,7 @@ public class CustomizeFlatWorldScreen extends Screen {
             }
 
             ItemStack itemStack = new ItemStack(item);
-            String string = item.getName(itemStack);
+            String string = item.getName(itemStack).getFormattedString();
             this.renderIcon(j, k, itemStack);
             CustomizeFlatWorldScreen.this.textRenderer.draw(string, j + 18 + 5, k + 3, 16777215);
             String string2;

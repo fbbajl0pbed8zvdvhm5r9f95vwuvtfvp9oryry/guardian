@@ -32,11 +32,12 @@ import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -280,11 +281,12 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public String getName() {
-        if (this.hasCustomName()) {
-            return this.getCustomName();
+    public Text getName() {
+        Text text = this.getCustomName();
+        if (text != null) {
+            return text;
         } else {
-            return this.isTamed() ? I18n.translate("entity.Cat.name") : super.getName();
+            return this.isTamed() ? new TranslatableText("entity.Cat.name") : super.getName();
         }
     }
 

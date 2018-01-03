@@ -56,7 +56,7 @@ public class ScoreText extends BaseText {
     public void resolve(CommandSourceStack commandSourceStack) {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
         if (minecraftServer != null && minecraftServer.hasGameDirectory() && StringUtils.isStringEmpty(this.value)) {
-            Scoreboard scoreboard = minecraftServer.getWorld(0).getScoreboard();
+            Scoreboard scoreboard = minecraftServer.getScoreboard();
             ScoreboardObjective scoreboardObjective = scoreboard.getObjective(this.objective);
             if (scoreboard.hasScore(this.owner, scoreboardObjective)) {
                 ScoreboardScore scoreboardScore = scoreboard.getScore(this.owner, scoreboardObjective);

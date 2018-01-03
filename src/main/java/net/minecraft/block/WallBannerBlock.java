@@ -42,7 +42,7 @@ public class WallBannerBlock extends BannerBlock {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction == blockState.get(FACING).getOpposite() && !blockState.getOutlineShape(world, blockPos)
+        return direction == blockState.get(FACING).getOpposite() && !blockState.canSurvive(world, blockPos)
             ? Blocks.AIR.defaultState()
             : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
@@ -63,7 +63,7 @@ public class WallBannerBlock extends BannerBlock {
             if (direction.getAxis().isHorizontal()) {
                 Direction direction2 = direction.getOpposite();
                 blockState = blockState.set(FACING, direction2);
-                if (blockState.getOutlineShape(world, blockPos)) {
+                if (blockState.canSurvive(world, blockPos)) {
                     return blockState;
                 }
             }

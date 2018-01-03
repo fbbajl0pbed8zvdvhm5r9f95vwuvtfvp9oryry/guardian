@@ -45,7 +45,7 @@ public interface WorldStorageSource {
         .toFormatter();
 
     @Environment(EnvType.CLIENT)
-    default long makeBackup(String string) {
+    default long makeBackup(String string) throws IOException {
         final Path path = this.getPath(string);
         String string2 = LocalDateTime.now().format(FORMATTER) + "_" + string;
         int i = 0;
@@ -71,25 +71,24 @@ public interface WorldStorageSource {
             throw new RuntimeException(uRISyntaxException);
         }
 
-        try {
-            new ZipOutputStream(new FileOutputStream(path3.toFile())).close();
-
-            try (FileSystem fileSystem = FileSystems.newFileSystem(uRI2, ImmutableMap.of())) {
-                final Path path4 = fileSystem.getPath("/");
-                Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
-                    public FileVisitResult visitFile(Path pathx, BasicFileAttributes basicFileAttributes) throws IOException {
-                        Path path2x = path4.resolve(path.relativize(path).toString());
-                        Files.createDirectories(path2x.getParent());
-                        Files.copy(path, path2x, StandardCopyOption.COPY_ATTRIBUTES);
-                        return FileVisitResult.CONTINUE;
-                    }
-                });
-            }
-
-            return Files.size(path3);
-        } catch (IOException iOException2) {
-            throw new RuntimeException(iOException2);
+        try (ZipOutputStream zipOutputStream = new ZipOutputStream(new FileOutputStream(path3.toFile()))) {
+            zipOutputStream.setMethod(0);
+            zipOutputStream.close();
         }
+
+        try (FileSystem fileSystem = FileSystems.newFileSystem(uRI2, ImmutableMap.of())) {
+            final Path path4 = fileSystem.getPath("/");
+            Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
+                public FileVisitResult visitFile(Path pathx, BasicFileAttributes basicFileAttributes) throws IOException {
+                    Path path2x = path4.resolve(path.relativize(path).toString());
+                    Files.createDirectories(path2x.getParent());
+                    Files.copy(path, path2x, StandardCopyOption.COPY_ATTRIBUTES);
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+        }
+
+        return Files.size(path3);
     }
 
     @Environment(EnvType.CLIENT)
