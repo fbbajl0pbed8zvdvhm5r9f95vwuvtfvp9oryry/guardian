@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Lootable;
@@ -18,7 +19,7 @@ import net.minecraft.world.gen.loot.LootTable;
 public abstract class LootInventoryBlockEntity extends InventoryBlockEntity implements Lootable {
     protected Identifier lootTableId;
     protected long lootTableSeed;
-    protected String customName;
+    protected Text customName;
 
     public static void setLootTable(World world, Random random, BlockPos blockPos, Identifier identifier) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
@@ -51,8 +52,8 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
     }
 
     public void unpackLoot(@Nullable PlayerEntity playerEntity) {
-        if (this.lootTableId != null) {
-            LootTable lootTable = this.world.getLootTables().get(this.lootTableId);
+        if (this.lootTableId != null && this.world.getServer() != null) {
+            LootTable lootTable = this.world.getServer().getLootTables().get(this.lootTableId);
             this.lootTableId = null;
             Random random;
             if (this.lootTableSeed == 0L) {
@@ -82,11 +83,17 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && !this.customName.isEmpty();
+        return this.customName != null;
     }
 
-    public void setCustomName(String string) {
-        this.customName = string;
+    public void setCustomName(@Nullable Text text) {
+        this.customName = text;
+    }
+
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return this.customName;
     }
 
     @Override

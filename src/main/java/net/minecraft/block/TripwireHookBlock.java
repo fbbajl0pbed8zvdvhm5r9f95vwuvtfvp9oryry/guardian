@@ -72,7 +72,7 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction.getOpposite() == blockState.get(FACING) && !blockState.getOutlineShape(world, blockPos) ? Blocks.AIR.defaultState() : blockState;
+        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(world, blockPos) ? Blocks.AIR.defaultState() : blockState;
     }
 
     @Nullable
@@ -87,7 +87,7 @@ public class TripwireHookBlock extends Block {
             if (direction.getAxis().isHorizontal()) {
                 Direction direction2 = direction.getOpposite();
                 blockState = blockState.set(FACING, direction2);
-                if (blockState.getOutlineShape(world, blockPos)) {
+                if (blockState.canSurvive(world, blockPos)) {
                     return blockState;
                 }
             }

@@ -1031,7 +1031,7 @@ public class WorldChunk {
         for (int l = k + 16 - 1; l > this.world.getSeaLevel() || l > 0 && !bl2; l--) {
             mutable.set(mutable.getX(), l, mutable.getZ());
             int m = this.getOpacity(mutable);
-            if (m == 255 && mutable.getY() < this.world.getSeaLevel()) {
+            if (m == this.world.getMaxLight() && mutable.getY() < this.world.getSeaLevel()) {
                 bl2 = true;
             }
 

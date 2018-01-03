@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -45,7 +46,6 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtFloat;
@@ -66,6 +66,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -83,12 +84,14 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.Nameable;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class Entity implements CommandSource {
+public abstract class Entity implements CommandSource, Nameable {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final List<ItemStack> EMPTY_LIST = Collections.emptyList();
     private static final Box INITIAL_SHAPE = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
@@ -147,7 +150,7 @@ public abstract class Entity implements CommandSource {
     protected SyncedData syncedData;
     protected static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(Entity.class, DataSerializers.BYTE);
     private static final DataAttribute<Integer> BREATH = SyncedData.registerSerializer(Entity.class, DataSerializers.INTEGER);
-    private static final DataAttribute<String> CUSTOM_NAME = SyncedData.registerSerializer(Entity.class, DataSerializers.STRING);
+    private static final DataAttribute<Optional<Text>> CUSTOM_NAME = SyncedData.registerSerializer(Entity.class, DataSerializers.OPTIONAL_TEXT_SERIALIZER);
     private static final DataAttribute<Boolean> CUSTOM_NAME_VISIBLE = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> SILENT = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> NO_GRAVITY = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
@@ -204,7 +207,7 @@ public abstract class Entity implements CommandSource {
         this.syncedData.register(SHARED_FLAGS, (byte)0);
         this.syncedData.register(BREATH, 300);
         this.syncedData.register(CUSTOM_NAME_VISIBLE, false);
-        this.syncedData.register(CUSTOM_NAME, "");
+        this.syncedData.register(CUSTOM_NAME, Optional.empty());
         this.syncedData.register(SILENT, false);
         this.syncedData.register(NO_GRAVITY, false);
         this.registerSyncedData();
@@ -1241,7 +1244,7 @@ public abstract class Entity implements CommandSource {
         Vec3d vec3d = this.getEyePosition(f);
         Vec3d vec3d2 = this.getRotationVec(f);
         Vec3d vec3d3 = vec3d.add(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d);
-        return this.world.rayTrace(vec3d, vec3d3, false, false, true);
+        return this.world.rayTrace(vec3d, vec3d3, RayTraceFluidContext.NEVER, false, true);
     }
 
     public boolean isPushable() {
@@ -1326,8 +1329,9 @@ public abstract class Entity implements CommandSource {
             nbtCompound.putBoolean("Invulnerable", this.invulnerable);
             nbtCompound.putInt("PortalCooldown", this.portalCooldown);
             nbtCompound.putUuid("UUID", this.getUuid());
-            if (this.hasCustomName()) {
-                nbtCompound.putString("CustomName", this.getCustomName());
+            Text text = this.getCustomName();
+            if (text != null) {
+                nbtCompound.putString("CustomName", Text.Serializer.toJson(text));
             }
 
             if (this.isCustomNameVisible()) {
@@ -1434,7 +1438,7 @@ public abstract class Entity implements CommandSource {
             this.setPosition(this.x, this.y, this.z);
             this.setRotation(this.yaw, this.pitch);
             if (nbtCompound.contains("CustomName", 8)) {
-                this.setCustomName(nbtCompound.getString("CustomName"));
+                this.setCustomName(Text.Serializer.fromJson(nbtCompound.getString("CustomName")));
             }
 
             this.setCustomNameVisible(nbtCompound.getBoolean("CustomNameVisible"));
@@ -1799,7 +1803,7 @@ public abstract class Entity implements CommandSource {
 
     @Nullable
     public AbstractTeam getTeam() {
-        return this.world.getScoreboard().getTeamOfMember(this.getUuidString());
+        return this.world.getScoreboard().getTeamOfMember(this.getScoreboardName());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -1906,9 +1910,11 @@ public abstract class Entity implements CommandSource {
         this.fallDistance = 0.0F;
     }
 
-    public String getName() {
-        if (this.hasCustomName()) {
-            return this.getCustomName();
+    @Override
+    public Text getName() {
+        Text text = this.getCustomName();
+        if (text != null) {
+            return text;
         }
 
         String string = Entities.getName(this);
@@ -1916,7 +1922,7 @@ public abstract class Entity implements CommandSource {
             string = "generic";
         }
 
-        return I18n.translate("entity." + string + ".name");
+        return new TranslatableText("entity." + string + ".name");
     }
 
     @Nullable
@@ -2094,7 +2100,7 @@ public abstract class Entity implements CommandSource {
         crashReportCategory.add("Entity ID", this.networkId);
         crashReportCategory.add("Entity Name", new CrashReportDetail<String>() {
             public String call() throws Exception {
-                return Entity.this.getName();
+                return Entity.this.getName().getString();
             }
         });
         crashReportCategory.add("Entity's Exact location", String.format("%.2f, %.2f, %.2f", this.x, this.y, this.z));
@@ -2150,23 +2156,27 @@ public abstract class Entity implements CommandSource {
         viewDistanceScaling = d;
     }
 
+    @Override
     public Text getDisplayName() {
-        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
-        literalText.getStyle().setHoverEvent(this.getHoverEvent());
-        literalText.getStyle().setInsertion(this.getUuidString());
-        return literalText;
+        Text text = Team.getMemberDisplayName(this.getTeam(), this.getName());
+        text.getStyle().setHoverEvent(this.getHoverEvent());
+        text.getStyle().setInsertion(this.getUuidString());
+        return text;
     }
 
-    public void setCustomName(String string) {
-        this.syncedData.set(CUSTOM_NAME, string);
+    public void setCustomName(@Nullable Text text) {
+        this.syncedData.set(CUSTOM_NAME, Optional.ofNullable(text));
     }
 
-    public String getCustomName() {
-        return this.syncedData.get(CUSTOM_NAME);
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return this.syncedData.get(CUSTOM_NAME).orElse(null);
     }
 
+    @Override
     public boolean hasCustomName() {
-        return !this.syncedData.get(CUSTOM_NAME).isEmpty();
+        return this.syncedData.get(CUSTOM_NAME).isPresent();
     }
 
     public void setCustomNameVisible(boolean bl) {
@@ -2207,7 +2217,7 @@ public abstract class Entity implements CommandSource {
             nbtCompound.putString("type", identifier.toString());
         }
 
-        nbtCompound.putString("name", this.getName());
+        nbtCompound.putString("name", Text.Serializer.toJson(this.getName()));
         return new HoverEvent(HoverEvent.Action.SHOW_ENTITY, new LiteralText(nbtCompound.toString()));
     }
 
@@ -2420,7 +2430,7 @@ public abstract class Entity implements CommandSource {
             new Vec3d(this.x, this.y, this.z),
             this.world instanceof ServerWorld ? (ServerWorld)this.world : null,
             this.getPermissions(),
-            this.getName(),
+            this.getName().getString(),
             this.getDisplayName(),
             this.world.getServer(),
             this
@@ -2444,6 +2454,18 @@ public abstract class Entity implements CommandSource {
     @Override
     public boolean sendCommandSuccessToOps() {
         return true;
+    }
+
+    public void lookAt(Vec3d vec3d) {
+        double d = vec3d.x - this.x;
+        double e = vec3d.y - (this.y + this.getEyeHeight());
+        double f = vec3d.z - this.z;
+        double g = MathHelper.sqrt(d * d + f * f);
+        this.pitch = MathHelper.wrapDegrees((float)(-(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI)));
+        this.yaw = MathHelper.wrapDegrees((float)(MathHelper.fastAtan2(f, d) * 180.0F / (float)Math.PI) - 90.0F);
+        this.setHeadYaw(this.yaw);
+        this.lastPitch = this.pitch;
+        this.lastYaw = this.yaw;
     }
 }
 

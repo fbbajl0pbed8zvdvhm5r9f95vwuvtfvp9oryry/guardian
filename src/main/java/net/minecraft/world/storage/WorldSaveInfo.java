@@ -2,8 +2,10 @@ package net.minecraft.world.storage;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.locale.I18n;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
 
@@ -75,8 +77,8 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
         return this.cheats;
     }
 
-    public String getVersionName() {
-        return StringUtils.isStringEmpty(this.versionName) ? I18n.translate("selectWorld.versionUnknown") : this.versionName;
+    public Text getVersionName() {
+        return StringUtils.isStringEmpty(this.versionName) ? new TranslatableText("selectWorld.versionUnknown") : new LiteralText(this.versionName);
     }
 
     public boolean markInWorldList() {
@@ -84,7 +86,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean isTooNew() {
-        return this.versionId > 1457;
+        return this.versionId > 1459;
     }
 
     public boolean isOutdated() {

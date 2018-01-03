@@ -9,9 +9,11 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.locale.I18n;
+import net.minecraft.locale.Language;
 
 public class TranslatableText extends BaseText {
+    private static final Language DEFAULT_LANGUAGE = new Language();
+    private static final Language LANGUAGE = Language.getInstance();
     private final String key;
     private final Object[] args;
     private final Object lock = new Object();
@@ -39,7 +41,7 @@ public class TranslatableText extends BaseText {
     @VisibleForTesting
     synchronized void updateTranslations() {
         synchronized (this.lock) {
-            long l = I18n.getLoadTime();
+            long l = LANGUAGE.getLoadTime();
             if (l == this.languageReloadTimestamp) {
                 return;
             }
@@ -49,12 +51,12 @@ public class TranslatableText extends BaseText {
         }
 
         try {
-            this.setTranslation(I18n.translate(this.key));
+            this.setTranslation(LANGUAGE.translate(this.key));
         } catch (TranslationException translationException) {
             this.translations.clear();
 
             try {
-                this.setTranslation(I18n.translateDefault(this.key));
+                this.setTranslation(DEFAULT_LANGUAGE.translate(this.key));
             } catch (TranslationException translationException2) {
                 throw translationException;
             }

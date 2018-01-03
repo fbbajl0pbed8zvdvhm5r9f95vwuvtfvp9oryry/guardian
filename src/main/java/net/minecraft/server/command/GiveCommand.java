@@ -81,7 +81,7 @@ public class GiveCommand {
                     ItemEntity itemEntity = serverPlayerEntity.dropItem(itemStack, false);
                     if (itemEntity != null) {
                         itemEntity.setNoPickUpDelay();
-                        itemEntity.setOwner(serverPlayerEntity.getName());
+                        itemEntity.setOwner(serverPlayerEntity.getUuid());
                     }
                 }
             }

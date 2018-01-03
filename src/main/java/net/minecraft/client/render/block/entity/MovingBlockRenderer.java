@@ -26,7 +26,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
 
     public void render(MovingBlockEntity movingBlockEntity, double d, double e, double f, float g, int i) {
         BlockPos blockPos = movingBlockEntity.getPos().offset(movingBlockEntity.getMoveDirection().getOpposite());
-        BlockState blockState = movingBlockEntity.getBlockState();
+        BlockState blockState = movingBlockEntity.getMovedState();
         if (!blockState.isAir() && !(movingBlockEntity.getProgress(g) >= 1.0F)) {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
@@ -76,7 +76,9 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
     private boolean renderBlock(BlockPos blockPos, BlockState blockState, BufferBuilder bufferBuilder, World world, boolean bl) {
         return this.blockRenderDispatcher
             .getModelRenderer()
-            .render(world, this.blockRenderDispatcher.getModel(blockState), blockState, blockPos, bufferBuilder, bl, new Random(MathHelper.hashCode(blockPos)));
+            .render(
+                world, this.blockRenderDispatcher.getModel(blockState), blockState, blockPos, bufferBuilder, bl, new Random(), MathHelper.hashCode(blockPos)
+            );
     }
 }
 

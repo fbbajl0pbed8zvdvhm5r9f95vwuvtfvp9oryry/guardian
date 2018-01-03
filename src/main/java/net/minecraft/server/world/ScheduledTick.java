@@ -30,7 +30,7 @@ public class ScheduledTick implements Comparable<ScheduledTick> {
         }
 
         ScheduledTick scheduledTick = (ScheduledTick)object;
-        return this.pos.equals(scheduledTick.pos) && Block.areEqual(this.block, scheduledTick.block);
+        return this.pos.equals(scheduledTick.pos) && this.block == scheduledTick.block;
     }
 
     @Override

@@ -1,7 +1,15 @@
 package net.minecraft.command.serdes;
 
 import com.google.common.collect.Maps;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
+import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.mojang.brigadier.tree.RootCommandNode;
+import java.util.Collection;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.command.argument.AxesArgument;
@@ -127,6 +135,66 @@ public class ArgumentSerializers {
         } else {
             return entry.serializer.deserialize(packetByteBuf);
         }
+    }
+
+    private static <T extends ArgumentType<T>, S> void serializeToJson(ArgumentCommandNode<S, ?> argumentCommandNode, JsonObject jsonObject) {
+        T argumentType = (T)argumentCommandNode.getType();
+        ArgumentSerializers.Entry<T> entry = get((Class<T>)argumentType.getClass());
+        if (entry == null) {
+            LOGGER.error("Could not serialize argument {} ({})!", argumentType, argumentType.getClass());
+            jsonObject.addProperty("type", "unknown");
+        } else {
+            jsonObject.addProperty("type", "argument");
+            jsonObject.addProperty("parser", entry.name.toString());
+            JsonObject jsonObject2 = new JsonObject();
+            entry.serializer.serialize(argumentType, jsonObject2);
+            if (jsonObject2.size() > 0) {
+                jsonObject.add("properties", jsonObject2);
+            }
+        }
+    }
+
+    public static <S> JsonObject serializeNodeToJson(CommandDispatcher<S> commandDispatcher, CommandNode<S> commandNode) {
+        JsonObject jsonObject = new JsonObject();
+        if (commandNode instanceof RootCommandNode) {
+            jsonObject.addProperty("type", "root");
+        } else if (commandNode instanceof LiteralCommandNode) {
+            jsonObject.addProperty("type", "literal");
+        } else if (commandNode instanceof ArgumentCommandNode) {
+            serializeToJson((ArgumentCommandNode<S, ?>)commandNode, jsonObject);
+        } else {
+            LOGGER.error("Could not serialize node {} ({})!", commandNode, commandNode.getClass());
+            jsonObject.addProperty("type", "unknown");
+        }
+
+        JsonObject jsonObject2 = new JsonObject();
+
+        for (CommandNode<S> commandNode2 : commandNode.getChildren()) {
+            jsonObject2.add(commandNode2.getName(), serializeNodeToJson(commandDispatcher, commandNode2));
+        }
+
+        if (jsonObject2.size() > 0) {
+            jsonObject.add("children", jsonObject2);
+        }
+
+        if (commandNode.getCommand() != null) {
+            jsonObject.addProperty("executable", true);
+        }
+
+        if (commandNode.getRedirect() != null) {
+            Collection<String> collection = commandDispatcher.getPath(commandNode.getRedirect());
+            if (!collection.isEmpty()) {
+                JsonArray jsonArray = new JsonArray();
+
+                for (String string : collection) {
+                    jsonArray.add(string);
+                }
+
+                jsonObject.add("redirect", jsonArray);
+            }
+        }
+
+        return jsonObject;
     }
 
     static class Entry<T extends ArgumentType<?>> {

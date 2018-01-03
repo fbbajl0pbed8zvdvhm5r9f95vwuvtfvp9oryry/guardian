@@ -82,6 +82,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -1962,7 +1963,7 @@ public abstract class LivingEntity extends Entity {
                 .rayTrace(
                     new Vec3d(this.x, this.y + this.getEyeHeight(), this.z),
                     new Vec3d(entity.x, entity.y + entity.getEyeHeight(), entity.z),
-                    false,
+                    RayTraceFluidContext.NEVER,
                     true,
                     false
                 )
@@ -2098,6 +2099,14 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    @Override
+    public void lookAt(Vec3d vec3d) {
+        super.lookAt(vec3d);
+        this.lastHeadYaw = this.headYaw;
+        this.bodyYaw = this.headYaw;
+        this.lastBodyYaw = this.bodyYaw;
+    }
+
     protected void addItemUseParticles(ItemStack itemStack, int i) {
         if (!itemStack.isEmpty() && this.isUsingItem()) {
             if (itemStack.getUseAction() == UseAction.DRINK) {
@@ -2177,11 +2186,6 @@ public abstract class LivingEntity extends Entity {
         return this.getFlag(7);
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getFlyingTicks() {
-        return this.flyingTicks;
-    }
-
     public boolean tryTeleport(double d, double e, double f) {
         double g = this.x;
         double h = this.y;
@@ -2238,6 +2242,11 @@ public abstract class LivingEntity extends Entity {
         }
 
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getFlyingTicks() {
+        return this.flyingTicks;
     }
 
     public boolean isAffectedBySplashPotions() {

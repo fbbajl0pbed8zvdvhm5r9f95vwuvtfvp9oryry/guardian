@@ -1,14 +1,11 @@
 package net.minecraft.server;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 
-@Environment(EnvType.SERVER)
 public class Console implements CommandSource {
     private final StringBuffer text = new StringBuffer();
     private final MinecraftServer server;

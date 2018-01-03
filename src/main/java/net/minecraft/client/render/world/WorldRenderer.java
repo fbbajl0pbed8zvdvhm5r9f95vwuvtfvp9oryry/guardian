@@ -1875,7 +1875,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         if (soundEvent != null) {
             MusicDiscItem musicDiscItem = MusicDiscItem.getByName(soundEvent);
             if (musicDiscItem != null) {
-                this.minecraft.gui.setRecordPlayingOverlay(musicDiscItem.getDescription());
+                this.minecraft.gui.setRecordPlayingOverlay(musicDiscItem.getDescription().getFormattedString());
             }
 
             soundInstance = SimpleSoundInstance.of(soundEvent, blockPos.getX(), blockPos.getY(), blockPos.getZ());

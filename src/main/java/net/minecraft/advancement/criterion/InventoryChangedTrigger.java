@@ -3,7 +3,9 @@ package net.minecraft.advancement.criterion;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.Iterator;
 import java.util.List;
@@ -80,6 +82,30 @@ public class InventoryChangedTrigger implements CriterionTrigger<InventoryChange
             this.full = numberPredicate2;
             this.empty = numberPredicate3;
             this.items = itemPredicates;
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            if (this.occupied != NumberPredicate.ANY || this.full != NumberPredicate.ANY || this.empty != NumberPredicate.ANY) {
+                JsonObject jsonObject2 = new JsonObject();
+                jsonObject2.add("occupied", this.occupied.toJson());
+                jsonObject2.add("full", this.full.toJson());
+                jsonObject2.add("empty", this.empty.toJson());
+                jsonObject.add("slots", jsonObject2);
+            }
+
+            if (this.items.length > 0) {
+                JsonArray jsonArray = new JsonArray();
+
+                for (ItemPredicate itemPredicate : this.items) {
+                    jsonArray.add(itemPredicate.toJson());
+                }
+
+                jsonObject.add("items", jsonArray);
+            }
+
+            return jsonObject;
         }
 
         public boolean run(PlayerInventory playerInventory) {

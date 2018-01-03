@@ -59,6 +59,7 @@ import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
+import net.minecraft.network.packet.s2c.play.LookAtS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
@@ -417,7 +418,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     private void updateScores(ScoreboardCriterion scoreboardCriterion, int i) {
-        this.getScoreboard().forEachObjective(scoreboardCriterion, this.getName(), scoreboardScore -> scoreboardScore.set(i));
+        this.getScoreboard().forEachObjective(scoreboardCriterion, this.getScoreboardName(), scoreboardScore -> scoreboardScore.set(i));
     }
 
     @Override
@@ -441,7 +442,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.inventory.dropAll();
         }
 
-        this.getScoreboard().forEachObjective(ScoreboardCriterion.DEATH_COUNT, this.getName(), ScoreboardScore::increment);
+        this.getScoreboard().forEachObjective(ScoreboardCriterion.DEATH_COUNT, this.getScoreboardName(), ScoreboardScore::increment);
         LivingEntity livingEntity = this.getLastAttacker();
         if (livingEntity != null) {
             this.incrementStat(Stats.KILLED_BY.get((Class<? extends Entity>)livingEntity.getClass()));
@@ -460,8 +461,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         if (entity != this) {
             super.takeKillScore(entity, i, damageSource);
             this.addToScore(i);
-            String string = this.getName();
-            String string2 = entity instanceof PlayerEntity ? entity.getName() : entity.getUuidString();
+            String string = this.getScoreboardName();
+            String string2 = entity.getScoreboardName();
             this.getScoreboard().forEachObjective(ScoreboardCriterion.TOTAL_KILL_COUNT, string, ScoreboardScore::increment);
             if (entity instanceof PlayerEntity) {
                 this.incrementStat(Stats.PLAYERS_KILLED);
@@ -558,7 +559,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public String getScoreboardName() {
-        return this.getName();
+        return this.getGameProfile().getName();
     }
 
     @Override
@@ -853,13 +854,13 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void incrementStat(Stat<?> stat, int i) {
         this.stats.increment(this, stat, i);
-        this.getScoreboard().forEachObjective(stat, this.getName(), scoreboardScore -> scoreboardScore.increase(i));
+        this.getScoreboard().forEachObjective(stat, this.getScoreboardName(), scoreboardScore -> scoreboardScore.increase(i));
     }
 
     @Override
     public void clearStat(Stat<?> stat) {
         this.stats.set(this, stat, 0);
-        this.getScoreboard().forEachObjective(stat, this.getName(), ScoreboardScore::clearScore);
+        this.getScoreboard().forEachObjective(stat, this.getScoreboardName(), ScoreboardScore::clearScore);
     }
 
     @Override
@@ -919,6 +920,18 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.networkHandler.sendPacket(new EntityEventS2CPacket(this, (byte)9));
             super.consumeItem();
         }
+    }
+
+    @Override
+    public void lookAt(Vec3d vec3d) {
+        super.lookAt(vec3d);
+        this.networkHandler.sendPacket(new LookAtS2CPacket(vec3d.x, vec3d.y, vec3d.z));
+    }
+
+    public void lookAtEntity(Entity entity) {
+        Vec3d vec3d = new Vec3d(entity.x, entity.y + entity.getEyeHeight(), entity.z);
+        super.lookAt(vec3d);
+        this.networkHandler.sendPacket(new LookAtS2CPacket(entity));
     }
 
     public void copyFrom(ServerPlayerEntity serverPlayerEntity, boolean bl) {

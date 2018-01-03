@@ -15,7 +15,9 @@ public class TimeCommand {
                 .then(
                     CommandManager.literal("set")
                         .then(CommandManager.literal("day").executes(commandContext -> setTimeOfDay(commandContext.getSource(), 1000)))
+                        .then(CommandManager.literal("noon").executes(commandContext -> setTimeOfDay(commandContext.getSource(), 6000)))
                         .then(CommandManager.literal("night").executes(commandContext -> setTimeOfDay(commandContext.getSource(), 13000)))
+                        .then(CommandManager.literal("midnight").executes(commandContext -> setTimeOfDay(commandContext.getSource(), 18000)))
                         .then(
                             CommandManager.argument("time", IntegerArgumentType.integer(0))
                                 .executes(commandContext -> setTimeOfDay(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "time")))

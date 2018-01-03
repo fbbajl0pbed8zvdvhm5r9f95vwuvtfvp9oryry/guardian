@@ -9,9 +9,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -26,7 +26,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     protected boolean inGround;
     public int shake;
     protected LivingEntity thrower;
-    private String throwerName;
+    private UUID throwerUuid;
     public Entity collidedEntity;
     private int collidedEntityTime;
 
@@ -43,6 +43,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     public ThrownEntity(World world, LivingEntity livingEntity) {
         this(world, livingEntity.x, livingEntity.y + livingEntity.getEyeHeight() - 0.1F, livingEntity.z);
         this.thrower = livingEntity;
+        this.throwerUuid = livingEntity.getUuid();
     }
 
     @Override
@@ -252,11 +253,9 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         nbtCompound.putInt("zTile", this.blockZ);
         nbtCompound.putByte("shake", (byte)this.shake);
         nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
-        if ((this.throwerName == null || this.throwerName.isEmpty()) && this.thrower instanceof PlayerEntity) {
-            this.throwerName = this.thrower.getName();
+        if (this.throwerUuid != null) {
+            nbtCompound.put("owner", NbtUtils.writeUuid(this.throwerUuid));
         }
-
-        nbtCompound.putString("ownerName", this.throwerName == null ? "" : this.throwerName);
     }
 
     @Override
@@ -267,27 +266,19 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.shake = nbtCompound.getByte("shake") & 255;
         this.inGround = nbtCompound.getByte("inGround") == 1;
         this.thrower = null;
-        this.throwerName = nbtCompound.getString("ownerName");
-        if (this.throwerName != null && this.throwerName.isEmpty()) {
-            this.throwerName = null;
+        if (nbtCompound.contains("owner", 10)) {
+            this.throwerUuid = NbtUtils.readUuid(nbtCompound.getCompound("owner"));
         }
-
-        this.thrower = this.getThrower();
     }
 
     @Nullable
     public LivingEntity getThrower() {
-        if (this.thrower == null && this.throwerName != null && !this.throwerName.isEmpty()) {
-            this.thrower = this.world.getPlayer(this.throwerName);
-            if (this.thrower == null && this.world instanceof ServerWorld) {
-                try {
-                    Entity entity = ((ServerWorld)this.world).getEntity(UUID.fromString(this.throwerName));
-                    if (entity instanceof LivingEntity) {
-                        this.thrower = (LivingEntity)entity;
-                    }
-                } catch (Throwable throwable) {
-                    this.thrower = null;
-                }
+        if (this.thrower == null && this.throwerUuid != null && this.world instanceof ServerWorld) {
+            Entity entity = ((ServerWorld)this.world).getEntity(this.throwerUuid);
+            if (entity instanceof LivingEntity) {
+                this.thrower = (LivingEntity)entity;
+            } else {
+                this.throwerUuid = null;
             }
         }
 

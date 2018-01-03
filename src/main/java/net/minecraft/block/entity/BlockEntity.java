@@ -9,7 +9,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
-import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
@@ -25,7 +24,7 @@ public abstract class BlockEntity {
     protected BlockPos pos = BlockPos.ORIGIN;
     protected boolean removed;
     @Nullable
-    protected BlockState blockState;
+    private BlockState blockState;
 
     private static void register(String string, Class<? extends BlockEntity> class_) {
         REGISTRY.put(new Identifier(string), class_);
@@ -189,11 +188,6 @@ public abstract class BlockEntity {
 
     public boolean requireOpForPlacingWithNbt() {
         return false;
-    }
-
-    @Nullable
-    public Text getDisplayName() {
-        return null;
     }
 
     public void rotate(BlockRotation blockRotation) {

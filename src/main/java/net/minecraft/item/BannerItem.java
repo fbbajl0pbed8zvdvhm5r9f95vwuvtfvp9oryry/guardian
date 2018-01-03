@@ -7,9 +7,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BannerBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.banner.BannerPattern;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.Validate;
 
@@ -21,7 +22,7 @@ public class BannerItem extends WheatSeedsItem {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void addHoverText(ItemStack itemStack, List<String> list) {
+    public static void addHoverText(ItemStack itemStack, List<Text> list) {
         NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         if (nbtCompound != null && nbtCompound.contains("Patterns")) {
             NbtList nbtList = nbtCompound.getList("Patterns", 10);
@@ -31,7 +32,7 @@ public class BannerItem extends WheatSeedsItem {
                 DyeColor dyeColor = DyeColor.byId(nbtCompound2.getInt("Color"));
                 BannerPattern bannerPattern = BannerPattern.byId(nbtCompound2.getString("Pattern"));
                 if (bannerPattern != null) {
-                    list.add(I18n.translate("block.minecraft.banner." + bannerPattern.getName() + '.' + dyeColor.getKey()));
+                    list.add(new TranslatableText("block.minecraft.banner." + bannerPattern.getName() + '.' + dyeColor.getKey()));
                 }
             }
         }
@@ -43,7 +44,7 @@ public class BannerItem extends WheatSeedsItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         addHoverText(itemStack, list);
     }
 }

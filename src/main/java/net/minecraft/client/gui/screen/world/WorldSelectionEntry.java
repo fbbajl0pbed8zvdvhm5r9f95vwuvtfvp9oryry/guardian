@@ -25,6 +25,7 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldSaveInfo;
 import net.minecraft.world.storage.WorldStorage;
@@ -87,15 +88,15 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                 string3 = string3 + ", " + I18n.translate("selectWorld.cheats");
             }
 
-            String string4 = this.info.getVersionName();
+            Text text = this.info.getVersionName();
             if (this.info.markInWorldList()) {
                 if (this.info.isTooNew()) {
-                    string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.RED + string4 + Formatting.RESET;
+                    string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.RED + text + Formatting.RESET;
                 } else {
-                    string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.ITALIC + string4 + Formatting.RESET;
+                    string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.ITALIC + text + Formatting.RESET;
                 }
             } else {
-                string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + string4;
+                string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + text;
             }
         }
 
@@ -169,13 +170,13 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                         (bl, i) -> {
                             if (bl) {
                                 String string = this.info.getSaveName();
-                                EditWorldScreen.m_9348861(string, this.minecraft.getWorldStorageSource().makeBackup(string));
+                                EditWorldScreen.m_9348861(this.minecraft.getWorldStorageSource(), string);
                             }
 
                             this.join();
                         },
                         I18n.translate("selectWorld.backupQuestion"),
-                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName(), "17w50a"),
+                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName(), "18w01a"),
                         I18n.translate("selectWorld.backupJoinConfirmButton"),
                         I18n.translate("selectWorld.backupJoinSkipButton"),
                         0

@@ -4,7 +4,6 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AnvilBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -17,6 +16,8 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.tag.BlockTags;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.StringUtils;
@@ -26,7 +27,7 @@ import org.apache.logging.log4j.Logger;
 public class AnvilMenu extends InventoryMenu {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Inventory resultInventory = new ResultInventory();
-    private final Inventory repairInventory = new SimpleInventory("Repair", true, 2) {
+    private final Inventory repairInventory = new SimpleInventory(new LiteralText("Repair"), 2) {
         @Override
         public void markDirty() {
             super.markDirty();
@@ -87,7 +88,9 @@ public class AnvilMenu extends InventoryMenu {
                     AnvilMenu.this.repairCost = 0;
                     BlockState blockState = world.getBlockState(blockPos);
                     if (!world.isClient) {
-                        if (!playerEntity.abilities.creativeMode && Block.isAnvil(blockState.getBlock()) && playerEntity.getRandom().nextFloat() < 0.12F) {
+                        if (!playerEntity.abilities.creativeMode
+                            && BlockTags.ANVIL.contains(blockState.getBlock())
+                            && playerEntity.getRandom().nextFloat() < 0.12F) {
                             BlockState blockState2 = AnvilBlock.damage(blockState);
                             if (blockState2 == null) {
                                 world.removeBlock(blockPos);
@@ -253,10 +256,10 @@ public class AnvilMenu extends InventoryMenu {
                     i += k;
                     itemStack2.resetHoverName();
                 }
-            } else if (!this.itemName.equals(itemStack.getHoverName())) {
+            } else if (!this.itemName.equals(itemStack.getHoverName().getString())) {
                 k = 1;
                 i += k;
-                itemStack2.setHoverName(this.itemName);
+                itemStack2.setHoverName(new LiteralText(this.itemName));
             }
 
             this.repairCost = j + i;
@@ -315,7 +318,7 @@ public class AnvilMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return !Block.isAnvil(this.world.getBlockState(this.pos).getBlock())
+        return !BlockTags.ANVIL.contains(this.world.getBlockState(this.pos).getBlock())
             ? false
             : playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
     }
@@ -364,7 +367,7 @@ public class AnvilMenu extends InventoryMenu {
             if (StringUtils.isBlank(string)) {
                 itemStack.resetHoverName();
             } else {
-                itemStack.setHoverName(this.itemName);
+                itemStack.setHoverName(new LiteralText(this.itemName));
             }
         }
 

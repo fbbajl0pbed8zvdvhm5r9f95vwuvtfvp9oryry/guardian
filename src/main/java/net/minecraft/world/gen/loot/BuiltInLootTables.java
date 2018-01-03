@@ -108,7 +108,8 @@ public class BuiltInLootTables {
     }
 
     public static boolean validate(ReloadableResourceManager reloadableResourceManager) {
-        LootTables lootTables = new LootTables(reloadableResourceManager);
+        LootTables lootTables = new LootTables();
+        lootTables.reload(reloadableResourceManager);
 
         for (Identifier identifier : ALL_UNMODIFIABLE) {
             if (lootTables.get(identifier) == LootTable.EMPTY) {

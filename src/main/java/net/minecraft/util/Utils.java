@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.state.property.Property;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -32,6 +33,10 @@ public class Utils {
 
     public static <K, V> Collector<Entry<? extends K, ? extends V>, ?, Map<K, V>> mapCollector() {
         return Collectors.toMap(Entry::getKey, Entry::getValue);
+    }
+
+    public static <T extends Comparable<T>> String getValueName(Property<T> property, Object object) {
+        return property.getName((T)object);
     }
 
     public static Utils.OperatingSystem getOS() {

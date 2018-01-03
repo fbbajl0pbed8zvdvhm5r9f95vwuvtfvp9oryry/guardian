@@ -10,15 +10,14 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.text.Formatting;
 
 public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
     private String name = "";
     private String displayName = "";
-    private String prefix = "";
-    private String suffix = "";
     private String nameTagVisibility = AbstractTeam.Visibility.ALWAYS.key;
     private String collisionRule = AbstractTeam.CollisionRule.ALWAYS.key;
-    private int color = -1;
+    private Formatting color = Formatting.RESET;
     private final Collection<String> members = Lists.newArrayList();
     private int action;
     private int flags;
@@ -31,12 +30,10 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.action = i;
         if (i == 0 || i == 2) {
             this.displayName = team.getDisplayName();
-            this.prefix = team.getPrefix();
-            this.suffix = team.getSuffix();
             this.flags = team.packFriendlyFlags();
             this.nameTagVisibility = team.getNameTagVisibility().key;
             this.collisionRule = team.getCollisionRule().key;
-            this.color = team.getColor().getId();
+            this.color = team.getColor();
         }
 
         if (i == 0) {
@@ -64,12 +61,10 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.action = packetByteBuf.readByte();
         if (this.action == 0 || this.action == 2) {
             this.displayName = packetByteBuf.readString(32);
-            this.prefix = packetByteBuf.readString(16);
-            this.suffix = packetByteBuf.readString(16);
             this.flags = packetByteBuf.readByte();
             this.nameTagVisibility = packetByteBuf.readString(32);
             this.collisionRule = packetByteBuf.readString(32);
-            this.color = packetByteBuf.readByte();
+            this.color = packetByteBuf.readEnum(Formatting.class);
         }
 
         if (this.action == 0 || this.action == 3 || this.action == 4) {
@@ -87,12 +82,10 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeByte(this.action);
         if (this.action == 0 || this.action == 2) {
             packetByteBuf.writeString(this.displayName);
-            packetByteBuf.writeString(this.prefix);
-            packetByteBuf.writeString(this.suffix);
             packetByteBuf.writeByte(this.flags);
             packetByteBuf.writeString(this.nameTagVisibility);
             packetByteBuf.writeString(this.collisionRule);
-            packetByteBuf.writeByte(this.color);
+            packetByteBuf.writeEnum(this.color);
         }
 
         if (this.action == 0 || this.action == 3 || this.action == 4) {
@@ -119,16 +112,6 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public String getPrefix() {
-        return this.prefix;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getSuffix() {
-        return this.suffix;
-    }
-
-    @Environment(EnvType.CLIENT)
     public Collection<String> getMembers() {
         return this.members;
     }
@@ -144,7 +127,7 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getColor() {
+    public Formatting getColor() {
         return this.color;
     }
 

@@ -36,7 +36,7 @@ public class CustomPayloadS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeString(this.channel);
-        packetByteBuf.writeBytes(this.data);
+        packetByteBuf.writeBytes(this.data.copy());
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
@@ -50,7 +50,7 @@ public class CustomPayloadS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Environment(EnvType.CLIENT)
     public PacketByteBuf getData() {
-        return this.data;
+        return new PacketByteBuf(this.data.copy());
     }
 }
 

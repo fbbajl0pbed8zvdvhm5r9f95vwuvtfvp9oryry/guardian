@@ -77,5 +77,12 @@ public class Criterion {
     public CriterionTriggerInstance getTrigger() {
         return this.trigger;
     }
+
+    public JsonElement toJson() {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("trigger", this.trigger.getId().toString());
+        jsonObject.add("conditions", this.trigger.toJson());
+        return jsonObject;
+    }
 }
 

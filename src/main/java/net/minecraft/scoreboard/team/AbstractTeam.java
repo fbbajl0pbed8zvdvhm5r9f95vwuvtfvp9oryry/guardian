@@ -18,7 +18,7 @@ public abstract class AbstractTeam {
 
     public abstract String getName();
 
-    public abstract String getMemberDisplayName(String string);
+    public abstract Text getMemberDisplayName(Text text);
 
     @Environment(EnvType.CLIENT)
     public abstract boolean showFriendlyInvisibles();

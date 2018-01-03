@@ -193,7 +193,7 @@ public class BookEditScreen extends Screen {
                 String string2 = "MC|BEdit";
                 if (bl) {
                     string2 = "MC|BSign";
-                    this.book.addToNbt("author", new NbtString(this.reader.getName()));
+                    this.book.addToNbt("author", new NbtString(this.reader.getGameProfile().getName()));
                     this.book.addToNbt("title", new NbtString(this.title.trim()));
                 }
 

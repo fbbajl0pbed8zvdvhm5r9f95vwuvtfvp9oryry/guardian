@@ -10,6 +10,7 @@ import net.minecraft.potion.PotionUtils;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.Text;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -18,7 +19,7 @@ import net.minecraft.world.World;
 public class LingeringPotionItem extends PotionItem {
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         PotionUtils.buildTooltip(itemStack, list, 0.25F);
     }
 

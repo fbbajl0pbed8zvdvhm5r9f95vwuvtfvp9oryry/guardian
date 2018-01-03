@@ -22,7 +22,7 @@ public class CropItem extends FoodItem {
     public InteractionResult useOn(ItemUseContext itemUseContext) {
         World world = itemUseContext.getWorld();
         BlockPos blockPos = itemUseContext.getPos().up();
-        if (itemUseContext.getFace() == Direction.UP && world.isAir(blockPos) && this.plant.getOutlineShape(world, blockPos)) {
+        if (itemUseContext.getFace() == Direction.UP && world.isAir(blockPos) && this.plant.canSurvive(world, blockPos)) {
             world.setBlockState(blockPos, this.plant, 11);
             PlayerEntity playerEntity = itemUseContext.getPlayer();
             ItemStack itemStack = itemUseContext.getItem();
@@ -33,7 +33,7 @@ public class CropItem extends FoodItem {
             itemStack.decrease(1);
             return InteractionResult.SUCCESS;
         } else {
-            return InteractionResult.FAIL;
+            return InteractionResult.PASS;
         }
     }
 }

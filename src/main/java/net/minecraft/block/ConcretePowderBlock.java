@@ -9,17 +9,17 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class ConcretePowderBlock extends FallingBlock {
-    private final DyeColor concrete;
+    private final BlockState concrete;
 
-    public ConcretePowderBlock(DyeColor dyeColor) {
+    public ConcretePowderBlock(DyeColor dyeColor, Block block) {
         super(Material.SAND, dyeColor.getMapColor());
-        this.concrete = dyeColor;
+        this.concrete = block.defaultState();
     }
 
     @Override
     public void land(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
         if (blockState2.getMaterial().isLiquid()) {
-            world.setBlockState(blockPos, ColoredBlocks.concrete(this.concrete).defaultState(), 3);
+            world.setBlockState(blockPos, this.concrete, 3);
         }
     }
 
@@ -29,7 +29,7 @@ public class ConcretePowderBlock extends FallingBlock {
         BlockPos blockPos = blockPlaceContext.getPos();
         return !blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos()).getMaterial().isLiquid() && !isNextToLiquid(world, blockPos)
             ? super.getPlacementState(blockPlaceContext)
-            : ColoredBlocks.concrete(this.concrete).defaultState();
+            : this.concrete;
     }
 
     private static boolean isNextToLiquid(World world, BlockPos blockPos) {
@@ -51,9 +51,7 @@ public class ConcretePowderBlock extends FallingBlock {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return isNextToLiquid(world, blockPos)
-            ? ColoredBlocks.concrete(this.concrete).defaultState()
-            : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+        return isNextToLiquid(world, blockPos) ? this.concrete : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
 }
 

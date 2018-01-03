@@ -46,7 +46,7 @@ public class FarmlandBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (!blockState.getOutlineShape(world, blockPos)) {
+        if (!blockState.canSurvive(world, blockPos)) {
             setDirt(blockState, world, blockPos);
         }
 
@@ -96,7 +96,7 @@ public class FarmlandBlock extends Block {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        if (direction == Direction.UP && !blockState.getOutlineShape(world, blockPos)) {
+        if (direction == Direction.UP && !blockState.canSurvive(world, blockPos)) {
             world.scheduleTick(blockPos, this, 1);
         }
 
@@ -111,7 +111,7 @@ public class FarmlandBlock extends Block {
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        return !this.defaultState().getOutlineShape(blockPlaceContext.getWorld(), blockPlaceContext.getPos())
+        return !this.defaultState().canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())
             ? Blocks.DIRT.defaultState()
             : super.getPlacementState(blockPlaceContext);
     }

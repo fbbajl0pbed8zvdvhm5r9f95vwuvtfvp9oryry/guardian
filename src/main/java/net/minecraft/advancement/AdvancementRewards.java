@@ -1,13 +1,17 @@
 package net.minecraft.advancement;
 
+import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
 import java.util.Arrays;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -39,7 +43,7 @@ public class AdvancementRewards {
         boolean bl = false;
 
         for (Identifier identifier : this.loot) {
-            for (ItemStack itemStack : serverPlayerEntity.world.getLootTables().get(identifier).getRandomItems(serverPlayerEntity.getRandom(), lootContext)) {
+            for (ItemStack itemStack : serverPlayerEntity.server.getLootTables().get(identifier).getRandomItems(serverPlayerEntity.getRandom(), lootContext)) {
                 if (serverPlayerEntity.addItem(itemStack)) {
                     serverPlayerEntity.world
                         .playSound(
@@ -57,7 +61,7 @@ public class AdvancementRewards {
                     ItemEntity itemEntity = serverPlayerEntity.dropItem(itemStack, false);
                     if (itemEntity != null) {
                         itemEntity.setNoPickUpDelay();
-                        itemEntity.setOwner(serverPlayerEntity.getName());
+                        itemEntity.setOwner(serverPlayerEntity.getUuid());
                     }
                 }
             }
@@ -89,6 +93,69 @@ public class AdvancementRewards {
             + ", function="
             + this.function
             + '}';
+    }
+
+    public JsonElement toJson() {
+        if (this == EMPTY) {
+            return JsonNull.INSTANCE;
+        }
+
+        JsonObject jsonObject = new JsonObject();
+        if (this.xp != 0) {
+            jsonObject.addProperty("experience", this.xp);
+        }
+
+        if (this.loot.length > 0) {
+            JsonArray jsonArray = new JsonArray();
+
+            for (Identifier identifier : this.loot) {
+                jsonArray.add(identifier.toString());
+            }
+
+            jsonObject.add("loot", jsonArray);
+        }
+
+        if (this.recipes.length > 0) {
+            JsonArray jsonArray2 = new JsonArray();
+
+            for (Identifier identifier2 : this.recipes) {
+                jsonArray2.add(identifier2.toString());
+            }
+
+            jsonObject.add("recipes", jsonArray2);
+        }
+
+        if (this.function.getLocation() != null) {
+            jsonObject.addProperty("function", this.function.getLocation().toString());
+        }
+
+        return jsonObject;
+    }
+
+    public static class Builder {
+        private int xp;
+        private final List<Identifier> loot = Lists.newArrayList();
+        private final List<Identifier> recipes = Lists.newArrayList();
+        @Nullable
+        private Identifier function;
+
+        public static AdvancementRewards.Builder recipe(Identifier identifier) {
+            return new AdvancementRewards.Builder().addRecipe(identifier);
+        }
+
+        public AdvancementRewards.Builder addRecipe(Identifier identifier) {
+            this.recipes.add(identifier);
+            return this;
+        }
+
+        public AdvancementRewards build() {
+            return new AdvancementRewards(
+                this.xp,
+                this.loot.toArray(new Identifier[0]),
+                this.recipes.toArray(new Identifier[0]),
+                this.function == null ? CommandFunction.Lazy.EMPTY : new CommandFunction.Lazy(this.function)
+            );
+        }
     }
 
     public static class Deserializer implements JsonDeserializer<AdvancementRewards> {

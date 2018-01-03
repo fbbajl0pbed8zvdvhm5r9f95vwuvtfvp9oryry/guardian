@@ -36,6 +36,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public abstract class AbstractArrowEntity extends Entity implements Dispensable {
@@ -184,7 +185,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.inAirTicks++;
             Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
             Vec3d vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-            HitResult hitResult = this.world.rayTrace(vec3d, vec3d2, false, true, false);
+            HitResult hitResult = this.world.rayTrace(vec3d, vec3d2, RayTraceFluidContext.NEVER, true, false);
             vec3d = new Vec3d(this.x, this.y, this.z);
             vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (hitResult != null) {

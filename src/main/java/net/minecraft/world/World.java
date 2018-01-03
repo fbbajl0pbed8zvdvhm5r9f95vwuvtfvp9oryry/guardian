@@ -35,8 +35,6 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.server.AdvancementManager;
-import net.minecraft.server.FunctionManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ScheduledTick;
@@ -63,7 +61,6 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.WorldGeneratorType;
-import net.minecraft.world.gen.loot.LootTables;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.saveddata.SavedData;
 import net.minecraft.world.storage.SavedDataStorage;
@@ -106,12 +103,8 @@ public abstract class World implements WorldView {
     protected boolean searchingSpawnPoint;
     protected SavedDataStorage savedDataStorage;
     protected SavedVillageData villages;
-    protected LootTables lootTables;
-    protected AdvancementManager advancements;
-    protected FunctionManager functions;
     public final Profiler profiler;
     private final Calendar calendar = Calendar.getInstance();
-    protected Scoreboard scoreboard = new Scoreboard();
     public final boolean isClient;
     protected boolean spawnAnimals = true;
     protected boolean spawnMonsters = true;
@@ -184,15 +177,15 @@ public abstract class World implements WorldView {
         return this.getBlockState(blockPos2);
     }
 
-    public boolean contains(BlockPos blockPos) {
-        return !this.isOutsideWorldHeight(blockPos)
+    public static boolean contains(BlockPos blockPos) {
+        return !isOutsideWorldHeight(blockPos)
             && blockPos.getX() >= -30000000
             && blockPos.getZ() >= -30000000
             && blockPos.getX() < 30000000
             && blockPos.getZ() < 30000000;
     }
 
-    private boolean isOutsideWorldHeight(BlockPos blockPos) {
+    public static boolean isOutsideWorldHeight(BlockPos blockPos) {
         return blockPos.getY() < 0 || blockPos.getY() >= 256;
     }
 
@@ -270,7 +263,7 @@ public abstract class World implements WorldView {
     }
 
     public boolean setBlockState(BlockPos blockPos, BlockState blockState, int i) {
-        if (this.isOutsideWorldHeight(blockPos)) {
+        if (isOutsideWorldHeight(blockPos)) {
             return false;
         }
 
@@ -568,7 +561,7 @@ public abstract class World implements WorldView {
             blockPos = new BlockPos(blockPos.getX(), 0, blockPos.getZ());
         }
 
-        if (!this.contains(blockPos)) {
+        if (!contains(blockPos)) {
             return lightType.defaultValue;
         }
 
@@ -610,7 +603,7 @@ public abstract class World implements WorldView {
             blockPos = new BlockPos(blockPos.getX(), 0, blockPos.getZ());
         }
 
-        if (!this.contains(blockPos)) {
+        if (!contains(blockPos)) {
             return lightType.defaultValue;
         }
 
@@ -623,7 +616,7 @@ public abstract class World implements WorldView {
     }
 
     public void setLight(LightType lightType, BlockPos blockPos, int i) {
-        if (this.contains(blockPos)) {
+        if (contains(blockPos)) {
             if (this.isChunkLoaded(blockPos)) {
                 WorldChunk worldChunk = this.getChunk(blockPos);
                 worldChunk.setLight(lightType, blockPos, i);
@@ -656,7 +649,7 @@ public abstract class World implements WorldView {
 
     @Override
     public BlockState getBlockState(BlockPos blockPos) {
-        if (this.isOutsideWorldHeight(blockPos)) {
+        if (isOutsideWorldHeight(blockPos)) {
             return Blocks.AIR.defaultState();
         }
 
@@ -670,16 +663,16 @@ public abstract class World implements WorldView {
 
     @Nullable
     public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2) {
-        return this.rayTrace(vec3d, vec3d2, false, false, false);
+        return this.rayTrace(vec3d, vec3d2, RayTraceFluidContext.NEVER, false, false);
     }
 
     @Nullable
-    public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2, boolean bl) {
-        return this.rayTrace(vec3d, vec3d2, bl, false, false);
+    public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2, RayTraceFluidContext rayTraceFluidContext) {
+        return this.rayTrace(vec3d, vec3d2, rayTraceFluidContext, false, false);
     }
 
     @Nullable
-    public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2, boolean bl, boolean bl2, boolean bl3) {
+    public HitResult rayTrace(Vec3d vec3d, Vec3d vec3d2, RayTraceFluidContext rayTraceFluidContext, boolean bl, boolean bl2) {
         double d = vec3d.x;
         double e = vec3d.y;
         double f = vec3d.z;
@@ -697,7 +690,7 @@ public abstract class World implements WorldView {
             BlockPos blockPos = new BlockPos(l, m, n);
             BlockState blockState = this.getBlockState(blockPos);
             Block block = blockState.getBlock();
-            if ((!bl2 || !blockState.getCollisionShape(this, blockPos).isEmpty()) && block.canRayTrace(blockState, bl)) {
+            if ((!bl || !blockState.getCollisionShape(this, blockPos).isEmpty()) && block.canRayTrace(blockState, rayTraceFluidContext)) {
                 HitResult hitResult = Block.rayTrace(blockState, this, blockPos, vec3d, vec3d2);
                 if (hitResult != null) {
                     return hitResult;
@@ -713,12 +706,12 @@ public abstract class World implements WorldView {
                 }
 
                 if (l == i && m == j && n == k) {
-                    return bl3 ? hitResult2 : null;
+                    return bl2 ? hitResult2 : null;
                 }
 
+                boolean bl3 = true;
                 boolean bl4 = true;
                 boolean bl5 = true;
-                boolean bl6 = true;
                 double g = 999.0;
                 double h = 999.0;
                 double p = 999.0;
@@ -727,7 +720,7 @@ public abstract class World implements WorldView {
                 } else if (i < l) {
                     g = l + 0.0;
                 } else {
-                    bl4 = false;
+                    bl3 = false;
                 }
 
                 if (j > m) {
@@ -735,7 +728,7 @@ public abstract class World implements WorldView {
                 } else if (j < m) {
                     h = m + 0.0;
                 } else {
-                    bl5 = false;
+                    bl4 = false;
                 }
 
                 if (k > n) {
@@ -743,7 +736,7 @@ public abstract class World implements WorldView {
                 } else if (k < n) {
                     p = n + 0.0;
                 } else {
-                    bl6 = false;
+                    bl5 = false;
                 }
 
                 double q = 999.0;
@@ -752,15 +745,15 @@ public abstract class World implements WorldView {
                 double t = vec3d2.x - d;
                 double u = vec3d2.y - e;
                 double v = vec3d2.z - f;
-                if (bl4) {
+                if (bl3) {
                     q = (g - d) / t;
                 }
 
-                if (bl5) {
+                if (bl4) {
                     r = (h - e) / u;
                 }
 
-                if (bl6) {
+                if (bl5) {
                     s = (p - f) / v;
                 }
 
@@ -800,8 +793,8 @@ public abstract class World implements WorldView {
                 blockPos = new BlockPos(l, m, n);
                 BlockState blockState2 = this.getBlockState(blockPos);
                 Block block2 = blockState2.getBlock();
-                if (!bl2 || blockState2.getMaterial() == Material.PORTAL || !blockState2.getCollisionShape(this, blockPos).isEmpty()) {
-                    if (block2.canRayTrace(blockState2, bl)) {
+                if (!bl || blockState2.getMaterial() == Material.PORTAL || !blockState2.getCollisionShape(this, blockPos).isEmpty()) {
+                    if (block2.canRayTrace(blockState2, rayTraceFluidContext)) {
                         HitResult hitResult3 = Block.rayTrace(blockState2, this, blockPos, vec3d, vec3d2);
                         if (hitResult3 != null) {
                             return hitResult3;
@@ -812,7 +805,7 @@ public abstract class World implements WorldView {
                 }
             }
 
-            return bl3 ? hitResult2 : null;
+            return bl2 ? hitResult2 : null;
         } else {
             return null;
         }
@@ -1758,7 +1751,7 @@ public abstract class World implements WorldView {
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
-        if (this.isOutsideWorldHeight(blockPos)) {
+        if (isOutsideWorldHeight(blockPos)) {
             return null;
         }
 
@@ -1791,7 +1784,7 @@ public abstract class World implements WorldView {
     }
 
     public void setBlockEntity(BlockPos blockPos, @Nullable BlockEntity blockEntity) {
-        if (!this.isOutsideWorldHeight(blockPos)) {
+        if (!isOutsideWorldHeight(blockPos)) {
             if (blockEntity != null && !blockEntity.isRemoved()) {
                 if (this.isTickingBlockEntities) {
                     blockEntity.setPos(blockPos);
@@ -1840,7 +1833,7 @@ public abstract class World implements WorldView {
     }
 
     public boolean isLoaded(BlockPos blockPos) {
-        if (this.isOutsideWorldHeight(blockPos)) {
+        if (isOutsideWorldHeight(blockPos)) {
             return false;
         }
 
@@ -1849,12 +1842,7 @@ public abstract class World implements WorldView {
     }
 
     public boolean isSolidBlockingCube(BlockPos blockPos) {
-        if (!this.isLoaded(blockPos)) {
-            return false;
-        }
-
-        BlockState blockState = this.getBlockState(blockPos);
-        return blockState.getMaterial().isSolidBlocking() && blockState.isCube();
+        return this.isLoaded(blockPos) && this.getBlockState(blockPos).isFullBlock();
     }
 
     public void initAmbientDarkness() {
@@ -2010,7 +1998,7 @@ public abstract class World implements WorldView {
 
         if (blockPos.getY() >= 0 && blockPos.getY() < 256 && this.getLight(LightType.BLOCK, blockPos) < 10) {
             BlockState blockState = this.getBlockState(blockPos);
-            if (blockState.isAir() && Blocks.SNOW_LAYER.defaultState().getOutlineShape(this, blockPos)) {
+            if (blockState.isAir() && Blocks.SNOW_LAYER.defaultState().canSurvive(this, blockPos)) {
                 return true;
             }
         }
@@ -2774,9 +2762,7 @@ public abstract class World implements WorldView {
         return this.calendar;
     }
 
-    public Scoreboard getScoreboard() {
-        return this.scoreboard;
-    }
+    public abstract Scoreboard getScoreboard();
 
     @Environment(EnvType.CLIENT)
     public void addFireworksParticle(double d, double e, double f, double g, double h, double i, @Nullable NbtCompound nbtCompound) {
@@ -2850,10 +2836,6 @@ public abstract class World implements WorldView {
 
     public void sendPacketToServer(Packet<?> packet) {
         throw new UnsupportedOperationException("Can't send packets to server unless you're on the client.");
-    }
-
-    public LootTables getLootTables() {
-        return this.lootTables;
     }
 
     @Nullable

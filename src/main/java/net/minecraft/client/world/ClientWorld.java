@@ -56,6 +56,7 @@ public class ClientWorld extends World {
     private final Set<ChunkPos> lastTickingChunks = Sets.newHashSet();
     private int ambientSoundDelay = this.random.nextInt(12000);
     protected Set<ChunkPos> tickingChunks = Sets.newHashSet();
+    private Scoreboard scoreboard = new Scoreboard();
 
     public ClientWorld(ClientPlayNetworkHandler clientPlayNetworkHandler, WorldSettings worldSettings, int i, Difficulty difficulty, Profiler profiler) {
         super(new EmptyWorldStorage(), new WorldData(worldSettings, "MpServer"), DimensionType.byId(i).create(), profiler, true);
@@ -423,6 +424,11 @@ public class ClientWorld extends World {
 
     public ClientChunkCache getChunkSource() {
         return (ClientChunkCache)super.getChunkSource();
+    }
+
+    @Override
+    public Scoreboard getScoreboard() {
+        return this.scoreboard;
     }
 }
 

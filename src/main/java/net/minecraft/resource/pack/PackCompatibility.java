@@ -18,7 +18,6 @@ public enum PackCompatibility {
         this.confirmation = new TranslatableText("resourcePack.incompatible.confirm." + string);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isCompatible() {
         return this == COMPATIBLE;
     }

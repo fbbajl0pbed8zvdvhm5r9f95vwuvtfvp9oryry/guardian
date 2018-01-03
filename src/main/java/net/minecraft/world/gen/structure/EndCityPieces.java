@@ -335,7 +335,7 @@ public class EndCityPieces {
         }
 
         private void load(StructureManager structureManager) {
-            StructureTemplate structureTemplate = structureManager.getOrCreate(null, new Identifier("endcity/" + this.name));
+            StructureTemplate structureTemplate = structureManager.getOrCreate(new Identifier("endcity/" + this.name));
             StructurePlaceSettings structurePlaceSettings = (this.overwrite ? EndCityPieces.OVERWRITE : EndCityPieces.INSERT).copy().setRotation(this.rotation);
             this.setup(structureTemplate, this.pos, structurePlaceSettings);
         }

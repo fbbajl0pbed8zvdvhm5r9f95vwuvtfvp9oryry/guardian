@@ -8,6 +8,8 @@ import net.minecraft.inventory.menu.DispenserMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
@@ -59,8 +61,9 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     }
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : "container.dispenser";
+    public Text getName() {
+        Text text = this.getCustomName();
+        return text != null ? text : new TranslatableText("container.dispenser");
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -76,7 +79,7 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
         }
 
         if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = nbtCompound.getString("CustomName");
+            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
     }
 
@@ -87,8 +90,9 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
             InventoryHelper.toNbt(nbtCompound, this.inventory);
         }
 
-        if (this.hasCustomName()) {
-            nbtCompound.putString("CustomName", this.customName);
+        Text text = this.getCustomName();
+        if (text != null) {
+            nbtCompound.putString("CustomName", Text.Serializer.toJson(text));
         }
 
         return nbtCompound;

@@ -219,8 +219,8 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     }
 
     public void generateInventoryLoot(@Nullable PlayerEntity playerEntity) {
-        if (this.lootTableId != null) {
-            LootTable lootTable = this.world.getLootTables().get(this.lootTableId);
+        if (this.lootTableId != null && this.world.getServer() != null) {
+            LootTable lootTable = this.world.getServer().getLootTables().get(this.lootTableId);
             this.lootTableId = null;
             Random random;
             if (this.lootSeed == 0L) {

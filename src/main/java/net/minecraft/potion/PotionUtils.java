@@ -13,11 +13,13 @@ import net.minecraft.entity.living.attribute.EntityAttribute;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Pair;
 
 public class PotionUtils {
@@ -144,15 +146,16 @@ public class PotionUtils {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void buildTooltip(ItemStack itemStack, List<String> list, float f) {
+    public static void buildTooltip(ItemStack itemStack, List<Text> list, float f) {
         List<StatusEffectInstance> list2 = getPotionEffects(itemStack);
         List<Pair<String, AttributeModifier>> list3 = Lists.newArrayList();
         if (list2.isEmpty()) {
-            String string = I18n.translate("effect.none").trim();
-            list.add(Formatting.GRAY + string);
+            Text text = new TranslatableText("effect.none");
+            text.getStyle().setColor(Formatting.GRAY);
+            list.add(text);
         } else {
             for (StatusEffectInstance statusEffectInstance : list2) {
-                String string2 = I18n.translate(statusEffectInstance.getName()).trim();
+                Text text2 = new TranslatableText(statusEffectInstance.getName());
                 StatusEffect statusEffect = statusEffectInstance.getEffect();
                 Map<EntityAttribute, AttributeModifier> map = statusEffect.getModifiers();
                 if (!map.isEmpty()) {
@@ -168,24 +171,28 @@ public class PotionUtils {
                 }
 
                 if (statusEffectInstance.getAmplifier() > 0) {
-                    string2 = string2 + " " + I18n.translate("potion.potency." + statusEffectInstance.getAmplifier()).trim();
+                    text2.append(" ").append(new TranslatableText("potion.potency." + statusEffectInstance.getAmplifier()));
                 }
 
                 if (statusEffectInstance.getDuration() > 20) {
-                    string2 = string2 + " (" + StatusEffect.getDurationString(statusEffectInstance, f) + ")";
+                    text2.append(" (" + StatusEffect.getDurationString(statusEffectInstance, f) + ")");
                 }
 
                 if (statusEffect.isHarmful()) {
-                    list.add(Formatting.RED + string2);
+                    text2.getStyle().setColor(Formatting.RED);
                 } else {
-                    list.add(Formatting.BLUE + string2);
+                    text2.getStyle().setColor(Formatting.BLUE);
                 }
+
+                list.add(text2);
             }
         }
 
         if (!list3.isEmpty()) {
-            list.add("");
-            list.add(Formatting.DARK_PURPLE + I18n.translate("potion.whenDrank"));
+            list.add(new LiteralText(""));
+            TranslatableText translatableText = new TranslatableText("potion.whenDrank");
+            translatableText.getStyle().setColor(Formatting.DARK_PURPLE);
+            list.add(translatableText);
 
             for (Pair<String, AttributeModifier> pair : list3) {
                 AttributeModifier attributeModifier3 = pair.getRight();
@@ -198,24 +205,22 @@ public class PotionUtils {
                 }
 
                 if (d > 0.0) {
-                    list.add(
-                        Formatting.BLUE
-                            + I18n.translate(
-                                "attribute.modifier.plus." + attributeModifier3.getOperation(),
-                                ItemStack.MODIFIER_FORMAT.format(g),
-                                I18n.translate("attribute.name." + pair.getLeft())
-                            )
+                    Text text3 = new TranslatableText(
+                        "attribute.modifier.plus." + attributeModifier3.getOperation(),
+                        ItemStack.MODIFIER_FORMAT.format(g),
+                        new TranslatableText("attribute.name." + pair.getLeft())
                     );
+                    text3.getStyle().setColor(Formatting.BLUE);
+                    list.add(text3);
                 } else if (d < 0.0) {
                     g *= -1.0;
-                    list.add(
-                        Formatting.RED
-                            + I18n.translate(
-                                "attribute.modifier.take." + attributeModifier3.getOperation(),
-                                ItemStack.MODIFIER_FORMAT.format(g),
-                                I18n.translate("attribute.name." + pair.getLeft())
-                            )
+                    Text text4 = new TranslatableText(
+                        "attribute.modifier.take." + attributeModifier3.getOperation(),
+                        ItemStack.MODIFIER_FORMAT.format(g),
+                        new TranslatableText("attribute.name." + pair.getLeft())
                     );
+                    text4.getStyle().setColor(Formatting.RED);
+                    list.add(text4);
                 }
             }
         }

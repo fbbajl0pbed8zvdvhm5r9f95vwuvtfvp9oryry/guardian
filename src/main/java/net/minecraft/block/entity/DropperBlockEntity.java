@@ -1,5 +1,7 @@
 package net.minecraft.block.entity;
 
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.EntityInventoryFix;
@@ -10,8 +12,9 @@ public class DropperBlockEntity extends DispenserBlockEntity {
     }
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : "container.dropper";
+    public Text getName() {
+        Text text = this.getCustomName();
+        return text != null ? text : new TranslatableText("container.dropper");
     }
 
     @Override

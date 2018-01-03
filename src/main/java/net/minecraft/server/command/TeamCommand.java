@@ -126,7 +126,7 @@ public class TeamCommand {
                                                 commandContext.getSource(),
                                                 TeamArgument.getTeam(commandContext, "team"),
                                                 ScoreHolderArgument.getNames(
-                                                    commandContext, "members", commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                                    commandContext, "members", commandContext.getSource().getServer().getScoreboard()::getScoreOwners
                                                 )
                                             )
                                         )
@@ -141,7 +141,7 @@ public class TeamCommand {
                                     commandContext -> leaveTeam(
                                         commandContext.getSource(),
                                         ScoreHolderArgument.getNames(
-                                            commandContext, "members", commandContext.getSource().getWorld().getScoreboard()::getScoreOwners
+                                            commandContext, "members", commandContext.getSource().getServer().getScoreboard()::getScoreOwners
                                         )
                                     )
                                 )
@@ -321,7 +321,7 @@ public class TeamCommand {
     }
 
     private static int leaveTeam(CommandSourceStack commandSourceStack, Collection<String> collection) {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
 
         for (String string : collection) {
             scoreboard.removeMemberFromTeam(string);
@@ -337,7 +337,7 @@ public class TeamCommand {
     }
 
     private static int joinTeam(CommandSourceStack commandSourceStack, Team team, Collection<String> collection) {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
 
         for (String string : collection) {
             scoreboard.addMemberToTeam(string, team);
@@ -428,14 +428,12 @@ public class TeamCommand {
         }
 
         team.setColor(formatting);
-        team.setPrefix(formatting.toString());
-        team.setSuffix(Formatting.RESET.toString());
         commandSourceStack.sendSuccess(new TranslatableText("commands.team.option.color.success", team.getDecoratedDisplayName(), formatting.getName()), true);
         return 0;
     }
 
     private static int clearTeam(CommandSourceStack commandSourceStack, Team team) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         Collection<String> collection = Lists.newArrayList(team.getMembers());
         if (collection.isEmpty()) {
             throw TEAM_ALREADY_EMPTY_EXCEPTION.create();
@@ -450,14 +448,14 @@ public class TeamCommand {
     }
 
     private static int removeTeam(CommandSourceStack commandSourceStack, Team team) {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         scoreboard.removeTeam(team);
         commandSourceStack.sendSuccess(new TranslatableText("commands.team.remove.success", team.getDecoratedDisplayName()), true);
         return scoreboard.getTeams().size();
     }
 
     private static int addTeam(CommandSourceStack commandSourceStack, String string, String string2) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getWorld().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         if (scoreboard.getTeam(string) != null) {
             throw TEAM_ALREADY_EXISTS_EXCEPTION.create();
         }
@@ -491,7 +489,7 @@ public class TeamCommand {
     }
 
     private static int listTeams(CommandSourceStack commandSourceStack) {
-        Collection<Team> collection = commandSourceStack.getWorld().getScoreboard().getTeams();
+        Collection<Team> collection = commandSourceStack.getServer().getScoreboard().getTeams();
         if (collection.isEmpty()) {
             commandSourceStack.sendSuccess(new TranslatableText("commands.team.list.teams.empty"), false);
         } else {

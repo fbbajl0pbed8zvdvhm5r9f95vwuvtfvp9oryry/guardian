@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -41,14 +42,13 @@ import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.scoreboard.SavedScoreboardData;
-import net.minecraft.server.AdvancementManager;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.EntityMap;
-import net.minecraft.server.FunctionManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.scoreboard.ServerScoreboard;
 import net.minecraft.server.world.chunk.ServerChunkCache;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.WeightedPicker;
@@ -77,7 +77,6 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.feature.BonusChestFeature;
-import net.minecraft.world.gen.loot.LootTables;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.saveddata.SavedDataDirtyMarker;
@@ -135,18 +134,14 @@ public class ServerWorld extends World implements BlockableEventLoop {
             this.villages.setWorld(this);
         }
 
-        this.scoreboard = new ServerScoreboard(this.server);
         SavedScoreboardData savedScoreboardData = this.savedDataStorage.load(SavedScoreboardData.class, "scoreboard");
         if (savedScoreboardData == null) {
             savedScoreboardData = new SavedScoreboardData();
             this.savedDataStorage.set("scoreboard", savedScoreboardData);
         }
 
-        savedScoreboardData.setScoreboard(this.scoreboard);
-        ((ServerScoreboard)this.scoreboard).addDirtyListener(new SavedDataDirtyMarker(savedScoreboardData));
-        this.lootTables = new LootTables(this.server.getResourceManager());
-        this.advancements = new AdvancementManager(this.server.getResourceManager());
-        this.functions = new FunctionManager(this.server);
+        savedScoreboardData.setScoreboard(this.server.getScoreboard());
+        this.server.getScoreboard().addDirtyListener(new SavedDataDirtyMarker(savedScoreboardData));
         this.getWorldBorder().setCenter(this.data.getBorderCenterX(), this.data.getBorderCenterZ());
         this.getWorldBorder().setDamagePerBlock(this.data.getBorderDamagePerBlock());
         this.getWorldBorder().setSafeZone(this.data.getBorderSafeZone());
@@ -238,6 +233,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
             this.allPlayersSleeping = j > 0 && j >= this.players.size() - i;
         }
+    }
+
+    public ServerScoreboard getScoreboard() {
+        return this.server.getScoreboard();
     }
 
     protected void wakeSleepingPlayers() {
@@ -579,7 +578,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
             int k = 0;
             if (this.isAreaLoaded(scheduledTick2.pos.add(0, 0, 0), scheduledTick2.pos.add(0, 0, 0))) {
                 BlockState blockState = this.getBlockState(scheduledTick2.pos);
-                if (!blockState.isAir() && Block.areEqual(blockState.getBlock(), scheduledTick2.getBlock())) {
+                if (!blockState.isAir() && blockState.getBlock() == scheduledTick2.getBlock()) {
                     try {
                         blockState.tick(this, scheduledTick2.pos, this.random);
                     } catch (Throwable throwable) {
@@ -782,12 +781,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
         ServerChunkCache serverChunkCache = this.getChunkSource();
         if (serverChunkCache.shouldSave()) {
             if (progressListener != null) {
-                progressListener.progressStartNoAbort("Saving level");
+                progressListener.progressStartNoAbort(new LiteralText("Saving level"));
             }
 
             this.saveData();
             if (progressListener != null) {
-                progressListener.progressStage("Saving chunks");
+                progressListener.progressStage(new LiteralText("Saving chunks"));
             }
 
             serverChunkCache.save(bl);
@@ -1010,6 +1009,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         }
     }
 
+    @Nonnull
     @Override
     public MinecraftServer getServer() {
         return this.server;
@@ -1089,14 +1089,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     public CraftingManager getCraftingManager() {
         return this.server.getCraftingManager();
-    }
-
-    public AdvancementManager getAdvancements() {
-        return this.advancements;
-    }
-
-    public FunctionManager getFunctions() {
-        return this.functions;
     }
 
     static class BlockEventQueue extends ArrayList<BlockEvent> {

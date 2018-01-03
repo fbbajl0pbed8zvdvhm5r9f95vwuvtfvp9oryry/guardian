@@ -2,32 +2,23 @@ package net.minecraft.inventory;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 
 public class SimpleInventory implements Inventory {
-    private String name;
+    private final Text name;
     private final int size;
     private final DefaultedList<ItemStack> items;
     private List<InventoryListener> listeners;
-    private boolean hasCustomName;
+    private Text customName;
 
-    public SimpleInventory(String string, boolean bl, int i) {
-        this.name = string;
-        this.hasCustomName = bl;
+    public SimpleInventory(Text text, int i) {
+        this.name = text;
         this.size = i;
         this.items = DefaultedList.of(i, ItemStack.EMPTY);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public SimpleInventory(Text text, int i) {
-        this(text.getString(), true, i);
     }
 
     public void addListener(InventoryListener inventoryListener) {
@@ -127,23 +118,23 @@ public class SimpleInventory implements Inventory {
     }
 
     @Override
-    public String getName() {
-        return this.name;
+    public Text getName() {
+        return this.customName != null ? this.customName : this.name;
+    }
+
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return this.customName;
     }
 
     @Override
     public boolean hasCustomName() {
-        return this.hasCustomName;
+        return this.customName != null;
     }
 
-    public void setCustomName(String string) {
-        this.hasCustomName = true;
-        this.name = string;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
+    public void setCustomName(@Nullable Text text) {
+        this.customName = text;
     }
 
     @Override

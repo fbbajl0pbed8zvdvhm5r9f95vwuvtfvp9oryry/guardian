@@ -67,7 +67,7 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
             bushBlock = (BushBlock)Blocks.LARGE_FERN;
         }
 
-        if (bushBlock.defaultState().getOutlineShape(world, blockPos)) {
+        if (bushBlock.defaultState().canSurvive(world, blockPos)) {
             bushBlock.place(world, blockPos, 2);
         }
     }

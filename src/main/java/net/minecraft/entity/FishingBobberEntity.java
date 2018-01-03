@@ -25,6 +25,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.loot.LootContext;
@@ -265,7 +266,7 @@ public class FishingBobberEntity extends Entity {
     private void checkCollision() {
         Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
         Vec3d vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        HitResult hitResult = this.world.rayTrace(vec3d, vec3d2, false, true, false);
+        HitResult hitResult = this.world.rayTrace(vec3d, vec3d2, RayTraceFluidContext.NEVER, true, false);
         vec3d = new Vec3d(this.x, this.y, this.z);
         vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         if (hitResult != null) {
@@ -413,7 +414,11 @@ public class FishingBobberEntity extends Entity {
                 LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
                 builder.setLuck(this.luck + this.owner.getLuck());
 
-                for (ItemStack itemStack : this.world.getLootTables().get(BuiltInLootTables.FISHING_GAMEPLAY).getRandomItems(this.random, builder.build())) {
+                for (ItemStack itemStack : this.world
+                    .getServer()
+                    .getLootTables()
+                    .get(BuiltInLootTables.FISHING_GAMEPLAY)
+                    .getRandomItems(this.random, builder.build())) {
                     ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, itemStack);
                     double d = this.owner.x - this.x;
                     double e = this.owner.y - this.y;

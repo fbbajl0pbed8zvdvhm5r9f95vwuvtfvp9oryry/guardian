@@ -315,7 +315,7 @@ public class PistonBaseBlock extends FacingBlock {
         }
 
         for (BlockPos blockPos6 : set) {
-            world.setBlockState(blockPos6, Blocks.AIR.defaultState(), 18);
+            world.setBlockState(blockPos6, Blocks.AIR.defaultState(), 2);
         }
 
         for (int m = list3.size() - 1; m >= 0; m--) {

@@ -70,7 +70,6 @@ public final class WorldSettings {
         return this.allowCommands;
     }
 
-    @Environment(EnvType.SERVER)
     public static GameMode getGameMode(int i) {
         return GameMode.byId(i);
     }

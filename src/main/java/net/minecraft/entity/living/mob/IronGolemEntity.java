@@ -261,7 +261,7 @@ public class IronGolemEntity extends GolemEntity {
     @Override
     public void die(DamageSource damageSource) {
         if (!this.isPlayerCreated() && this.attackingPlayer != null && this.village != null) {
-            this.village.updateReputation(this.attackingPlayer.getName(), -5);
+            this.village.updateReputation(this.attackingPlayer.getGameProfile().getName(), -5);
         }
 
         super.die(damageSource);

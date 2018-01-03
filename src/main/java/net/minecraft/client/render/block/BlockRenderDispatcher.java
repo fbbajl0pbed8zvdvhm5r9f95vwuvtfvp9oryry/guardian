@@ -41,10 +41,8 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         if (blockState.getRenderType() == RenderType.MODEL) {
             BakedModel bakedModel = this.modelShaper.getModel(blockState);
             long l = MathHelper.hashCode(blockPos);
-            this.random.setSeed(l);
-            BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, this.random).build();
-            this.random.setSeed(l);
-            this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true, this.random);
+            BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, this.random, l).build();
+            this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true, this.random, l);
         }
     }
 
@@ -57,8 +55,8 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
 
             switch (renderType) {
                 case MODEL:
-                    random.setSeed(MathHelper.hashCode(blockPos));
-                    return this.modelRenderer.render(worldView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true, random);
+                    return this.modelRenderer
+                        .render(worldView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true, random, MathHelper.hashCode(blockPos));
                 case ENTITYBLOCK_ANIMATED:
                     return false;
                 case LIQUID:

@@ -82,6 +82,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.unmapped.C_0029341;
+import net.minecraft.unmapped.C_0949143;
 import net.minecraft.unmapped.C_1104906;
 import net.minecraft.unmapped.C_3668844;
 import net.minecraft.unmapped.C_3989423;
@@ -93,8 +94,10 @@ import net.minecraft.unmapped.C_6106848;
 import net.minecraft.unmapped.C_6120550;
 import net.minecraft.unmapped.C_6267884;
 import net.minecraft.unmapped.C_6797747;
+import net.minecraft.unmapped.C_6984930;
 import net.minecraft.unmapped.C_7316932;
 import net.minecraft.unmapped.C_7347232;
+import net.minecraft.unmapped.C_8280138;
 import net.minecraft.unmapped.C_9441909;
 import net.minecraft.unmapped.C_9548373;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
@@ -184,10 +187,13 @@ public class DataFixes {
         dataFixerUpper.register(References.BLOCK_ENTITY, new C_9548373(1451));
         dataFixerUpper.register(References.f_7725569, new C_7347232(1451));
         dataFixerUpper.register(References.ENTITY, new C_6120550(1456));
+        dataFixerUpper.register(References.ENTITY, new C_8280138(1458));
+        dataFixerUpper.register(References.f_0969557, new C_6984930(1458));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new C_0949143(1458));
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(1457);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(1459);
         WorldData.registerSchema(dataFixerUpper);
         ServerPlayerEntity.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);

@@ -25,7 +25,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -37,6 +36,7 @@ import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.ItemBlockEntityTagFix;
@@ -412,28 +412,19 @@ public final class ItemStack {
         this.nbt = nbtCompound;
     }
 
-    public String getHoverName() {
+    public Text getHoverName() {
         NbtCompound nbtCompound = this.getNbt("display");
-        if (nbtCompound != null) {
-            if (nbtCompound.contains("Name", 8)) {
-                return nbtCompound.getString("Name");
-            }
+        return nbtCompound != null && nbtCompound.contains("Name", 8) ? Text.Serializer.fromJson(nbtCompound.getString("Name")) : this.getItem().getName(this);
+    }
 
-            if (nbtCompound.contains("LocName", 8)) {
-                return I18n.translate(nbtCompound.getString("LocName"));
-            }
+    public ItemStack setHoverName(@Nullable Text text) {
+        NbtCompound nbtCompound = this.getOrCreateNbt("display");
+        if (text != null) {
+            nbtCompound.putString("Name", Text.Serializer.toJson(text));
+        } else {
+            nbtCompound.remove("Name");
         }
 
-        return this.getItem().getName(this);
-    }
-
-    public ItemStack setLocalizedName(String string) {
-        this.getOrCreateNbt("display").putString("LocName", string);
-        return this;
-    }
-
-    public ItemStack setHoverName(String string) {
-        this.getOrCreateNbt("display").putString("Name", string);
         return this;
     }
 
@@ -457,19 +448,18 @@ public final class ItemStack {
     }
 
     @Environment(EnvType.CLIENT)
-    public List<String> getTooltip(@Nullable PlayerEntity playerEntity, TooltipFlag tooltipFlag) {
-        List<String> list = Lists.newArrayList();
-        String string = this.getHoverName();
+    public List<Text> getTooltip(@Nullable PlayerEntity playerEntity, TooltipFlag tooltipFlag) {
+        List<Text> list = Lists.newArrayList();
+        Text text = this.getHoverName().copy();
         if (this.hasCustomHoverName()) {
-            string = Formatting.ITALIC + string;
+            text.getStyle().setItalic(true);
         }
 
-        String var19 = string + Formatting.RESET;
+        list.add(text);
         if (!tooltipFlag.isAdvanced() && !this.hasCustomHoverName() && this.item == Items.FILLED_MAP) {
-            var19 = var19 + " #" + FilledMapItem.getMapId(this);
+            list.add(new LiteralText("#" + FilledMapItem.getMapId(this)));
         }
 
-        list.add(var19);
         int i = 0;
         if (this.hasNbt() && this.nbt.contains("HideFlags", 99)) {
             i = this.nbt.getInt("HideFlags");
@@ -498,9 +488,11 @@ public final class ItemStack {
                 NbtCompound nbtCompound2 = this.nbt.getCompound("display");
                 if (nbtCompound2.contains("color", 3)) {
                     if (tooltipFlag.isAdvanced()) {
-                        list.add(I18n.translate("item.color", String.format("#%06X", nbtCompound2.getInt("color"))));
+                        list.add(new TranslatableText("item.color", String.format("#%06X", nbtCompound2.getInt("color"))));
                     } else {
-                        list.add(Formatting.ITALIC + I18n.translate("item.dyed"));
+                        TranslatableText translatableText = new TranslatableText("item.dyed");
+                        translatableText.getStyle().setItalic(true);
+                        list.add(translatableText);
                     }
                 }
 
@@ -508,7 +500,10 @@ public final class ItemStack {
                     NbtList nbtList2 = nbtCompound2.getList("Lore", 8);
                     if (!nbtList2.isEmpty()) {
                         for (int m = 0; m < nbtList2.size(); m++) {
-                            list.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + nbtList2.getString(m));
+                            Text text2 = new LiteralText(nbtList2.getString(m));
+                            text2.getStyle().setItalic(true);
+                            text2.getStyle().setColor(Formatting.DARK_PURPLE);
+                            list.add(text2);
                         }
                     }
                 }
@@ -518,8 +513,8 @@ public final class ItemStack {
         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
             Multimap<String, AttributeModifier> multimap = this.getAttributeModifiers(equipmentSlot);
             if (!multimap.isEmpty() && (i & 2) == 0) {
-                list.add("");
-                list.add(I18n.translate("item.modifiers." + equipmentSlot.getKey()));
+                list.add(new LiteralText(""));
+                list.add(new TranslatableText("item.modifiers." + equipmentSlot.getKey()));
 
                 for (Entry<String, AttributeModifier> entry : multimap.entries()) {
                     AttributeModifier attributeModifier = entry.getValue();
@@ -545,56 +540,56 @@ public final class ItemStack {
 
                     if (bl) {
                         list.add(
-                            " "
-                                + I18n.translate(
-                                    "attribute.modifier.equals." + attributeModifier.getOperation(),
-                                    MODIFIER_FORMAT.format(f),
-                                    I18n.translate("attribute.name." + entry.getKey())
+                            new LiteralText(" ")
+                                .append(
+                                    new TranslatableText(
+                                        "attribute.modifier.equals." + attributeModifier.getOperation(),
+                                        MODIFIER_FORMAT.format(f),
+                                        new TranslatableText("attribute.name." + entry.getKey())
+                                    )
                                 )
                         );
                     } else if (d > 0.0) {
-                        list.add(
-                            Formatting.BLUE
-                                + " "
-                                + I18n.translate(
-                                    "attribute.modifier.plus." + attributeModifier.getOperation(),
-                                    MODIFIER_FORMAT.format(f),
-                                    I18n.translate("attribute.name." + entry.getKey())
-                                )
+                        Text text3 = new TranslatableText(
+                            "attribute.modifier.plus." + attributeModifier.getOperation(),
+                            MODIFIER_FORMAT.format(f),
+                            new TranslatableText("attribute.name." + entry.getKey())
                         );
+                        text3.getStyle().setColor(Formatting.BLUE);
+                        list.add(text3);
                     } else if (d < 0.0) {
                         f *= -1.0;
-                        list.add(
-                            Formatting.RED
-                                + " "
-                                + I18n.translate(
-                                    "attribute.modifier.take." + attributeModifier.getOperation(),
-                                    MODIFIER_FORMAT.format(f),
-                                    I18n.translate("attribute.name." + entry.getKey())
-                                )
+                        Text text4 = new TranslatableText(
+                            "attribute.modifier.take." + attributeModifier.getOperation(),
+                            MODIFIER_FORMAT.format(f),
+                            new TranslatableText("attribute.name." + entry.getKey())
                         );
+                        text4.getStyle().setColor(Formatting.RED);
+                        list.add(text4);
                     }
                 }
             }
         }
 
         if (this.hasNbt() && this.getNbt().getBoolean("Unbreakable") && (i & 4) == 0) {
-            list.add(Formatting.BLUE + I18n.translate("item.unbreakable"));
+            Text text5 = new TranslatableText("item.unbreakable");
+            text5.getStyle().setColor(Formatting.BLUE);
+            list.add(text5);
         }
 
         if (this.hasNbt() && this.nbt.contains("CanDestroy", 9) && (i & 8) == 0) {
             NbtList nbtList3 = this.nbt.getList("CanDestroy", 8);
             if (!nbtList3.isEmpty()) {
-                list.add("");
-                list.add(Formatting.GRAY + I18n.translate("item.canBreak"));
+                list.add(new LiteralText(""));
+                Text text6 = new TranslatableText("item.canBreak");
+                text6.getStyle().setColor(Formatting.GRAY);
+                list.add(text6);
 
                 for (int n = 0; n < nbtList3.size(); n++) {
                     Block block = Block.byKey(nbtList3.getString(n));
-                    if (block != null) {
-                        list.add(Formatting.DARK_GRAY + block.getName());
-                    } else {
-                        list.add(Formatting.DARK_GRAY + "missingno");
-                    }
+                    Text text7 = block != null ? block.getName() : new LiteralText("missingno");
+                    text7.getStyle().setColor(Formatting.DARK_GRAY);
+                    list.add(text7);
                 }
             }
         }
@@ -602,28 +597,32 @@ public final class ItemStack {
         if (this.hasNbt() && this.nbt.contains("CanPlaceOn", 9) && (i & 16) == 0) {
             NbtList nbtList4 = this.nbt.getList("CanPlaceOn", 8);
             if (!nbtList4.isEmpty()) {
-                list.add("");
-                list.add(Formatting.GRAY + I18n.translate("item.canPlace"));
+                list.add(new LiteralText(""));
+                Text text8 = new TranslatableText("item.canPlace");
+                text8.getStyle().setColor(Formatting.GRAY);
+                list.add(text8);
 
                 for (int o = 0; o < nbtList4.size(); o++) {
                     Block block2 = Block.byKey(nbtList4.getString(o));
-                    if (block2 != null) {
-                        list.add(Formatting.DARK_GRAY + block2.getName());
-                    } else {
-                        list.add(Formatting.DARK_GRAY + "missingno");
-                    }
+                    Text text9 = block2 != null ? block2.getName() : new LiteralText("missingno");
+                    text9.getStyle().setColor(Formatting.DARK_GRAY);
+                    list.add(text9);
                 }
             }
         }
 
         if (tooltipFlag.isAdvanced()) {
             if (this.isDamaged()) {
-                list.add(I18n.translate("item.durability", this.getMaxDamage() - this.getDamage(), this.getMaxDamage()));
+                list.add(new TranslatableText("item.durability", this.getMaxDamage() - this.getDamage(), this.getMaxDamage()));
             }
 
-            list.add(Formatting.DARK_GRAY + Item.REGISTRY.getKey(this.item).toString());
+            Text text10 = new LiteralText(Item.REGISTRY.getKey(this.item).toString());
+            text10.getStyle().setColor(Formatting.DARK_GRAY);
+            list.add(text10);
             if (this.hasNbt()) {
-                list.add(Formatting.DARK_GRAY + I18n.translate("item.nbt_tags", this.getNbt().getKeys().size()));
+                Text text11 = new TranslatableText("item.nbt_tags", this.getNbt().getKeys().size());
+                text11.getStyle().setColor(Formatting.DARK_GRAY);
+                list.add(text11);
             }
         }
 
@@ -725,19 +724,19 @@ public final class ItemStack {
     }
 
     public Text getDisplayName() {
-        LiteralText literalText = new LiteralText(this.getHoverName());
+        Text text = this.getHoverName();
         if (this.hasCustomHoverName()) {
-            literalText.getStyle().setItalic(true);
+            text.getStyle().setItalic(true);
         }
 
-        Text text = TextUtils.wrapInSquareBrackets(literalText);
+        Text text2 = TextUtils.wrapInSquareBrackets(text);
         if (!this.cachedIsEmpty) {
             NbtCompound nbtCompound = this.writeNbt(new NbtCompound());
-            text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new LiteralText(nbtCompound.toString())));
-            text.getStyle().setColor(this.getRarity().formatting);
+            text2.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new LiteralText(nbtCompound.toString())));
+            text2.getStyle().setColor(this.getRarity().formatting);
         }
 
-        return text;
+        return text2;
     }
 
     public boolean hasMineBlockOverride(Block block) {

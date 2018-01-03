@@ -57,7 +57,7 @@ public class RepeaterBlock extends DiodeBlock {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction.getAxis() != blockState.get(FACING).getAxis()
+        return !world.isClient && direction.getAxis() != blockState.get(FACING).getAxis()
             ? blockState.set(LOCKED, this.isLocked(world, blockPos, blockState))
             : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }

@@ -109,7 +109,7 @@ public class Scoreboard {
     }
 
     public Collection<String> getScoreOwners() {
-        return this.scores.keySet();
+        return Lists.newArrayList(this.scores.keySet());
     }
 
     public void removeScore(String string, @Nullable ScoreboardObjective scoreboardObjective) {

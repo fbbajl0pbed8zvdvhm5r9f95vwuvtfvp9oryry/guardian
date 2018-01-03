@@ -43,7 +43,7 @@ public class StandingBannerBlock extends BannerBlock {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction == Direction.DOWN && !blockState.getOutlineShape(world, blockPos)
+        return direction == Direction.DOWN && !blockState.canSurvive(world, blockPos)
             ? Blocks.AIR.defaultState()
             : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
@@ -56,11 +56,6 @@ public class StandingBannerBlock extends BannerBlock {
     @Override
     public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         return blockState.set(ROTATION, blockMirror.apply(blockState.get(ROTATION), 16));
-    }
-
-    @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return FaceShape.UNDEFINED;
     }
 
     @Override

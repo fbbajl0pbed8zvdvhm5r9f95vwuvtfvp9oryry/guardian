@@ -16,6 +16,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.potion.BrewingRecipes;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -32,21 +34,27 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     private int timer;
     private boolean[] hasPotion;
     private Item ingredient;
-    private String customName;
+    private Text customName;
     private int fuel;
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : "container.brewing";
+    public Text getName() {
+        return this.customName != null ? this.customName : new TranslatableText("container.brewing");
     }
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && !this.customName.isEmpty();
+        return this.customName != null;
     }
 
-    public void setCustomName(String string) {
-        this.customName = string;
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return this.customName;
+    }
+
+    public void setCustomName(@Nullable Text text) {
+        this.customName = text;
     }
 
     @Override
@@ -180,7 +188,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         InventoryHelper.fromNbt(nbtCompound, this.inventory);
         this.timer = nbtCompound.getShort("BrewTime");
         if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = nbtCompound.getString("CustomName");
+            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
 
         this.fuel = nbtCompound.getByte("Fuel");
@@ -191,8 +199,8 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         super.writeNbt(nbtCompound);
         nbtCompound.putShort("BrewTime", (short)this.timer);
         InventoryHelper.toNbt(nbtCompound, this.inventory);
-        if (this.hasCustomName()) {
-            nbtCompound.putString("CustomName", this.customName);
+        if (this.customName != null) {
+            nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
         }
 
         nbtCompound.putByte("Fuel", (byte)this.fuel);

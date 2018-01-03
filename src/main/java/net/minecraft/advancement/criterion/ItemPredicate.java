@@ -1,15 +1,19 @@
 package net.minecraft.advancement.criterion;
 
+import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
@@ -141,6 +145,40 @@ public class ItemPredicate {
         }
     }
 
+    public JsonElement toJson() {
+        if (this == ANY) {
+            return JsonNull.INSTANCE;
+        }
+
+        JsonObject jsonObject = new JsonObject();
+        if (this.item != null) {
+            jsonObject.addProperty("item", Item.REGISTRY.getKey(this.item).toString());
+        }
+
+        if (this.tag != null) {
+            jsonObject.addProperty("tag", this.tag.getId().toString());
+        }
+
+        jsonObject.add("count", this.count.toJson());
+        jsonObject.add("durability", this.durability.toJson());
+        jsonObject.add("nbt", this.nbt.toJson());
+        if (this.enchantments.length > 0) {
+            JsonArray jsonArray = new JsonArray();
+
+            for (EnchantmentPredicate enchantmentPredicate : this.enchantments) {
+                jsonArray.add(enchantmentPredicate.toJson());
+            }
+
+            jsonObject.add("enchantments", jsonArray);
+        }
+
+        if (this.potion != null) {
+            jsonObject.addProperty("potion", Potion.REGISTRY.getKey(this.potion).toString());
+        }
+
+        return jsonObject;
+    }
+
     public static ItemPredicate[] fromJsonArray(@Nullable JsonElement jsonElement) {
         if (jsonElement != null && !jsonElement.isJsonNull()) {
             JsonArray jsonArray = JsonUtils.asJsonArray(jsonElement, "items");
@@ -153,6 +191,47 @@ public class ItemPredicate {
             return itemPredicates;
         } else {
             return new ItemPredicate[0];
+        }
+    }
+
+    public static class Builder {
+        private final List<EnchantmentPredicate> enchantments = Lists.newArrayList();
+        @Nullable
+        private Item item;
+        @Nullable
+        private Tag<Item> tag;
+        private NumberPredicate count = NumberPredicate.ANY;
+        private NumberPredicate durability = NumberPredicate.ANY;
+        @Nullable
+        private Potion potion;
+        private NbtPredicate nbt = NbtPredicate.ANY;
+
+        private Builder() {
+        }
+
+        public static ItemPredicate.Builder item() {
+            return new ItemPredicate.Builder();
+        }
+
+        public ItemPredicate.Builder of(ItemLike itemLike) {
+            this.item = itemLike.asItem();
+            return this;
+        }
+
+        public ItemPredicate.Builder of(Tag<Item> tag) {
+            this.tag = tag;
+            return this;
+        }
+
+        public ItemPredicate.Builder withCount(NumberPredicate numberPredicate) {
+            this.count = numberPredicate;
+            return this;
+        }
+
+        public ItemPredicate build() {
+            return new ItemPredicate(
+                this.tag, this.item, this.count, this.durability, this.enchantments.toArray(new EnchantmentPredicate[0]), this.potion, this.nbt
+            );
         }
     }
 }

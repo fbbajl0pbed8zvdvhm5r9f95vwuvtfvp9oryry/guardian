@@ -45,7 +45,7 @@ public class ChorusPlantBlock extends PipeBlock {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        if (!blockState.getOutlineShape(world, blockPos)) {
+        if (!blockState.canSurvive(world, blockPos)) {
             world.scheduleTick(blockPos, this, 1);
             return super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
         } else {
@@ -57,7 +57,7 @@ public class ChorusPlantBlock extends PipeBlock {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (!blockState.getOutlineShape(world, blockPos)) {
+        if (!blockState.canSurvive(world, blockPos)) {
             world.breakBlock(blockPos, true);
         }
     }

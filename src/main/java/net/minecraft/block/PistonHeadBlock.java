@@ -132,7 +132,7 @@ public class PistonHeadBlock extends FacingBlock {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction.getOpposite() == blockState.get(FACING) && !blockState.getOutlineShape(world, blockPos)
+        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(world, blockPos)
             ? Blocks.AIR.defaultState()
             : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }
@@ -145,7 +145,7 @@ public class PistonHeadBlock extends FacingBlock {
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (blockState.getOutlineShape(world, blockPos)) {
+        if (blockState.canSurvive(world, blockPos)) {
             BlockPos blockPos3 = blockPos.offset(blockState.get(FACING).getOpposite());
             world.getBlockState(blockPos3).neighborChanged(world, blockPos3, block, blockPos2);
         }

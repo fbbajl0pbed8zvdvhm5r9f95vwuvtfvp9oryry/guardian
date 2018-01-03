@@ -282,8 +282,8 @@ public class EntitySelectorOptions {
                 stringReader.expect('}');
                 if (!map.isEmpty()) {
                     entitySelectorParser.addPredicate(entity -> {
-                        Scoreboard scoreboard = entity.getServer().getWorld(0).getScoreboard();
-                        String stringx = entity instanceof ServerPlayerEntity ? entity.getName() : entity.getUuidString();
+                        Scoreboard scoreboard = entity.getServer().getScoreboard();
+                        String stringx = entity.getScoreboardName();
 
                         for (Entry<String, NumberPredicate> entry : map.entrySet()) {
                             ScoreboardObjective scoreboardObjective = scoreboard.getObjective(entry.getKey());

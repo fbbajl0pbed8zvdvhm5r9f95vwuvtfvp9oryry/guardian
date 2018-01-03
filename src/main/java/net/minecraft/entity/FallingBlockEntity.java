@@ -20,6 +20,7 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_9103438;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -28,6 +29,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public class FallingBlockEntity extends Entity {
@@ -119,7 +121,8 @@ public class FallingBlockEntity extends Entity {
                 boolean bl2 = bl && this.world.getBlockState(blockPos2).getMaterial() == Material.WATER;
                 double d = this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ;
                 if (bl && d > 1.0) {
-                    HitResult hitResult = this.world.rayTrace(new Vec3d(this.lastX, this.lastY, this.lastZ), new Vec3d(this.x, this.y, this.z), true);
+                    HitResult hitResult = this.world
+                        .rayTrace(new Vec3d(this.lastX, this.lastY, this.lastZ), new Vec3d(this.x, this.y, this.z), RayTraceFluidContext.SOURCE_ONLY);
                     if (hitResult != null && this.world.getBlockState(hitResult.getPos()).getMaterial() == Material.WATER) {
                         blockPos2 = hitResult.getPos();
                         bl2 = true;
@@ -192,7 +195,7 @@ public class FallingBlockEntity extends Entity {
             int i = MathHelper.ceil(f - 1.0F);
             if (i > 0) {
                 List<Entity> list = Lists.newArrayList(this.world.getEntities(this, this.getShape()));
-                boolean bl = Block.isAnvil(this.state.getBlock());
+                boolean bl = BlockTags.ANVIL.contains(this.state.getBlock());
                 DamageSource damageSource = bl ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
 
                 for (Entity entity : list) {
@@ -236,7 +239,7 @@ public class FallingBlockEntity extends Entity {
             this.hurtingEntities = nbtCompound.getBoolean("HurtEntities");
             this.fallHurtAmount = nbtCompound.getFloat("FallHurtAmount");
             this.maxFallHurt = nbtCompound.getInt("FallHurtMax");
-        } else if (Block.isAnvil(this.state.getBlock())) {
+        } else if (BlockTags.ANVIL.contains(this.state.getBlock())) {
             this.hurtingEntities = true;
         }
 

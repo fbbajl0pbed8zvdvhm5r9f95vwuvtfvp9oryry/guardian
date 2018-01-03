@@ -30,7 +30,7 @@ public class CactusBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (!blockState.getOutlineShape(world, blockPos)) {
+        if (!blockState.canSurvive(world, blockPos)) {
             world.breakBlock(blockPos, true);
         } else {
             BlockPos blockPos2 = blockPos.up();
@@ -78,7 +78,7 @@ public class CactusBlock extends Block {
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        if (!blockState.getOutlineShape(world, blockPos)) {
+        if (!blockState.canSurvive(world, blockPos)) {
             world.scheduleTick(blockPos, this, 1);
         }
 

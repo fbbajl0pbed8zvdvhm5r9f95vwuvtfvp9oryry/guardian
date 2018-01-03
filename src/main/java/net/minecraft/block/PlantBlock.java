@@ -30,12 +30,13 @@ public class PlantBlock extends Block {
     }
 
     protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.getBlock() == Blocks.GRASS_BLOCK || Block.isDirt(blockState.getBlock()) || blockState.getBlock() == Blocks.FARMLAND;
+        Block block = blockState.getBlock();
+        return block == Blocks.GRASS_BLOCK || block == Blocks.DIRT || block == Blocks.COARSE_DIRT || block == Blocks.PODZOL || block == Blocks.FARMLAND;
     }
 
     @Override
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return !blockState.getOutlineShape(world, blockPos)
+        return !blockState.canSurvive(world, blockPos)
             ? Blocks.AIR.defaultState()
             : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
     }

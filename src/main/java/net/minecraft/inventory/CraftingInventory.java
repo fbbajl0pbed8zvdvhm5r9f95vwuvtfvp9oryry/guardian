@@ -1,10 +1,10 @@
 package net.minecraft.inventory;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
@@ -48,8 +48,8 @@ public class CraftingInventory implements Inventory {
     }
 
     @Override
-    public String getName() {
-        return "container.crafting";
+    public Text getName() {
+        return new TranslatableText("container.crafting");
     }
 
     @Override
@@ -57,9 +57,10 @@ public class CraftingInventory implements Inventory {
         return false;
     }
 
+    @Nullable
     @Override
-    public Text getDisplayName() {
-        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
+    public Text getCustomName() {
+        return null;
     }
 
     @Override

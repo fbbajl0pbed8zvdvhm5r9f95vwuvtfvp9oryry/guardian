@@ -12,6 +12,7 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -46,6 +47,11 @@ public abstract class BannerBlock extends BlockWithBlockEntity {
     @Override
     public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.WHITE_BANNER;
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
     }
 
     @Override

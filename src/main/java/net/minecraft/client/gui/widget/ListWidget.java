@@ -318,13 +318,7 @@ public abstract class ListWidget extends AbstractContainerEventHandler {
             return false;
         }
 
-        if (d > 0.0) {
-            d = -1.0;
-        } else if (d < 0.0) {
-            d = 1.0;
-        }
-
-        this.scrollAmount = this.scrollAmount + d * this.entryHeight / 2.0;
+        this.scrollAmount = this.scrollAmount - d * this.entryHeight / 2.0;
         return true;
     }
 

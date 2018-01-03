@@ -14,10 +14,10 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.WorldData;
@@ -50,7 +50,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     @Override
     public List<WorldSaveInfo> getAll() throws WorldStorageException {
         if (!Files.isDirectory(this.dir)) {
-            throw new WorldStorageException(I18n.translate("selectWorld.load_folder_access"));
+            throw new WorldStorageException(new TranslatableText("selectWorld.load_folder_access").getString());
         }
 
         List<WorldSaveInfo> list = Lists.newArrayList();

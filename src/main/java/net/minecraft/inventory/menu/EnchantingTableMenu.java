@@ -21,11 +21,12 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class EnchantingTableMenu extends InventoryMenu {
-    public Inventory inventory = new SimpleInventory("Enchant", true, 2) {
+    public Inventory inventory = new SimpleInventory(new LiteralText("Enchant"), 2) {
         @Override
         public int getMaxStackSize() {
             return 64;

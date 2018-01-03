@@ -1,7 +1,7 @@
 package net.minecraft.block.state.property;
 
-import com.google.common.base.Optional;
 import java.util.Collection;
+import java.util.Optional;
 
 public interface Property<T extends Comparable<T>> {
     String getName();

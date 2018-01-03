@@ -81,6 +81,5 @@
     entities: [],
     palette: [
         "minecraft:coal_ore"
-    ],
-    version: 1
+    ]
 }

@@ -2,7 +2,7 @@ package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -59,13 +59,13 @@ public class DataCommand {
                                         )
                                     )
                                     .then(
-                                        CommandManager.argument("scale", FloatArgumentType.floatArg())
+                                        CommandManager.argument("scale", DoubleArgumentType.doubleArg())
                                             .executes(
                                                 commandContext -> getScaled(
                                                     commandContext.getSource(),
                                                     dataSource.get(commandContext),
                                                     NbtPathArgument.getNbtPath(commandContext, "path"),
-                                                    FloatArgumentType.getFloat(commandContext, "scale")
+                                                    DoubleArgumentType.getDouble(commandContext, "scale")
                                                 )
                                             )
                                     )

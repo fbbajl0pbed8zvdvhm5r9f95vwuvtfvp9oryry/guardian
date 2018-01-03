@@ -44,6 +44,21 @@ public class LocalCoordinates implements Coordinates {
         return Vec2f.ZERO;
     }
 
+    @Override
+    public boolean isXRelative() {
+        return true;
+    }
+
+    @Override
+    public boolean isYRelative() {
+        return true;
+    }
+
+    @Override
+    public boolean isZRelative() {
+        return true;
+    }
+
     public static LocalCoordinates parse(StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
         double d = parseDouble(stringReader, i);

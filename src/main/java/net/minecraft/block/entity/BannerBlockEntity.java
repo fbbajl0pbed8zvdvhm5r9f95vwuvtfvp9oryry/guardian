@@ -15,12 +15,11 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
-    private String customName;
+    private Text customName;
     private DyeColor baseColor = DyeColor.WHITE;
     private NbtList patternsNbt;
     private boolean hasPatternData;
@@ -51,18 +50,19 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : "banner";
+    public Text getName() {
+        return this.customName != null ? this.customName : new LiteralText("banner");
     }
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && !this.customName.isEmpty();
+        return this.customName != null;
     }
 
+    @Nullable
     @Override
-    public Text getDisplayName() {
-        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
+    public Text getCustomName() {
+        return this.customName;
     }
 
     @Override
@@ -72,8 +72,8 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
             nbtCompound.put("Patterns", this.patternsNbt);
         }
 
-        if (this.hasCustomName()) {
-            nbtCompound.putString("CustomName", this.customName);
+        if (this.customName != null) {
+            nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
         }
 
         return nbtCompound;
@@ -83,7 +83,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = nbtCompound.getString("CustomName");
+            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
 
         if (this.hasWorld()) {
@@ -188,8 +188,8 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
             itemStack.getOrCreateNbt("BlockEntityTag").put("Patterns", this.patternsNbt.copy());
         }
 
-        if (this.hasCustomName()) {
-            itemStack.setHoverName(this.getName());
+        if (this.customName != null) {
+            itemStack.setHoverName(this.customName);
         }
 
         return itemStack;

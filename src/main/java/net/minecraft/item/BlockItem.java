@@ -15,6 +15,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionResult;
@@ -79,7 +80,7 @@ public class BlockItem extends Item {
     }
 
     protected boolean canPlace(BlockPlaceContext blockPlaceContext, BlockState blockState) {
-        return blockState.getOutlineShape(blockPlaceContext.getWorld(), blockPlaceContext.getPos())
+        return blockState.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())
             && blockPlaceContext.getWorld().canBuildIn(blockState, blockPlaceContext.getPos());
     }
 
@@ -137,7 +138,7 @@ public class BlockItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         super.addHoverText(itemStack, world, list, tooltipFlag);
         this.block.addHoverText(itemStack, world, list, tooltipFlag);
     }

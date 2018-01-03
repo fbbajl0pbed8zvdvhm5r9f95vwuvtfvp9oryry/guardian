@@ -1,13 +1,13 @@
 package net.minecraft.block.entity;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.EnchantingTableMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Tickable;
@@ -25,13 +25,13 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
     public float lastPageRotation;
     public float rotation;
     private static final Random RANDOM = new Random();
-    private String customName;
+    private Text customName;
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         if (this.hasCustomName()) {
-            nbtCompound.putString("CustomName", this.customName);
+            nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
         }
 
         return nbtCompound;
@@ -41,7 +41,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = nbtCompound.getString("CustomName");
+            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
     }
 
@@ -105,22 +105,23 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
     }
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : "container.enchant";
+    public Text getName() {
+        return this.customName != null ? this.customName : new TranslatableText("container.enchant");
     }
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && !this.customName.isEmpty();
+        return this.customName != null;
     }
 
-    public void setCustomName(String string) {
-        this.customName = string;
+    public void setCustomName(@Nullable Text text) {
+        this.customName = text;
     }
 
+    @Nullable
     @Override
-    public Text getDisplayName() {
-        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
+    public Text getCustomName() {
+        return this.customName;
     }
 
     @Override

@@ -93,7 +93,12 @@ public class SavedMapData extends SavedData {
             if (!holder2.player.removed && (holder2.player.inventory.contains(itemStack) || itemStack.isInItemFrame())) {
                 if (!itemStack.isInItemFrame() && holder2.player.dimension == this.dimension && this.trackingPosition) {
                     this.addDecoration(
-                        MapDecoration.Type.PLAYER, holder2.player.world, holder2.player.getName(), holder2.player.x, holder2.player.z, holder2.player.yaw
+                        MapDecoration.Type.PLAYER,
+                        holder2.player.world,
+                        holder2.player.getName().getString(),
+                        holder2.player.x,
+                        holder2.player.z,
+                        holder2.player.yaw
                     );
                 }
             } else {

@@ -1,7 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
-import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -49,6 +49,7 @@ import net.minecraft.server.UserConverter;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.EntitySlotFix;
@@ -57,7 +58,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
-public abstract class HorseBaseEntity extends AnimalEntity implements InventoryListener, JumpingMount {
+public abstract class HorseBaseEntity extends AnimalEntity implements JumpingMount, InventoryListener {
     private static final Predicate<Entity> BREED_FILTER = new Predicate<Entity>() {
         public boolean apply(@Nullable Entity entity) {
             return entity instanceof HorseBaseEntity && ((HorseBaseEntity)entity).isBred();
@@ -110,7 +111,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(HORSE_FLAGS, (byte)0);
-        this.syncedData.register(OWNER, Optional.absent());
+        this.syncedData.register(OWNER, Optional.empty());
     }
 
     protected boolean getHorseFlag(int i) {
@@ -132,11 +133,11 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     @Nullable
     public UUID getOwnerUuid() {
-        return this.syncedData.get(OWNER).orNull();
+        return this.syncedData.get(OWNER).orElse(null);
     }
 
     public void setOwnerName(@Nullable UUID uUID) {
-        this.syncedData.set(OWNER, Optional.fromNullable(uUID));
+        this.syncedData.set(OWNER, Optional.ofNullable(uUID));
     }
 
     public float getSize() {
@@ -274,8 +275,8 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     protected void updateInventory() {
         AnimalInventory animalInventory = this.inventory;
-        this.inventory = new AnimalInventory("HorseChest", this.getInventorySize());
-        this.inventory.setCustomName(this.getName());
+        this.inventory = new AnimalInventory(new LiteralText("HorseChest"), this.getInventorySize());
+        this.inventory.setCustomName(this.getCustomName());
         if (animalInventory != null) {
             animalInventory.removeListener(this);
             int i = Math.min(animalInventory.getSize(), this.inventory.getSize());
@@ -423,7 +424,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     public void openInventory(PlayerEntity playerEntity) {
         if (!this.world.isClient && (!this.hasPassengers() || this.hasPassenger(playerEntity)) && this.isTame()) {
-            this.inventory.setCustomName(this.getName());
+            this.inventory.setCustomName(this.getCustomName());
             playerEntity.openHorseMenu(this, this.inventory);
         }
     }

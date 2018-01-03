@@ -1,6 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
-import com.google.common.base.Optional;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -37,7 +37,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(TAMEABLE_FLAGS, (byte)0);
-        this.syncedData.register(OWNER_UUID, Optional.absent());
+        this.syncedData.register(OWNER_UUID, Optional.empty());
     }
 
     @Override
@@ -153,11 +153,11 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     @Nullable
     @Override
     public UUID getOwnerUuid() {
-        return this.syncedData.get(OWNER_UUID).orNull();
+        return this.syncedData.get(OWNER_UUID).orElse(null);
     }
 
     public void setOwnerUuid(@Nullable UUID uUID) {
-        this.syncedData.set(OWNER_UUID, Optional.fromNullable(uUID));
+        this.syncedData.set(OWNER_UUID, Optional.ofNullable(uUID));
     }
 
     public void setOwner(PlayerEntity playerEntity) {

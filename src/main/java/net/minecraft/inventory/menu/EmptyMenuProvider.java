@@ -1,5 +1,6 @@
 package net.minecraft.inventory.menu;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -22,13 +23,13 @@ public class EmptyMenuProvider implements MenuProvider {
     }
 
     @Override
-    public String getName() {
-        return this.name.getString();
+    public Text getName() {
+        return this.name;
     }
 
     @Override
     public boolean hasCustomName() {
-        return true;
+        return false;
     }
 
     @Override
@@ -36,8 +37,9 @@ public class EmptyMenuProvider implements MenuProvider {
         return this.type;
     }
 
+    @Nullable
     @Override
-    public Text getDisplayName() {
+    public Text getCustomName() {
         return this.name;
     }
 }

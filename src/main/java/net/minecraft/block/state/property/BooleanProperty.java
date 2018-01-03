@@ -1,8 +1,8 @@
 package net.minecraft.block.state.property;
 
-import com.google.common.base.Optional;
 import com.google.common.collect.ImmutableSet;
 import java.util.Collection;
+import java.util.Optional;
 
 public class BooleanProperty extends AbstractProperty<Boolean> {
     private final ImmutableSet<Boolean> values = ImmutableSet.of(true, false);
@@ -22,7 +22,7 @@ public class BooleanProperty extends AbstractProperty<Boolean> {
 
     @Override
     public Optional<Boolean> getValue(String string) {
-        return !"true".equals(string) && !"false".equals(string) ? Optional.absent() : Optional.of(Boolean.valueOf(string));
+        return !"true".equals(string) && !"false".equals(string) ? Optional.empty() : Optional.of(Boolean.valueOf(string));
     }
 
     public String getName(Boolean boolean_) {

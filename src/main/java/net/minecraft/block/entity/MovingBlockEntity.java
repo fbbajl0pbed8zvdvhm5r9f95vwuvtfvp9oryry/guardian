@@ -25,6 +25,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 public class MovingBlockEntity extends BlockEntity implements Tickable {
+    private BlockState movedState;
     private Direction facing;
     private boolean extending;
     private boolean source;
@@ -40,7 +41,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     }
 
     public MovingBlockEntity(BlockState blockState, Direction direction, boolean bl, boolean bl2) {
-        this.blockState = blockState;
+        this.movedState = blockState;
         this.facing = direction;
         this.extending = bl;
         this.source = bl2;
@@ -95,9 +96,9 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         return !this.isExtending() && this.isSource()
             ? Blocks.PISTON_HEAD
                 .defaultState()
-                .set(PistonHeadBlock.TYPE, this.blockState.getBlock() == Blocks.STICKY_PISTON ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT)
-                .set(PistonHeadBlock.FACING, this.blockState.get(PistonBaseBlock.FACING))
-            : this.blockState;
+                .set(PistonHeadBlock.TYPE, this.movedState.getBlock() == Blocks.STICKY_PISTON ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT)
+                .set(PistonHeadBlock.FACING, this.movedState.get(PistonBaseBlock.FACING))
+            : this.movedState;
     }
 
     private void moveEntities(float f) {
@@ -109,7 +110,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
             Box box = this.moveBox(this.getBounds(list));
             List<Entity> list2 = this.world.getEntities(null, this.getMovementArea(box, direction, d).union(box));
             if (!list2.isEmpty()) {
-                boolean bl = this.blockState.getBlock() == Blocks.SLIME;
+                boolean bl = this.movedState.getBlock() == Blocks.SLIME;
 
                 for (int i = 0; i < list2.size(); i++) {
                     Entity entity = list2.get(i);
@@ -247,6 +248,10 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         return direction.getAxisDirection() == Direction.AxisDirection.POSITIVE ? box.maxZ - box2.minZ : box2.maxZ - box.minZ;
     }
 
+    public BlockState getMovedState() {
+        return this.movedState;
+    }
+
     public void finish() {
         if (this.lastProgress < 1.0F && this.world != null) {
             this.progress = 1.0F;
@@ -255,11 +260,11 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
             this.markRemoved();
             if (this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
                 if (this.source) {
-                    this.blockState = Blocks.AIR.defaultState();
+                    this.movedState = Blocks.AIR.defaultState();
                 }
 
-                this.world.setBlockState(this.pos, this.blockState, 3);
-                this.world.neighborChanged(this.pos, this.blockState.getBlock(), this.pos);
+                this.world.setBlockState(this.pos, this.movedState, 3);
+                this.world.neighborChanged(this.pos, this.movedState.getBlock(), this.pos);
             }
         }
     }
@@ -270,11 +275,11 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         if (this.lastProgress >= 1.0F) {
             this.world.removeBlockEntity(this.pos);
             this.markRemoved();
-            if (this.blockState != null && this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
-                BlockState blockState = Block.updateFromNeighborShapes(this.blockState, this.world, this.pos);
+            if (this.movedState != null && this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
+                BlockState blockState = Block.updateFromNeighborShapes(this.movedState, this.world, this.pos);
                 if (blockState.isAir()) {
-                    this.world.setBlockState(this.pos, this.blockState, 20);
-                    Block.updateOrBreak(this.blockState, blockState, this.world, this.pos, 3);
+                    this.world.setBlockState(this.pos, this.movedState, 20);
+                    Block.updateOrBreak(this.movedState, blockState, this.world, this.pos, 3);
                 } else {
                     this.world.setBlockState(this.pos, blockState, 3);
                     this.world.neighborChanged(this.pos, blockState.getBlock(), this.pos);
@@ -297,7 +302,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
-        this.blockState = NbtUtils.readBlockState(nbtCompound.getCompound("blockState"));
+        this.movedState = NbtUtils.readBlockState(nbtCompound.getCompound("blockState"));
         this.facing = Direction.byId(nbtCompound.getInt("facing"));
         this.progress = nbtCompound.getFloat("progress");
         this.lastProgress = this.progress;
@@ -308,7 +313,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        nbtCompound.put("blockState", NbtUtils.writeBlockState(new NbtCompound(), this.blockState));
+        nbtCompound.put("blockState", NbtUtils.writeBlockState(new NbtCompound(), this.movedState));
         nbtCompound.putInt("facing", this.facing.getId());
         nbtCompound.putFloat("progress", this.lastProgress);
         nbtCompound.putBoolean("extending", this.extending);
@@ -319,7 +324,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     public VoxelShape getCollisionShape(WorldView worldView, BlockPos blockPos) {
         VoxelShape voxelShape;
         if (!this.extending && this.source) {
-            voxelShape = this.blockState.set(PistonBaseBlock.EXTENDED, true).getCollisionShape(worldView, blockPos);
+            voxelShape = this.movedState.set(PistonBaseBlock.EXTENDED, true).getCollisionShape(worldView, blockPos);
         } else {
             voxelShape = VoxelShapes.empty();
         }
@@ -336,7 +341,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
                 .set(PistonHeadBlock.FACING, this.facing)
                 .set(PistonHeadBlock.SHORT, this.extending != 1.0F - this.progress < 0.25F);
         } else {
-            blockState = this.blockState;
+            blockState = this.movedState;
         }
 
         float f = this.getAmountExtended(this.progress);

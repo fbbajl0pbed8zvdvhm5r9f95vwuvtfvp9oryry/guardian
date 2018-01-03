@@ -74,7 +74,7 @@ public class DoorBlock extends Block {
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
         DoorBlock.Half half = blockState.get(HALF);
         if (direction.getAxis() != Direction.Axis.Y || half == DoorBlock.Half.LOWER != (direction == Direction.UP)) {
-            return half == DoorBlock.Half.LOWER && direction == Direction.DOWN && !blockState.getOutlineShape(world, blockPos)
+            return half == DoorBlock.Half.LOWER && direction == Direction.DOWN && !blockState.canSurvive(world, blockPos)
                 ? Blocks.AIR.defaultState()
                 : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
         } else {

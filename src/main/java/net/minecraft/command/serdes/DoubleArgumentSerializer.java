@@ -1,5 +1,6 @@
 package net.minecraft.command.serdes;
 
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import net.minecraft.network.PacketByteBuf;
 
@@ -22,6 +23,16 @@ public class DoubleArgumentSerializer implements ArgumentSerializer<DoubleArgume
         double d = BrigadierArgumentSerializers.hasMin(b) ? packetByteBuf.readDouble() : -Double.MAX_VALUE;
         double e = BrigadierArgumentSerializers.hasMax(b) ? packetByteBuf.readDouble() : Double.MAX_VALUE;
         return DoubleArgumentType.doubleArg(d, e);
+    }
+
+    public void serialize(DoubleArgumentType doubleArgumentType, JsonObject jsonObject) {
+        if (doubleArgumentType.getMinimum() != -Double.MAX_VALUE) {
+            jsonObject.addProperty("min", doubleArgumentType.getMinimum());
+        }
+
+        if (doubleArgumentType.getMaximum() != Double.MAX_VALUE) {
+            jsonObject.addProperty("max", doubleArgumentType.getMaximum());
+        }
     }
 }
 

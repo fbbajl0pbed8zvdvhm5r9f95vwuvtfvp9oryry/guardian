@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.text.Text;
 import net.minecraft.world.World;
 
 public class AirItem extends Item {
@@ -21,7 +22,7 @@ public class AirItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         super.addHoverText(itemStack, world, list, tooltipFlag);
         this.air.addHoverText(itemStack, world, list, tooltipFlag);
     }

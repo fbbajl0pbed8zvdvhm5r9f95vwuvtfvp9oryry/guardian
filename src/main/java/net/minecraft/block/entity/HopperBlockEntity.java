@@ -23,6 +23,8 @@ import net.minecraft.inventory.menu.HopperMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -51,7 +53,7 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         }
 
         if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = nbtCompound.getString("CustomName");
+            this.setCustomName(Text.Serializer.fromJson(nbtCompound.getString("CustomName")));
         }
 
         this.transferCooldown = nbtCompound.getInt("TransferCooldown");
@@ -65,8 +67,9 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
         }
 
         nbtCompound.putInt("TransferCooldown", this.transferCooldown);
-        if (this.hasCustomName()) {
-            nbtCompound.putString("CustomName", this.customName);
+        Text text = this.getCustomName();
+        if (text != null) {
+            nbtCompound.putString("CustomName", Text.Serializer.toJson(text));
         }
 
         return nbtCompound;
@@ -93,8 +96,8 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     }
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : "container.hopper";
+    public Text getName() {
+        return this.customName != null ? this.customName : new TranslatableText("container.hopper");
     }
 
     @Override

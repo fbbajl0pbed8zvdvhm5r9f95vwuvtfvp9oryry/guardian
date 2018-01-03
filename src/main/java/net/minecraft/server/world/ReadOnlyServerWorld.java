@@ -59,9 +59,6 @@ public class ReadOnlyServerWorld extends ServerWorld {
     @Override
     public World load() {
         this.savedDataStorage = this.delegate.getSavedDataStorage();
-        this.scoreboard = this.delegate.getScoreboard();
-        this.lootTables = this.delegate.getLootTables();
-        this.advancements = this.delegate.getAdvancements();
         String string = SavedVillageData.getId(this.dimension);
         SavedVillageData savedVillageData = this.savedDataStorage.load(SavedVillageData.class, string);
         if (savedVillageData == null) {

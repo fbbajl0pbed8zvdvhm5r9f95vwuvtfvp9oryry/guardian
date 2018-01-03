@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -14,6 +15,12 @@ public class DoublePlantBlock extends BushBlock {
     public DoublePlantBlock(Material material, Block block) {
         super(material);
         this.base = block;
+    }
+
+    @Override
+    public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
+        boolean bl = super.canBeReplaced(blockState, blockPlaceContext);
+        return bl && blockPlaceContext.getItem().getItem() == this.asItem() ? false : bl;
     }
 
     @Override

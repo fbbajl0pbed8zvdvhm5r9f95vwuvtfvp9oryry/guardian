@@ -67,8 +67,6 @@ public class SavedScoreboardData extends SavedData {
                 team.setColor(Formatting.byName(nbtCompound.getString("TeamColor")));
             }
 
-            team.setPrefix(nbtCompound.getString("Prefix"));
-            team.setSuffix(nbtCompound.getString("Suffix"));
             if (nbtCompound.contains("AllowFriendlyFire", 99)) {
                 team.setAllowFriendlyFire(nbtCompound.getBoolean("AllowFriendlyFire"));
             }
@@ -158,8 +156,6 @@ public class SavedScoreboardData extends SavedData {
                 nbtCompound.putString("TeamColor", team.getColor().getName());
             }
 
-            nbtCompound.putString("Prefix", team.getPrefix());
-            nbtCompound.putString("Suffix", team.getSuffix());
             nbtCompound.putBoolean("AllowFriendlyFire", team.allowFriendlyFire());
             nbtCompound.putBoolean("SeeFriendlyInvisibles", team.showFriendlyInvisibles());
             nbtCompound.putString("NameTagVisibility", team.getNameTagVisibility().key);

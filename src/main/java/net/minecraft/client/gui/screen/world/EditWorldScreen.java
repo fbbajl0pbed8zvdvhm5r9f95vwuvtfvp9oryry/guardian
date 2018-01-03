@@ -12,8 +12,11 @@ import net.minecraft.client.gui.toast.ToastGui;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.commons.io.FileUtils;
@@ -59,7 +62,7 @@ public class EditWorldScreen extends Screen {
             @Override
             public void click(double d, double e) {
                 WorldStorageSource worldStorageSource = EditWorldScreen.this.minecraft.getWorldStorageSource();
-                EditWorldScreen.m_9348861(EditWorldScreen.this.worldName, worldStorageSource.makeBackup(EditWorldScreen.this.worldName));
+                EditWorldScreen.m_9348861(worldStorageSource, EditWorldScreen.this.worldName);
                 EditWorldScreen.this.minecraft.openScreen(EditWorldScreen.this.parent);
             }
         });
@@ -113,15 +116,28 @@ public class EditWorldScreen extends Screen {
         this.minecraft.openScreen(this.parent);
     }
 
-    public static void m_9348861(String string, long l) {
+    public static void m_9348861(WorldStorageSource worldStorageSource, String string) {
         ToastGui toastGui = Minecraft.getInstance().getToasts();
-        toastGui.add(
-            new SystemToast(
-                SystemToast.Type.f_5236324,
-                new TranslatableText("selectWorld.edit.backupCreated", string),
-                new TranslatableText("selectWorld.edit.backupSize", l / 1048576L)
-            )
-        );
+        long l = 0L;
+        IOException iOException = null;
+
+        try {
+            l = worldStorageSource.makeBackup(string);
+        } catch (IOException iOException2) {
+            iOException = iOException2;
+        }
+
+        Text text;
+        Text text2;
+        if (iOException != null) {
+            text = new TranslatableText("selectWorld.edit.backupFailed");
+            text2 = new LiteralText(iOException.getMessage());
+        } else {
+            text = new TranslatableText("selectWorld.edit.backupCreated", string);
+            text2 = new TranslatableText("selectWorld.edit.backupSize", MathHelper.ceil(l / 1048576.0));
+        }
+
+        toastGui.add(new SystemToast(SystemToast.Type.f_5236324, text, text2));
     }
 
     @Override

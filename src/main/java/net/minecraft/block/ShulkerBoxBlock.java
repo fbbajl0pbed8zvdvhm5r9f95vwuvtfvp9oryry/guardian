@@ -26,10 +26,11 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.TooltipFlag;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.Stats;
-import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -165,8 +166,8 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
                     ItemStack itemStack = new ItemStack(this);
                     itemStack.getOrCreateNbt().put("BlockEntityTag", ((ShulkerBoxBlockEntity)blockEntity).saveNbt(new NbtCompound()));
                     if (shulkerBoxBlockEntity.hasCustomName()) {
-                        itemStack.setHoverName(shulkerBoxBlockEntity.getName());
-                        shulkerBoxBlockEntity.setCustomName("");
+                        itemStack.setHoverName(shulkerBoxBlockEntity.getCustomName());
+                        shulkerBoxBlockEntity.setCustomName(null);
                     }
 
                     dropItem(world, blockPos, itemStack);
@@ -181,12 +182,12 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         super.addHoverText(itemStack, world, list, tooltipFlag);
         NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         if (nbtCompound != null) {
             if (nbtCompound.contains("LootTable", 8)) {
-                list.add("???????");
+                list.add(new LiteralText("???????"));
             }
 
             if (nbtCompound.contains("Items", 9)) {
@@ -200,13 +201,17 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
                         j++;
                         if (i <= 4) {
                             i++;
-                            list.add(String.format("%s x%d", itemStack2.getHoverName(), itemStack2.getSize()));
+                            Text text = itemStack2.getHoverName().copy();
+                            text.append(" x" + itemStack2.getSize());
+                            list.add(text);
                         }
                     }
                 }
 
                 if (j - i > 0) {
-                    list.add(String.format(Formatting.ITALIC + I18n.translate("container.shulkerBox.more"), j - i));
+                    Text text2 = new TranslatableText("container.shulkerBox.more", j - i);
+                    text2.getStyle().setItalic(true);
+                    list.add(text2);
                 }
             }
         }

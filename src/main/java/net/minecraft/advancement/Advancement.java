@@ -10,11 +10,13 @@ import com.google.gson.JsonSyntaxException;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
+import java.util.Map.Entry;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.Criterion;
+import net.minecraft.advancement.criterion.CriterionTriggerInstance;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.HoverEvent;
@@ -178,6 +180,42 @@ public class Advancement {
         private Builder() {
         }
 
+        public static Advancement.Builder create() {
+            return new Advancement.Builder();
+        }
+
+        public Advancement.Builder parentId(Identifier identifier) {
+            this.parentId = identifier;
+            return this;
+        }
+
+        public Advancement.Builder rewards(AdvancementRewards.Builder builder) {
+            return this.rewards(builder.build());
+        }
+
+        public Advancement.Builder rewards(AdvancementRewards advancementRewards) {
+            this.rewards = advancementRewards;
+            return this;
+        }
+
+        public Advancement.Builder criterion(String string, CriterionTriggerInstance criterionTriggerInstance) {
+            return this.criterion(string, new Criterion(criterionTriggerInstance));
+        }
+
+        public Advancement.Builder criterion(String string, Criterion criterion) {
+            if (this.criteria.containsKey(string)) {
+                throw new IllegalArgumentException("Duplicate criterion " + string);
+            }
+
+            this.criteria.put(string, criterion);
+            return this;
+        }
+
+        public Advancement.Builder strategy(RequirementsStrategy requirementsStrategy) {
+            this.strategy = requirementsStrategy;
+            return this;
+        }
+
         public boolean isValid(Function<Identifier, Advancement> function) {
             if (this.parentId == null) {
                 return true;
@@ -200,6 +238,46 @@ public class Advancement {
             }
 
             return new Advancement(identifier, this.parent, this.info, this.rewards, this.criteria, this.requirements);
+        }
+
+        public JsonObject toJson() {
+            if (this.requirements == null) {
+                this.requirements = this.strategy.createRequirements(this.criteria.keySet());
+            }
+
+            JsonObject jsonObject = new JsonObject();
+            if (this.parent != null) {
+                jsonObject.addProperty("parent", this.parent.getId().toString());
+            } else if (this.parentId != null) {
+                jsonObject.addProperty("parent", this.parentId.toString());
+            }
+
+            if (this.info != null) {
+                jsonObject.add("display", this.info.toJson());
+            }
+
+            jsonObject.add("rewards", this.rewards.toJson());
+            JsonObject jsonObject2 = new JsonObject();
+
+            for (Entry<String, Criterion> entry : this.criteria.entrySet()) {
+                jsonObject2.add(entry.getKey(), entry.getValue().toJson());
+            }
+
+            jsonObject.add("criteria", jsonObject2);
+            JsonArray jsonArray = new JsonArray();
+
+            for (String[] strings : this.requirements) {
+                JsonArray jsonArray2 = new JsonArray();
+
+                for (String string : strings) {
+                    jsonArray2.add(string);
+                }
+
+                jsonArray.add(jsonArray2);
+            }
+
+            jsonObject.add("requirements", jsonArray);
+            return jsonObject;
         }
 
         public void serialize(PacketByteBuf packetByteBuf) {
@@ -325,6 +403,10 @@ public class Advancement {
             }
 
             return new Advancement.Builder(identifier, advancementInfo, AdvancementRewards.EMPTY, map, strings);
+        }
+
+        public Map<String, Criterion> getCriteria() {
+            return this.criteria;
         }
     }
 }

@@ -125,7 +125,7 @@ public class SilverfishEntity extends MonsterEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos blockPos) {
-        return Block.isStone(this.world.getBlockState(blockPos.down()).getBlock()) ? 10.0F : super.getPathfindingFavor(blockPos);
+        return InfestedBlock.canBeInfested(this.world.getBlockState(blockPos.down())) ? 10.0F : super.getPathfindingFavor(blockPos);
     }
 
     @Override

@@ -13,7 +13,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.RandomNumberBounds;
@@ -51,7 +50,7 @@ public class EntityScoresCondition implements LootItemCondition {
             return false;
         }
 
-        String string2 = entity instanceof ServerPlayerEntity ? entity.getName() : entity.getUuidString();
+        String string2 = entity.getScoreboardName();
         return !scoreboard.hasScore(string2, scoreboardObjective)
             ? false
             : randomNumberBounds.contains(scoreboard.getScore(string2, scoreboardObjective).get());

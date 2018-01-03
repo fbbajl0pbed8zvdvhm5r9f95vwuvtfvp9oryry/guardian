@@ -13,9 +13,10 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -318,14 +319,15 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<String> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         if (tooltipFlag.isAdvanced()) {
             SavedMapData savedMapData = world == null ? null : getSavedMapData(itemStack, world);
             if (savedMapData != null) {
-                list.add(I18n.translate("filled_map.scale", 1 << savedMapData.scale));
-                list.add(I18n.translate("filled_map.level", savedMapData.scale, 4));
+                list.add(new TranslatableText("filled_map.id", getMapId(itemStack)));
+                list.add(new TranslatableText("filled_map.scale", 1 << savedMapData.scale));
+                list.add(new TranslatableText("filled_map.level", savedMapData.scale, 4));
             } else {
-                list.add(I18n.translate("filled_map.unknown"));
+                list.add(new TranslatableText("filled_map.unknown"));
             }
         }
     }

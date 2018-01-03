@@ -6,7 +6,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 
 public class ResultInventory implements Inventory {
@@ -35,8 +34,8 @@ public class ResultInventory implements Inventory {
     }
 
     @Override
-    public String getName() {
-        return "Result";
+    public Text getName() {
+        return new LiteralText("Result");
     }
 
     @Override
@@ -44,9 +43,10 @@ public class ResultInventory implements Inventory {
         return false;
     }
 
+    @Nullable
     @Override
-    public Text getDisplayName() {
-        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
+    public Text getCustomName() {
+        return null;
     }
 
     @Override

@@ -181,7 +181,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
 
     @Override
     public void cancelRemoval() {
-        this.blockState = null;
+        this.clearBlockCache();
         super.cancelRemoval();
     }
 

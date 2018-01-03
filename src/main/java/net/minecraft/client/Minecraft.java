@@ -85,7 +85,6 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.client.resource.pack.ResourcePacks;
@@ -145,6 +144,9 @@ import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.KeyBindingText;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_9693979;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.DefaultedList;
@@ -474,8 +476,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
         ReloadableIdSearchTree<ItemStack> reloadableIdSearchTree = new ReloadableIdSearchTree<>(
             itemStack -> itemStack.getTooltip(null, TooltipFlag.Default.NORMAL)
                 .stream()
-                .map(Formatting::strip)
-                .map(String::trim)
+                .map(text -> Formatting.strip(text.getString()).trim())
                 .filter(string -> !string.isEmpty())
                 .collect(Collectors.toList()),
             itemStack -> Collections.singleton(Item.REGISTRY.getKey(itemStack.getItem()))
@@ -491,8 +492,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
             recipeCollection -> recipeCollection.getRecipes()
                 .stream()
                 .flatMap(recipe -> recipe.getResult().getTooltip(null, TooltipFlag.Default.NORMAL).stream())
-                .map(Formatting::strip)
-                .map(String::trim)
+                .map(text -> Formatting.strip(text.getString()).trim())
                 .filter(string -> !string.isEmpty())
                 .collect(Collectors.toList()),
             recipeCollection -> recipeCollection.getRecipes()
@@ -1321,20 +1321,20 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
 
         ProgressScreen progressScreen = new ProgressScreen();
         this.openScreen(progressScreen);
-        progressScreen.progressStartNoAbort(I18n.translate("menu.loadingLevel"));
+        progressScreen.progressStartNoAbort(new TranslatableText("menu.loadingLevel"));
 
         while (!this.server.isLoading()) {
-            String string3 = this.server.getLoadingStage();
-            if (string3 != null) {
-                String string4 = this.server.getProgressType();
-                if (string4 != null) {
-                    progressScreen.progressStage(string4);
+            Text text = this.server.getLoadingStage();
+            if (text != null) {
+                Text text2 = this.server.getProgressType();
+                if (text2 != null) {
+                    progressScreen.progressStage(text2);
                     progressScreen.progressStagePercentage(this.server.getProgress());
                 } else {
-                    progressScreen.progressStage(I18n.translate(string3));
+                    progressScreen.progressStage(text);
                 }
             } else {
-                progressScreen.progressStage("");
+                progressScreen.progressStage(new LiteralText(""));
             }
 
             this.m_0520165(false);
@@ -1354,10 +1354,6 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
     }
 
     public void setWorld(@Nullable ClientWorld clientWorld) {
-        this.setWorld(clientWorld, "");
-    }
-
-    public void setWorld(@Nullable ClientWorld clientWorld, String string) {
         if (clientWorld == null) {
             ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
             if (clientPlayNetworkHandler != null) {
@@ -1379,8 +1375,6 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
         this.connection = null;
         ProgressScreen progressScreen = new ProgressScreen();
         this.openScreen(progressScreen);
-        progressScreen.updateTitle(string);
-        progressScreen.progressStage("");
         this.m_0520165(false);
         if (clientWorld == null && this.world != null) {
             this.resourcePacks.removeServerPack();

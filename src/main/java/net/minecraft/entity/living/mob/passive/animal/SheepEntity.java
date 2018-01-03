@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.ColoredBlocks;
+import net.minecraft.block.Blocks;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ItemEntity;
@@ -35,12 +35,14 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -57,6 +59,26 @@ public class SheepEntity extends AnimalEntity {
             return false;
         }
     }, 2, 1);
+    private static Map<DyeColor, ItemLike> DROPS = Utils.make(() -> {
+        Map<DyeColor, ItemLike> map = Maps.newEnumMap(DyeColor.class);
+        map.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
+        map.put(DyeColor.ORANGE, Blocks.ORANGE_WOOL);
+        map.put(DyeColor.MAGENTA, Blocks.MAGENTA_WOOL);
+        map.put(DyeColor.LIGHT_BLUE, Blocks.LIGHT_BLUE_WOOL);
+        map.put(DyeColor.YELLOW, Blocks.YELLOW_WOOL);
+        map.put(DyeColor.LIME, Blocks.LIME_WOOL);
+        map.put(DyeColor.PINK, Blocks.PINK_WOOL);
+        map.put(DyeColor.GRAY, Blocks.GRAY_WOOL);
+        map.put(DyeColor.SILVER, Blocks.LIGHT_GRAY_WOOL);
+        map.put(DyeColor.CYAN, Blocks.CYAN_WOOL);
+        map.put(DyeColor.PURPLE, Blocks.PURPLE_WOOL);
+        map.put(DyeColor.BLUE, Blocks.BLUE_WOOL);
+        map.put(DyeColor.BROWN, Blocks.BROWN_WOOL);
+        map.put(DyeColor.GREEN, Blocks.GREEN_WOOL);
+        map.put(DyeColor.RED, Blocks.RED_WOOL);
+        map.put(DyeColor.BLACK, Blocks.BLACK_WOOL);
+        return map;
+    });
     private static final Map<DyeColor, float[]> DYE_COLOR_TO_RGB = Maps.newEnumMap(
         Arrays.stream(DyeColor.values()).collect(Collectors.toMap(dyeColor -> (DyeColor)dyeColor, SheepEntity::getDyedColor))
     );
@@ -178,7 +200,7 @@ public class SheepEntity extends AnimalEntity {
                 int i = 1 + this.random.nextInt(3);
 
                 for (int j = 0; j < i; j++) {
-                    ItemEntity itemEntity = this.dropItem(ColoredBlocks.wool(this.getColor()), 1);
+                    ItemEntity itemEntity = this.dropItem(DROPS.get(this.getColor()), 1);
                     if (itemEntity != null) {
                         itemEntity.velocityY = itemEntity.velocityY + this.random.nextFloat() * 0.05F;
                         itemEntity.velocityX = itemEntity.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;

@@ -19,6 +19,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -54,8 +56,9 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
     }
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : "container.chest";
+    public Text getName() {
+        Text text = this.getCustomName();
+        return text != null ? text : new TranslatableText("container.chest");
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -71,7 +74,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
         }
 
         if (nbtCompound.contains("CustomName", 8)) {
-            this.customName = nbtCompound.getString("CustomName");
+            this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
     }
 
@@ -82,8 +85,9 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
             InventoryHelper.toNbt(nbtCompound, this.inventory);
         }
 
-        if (this.hasCustomName()) {
-            nbtCompound.putString("CustomName", this.customName);
+        Text text = this.getCustomName();
+        if (text != null) {
+            nbtCompound.putString("CustomName", Text.Serializer.toJson(text));
         }
 
         return nbtCompound;

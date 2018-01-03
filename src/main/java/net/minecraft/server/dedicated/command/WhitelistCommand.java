@@ -7,7 +7,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.GameProfileArgument;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.Whitelist;
 import net.minecraft.server.WhitelistEntry;
@@ -48,7 +47,7 @@ public class WhitelistCommand {
                                             playerManager.getAll()
                                                 .stream()
                                                 .filter(serverPlayerEntity -> !playerManager.getWhitelist().isWhitelisted(serverPlayerEntity.getGameProfile()))
-                                                .map(PlayerEntity::getName),
+                                                .map(serverPlayerEntity -> serverPlayerEntity.getGameProfile().getName()),
                                             suggestionsBuilder
                                         );
                                     }

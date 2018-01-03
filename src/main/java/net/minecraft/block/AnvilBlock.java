@@ -127,8 +127,8 @@ public class AnvilBlock extends FallingBlock {
         }
 
         @Override
-        public String getName() {
-            return "anvil";
+        public Text getName() {
+            return new TranslatableText(Blocks.ANVIL.getTranslationKey());
         }
 
         @Override
@@ -136,9 +136,10 @@ public class AnvilBlock extends FallingBlock {
             return false;
         }
 
+        @Nullable
         @Override
-        public Text getDisplayName() {
-            return new TranslatableText(Blocks.ANVIL.getTranslationKey());
+        public Text getCustomName() {
+            return null;
         }
 
         @Override

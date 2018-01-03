@@ -50,7 +50,9 @@ public class DeadBushBlock extends PlantBlock {
             || block == Blocks.GREEN_TERRACOTTA
             || block == Blocks.RED_TERRACOTTA
             || block == Blocks.BLACK_TERRACOTTA
-            || Block.isDirt(block);
+            || block == Blocks.DIRT
+            || block == Blocks.COARSE_DIRT
+            || block == Blocks.PODZOL;
     }
 
     @Override

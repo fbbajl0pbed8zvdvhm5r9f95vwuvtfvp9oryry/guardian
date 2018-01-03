@@ -90,7 +90,7 @@ public class FireBlock extends Block {
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (!blockState.getOutlineShape(world, blockPos)) {
+        if (!blockState.canSurvive(world, blockPos)) {
             world.removeBlock(blockPos);
         }
     }
@@ -113,7 +113,7 @@ public class FireBlock extends Block {
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (world.getGameRules().getBoolean("doFireTick")) {
-            if (!blockState.getOutlineShape(world, blockPos)) {
+            if (!blockState.canSurvive(world, blockPos)) {
                 world.removeBlock(blockPos);
             }
 
@@ -132,8 +132,8 @@ public class FireBlock extends Block {
                     world.setBlockState(blockPos, blockState, 4);
                 }
 
-                world.scheduleTick(blockPos, this, this.getTickRate(world) + random.nextInt(10));
                 if (!bl) {
+                    world.scheduleTick(blockPos, this, this.getTickRate(world) + random.nextInt(10));
                     if (!this.isFlammable(world, blockPos)) {
                         if (!world.getBlockState(blockPos.down()).isFullBlock() || i > 3) {
                             world.removeBlock(blockPos);
@@ -277,7 +277,7 @@ public class FireBlock extends Block {
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         if (blockState2.getBlock() != blockState.getBlock()) {
             if (world.dimension.getType().getId() > 0 || !((PortalBlock)Blocks.NETHER_PORTAL).create(world, blockPos)) {
-                if (!blockState.getOutlineShape(world, blockPos)) {
+                if (!blockState.canSurvive(world, blockPos)) {
                     world.removeBlock(blockPos);
                 } else {
                     world.scheduleTick(blockPos, this, this.getTickRate(world) + world.random.nextInt(10));

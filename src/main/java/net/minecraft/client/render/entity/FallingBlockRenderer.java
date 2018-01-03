@@ -52,7 +52,8 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
                         blockPos,
                         bufferBuilder,
                         false,
-                        new Random(MathHelper.hashCode(fallingBlockEntity.getStartPos()))
+                        new Random(),
+                        MathHelper.hashCode(fallingBlockEntity.getStartPos())
                     );
                 tesselator.end();
                 if (this.solidRender) {

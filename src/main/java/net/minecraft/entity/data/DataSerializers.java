@@ -1,6 +1,6 @@
 package net.minecraft.entity.data;
 
-import com.google.common.base.Optional;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -108,6 +108,29 @@ public class DataSerializers {
             return text.copy();
         }
     };
+    public static final DataSerializer<Optional<Text>> OPTIONAL_TEXT_SERIALIZER = new DataSerializer<Optional<Text>>() {
+        public void write(PacketByteBuf packetByteBuf, Optional<Text> optional) {
+            if (optional.isPresent()) {
+                packetByteBuf.writeBoolean(true);
+                packetByteBuf.writeText(optional.get());
+            } else {
+                packetByteBuf.writeBoolean(false);
+            }
+        }
+
+        public Optional<Text> read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readBoolean() ? Optional.of(packetByteBuf.readText()) : Optional.empty();
+        }
+
+        @Override
+        public DataAttribute<Optional<Text>> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+
+        public Optional<Text> copy(Optional<Text> optional) {
+            return optional.isPresent() ? Optional.of(optional.get().copy()) : Optional.empty();
+        }
+    };
     public static final DataSerializer<ItemStack> ITEM_STACK = new DataSerializer<ItemStack>() {
         public void write(PacketByteBuf packetByteBuf, ItemStack itemStack) {
             packetByteBuf.writeItem(itemStack);
@@ -137,7 +160,7 @@ public class DataSerializers {
 
         public Optional<BlockState> read(PacketByteBuf packetByteBuf) {
             int i = packetByteBuf.readVarInt();
-            return i == 0 ? Optional.absent() : Optional.of(Block.deserialize(i));
+            return i == 0 ? Optional.empty() : Optional.of(Block.deserialize(i));
         }
 
         @Override
@@ -237,7 +260,7 @@ public class DataSerializers {
         }
 
         public Optional<BlockPos> read(PacketByteBuf packetByteBuf) {
-            return !packetByteBuf.readBoolean() ? Optional.absent() : Optional.of(packetByteBuf.readBlockPos());
+            return !packetByteBuf.readBoolean() ? Optional.empty() : Optional.of(packetByteBuf.readBlockPos());
         }
 
         @Override
@@ -276,7 +299,7 @@ public class DataSerializers {
         }
 
         public Optional<UUID> read(PacketByteBuf packetByteBuf) {
-            return !packetByteBuf.readBoolean() ? Optional.absent() : Optional.of(packetByteBuf.readUuid());
+            return !packetByteBuf.readBoolean() ? Optional.empty() : Optional.of(packetByteBuf.readUuid());
         }
 
         @Override
@@ -326,6 +349,7 @@ public class DataSerializers {
         register(FLOAT);
         register(STRING);
         register(TEXT);
+        register(OPTIONAL_TEXT_SERIALIZER);
         register(ITEM_STACK);
         register(BOOLEAN);
         register(ROTATION);

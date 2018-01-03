@@ -15,7 +15,7 @@ public class VineFeature extends Feature {
             if (world.isAir(blockPos)) {
                 for (Direction direction : Direction.Plane.HORIZONTAL.get()) {
                     BlockState blockState = Blocks.VINE.defaultState().set(VineBlock.getPropertyForDirection(direction), true);
-                    if (blockState.getOutlineShape(world, blockPos)) {
+                    if (blockState.canSurvive(world, blockPos)) {
                         world.setBlockState(blockPos, blockState, 2);
                         break;
                     }

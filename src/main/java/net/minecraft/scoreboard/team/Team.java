@@ -18,8 +18,6 @@ public class Team extends AbstractTeam {
     private final String name;
     private final Set<String> members = Sets.newHashSet();
     private String displayName;
-    private String prefix = "";
-    private String suffix = "";
     private boolean allowFriendlyFire = true;
     private boolean showFriendlyInvisibles = true;
     private AbstractTeam.Visibility nameTagVisibility = AbstractTeam.Visibility.ALWAYS;
@@ -67,35 +65,18 @@ public class Team extends AbstractTeam {
         return this.members;
     }
 
-    public String getPrefix() {
-        return this.prefix;
-    }
-
-    public void setPrefix(String string) {
-        if (string == null) {
-            throw new IllegalArgumentException("Prefix cannot be null");
+    @Override
+    public Text getMemberDisplayName(Text text) {
+        Text text2 = text.copy();
+        if (this.color != Formatting.RESET) {
+            text2.getStyle().setColor(this.color);
         }
 
-        this.prefix = string;
-        this.scoreboard.onTeamUpdated(this);
+        return text2;
     }
 
-    public String getSuffix() {
-        return this.suffix;
-    }
-
-    public void setSuffix(String string) {
-        this.suffix = string;
-        this.scoreboard.onTeamUpdated(this);
-    }
-
-    @Override
-    public String getMemberDisplayName(String string) {
-        return this.getPrefix() + string + this.getSuffix();
-    }
-
-    public static String getMemberDisplayName(@Nullable AbstractTeam abstractTeam, String string) {
-        return abstractTeam == null ? string : abstractTeam.getMemberDisplayName(string);
+    public static Text getMemberDisplayName(@Nullable AbstractTeam abstractTeam, Text text) {
+        return abstractTeam == null ? text.copy() : abstractTeam.getMemberDisplayName(text);
     }
 
     @Override

@@ -35,12 +35,12 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -340,7 +340,7 @@ public class RabbitEntity extends AnimalEntity {
             this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
             this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, WolfEntity.class, true));
             if (!this.hasCustomName()) {
-                this.setCustomName(I18n.translate("entity.KillerBunny.name"));
+                this.setCustomName(new TranslatableText("entity.KillerBunny.name"));
             }
         }
 

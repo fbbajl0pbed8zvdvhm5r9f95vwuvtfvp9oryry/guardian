@@ -23,8 +23,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -68,14 +66,8 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         this.enabled = bl;
     }
 
-    @Environment(EnvType.SERVER)
     public File getFile() {
         return this.file;
-    }
-
-    public V get(K object) {
-        this.removeExpiredEntries();
-        return this.users.get(this.getKey(object));
     }
 
     public void add(V storedUserEntry) {
@@ -88,8 +80,9 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
     }
 
-    public void remove(StoredUserEntry<K> storedUserEntry) {
-        this.remove(storedUserEntry.getUser());
+    public V get(K object) {
+        this.removeExpiredEntries();
+        return this.users.get(this.getKey(object));
     }
 
     public void remove(K object) {
@@ -102,17 +95,24 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
     }
 
-    protected String getKey(K object) {
-        return object.toString();
+    public void remove(StoredUserEntry<K> storedUserEntry) {
+        this.remove(storedUserEntry.getUser());
     }
 
     public String[] getNames() {
         return this.users.keySet().toArray(new String[this.users.size()]);
     }
 
-    @Environment(EnvType.SERVER)
     public boolean isEmpty() {
         return this.users.size() < 1;
+    }
+
+    protected String getKey(K object) {
+        return object.toString();
+    }
+
+    protected boolean contains(K object) {
+        return this.users.containsKey(this.getKey(object));
     }
 
     private void removeExpiredEntries() {
@@ -129,16 +129,16 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
     }
 
-    protected boolean contains(K object) {
-        return this.users.containsKey(this.getKey(object));
+    protected StoredUserEntry<K> deserialize(JsonObject jsonObject) {
+        return new StoredUserEntry<>(null, jsonObject);
     }
 
     protected Map<String, V> getEntries() {
         return this.users;
     }
 
-    protected StoredUserEntry<K> deserialize(JsonObject jsonObject) {
-        return new StoredUserEntry<>(null, jsonObject);
+    public Collection<V> getUsers() {
+        return this.users.values();
     }
 
     public void save() throws IOException {
@@ -154,11 +154,6 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
     }
 
-    public Collection<V> getUsers() {
-        return this.users.values();
-    }
-
-    @Environment(EnvType.SERVER)
     public void load() throws FileNotFoundException {
         if (this.file.exists()) {
             Collection<StoredUserEntry<K>> collection = null;

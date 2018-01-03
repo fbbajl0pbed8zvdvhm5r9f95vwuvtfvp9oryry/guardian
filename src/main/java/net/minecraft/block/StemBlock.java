@@ -62,7 +62,14 @@ public class StemBlock extends PlantBlock implements Fertilizable {
                     Direction direction = Direction.Plane.HORIZONTAL.pick(random);
                     BlockPos blockPos2 = blockPos.offset(direction);
                     Block block = world.getBlockState(blockPos2.down()).getBlock();
-                    if (world.getBlockState(blockPos2).isAir() && (block == Blocks.FARMLAND || Block.isDirt(block) || block == Blocks.GRASS_BLOCK)) {
+                    if (world.getBlockState(blockPos2).isAir()
+                        && (
+                            block == Blocks.FARMLAND
+                                || block == Blocks.DIRT
+                                || block == Blocks.COARSE_DIRT
+                                || block == Blocks.PODZOL
+                                || block == Blocks.GRASS_BLOCK
+                        )) {
                         world.setBlockState(blockPos2, this.plant.defaultState());
                         world.setBlockState(blockPos, this.plant.getAttachedPlantStem().defaultState().set(HorizontalFacingBlock.FACING, direction));
                     }

@@ -56,6 +56,7 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
@@ -298,7 +299,7 @@ public class GameGui extends GuiElement {
 
         Scoreboard scoreboard = this.minecraft.world.getScoreboard();
         ScoreboardObjective scoreboardObjective = null;
-        Team team = scoreboard.getTeamOfMember(this.minecraft.player.getName());
+        Team team = scoreboard.getTeamOfMember(this.minecraft.player.getScoreboardName());
         if (team != null) {
             int s = team.getColor().getId();
             if (s >= 0) {
@@ -566,11 +567,12 @@ public class GameGui extends GuiElement {
     public void renderMainHandMessage() {
         this.minecraft.profiler.push("selectedItemName");
         if (this.mainHandMessageTimer > 0 && !this.itemInMainHand.isEmpty()) {
-            String string = this.itemInMainHand.getHoverName();
+            Text text = this.itemInMainHand.getHoverName();
             if (this.itemInMainHand.hasCustomHoverName()) {
-                string = Formatting.ITALIC + string;
+                text.getStyle().setItalic(true);
             }
 
+            String string = text.getFormattedString();
             int i = (this.f_2748637 - this.getTextRenderer().getWidth(string)) / 2;
             int j = this.f_0390887 - 59;
             if (!this.minecraft.interactionManager.hasStatusBars()) {
@@ -632,7 +634,10 @@ public class GameGui extends GuiElement {
 
         for (ScoreboardScore scoreboardScore : collection) {
             Team team = scoreboard.getTeamOfMember(scoreboardScore.getOwner());
-            String string = Team.getMemberDisplayName(team, scoreboardScore.getOwner()) + ": " + Formatting.RED + scoreboardScore.get();
+            String string = Team.getMemberDisplayName(team, new LiteralText(scoreboardScore.getOwner())).getFormattedString()
+                + ": "
+                + Formatting.RED
+                + scoreboardScore.get();
             i = Math.max(i, this.getTextRenderer().getWidth(string));
         }
 
@@ -645,7 +650,7 @@ public class GameGui extends GuiElement {
         for (ScoreboardScore scoreboardScore2 : collection) {
             n++;
             Team team2 = scoreboard.getTeamOfMember(scoreboardScore2.getOwner());
-            String string2 = Team.getMemberDisplayName(team2, scoreboardScore2.getOwner());
+            String string2 = Team.getMemberDisplayName(team2, new LiteralText(scoreboardScore2.getOwner())).getFormattedString();
             String string3 = Formatting.RED + "" + scoreboardScore2.get();
             int o = m;
             int p = k - n * this.getTextRenderer().fontHeight;

@@ -6,13 +6,10 @@ import java.net.DatagramSocket;
 import java.net.ServerSocket;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.server.dedicated.DedicatedServerAccess;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Environment(EnvType.SERVER)
 public abstract class RconBase implements Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final AtomicInteger count = new AtomicInteger(0);

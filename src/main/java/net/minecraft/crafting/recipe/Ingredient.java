@@ -101,6 +101,20 @@ public class Ingredient implements Predicate<ItemStack> {
         }
     }
 
+    public JsonElement toJson() {
+        if (this.values.length == 1) {
+            return this.values[0].toJson();
+        }
+
+        JsonArray jsonArray = new JsonArray();
+
+        for (Ingredient.Value value : this.values) {
+            jsonArray.add(value.toJson());
+        }
+
+        return jsonArray;
+    }
+
     public static Ingredient of(ItemLike... itemLikes) {
         Ingredient.Value[] values = new Ingredient.Value[itemLikes.length];
 
@@ -109,10 +123,6 @@ public class Ingredient implements Predicate<ItemStack> {
         }
 
         return new Ingredient(values);
-    }
-
-    public static Ingredient of(Tag<Item> tag) {
-        return new Ingredient(new Ingredient.TagValue(tag));
     }
 
     @Environment(EnvType.CLIENT)
@@ -127,6 +137,10 @@ public class Ingredient implements Predicate<ItemStack> {
         }
 
         return list.isEmpty() ? EMPTY : new Ingredient(list.toArray(new Ingredient.Value[list.size()]));
+    }
+
+    public static Ingredient of(Tag<Item> tag) {
+        return new Ingredient(new Ingredient.TagValue(tag));
     }
 
     public static Ingredient deserialize(PacketByteBuf packetByteBuf) {
@@ -204,6 +218,13 @@ public class Ingredient implements Predicate<ItemStack> {
         public Collection<ItemStack> getItems() {
             return Collections.singleton(this.item);
         }
+
+        @Override
+        public JsonObject toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("item", Item.REGISTRY.getKey(this.item.getItem()).toString());
+            return jsonObject;
+        }
     }
 
     static class TagValue implements Ingredient.Value {
@@ -223,10 +244,19 @@ public class Ingredient implements Predicate<ItemStack> {
 
             return list;
         }
+
+        @Override
+        public JsonObject toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("tag", this.tag.getId().toString());
+            return jsonObject;
+        }
     }
 
     interface Value {
         Collection<ItemStack> getItems();
+
+        JsonObject toJson();
     }
 }
 

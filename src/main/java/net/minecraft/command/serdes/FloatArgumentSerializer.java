@@ -1,5 +1,6 @@
 package net.minecraft.command.serdes;
 
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import net.minecraft.network.PacketByteBuf;
 
@@ -22,6 +23,16 @@ public class FloatArgumentSerializer implements ArgumentSerializer<FloatArgument
         float f = BrigadierArgumentSerializers.hasMin(b) ? packetByteBuf.readFloat() : -Float.MAX_VALUE;
         float g = BrigadierArgumentSerializers.hasMax(b) ? packetByteBuf.readFloat() : Float.MAX_VALUE;
         return FloatArgumentType.floatArg(f, g);
+    }
+
+    public void serialize(FloatArgumentType floatArgumentType, JsonObject jsonObject) {
+        if (floatArgumentType.getMinimum() != -Float.MAX_VALUE) {
+            jsonObject.addProperty("min", floatArgumentType.getMinimum());
+        }
+
+        if (floatArgumentType.getMaximum() != Float.MAX_VALUE) {
+            jsonObject.addProperty("max", floatArgumentType.getMaximum());
+        }
     }
 }
 

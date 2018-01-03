@@ -10,8 +10,6 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public class Style {
     private Style parent;
@@ -134,7 +132,6 @@ public class Style {
             return this;
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public String asString() {
             return "";
@@ -243,7 +240,6 @@ public class Style {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     public String asString() {
         if (this.isEmpty()) {
             return this.parent != null ? this.parent.asString() : "";

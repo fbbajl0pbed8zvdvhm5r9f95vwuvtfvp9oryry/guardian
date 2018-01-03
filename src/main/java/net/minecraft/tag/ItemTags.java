@@ -57,6 +57,16 @@ public class ItemTags {
 
             return this.delegate.values();
         }
+
+        @Override
+        public Collection<Tag.Entry<Item>> entries() {
+            if (this.lastResetCount != ItemTags.resetCount) {
+                this.delegate = ItemTags.all.getOrEmpty(this.getId());
+                this.lastResetCount = ItemTags.resetCount;
+            }
+
+            return this.delegate.entries();
+        }
     }
 }
 

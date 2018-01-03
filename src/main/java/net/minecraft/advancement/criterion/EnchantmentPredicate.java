@@ -2,6 +2,7 @@ package net.minecraft.advancement.criterion;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import java.util.Map;
@@ -46,6 +47,20 @@ public class EnchantmentPredicate {
         }
 
         return true;
+    }
+
+    public JsonElement toJson() {
+        if (this == ANY) {
+            return JsonNull.INSTANCE;
+        }
+
+        JsonObject jsonObject = new JsonObject();
+        if (this.enchantment != null) {
+            jsonObject.addProperty("enchantment", Enchantment.REGISTRY.getKey(this.enchantment).toString());
+        }
+
+        jsonObject.add("levels", this.level.toJson());
+        return jsonObject;
     }
 
     public static EnchantmentPredicate fromJson(@Nullable JsonElement jsonElement) {

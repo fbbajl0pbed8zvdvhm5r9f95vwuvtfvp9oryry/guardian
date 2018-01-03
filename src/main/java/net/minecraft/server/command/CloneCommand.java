@@ -236,7 +236,7 @@ public class CloneCommand {
         }
 
         int i = structureBox.getSpanX() * structureBox.getSpanY() * structureBox.getSpanZ();
-        if (i >= 32768) {
+        if (i > 32768) {
             throw AREA_TOO_LARGE_EXCEPTION.create(32768, i);
         }
 

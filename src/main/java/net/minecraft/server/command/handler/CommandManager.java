@@ -1,6 +1,8 @@
 package net.minecraft.server.command.handler;
 
 import com.google.common.collect.Maps;
+import com.google.common.io.Files;
+import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
@@ -8,10 +10,14 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Map;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.SuggestionProviders;
+import net.minecraft.command.serdes.ArgumentSerializers;
 import net.minecraft.network.packet.s2c.play.CommandsS2CPacket;
 import net.minecraft.server.command.AdvancementCommand;
 import net.minecraft.server.command.ClearCommand;
@@ -149,6 +155,18 @@ public class CommandManager {
         this.dispatcher.setConsumer((commandContext, bl, i) -> commandContext.getSource().onCommandComplete(commandContext, bl, i));
     }
 
+    public void writeCommands(File file) {
+        try {
+            Files.write(
+                new GsonBuilder().setPrettyPrinting().create().toJson(ArgumentSerializers.serializeNodeToJson(this.dispatcher, this.dispatcher.getRoot())),
+                file,
+                StandardCharsets.UTF_8
+            );
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't write out command tree!", iOException);
+        }
+    }
+
     public int run(CommandSourceStack commandSourceStack, String string) {
         if (string.startsWith("/")) {
             string = string.substring(1);
@@ -160,7 +178,6 @@ public class CommandManager {
             commandSourceStack.sendFailure(commandRuntimeException.getMessage());
             return 0;
         } catch (Exception exception) {
-            LOGGER.error("Couldn't execute command for " + commandSourceStack.getName() + ": " + string, exception);
             commandSourceStack.sendFailure(new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage()));
             return 0;
         }

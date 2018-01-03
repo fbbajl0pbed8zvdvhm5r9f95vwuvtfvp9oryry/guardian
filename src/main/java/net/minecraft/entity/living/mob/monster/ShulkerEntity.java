@@ -1,8 +1,8 @@
 package net.minecraft.entity.living.mob.monster;
 
-import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -130,7 +130,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(ATTACH_FACE, Direction.DOWN);
-        this.syncedData.register(POSITION, Optional.absent());
+        this.syncedData.register(POSITION, Optional.empty());
         this.syncedData.register(PEEK_DELAY, (byte)0);
         this.syncedData.register(SHELL_COLOR, (byte)DEFAULT_SHELL_COLOR.getId());
     }
@@ -162,7 +162,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             int k = nbtCompound.getInt("APZ");
             this.syncedData.set(POSITION, Optional.of(new BlockPos(i, j, k)));
         } else {
-            this.syncedData.set(POSITION, Optional.absent());
+            this.syncedData.set(POSITION, Optional.empty());
         }
     }
 
@@ -183,7 +183,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Override
     public void tick() {
         super.tick();
-        BlockPos blockPos = this.syncedData.get(POSITION).orNull();
+        BlockPos blockPos = this.syncedData.get(POSITION).orElse(null);
         if (blockPos == null && !this.world.isClient) {
             blockPos = new BlockPos(this);
             this.syncedData.set(POSITION, Optional.of(blockPos));
@@ -454,11 +454,11 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
     @Nullable
     public BlockPos getShulkerPos() {
-        return this.syncedData.get(POSITION).orNull();
+        return this.syncedData.get(POSITION).orElse(null);
     }
 
     public void setShulkerPos(@Nullable BlockPos blockPos) {
-        this.syncedData.set(POSITION, Optional.fromNullable(blockPos));
+        this.syncedData.set(POSITION, Optional.ofNullable(blockPos));
     }
 
     public int getPeekAmount() {

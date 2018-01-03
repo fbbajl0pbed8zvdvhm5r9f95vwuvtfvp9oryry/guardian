@@ -54,7 +54,9 @@ public class FenceBlock extends PaneBlock {
             || block == Blocks.MELON_BLOCK
             || block == Blocks.PUMPKIN
             || block == Blocks.CARVED_PUMPKIN
-            || block == Blocks.LIT_PUMPKIN;
+            || block == Blocks.LIT_PUMPKIN
+            || block == Blocks.FROSTED_ICE
+            || block == Blocks.TNT;
     }
 
     @Override

@@ -6,7 +6,6 @@ import com.google.common.collect.Maps;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.IllegalFormatException;
 import java.util.Map;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
@@ -40,7 +39,7 @@ public class Language {
         }
     }
 
-    static Language getInstance() {
+    public static Language getInstance() {
         return INSTANCE;
     }
 
@@ -55,23 +54,9 @@ public class Language {
         return this.translateKey(string);
     }
 
-    public synchronized String translate(String string, Object... objects) {
-        String string2 = this.translateKey(string);
-
-        try {
-            return String.format(string2, objects);
-        } catch (IllegalFormatException illegalFormatException) {
-            return "Format error: " + string2;
-        }
-    }
-
     private String translateKey(String string) {
         String string2 = this.translations.get(string);
         return string2 == null ? string : string2;
-    }
-
-    public synchronized boolean hasTranslation(String string) {
-        return this.translations.containsKey(string);
     }
 
     public long getLoadTime() {

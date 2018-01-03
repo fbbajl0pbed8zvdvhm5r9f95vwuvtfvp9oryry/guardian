@@ -1,6 +1,8 @@
 package net.minecraft.advancement.criterion;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import javax.annotation.Nullable;
@@ -32,6 +34,10 @@ public class NbtPredicate {
 
     public boolean matches(@Nullable NbtElement nbtElement) {
         return nbtElement == null ? this == ANY : this.nbt == null || NbtUtils.matches(this.nbt, nbtElement, true);
+    }
+
+    public JsonElement toJson() {
+        return this != ANY && this.nbt != null ? new JsonPrimitive(this.nbt.toString()) : JsonNull.INSTANCE;
     }
 
     public static NbtPredicate fromJson(@Nullable JsonElement jsonElement) {

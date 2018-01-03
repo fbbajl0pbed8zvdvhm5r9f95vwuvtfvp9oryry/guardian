@@ -66,6 +66,5 @@
         "minecraft:bone_block{axis:y}",
         "minecraft:bone_block{axis:x}",
         "minecraft:bone_block{axis:z}"
-    ],
-    version: 1
+    ]
 }

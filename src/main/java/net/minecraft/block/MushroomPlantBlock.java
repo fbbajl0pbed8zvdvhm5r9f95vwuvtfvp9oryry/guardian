@@ -38,14 +38,14 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
             BlockPos blockPos3 = blockPos.add(random.nextInt(3) - 1, random.nextInt(2) - random.nextInt(2), random.nextInt(3) - 1);
 
             for (int k = 0; k < 4; k++) {
-                if (world.isAir(blockPos3) && blockState.getOutlineShape(world, blockPos3)) {
+                if (world.isAir(blockPos3) && blockState.canSurvive(world, blockPos3)) {
                     blockPos = blockPos3;
                 }
 
                 blockPos3 = blockPos.add(random.nextInt(3) - 1, random.nextInt(2) - random.nextInt(2), random.nextInt(3) - 1);
             }
 
-            if (world.isAir(blockPos3) && blockState.getOutlineShape(world, blockPos3)) {
+            if (world.isAir(blockPos3) && blockState.canSurvive(world, blockPos3)) {
                 world.setBlockState(blockPos3, blockState, 2);
             }
         }

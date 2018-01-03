@@ -11,6 +11,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
 public class BlockPosArgument implements ArgumentType<Coordinates> {
@@ -27,10 +28,13 @@ public class BlockPosArgument implements ArgumentType<Coordinates> {
         BlockPos blockPos = commandContext.getArgument(string, Coordinates.class).getBlockPos(commandContext.getSource());
         if (!commandContext.getSource().getWorld().isChunkLoaded(blockPos)) {
             throw UNLOADED_EXCEPTION.create();
-        } else if (!commandContext.getSource().getWorld().contains(blockPos)) {
-            throw OUT_OF_WORLD_EXCEPTION.create();
         } else {
-            return blockPos;
+            commandContext.getSource().getWorld();
+            if (!ServerWorld.contains(blockPos)) {
+                throw OUT_OF_WORLD_EXCEPTION.create();
+            } else {
+                return blockPos;
+            }
         }
     }
 

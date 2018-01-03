@@ -28,6 +28,8 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -53,7 +55,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     @Nullable
     private StatusEffect secondaryEffect;
     private ItemStack inventory = ItemStack.EMPTY;
-    private String customName;
+    private Text customName;
 
     @Override
     public void tick() {
@@ -302,17 +304,23 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : "container.beacon";
+    public Text getName() {
+        return this.customName != null ? this.customName : new TranslatableText("container.beacon");
     }
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && !this.customName.isEmpty();
+        return this.customName != null;
     }
 
-    public void setCustomName(String string) {
-        this.customName = string;
+    @Nullable
+    @Override
+    public Text getCustomName() {
+        return this.customName;
+    }
+
+    public void setCustomName(@Nullable Text text) {
+        this.customName = text;
     }
 
     @Override

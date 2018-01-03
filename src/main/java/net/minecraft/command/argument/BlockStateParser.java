@@ -1,6 +1,5 @@
 package net.minecraft.command.argument;
 
-import com.google.common.base.Optional;
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -9,6 +8,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
@@ -335,15 +335,15 @@ public class BlockStateParser {
             this.setValue(property, this.reader.readString(), j);
             this.suggestions = this::suggestNextPropertyOrEnd;
             if (this.reader.canRead()) {
-                if (this.reader.peek() == ',') {
-                    this.reader.skip();
-                    this.suggestions = this::suggestProperty;
-                } else {
+                if (this.reader.peek() != ',') {
                     if (this.reader.peek() != ']') {
-                        continue;
+                        throw UNCLOSED_PROPERTY_EXCEPTION.createWithContext(this.reader);
                     }
                     break;
                 }
+
+                this.reader.skip();
+                this.suggestions = this::suggestProperty;
             }
         }
 
@@ -378,15 +378,15 @@ public class BlockStateParser {
             this.vagueProperties.put(string, string2);
             if (this.reader.canRead()) {
                 i = -1;
-                if (this.reader.peek() == ',') {
-                    this.reader.skip();
-                    this.suggestions = this::suggestVagueProperty;
-                } else {
+                if (this.reader.peek() != ',') {
                     if (this.reader.peek() != ']') {
-                        continue;
+                        throw UNCLOSED_PROPERTY_EXCEPTION.createWithContext(this.reader);
                     }
                     break;
                 }
+
+                this.reader.skip();
+                this.suggestions = this::suggestVagueProperty;
             }
         }
 

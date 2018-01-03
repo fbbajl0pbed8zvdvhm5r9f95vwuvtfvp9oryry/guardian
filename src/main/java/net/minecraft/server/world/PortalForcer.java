@@ -145,6 +145,7 @@ public class PortalForcer {
             entity.yaw = f - entity.getLastPortalFacing().getOpposite().getIdHorizontal() * 90 + match.getForward().getIdHorizontal() * 90;
             if (entity instanceof ServerPlayerEntity) {
                 ((ServerPlayerEntity)entity).networkHandler.teleport(g, p, h, entity.yaw, entity.pitch);
+                ((ServerPlayerEntity)entity).networkHandler.resetPosition();
             } else {
                 entity.setPositionAndAngles(g, p, h, entity.yaw, entity.pitch);
             }
