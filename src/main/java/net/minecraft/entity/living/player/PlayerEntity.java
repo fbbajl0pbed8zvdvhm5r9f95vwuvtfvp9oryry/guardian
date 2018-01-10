@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.player;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import java.nio.charset.StandardCharsets;
@@ -9,6 +8,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,8 +23,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
@@ -141,12 +141,8 @@ public abstract class PlayerEntity extends LivingEntity {
     @Nullable
     public FishingBobberEntity fishingBobber;
 
-    protected ItemCooldownManager createCooldownManager() {
-        return new ItemCooldownManager();
-    }
-
     public PlayerEntity(World world, GameProfile gameProfile) {
-        super(world);
+        super(EntityType.PLAYER, world);
         this.setUuid(getUuid(gameProfile));
         this.profile = gameProfile;
         this.playerMenu = new PlayerMenu(this.inventory, !world.isClient, this);
@@ -249,6 +245,10 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.itemCooldownManager.update();
         this.updatePlayerPose();
+    }
+
+    protected ItemCooldownManager createCooldownManager() {
+        return new ItemCooldownManager();
     }
 
     private void updateCapeAngles() {
@@ -491,7 +491,7 @@ public abstract class PlayerEntity extends LivingEntity {
     private void playShoulderAmbientSound(@Nullable NbtCompound nbtCompound) {
         if (nbtCompound != null && !nbtCompound.contains("Silent") || !nbtCompound.getBoolean("Silent")) {
             String string = nbtCompound.getString("id");
-            if (string.equals(Entities.getId(ParrotEntity.class).toString())) {
+            if (EntityType.getType(string) == EntityType.PARROT) {
                 ParrotEntity.playAmbientSound(this.world, this);
             }
         }
@@ -743,7 +743,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1459);
+        nbtCompound.putInt("DataVersion", 1461);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1521,7 +1521,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     public void onKill(LivingEntity livingEntity) {
-        this.incrementStat(Stats.KILLED.get((Class<? extends Entity>)livingEntity.getClass()));
+        this.incrementStat(Stats.KILLED.get(livingEntity.getType()));
     }
 
     @Override
@@ -1730,7 +1730,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     private void dropShoulderEntity(@Nullable NbtCompound nbtCompound) {
         if (!this.world.isClient && !nbtCompound.isEmpty()) {
-            Entity entity = Entities.create(nbtCompound, this.world);
+            Entity entity = EntityType.create(nbtCompound, this.world);
             if (entity instanceof TameableEntity) {
                 ((TameableEntity)entity).setOwnerUuid(this.uuid);
             }
@@ -1771,7 +1771,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public Text getDisplayName() {
         Text text = Team.getMemberDisplayName(this.getTeam(), this.getName());
-        text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + this.getName() + " "));
+        text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + this.getGameProfile().getName() + " "));
         text.getStyle().setHoverEvent(this.getHoverEvent());
         text.getStyle().setInsertion(this.getGameProfile().getName());
         return text;
@@ -1824,7 +1824,7 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         ItemStack itemStack = this.getItemInMainHand();
-        return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? itemStack.getHoverName().getFormattedString().equals(inventoryLock.getKey()) : false;
+        return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? itemStack.getHoverName().getString().equals(inventoryLock.getKey()) : false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1990,7 +1990,7 @@ public abstract class PlayerEntity extends LivingEntity {
             this.target = playerEntity;
         }
 
-        public boolean apply(@Nullable MonsterEntity monsterEntity) {
+        public boolean test(@Nullable MonsterEntity monsterEntity) {
             return monsterEntity.isAngryAt(this.target);
         }
     }

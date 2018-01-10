@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster.illager;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -18,8 +19,8 @@ public abstract class IllagerSpellcaster extends IllagerEntity {
     protected int spellTicks;
     private IllagerSpellcaster.Spell currentSpell = IllagerSpellcaster.Spell.NONE;
 
-    public IllagerSpellcaster(World world) {
-        super(world);
+    protected IllagerSpellcaster(EntityType<?> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override

@@ -3,13 +3,11 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -18,9 +16,8 @@ import net.minecraft.world.WorldView;
 public class TorchBlock extends Block {
     protected static final VoxelShape FLOOR_SHAPE = VoxelShapes.block(0.4F, 0.0, 0.4F, 0.6F, 0.6F, 0.6F);
 
-    protected TorchBlock() {
-        super(Material.DECORATION, false);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    protected TorchBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

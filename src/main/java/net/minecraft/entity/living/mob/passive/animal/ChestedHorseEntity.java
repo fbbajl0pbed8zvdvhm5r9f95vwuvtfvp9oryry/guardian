@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -23,8 +24,8 @@ import net.minecraft.world.World;
 public abstract class ChestedHorseEntity extends HorseBaseEntity {
     private static final DataAttribute<Boolean> CHEST = SyncedData.registerSerializer(ChestedHorseEntity.class, DataSerializers.BOOLEAN);
 
-    public ChestedHorseEntity(World world) {
-        super(world);
+    protected ChestedHorseEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.canRun = false;
     }
 
@@ -78,9 +79,9 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
         }
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, Class<?> class_) {
-        HorseBaseEntity.registerSchema(dataFixerUpper, class_);
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(class_, "Items"));
+    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+        HorseBaseEntity.registerSchema(dataFixerUpper, string);
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(string, "Items"));
     }
 
     @Override

@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.AreaEffectCloudEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -17,19 +18,16 @@ import net.minecraft.world.World;
 
 public class DragonFireballEntity extends ProjectileEntity {
     public DragonFireballEntity(World world) {
-        super(world);
-        this.setSize(1.0F, 1.0F);
+        super(EntityType.DRAGON_FIREBALL, world, 1.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     public DragonFireballEntity(World world, double d, double e, double f, double g, double h, double i) {
-        super(world, d, e, f, g, h, i);
-        this.setSize(1.0F, 1.0F);
+        super(EntityType.DRAGON_FIREBALL, d, e, f, g, h, i, world, 1.0F, 1.0F);
     }
 
     public DragonFireballEntity(World world, LivingEntity livingEntity, double d, double e, double f) {
-        super(world, livingEntity, d, e, f);
-        this.setSize(1.0F, 1.0F);
+        super(EntityType.DRAGON_FIREBALL, livingEntity, d, e, f, world, 1.0F, 1.0F);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {

@@ -24,7 +24,8 @@ import net.minecraft.world.World;
 public class BlockItem extends Item {
     protected final Block block;
 
-    public BlockItem(Block block) {
+    public BlockItem(Block block, Item.Properties properties) {
+        super(properties);
         this.block = block;
     }
 
@@ -125,11 +126,6 @@ public class BlockItem extends Item {
     }
 
     @Override
-    public CreativeModeTab getCreativeModeTab() {
-        return this.block.getCreativeModeTab();
-    }
-
-    @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {
             this.block.addToCreativeMenu(creativeModeTab, defaultedList);
@@ -149,10 +145,6 @@ public class BlockItem extends Item {
 
     public void register(Map<Block, Item> map, Item item) {
         map.put(this.block, item);
-    }
-
-    public BlockItem setMaxStackSize(int i) {
-        return (BlockItem)super.setMaxStackSize(i);
     }
 }
 

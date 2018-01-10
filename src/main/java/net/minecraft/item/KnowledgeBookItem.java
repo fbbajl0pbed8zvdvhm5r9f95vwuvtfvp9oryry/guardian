@@ -18,8 +18,8 @@ import org.apache.logging.log4j.Logger;
 public class KnowledgeBookItem extends Item {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public KnowledgeBookItem() {
-        this.setMaxStackSize(1);
+    public KnowledgeBookItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

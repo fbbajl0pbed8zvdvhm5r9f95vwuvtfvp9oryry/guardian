@@ -1,6 +1,5 @@
 package net.minecraft.client.gui;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -9,7 +8,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import javax.annotation.Nullable;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -619,11 +619,11 @@ public class GameGui extends GuiElement {
     private void renderScoreboardObjective(ScoreboardObjective scoreboardObjective) {
         Scoreboard scoreboard = scoreboardObjective.getScoreboard();
         Collection<ScoreboardScore> collection = scoreboard.getScores(scoreboardObjective);
-        List<ScoreboardScore> list = Lists.newArrayList(Iterables.filter(collection, new Predicate<ScoreboardScore>() {
-            public boolean apply(@Nullable ScoreboardScore scoreboardScore) {
+        List<ScoreboardScore> list = collection.stream().filter(new Predicate<ScoreboardScore>() {
+            public boolean test(ScoreboardScore scoreboardScore) {
                 return scoreboardScore.getOwner() != null && !scoreboardScore.getOwner().startsWith("#");
             }
-        }));
+        }).collect(Collectors.toList());
         if (list.size() > 15) {
             collection = Lists.newArrayList(Iterables.skip(list, collection.size() - 15));
         } else {

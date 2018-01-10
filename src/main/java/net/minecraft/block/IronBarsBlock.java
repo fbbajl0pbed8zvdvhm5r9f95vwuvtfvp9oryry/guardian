@@ -2,22 +2,19 @@ package net.minecraft.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class IronBarsBlock extends PaneBlock {
-    protected IronBarsBlock(Material material) {
-        super(material, 0.0625F, 0.0625F, 1.0F, 1.0F, 1.0F);
+    protected IronBarsBlock(Block.Properties properties) {
+        super(0.0625F, 0.0625F, 1.0F, 1.0F, 1.0F, properties);
         this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override

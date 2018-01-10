@@ -2,15 +2,12 @@ package net.minecraft.block;
 
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.JukeboxBlockEntity;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.MusicDiscItem;
@@ -22,10 +19,9 @@ import net.minecraft.world.World;
 public class JukeboxBlock extends BlockWithBlockEntity {
     public static final BooleanProperty HAS_RECORD = BooleanProperty.of("has_record");
 
-    protected JukeboxBlock() {
-        super(Material.WOOD, MapColor.DIRT);
+    protected JukeboxBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(HAS_RECORD, false));
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override

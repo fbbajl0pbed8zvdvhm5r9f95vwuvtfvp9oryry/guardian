@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -16,7 +15,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemLike;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -29,10 +27,9 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
 
-    protected EnderChestBlock() {
-        super(Material.STONE);
+    protected EnderChestBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override

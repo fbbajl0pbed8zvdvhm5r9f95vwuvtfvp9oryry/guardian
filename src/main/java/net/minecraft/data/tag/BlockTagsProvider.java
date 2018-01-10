@@ -80,6 +80,36 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.DARK_OAK_WOOD
             );
         this.getBuilder(BlockTags.ANVIL).add(Blocks.ANVIL, Blocks.CHIPPED_ANVIL, Blocks.DAMAGED_ANVIL);
+        this.getBuilder(BlockTags.ENDERMAN_HOLDABLE)
+            .add(
+                Blocks.GRASS_BLOCK,
+                Blocks.DIRT,
+                Blocks.COARSE_DIRT,
+                Blocks.PODZOL,
+                Blocks.SAND,
+                Blocks.RED_SAND,
+                Blocks.GRAVEL,
+                Blocks.DANDELION,
+                Blocks.POPPY,
+                Blocks.BLUE_ORCHID,
+                Blocks.ALLIUM,
+                Blocks.AZURE_BLUET,
+                Blocks.RED_TULIP,
+                Blocks.ORANGE_TULIP,
+                Blocks.WHITE_TULIP,
+                Blocks.PINK_TULIP,
+                Blocks.OXEYE_DAISY,
+                Blocks.BROWN_MUSHROOM,
+                Blocks.RED_MUSHROOM,
+                Blocks.TNT,
+                Blocks.CACTUS,
+                Blocks.CLAY,
+                Blocks.PUMPKIN,
+                Blocks.CARVED_PUMPKIN,
+                Blocks.MELON_BLOCK,
+                Blocks.MYCELIUM,
+                Blocks.NETHERRACK
+            );
         this.getBuilder(BlockTags.FLOWER_POTS)
             .add(
                 Blocks.FLOWER_POT,

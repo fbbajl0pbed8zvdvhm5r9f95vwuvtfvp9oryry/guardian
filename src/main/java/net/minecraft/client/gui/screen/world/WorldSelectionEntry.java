@@ -25,7 +25,6 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
-import net.minecraft.text.Text;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldSaveInfo;
 import net.minecraft.world.storage.WorldStorage;
@@ -88,15 +87,15 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                 string3 = string3 + ", " + I18n.translate("selectWorld.cheats");
             }
 
-            Text text = this.info.getVersionName();
+            String string4 = this.info.getVersionName().getFormattedString();
             if (this.info.markInWorldList()) {
                 if (this.info.isTooNew()) {
-                    string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.RED + text + Formatting.RESET;
+                    string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.RED + string4 + Formatting.RESET;
                 } else {
-                    string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.ITALIC + text + Formatting.RESET;
+                    string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.ITALIC + string4 + Formatting.RESET;
                 }
             } else {
-                string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + text;
+                string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + string4;
             }
         }
 
@@ -176,7 +175,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                             this.join();
                         },
                         I18n.translate("selectWorld.backupQuestion"),
-                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName(), "18w01a"),
+                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "18w02a"),
                         I18n.translate("selectWorld.backupJoinConfirmButton"),
                         I18n.translate("selectWorld.backupJoinSkipButton"),
                         0
@@ -205,7 +204,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                             }
                         },
                         I18n.translate("selectWorld.versionQuestion"),
-                        I18n.translate("selectWorld.versionWarning", this.info.getVersionName()),
+                        I18n.translate("selectWorld.versionWarning", this.info.getVersionName().getFormattedString()),
                         I18n.translate("selectWorld.versionJoinButton"),
                         I18n.translate("gui.cancel"),
                         0

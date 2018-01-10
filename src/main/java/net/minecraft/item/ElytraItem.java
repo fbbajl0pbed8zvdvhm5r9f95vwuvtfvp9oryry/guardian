@@ -15,10 +15,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class ElytraItem extends Item {
-    public ElytraItem() {
-        this.maxStackSize = 1;
-        this.setMaxDamage(432);
-        this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
+    public ElytraItem(Item.Properties properties) {
+        super(properties);
         this.addProperty(new Identifier("broken"), new ItemProperty() {
             @Environment(EnvType.CLIENT)
             @Override

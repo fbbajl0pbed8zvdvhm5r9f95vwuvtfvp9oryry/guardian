@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
@@ -38,10 +39,8 @@ public abstract class MobSpawner {
         return StringUtils.isStringEmpty(string) ? null : new Identifier(string);
     }
 
-    public void setEntityId(@Nullable Identifier identifier) {
-        if (identifier != null) {
-            this.spawnEntry.getProperties().putString("id", identifier.toString());
-        }
+    public void setEntityId(EntityType<?> entityType) {
+        this.spawnEntry.getProperties().putString("id", EntityType.REGISTRY.getKey(entityType).toString());
     }
 
     private boolean isNearPlayer() {

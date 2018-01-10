@@ -7,6 +7,10 @@ import net.minecraft.nbt.NbtCompound;
 public abstract class InventoryBlockEntity extends BlockEntity implements LockableMenuProvider {
     private InventoryLock lock = InventoryLock.NONE;
 
+    protected InventoryBlockEntity(BlockEntityType<?> blockEntityType) {
+        super(blockEntityType);
+    }
+
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);

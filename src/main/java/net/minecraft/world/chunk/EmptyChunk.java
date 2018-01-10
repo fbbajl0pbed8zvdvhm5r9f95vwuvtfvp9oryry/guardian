@@ -1,8 +1,8 @@
 package net.minecraft.world.chunk;
 
-import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;

@@ -1,18 +1,18 @@
 package net.minecraft.client.render.model.block;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.base.Function;
-import com.google.common.base.Predicate;
-import com.google.common.collect.Iterables;
+import com.google.common.collect.Streams;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
+import java.util.List;
 import java.util.Set;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -57,19 +57,6 @@ public class Selector {
 
     @Environment(EnvType.CLIENT)
     public static class Serializer implements JsonDeserializer<Selector> {
-        private static final Function<JsonElement, Condition> OR_CONDITION_SERIALIZER = new Function<JsonElement, Condition>() {
-            @Nullable
-            public Condition apply(@Nullable JsonElement jsonElement) {
-                return jsonElement == null ? null : Selector.Serializer.deserializeConditionOrThrow(jsonElement.getAsJsonObject());
-            }
-        };
-        private static final Function<Entry<String, JsonElement>, Condition> AND_CONDITION_SERIALIZER = new Function<Entry<String, JsonElement>, Condition>() {
-            @Nullable
-            public Condition apply(@Nullable Entry<String, JsonElement> entry) {
-                return entry == null ? null : Selector.Serializer.createCondition(entry);
-            }
-        };
-
         public Selector deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             return new Selector(this.deserializeCondition(jsonObject), jsonDeserializationContext.deserialize(jsonObject.get("apply"), MultiVariant.class));
@@ -88,18 +75,24 @@ public class Selector {
 
             if (set.size() == 1) {
                 if (jsonObject.has("OR")) {
-                    return new OrChainedCondition(Iterables.transform(JsonUtils.getJsonArray(jsonObject, "OR"), OR_CONDITION_SERIALIZER));
+                    List<Condition> list = Streams.stream(JsonUtils.getJsonArray(jsonObject, "OR"))
+                        .map(jsonElement -> deserializeConditionOrThrow(jsonElement.getAsJsonObject()))
+                        .collect(Collectors.toList());
+                    return new OrChainedCondition(list);
+                } else if (jsonObject.has("AND")) {
+                    List<Condition> list2 = Streams.stream(JsonUtils.getJsonArray(jsonObject, "AND"))
+                        .map(jsonElement -> deserializeConditionOrThrow(jsonElement.getAsJsonObject()))
+                        .collect(Collectors.toList());
+                    return new AndChainedCondition(list2);
                 } else {
-                    return jsonObject.has("AND")
-                        ? new AndChainedCondition(Iterables.transform(JsonUtils.getJsonArray(jsonObject, "AND"), OR_CONDITION_SERIALIZER))
-                        : createCondition(set.iterator().next());
+                    return createCondition(set.iterator().next());
                 }
             } else {
-                return new AndChainedCondition(Iterables.transform(set, AND_CONDITION_SERIALIZER));
+                return new AndChainedCondition(set.stream().map(Selector.Serializer::createCondition).collect(Collectors.toList()));
             }
         }
 
-        private static SinglePropertyCondition createCondition(Entry<String, JsonElement> entry) {
+        private static Condition createCondition(Entry<String, JsonElement> entry) {
             return new SinglePropertyCondition(entry.getKey(), entry.getValue().getAsString());
         }
     }

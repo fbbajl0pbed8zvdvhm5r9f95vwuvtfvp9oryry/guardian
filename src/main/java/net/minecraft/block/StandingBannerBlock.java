@@ -20,8 +20,8 @@ public class StandingBannerBlock extends BannerBlock {
     private static final Map<DyeColor, Block> BLOCKS_BY_COLOR = Maps.newHashMap();
     private static final VoxelShape SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
 
-    public StandingBannerBlock(DyeColor dyeColor) {
-        super(dyeColor);
+    public StandingBannerBlock(DyeColor dyeColor, Block.Properties properties) {
+        super(dyeColor, properties);
         this.setDefaultState(this.stateDefinition.any().set(ROTATION, 0));
         BLOCKS_BY_COLOR.put(dyeColor, this);
     }

@@ -38,9 +38,11 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     private float lastProgress;
 
     public MovingBlockEntity() {
+        super(BlockEntityType.PISTON);
     }
 
     public MovingBlockEntity(BlockState blockState, Direction direction, boolean bl, boolean bl2) {
+        this();
         this.movedState = blockState;
         this.facing = direction;
         this.extending = bl;
@@ -296,7 +298,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new C_70811337(MovingBlockEntity.class, "blockState"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new C_70811337("piston", "blockState"));
     }
 
     @Override

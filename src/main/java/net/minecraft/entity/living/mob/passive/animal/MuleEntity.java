@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
 import javax.annotation.Nullable;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
@@ -11,11 +12,11 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class MuleEntity extends ChestedHorseEntity {
     public MuleEntity(World world) {
-        super(world);
+        super(EntityType.MULE, world);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        ChestedHorseEntity.registerSchema(dataFixerUpper, MuleEntity.class);
+        ChestedHorseEntity.registerSchema(dataFixerUpper, "mule");
     }
 
     @Nullable

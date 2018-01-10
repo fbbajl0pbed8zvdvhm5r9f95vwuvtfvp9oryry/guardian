@@ -1,7 +1,7 @@
 package net.minecraft.data.tag;
 
+import com.google.common.collect.Lists;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.data.DataGenerator;
@@ -49,7 +49,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
             throw new UnsupportedOperationException("Unknown tag entry " + entry);
         }
 
-        List<Item> list = new ArrayList<>();
+        List<Item> list = Lists.newArrayList();
 
         for (Block block : ((Tag.ValuesEntry)entry).values()) {
             list.add(block.asItem());

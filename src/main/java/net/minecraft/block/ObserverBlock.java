@@ -1,12 +1,10 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -15,10 +13,9 @@ import net.minecraft.world.WorldView;
 public class ObserverBlock extends FacingBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
-    public ObserverBlock() {
-        super(Material.STONE);
+    public ObserverBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.SOUTH).set(POWERED, false));
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override

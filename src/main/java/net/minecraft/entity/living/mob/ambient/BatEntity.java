@@ -4,6 +4,7 @@ import java.util.Calendar;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -25,7 +26,7 @@ public class BatEntity extends AmbientMobEntity {
     private BlockPos hangPos;
 
     public BatEntity(World world) {
-        super(world);
+        super(EntityType.BAT, world);
         this.setSize(0.5F, 0.9F);
         this.setRoosting(true);
     }
@@ -187,7 +188,7 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, BatEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "bat");
     }
 
     @Override

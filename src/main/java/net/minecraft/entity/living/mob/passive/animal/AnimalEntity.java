@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
@@ -25,8 +26,8 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     private int inLoveTimer;
     private UUID loveCausingPlayer;
 
-    public AnimalEntity(World world) {
-        super(world);
+    protected AnimalEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override

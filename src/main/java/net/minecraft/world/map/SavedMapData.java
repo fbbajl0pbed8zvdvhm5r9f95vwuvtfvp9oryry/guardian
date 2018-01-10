@@ -85,7 +85,7 @@ public class SavedMapData extends SavedData {
         }
 
         if (!playerEntity.inventory.contains(itemStack)) {
-            this.decorations.remove(playerEntity.getName());
+            this.decorations.remove(playerEntity.getName().getString());
         }
 
         for (int i = 0; i < this.holders.size(); i++) {

@@ -1,9 +1,9 @@
 package net.minecraft.client.resource.model;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -38,7 +38,7 @@ public class MultiPartBakedModel implements BakedModel {
         List<BakedQuad> list = Lists.newArrayList();
         if (blockState != null) {
             for (Pair<Predicate<BlockState>, BakedModel> pair : this.selectors) {
-                if (pair.getLeft().apply(blockState)) {
+                if (pair.getLeft().test(blockState)) {
                     list.addAll(pair.getRight().getQuads(blockState, direction, random));
                 }
             }

@@ -21,6 +21,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class DebugStickItem extends Item {
+    public DebugStickItem(Item.Properties properties) {
+        super(properties);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasEnchantmentGlint(ItemStack itemStack) {

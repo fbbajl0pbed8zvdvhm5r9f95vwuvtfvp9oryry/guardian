@@ -6,8 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -44,11 +43,11 @@ public class ForestBiome extends Biome {
             this.decorator.treeAttempts = 6;
             this.decorator.flowerAttempts = 100;
             this.decorator.grassAttempts = 1;
-            this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 4, 2, 3));
+            this.passiveEntries.add(new Biome.SpawnEntry(EntityType.RABBIT, 4, 2, 3));
         }
 
         if (this.variant == ForestBiome.Variant.NORMAL) {
-            this.passiveEntries.add(new Biome.SpawnEntry(WolfEntity.class, 5, 4, 4));
+            this.passiveEntries.add(new Biome.SpawnEntry(EntityType.WOLF, 5, 4, 4));
         }
 
         if (this.variant == ForestBiome.Variant.ROOFED) {

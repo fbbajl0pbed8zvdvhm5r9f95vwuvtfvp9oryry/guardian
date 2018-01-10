@@ -22,15 +22,11 @@ public class FoodItem extends Item {
     private StatusEffectInstance effect;
     private float effectChance;
 
-    public FoodItem(int i, float f, boolean bl) {
+    public FoodItem(int i, float f, boolean bl, Item.Properties properties) {
+        super(properties);
         this.hungerPoints = i;
         this.canBeCooked = bl;
         this.saturation = f;
-        this.setCreativeModeTab(CreativeModeTab.FOOD);
-    }
-
-    public FoodItem(int i, boolean bl) {
-        this(i, 0.6F, bl);
     }
 
     @Override

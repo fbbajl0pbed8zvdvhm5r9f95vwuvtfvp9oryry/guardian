@@ -1,6 +1,5 @@
 package net.minecraft.util.math;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Iterators;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -8,6 +7,7 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -345,7 +345,7 @@ public enum Direction implements StringSerializable {
             return this.name;
         }
 
-        public boolean apply(@Nullable Direction direction) {
+        public boolean test(@Nullable Direction direction) {
             return direction != null && direction.getAxis() == this;
         }
 
@@ -385,7 +385,7 @@ public enum Direction implements StringSerializable {
         }
     }
 
-    public enum Plane implements Predicate<Direction>, Iterable<Direction> {
+    public enum Plane implements Iterable<Direction>, Predicate<Direction> {
         HORIZONTAL,
         VERTICAL;
 
@@ -405,7 +405,7 @@ public enum Direction implements StringSerializable {
             return directions[random.nextInt(directions.length)];
         }
 
-        public boolean apply(@Nullable Direction direction) {
+        public boolean test(@Nullable Direction direction) {
             return direction != null && direction.getAxis().getPlane() == this;
         }
 

@@ -11,6 +11,10 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.world.World;
 
 public class FireworksChargeItem extends Item {
+    public FireworksChargeItem(Item.Properties properties) {
+        super(properties);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {

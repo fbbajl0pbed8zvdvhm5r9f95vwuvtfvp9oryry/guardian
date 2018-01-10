@@ -1,7 +1,7 @@
 package net.minecraft.entity.living.mob.passive;
 
 import javax.annotation.Nullable;
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -23,8 +23,8 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     private float ageWidth = -1.0F;
     private float ageHeight;
 
-    public PassiveEntity(World world) {
-        super(world);
+    protected PassiveEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
     }
 
     @Nullable
@@ -34,7 +34,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         Item item = itemStack.getItem();
-        if (!this.world.isClient && item instanceof SpawnEggItem && ((SpawnEggItem)item).isType((Class<? extends Entity>)this.getClass())) {
+        if (!this.world.isClient && item instanceof SpawnEggItem && ((SpawnEggItem)item).isType(this.getType())) {
             PassiveEntity passiveEntity = this.makeChild(this);
             if (passiveEntity != null) {
                 passiveEntity.setBreedingAge(-24000);

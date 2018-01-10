@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -23,7 +22,6 @@ import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stat;
@@ -46,10 +44,9 @@ public class ChestBlock extends BlockWithBlockEntity {
     protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 1.0, 0.875, 0.9375);
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
 
-    protected ChestBlock() {
-        super(Material.WOOD);
+    protected ChestBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, ChestBlock.C_25610809.SINGLE));
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override

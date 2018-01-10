@@ -13,8 +13,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class ExperienceBottleItem extends Item {
-    public ExperienceBottleItem() {
-        this.setCreativeModeTab(CreativeModeTab.MISC);
+    public ExperienceBottleItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Environment(EnvType.CLIENT)

@@ -3,16 +3,14 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class MyceliumBlock extends SpreadingSnowyDirtBlock {
-    public MyceliumBlock() {
-        super(Material.GRASS, MapColor.PURPLE);
+    public MyceliumBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Environment(EnvType.CLIENT)

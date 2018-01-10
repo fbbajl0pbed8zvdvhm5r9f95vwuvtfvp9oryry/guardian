@@ -3,7 +3,6 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Objects;
-import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
@@ -22,14 +21,14 @@ public class LocalCoordinates implements Coordinates {
 
     @Override
     public Vec3d getPosition(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        Entity entity = commandSourceStack.getEntityOrThrow();
-        Vec3d vec3d = commandSourceStack.getPos();
-        float f = MathHelper.cos((entity.yaw + 90.0F) * (float) (Math.PI / 180.0));
-        float g = MathHelper.sin((entity.yaw + 90.0F) * (float) (Math.PI / 180.0));
-        float h = MathHelper.cos(-entity.pitch * (float) (Math.PI / 180.0));
-        float i = MathHelper.sin(-entity.pitch * (float) (Math.PI / 180.0));
-        float j = MathHelper.cos((-entity.pitch + 90.0F) * (float) (Math.PI / 180.0));
-        float k = MathHelper.sin((-entity.pitch + 90.0F) * (float) (Math.PI / 180.0));
+        Vec2f vec2f = commandSourceStack.getRotation();
+        Vec3d vec3d = commandSourceStack.getAnchor().apply(commandSourceStack);
+        float f = MathHelper.cos((vec2f.y + 90.0F) * (float) (Math.PI / 180.0));
+        float g = MathHelper.sin((vec2f.y + 90.0F) * (float) (Math.PI / 180.0));
+        float h = MathHelper.cos(-vec2f.x * (float) (Math.PI / 180.0));
+        float i = MathHelper.sin(-vec2f.x * (float) (Math.PI / 180.0));
+        float j = MathHelper.cos((-vec2f.x + 90.0F) * (float) (Math.PI / 180.0));
+        float k = MathHelper.sin((-vec2f.x + 90.0F) * (float) (Math.PI / 180.0));
         Vec3d vec3d2 = new Vec3d(f * h, i, g * h);
         Vec3d vec3d3 = new Vec3d(f * j, k, g * j);
         Vec3d vec3d4 = vec3d2.cross(vec3d3).scale(-1.0);

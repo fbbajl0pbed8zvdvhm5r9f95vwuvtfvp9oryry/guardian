@@ -77,6 +77,7 @@ import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
@@ -85,6 +86,7 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.loot.LootTables;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
@@ -454,7 +456,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w01a", 352));
+                this.status.setVersion(new ServerStatus.Version("18w02a", 353));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -813,8 +815,16 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         }
     }
 
+    public ServerWorld getWorld(DimensionType dimensionType) {
+        if (dimensionType == DimensionType.NETHER) {
+            return this.worlds[1];
+        } else {
+            return dimensionType == DimensionType.THE_END ? this.worlds[2] : this.worlds[0];
+        }
+    }
+
     public String getGameVersion() {
-        return "18w01a";
+        return "18w02a";
     }
 
     public int getPlayerCount() {
@@ -929,6 +939,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.worldSaveName = string;
     }
 
+    public void setKeyPair(KeyPair keyPair) {
+        this.keyPair = keyPair;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setWorldName(String string) {
         this.worldName = string;
@@ -937,10 +951,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     @Environment(EnvType.CLIENT)
     public String getWorldName() {
         return this.worldName;
-    }
-
-    public void setKeyPair(KeyPair keyPair) {
-        this.keyPair = keyPair;
     }
 
     public void setDifficulty(Difficulty difficulty) {
@@ -1135,13 +1145,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.connection;
     }
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract boolean publish(GameMode gameMode, boolean bl, int i);
@@ -1154,13 +1164,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         this.profiling = true;
     }
 
+    public int getSpawnProtectionRadius() {
+        return 16;
+    }
+
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
-    }
-
-    public int getSpawnProtectionRadius() {
-        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1314,6 +1324,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.packRepository;
     }
 
+    public CommandManager getCommandHandler() {
+        return this.commandHandler;
+    }
+
     @Environment(EnvType.CLIENT)
     public Text getProgressType() {
         return this.progressType;
@@ -1324,12 +1338,18 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         return this.progress;
     }
 
-    public CommandManager getCommandHandler() {
-        return this.commandHandler;
-    }
-
     public CommandSourceStack createCommandSourceStack() {
-        return new CommandSourceStack(this, Vec3d.ZERO, this.worlds[0], 4, "Server", new LiteralText("Server"), this, null);
+        return new CommandSourceStack(
+            this,
+            this.worlds[0] == null ? Vec3d.ZERO : new Vec3d(this.worlds[0].getSpawnPoint()),
+            Vec2f.ZERO,
+            this.worlds[0],
+            4,
+            "Server",
+            new LiteralText("Server"),
+            this,
+            null
+        );
     }
 
     @Override

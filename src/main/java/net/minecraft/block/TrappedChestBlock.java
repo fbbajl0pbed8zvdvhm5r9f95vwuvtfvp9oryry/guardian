@@ -4,7 +4,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.TrappedChestBlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
@@ -15,8 +14,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TrappedChestBlock extends ChestBlock {
-    protected TrappedChestBlock() {
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
+    public TrappedChestBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

@@ -2,13 +2,13 @@ package net.minecraft.server.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.command.argument.AnchorArgument;
 import net.minecraft.command.argument.Coordinates;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.GlobalCoordinates;
@@ -27,10 +27,6 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
 public class TeleportCommand {
-    private static final SimpleCommandExceptionType f_43620879 = new SimpleCommandExceptionType(
-        "commands.teleport.transdimensional", "Cannot teleport between worlds"
-    );
-
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register(
             CommandManager.literal("teleport")
@@ -65,16 +61,37 @@ public class TeleportCommand {
                                 .then(
                                     CommandManager.literal("facing")
                                         .then(
-                                            CommandManager.argument("facingEntity", EntityArgument.entity())
-                                                .executes(
-                                                    commandContext -> teleport(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getEntities(commandContext, "targets"),
-                                                        commandContext.getSource().getWorld(),
-                                                        Vec3dArgument.getCoordinates(commandContext, "location"),
-                                                        null,
-                                                        new TeleportCommand.LookAt(EntityArgument.getEntity(commandContext, "facingEntity"))
-                                                    )
+                                            CommandManager.literal("entity")
+                                                .then(
+                                                    CommandManager.argument("facingEntity", EntityArgument.entity())
+                                                        .executes(
+                                                            commandContext -> teleport(
+                                                                commandContext.getSource(),
+                                                                EntityArgument.getEntities(commandContext, "targets"),
+                                                                commandContext.getSource().getWorld(),
+                                                                Vec3dArgument.getCoordinates(commandContext, "location"),
+                                                                null,
+                                                                new TeleportCommand.LookAt(
+                                                                    EntityArgument.getEntity(commandContext, "facingEntity"), AnchorArgument.Anchor.FEET
+                                                                )
+                                                            )
+                                                        )
+                                                        .then(
+                                                            CommandManager.argument("facingAnchor", AnchorArgument.anchor())
+                                                                .executes(
+                                                                    commandContext -> teleport(
+                                                                        commandContext.getSource(),
+                                                                        EntityArgument.getEntities(commandContext, "targets"),
+                                                                        commandContext.getSource().getWorld(),
+                                                                        Vec3dArgument.getCoordinates(commandContext, "location"),
+                                                                        null,
+                                                                        new TeleportCommand.LookAt(
+                                                                            EntityArgument.getEntity(commandContext, "facingEntity"),
+                                                                            AnchorArgument.getAnchor(commandContext, "facingAnchor")
+                                                                        )
+                                                                    )
+                                                                )
+                                                        )
                                                 )
                                         )
                                         .then(
@@ -98,34 +115,8 @@ public class TeleportCommand {
                                     commandContext -> teleport(
                                         commandContext.getSource(),
                                         EntityArgument.getEntities(commandContext, "targets"),
-                                        EntityArgument.getEntity(commandContext, "destination"),
-                                        null
+                                        EntityArgument.getEntity(commandContext, "destination")
                                     )
-                                )
-                                .then(
-                                    CommandManager.literal("facing")
-                                        .then(
-                                            CommandManager.argument("facingEntity", EntityArgument.entity())
-                                                .executes(
-                                                    commandContext -> teleport(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getEntities(commandContext, "targets"),
-                                                        EntityArgument.getEntity(commandContext, "destination"),
-                                                        new TeleportCommand.LookAt(EntityArgument.getEntity(commandContext, "facingEntity"))
-                                                    )
-                                                )
-                                        )
-                                        .then(
-                                            CommandManager.argument("facingLocation", Vec3dArgument.vec3d())
-                                                .executes(
-                                                    commandContext -> teleport(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getEntities(commandContext, "targets"),
-                                                        EntityArgument.getEntity(commandContext, "destination"),
-                                                        new TeleportCommand.LookAt(Vec3dArgument.getVec3d(commandContext, "facingLocation"))
-                                                    )
-                                                )
-                                        )
                                 )
                         )
                 )
@@ -141,48 +132,6 @@ public class TeleportCommand {
                                 null
                             )
                         )
-                        .then(
-                            CommandManager.argument("rotation", RotationArgument.rotation())
-                                .executes(
-                                    commandContext -> teleport(
-                                        commandContext.getSource(),
-                                        Collections.singleton(commandContext.getSource().getEntityOrThrow()),
-                                        commandContext.getSource().getWorld(),
-                                        Vec3dArgument.getCoordinates(commandContext, "location"),
-                                        RotationArgument.getRotation(commandContext, "rotation"),
-                                        null
-                                    )
-                                )
-                        )
-                        .then(
-                            CommandManager.literal("facing")
-                                .then(
-                                    CommandManager.argument("facingEntity", EntityArgument.entity())
-                                        .executes(
-                                            commandContext -> teleport(
-                                                commandContext.getSource(),
-                                                Collections.singleton(commandContext.getSource().getEntityOrThrow()),
-                                                commandContext.getSource().getWorld(),
-                                                Vec3dArgument.getCoordinates(commandContext, "location"),
-                                                GlobalCoordinates.self(),
-                                                new TeleportCommand.LookAt(EntityArgument.getEntity(commandContext, "facingEntity"))
-                                            )
-                                        )
-                                )
-                                .then(
-                                    CommandManager.argument("facingLocation", Vec3dArgument.vec3d())
-                                        .executes(
-                                            commandContext -> teleport(
-                                                commandContext.getSource(),
-                                                Collections.singleton(commandContext.getSource().getEntityOrThrow()),
-                                                commandContext.getSource().getWorld(),
-                                                Vec3dArgument.getCoordinates(commandContext, "location"),
-                                                GlobalCoordinates.self(),
-                                                new TeleportCommand.LookAt(Vec3dArgument.getVec3d(commandContext, "facingLocation"))
-                                            )
-                                        )
-                                )
-                        )
                 )
                 .then(
                     CommandManager.argument("destination", EntityArgument.entity())
@@ -190,34 +139,8 @@ public class TeleportCommand {
                             commandContext -> teleport(
                                 commandContext.getSource(),
                                 Collections.singleton(commandContext.getSource().getEntityOrThrow()),
-                                EntityArgument.getEntity(commandContext, "destination"),
-                                null
+                                EntityArgument.getEntity(commandContext, "destination")
                             )
-                        )
-                        .then(
-                            CommandManager.literal("facing")
-                                .then(
-                                    CommandManager.argument("facingEntity", EntityArgument.entity())
-                                        .executes(
-                                            commandContext -> teleport(
-                                                commandContext.getSource(),
-                                                Collections.singleton(commandContext.getSource().getEntityOrThrow()),
-                                                EntityArgument.getEntity(commandContext, "destination"),
-                                                new TeleportCommand.LookAt(EntityArgument.getEntity(commandContext, "facingEntity"))
-                                            )
-                                        )
-                                )
-                                .then(
-                                    CommandManager.argument("facingLocation", Vec3dArgument.vec3d())
-                                        .executes(
-                                            commandContext -> teleport(
-                                                commandContext.getSource(),
-                                                Collections.singleton(commandContext.getSource().getEntityOrThrow()),
-                                                EntityArgument.getEntity(commandContext, "destination"),
-                                                new TeleportCommand.LookAt(Vec3dArgument.getVec3d(commandContext, "facingLocation"))
-                                            )
-                                        )
-                                )
                         )
                 )
         );
@@ -226,20 +149,20 @@ public class TeleportCommand {
         );
     }
 
-    private static int teleport(
-        CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, Entity entity, @Nullable TeleportCommand.LookAt lookAt
-    ) throws CommandSyntaxException {
-        int i = 0;
-
+    private static int teleport(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, Entity entity) {
         for (Entity entity2 : collection) {
-            if (entity2.world == entity.world) {
-                teleport(entity2, entity.x, entity.y, entity.z, EnumSet.noneOf(PlayerMoveS2CPacket.Argument.class), entity.yaw, entity.pitch, lookAt);
-                i++;
-            }
-        }
-
-        if (i == 0) {
-            throw f_43620879.create();
+            teleport(
+                commandSourceStack,
+                entity2,
+                commandSourceStack.getWorld(),
+                entity.x,
+                entity.y,
+                entity.z,
+                EnumSet.noneOf(PlayerMoveS2CPacket.Argument.class),
+                entity.yaw,
+                entity.pitch,
+                null
+            );
         }
 
         if (collection.size() == 1) {
@@ -250,7 +173,7 @@ public class TeleportCommand {
             commandSourceStack.sendSuccess(new TranslatableText("commands.teleport.success.entity.multiple", collection.size(), entity.getDisplayName()), true);
         }
 
-        return i;
+        return collection.size();
     }
 
     private static int teleport(
@@ -261,7 +184,6 @@ public class TeleportCommand {
         @Nullable Coordinates coordinates2,
         @Nullable TeleportCommand.LookAt lookAt
     ) throws CommandSyntaxException {
-        int i = 0;
         Vec3d vec3d = coordinates.getPosition(commandSourceStack);
         Vec2f vec2f = coordinates2 == null ? null : coordinates2.getRotation(commandSourceStack);
         Set<PlayerMoveS2CPacket.Argument> set = EnumSet.noneOf(PlayerMoveS2CPacket.Argument.class);
@@ -291,19 +213,11 @@ public class TeleportCommand {
         }
 
         for (Entity entity : collection) {
-            if (entity.world == serverWorld) {
-                if (coordinates2 == null) {
-                    teleport(entity, vec3d.x, vec3d.y, vec3d.z, set, entity.yaw, entity.pitch, lookAt);
-                } else {
-                    teleport(entity, vec3d.x, vec3d.y, vec3d.z, set, vec2f.y, vec2f.x, lookAt);
-                }
-
-                i++;
+            if (coordinates2 == null) {
+                teleport(commandSourceStack, entity, serverWorld, vec3d.x, vec3d.y, vec3d.z, set, entity.yaw, entity.pitch, lookAt);
+            } else {
+                teleport(commandSourceStack, entity, serverWorld, vec3d.x, vec3d.y, vec3d.z, set, vec2f.y, vec2f.x, lookAt);
             }
-        }
-
-        if (i == 0) {
-            throw f_43620879.create();
         }
 
         if (collection.size() == 1) {
@@ -317,26 +231,62 @@ public class TeleportCommand {
             );
         }
 
-        return i;
+        return collection.size();
     }
 
     private static void teleport(
-        Entity entity, double d, double e, double f, Set<PlayerMoveS2CPacket.Argument> set, float g, float h, @Nullable TeleportCommand.LookAt lookAt
+        CommandSourceStack commandSourceStack,
+        Entity entity,
+        ServerWorld serverWorld,
+        double d,
+        double e,
+        double f,
+        Set<PlayerMoveS2CPacket.Argument> set,
+        float g,
+        float h,
+        @Nullable TeleportCommand.LookAt lookAt
     ) {
         if (entity instanceof ServerPlayerEntity) {
             entity.stopRiding();
-            ((ServerPlayerEntity)entity).networkHandler.teleport(d, e, f, g, h, set);
+            if (serverWorld == entity.world) {
+                ((ServerPlayerEntity)entity).networkHandler.teleport(d, e, f, g, h, set);
+            } else {
+                ((ServerPlayerEntity)entity).teleport(serverWorld, d, e, f, g, h);
+            }
+
             entity.setHeadYaw(g);
         } else {
             float i = MathHelper.wrapDegrees(g);
             float j = MathHelper.wrapDegrees(h);
             j = MathHelper.clamp(j, -90.0F, 90.0F);
-            entity.setPositionAndAngles(d, e, f, i, j);
-            entity.setHeadYaw(i);
+            if (serverWorld != entity.world) {
+                ServerWorld serverWorld2 = (ServerWorld)entity.world;
+                serverWorld2.removeEntity(entity);
+                entity.dimension = serverWorld.dimension.getType().getId();
+                entity.removed = false;
+                Entity entity2 = entity;
+                entity = entity2.getType().create(serverWorld);
+                if (entity == null) {
+                    return;
+                }
+
+                entity.copyNbtFrom(entity2);
+                entity.setPositionAndAngles(d, e, f, i, j);
+                entity.setHeadYaw(i);
+                boolean bl = entity.teleporting;
+                entity.teleporting = true;
+                serverWorld.addEntity(entity);
+                entity.teleporting = bl;
+                serverWorld.tickEntity(entity, false);
+                entity2.removed = true;
+            } else {
+                entity.setPositionAndAngles(d, e, f, i, j);
+                entity.setHeadYaw(i);
+            }
         }
 
         if (lookAt != null) {
-            lookAt.perform(entity);
+            lookAt.perform(commandSourceStack, entity);
         }
 
         if (!(entity instanceof LivingEntity) || !((LivingEntity)entity).isFallFlying()) {
@@ -348,26 +298,29 @@ public class TeleportCommand {
     static class LookAt {
         private final Vec3d pos;
         private final Entity entity;
+        private final AnchorArgument.Anchor anchor;
 
-        public LookAt(Entity entity) {
+        public LookAt(Entity entity, AnchorArgument.Anchor anchor) {
             this.entity = entity;
-            this.pos = new Vec3d(entity.x, entity.y + entity.getEyeHeight(), entity.z);
+            this.anchor = anchor;
+            this.pos = anchor.apply(entity);
         }
 
         public LookAt(Vec3d vec3d) {
             this.entity = null;
             this.pos = vec3d;
+            this.anchor = null;
         }
 
-        public void perform(Entity entity) {
+        public void perform(CommandSourceStack commandSourceStack, Entity entity) {
             if (this.entity != null) {
                 if (entity instanceof ServerPlayerEntity) {
-                    ((ServerPlayerEntity)entity).lookAtEntity(this.entity);
+                    ((ServerPlayerEntity)entity).lookAtEntity(commandSourceStack.getAnchor(), this.entity, this.anchor);
                 } else {
-                    entity.lookAt(this.pos);
+                    entity.lookAt(commandSourceStack.getAnchor(), this.pos);
                 }
             } else {
-                entity.lookAt(this.pos);
+                entity.lookAt(commandSourceStack.getAnchor(), this.pos);
             }
         }
     }

@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -28,7 +28,7 @@ public class EatGrassGoal extends Goal {
         }
 
         BlockPos blockPos = new BlockPos(this.mob.x, this.mob.y, this.mob.z);
-        return IS_TALLGRASS.apply(this.world.getBlockState(blockPos)) ? true : this.world.getBlockState(blockPos.down()).getBlock() == Blocks.GRASS_BLOCK;
+        return IS_TALLGRASS.test(this.world.getBlockState(blockPos)) ? true : this.world.getBlockState(blockPos.down()).getBlock() == Blocks.GRASS_BLOCK;
     }
 
     @Override
@@ -57,7 +57,7 @@ public class EatGrassGoal extends Goal {
         this.timer = Math.max(0, this.timer - 1);
         if (this.timer == 4) {
             BlockPos blockPos = new BlockPos(this.mob.x, this.mob.y, this.mob.z);
-            if (IS_TALLGRASS.apply(this.world.getBlockState(blockPos))) {
+            if (IS_TALLGRASS.test(this.world.getBlockState(blockPos))) {
                 if (this.world.getGameRules().getBoolean("mobGriefing")) {
                     this.world.breakBlock(blockPos, false);
                 }

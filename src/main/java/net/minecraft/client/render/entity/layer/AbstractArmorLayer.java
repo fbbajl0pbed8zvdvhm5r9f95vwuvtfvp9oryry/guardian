@@ -11,6 +11,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.DyeableArmorItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 
@@ -56,25 +57,20 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
                 this.setVisible(model, equipmentSlot);
                 boolean bl = this.usesInnerModel(equipmentSlot);
                 this.parent.bindTexture(this.getArmorTexture(armorItem, bl));
-                switch (armorItem.getTier()) {
-                    case CLOTH:
-                        int m = armorItem.getColor(itemStack);
-                        float n = (m >> 16 & 0xFF) / 255.0F;
-                        float o = (m >> 8 & 0xFF) / 255.0F;
-                        float p = (m & 0xFF) / 255.0F;
-                        GlStateManager.color4f(this.red * n, this.green * o, this.blue * p, this.alpha);
-                        model.render(livingEntity, f, g, i, j, k, l);
-                        this.parent.bindTexture(this.getArmorTexture(armorItem, bl, "overlay"));
-                    case CHAIN:
-                    case IRON:
-                    case GOLD:
-                    case DIAMOND:
-                        GlStateManager.color4f(this.red, this.green, this.blue, this.alpha);
-                        model.render(livingEntity, f, g, i, j, k, l);
-                    default:
-                        if (!this.hasColor && itemStack.hasEnchantments()) {
-                            renderEnchantmentGlint(this.parent, livingEntity, model, f, g, h, i, j, k, l);
-                        }
+                if (armorItem instanceof DyeableArmorItem) {
+                    int m = ((DyeableArmorItem)armorItem).getColor(itemStack);
+                    float n = (m >> 16 & 0xFF) / 255.0F;
+                    float o = (m >> 8 & 0xFF) / 255.0F;
+                    float p = (m & 0xFF) / 255.0F;
+                    GlStateManager.color4f(this.red * n, this.green * o, this.blue * p, this.alpha);
+                    model.render(livingEntity, f, g, i, j, k, l);
+                    this.parent.bindTexture(this.getArmorTexture(armorItem, bl, "overlay"));
+                }
+
+                GlStateManager.color4f(this.red, this.green, this.blue, this.alpha);
+                model.render(livingEntity, f, g, i, j, k, l);
+                if (!this.hasColor && itemStack.hasEnchantments()) {
+                    renderEnchantmentGlint(this.parent, livingEntity, model, f, g, h, i, j, k, l);
                 }
             }
         }
@@ -132,7 +128,7 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
 
     private Identifier getArmorTexture(ArmorItem armorItem, boolean bl, String string) {
         String string2 = String.format(
-            "textures/models/armor/%s_layer_%d%s.png", armorItem.getTier().getKey(), bl ? 2 : 1, string == null ? "" : String.format("_%s", string)
+            "textures/models/armor/%s_layer_%d%s.png", armorItem.getTier().getName(), bl ? 2 : 1, string == null ? "" : String.format("_%s", string)
         );
         Identifier identifier = TEXTURE_CACHE.get(string2);
         if (identifier == null) {

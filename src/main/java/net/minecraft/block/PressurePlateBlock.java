@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.List;
-import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -18,8 +17,8 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     private final PressurePlateBlock.ActivationRule rule;
 
-    protected PressurePlateBlock(Material material, MapColor mapColor, PressurePlateBlock.ActivationRule activationRule) {
-        super(material, mapColor);
+    protected PressurePlateBlock(PressurePlateBlock.ActivationRule activationRule, Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(POWERED, false));
         this.rule = activationRule;
     }

@@ -84,8 +84,8 @@ import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.FireworksEntity;
@@ -866,7 +866,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         double f = addMobS2CPacket.getZ();
         float g = addMobS2CPacket.getYaw() * 360 / 256.0F;
         float h = addMobS2CPacket.getPitch() * 360 / 256.0F;
-        LivingEntity livingEntity = (LivingEntity)Entities.create(addMobS2CPacket.getType(), this.minecraft.world);
+        LivingEntity livingEntity = (LivingEntity)EntityType.create(addMobS2CPacket.getType(), this.minecraft.world);
         if (livingEntity != null) {
             EntityMap.updatePosition(livingEntity, d, e, f);
             livingEntity.bodyYaw = addMobS2CPacket.getHeadYaw() * 360 / 256.0F;
@@ -1365,7 +1365,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(lookAtS2CPacket, this, this.minecraft);
         Vec3d vec3d = lookAtS2CPacket.getTo(this.world);
         if (vec3d != null) {
-            this.minecraft.player.lookAt(vec3d);
+            this.minecraft.player.lookAt(lookAtS2CPacket.getFrom(), vec3d);
         }
     }
 

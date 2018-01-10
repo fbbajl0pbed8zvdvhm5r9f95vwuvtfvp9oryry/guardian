@@ -12,8 +12,7 @@ import net.minecraft.block.WallTorchBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entities;
-import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -366,7 +365,7 @@ public class MineshaftPieces {
                         world.setBlockState(blockPos, Blocks.MOB_SPAWNER.defaultState(), 2);
                         BlockEntity blockEntity = world.getBlockEntity(blockPos);
                         if (blockEntity instanceof MobSpawnerBlockEntity) {
-                            ((MobSpawnerBlockEntity)blockEntity).getSpawner().setEntityId(Entities.getId(CaveSpiderEntity.class));
+                            ((MobSpawnerBlockEntity)blockEntity).getSpawner().setEntityId(EntityType.CAVE_SPIDER);
                         }
                     }
                 }

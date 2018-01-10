@@ -27,17 +27,17 @@ public class FireworksRecipe extends CustomRecipe {
         for (int j = 0; j < craftingInventory.getSize(); j++) {
             ItemStack itemStack = craftingInventory.getItem(j);
             if (!itemStack.isEmpty()) {
-                if (PAPER.apply(itemStack)) {
+                if (PAPER.test(itemStack)) {
                     if (bl) {
                         return false;
                     }
 
                     bl = true;
-                } else if (GUNPOWDER.apply(itemStack)) {
+                } else if (GUNPOWDER.test(itemStack)) {
                     if (++i > 3) {
                         return false;
                     }
-                } else if (!FIREWORKS_CHARGE.apply(itemStack)) {
+                } else if (!FIREWORKS_CHARGE.test(itemStack)) {
                     return false;
                 }
             }
@@ -56,9 +56,9 @@ public class FireworksRecipe extends CustomRecipe {
         for (int j = 0; j < craftingInventory.getSize(); j++) {
             ItemStack itemStack2 = craftingInventory.getItem(j);
             if (!itemStack2.isEmpty()) {
-                if (GUNPOWDER.apply(itemStack2)) {
+                if (GUNPOWDER.test(itemStack2)) {
                     i++;
-                } else if (FIREWORKS_CHARGE.apply(itemStack2)) {
+                } else if (FIREWORKS_CHARGE.test(itemStack2)) {
                     NbtCompound nbtCompound2 = itemStack2.getNbt("Explosion");
                     if (nbtCompound2 != null) {
                         nbtList.addElement(nbtCompound2);

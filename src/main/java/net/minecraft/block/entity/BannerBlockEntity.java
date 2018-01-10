@@ -28,9 +28,11 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     private String texture;
 
     public BannerBlockEntity() {
+        super(BlockEntityType.BANNER);
     }
 
     public BannerBlockEntity(DyeColor dyeColor) {
+        this();
         this.baseColor = dyeColor;
     }
 

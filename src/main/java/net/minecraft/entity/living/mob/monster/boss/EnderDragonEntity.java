@@ -10,6 +10,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.pathing.BinaryHeap;
@@ -76,7 +77,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     private final BinaryHeap pathHeap = new BinaryHeap();
 
     public EnderDragonEntity(World world) {
-        super(world);
+        super(EntityType.ENDER_DRAGON, world);
         this.head = new EnderDragonPart(this, "head", 6.0F, 6.0F);
         this.neck = new EnderDragonPart(this, "neck", 6.0F, 6.0F);
         this.body = new EnderDragonPart(this, "body", 8.0F, 8.0F);
@@ -768,7 +769,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, EnderDragonEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "ender_dragon");
     }
 
     @Override

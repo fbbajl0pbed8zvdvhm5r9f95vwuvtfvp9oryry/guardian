@@ -25,7 +25,7 @@ public class EnderCrystalEntity extends Entity {
     public int renderTicks;
 
     public EnderCrystalEntity(World world) {
-        super(world);
+        super(EntityType.ENDER_CRYSTAL, world);
         this.blocksBuilding = true;
         this.setSize(2.0F, 2.0F);
         this.renderTicks = this.random.nextInt(100000);

@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.CreeperIgniteGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
@@ -48,7 +49,7 @@ public class CreeperEntity extends MonsterEntity {
     private int mobHeadDropCount;
 
     public CreeperEntity(World world) {
-        super(world);
+        super(EntityType.CREEPER, world);
         this.setSize(0.6F, 1.7F);
     }
 
@@ -94,7 +95,7 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, CreeperEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "creeper");
     }
 
     @Override

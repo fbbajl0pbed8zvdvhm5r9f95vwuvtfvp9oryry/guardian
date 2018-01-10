@@ -2,9 +2,12 @@ package net.minecraft.server;
 
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.dimension.DimensionType;
 
 public class Console implements CommandSource {
     private final StringBuffer text = new StringBuffer();
@@ -23,7 +26,10 @@ public class Console implements CommandSource {
     }
 
     public CommandSourceStack createCommandSourceStack() {
-        return new CommandSourceStack(this, Vec3d.ZERO, this.server.getWorld(0), 4, "Recon", new LiteralText("Rcon"), this.server, null);
+        ServerWorld serverWorld = this.server.getWorld(DimensionType.OVERWORLD);
+        return new CommandSourceStack(
+            this, new Vec3d(serverWorld.getSpawnPoint()), Vec2f.ZERO, serverWorld, 4, "Recon", new LiteralText("Rcon"), this.server, null
+        );
     }
 
     @Override

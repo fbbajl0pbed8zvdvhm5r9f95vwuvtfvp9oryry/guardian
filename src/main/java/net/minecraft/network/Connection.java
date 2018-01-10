@@ -10,13 +10,13 @@ import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
+import io.netty.channel.DefaultEventLoopGroup;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.epoll.Epoll;
 import io.netty.channel.epoll.EpollEventLoopGroup;
 import io.netty.channel.epoll.EpollSocketChannel;
 import io.netty.channel.local.LocalChannel;
-import io.netty.channel.local.LocalEventLoopGroup;
 import io.netty.channel.local.LocalServerChannel;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
@@ -43,7 +43,6 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.LazySupplier;
 import net.minecraft.util.Tickable;
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -55,21 +54,15 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     public static final Marker MARKER_NETWORK = MarkerManager.getMarker("NETWORK");
     public static final Marker MARKER_NETWORK_PACKETS = MarkerManager.getMarker("NETWORK_PACKETS", MARKER_NETWORK);
     public static final AttributeKey<NetworkProtocol> PROTOCOL = AttributeKey.valueOf("protocol");
-    public static final LazySupplier<NioEventLoopGroup> NETWORK_GROUP = new LazySupplier<NioEventLoopGroup>() {
-        protected NioEventLoopGroup load() {
-            return new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Client IO #%d").setDaemon(true).build());
-        }
-    };
-    public static final LazySupplier<EpollEventLoopGroup> EPOLL_NETWORK_GROUP = new LazySupplier<EpollEventLoopGroup>() {
-        protected EpollEventLoopGroup load() {
-            return new EpollEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Epoll Client IO #%d").setDaemon(true).build());
-        }
-    };
-    public static final LazySupplier<LocalEventLoopGroup> LOCAL_NETWORK_GROUP = new LazySupplier<LocalEventLoopGroup>() {
-        protected LocalEventLoopGroup load() {
-            return new LocalEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Local Client IO #%d").setDaemon(true).build());
-        }
-    };
+    public static final LazySupplier<NioEventLoopGroup> NETWORK_GROUP = new LazySupplier<>(
+        () -> new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Client IO #%d").setDaemon(true).build())
+    );
+    public static final LazySupplier<EpollEventLoopGroup> EPOLL_NETWORK_GROUP = new LazySupplier<>(
+        () -> new EpollEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Epoll Client IO #%d").setDaemon(true).build())
+    );
+    public static final LazySupplier<DefaultEventLoopGroup> LOCAL_NETWORK_GROUP = new LazySupplier<>(
+        () -> new DefaultEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Local Client IO #%d").setDaemon(true).build())
+    );
     private final PacketFlow flow;
     private final Queue<Connection.QueuedPacket> sendQueue = Queues.newConcurrentLinkedQueue();
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
@@ -155,26 +148,22 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }
     }
 
-    public void send(
-        Packet<?> packet,
-        GenericFutureListener<? extends Future<? super Void>> genericFutureListener,
-        GenericFutureListener<? extends Future<? super Void>>... genericFutureListeners
-    ) {
+    public void send(Packet<?> packet, GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
         if (this.isConnected()) {
             this.flushQueue();
-            this.doSend(packet, ArrayUtils.add(genericFutureListeners, 0, genericFutureListener));
+            this.doSend(packet, genericFutureListener);
         } else {
             this.lock.writeLock().lock();
 
             try {
-                this.sendQueue.add(new Connection.QueuedPacket(packet, ArrayUtils.add(genericFutureListeners, 0, genericFutureListener)));
+                this.sendQueue.add(new Connection.QueuedPacket(packet, genericFutureListener));
             } finally {
                 this.lock.writeLock().unlock();
             }
         }
     }
 
-    private void doSend(final Packet<?> packet, @Nullable final GenericFutureListener<? extends Future<? super Void>>[] genericFutureListeners) {
+    private void doSend(final Packet<?> packet, @Nullable final GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
         final NetworkProtocol networkProtocol = NetworkProtocol.byPacket(packet);
         final NetworkProtocol networkProtocol2 = this.channel.attr(PROTOCOL).get();
         if (networkProtocol2 != networkProtocol) {
@@ -188,8 +177,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             }
 
             ChannelFuture channelFuture = this.channel.writeAndFlush(packet);
-            if (genericFutureListeners != null) {
-                channelFuture.addListeners(genericFutureListeners);
+            if (genericFutureListener != null) {
+                channelFuture.addListener(genericFutureListener);
             }
 
             channelFuture.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
@@ -202,8 +191,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                     }
 
                     ChannelFuture channelFuture = Connection.this.channel.writeAndFlush(packet);
-                    if (genericFutureListeners != null) {
-                        channelFuture.addListeners(genericFutureListeners);
+                    if (genericFutureListener != null) {
+                        channelFuture.addListener(genericFutureListener);
                     }
 
                     channelFuture.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
@@ -377,11 +366,16 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
     static class QueuedPacket {
         private final Packet<?> packet;
-        private final GenericFutureListener<? extends Future<? super Void>>[] listeners;
+        @Nullable
+        private final GenericFutureListener<? extends Future<? super Void>> listeners;
 
-        public QueuedPacket(Packet<?> packet, GenericFutureListener<? extends Future<? super Void>>... genericFutureListeners) {
+        public QueuedPacket(Packet<?> packet) {
+            this(packet, null);
+        }
+
+        public QueuedPacket(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
             this.packet = packet;
-            this.listeners = genericFutureListeners;
+            this.listeners = genericFutureListener;
         }
     }
 }

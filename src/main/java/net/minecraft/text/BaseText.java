@@ -1,11 +1,10 @@
 package net.minecraft.text;
 
-import com.google.common.base.Function;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Streams;
 import java.util.Iterator;
 import java.util.List;
-import javax.annotation.Nullable;
 
 public abstract class BaseText implements Text {
     protected List<Text> siblings = Lists.newArrayList();
@@ -85,18 +84,11 @@ public abstract class BaseText implements Text {
     }
 
     public static Iterator<Text> concatenate(Iterable<Text> iterable) {
-        Iterator<Text> iterator = Iterators.concat(Iterators.transform(iterable.iterator(), new Function<Text, Iterator<Text>>() {
-            public Iterator<Text> apply(@Nullable Text text) {
-                return text.iterator();
-            }
-        }));
-        return Iterators.transform(iterator, new Function<Text, Text>() {
-            public Text apply(@Nullable Text text) {
-                Text text2 = text.copy();
-                text2.setStyle(text2.getStyle().copy());
-                return text2;
-            }
-        });
+        return Streams.stream(iterable).flatMap(Streams::stream).map(text -> {
+            Text text2 = text.copy();
+            text2.setStyle(text.getStyle().copy());
+            return text2;
+        }).iterator();
     }
 
     @Override

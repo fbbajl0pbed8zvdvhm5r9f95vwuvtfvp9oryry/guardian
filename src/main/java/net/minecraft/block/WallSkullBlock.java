@@ -29,9 +29,14 @@ public class WallSkullBlock extends SkullBlock {
         )
     );
 
-    protected WallSkullBlock(FloorSkullBlock.Type type) {
-        super(type);
+    protected WallSkullBlock(FloorSkullBlock.Type type, Block.Properties properties) {
+        super(type, properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
+    }
+
+    @Override
+    public String getTranslationKey() {
+        return this.asItem().getTranslationKey();
     }
 
     @Override

@@ -18,10 +18,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class BowItem extends Item {
-    public BowItem() {
-        this.maxStackSize = 1;
-        this.setMaxDamage(384);
-        this.setCreativeModeTab(CreativeModeTab.COMBAT);
+    public BowItem(Item.Properties properties) {
+        super(properties);
         this.addProperty(
             new Identifier("pull"),
             new ItemProperty() {

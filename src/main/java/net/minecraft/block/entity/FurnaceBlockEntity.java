@@ -17,11 +17,10 @@ import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.FurnaceFuelSlot;
 import net.minecraft.item.BoatItem;
-import net.minecraft.item.HoeItem;
+import net.minecraft.item.BuiltInTiers;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.tag.ItemTags;
@@ -45,6 +44,10 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     private int cookTime;
     private int totalCookTime;
     private Text customName;
+
+    public FurnaceBlockEntity() {
+        super(BlockEntityType.FURNACE);
+    }
 
     @Override
     public int getSize() {
@@ -114,7 +117,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(FurnaceBlockEntity.class, "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("furnace", "Items"));
     }
 
     @Override
@@ -281,11 +284,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                 return 300;
             } else if (item == Blocks.COAL_BLOCK.asItem()) {
                 return 16000;
-            } else if (item instanceof ToolItem && "WOOD".equals(((ToolItem)item).getTierName())) {
-                return 200;
-            } else if (item instanceof SwordItem && "WOOD".equals(((SwordItem)item).getTierName())) {
-                return 200;
-            } else if (item instanceof HoeItem && "WOOD".equals(((HoeItem)item).getTierName())) {
+            } else if (item instanceof ToolItem && ((ToolItem)item).getTier() == BuiltInTiers.WOOD) {
                 return 200;
             } else if (item == Items.STICK) {
                 return 100;

@@ -21,10 +21,9 @@ import net.minecraft.world.World;
 public class BoatItem extends Item {
     private final BoatEntity.Type type;
 
-    public BoatItem(BoatEntity.Type type) {
+    public BoatItem(BoatEntity.Type type, Item.Properties properties) {
+        super(properties);
         this.type = type;
-        this.maxStackSize = 1;
-        this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
     }
 
     @Override

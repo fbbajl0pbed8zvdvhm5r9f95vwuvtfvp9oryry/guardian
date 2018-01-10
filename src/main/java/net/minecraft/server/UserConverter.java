@@ -1,7 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.base.Predicate;
-import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
@@ -20,7 +18,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.dedicated.ServerProperties;
@@ -50,11 +47,7 @@ public class UserConverter {
     }
 
     private static void findProfiles(MinecraftServer minecraftServer, Collection<String> collection, ProfileLookupCallback profileLookupCallback) {
-        String[] strings = Iterators.toArray(Iterators.filter(collection.iterator(), new Predicate<String>() {
-            public boolean apply(@Nullable String string) {
-                return !StringUtils.isStringEmpty(string);
-            }
-        }), String.class);
+        String[] strings = collection.stream().filter(stringx -> !StringUtils.isStringEmpty(stringx)).toArray(String[]::new);
         if (minecraftServer.isOnlineMode()) {
             minecraftServer.getGameProfileRepository().findProfilesByNames(strings, Agent.MINECRAFT, profileLookupCallback);
         } else {

@@ -16,6 +16,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
+import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -24,6 +25,10 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
     public int currentRow = -1;
     private boolean editable = true;
     private PlayerEntity player;
+
+    public SignBlockEntity() {
+        super(BlockEntityType.SIGN);
+    }
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
@@ -122,6 +127,7 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
         return new CommandSourceStack(
             this,
             new Vec3d(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5),
+            Vec2f.ZERO,
             (ServerWorld)this.world,
             2,
             string,

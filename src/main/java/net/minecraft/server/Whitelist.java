@@ -20,11 +20,11 @@ public class Whitelist extends StoredUserList<GameProfile, WhitelistEntry> {
 
     @Override
     public String[] getNames() {
-        String[] strings = new String[this.getEntries().size()];
+        String[] strings = new String[this.getUsers().size()];
         int i = 0;
 
-        for (WhitelistEntry whitelistEntry : this.getEntries().values()) {
-            strings[i++] = whitelistEntry.getUser().getName();
+        for (StoredUserEntry<GameProfile> storedUserEntry : this.getUsers()) {
+            strings[i++] = storedUserEntry.getUser().getName();
         }
 
         return strings;

@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -28,8 +29,8 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     protected static final DataAttribute<Optional<UUID>> OWNER_UUID = SyncedData.registerSerializer(TameableEntity.class, DataSerializers.UUID);
     protected SitGoal sitGoal;
 
-    public TameableEntity(World world) {
-        super(world);
+    protected TameableEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.onTamedChanged();
     }
 

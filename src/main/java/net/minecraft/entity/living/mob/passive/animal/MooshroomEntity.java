@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
@@ -18,13 +19,13 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class MooshroomEntity extends CowEntity {
     public MooshroomEntity(World world) {
-        super(world);
+        super(EntityType.MOOSHROOM, world);
         this.setSize(0.9F, 1.4F);
         this.spawnableBlock = Blocks.MYCELIUM;
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, MooshroomEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "mooshroom");
     }
 
     @Override

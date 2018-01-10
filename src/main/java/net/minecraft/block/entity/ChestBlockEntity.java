@@ -39,6 +39,14 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
     protected int viewerCount;
     private int ticks;
 
+    protected ChestBlockEntity(BlockEntityType<?> blockEntityType) {
+        super(blockEntityType);
+    }
+
+    public ChestBlockEntity() {
+        this(BlockEntityType.CHEST);
+    }
+
     @Override
     public int getSize() {
         return 27;
@@ -62,7 +70,7 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(ChestBlockEntity.class, "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("chest", "Items"));
     }
 
     @Override

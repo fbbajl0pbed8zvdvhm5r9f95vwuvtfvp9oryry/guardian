@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -20,8 +21,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public abstract class MonsterEntity extends PathFinderMobEntity implements Monster {
-    public MonsterEntity(World world) {
-        super(world);
+    protected MonsterEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.xpDrop = 5;
     }
 

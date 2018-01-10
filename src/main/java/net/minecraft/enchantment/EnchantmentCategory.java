@@ -9,8 +9,8 @@ import net.minecraft.item.BowItem;
 import net.minecraft.item.ElytraItem;
 import net.minecraft.item.FishingRodItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.MinerItem;
 import net.minecraft.item.SwordItem;
-import net.minecraft.item.ToolItem;
 
 public enum EnchantmentCategory {
     ALL {
@@ -34,25 +34,25 @@ public enum EnchantmentCategory {
     ARMOR_FEET {
         @Override
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).slot == EquipmentSlot.FEET;
+            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.FEET;
         }
     },
     ARMOR_LEGS {
         @Override
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).slot == EquipmentSlot.LEGS;
+            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.LEGS;
         }
     },
     ARMOR_TORSO {
         @Override
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).slot == EquipmentSlot.CHEST;
+            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.CHEST;
         }
     },
     ARMOR_HEAD {
         @Override
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).slot == EquipmentSlot.HEAD;
+            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.HEAD;
         }
     },
     WEAPON {
@@ -64,7 +64,7 @@ public enum EnchantmentCategory {
     DIGGER {
         @Override
         public boolean canEnchant(Item item) {
-            return item instanceof ToolItem;
+            return item instanceof MinerItem;
         }
     },
     FISHING_ROD {

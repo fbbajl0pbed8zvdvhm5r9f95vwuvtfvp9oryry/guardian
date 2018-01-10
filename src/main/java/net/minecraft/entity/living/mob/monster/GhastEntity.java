@@ -4,6 +4,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
@@ -35,7 +36,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     private int fireballStrength = 1;
 
     public GhastEntity(World world) {
-        super(world);
+        super(EntityType.GHAST, world);
         this.setSize(4.0F, 4.0F);
         this.immuneToFire = true;
         this.xpDrop = 5;
@@ -138,7 +139,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, GhastEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "ghast");
     }
 
     @Override

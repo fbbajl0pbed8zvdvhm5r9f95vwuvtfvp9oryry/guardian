@@ -20,7 +20,7 @@ public class DesertWellFeature extends Feature {
             blockPos = blockPos.down();
         }
 
-        if (!REPLACEABLE.apply(world.getBlockState(blockPos))) {
+        if (!REPLACEABLE.test(world.getBlockState(blockPos))) {
             return false;
         }
 

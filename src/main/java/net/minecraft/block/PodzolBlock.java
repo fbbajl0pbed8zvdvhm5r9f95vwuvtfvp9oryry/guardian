@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -14,8 +12,8 @@ import net.minecraft.world.World;
 public class PodzolBlock extends Block {
     public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
 
-    protected PodzolBlock(Material material, MapColor mapColor) {
-        super(material, mapColor);
+    protected PodzolBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(SNOWY, false));
     }
 

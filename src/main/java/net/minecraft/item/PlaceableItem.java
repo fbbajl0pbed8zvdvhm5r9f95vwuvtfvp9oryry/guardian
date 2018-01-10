@@ -13,8 +13,8 @@ import net.minecraft.world.World;
 public class PlaceableItem extends Item {
     private final BlockState block;
 
-    public PlaceableItem(Block block) {
-        this.setCreativeModeTab(CreativeModeTab.MATERIALS);
+    public PlaceableItem(Block block, Item.Properties properties) {
+        super(properties);
         this.block = block.defaultState();
     }
 

@@ -1,13 +1,11 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.CraftingTableMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -17,9 +15,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class CraftingTableBlock extends Block {
-    protected CraftingTableBlock() {
-        super(Material.WOOD);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    protected CraftingTableBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

@@ -1,16 +1,15 @@
 package net.minecraft.entity.living.mob.monster;
 
-import com.google.common.base.Predicate;
-import com.google.common.collect.Sets;
 import java.util.Optional;
 import java.util.Random;
-import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -38,6 +37,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_70811337;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
@@ -53,7 +53,6 @@ public class EndermanEntity extends MonsterEntity {
     private static final UUID ATTACK_SPEED_BOOST_UUID = UUID.fromString("020E0DFB-87AE-4653-9556-831010E291A0");
     private static final AttributeModifier ATTACK_SPEED_BOOST = new AttributeModifier(ATTACK_SPEED_BOOST_UUID, "Attacking speed boost", 0.15F, 0)
         .setSerialized(false);
-    private static final Set<Block> HOLDABLE_BLOCKS = Sets.newIdentityHashSet();
     private static final DataAttribute<Optional<BlockState>> CARRIED_BLOCK = SyncedData.registerSerializer(
         EndermanEntity.class, DataSerializers.OPTIONAL_BLOCK_STATE
     );
@@ -62,7 +61,7 @@ public class EndermanEntity extends MonsterEntity {
     private int targetChangeTime;
 
     public EndermanEntity(World world) {
-        super(world);
+        super(EntityType.ENDERMAN, world);
         this.setSize(0.6F, 2.9F);
         this.stepHeight = 1.0F;
         this.setPathfindingPenalty(PathBlockingType.WATER, -1.0F);
@@ -79,11 +78,7 @@ public class EndermanEntity extends MonsterEntity {
         this.goalSelector.addGoal(11, new EndermanEntity.PickUpBlockGoal(this));
         this.targetSelector.addGoal(1, new EndermanEntity.LookAtPlayerGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, EndermiteEntity.class, 10, true, false, new Predicate<EndermiteEntity>() {
-            public boolean apply(@Nullable EndermiteEntity endermiteEntity) {
-                return endermiteEntity.isPlayerSpawned();
-            }
-        }));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, EndermiteEntity.class, 10, true, false, EndermiteEntity::isPlayerSpawned));
     }
 
     @Override
@@ -139,8 +134,8 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, EndermanEntity.class);
-        dataFixerUpper.register(References.ENTITY, new C_70811337(EndermanEntity.class, "carriedBlockState"));
+        MobEntity.registerSchema(dataFixerUpper, "enderman");
+        dataFixerUpper.register(References.ENTITY, new C_70811337("enderman", "carriedBlockState"));
     }
 
     @Override
@@ -319,36 +314,6 @@ public class EndermanEntity extends MonsterEntity {
         return this.syncedData.get(ANGRY);
     }
 
-    static {
-        HOLDABLE_BLOCKS.add(Blocks.GRASS_BLOCK);
-        HOLDABLE_BLOCKS.add(Blocks.DIRT);
-        HOLDABLE_BLOCKS.add(Blocks.COARSE_DIRT);
-        HOLDABLE_BLOCKS.add(Blocks.PODZOL);
-        HOLDABLE_BLOCKS.add(Blocks.SAND);
-        HOLDABLE_BLOCKS.add(Blocks.RED_SAND);
-        HOLDABLE_BLOCKS.add(Blocks.GRAVEL);
-        HOLDABLE_BLOCKS.add(Blocks.DANDELION);
-        HOLDABLE_BLOCKS.add(Blocks.POPPY);
-        HOLDABLE_BLOCKS.add(Blocks.BLUE_ORCHID);
-        HOLDABLE_BLOCKS.add(Blocks.ALLIUM);
-        HOLDABLE_BLOCKS.add(Blocks.AZURE_BLUET);
-        HOLDABLE_BLOCKS.add(Blocks.RED_TULIP);
-        HOLDABLE_BLOCKS.add(Blocks.ORANGE_TULIP);
-        HOLDABLE_BLOCKS.add(Blocks.WHITE_TULIP);
-        HOLDABLE_BLOCKS.add(Blocks.PINK_TULIP);
-        HOLDABLE_BLOCKS.add(Blocks.OXEYE_DAISY);
-        HOLDABLE_BLOCKS.add(Blocks.BROWN_MUSHROOM);
-        HOLDABLE_BLOCKS.add(Blocks.RED_MUSHROOM);
-        HOLDABLE_BLOCKS.add(Blocks.TNT);
-        HOLDABLE_BLOCKS.add(Blocks.CACTUS);
-        HOLDABLE_BLOCKS.add(Blocks.CLAY);
-        HOLDABLE_BLOCKS.add(Blocks.PUMPKIN);
-        HOLDABLE_BLOCKS.add(Blocks.CARVED_PUMPKIN);
-        HOLDABLE_BLOCKS.add(Blocks.MELON_BLOCK);
-        HOLDABLE_BLOCKS.add(Blocks.MYCELIUM);
-        HOLDABLE_BLOCKS.add(Blocks.NETHERRACK);
-    }
-
     static class LookAtPlayerGoal extends ActiveTargetGoal<PlayerEntity> {
         private final EndermanEntity enderman;
         private PlayerEntity pendingTarget;
@@ -366,7 +331,7 @@ public class EndermanEntity extends MonsterEntity {
             this.pendingTarget = this.enderman
                 .world
                 .getNearestPlayer(this.enderman.x, this.enderman.y, this.enderman.z, d, d, null, new Predicate<PlayerEntity>() {
-                    public boolean apply(@Nullable PlayerEntity playerEntity) {
+                    public boolean test(@Nullable PlayerEntity playerEntity) {
                         return playerEntity != null && LookAtPlayerGoal.this.enderman.isLookedAtBy(playerEntity);
                     }
                 });
@@ -461,7 +426,7 @@ public class EndermanEntity extends MonsterEntity {
                 false
             );
             boolean bl = hitResult != null && hitResult.getPos().equals(blockPos);
-            if (EndermanEntity.HOLDABLE_BLOCKS.contains(block) && bl) {
+            if (BlockTags.ENDERMAN_HOLDABLE.contains(block) && bl) {
                 this.enderman.setCarriedBlock(blockState);
                 world.removeBlock(blockPos);
             }

@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -21,8 +19,8 @@ public class SlabBlock extends Block {
     protected static final VoxelShape BOTTOM_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
     protected static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.5, 0.0, 1.0, 1.0, 1.0);
 
-    public SlabBlock(Material material, MapColor mapColor) {
-        super(material, mapColor);
+    public SlabBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.defaultState().set(HALF, SlabBlock.Half.BOTTOM));
     }
 

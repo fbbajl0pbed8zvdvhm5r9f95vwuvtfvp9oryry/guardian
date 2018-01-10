@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -41,7 +42,7 @@ public class PolarBearEntity extends AnimalEntity {
     private int warningSoundCooldown;
 
     public PolarBearEntity(World world) {
-        super(world);
+        super(EntityType.POLAR_BEAR, world);
         this.setSize(1.3F, 1.4F);
     }
 

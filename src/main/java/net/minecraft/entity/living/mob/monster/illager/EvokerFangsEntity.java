@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -22,7 +23,7 @@ public class EvokerFangsEntity extends Entity {
     private UUID ownerUuid;
 
     public EvokerFangsEntity(World world) {
-        super(world);
+        super(EntityType.EVOCATION_FANGS, world);
         this.setSize(0.5F, 0.8F);
     }
 

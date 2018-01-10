@@ -11,9 +11,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class EggItem extends Item {
-    public EggItem() {
-        this.maxStackSize = 16;
-        this.setCreativeModeTab(CreativeModeTab.MATERIALS);
+    public EggItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

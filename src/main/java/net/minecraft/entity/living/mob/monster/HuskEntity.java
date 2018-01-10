@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster;
 
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -18,11 +19,11 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class HuskEntity extends ZombieEntity {
     public HuskEntity(World world) {
-        super(world);
+        super(EntityType.HUSK, world);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, HuskEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "husk");
     }
 
     @Override

@@ -25,6 +25,10 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.map.SavedMapData;
 
 public class FilledMapItem extends NetworkSyncedItem {
+    public FilledMapItem(Item.Properties properties) {
+        super(properties);
+    }
+
     public static ItemStack of(World world, int i, int j, byte b, boolean bl, boolean bl2) {
         ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
         create(itemStack, world, i, j, b, bl, bl2, world.dimension.getType().getId());
@@ -59,7 +63,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     @Nullable
     public static SavedMapData loadMapData(World world, String string) {
-        return world.loadSavedData(SavedMapData.class, string);
+        return world.loadSavedData(SavedMapData::new, string);
     }
 
     public void update(World world, Entity entity, SavedMapData savedMapData) {

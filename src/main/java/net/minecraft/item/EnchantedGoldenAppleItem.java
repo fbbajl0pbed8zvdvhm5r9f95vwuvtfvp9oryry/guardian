@@ -8,8 +8,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class EnchantedGoldenAppleItem extends FoodItem {
-    public EnchantedGoldenAppleItem(int i, float f, boolean bl) {
-        super(i, f, bl);
+    public EnchantedGoldenAppleItem(int i, float f, boolean bl, Item.Properties properties) {
+        super(i, f, bl, properties);
     }
 
     @Environment(EnvType.CLIENT)

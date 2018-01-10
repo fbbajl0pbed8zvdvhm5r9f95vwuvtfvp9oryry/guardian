@@ -10,8 +10,8 @@ import net.minecraft.world.World;
 public class RailBlock extends AbstractRailBlock {
     public static final EnumProperty<AbstractRailBlock.Shape> SHAPE = EnumProperty.of("shape", AbstractRailBlock.Shape.class);
 
-    protected RailBlock() {
-        super(true);
+    protected RailBlock(Block.Properties properties) {
+        super(true, properties);
         this.setDefaultState(this.stateDefinition.any().set(SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH));
     }
 

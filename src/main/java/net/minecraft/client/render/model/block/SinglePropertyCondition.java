@@ -1,14 +1,10 @@
 package net.minecraft.client.render.model.block;
 
-import com.google.common.base.Function;
 import com.google.common.base.MoreObjects;
-import com.google.common.base.Predicate;
-import com.google.common.base.Predicates;
 import com.google.common.base.Splitter;
-import com.google.common.collect.Iterables;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
+import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -28,7 +24,7 @@ public class SinglePropertyCondition implements Condition {
 
     @Override
     public Predicate<BlockState> getPredicate(StateDefinition stateDefinition) {
-        final Property<?> property = stateDefinition.getProperty(this.key);
+        Property<?> property = stateDefinition.getProperty(this.key);
         if (property == null) {
             throw new RuntimeException(this.toString() + ": Definition: " + stateDefinition + " has no property: " + this.key);
         }
@@ -48,27 +44,18 @@ public class SinglePropertyCondition implements Condition {
         if (list.size() == 1) {
             predicate = this.ofValue(property, string);
         } else {
-            predicate = Predicates.or(Iterables.transform(list, new Function<String, Predicate<BlockState>>() {
-                @Nullable
-                public Predicate<BlockState> apply(@Nullable String string) {
-                    return SinglePropertyCondition.this.ofValue(property, string);
-                }
-            }));
+            predicate = blockState -> list.stream().anyMatch(stringx -> this.ofValue(property, stringx).test(blockState));
         }
 
-        return bl ? Predicates.not(predicate) : predicate;
+        return bl ? predicate.negate() : predicate;
     }
 
-    private Predicate<BlockState> ofValue(final Property<?> property, String string) {
-        final Optional<?> optional = property.getValue(string);
+    private Predicate<BlockState> ofValue(Property<?> property, String string) {
+        Optional<?> optional = property.getValue(string);
         if (!optional.isPresent()) {
             throw new RuntimeException(this.toString() + ": has an unknown value: " + this.value);
         } else {
-            return new Predicate<BlockState>() {
-                public boolean apply(@Nullable BlockState blockState) {
-                    return blockState != null && blockState.get(property).equals(optional.get());
-                }
-            };
+            return blockState -> blockState.get(property).equals(optional.get());
         }
     }
 

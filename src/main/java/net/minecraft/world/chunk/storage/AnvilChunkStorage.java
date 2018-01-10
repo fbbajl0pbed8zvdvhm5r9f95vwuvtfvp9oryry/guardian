@@ -13,8 +13,8 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
@@ -114,7 +114,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 1459);
+            nbtCompound.putInt("DataVersion", 1461);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
@@ -431,7 +431,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     @Nullable
     protected static Entity createEntity(NbtCompound nbtCompound, World world) {
         try {
-            return Entities.create(nbtCompound, world);
+            return EntityType.create(nbtCompound, world);
         } catch (RuntimeException runtimeException) {
             return null;
         }

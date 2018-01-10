@@ -57,6 +57,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     private ItemStack inventory = ItemStack.EMPTY;
     private Text customName;
 
+    public BeaconBlockEntity() {
+        super(BlockEntityType.BEACON);
+    }
+
     @Override
     public void tick() {
         if (this.world.getTime() % 80L == 0L) {

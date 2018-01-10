@@ -17,10 +17,9 @@ public class SugarCaneBlock extends Block {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.125, 0.0, 0.125, 0.875, 1.0, 0.875);
 
-    protected SugarCaneBlock() {
-        super(Material.PLANT, false);
+    protected SugarCaneBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
-        this.setTicksRandomly(true);
     }
 
     @Override

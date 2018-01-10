@@ -15,8 +15,8 @@ import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.dimension.end.DragonFight;
 
 public class EndCrystalItem extends Item {
-    public EndCrystalItem() {
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    public EndCrystalItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

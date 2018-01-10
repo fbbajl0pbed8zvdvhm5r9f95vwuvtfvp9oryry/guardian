@@ -25,11 +25,8 @@ import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class ItemEntity extends Entity {
-    private static final Logger LOGGER = LogManager.getLogger();
     private static final DataAttribute<ItemStack> ITEM = SyncedData.registerSerializer(ItemEntity.class, DataSerializers.ITEM_STACK);
     private int age;
     private int pickUpDelay;
@@ -37,6 +34,11 @@ public class ItemEntity extends Entity {
     private UUID thrower;
     private UUID owner;
     public float bobOffset = (float)(Math.random() * Math.PI * 2.0);
+
+    public ItemEntity(World world) {
+        super(EntityType.ITEM, world);
+        this.setSize(0.25F, 0.25F);
+    }
 
     public ItemEntity(World world, double d, double e, double f) {
         this(world);
@@ -55,11 +57,6 @@ public class ItemEntity extends Entity {
     @Override
     protected boolean makesSteps() {
         return false;
-    }
-
-    public ItemEntity(World world) {
-        super(world);
-        this.setSize(0.25F, 0.25F);
     }
 
     @Override
@@ -246,7 +243,7 @@ public class ItemEntity extends Entity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(ItemEntity.class, "Item"));
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("item", "Item"));
     }
 
     @Override

@@ -11,8 +11,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class BookAndQuillItem extends Item {
-    public BookAndQuillItem() {
-        this.setMaxStackSize(1);
+    public BookAndQuillItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

@@ -11,8 +11,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class BoneMealItem extends DyeItem {
-    public BoneMealItem(DyeColor dyeColor) {
-        super(dyeColor);
+    public BoneMealItem(DyeColor dyeColor, Item.Properties properties) {
+        super(dyeColor, properties);
     }
 
     @Override

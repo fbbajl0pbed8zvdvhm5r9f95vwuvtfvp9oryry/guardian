@@ -5,6 +5,7 @@ import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
+import net.minecraft.entity.decoration.Motive;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -16,7 +17,7 @@ public class AddPaintingS2CPacket implements Packet<ClientPlayPacketHandler> {
     private UUID uuid;
     private BlockPos pos;
     private Direction facing;
-    private String motive;
+    private int motive;
 
     public AddPaintingS2CPacket() {
     }
@@ -26,14 +27,14 @@ public class AddPaintingS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.uuid = paintingEntity.getUuid();
         this.pos = paintingEntity.getBlockPos();
         this.facing = paintingEntity.dir;
-        this.motive = paintingEntity.motive.name;
+        this.motive = Motive.f_15704435.getId(paintingEntity.motive);
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.id = packetByteBuf.readVarInt();
         this.uuid = packetByteBuf.readUuid();
-        this.motive = packetByteBuf.readString(PaintingEntity.Motive.SKULL_AND_ROSES_LENGTH);
+        this.motive = packetByteBuf.readVarInt();
         this.pos = packetByteBuf.readBlockPos();
         this.facing = Direction.byIdHorizontal(packetByteBuf.readUnsignedByte());
     }
@@ -42,7 +43,7 @@ public class AddPaintingS2CPacket implements Packet<ClientPlayPacketHandler> {
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(this.id);
         packetByteBuf.writeUuid(this.uuid);
-        packetByteBuf.writeString(this.motive);
+        packetByteBuf.writeVarInt(this.motive);
         packetByteBuf.writeBlockPos(this.pos);
         packetByteBuf.writeByte(this.facing.getIdHorizontal());
     }
@@ -72,8 +73,8 @@ public class AddPaintingS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public String getMotive() {
-        return this.motive;
+    public Motive getMotive() {
+        return Motive.f_15704435.get(this.motive);
     }
 }
 

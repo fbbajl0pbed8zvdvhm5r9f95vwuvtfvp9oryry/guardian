@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -23,13 +24,16 @@ public class WitherSkullEntity extends ProjectileEntity {
     private static final DataAttribute<Boolean> CHARGED = SyncedData.registerSerializer(WitherSkullEntity.class, DataSerializers.BOOLEAN);
 
     public WitherSkullEntity(World world) {
-        super(world);
-        this.setSize(0.3125F, 0.3125F);
+        super(EntityType.WITHER_SKULL, world, 0.3125F, 0.3125F);
     }
 
     public WitherSkullEntity(World world, LivingEntity livingEntity, double d, double e, double f) {
-        super(world, livingEntity, d, e, f);
-        this.setSize(0.3125F, 0.3125F);
+        super(EntityType.WITHER_SKULL, livingEntity, d, e, f, world, 0.3125F, 0.3125F);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public WitherSkullEntity(World world, double d, double e, double f, double g, double h, double i) {
+        super(EntityType.WITHER_SKULL, d, e, f, g, h, i, world, 0.3125F, 0.3125F);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -39,12 +43,6 @@ public class WitherSkullEntity extends ProjectileEntity {
     @Override
     protected float getDrag() {
         return this.isCharged() ? 0.73F : super.getDrag();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public WitherSkullEntity(World world, double d, double e, double f, double g, double h, double i) {
-        super(world, d, e, f, g, h, i);
-        this.setSize(0.3125F, 0.3125F);
     }
 
     @Override

@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster;
 
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -29,7 +30,7 @@ public class EndermiteEntity extends MonsterEntity {
     private boolean playerSpawned;
 
     public EndermiteEntity(World world) {
-        super(world);
+        super(EntityType.ENDERMITE, world);
         this.xpDrop = 3;
         this.setSize(0.4F, 0.3F);
     }
@@ -90,7 +91,7 @@ public class EndermiteEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, EndermiteEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "endermite");
     }
 
     @Override

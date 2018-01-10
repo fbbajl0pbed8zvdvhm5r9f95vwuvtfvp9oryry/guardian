@@ -37,6 +37,10 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     private Text customName;
     private int fuel;
 
+    public BrewingStandBlockEntity() {
+        super(BlockEntityType.BREWING_STAND);
+    }
+
     @Override
     public Text getName() {
         return this.customName != null ? this.customName : new TranslatableText("container.brewing");
@@ -178,7 +182,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(BrewingStandBlockEntity.class, "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("brewing_stand", "Items"));
     }
 
     @Override

@@ -1,17 +1,14 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 public class GlassBlock extends TransparentBlock {
-    public GlassBlock(Material material, boolean bl) {
-        super(material);
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    public GlassBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

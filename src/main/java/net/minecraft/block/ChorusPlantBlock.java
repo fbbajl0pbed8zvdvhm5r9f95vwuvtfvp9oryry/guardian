@@ -1,13 +1,10 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -16,9 +13,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class ChorusPlantBlock extends PipeBlock {
-    protected ChorusPlantBlock() {
-        super(Material.PLANT, MapColor.PURPLE, 0.3125F);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    protected ChorusPlantBlock(Block.Properties properties) {
+        super(0.3125F, properties);
         this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(UP, false).set(DOWN, false));
     }
 

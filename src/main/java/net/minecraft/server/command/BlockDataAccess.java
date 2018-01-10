@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.function.Function;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.NbtPathArgument;
 import net.minecraft.nbt.NbtCompound;
@@ -53,6 +54,9 @@ public class BlockDataAccess implements DataAccess {
         nbtCompound.putInt("y", this.pos.getY());
         nbtCompound.putInt("z", this.pos.getZ());
         this.blockEntity.readNbt(nbtCompound);
+        this.blockEntity.markDirty();
+        BlockState blockState = this.blockEntity.getWorld().getBlockState(this.pos);
+        this.blockEntity.getWorld().notifyBlockChanged(this.pos, blockState, blockState, 3);
     }
 
     @Override

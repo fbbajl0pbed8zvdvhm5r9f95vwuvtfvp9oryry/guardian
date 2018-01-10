@@ -4,8 +4,8 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 
 public class StoneButtonBlock extends ButtonBlock {
-    protected StoneButtonBlock() {
-        super(false);
+    protected StoneButtonBlock(Block.Properties properties) {
+        super(false, properties);
     }
 
     @Override

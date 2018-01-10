@@ -1,14 +1,11 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -20,10 +17,8 @@ public abstract class AbstractPressurePlateBlock extends Block {
     protected static final VoxelShape UNPRESSED_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.0625, 0.9375);
     protected static final Box COLLISION_SHAPE = new Box(0.125, 0.0, 0.125, 0.875, 0.25, 0.875);
 
-    protected AbstractPressurePlateBlock(Material material, MapColor mapColor) {
-        super(material, mapColor, false);
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-        this.setTicksRandomly(true);
+    protected AbstractPressurePlateBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

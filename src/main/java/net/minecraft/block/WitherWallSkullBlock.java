@@ -8,8 +8,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class WitherWallSkullBlock extends WallSkullBlock {
-    protected WitherWallSkullBlock() {
-        super(FloorSkullBlock.Types.WITHER_SKELETON);
+    protected WitherWallSkullBlock(Block.Properties properties) {
+        super(FloorSkullBlock.Types.WITHER_SKELETON, properties);
     }
 
     @Override

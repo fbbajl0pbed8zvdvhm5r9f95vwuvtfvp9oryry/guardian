@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -24,11 +25,11 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     private final BlockPos f_63105603 = BlockPos.ORIGIN;
 
     public HopperMinecartEntity(World world) {
-        super(world);
+        super(EntityType.HOPPER_MINECART, world);
     }
 
     public HopperMinecartEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+        super(EntityType.HOPPER_MINECART, d, e, f, world);
     }
 
     @Override
@@ -139,7 +140,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        InventoryMinecartEntity.registerSchema(dataFixerUpper, HopperMinecartEntity.class);
+        InventoryMinecartEntity.registerSchema(dataFixerUpper, "hopper_minecart");
     }
 
     @Override

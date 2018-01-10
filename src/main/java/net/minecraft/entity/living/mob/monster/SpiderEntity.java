@@ -4,6 +4,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -40,13 +41,17 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 public class SpiderEntity extends MonsterEntity {
     private static final DataAttribute<Byte> SPIDER_FLAGS = SyncedData.registerSerializer(SpiderEntity.class, DataSerializers.BYTE);
 
-    public SpiderEntity(World world) {
-        super(world);
+    protected SpiderEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.setSize(1.4F, 0.9F);
     }
 
+    public SpiderEntity(World world) {
+        this(EntityType.SPIDER, world);
+    }
+
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, SpiderEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "spider");
     }
 
     @Override

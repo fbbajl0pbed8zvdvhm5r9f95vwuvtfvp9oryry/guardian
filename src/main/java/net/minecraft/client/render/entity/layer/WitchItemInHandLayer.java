@@ -50,21 +50,9 @@ public class WitchItemInHandLayer implements EntityRenderLayer<WitchEntity> {
                 GlStateManager.scalef(0.625F, -0.625F, 0.625F);
                 GlStateManager.rotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GlStateManager.rotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-            } else if (item.isHandheld()) {
-                if (item.shouldRotate()) {
-                    GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.translatef(0.0F, -0.0625F, 0.0F);
-                }
-
-                this.parent.glTranslate();
-                GlStateManager.translatef(0.0625F, -0.125F, 0.0F);
-                float p = 0.625F;
-                GlStateManager.scalef(0.625F, -0.625F, 0.625F);
-                GlStateManager.rotatef(0.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotatef(0.0F, 0.0F, 1.0F, 0.0F);
             } else {
                 GlStateManager.translatef(0.1875F, 0.1875F, 0.0F);
-                float q = 0.875F;
+                float p = 0.875F;
                 GlStateManager.scalef(0.875F, 0.875F, 0.875F);
                 GlStateManager.rotatef(-20.0F, 0.0F, 0.0F, 1.0F);
                 GlStateManager.rotatef(-60.0F, 1.0F, 0.0F, 0.0F);

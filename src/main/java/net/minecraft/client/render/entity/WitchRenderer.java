@@ -30,11 +30,6 @@ public class WitchRenderer extends MobRenderer<WitchEntity> {
         return WITCH_LOCATION;
     }
 
-    @Override
-    public void glTranslate() {
-        GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
-    }
-
     protected void applyScale(WitchEntity witchEntity, float f) {
         float g = 0.9375F;
         GlStateManager.scalef(0.9375F, 0.9375F, 0.9375F);

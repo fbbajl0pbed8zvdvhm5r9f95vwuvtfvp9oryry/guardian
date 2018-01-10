@@ -8,7 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.entity.Entities;
+import net.minecraft.entity.EntityType;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 
@@ -52,10 +52,11 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
 
     public static Identifier getEntityType(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         Identifier identifier = commandContext.getArgument(string, Identifier.class);
-        if (!Entities.REGISTRY.containsKey(identifier)) {
-            throw UNKNOWN_ENTITY_EXCEPTION.create(identifier);
-        } else {
+        EntityType<?> entityType = EntityType.REGISTRY.get(identifier);
+        if (entityType != null && entityType.isSummonable()) {
             return identifier;
+        } else {
+            throw UNKNOWN_ENTITY_EXCEPTION.create(identifier);
         }
     }
 

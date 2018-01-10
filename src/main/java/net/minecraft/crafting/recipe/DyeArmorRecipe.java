@@ -5,8 +5,8 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.DyeItem;
+import net.minecraft.item.DyeableArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -25,9 +25,8 @@ public class DyeArmorRecipe extends CustomRecipe {
         for (int i = 0; i < craftingInventory.getSize(); i++) {
             ItemStack itemStack2 = craftingInventory.getItem(i);
             if (!itemStack2.isEmpty()) {
-                if (itemStack2.getItem() instanceof ArmorItem) {
-                    ArmorItem armorItem = (ArmorItem)itemStack2.getItem();
-                    if (armorItem.getTier() != ArmorItem.Tier.CLOTH || !itemStack.isEmpty()) {
+                if (itemStack2.getItem() instanceof DyeableArmorItem) {
+                    if (!itemStack.isEmpty()) {
                         return false;
                     }
 
@@ -51,22 +50,22 @@ public class DyeArmorRecipe extends CustomRecipe {
         int[] is = new int[3];
         int i = 0;
         int j = 0;
-        ArmorItem armorItem = null;
+        DyeableArmorItem dyeableArmorItem = null;
 
         for (int k = 0; k < craftingInventory.getSize(); k++) {
             ItemStack itemStack2 = craftingInventory.getItem(k);
             if (!itemStack2.isEmpty()) {
                 Item item = itemStack2.getItem();
-                if (item instanceof ArmorItem) {
-                    armorItem = (ArmorItem)item;
-                    if (armorItem.getTier() != ArmorItem.Tier.CLOTH || !itemStack.isEmpty()) {
+                if (item instanceof DyeableArmorItem) {
+                    dyeableArmorItem = (DyeableArmorItem)item;
+                    if (!itemStack.isEmpty()) {
                         return ItemStack.EMPTY;
                     }
 
                     itemStack = itemStack2.copy();
                     itemStack.setSize(1);
-                    if (armorItem.hasColor(itemStack2)) {
-                        int l = armorItem.getColor(itemStack);
+                    if (dyeableArmorItem.hasColor(itemStack2)) {
+                        int l = dyeableArmorItem.getColor(itemStack);
                         float f = (l >> 16 & 0xFF) / 255.0F;
                         float g = (l >> 8 & 0xFF) / 255.0F;
                         float h = (l & 0xFF) / 255.0F;
@@ -94,7 +93,7 @@ public class DyeArmorRecipe extends CustomRecipe {
             }
         }
 
-        if (armorItem == null) {
+        if (dyeableArmorItem == null) {
             return ItemStack.EMPTY;
         }
 
@@ -109,7 +108,7 @@ public class DyeArmorRecipe extends CustomRecipe {
         int u = p;
         u = (u << 8) + q;
         u = (u << 8) + r;
-        armorItem.setColor(itemStack, u);
+        dyeableArmorItem.setColor(itemStack, u);
         return itemStack;
     }
 

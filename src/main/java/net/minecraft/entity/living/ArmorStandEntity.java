@@ -1,7 +1,7 @@
 package net.minecraft.entity.living;
 
-import com.google.common.base.Predicate;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,6 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -53,11 +54,8 @@ public class ArmorStandEntity extends LivingEntity {
     public static final DataAttribute<Rotation> RIGHT_ARM_ROTATION = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.ROTATION);
     public static final DataAttribute<Rotation> LEFT_LEG_ROTATION = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.ROTATION);
     public static final DataAttribute<Rotation> RIGHT_LEG_ROTATION = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.ROTATION);
-    private static final Predicate<Entity> RIDEABLE_MINECART_FILTER = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
-            return entity instanceof MinecartEntity && ((MinecartEntity)entity).getMinecartType() == MinecartEntity.Type.RIDEABLE;
-        }
-    };
+    private static final Predicate<Entity> RIDEABLE_MINECART_FILTER = entity -> entity instanceof MinecartEntity
+        && ((MinecartEntity)entity).getMinecartType() == MinecartEntity.Type.RIDEABLE;
     private final DefaultedList<ItemStack> itemsInHands = DefaultedList.of(2, ItemStack.EMPTY);
     private final DefaultedList<ItemStack> armor = DefaultedList.of(4, ItemStack.EMPTY);
     private boolean invisible;
@@ -72,7 +70,7 @@ public class ArmorStandEntity extends LivingEntity {
     private Rotation rightLegRotation = DEFAULT_RIGHT_LEG_ROTATION;
 
     public ArmorStandEntity(World world) {
-        super(world);
+        super(EntityType.ARMOR_STAND, world);
         this.noClip = this.isNoGravity();
         this.setSize(0.5F, 1.975F);
         this.stepHeight = 0.0F;
@@ -175,7 +173,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(ArmorStandEntity.class, "ArmorItems", "HandItems"));
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("armor_stand", "ArmorItems", "HandItems"));
     }
 
     @Override

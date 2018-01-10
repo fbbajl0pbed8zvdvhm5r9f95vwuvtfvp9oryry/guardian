@@ -5,8 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
@@ -16,9 +14,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class EndGatewayBlock extends BlockWithBlockEntity {
-    protected EndGatewayBlock(Material material) {
-        super(material, material.getColor(), false);
-        this.setLight(1.0F);
+    protected EndGatewayBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -67,11 +64,6 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
-    }
-
-    @Override
-    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return MapColor.BLACK;
     }
 
     @Override

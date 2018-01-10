@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.screen.world;
 
-import com.google.common.base.Predicate;
 import com.google.common.primitives.Floats;
 import java.util.Locale;
 import java.util.Random;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -42,7 +42,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
     private int queuedButtonId;
     private boolean skipNextClick;
     private final Predicate<String> floatValidator = new Predicate<String>() {
-        public boolean apply(@Nullable String string) {
+        public boolean test(@Nullable String string) {
             Float float_ = Floats.tryParse(string);
             return string.isEmpty() || float_ != null && Floats.isFinite(float_) && float_ >= 0.0F;
         }

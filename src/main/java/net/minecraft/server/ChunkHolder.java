@@ -1,9 +1,8 @@
 package net.minecraft.server;
 
-import com.google.common.base.Predicate;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.packet.Packet;
@@ -203,7 +202,7 @@ public class ChunkHolder {
     }
 
     public boolean hasPlayer(Predicate<ServerPlayerEntity> predicate) {
-        return Iterables.tryFind(this.players, predicate).isPresent();
+        return this.players.stream().anyMatch(predicate);
     }
 
     public boolean hasPlayer(double d, Predicate<ServerPlayerEntity> predicate) {
@@ -211,7 +210,7 @@ public class ChunkHolder {
 
         for (int j = this.players.size(); i < j; i++) {
             ServerPlayerEntity serverPlayerEntity = this.players.get(i);
-            if (predicate.apply(serverPlayerEntity) && this.pos.squaredDistanceTo(serverPlayerEntity) < d * d) {
+            if (predicate.test(serverPlayerEntity) && this.pos.squaredDistanceTo(serverPlayerEntity) < d * d) {
                 return true;
             }
         }

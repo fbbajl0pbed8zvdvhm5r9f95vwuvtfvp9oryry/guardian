@@ -1,8 +1,8 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
-import com.google.common.base.Predicate;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,6 +13,7 @@ import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -59,11 +60,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public abstract class HorseBaseEntity extends AnimalEntity implements JumpingMount, InventoryListener {
-    private static final Predicate<Entity> BREED_FILTER = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
-            return entity instanceof HorseBaseEntity && ((HorseBaseEntity)entity).isBred();
-        }
-    };
+    private static final Predicate<Entity> BREED_FILTER = entity -> entity instanceof HorseBaseEntity && ((HorseBaseEntity)entity).isBred();
     protected static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute(null, "horse.jumpStrength", 0.7, 0.0, 2.0)
         .setDisplayName("Jump Strength")
         .setTrackable(true);
@@ -88,8 +85,8 @@ public abstract class HorseBaseEntity extends AnimalEntity implements JumpingMou
     protected boolean canRun = true;
     protected int soundTicks;
 
-    public HorseBaseEntity(World world) {
-        super(world);
+    protected HorseBaseEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.setSize(1.3964844F, 1.6F);
         this.stepHeight = 1.0F;
         this.updateInventory();
@@ -774,9 +771,9 @@ public abstract class HorseBaseEntity extends AnimalEntity implements JumpingMou
         }
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, Class<?> class_) {
-        MobEntity.registerSchema(dataFixerUpper, class_);
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(class_, "SaddleItem"));
+    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+        MobEntity.registerSchema(dataFixerUpper, string);
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(string, "SaddleItem"));
     }
 
     @Override

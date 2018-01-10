@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import net.minecraft.block.entity.BannerBlockEntity;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -11,8 +9,8 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BannerItem;
+import net.minecraft.item.DyeableArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -34,8 +32,8 @@ public class CauldronBlock extends Block {
     protected static final VoxelShape INSIDE_SHAPE = VoxelShapes.block(0.125, 0.25, 0.125, 0.875, 1.0, 0.875);
     protected static final VoxelShape SHAPE = VoxelShapes.join(VoxelShapes.block(), INSIDE_SHAPE, BooleanOp.ONLY_FIRST);
 
-    public CauldronBlock() {
-        super(Material.IRON, MapColor.STONE);
+    public CauldronBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(LEVEL, 0));
     }
 
@@ -154,10 +152,10 @@ public class CauldronBlock extends Block {
 
             return true;
         } else {
-            if (i > 0 && item instanceof ArmorItem) {
-                ArmorItem armorItem = (ArmorItem)item;
-                if (armorItem.getTier() == ArmorItem.Tier.CLOTH && armorItem.hasColor(itemStack) && !world.isClient) {
-                    armorItem.removeColor(itemStack);
+            if (i > 0 && item instanceof DyeableArmorItem) {
+                DyeableArmorItem dyeableArmorItem = (DyeableArmorItem)item;
+                if (dyeableArmorItem.hasColor(itemStack) && !world.isClient) {
+                    dyeableArmorItem.removeColor(itemStack);
                     this.setLevel(world, blockPos, blockState, i - 1);
                     playerEntity.incrementStat(Stats.ARMOR_CLEANED);
                     return true;

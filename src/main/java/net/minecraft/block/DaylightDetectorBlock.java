@@ -2,17 +2,14 @@ package net.minecraft.block;
 
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DaylightDetectorBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
-import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -26,12 +23,9 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     public static final BooleanProperty INVERTED = BooleanProperty.of("inverted");
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.375, 1.0);
 
-    public DaylightDetectorBlock() {
-        super(Material.WOOD);
+    public DaylightDetectorBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(POWER, 0).set(INVERTED, false));
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-        this.setStrength(0.2F);
-        this.setSounds(BlockSounds.WOOD);
     }
 
     @Override

@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.widget;
 
-import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -67,7 +67,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
     }
 
     public void setText(String string) {
-        if (this.filter.apply(string)) {
+        if (this.filter.test(string)) {
             if (string.length() > this.maxLength) {
                 this.text = string.substring(0, this.maxLength);
             } else {
@@ -116,7 +116,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
             string2 = string2 + this.text.substring(j);
         }
 
-        if (this.filter.apply(string2)) {
+        if (this.filter.test(string2)) {
             this.text = string2;
             this.moveCursor(i - this.selectionEnd + l);
             this.onTextChanged(this.id, this.text);
@@ -156,7 +156,7 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
                     string = string + this.text.substring(k);
                 }
 
-                if (this.filter.apply(string)) {
+                if (this.filter.test(string)) {
                     this.text = string;
                     if (bl) {
                         this.moveCursor(i);

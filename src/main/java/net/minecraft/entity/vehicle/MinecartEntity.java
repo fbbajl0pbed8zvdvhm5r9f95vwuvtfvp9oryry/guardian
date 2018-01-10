@@ -13,6 +13,7 @@ import net.minecraft.block.PoweredRailBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -70,10 +71,21 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     @Environment(EnvType.CLIENT)
     private double lerpVelocityZ;
 
-    public MinecartEntity(World world) {
-        super(world);
+    protected MinecartEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.blocksBuilding = true;
         this.setSize(0.98F, 0.7F);
+    }
+
+    protected MinecartEntity(EntityType<?> entityType, World world, double d, double e, double f) {
+        this(entityType, world);
+        this.setPosition(d, e, f);
+        this.velocityX = 0.0;
+        this.velocityY = 0.0;
+        this.velocityZ = 0.0;
+        this.lastX = d;
+        this.lastY = e;
+        this.lastZ = f;
     }
 
     public static MinecartEntity create(World world, double d, double e, double f, MinecartEntity.Type type) {
@@ -119,17 +131,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     @Override
     public boolean isPushable() {
         return true;
-    }
-
-    public MinecartEntity(World world, double d, double e, double f) {
-        this(world);
-        this.setPosition(d, e, f);
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
-        this.lastX = d;
-        this.lastY = e;
-        this.lastZ = f;
     }
 
     @Override
@@ -634,8 +635,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         return this.hasCustomDisplayBlock() ? box.expand(Math.abs(this.getDisplayBlockOffset()) / 16.0) : box;
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, Class<?> class_) {
-        dataFixerUpper.register(References.ENTITY, new C_70811337(class_, "DisplayState"));
+    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+        dataFixerUpper.register(References.ENTITY, new C_70811337(string, "DisplayState"));
     }
 
     @Override
@@ -815,31 +816,25 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     }
 
     public enum Type {
-        RIDEABLE(0, "MinecartRideable"),
-        CHEST(1, "MinecartChest"),
-        FURNACE(2, "MinecartFurnace"),
-        TNT(3, "MinecartTNT"),
-        SPAWNER(4, "MinecartSpawner"),
-        HOPPER(5, "MinecartHopper"),
-        COMMAND_BLOCK(6, "MinecartCommandBlock");
+        RIDEABLE(0),
+        CHEST(1),
+        FURNACE(2),
+        TNT(3),
+        SPAWNER(4),
+        HOPPER(5),
+        COMMAND_BLOCK(6);
 
         private static final MinecartEntity.Type[] BY_INDEX = Arrays.stream(values())
             .sorted(Comparator.comparingInt(MinecartEntity.Type::getIndex))
             .toArray(MinecartEntity.Type[]::new);
         private final int index;
-        private final String name;
 
-        Type(int i, String string) {
+        Type(int i) {
             this.index = i;
-            this.name = string;
         }
 
         public int getIndex() {
             return this.index;
-        }
-
-        public String getName() {
-            return this.name;
         }
 
         @Environment(EnvType.CLIENT)

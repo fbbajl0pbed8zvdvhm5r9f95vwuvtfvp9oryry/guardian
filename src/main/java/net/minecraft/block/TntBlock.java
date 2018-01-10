@@ -1,14 +1,12 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -21,9 +19,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
 public class TntBlock extends Block {
-    public TntBlock() {
-        super(Material.TNT);
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
+    public TntBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

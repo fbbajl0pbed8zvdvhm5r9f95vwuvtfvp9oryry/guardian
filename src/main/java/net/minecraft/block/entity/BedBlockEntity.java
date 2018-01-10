@@ -10,9 +10,11 @@ public class BedBlockEntity extends BlockEntity {
     private DyeColor color;
 
     public BedBlockEntity() {
+        super(BlockEntityType.BED);
     }
 
     public BedBlockEntity(DyeColor dyeColor) {
+        this();
         this.setColor(dyeColor);
     }
 

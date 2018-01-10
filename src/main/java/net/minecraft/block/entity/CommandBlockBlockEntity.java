@@ -15,6 +15,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
 public class CommandBlockBlockEntity extends BlockEntity {
@@ -61,6 +62,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
                 new Vec3d(
                     CommandBlockBlockEntity.this.pos.getX() + 0.5, CommandBlockBlockEntity.this.pos.getY() + 0.5, CommandBlockBlockEntity.this.pos.getZ() + 0.5
                 ),
+                Vec2f.ZERO,
                 this.getWorld(),
                 2,
                 this.getName(),
@@ -70,6 +72,10 @@ public class CommandBlockBlockEntity extends BlockEntity {
             );
         }
     };
+
+    public CommandBlockBlockEntity() {
+        super(BlockEntityType.COMMAND_BLOCK);
+    }
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {

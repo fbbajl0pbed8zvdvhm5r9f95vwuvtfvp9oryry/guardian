@@ -1,29 +1,31 @@
 package net.minecraft.client.resource.language;
 
-import com.google.common.base.Splitter;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
-import java.io.IOException;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.io.FileNotFoundException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.io.InputStreamReader;
 import java.util.IllegalFormatException;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
-import net.minecraft.resource.IdentifierException;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Locale {
+    private static final Gson GSON = new Gson();
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Splitter SPLITTER = Splitter.on('=').limit(2);
     private static final Pattern ILLEGAL_CHARACTERS_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
     Map<String, String> translations = Maps.newHashMap();
     private boolean unicode;
@@ -32,14 +34,15 @@ public class Locale {
         this.translations.clear();
 
         for (String string : list) {
-            String string2 = String.format("lang/%s.lang", string);
+            String string2 = String.format("lang/%s.json", string);
 
             for (String string3 : resourceManager.getNamespaces()) {
                 try {
-                    this.load(resourceManager.getResources(new Identifier(string3, string2)));
-                } catch (IOException var9) {
-                } catch (IdentifierException identifierException) {
-                    LOGGER.warn("Skipped language file: {}:{}: {}", string3, string2, identifierException.getMessage());
+                    Identifier identifier = new Identifier(string3, string2);
+                    this.load(resourceManager.getResources(identifier));
+                } catch (FileNotFoundException var9) {
+                } catch (Exception exception) {
+                    LOGGER.warn("Skipped language file: " + string3 + ":" + string2, exception);
                 }
             }
         }
@@ -71,7 +74,7 @@ public class Locale {
         this.unicode = f > 0.1;
     }
 
-    private void load(List<Resource> list) throws IOException {
+    private void load(List<Resource> list) {
         for (Resource resource : list) {
             InputStream inputStream = resource.asStream();
 
@@ -83,16 +86,13 @@ public class Locale {
         }
     }
 
-    private void load(InputStream inputStream) throws IOException {
-        for (String string : IOUtils.readLines(inputStream, StandardCharsets.UTF_8)) {
-            if (!string.isEmpty() && string.charAt(0) != '#') {
-                String[] strings = Iterables.toArray(SPLITTER.split(string), String.class);
-                if (strings != null && strings.length == 2) {
-                    String string2 = strings[0];
-                    String string3 = ILLEGAL_CHARACTERS_PATTERN.matcher(strings[1]).replaceAll("%$1s");
-                    this.translations.put(string2, string3);
-                }
-            }
+    private void load(InputStream inputStream) {
+        JsonElement jsonElement = GSON.fromJson(new InputStreamReader(inputStream), JsonElement.class);
+        JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "strings");
+
+        for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
+            String string = ILLEGAL_CHARACTERS_PATTERN.matcher(JsonUtils.asString(entry.getValue(), entry.getKey())).replaceAll("%$1s");
+            this.translations.put(entry.getKey(), string);
         }
     }
 

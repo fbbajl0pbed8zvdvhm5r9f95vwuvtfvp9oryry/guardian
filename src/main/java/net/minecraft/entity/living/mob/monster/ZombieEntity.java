@@ -11,6 +11,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -66,9 +67,13 @@ public class ZombieEntity extends MonsterEntity {
     private float zombieWidth = -1.0F;
     private float zombieHeight;
 
-    public ZombieEntity(World world) {
-        super(world);
+    public ZombieEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.setSize(0.6F, 1.95F);
+    }
+
+    public ZombieEntity(World world) {
+        this(EntityType.ZOMBIE, world);
     }
 
     @Override
@@ -310,7 +315,7 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, ZombieEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "zombie");
     }
 
     @Override

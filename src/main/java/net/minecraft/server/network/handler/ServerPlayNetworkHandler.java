@@ -91,7 +91,6 @@ import net.minecraft.network.packet.s2c.play.InventoryMenuConfirmS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.resource.Identifier;
@@ -720,39 +719,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             }
 
             if (entity != null) {
-                this.player.setCamera(this.player);
-                this.player.stopRiding();
-                if (entity.world == this.player.world) {
-                    this.player.teleport(entity.x, entity.y, entity.z);
-                } else {
-                    ServerWorld serverWorld2 = this.player.getServerWorld();
-                    ServerWorld serverWorld3 = (ServerWorld)entity.world;
-                    this.player.dimension = entity.dimension;
-                    this.sendPacket(
-                        new PlayerRespawnS2CPacket(
-                            this.player.dimension,
-                            serverWorld2.getDifficulty(),
-                            serverWorld2.getData().getGeneratorType(),
-                            this.player.interactionManager.getGameMode()
-                        )
-                    );
-                    this.server.getPlayerManager().updatePermissions(this.player);
-                    serverWorld2.removeEntityNow(this.player);
-                    this.player.removed = false;
-                    this.player.setPositionAndAngles(entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
-                    if (this.player.isAlive()) {
-                        serverWorld2.tickEntity(this.player, false);
-                        serverWorld3.addEntity(this.player);
-                        serverWorld3.tickEntity(this.player, false);
-                    }
-
-                    this.player.setWorld(serverWorld3);
-                    this.server.getPlayerManager().onChangedDimension(this.player, serverWorld2);
-                    this.player.teleport(entity.x, entity.y, entity.z);
-                    this.player.interactionManager.setWorld(serverWorld3);
-                    this.server.getPlayerManager().sendWorldInfo(this.player, serverWorld3);
-                    this.server.getPlayerManager().sendPlayerInfo(this.player);
-                }
+                this.player.teleport((ServerWorld)entity.world, entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
             }
         }
     }
@@ -772,7 +739,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void onDisconnect(Text text) {
-        LOGGER.info("{} lost connection: {}", this.player.getName(), text.getString());
+        LOGGER.info("{} lost connection: {}", this.player.getName().getString(), text.getString());
         this.server.forcePlayerSampleUpdate();
         TranslatableText translatableText = new TranslatableText("multiplayer.player.left", this.player.getDisplayName());
         translatableText.getStyle().setColor(Formatting.YELLOW);

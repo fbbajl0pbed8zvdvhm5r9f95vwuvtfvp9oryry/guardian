@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive;
 
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -11,9 +12,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
@@ -313,7 +314,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     public VillagerEntity(World world, int i) {
-        super(world);
+        super(EntityType.VILLAGER, world);
         this.setProfession(i);
         this.setSize(0.6F, 1.95F);
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
@@ -449,12 +450,12 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, VillagerEntity.class);
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(VillagerEntity.class, "Inventory"));
+        MobEntity.registerSchema(dataFixerUpper, "villager");
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("villager", "Inventory"));
         dataFixerUpper.register(References.ENTITY, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if (Entities.getId(VillagerEntity.class).equals(new Identifier(nbtCompound.getString("id"))) && nbtCompound.contains("Offers", 10)) {
+                if (Objects.equals("minecraft:villager", new Identifier(nbtCompound.getString("id")).toString()) && nbtCompound.contains("Offers", 10)) {
                     NbtCompound nbtCompound2 = nbtCompound.getCompound("Offers");
                     if (nbtCompound2.contains("Recipes", 9)) {
                         NbtList nbtList = nbtCompound2.getList("Recipes", 10);
@@ -792,18 +793,18 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
                 break;
             case 3:
                 if (this.career == 1) {
-                    string = "armor";
+                    string = "armorer";
                 } else if (this.career == 2) {
-                    string = "weapon";
+                    string = "weapon_smith";
                 } else if (this.career == 3) {
-                    string = "tool";
+                    string = "tool_smith";
                 }
                 break;
             case 4:
                 if (this.career == 1) {
                     string = "butcher";
                 } else if (this.career == 2) {
-                    string = "leather";
+                    string = "leatherworker";
                 }
                 break;
             case 5:
@@ -811,7 +812,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         }
 
         if (string != null) {
-            Text text3 = new TranslatableText("entity.Villager." + string);
+            Text text3 = new TranslatableText(this.m_66644009() + '.' + string);
             text3.getStyle().setHoverEvent(this.getHoverEvent());
             text3.getStyle().setInsertion(this.getUuidString());
             if (abstractTeam != null) {

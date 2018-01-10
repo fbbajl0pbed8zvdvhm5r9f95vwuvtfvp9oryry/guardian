@@ -1,11 +1,7 @@
 package net.minecraft.block;
 
-import com.google.common.base.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -22,7 +18,6 @@ import net.minecraft.inventory.Hopper;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -32,11 +27,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class HopperBlock extends BlockWithBlockEntity {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", new Predicate<Direction>() {
-        public boolean apply(@Nullable Direction direction) {
-            return direction != Direction.UP;
-        }
-    });
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", direction -> direction != Direction.UP);
     public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
     private static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.625, 0.0, 1.0, 1.0, 1.0);
     private static final VoxelShape FUNNEL_SHAPE = VoxelShapes.block(0.25, 0.25, 0.25, 0.75, 0.625, 0.75);
@@ -53,10 +44,9 @@ public class HopperBlock extends BlockWithBlockEntity {
     private static final VoxelShape SOUTH_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, VoxelShapes.block(0.375, 0.5, 0.75, 0.625, 0.625, 1.0));
     private static final VoxelShape WEST_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, VoxelShapes.block(0.0, 0.5, 0.375, 0.25, 0.625, 0.625));
 
-    public HopperBlock() {
-        super(Material.IRON, MapColor.STONE);
+    public HopperBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.DOWN).set(ENABLED, true));
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override

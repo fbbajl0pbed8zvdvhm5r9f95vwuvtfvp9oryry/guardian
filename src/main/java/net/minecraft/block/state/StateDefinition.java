@@ -1,13 +1,11 @@
 package net.minecraft.block.state;
 
-import com.google.common.base.Function;
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSortedMap;
 import com.google.common.collect.ImmutableTable;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Table;
@@ -17,22 +15,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
-import net.minecraft.util.IterableBuilder;
 import net.minecraft.util.MapBuilder;
 
 public class StateDefinition {
     private static final Pattern NAME_PATTERN = Pattern.compile("^[a-z0-9_]+$");
-    private static final Function<Property<?>, String> PROPERTY_TO_STRING = new Function<Property<?>, String>() {
-        @Nullable
-        public String apply(@Nullable Property<?> property) {
-            return property == null ? "<NULL>" : property.getName();
-        }
-    };
     private final Block block;
     private final ImmutableSortedMap<String, Property<?>> properties;
     private final ImmutableList<BlockState> states;
@@ -49,16 +42,25 @@ public class StateDefinition {
         this.properties = ImmutableSortedMap.copyOf(map);
         Map<Map<Property<?>, Comparable<?>>, StateDefinition.BlockStateImpl> map2 = Maps.newLinkedHashMap();
         List<StateDefinition.BlockStateImpl> list = Lists.newArrayList();
+        Stream<List<Comparable<?>>> stream = Stream.of(Collections.emptyList());
 
-        for (List<Comparable<?>> list2 : IterableBuilder.iterableIterableToListIterable(this.collectValues())) {
-            Map<Property<?>, Comparable<?>> map3 = MapBuilder.linkedHashMap(this.properties.values(), list2);
-            StateDefinition.BlockStateImpl blockStateImpl = new StateDefinition.BlockStateImpl(block, ImmutableMap.copyOf(map3));
-            map2.put(map3, blockStateImpl);
-            list.add(blockStateImpl);
+        for (Property<?> property2 : this.properties.values()) {
+            stream = stream.flatMap(listx -> property2.values().stream().map(comparable -> {
+                List<Comparable<?>> list2 = Lists.newArrayList(list);
+                list2.add(comparable);
+                return list2;
+            }));
         }
 
-        for (StateDefinition.BlockStateImpl blockStateImpl2 : list) {
-            blockStateImpl2.findNeighbors(map2);
+        stream.forEach(list2 -> {
+            Map<Property<?>, Comparable<?>> map2x = MapBuilder.linkedHashMap(this.properties.values(), list2);
+            StateDefinition.BlockStateImpl blockStateImplx = new StateDefinition.BlockStateImpl(block, ImmutableMap.copyOf(map2x));
+            map2.put(map2x, blockStateImplx);
+            list.add(blockStateImplx);
+        });
+
+        for (StateDefinition.BlockStateImpl blockStateImpl : list) {
+            blockStateImpl.findNeighbors(map2);
         }
 
         this.states = ImmutableList.copyOf(list);
@@ -89,16 +91,6 @@ public class StateDefinition {
         return this.states;
     }
 
-    private List<Iterable<Comparable<?>>> collectValues() {
-        List<Iterable<Comparable<?>>> list = Lists.newArrayList();
-
-        for (Property<?> property : this.properties.values()) {
-            list.add((Iterable<Comparable<?>>)property.values());
-        }
-
-        return list;
-    }
-
     public BlockState any() {
         return this.states.get(0);
     }
@@ -115,7 +107,7 @@ public class StateDefinition {
     public String toString() {
         return MoreObjects.toStringHelper(this)
             .add("block", Block.REGISTRY.getKey(this.block))
-            .add("properties", Iterables.transform(this.properties.values(), PROPERTY_TO_STRING))
+            .add("properties", this.properties.values().stream().map(Property::getName).collect(Collectors.toList()))
             .toString();
     }
 

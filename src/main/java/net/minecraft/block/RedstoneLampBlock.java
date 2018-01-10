@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -13,8 +12,8 @@ import net.minecraft.world.World;
 public class RedstoneLampBlock extends Block {
     public static final BooleanProperty LIT = RedstoneTorchBlock.LIT;
 
-    public RedstoneLampBlock() {
-        super(Material.REDSTONE_LAMP);
+    public RedstoneLampBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.defaultState().set(LIT, false));
     }
 

@@ -10,10 +10,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class ShearsItem extends Item {
-    public ShearsItem() {
-        this.setMaxStackSize(1);
-        this.setMaxDamage(238);
-        this.setCreativeModeTab(CreativeModeTab.TOOLS);
+    public ShearsItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

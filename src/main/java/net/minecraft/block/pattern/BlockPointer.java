@@ -1,6 +1,6 @@
 package net.minecraft.block.pattern;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -47,12 +47,8 @@ public class BlockPointer {
         return this.pos;
     }
 
-    public static Predicate<BlockPointer> hasState(final Predicate<BlockState> predicate) {
-        return new Predicate<BlockPointer>() {
-            public boolean apply(@Nullable BlockPointer blockPointer) {
-                return blockPointer != null && predicate.apply(blockPointer.getState());
-            }
-        };
+    public static Predicate<BlockPointer> hasState(Predicate<BlockState> predicate) {
+        return blockPointer -> blockPointer != null && predicate.test(blockPointer.getState());
     }
 }
 

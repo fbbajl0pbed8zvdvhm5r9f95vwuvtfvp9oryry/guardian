@@ -1,9 +1,10 @@
 package net.minecraft.block.state.property;
 
-import com.google.common.base.Predicate;
-import com.google.common.collect.Collections2;
 import com.google.common.collect.Lists;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import net.minecraft.util.math.Direction;
 
 public class DirectionProperty extends EnumProperty<Direction> {
@@ -12,7 +13,7 @@ public class DirectionProperty extends EnumProperty<Direction> {
     }
 
     public static DirectionProperty of(String string, Predicate<Direction> predicate) {
-        return of(string, Collections2.filter(Lists.newArrayList(Direction.values()), predicate));
+        return of(string, Arrays.stream(Direction.values()).filter(predicate).collect(Collectors.toList()));
     }
 
     public static DirectionProperty of(String string, Direction... directions) {

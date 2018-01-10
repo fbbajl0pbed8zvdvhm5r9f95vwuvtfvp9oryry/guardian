@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.BlazeEntity;
@@ -11,15 +12,15 @@ import net.minecraft.world.World;
 
 public class SnowballEntity extends ThrownEntity {
     public SnowballEntity(World world) {
-        super(world);
+        super(EntityType.SNOWBALL, world);
     }
 
     public SnowballEntity(World world, LivingEntity livingEntity) {
-        super(world, livingEntity);
+        super(EntityType.SNOWBALL, livingEntity, world);
     }
 
     public SnowballEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+        super(EntityType.SNOWBALL, d, e, f, world);
     }
 
     @Environment(EnvType.CLIENT)

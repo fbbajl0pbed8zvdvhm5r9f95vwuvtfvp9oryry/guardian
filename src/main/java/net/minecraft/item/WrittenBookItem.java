@@ -24,8 +24,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class WrittenBookItem extends Item {
-    public WrittenBookItem() {
-        this.setMaxStackSize(1);
+    public WrittenBookItem(Item.Properties properties) {
+        super(properties);
     }
 
     public static boolean isValid(@Nullable NbtCompound nbtCompound) {

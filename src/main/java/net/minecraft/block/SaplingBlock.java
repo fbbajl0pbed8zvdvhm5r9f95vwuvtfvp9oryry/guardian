@@ -16,7 +16,8 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.099999994F, 0.0, 0.099999994F, 0.9F, 0.8F, 0.9F);
     private final TreeGenerator treeGenerator;
 
-    protected SaplingBlock(TreeGenerator treeGenerator) {
+    protected SaplingBlock(TreeGenerator treeGenerator, Block.Properties properties) {
+        super(properties);
         this.treeGenerator = treeGenerator;
         this.setDefaultState(this.stateDefinition.any().set(STAGE, 0));
     }

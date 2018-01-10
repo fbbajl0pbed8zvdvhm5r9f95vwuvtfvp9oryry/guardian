@@ -44,11 +44,11 @@ public class FallingBlockEntity extends Entity {
     protected static final DataAttribute<BlockPos> START_POS = SyncedData.registerSerializer(FallingBlockEntity.class, DataSerializers.BLOCK_POS);
 
     public FallingBlockEntity(World world) {
-        super(world);
+        super(EntityType.FALLING_BLOCK, world);
     }
 
     public FallingBlockEntity(World world, double d, double e, double f, BlockState blockState) {
-        super(world);
+        this(world);
         this.state = blockState;
         this.blocksBuilding = true;
         this.setSize(0.98F, 0.98F);
@@ -215,7 +215,7 @@ public class FallingBlockEntity extends Entity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new C_70811337(FallingBlockEntity.class, "BlockState"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new C_70811337("falling_block", "BlockState"));
     }
 
     @Override

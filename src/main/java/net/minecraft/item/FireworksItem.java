@@ -21,6 +21,10 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class FireworksItem extends Item {
+    public FireworksItem(Item.Properties properties) {
+        super(properties);
+    }
+
     @Override
     public InteractionResult useOn(ItemUseContext itemUseContext) {
         World world = itemUseContext.getWorld();

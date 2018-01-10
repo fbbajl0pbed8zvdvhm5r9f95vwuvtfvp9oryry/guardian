@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.DyeColor;
@@ -10,8 +9,8 @@ import net.minecraft.world.World;
 public class StainedGlassPaneBlock extends GlassPaneBlock {
     private final DyeColor color;
 
-    public StainedGlassPaneBlock(DyeColor dyeColor) {
-        super(Material.GLASS);
+    public StainedGlassPaneBlock(DyeColor dyeColor, Block.Properties properties) {
+        super(properties);
         this.color = dyeColor;
         this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
     }

@@ -3,10 +3,7 @@ package net.minecraft.world.biome;
 import java.util.Iterator;
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.living.mob.monster.SkeletonEntity;
-import net.minecraft.entity.living.mob.monster.StrayEntity;
-import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
-import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -27,19 +24,19 @@ public class IceBiome extends Biome {
         }
 
         this.passiveEntries.clear();
-        this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 10, 2, 3));
-        this.passiveEntries.add(new Biome.SpawnEntry(PolarBearEntity.class, 1, 1, 2));
+        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.RABBIT, 10, 2, 3));
+        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.POLAR_BEAR, 1, 1, 2));
         Iterator<Biome.SpawnEntry> iterator = this.monsterEntries.iterator();
 
         while (iterator.hasNext()) {
             Biome.SpawnEntry spawnEntry = iterator.next();
-            if (spawnEntry.type == SkeletonEntity.class) {
+            if (spawnEntry.type == EntityType.SKELETON) {
                 iterator.remove();
             }
         }
 
-        this.monsterEntries.add(new Biome.SpawnEntry(SkeletonEntity.class, 20, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(StrayEntity.class, 80, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.SKELETON, 20, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.STRAY, 80, 4, 4));
     }
 
     @Override

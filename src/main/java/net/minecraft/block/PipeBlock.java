@@ -3,8 +3,6 @@ package net.minecraft.block;
 import com.google.common.collect.Maps;
 import java.util.EnumMap;
 import java.util.Map;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -34,8 +32,8 @@ public class PipeBlock extends Block {
     });
     protected final VoxelShape[] shapes;
 
-    protected PipeBlock(Material material, MapColor mapColor, float f) {
-        super(material, mapColor);
+    protected PipeBlock(float f, Block.Properties properties) {
+        super(properties);
         this.shapes = this.makeShapes(f);
     }
 

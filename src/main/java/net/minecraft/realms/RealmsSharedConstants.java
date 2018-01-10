@@ -6,9 +6,9 @@ import net.minecraft.SharedConstants;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSharedConstants {
-    public static int f_91242517 = 352;
+    public static int f_91242517 = 353;
     public static int f_24381520 = 20;
-    public static String MC_VERSION = "18w01a";
+    public static String MC_VERSION = "18w02a";
     public static char[] INVALID_FILE_CHARS = SharedConstants.INVALID_FILE_CHARS;
 }
 

@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
@@ -12,6 +11,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -23,12 +23,12 @@ import net.minecraft.world.dimension.Dimension;
 
 public class ChunkMap {
     private static final Predicate<ServerPlayerEntity> TICKS_CHUNKS = new Predicate<ServerPlayerEntity>() {
-        public boolean apply(@Nullable ServerPlayerEntity serverPlayerEntity) {
+        public boolean test(@Nullable ServerPlayerEntity serverPlayerEntity) {
             return serverPlayerEntity != null && !serverPlayerEntity.isSpectator();
         }
     };
     private static final Predicate<ServerPlayerEntity> GENERATES_CHUNKS = new Predicate<ServerPlayerEntity>() {
-        public boolean apply(@Nullable ServerPlayerEntity serverPlayerEntity) {
+        public boolean test(@Nullable ServerPlayerEntity serverPlayerEntity) {
             return serverPlayerEntity != null
                 && (!serverPlayerEntity.isSpectator() || serverPlayerEntity.getServerWorld().getGameRules().getBoolean("spectatorsGenerateChunks"));
         }

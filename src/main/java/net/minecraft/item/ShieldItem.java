@@ -16,10 +16,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class ShieldItem extends Item {
-    public ShieldItem() {
-        this.maxStackSize = 1;
-        this.setCreativeModeTab(CreativeModeTab.COMBAT);
-        this.setMaxDamage(336);
+    public ShieldItem(Item.Properties properties) {
+        super(properties);
         this.addProperty(new Identifier("blocking"), new ItemProperty() {
             @Environment(EnvType.CLIENT)
             @Override

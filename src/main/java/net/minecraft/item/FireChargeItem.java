@@ -9,8 +9,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class FireChargeItem extends Item {
-    public FireChargeItem() {
-        this.setCreativeModeTab(CreativeModeTab.MISC);
+    public FireChargeItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

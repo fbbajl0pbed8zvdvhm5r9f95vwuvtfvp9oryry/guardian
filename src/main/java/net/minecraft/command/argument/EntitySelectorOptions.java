@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
@@ -15,8 +16,8 @@ import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.advancement.criterion.CriterionProgress;
 import net.minecraft.advancement.criterion.NumberPredicate;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -71,7 +72,7 @@ public class EntitySelectorOptions {
             OPTIONS.put("name", entitySelectorParser -> {
                 boolean bl = entitySelectorParser.shouldInvertValue();
                 String string = entitySelectorParser.getReader().readString();
-                entitySelectorParser.addPredicate(entity -> entity.getName().equals(string) != bl);
+                entitySelectorParser.addPredicate(entity -> entity.getName().getContent().equals(string) != bl);
             });
             OPTIONS.put(
                 "distance",
@@ -228,16 +229,17 @@ public class EntitySelectorOptions {
                 int i = entitySelectorParser.getReader().getCursor();
                 boolean bl = entitySelectorParser.shouldInvertValue();
                 Identifier identifier = Identifier.parse(entitySelectorParser.getReader());
-                if (!Entities.exists(identifier)) {
+                EntityType<?> entityType = EntityType.REGISTRY.get(identifier);
+                if (entityType == null) {
                     entitySelectorParser.getReader().setCursor(i);
                     throw INVALID_ENTITY_TYPE_EXCEPTION.createWithContext(entitySelectorParser.getReader(), identifier.toString());
                 }
 
-                if (identifier.equals(Entities.PLAYER_ID) && !bl) {
+                if (Objects.equals(EntityType.PLAYER, entityType) && !bl) {
                     entitySelectorParser.setAllowNonPlayers(false);
                 }
 
-                entitySelectorParser.addPredicate(entity -> Entities.is(entity, identifier) != bl);
+                entitySelectorParser.addPredicate(entity -> Objects.equals(entityType, entity.getType()) != bl);
             });
             OPTIONS.put(
                 "tag",

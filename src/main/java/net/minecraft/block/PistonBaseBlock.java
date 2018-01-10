@@ -6,18 +6,15 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.piston.PistonMoveStructureResolver;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
-import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -36,13 +33,10 @@ public class PistonBaseBlock extends FacingBlock {
     protected static final VoxelShape DOWN_SHAPE = VoxelShapes.block(0.0, 0.25, 0.0, 1.0, 1.0, 1.0);
     private final boolean sticky;
 
-    public PistonBaseBlock(boolean bl) {
-        super(Material.PISTON);
+    public PistonBaseBlock(boolean bl, Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(EXTENDED, false));
         this.sticky = bl;
-        this.setSounds(BlockSounds.STONE);
-        this.setStrength(0.5F);
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override

@@ -1,6 +1,5 @@
 package net.minecraft.crafting.recipe;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
@@ -15,6 +14,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -31,7 +31,7 @@ import net.minecraft.util.JsonUtils;
 public class Ingredient implements Predicate<ItemStack> {
     public static final Ingredient EMPTY = new Ingredient() {
         @Override
-        public boolean apply(@Nullable ItemStack itemStack) {
+        public boolean test(@Nullable ItemStack itemStack) {
             return itemStack.isEmpty();
         }
     };
@@ -61,7 +61,7 @@ public class Ingredient implements Predicate<ItemStack> {
         }
     }
 
-    public boolean apply(@Nullable ItemStack itemStack) {
+    public boolean test(@Nullable ItemStack itemStack) {
         if (itemStack == null) {
             return false;
         }

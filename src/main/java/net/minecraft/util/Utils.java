@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
@@ -24,6 +25,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.property.Property;
+import net.minecraft.resource.Identifier;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -37,6 +39,10 @@ public class Utils {
 
     public static <T extends Comparable<T>> String getValueName(Property<T> property, Object object) {
         return property.getName((T)object);
+    }
+
+    public static String makeTranslationKey(String string, @Nullable Identifier identifier) {
+        return identifier == null ? string + ".unregistered_sadface" : string + '.' + identifier.getNamespace() + '.' + identifier.getPath().replace('/', '.');
     }
 
     public static Utils.OperatingSystem getOS() {
@@ -115,6 +121,11 @@ public class Utils {
 
     public static <T> T make(Supplier<T> supplier) {
         return supplier.get();
+    }
+
+    public static <T> T make(T object, Consumer<T> consumer) {
+        consumer.accept(object);
+        return object;
     }
 
     public enum OperatingSystem {

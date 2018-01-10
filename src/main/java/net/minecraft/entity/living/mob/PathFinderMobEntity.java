@@ -1,24 +1,18 @@
 package net.minecraft.entity.living.mob;
 
-import java.util.UUID;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ai.pathing.PathBlockingType;
-import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public abstract class PathFinderMobEntity extends MobEntity {
-    public static final UUID FLEEING_SPEED_BONUS_UUID = UUID.fromString("E199AD21-BA8A-4C53-8D13-6182D5C69D3A");
-    public static final AttributeModifier FLEEING_SPEED_BONUS = new AttributeModifier(FLEEING_SPEED_BONUS_UUID, "Fleeing speed bonus", 2.0, 2)
-        .setSerialized(false);
     private BlockPos pos = BlockPos.ORIGIN;
     private float villageRadius = -1.0F;
-    private final float waterPenalty = PathBlockingType.WATER.getPenalty();
 
-    public PathFinderMobEntity(World world) {
-        super(world);
+    protected PathFinderMobEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
     }
 
     public float getPathfindingFavor(BlockPos blockPos) {

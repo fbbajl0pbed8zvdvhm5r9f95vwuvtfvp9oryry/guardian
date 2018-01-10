@@ -10,9 +10,8 @@ import net.minecraft.client.render.entity.ParrotRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.ParrotModel;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.entity.Entities;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -24,12 +23,12 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
     private Model leftModel;
     private Identifier leftTextureLocation;
     private UUID leftUuid;
-    private Class<?> leftType;
+    private EntityType<?> leftType;
     protected LivingEntityRenderer<? extends LivingEntity> rightRenderer;
     private Model rightModel;
     private Identifier rightTextureLocation;
     private UUID rightUuid;
-    private Class<?> rightType;
+    private EntityType<?> rightType;
 
     public ParrotOnShoulderLayer(EntityRenderDispatcher entityRenderDispatcher) {
         this.dispatcher = entityRenderDispatcher;
@@ -102,7 +101,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
         LivingEntityRenderer<? extends LivingEntity> livingEntityRenderer,
         Model model,
         Identifier identifier,
-        Class<?> class_,
+        EntityType<?> entityType,
         float f,
         float g,
         float h,
@@ -112,10 +111,11 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
         float l,
         boolean bl
     ) {
+        boolean bl2 = entityType == EntityType.PARROT;
         if (uUID == null || !uUID.equals(nbtCompound.getUuid("UUID"))) {
             uUID = nbtCompound.getUuid("UUID");
-            class_ = Entities.getType(nbtCompound.getString("id"));
-            if (class_ == ParrotEntity.class) {
+            entityType = EntityType.getType(nbtCompound.getString("id"));
+            if (bl2) {
                 livingEntityRenderer = new ParrotRenderer(this.dispatcher);
                 model = new ParrotModel();
                 identifier = ParrotRenderer.PARROT_LOCATIONS[nbtCompound.getInt("Variant")];
@@ -127,7 +127,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
         float m = playerEntity.isSneaking() ? -1.3F : -1.5F;
         float n = bl ? 0.4F : -0.4F;
         GlStateManager.translatef(n, m, 0.0F);
-        if (class_ == ParrotEntity.class) {
+        if (bl2) {
             i = 0.0F;
         }
 
@@ -135,7 +135,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
         model.setupAnimation(f, g, i, j, k, l, playerEntity);
         model.render(playerEntity, f, g, i, j, k, l);
         GlStateManager.popMatrix();
-        return new ParrotOnShoulderLayer.ShoulderEntity(uUID, livingEntityRenderer, model, identifier, class_);
+        return new ParrotOnShoulderLayer.ShoulderEntity(uUID, livingEntityRenderer, model, identifier, entityType);
     }
 
     @Override
@@ -149,14 +149,16 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
         public LivingEntityRenderer<? extends LivingEntity> renderer;
         public Model model;
         public Identifier texture;
-        public Class<?> type;
+        public EntityType<?> type;
 
-        public ShoulderEntity(UUID uUID, LivingEntityRenderer<? extends LivingEntity> livingEntityRenderer, Model model, Identifier identifier, Class<?> class_) {
+        public ShoulderEntity(
+            UUID uUID, LivingEntityRenderer<? extends LivingEntity> livingEntityRenderer, Model model, Identifier identifier, EntityType<?> entityType
+        ) {
             this.uuid = uUID;
             this.renderer = livingEntityRenderer;
             this.model = model;
             this.texture = identifier;
-            this.type = class_;
+            this.type = entityType;
         }
     }
 }

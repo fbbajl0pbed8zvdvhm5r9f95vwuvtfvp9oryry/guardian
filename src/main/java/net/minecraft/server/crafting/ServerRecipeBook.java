@@ -93,7 +93,7 @@ public class ServerRecipeBook extends RecipeBook {
             Identifier identifier = new Identifier(nbtList.getString(i));
             Recipe recipe = this.craftingManager.getRecipe(identifier);
             if (recipe == null) {
-                LOGGER.info("Tried to load unrecognized recipe: {} removed now.", identifier);
+                LOGGER.error("Tried to load unrecognized recipe: {} removed now.", identifier);
             } else {
                 this.add(recipe);
             }
@@ -105,7 +105,7 @@ public class ServerRecipeBook extends RecipeBook {
             Identifier identifier2 = new Identifier(nbtList2.getString(j));
             Recipe recipe2 = this.craftingManager.getRecipe(identifier2);
             if (recipe2 == null) {
-                LOGGER.info("Tried to load unrecognized recipe: {} removed now.", identifier2);
+                LOGGER.error("Tried to load unrecognized recipe: {} removed now.", identifier2);
             } else {
                 this.addHighlight(recipe2);
             }

@@ -8,6 +8,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.AttackGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
@@ -38,6 +39,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -48,11 +50,12 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 public class OcelotEntity extends TameableEntity {
     private static final Ingredient TAMING_INGREDIENT = Ingredient.of(Items.COD, Items.SALMON, Items.TROPICAL_FISH, Items.PUFFERFISH);
     private static final DataAttribute<Integer> COLLAR_COLOR = SyncedData.registerSerializer(OcelotEntity.class, DataSerializers.INTEGER);
+    private static final Identifier ID = new Identifier("cat");
     private FleeEntityGoal<PlayerEntity> fleeGoal;
     private TemptGoal temptGoal;
 
     public OcelotEntity(World world) {
-        super(world);
+        super(EntityType.OCELOT, world);
         this.setSize(0.6F, 0.7F);
     }
 
@@ -116,7 +119,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, OcelotEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "ocelot");
     }
 
     @Override
@@ -191,7 +194,7 @@ public class OcelotEntity extends TameableEntity {
             if (this.isOwner(playerEntity) && !this.world.isClient && !this.isBreedingItem(itemStack)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
-        } else if ((this.temptGoal == null || this.temptGoal.isActive()) && TAMING_INGREDIENT.apply(itemStack) && playerEntity.squaredDistanceTo(this) < 9.0) {
+        } else if ((this.temptGoal == null || this.temptGoal.isActive()) && TAMING_INGREDIENT.test(itemStack) && playerEntity.squaredDistanceTo(this) < 9.0) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.decrease(1);
             }
@@ -228,7 +231,7 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
-        return TAMING_INGREDIENT.apply(itemStack);
+        return TAMING_INGREDIENT.test(itemStack);
     }
 
     @Override
@@ -286,7 +289,7 @@ public class OcelotEntity extends TameableEntity {
         if (text != null) {
             return text;
         } else {
-            return this.isTamed() ? new TranslatableText("entity.Cat.name") : super.getName();
+            return this.isTamed() ? new TranslatableText(Utils.makeTranslationKey("entity", ID)) : super.getName();
         }
     }
 

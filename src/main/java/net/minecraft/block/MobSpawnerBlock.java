@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
@@ -13,8 +12,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class MobSpawnerBlock extends BlockWithBlockEntity {
-    protected MobSpawnerBlock() {
-        super(Material.STONE);
+    protected MobSpawnerBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

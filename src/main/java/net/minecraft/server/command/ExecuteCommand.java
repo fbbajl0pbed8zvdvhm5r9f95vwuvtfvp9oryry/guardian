@@ -15,16 +15,19 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.IntFunction;
+import net.minecraft.advancement.criterion.NumberPredicate;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.command.argument.AnchorArgument;
 import net.minecraft.command.argument.AxesArgument;
 import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.BlockPredicateArgument;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.NbtPathArgument;
 import net.minecraft.command.argument.ObjectiveArgument;
+import net.minecraft.command.argument.RotationArgument;
 import net.minecraft.command.argument.ScoreHolderArgument;
 import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.entity.Entity;
@@ -42,7 +45,9 @@ import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.unmapped.C_26991301;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.structure.StructureBox;
 
 public class ExecuteCommand {
@@ -78,7 +83,12 @@ public class ExecuteCommand {
                             List<CommandSourceStack> list = Lists.newArrayList();
 
                             for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
-                                list.add(commandContext.getSource().withPos(commandContext.getSource().getWorld(), entity.getSourcePos()));
+                                list.add(
+                                    commandContext.getSource()
+                                        .withWorld((ServerWorld)entity.world)
+                                        .withPos(entity.getSourcePos())
+                                        .withRotation(entity.getRotation())
+                                );
                             }
 
                             return list;
@@ -90,14 +100,76 @@ public class ExecuteCommand {
                         .then(registerStore(literalCommandNode, CommandManager.literal("success"), false))
                 )
                 .then(
-                    CommandManager.literal("offset")
+                    CommandManager.literal("positioned")
+                        .then(
+                            CommandManager.argument("pos", Vec3dArgument.vec3d())
+                                .redirect(
+                                    literalCommandNode,
+                                    commandContext -> Collections.singleton(commandContext.getSource().withPos(Vec3dArgument.getVec3d(commandContext, "pos")))
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("as")
+                                .then(CommandManager.argument("entities", EntityArgument.entities()).redirect(literalCommandNode, commandContext -> {
+                                    List<CommandSourceStack> list = Lists.newArrayList();
+
+                                    for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
+                                        list.add(commandContext.getSource().withPos(entity.getSourcePos()));
+                                    }
+
+                                    return list;
+                                }))
+                        )
+                )
+                .then(
+                    CommandManager.literal("rotated")
+                        .then(
+                            CommandManager.argument("rot", RotationArgument.rotation())
+                                .redirect(
+                                    literalCommandNode,
+                                    commandContext -> Collections.singleton(
+                                        commandContext.getSource()
+                                            .withRotation(RotationArgument.getRotation(commandContext, "rot").getRotation(commandContext.getSource()))
+                                    )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("as")
+                                .then(CommandManager.argument("entities", EntityArgument.entities()).redirect(literalCommandNode, commandContext -> {
+                                    List<CommandSourceStack> list = Lists.newArrayList();
+
+                                    for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
+                                        list.add(commandContext.getSource().withRotation(entity.getRotation()));
+                                    }
+
+                                    return list;
+                                }))
+                        )
+                )
+                .then(
+                    CommandManager.literal("facing")
+                        .then(
+                            CommandManager.literal("entity")
+                                .then(
+                                    CommandManager.argument("targets", EntityArgument.entities())
+                                        .then(CommandManager.argument("anchor", AnchorArgument.anchor()).redirect(literalCommandNode, commandContext -> {
+                                            List<CommandSourceStack> list = Lists.newArrayList();
+                                            AnchorArgument.Anchor anchor = AnchorArgument.getAnchor(commandContext, "anchor");
+
+                                            for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
+                                                list.add(commandContext.getSource().withFacing(entity, anchor));
+                                            }
+
+                                            return list;
+                                        }))
+                                )
+                        )
                         .then(
                             CommandManager.argument("pos", Vec3dArgument.vec3d())
                                 .redirect(
                                     literalCommandNode,
                                     commandContext -> Collections.singleton(
-                                        commandContext.getSource()
-                                            .withPos(commandContext.getSource().getWorld(), Vec3dArgument.getVec3d(commandContext, "pos"))
+                                        commandContext.getSource().withFacing(Vec3dArgument.getVec3d(commandContext, "pos"))
                                     )
                                 )
                         )
@@ -110,10 +182,49 @@ public class ExecuteCommand {
                                     literalCommandNode,
                                     commandContext -> Collections.singleton(
                                         commandContext.getSource()
-                                            .withPos(
-                                                commandContext.getSource().getWorld(),
-                                                commandContext.getSource().getPos().align(AxesArgument.getAxes(commandContext, "axes"))
-                                            )
+                                            .withPos(commandContext.getSource().getPos().align(AxesArgument.getAxes(commandContext, "axes")))
+                                    )
+                                )
+                        )
+                )
+                .then(
+                    CommandManager.literal("anchored")
+                        .then(
+                            CommandManager.argument("anchor", AnchorArgument.anchor())
+                                .redirect(
+                                    literalCommandNode,
+                                    commandContext -> Collections.singleton(
+                                        commandContext.getSource().withAnchor(AnchorArgument.getAnchor(commandContext, "anchor"))
+                                    )
+                                )
+                        )
+                )
+                .then(
+                    CommandManager.literal("in")
+                        .then(
+                            CommandManager.literal("overworld")
+                                .redirect(
+                                    literalCommandNode,
+                                    commandContext -> Collections.singleton(
+                                        commandContext.getSource().withWorld(commandContext.getSource().getServer().getWorld(DimensionType.OVERWORLD))
+                                    )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("the_nether")
+                                .redirect(
+                                    literalCommandNode,
+                                    commandContext -> Collections.singleton(
+                                        commandContext.getSource().withWorld(commandContext.getSource().getServer().getWorld(DimensionType.NETHER))
+                                    )
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("the_end")
+                                .redirect(
+                                    literalCommandNode,
+                                    commandContext -> Collections.singleton(
+                                        commandContext.getSource().withWorld(commandContext.getSource().getServer().getWorld(DimensionType.THE_END))
                                     )
                                 )
                         )
@@ -436,6 +547,23 @@ public class ExecuteCommand {
                                                     )
                                             )
                                     )
+                                    .then(
+                                        CommandManager.literal("matches")
+                                            .then(
+                                                CommandManager.argument("range", C_26991301.m_63396439())
+                                                    .redirect(
+                                                        commandNode,
+                                                        commandContext -> getSourceOrEmptyForConditionFork(
+                                                            commandContext, bl, testScoreMatch(commandContext, C_26991301.m_84115309(commandContext, "range"))
+                                                        )
+                                                    )
+                                                    .executes(
+                                                        commandContext -> bl == testScoreMatch(commandContext, C_26991301.m_84115309(commandContext, "range"))
+                                                            ? 1
+                                                            : 0
+                                                    )
+                                            )
+                                    )
                             )
                     )
             )
@@ -544,6 +672,13 @@ public class ExecuteCommand {
         } else {
             return false;
         }
+    }
+
+    private static boolean testScoreMatch(CommandContext<CommandSourceStack> commandContext, NumberPredicate numberPredicate) throws CommandSyntaxException {
+        String string = ScoreHolderArgument.getName(commandContext, "target");
+        ScoreboardObjective scoreboardObjective = ObjectiveArgument.getObjective(commandContext, "targetObjective");
+        Scoreboard scoreboard = commandContext.getSource().getServer().getScoreboard();
+        return !scoreboard.hasScore(string, scoreboardObjective) ? false : numberPredicate.matches(scoreboard.getScore(string, scoreboardObjective).get());
     }
 
     private static Collection<CommandSourceStack> getSourceOrEmptyForConditionFork(CommandContext<CommandSourceStack> commandContext, boolean bl, boolean bl2) {

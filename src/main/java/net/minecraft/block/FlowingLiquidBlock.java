@@ -10,8 +10,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class FlowingLiquidBlock extends LiquidBlock {
-    protected FlowingLiquidBlock(Material material) {
-        super(material);
+    protected FlowingLiquidBlock(Block.Properties properties) {
+        super(properties);
     }
 
     private void convertToSource(World world, BlockPos blockPos, BlockState blockState) {

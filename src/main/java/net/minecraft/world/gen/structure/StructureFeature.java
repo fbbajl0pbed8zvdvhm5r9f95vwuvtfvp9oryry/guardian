@@ -120,7 +120,7 @@ public abstract class StructureFeature extends Generator {
 
     protected void loadSavedData(World world) {
         if (this.savedData == null && world != null) {
-            this.savedData = world.loadSavedData(SavedFeatureData.class, this.getName());
+            this.savedData = world.loadSavedData(SavedFeatureData::new, this.getName());
             if (this.savedData == null) {
                 this.savedData = new SavedFeatureData(this.getName());
                 world.setSavedData(this.getName(), this.savedData);

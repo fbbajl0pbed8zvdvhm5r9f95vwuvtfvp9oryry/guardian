@@ -45,7 +45,7 @@ public class ResourcePacks implements RepositorySource {
     private final File serverPackDir;
     private final ReentrantLock lock = new ReentrantLock();
     @Nullable
-    private ListenableFuture<Object> serverPackFuture;
+    private ListenableFuture<?> serverPackFuture;
     @Nullable
     private UnopenedResourcePack serverPack;
 
@@ -74,13 +74,13 @@ public class ResourcePacks implements RepositorySource {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", Minecraft.getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "18w01a");
+        map.put("X-Minecraft-Version", "18w02a");
         map.put("X-Minecraft-Pack-Format", String.valueOf(4));
-        map.put("User-Agent", "Minecraft Java/18w01a");
+        map.put("User-Agent", "Minecraft Java/18w02a");
         return map;
     }
 
-    public ListenableFuture<Object> downloadServerPack(String string, String string2) {
+    public ListenableFuture<?> downloadServerPack(String string, String string2) {
         String string3 = DigestUtils.sha1Hex(string);
         final String string4 = SHA1.matcher(string2).matches() ? string2 : "";
         final File file = new File(this.serverPackDir, string3);

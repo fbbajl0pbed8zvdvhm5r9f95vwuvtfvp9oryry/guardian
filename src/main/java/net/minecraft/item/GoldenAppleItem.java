@@ -6,8 +6,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class GoldenAppleItem extends FoodItem {
-    public GoldenAppleItem(int i, float f, boolean bl) {
-        super(i, f, bl);
+    public GoldenAppleItem(int i, float f, boolean bl, Item.Properties properties) {
+        super(i, f, bl, properties);
     }
 
     @Override

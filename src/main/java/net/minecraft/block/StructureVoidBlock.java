@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -16,8 +15,8 @@ import net.minecraft.world.WorldView;
 public class StructureVoidBlock extends Block {
     private static final VoxelShape SHAPE = VoxelShapes.block(0.3, 0.3, 0.3, 0.7, 0.7, 0.7);
 
-    protected StructureVoidBlock() {
-        super(Material.STRUCTURE_VOID, false);
+    protected StructureVoidBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

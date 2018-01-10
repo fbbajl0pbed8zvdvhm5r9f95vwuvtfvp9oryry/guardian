@@ -1,11 +1,12 @@
 package net.minecraft.entity.living.mob.monster;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MovementControl;
@@ -51,13 +52,17 @@ public class GuardianEntity extends MonsterEntity {
     private boolean flopping;
     protected WanderAroundGoal wanderGoal;
 
-    public GuardianEntity(World world) {
-        super(world);
+    protected GuardianEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.xpDrop = 10;
         this.setSize(0.85F, 0.85F);
         this.movementControl = new GuardianEntity.GuardianMovementControl(this);
         this.tailAngle = this.random.nextFloat();
         this.prevTailAngle = this.tailAngle;
+    }
+
+    public GuardianEntity(World world) {
+        this(EntityType.GUARDIAN, world);
     }
 
     @Override
@@ -85,7 +90,7 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, GuardianEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "guardian");
     }
 
     @Override
@@ -487,7 +492,7 @@ public class GuardianEntity extends MonsterEntity {
             this.guardianEntity = guardianEntity;
         }
 
-        public boolean apply(@Nullable LivingEntity livingEntity) {
+        public boolean test(@Nullable LivingEntity livingEntity) {
             return (livingEntity instanceof PlayerEntity || livingEntity instanceof SquidEntity) && livingEntity.squaredDistanceTo(this.guardianEntity) > 9.0;
         }
     }

@@ -34,7 +34,7 @@ public class GiveCommand {
                                     )
                                 )
                                 .then(
-                                    CommandManager.argument("count", IntegerArgumentType.integer(0))
+                                    CommandManager.argument("count", IntegerArgumentType.integer(1))
                                         .executes(
                                             commandContext -> giveItem(
                                                 commandContext.getSource(),

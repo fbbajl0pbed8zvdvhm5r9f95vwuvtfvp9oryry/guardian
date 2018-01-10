@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.InfestedBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
@@ -30,12 +31,12 @@ public class SilverfishEntity extends MonsterEntity {
     private SilverfishEntity.WakeUpFriendsGoal wakeUpFriendsGoal;
 
     public SilverfishEntity(World world) {
-        super(world);
+        super(EntityType.SILVERFISH, world);
         this.setSize(0.4F, 0.3F);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, SilverfishEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "silverfish");
     }
 
     @Override

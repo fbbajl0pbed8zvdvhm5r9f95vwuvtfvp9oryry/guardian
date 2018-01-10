@@ -103,8 +103,8 @@ import net.minecraft.client.world.color.GrassColorReloader;
 import net.minecraft.client.world.color.ItemColors;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.EnderCrystalEntity;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -1551,7 +1551,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
                 } else if (this.crosshairTarget.entity instanceof EnderCrystalEntity) {
                     itemStack = new ItemStack(Items.END_CRYSTAL);
                 } else {
-                    SpawnEggItem spawnEggItem = SpawnEggItem.byType(Entities.getKey(this.crosshairTarget.entity));
+                    SpawnEggItem spawnEggItem = SpawnEggItem.byType(this.crosshairTarget.entity.getType());
                     if (spawnEggItem == null) {
                         return;
                     }
@@ -1565,7 +1565,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
                 if (this.crosshairTarget.type == HitResult.Type.BLOCK) {
                     string = Block.REGISTRY.getKey(this.world.getBlockState(this.crosshairTarget.getPos()).getBlock()).toString();
                 } else if (this.crosshairTarget.type == HitResult.Type.ENTITY) {
-                    string = Entities.getKey(this.crosshairTarget.entity).toString();
+                    string = EntityType.REGISTRY.getKey(this.crosshairTarget.entity.getType()).toString();
                 }
 
                 LOGGER.warn("Picking on: [{}] {} gave null item", this.crosshairTarget.type, string);

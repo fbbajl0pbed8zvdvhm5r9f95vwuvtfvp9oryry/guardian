@@ -36,7 +36,7 @@ public class CommandSyntaxReport implements DataProvider {
 
     @Override
     public String getName() {
-        return "Item List";
+        return "Command Syntax";
     }
 }
 

@@ -1,18 +1,13 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public abstract class SpreadingSnowyDirtBlock extends PodzolBlock {
-    protected SpreadingSnowyDirtBlock(Material material, MapColor mapColor) {
-        super(material, mapColor);
-        this.setTicksRandomly(true);
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    protected SpreadingSnowyDirtBlock(Block.Properties properties) {
+        super(properties);
     }
 
     private static boolean canBeGrass(World world, BlockPos blockPos) {

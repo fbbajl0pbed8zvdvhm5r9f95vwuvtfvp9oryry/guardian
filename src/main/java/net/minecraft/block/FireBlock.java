@@ -6,8 +6,6 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -41,10 +39,9 @@ public class FireBlock extends Block {
     private final Map<Block, Integer> flammability = Maps.newIdentityHashMap();
     private final Map<Block, Integer> burnChance = Maps.newIdentityHashMap();
 
-    protected FireBlock() {
-        super(Material.FIRE, false);
+    protected FireBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(UP, false));
-        this.setTicksRandomly(true);
     }
 
     @Override
@@ -355,11 +352,6 @@ public class FireBlock extends Block {
                 world.addParticle(ParticleTypes.LARGE_SMOKE, d, e, f, 0.0, 0.0, 0.0);
             }
         }
-    }
-
-    @Override
-    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return MapColor.LAVA;
     }
 
     @Override

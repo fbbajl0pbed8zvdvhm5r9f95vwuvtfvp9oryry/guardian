@@ -1,12 +1,13 @@
 package net.minecraft.entity.decoration;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.DiodeBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageSource;
@@ -23,7 +24,7 @@ import org.apache.commons.lang3.Validate;
 
 public abstract class DecorationEntity extends Entity {
     protected static final Predicate<Entity> HANGING_ENTITY = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
+        public boolean test(@Nullable Entity entity) {
             return entity instanceof DecorationEntity;
         }
     };
@@ -32,13 +33,13 @@ public abstract class DecorationEntity extends Entity {
     @Nullable
     public Direction dir;
 
-    public DecorationEntity(World world) {
-        super(world);
+    protected DecorationEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.setSize(0.5F, 0.5F);
     }
 
-    public DecorationEntity(World world, BlockPos blockPos) {
-        this(world);
+    protected DecorationEntity(EntityType<?> entityType, World world, BlockPos blockPos) {
+        this(entityType, world);
         this.pos = blockPos;
     }
 

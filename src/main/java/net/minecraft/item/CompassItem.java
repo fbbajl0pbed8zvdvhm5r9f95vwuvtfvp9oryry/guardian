@@ -12,7 +12,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class CompassItem extends Item {
-    public CompassItem() {
+    public CompassItem(Item.Properties properties) {
+        super(properties);
         this.addProperty(new Identifier("angle"), new ItemProperty() {
             @Environment(EnvType.CLIENT)
             double rotation;

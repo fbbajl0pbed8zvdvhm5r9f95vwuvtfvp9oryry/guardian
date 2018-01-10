@@ -12,6 +12,7 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import java.util.Collection;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.command.argument.AnchorArgument;
 import net.minecraft.command.argument.AxesArgument;
 import net.minecraft.command.argument.BlockArgument;
 import net.minecraft.command.argument.BlockPosArgument;
@@ -41,12 +42,13 @@ import net.minecraft.command.argument.Vec2fArgument;
 import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_26991301;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ArgumentSerializers {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<Class<? extends ArgumentType<?>>, ArgumentSerializers.Entry<?>> BY_TYPE = Maps.newHashMap();
+    private static final Map<Class<?>, ArgumentSerializers.Entry<?>> BY_TYPE = Maps.newHashMap();
     private static final Map<Identifier, ArgumentSerializers.Entry<?>> BY_NAME = Maps.newHashMap();
 
     public static <T extends ArgumentType<?>> void register(Identifier identifier, Class<T> class_, ArgumentSerializer<T> argumentSerializer) {
@@ -102,20 +104,22 @@ public class ArgumentSerializers {
         register(new Identifier("minecraft:resource_location"), IdentifierArgument.class, new EmptyArgumentSerializer<>(IdentifierArgument::identifier));
         register(new Identifier("minecraft:mob_effect"), StatusEffectArgument.class, new EmptyArgumentSerializer<>(StatusEffectArgument::effect));
         register(new Identifier("minecraft:function"), FunctionArgument.class, new EmptyArgumentSerializer<>(FunctionArgument::functions));
+        register(new Identifier("minecraft:entity_anchor"), AnchorArgument.class, new EmptyArgumentSerializer<>(AnchorArgument::anchor));
+        register(new Identifier("minecraft:range"), C_26991301.class, new C_26991301.C_75102157());
     }
 
     @Nullable
-    private static <T extends ArgumentType<?>> ArgumentSerializers.Entry<T> get(Identifier identifier) {
-        return (ArgumentSerializers.Entry<T>)BY_NAME.get(identifier);
+    private static ArgumentSerializers.Entry<?> get(Identifier identifier) {
+        return BY_NAME.get(identifier);
     }
 
     @Nullable
-    private static <T extends ArgumentType<?>> ArgumentSerializers.Entry<T> get(Class<T> class_) {
-        return (ArgumentSerializers.Entry<T>)BY_TYPE.get(class_);
+    private static ArgumentSerializers.Entry<?> get(ArgumentType<?> argumentType) {
+        return BY_TYPE.get(argumentType.getClass());
     }
 
     public static <T extends ArgumentType<?>> void serialize(PacketByteBuf packetByteBuf, T argumentType) {
-        ArgumentSerializers.Entry<T> entry = get((Class<T>)argumentType.getClass());
+        ArgumentSerializers.Entry<T> entry = (ArgumentSerializers.Entry<T>)get(argumentType);
         if (entry == null) {
             LOGGER.error("Could not serialize {} ({}) - will not be sent to client!", argumentType, argumentType.getClass());
             packetByteBuf.writeIdentifier(new Identifier(""));
@@ -137,9 +141,8 @@ public class ArgumentSerializers {
         }
     }
 
-    private static <T extends ArgumentType<T>, S> void serializeToJson(ArgumentCommandNode<S, ?> argumentCommandNode, JsonObject jsonObject) {
-        T argumentType = (T)argumentCommandNode.getType();
-        ArgumentSerializers.Entry<T> entry = get((Class<T>)argumentType.getClass());
+    private static <T extends ArgumentType<?>> void serializeToJson(JsonObject jsonObject, T argumentType) {
+        ArgumentSerializers.Entry<T> entry = (ArgumentSerializers.Entry<T>)get(argumentType);
         if (entry == null) {
             LOGGER.error("Could not serialize argument {} ({})!", argumentType, argumentType.getClass());
             jsonObject.addProperty("type", "unknown");
@@ -161,7 +164,7 @@ public class ArgumentSerializers {
         } else if (commandNode instanceof LiteralCommandNode) {
             jsonObject.addProperty("type", "literal");
         } else if (commandNode instanceof ArgumentCommandNode) {
-            serializeToJson((ArgumentCommandNode<S, ?>)commandNode, jsonObject);
+            serializeToJson(jsonObject, ((ArgumentCommandNode)commandNode).getType());
         } else {
             LOGGER.error("Could not serialize node {} ({})!", commandNode, commandNode.getClass());
             jsonObject.addProperty("type", "unknown");

@@ -1,8 +1,8 @@
 package net.minecraft.potion;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -14,9 +14,9 @@ public class BrewingRecipes {
     private static final List<BrewingRecipes.Recipe<Item>> BOTTLE_RECIPES = Lists.newArrayList();
     private static final List<Ingredient> BOTTLE_ITEMS = Lists.newArrayList();
     private static final Predicate<ItemStack> BOTTLE_ITEM_PREDICATE = new Predicate<ItemStack>() {
-        public boolean apply(ItemStack itemStack) {
+        public boolean test(ItemStack itemStack) {
             for (Ingredient ingredient : BrewingRecipes.BOTTLE_ITEMS) {
-                if (ingredient.apply(itemStack)) {
+                if (ingredient.test(itemStack)) {
                     return true;
                 }
             }
@@ -33,7 +33,7 @@ public class BrewingRecipes {
         int i = 0;
 
         for (int j = BOTTLE_RECIPES.size(); i < j; i++) {
-            if (BOTTLE_RECIPES.get(i).ingredient.apply(itemStack)) {
+            if (BOTTLE_RECIPES.get(i).ingredient.test(itemStack)) {
                 return true;
             }
         }
@@ -45,7 +45,7 @@ public class BrewingRecipes {
         int i = 0;
 
         for (int j = POTION_RECIPES.size(); i < j; i++) {
-            if (POTION_RECIPES.get(i).ingredient.apply(itemStack)) {
+            if (POTION_RECIPES.get(i).ingredient.test(itemStack)) {
                 return true;
             }
         }
@@ -54,7 +54,7 @@ public class BrewingRecipes {
     }
 
     public static boolean hasRecipe(ItemStack itemStack, ItemStack itemStack2) {
-        return !BOTTLE_ITEM_PREDICATE.apply(itemStack) ? false : hasBottleRecipe(itemStack, itemStack2) || hasPotionRecipe(itemStack, itemStack2);
+        return !BOTTLE_ITEM_PREDICATE.test(itemStack) ? false : hasBottleRecipe(itemStack, itemStack2) || hasPotionRecipe(itemStack, itemStack2);
     }
 
     protected static boolean hasBottleRecipe(ItemStack itemStack, ItemStack itemStack2) {
@@ -63,7 +63,7 @@ public class BrewingRecipes {
 
         for (int j = BOTTLE_RECIPES.size(); i < j; i++) {
             BrewingRecipes.Recipe<Item> recipe = BOTTLE_RECIPES.get(i);
-            if (recipe.bottle == item && recipe.ingredient.apply(itemStack2)) {
+            if (recipe.bottle == item && recipe.ingredient.test(itemStack2)) {
                 return true;
             }
         }
@@ -77,7 +77,7 @@ public class BrewingRecipes {
 
         for (int j = POTION_RECIPES.size(); i < j; i++) {
             BrewingRecipes.Recipe<Potion> recipe = POTION_RECIPES.get(i);
-            if (recipe.bottle == potion && recipe.ingredient.apply(itemStack2)) {
+            if (recipe.bottle == potion && recipe.ingredient.test(itemStack2)) {
                 return true;
             }
         }
@@ -93,7 +93,7 @@ public class BrewingRecipes {
 
             for (int j = BOTTLE_RECIPES.size(); i < j; i++) {
                 BrewingRecipes.Recipe<Item> recipe = BOTTLE_RECIPES.get(i);
-                if (recipe.bottle == item && recipe.ingredient.apply(itemStack)) {
+                if (recipe.bottle == item && recipe.ingredient.test(itemStack)) {
                     return PotionUtils.setPotion(new ItemStack(recipe.result), potion);
                 }
             }
@@ -102,7 +102,7 @@ public class BrewingRecipes {
 
             for (int l = POTION_RECIPES.size(); i < l; i++) {
                 BrewingRecipes.Recipe<Potion> recipe2 = POTION_RECIPES.get(i);
-                if (recipe2.bottle == potion && recipe2.ingredient.apply(itemStack)) {
+                if (recipe2.bottle == potion && recipe2.ingredient.test(itemStack)) {
                     return PotionUtils.setPotion(new ItemStack(item), recipe2.result);
                 }
             }

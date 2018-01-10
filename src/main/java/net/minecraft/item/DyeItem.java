@@ -11,7 +11,8 @@ public class DyeItem extends Item {
     private static final Map<DyeColor, DyeItem> COLORS = Maps.newEnumMap(DyeColor.class);
     private final DyeColor color;
 
-    public DyeItem(DyeColor dyeColor) {
+    public DyeItem(DyeColor dyeColor, Item.Properties properties) {
+        super(properties);
         this.color = dyeColor;
         COLORS.put(dyeColor, this);
     }

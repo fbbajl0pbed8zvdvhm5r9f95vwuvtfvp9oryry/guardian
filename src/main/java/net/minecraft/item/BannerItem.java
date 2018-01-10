@@ -15,8 +15,8 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.Validate;
 
 public class BannerItem extends WheatSeedsItem {
-    public BannerItem(Block block, Block block2) {
-        super(block, block2);
+    public BannerItem(Block block, Block block2, Item.Properties properties) {
+        super(block, block2, properties);
         Validate.isInstanceOf(BannerBlock.class, block);
         Validate.isInstanceOf(BannerBlock.class, block2);
     }

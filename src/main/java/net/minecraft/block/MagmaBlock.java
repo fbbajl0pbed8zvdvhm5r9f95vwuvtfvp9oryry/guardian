@@ -3,15 +3,12 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -20,16 +17,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class MagmaBlock extends Block {
-    public MagmaBlock() {
-        super(Material.STONE);
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
-        this.setLight(0.2F);
-        this.setTicksRandomly(true);
-    }
-
-    @Override
-    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return MapColor.NETHER;
+    public MagmaBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

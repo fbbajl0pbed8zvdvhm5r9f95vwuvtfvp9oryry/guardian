@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
-import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -22,7 +22,7 @@ public class TempleStructure extends StructureFeature {
     private final int minDistance = 8;
 
     public TempleStructure() {
-        this.spawnEntries.add(new Biome.SpawnEntry(WitchEntity.class, 1, 1, 1));
+        this.spawnEntries.add(new Biome.SpawnEntry(EntityType.WITCH, 1, 1, 1));
     }
 
     public TempleStructure(Map<String, String> map) {

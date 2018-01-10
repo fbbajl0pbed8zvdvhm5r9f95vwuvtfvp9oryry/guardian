@@ -27,6 +27,10 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
     private static final Random RANDOM = new Random();
     private Text customName;
 
+    public EnchantingTableBlockEntity() {
+        super(BlockEntityType.ENCHANTING_TABLE);
+    }
+
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);

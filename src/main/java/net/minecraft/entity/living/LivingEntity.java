@@ -20,11 +20,13 @@ import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.command.argument.AnchorArgument;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.enchantment.FrostWalkerEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
@@ -163,13 +165,8 @@ public abstract class LivingEntity extends Entity {
     private DamageSource lastDamageSource;
     private long lastDamagedTime;
 
-    @Override
-    public void discard() {
-        this.takeDamage(DamageSource.OUT_OF_WORLD, Float.MAX_VALUE);
-    }
-
-    public LivingEntity(World world) {
-        super(world);
+    protected LivingEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.initAttributes();
         this.setHealth(this.getMaxHealth());
         this.blocksBuilding = true;
@@ -179,6 +176,11 @@ public abstract class LivingEntity extends Entity {
         this.yaw = (float)(Math.random() * (float) (Math.PI * 2));
         this.headYaw = this.yaw;
         this.stepHeight = 0.6F;
+    }
+
+    @Override
+    public void discard() {
+        this.takeDamage(DamageSource.OUT_OF_WORLD, Float.MAX_VALUE);
     }
 
     @Override
@@ -2100,8 +2102,8 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
-    public void lookAt(Vec3d vec3d) {
-        super.lookAt(vec3d);
+    public void lookAt(AnchorArgument.Anchor anchor, Vec3d vec3d) {
+        super.lookAt(anchor, vec3d);
         this.lastHeadYaw = this.headYaw;
         this.bodyYaw = this.headYaw;
         this.lastBodyYaw = this.bodyYaw;

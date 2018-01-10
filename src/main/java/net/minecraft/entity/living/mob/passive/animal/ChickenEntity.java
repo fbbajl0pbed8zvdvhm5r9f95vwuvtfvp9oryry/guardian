@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -42,7 +43,7 @@ public class ChickenEntity extends AnimalEntity {
     public boolean hasJockey;
 
     public ChickenEntity(World world) {
-        super(world);
+        super(EntityType.CHICKEN, world);
         this.setSize(0.4F, 0.7F);
         this.layEggCooldown = this.random.nextInt(6000) + 6000;
         this.setPathfindingPenalty(PathBlockingType.WATER, 0.0F);
@@ -132,7 +133,7 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
-        return BREEDING_INGREDIENT.apply(itemStack);
+        return BREEDING_INGREDIENT.test(itemStack);
     }
 
     @Override
@@ -141,7 +142,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, ChickenEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "chicken");
     }
 
     @Override

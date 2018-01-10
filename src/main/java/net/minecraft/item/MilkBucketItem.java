@@ -11,9 +11,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class MilkBucketItem extends Item {
-    public MilkBucketItem() {
-        this.setMaxStackSize(1);
-        this.setCreativeModeTab(CreativeModeTab.MISC);
+    public MilkBucketItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

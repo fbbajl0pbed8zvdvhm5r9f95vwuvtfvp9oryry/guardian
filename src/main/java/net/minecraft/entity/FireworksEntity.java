@@ -30,7 +30,7 @@ public class FireworksEntity extends Entity {
     private LivingEntity attachedEntity;
 
     public FireworksEntity(World world) {
-        super(world);
+        super(EntityType.FIREWORKS_ROCKET, world);
         this.setSize(0.25F, 0.25F);
     }
 
@@ -53,7 +53,7 @@ public class FireworksEntity extends Entity {
     }
 
     public FireworksEntity(World world, double d, double e, double f, ItemStack itemStack) {
-        super(world);
+        super(EntityType.FIREWORKS_ROCKET, world);
         this.age = 0;
         this.setSize(0.25F, 0.25F);
         this.setPosition(d, e, f);
@@ -223,7 +223,7 @@ public class FireworksEntity extends Entity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(FireworksEntity.class, "FireworksItem"));
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("fireworks_rocket", "FireworksItem"));
     }
 
     @Environment(EnvType.CLIENT)

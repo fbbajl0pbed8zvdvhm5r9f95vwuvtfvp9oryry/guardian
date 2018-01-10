@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.base.Predicates;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.entity.BlockEntity;
@@ -27,8 +26,8 @@ public class WitherFloorSkullBlock extends FloorSkullBlock {
     private static BlockPattern pattern;
     private static BlockPattern basePattern;
 
-    protected WitherFloorSkullBlock() {
-        super(FloorSkullBlock.Types.WITHER_SKELETON);
+    protected WitherFloorSkullBlock(Block.Properties properties) {
+        super(FloorSkullBlock.Types.WITHER_SKELETON, properties);
     }
 
     @Override
@@ -110,9 +109,7 @@ public class WitherFloorSkullBlock extends FloorSkullBlock {
                 .with('#', BlockPointer.hasState(BlockStatePredicate.of(Blocks.SOUL_SAND)))
                 .with(
                     '^',
-                    BlockPointer.hasState(
-                        Predicates.or(BlockStatePredicate.of(Blocks.WITHER_SKELETON_SKULL), BlockStatePredicate.of(Blocks.WITHER_SKELETON_WALL_SKULL))
-                    )
+                    BlockPointer.hasState(BlockStatePredicate.of(Blocks.WITHER_SKELETON_SKULL).or(BlockStatePredicate.of(Blocks.WITHER_SKELETON_WALL_SKULL)))
                 )
                 .with('~', BlockPointer.hasState(MaterialPredicate.of(Material.AIR)))
                 .build();

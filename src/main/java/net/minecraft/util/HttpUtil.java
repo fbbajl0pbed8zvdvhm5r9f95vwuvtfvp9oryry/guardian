@@ -115,10 +115,10 @@ public class HttpUtil {
     }
 
     @Environment(EnvType.CLIENT)
-    public static ListenableFuture<Object> downloadServerResourcePack(
+    public static ListenableFuture<?> downloadServerResourcePack(
         final File file, final String string, final Map<String, String> map, final int i, @Nullable final ProgressListener progressListener, final Proxy proxy
     ) {
-        return (ListenableFuture<Object>)DOWNLOAD_THREAD_FACTORY.submit(new Runnable() {
+        return DOWNLOAD_THREAD_FACTORY.submit(new Runnable() {
             @Override
             public void run() {
                 HttpURLConnection httpURLConnection = null;

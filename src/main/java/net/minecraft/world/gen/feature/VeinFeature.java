@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.feature;
 
-import com.google.common.base.Predicate;
 import java.util.Random;
+import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -59,7 +59,7 @@ public class VeinFeature extends Feature {
                                 double db = (cb + 0.5 - o) / (q / 2.0);
                                 if (z * z + bb * bb + db * db < 1.0) {
                                     BlockPos blockPos2 = new BlockPos(y, ab, cb);
-                                    if (this.replaceable.apply(world.getBlockState(blockPos2))) {
+                                    if (this.replaceable.test(world.getBlockState(blockPos2))) {
                                         world.setBlockState(blockPos2, this.state, 2);
                                     }
                                 }
@@ -77,7 +77,7 @@ public class VeinFeature extends Feature {
         private Replacable() {
         }
 
-        public boolean apply(BlockState blockState) {
+        public boolean test(BlockState blockState) {
             if (blockState == null) {
                 return false;
             }

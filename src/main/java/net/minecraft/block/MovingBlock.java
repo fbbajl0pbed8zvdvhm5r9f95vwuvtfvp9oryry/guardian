@@ -3,7 +3,6 @@ package net.minecraft.block;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -24,10 +23,9 @@ public class MovingBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = PistonHeadBlock.FACING;
     public static final EnumProperty<PistonHeadBlock.Type> TYPE = PistonHeadBlock.TYPE;
 
-    public MovingBlock() {
-        super(Material.PISTON);
+    public MovingBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock.Type.DEFAULT));
-        this.setStrength(-1.0F);
     }
 
     @Nullable

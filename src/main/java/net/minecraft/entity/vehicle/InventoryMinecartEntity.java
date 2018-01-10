@@ -3,6 +3,7 @@ package net.minecraft.entity.vehicle;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.InventoryHelper;
@@ -30,12 +31,12 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     private Identifier lootTableId;
     private long lootSeed;
 
-    public InventoryMinecartEntity(World world) {
-        super(world);
+    protected InventoryMinecartEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
     }
 
-    public InventoryMinecartEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+    protected InventoryMinecartEntity(EntityType<?> entityType, double d, double e, double f, World world) {
+        super(entityType, world, d, e, f);
     }
 
     @Override
@@ -138,9 +139,9 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
         this.dropContents = bl;
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, Class<?> class_) {
-        MinecartEntity.registerSchema(dataFixerUpper, class_);
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(class_, "Items"));
+    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+        MinecartEntity.registerSchema(dataFixerUpper, string);
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(string, "Items"));
     }
 
     @Override

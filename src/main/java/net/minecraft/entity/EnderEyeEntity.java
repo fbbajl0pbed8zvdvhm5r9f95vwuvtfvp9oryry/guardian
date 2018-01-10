@@ -19,8 +19,14 @@ public class EnderEyeEntity extends Entity {
     private boolean dropsItem;
 
     public EnderEyeEntity(World world) {
-        super(world);
+        super(EntityType.EYE_OF_ENDER_SIGNAL, world);
         this.setSize(0.25F, 0.25F);
+    }
+
+    public EnderEyeEntity(World world, double d, double e, double f) {
+        this(world);
+        this.lifespan = 0;
+        this.setPosition(d, e, f);
     }
 
     @Override
@@ -37,13 +43,6 @@ public class EnderEyeEntity extends Entity {
 
         e *= 64.0;
         return d < e * e;
-    }
-
-    public EnderEyeEntity(World world, double d, double e, double f) {
-        super(world);
-        this.lifespan = 0;
-        this.setSize(0.25F, 0.25F);
-        this.setPosition(d, e, f);
     }
 
     public void setTarget(BlockPos blockPos) {
@@ -65,21 +64,6 @@ public class EnderEyeEntity extends Entity {
 
         this.lifespan = 0;
         this.dropsItem = this.random.nextInt(5) > 0;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpVelocity(double d, double e, double f) {
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
-        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
-            float g = MathHelper.sqrt(d * d + f * f);
-            this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
-            this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
-            this.lastYaw = this.yaw;
-            this.lastPitch = this.pitch;
-        }
     }
 
     @Override
@@ -175,6 +159,21 @@ public class EnderEyeEntity extends Entity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpVelocity(double d, double e, double f) {
+        this.velocityX = d;
+        this.velocityY = e;
+        this.velocityZ = f;
+        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
+            float g = MathHelper.sqrt(d * d + f * f);
+            this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0F / (float)Math.PI);
+            this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI);
+            this.lastYaw = this.yaw;
+            this.lastPitch = this.pitch;
+        }
+    }
+
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
     }
@@ -188,15 +187,15 @@ public class EnderEyeEntity extends Entity {
         return 1.0F;
     }
 
+    @Override
+    public boolean canBePunched() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightLevel() {
         return 15728880;
-    }
-
-    @Override
-    public boolean canBePunched() {
-        return false;
     }
 }
 

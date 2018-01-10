@@ -1,7 +1,7 @@
 package net.minecraft.world.biome;
 
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
+import net.minecraft.entity.EntityType;
 
 public class MushroomBiome extends Biome {
     public MushroomBiome(Biome.Settings settings) {
@@ -15,7 +15,7 @@ public class MushroomBiome extends Biome {
         this.monsterEntries.clear();
         this.passiveEntries.clear();
         this.waterEntries.clear();
-        this.passiveEntries.add(new Biome.SpawnEntry(MooshroomEntity.class, 8, 4, 8));
+        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.MOOSHROOM, 8, 4, 8));
     }
 }
 

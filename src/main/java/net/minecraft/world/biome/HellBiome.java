@@ -1,9 +1,6 @@
 package net.minecraft.world.biome;
 
-import net.minecraft.entity.living.mob.monster.EndermanEntity;
-import net.minecraft.entity.living.mob.monster.GhastEntity;
-import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
-import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.world.gen.feature.decorator.NoneDecorator;
 
 public class HellBiome extends Biome {
@@ -13,10 +10,10 @@ public class HellBiome extends Biome {
         this.passiveEntries.clear();
         this.waterEntries.clear();
         this.ambientEntries.clear();
-        this.monsterEntries.add(new Biome.SpawnEntry(GhastEntity.class, 50, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(ZombiePigmanEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(MagmaCubeEntity.class, 2, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(EndermanEntity.class, 1, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.GHAST, 50, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.ZOMBIE_PIGMAN, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.MAGMA_CUBE, 2, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.ENDERMAN, 1, 4, 4));
         this.decorator = new NoneDecorator();
     }
 }

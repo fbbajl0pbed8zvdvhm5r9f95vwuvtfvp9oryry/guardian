@@ -1,15 +1,13 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.DyeColor;
 
 public class GlazedTerracottaBlock extends HorizontalFacingBlock {
-    public GlazedTerracottaBlock(DyeColor dyeColor) {
-        super(Material.STONE, dyeColor.getMapColor());
+    public GlazedTerracottaBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

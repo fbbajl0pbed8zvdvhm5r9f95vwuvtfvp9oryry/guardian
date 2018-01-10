@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -43,14 +44,9 @@ public class ShulkerBulletEntity extends Entity {
     private BlockPos targetPos;
 
     public ShulkerBulletEntity(World world) {
-        super(world);
+        super(EntityType.SHULKER_BULLET, world);
         this.setSize(0.3125F, 0.3125F);
         this.noClip = true;
-    }
-
-    @Override
-    public SoundCategory getSoundCategory() {
-        return SoundCategory.MOBS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -73,6 +69,11 @@ public class ShulkerBulletEntity extends Entity {
         this.target = entity;
         this.direction = Direction.UP;
         this.chooseDirectionAxis(axis);
+    }
+
+    @Override
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.MOBS;
     }
 
     @Override
@@ -295,15 +296,21 @@ public class ShulkerBulletEntity extends Entity {
         return false;
     }
 
+    @Override
+    public float getBrightness() {
+        return 1.0F;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double d) {
         return d < 16384.0;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public float getBrightness() {
-        return 1.0F;
+    public int getLightLevel() {
+        return 15728880;
     }
 
     protected void hitTarget(HitResult hitResult) {
@@ -321,12 +328,6 @@ public class ShulkerBulletEntity extends Entity {
         }
 
         this.remove();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getLightLevel() {
-        return 15728880;
     }
 
     @Override

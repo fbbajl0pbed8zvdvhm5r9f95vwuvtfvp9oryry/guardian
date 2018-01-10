@@ -1,5 +1,6 @@
 package net.minecraft.entity.projectile;
 
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.potion.PotionUtils;
@@ -10,15 +11,15 @@ import net.minecraft.world.World;
 
 public class ExperienceBottleEntity extends ThrownEntity {
     public ExperienceBottleEntity(World world) {
-        super(world);
+        super(EntityType.XP_BOTTLE, world);
     }
 
     public ExperienceBottleEntity(World world, LivingEntity livingEntity) {
-        super(world, livingEntity);
+        super(EntityType.XP_BOTTLE, livingEntity, world);
     }
 
     public ExperienceBottleEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+        super(EntityType.XP_BOTTLE, d, e, f, world);
     }
 
     @Override

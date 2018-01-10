@@ -1,21 +1,16 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class GlowstoneBlock extends Block {
-    public GlowstoneBlock(Material material) {
-        super(material);
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    public GlowstoneBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -31,11 +26,6 @@ public class GlowstoneBlock extends Block {
     @Override
     public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.GLOWSTONE_DUST;
-    }
-
-    @Override
-    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return MapColor.SAND;
     }
 }
 

@@ -18,6 +18,7 @@ public class BlockTags {
     public static final Tag<Block> SAPLINGS = register("saplings");
     public static final Tag<Block> LOGS = register("logs");
     public static final Tag<Block> ANVIL = register("anvil");
+    public static final Tag<Block> ENDERMAN_HOLDABLE = register("enderman_holdable");
     public static final Tag<Block> FLOWER_POTS = register("flower_pots");
 
     public static void reset(TagCollection<Block> tagCollection) {

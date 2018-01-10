@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -49,12 +50,12 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     private int drinkTimeLeft;
 
     public WitchEntity(World world) {
-        super(world);
+        super(EntityType.WITCH, world);
         this.setSize(0.6F, 1.95F);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, WitchEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "witch");
     }
 
     @Override

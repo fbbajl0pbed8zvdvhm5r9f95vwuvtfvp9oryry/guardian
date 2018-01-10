@@ -3,6 +3,7 @@ package net.minecraft.entity.projectile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleOptions;
@@ -24,9 +25,36 @@ public abstract class ProjectileEntity extends Entity {
     public double accelerationY;
     public double accelerationZ;
 
-    public ProjectileEntity(World world) {
-        super(world);
-        this.setSize(1.0F, 1.0F);
+    protected ProjectileEntity(EntityType<?> entityType, World world, float f, float g) {
+        super(entityType, world);
+        this.setSize(f, g);
+    }
+
+    public ProjectileEntity(EntityType<?> entityType, double d, double e, double f, double g, double h, double i, World world, float j, float k) {
+        this(entityType, world, j, k);
+        this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
+        this.setPosition(d, e, f);
+        double l = MathHelper.sqrt(g * g + h * h + i * i);
+        this.accelerationX = g / l * 0.1;
+        this.accelerationY = h / l * 0.1;
+        this.accelerationZ = i / l * 0.1;
+    }
+
+    public ProjectileEntity(EntityType<?> entityType, LivingEntity livingEntity, double d, double e, double f, World world, float g, float h) {
+        this(entityType, world, g, h);
+        this.shooter = livingEntity;
+        this.setPositionAndAngles(livingEntity.x, livingEntity.y, livingEntity.z, livingEntity.yaw, livingEntity.pitch);
+        this.setPosition(this.x, this.y, this.z);
+        this.velocityX = 0.0;
+        this.velocityY = 0.0;
+        this.velocityZ = 0.0;
+        d += this.random.nextGaussian() * 0.4;
+        e += this.random.nextGaussian() * 0.4;
+        f += this.random.nextGaussian() * 0.4;
+        double i = MathHelper.sqrt(d * d + e * e + f * f);
+        this.accelerationX = d / i * 0.1;
+        this.accelerationY = e / i * 0.1;
+        this.accelerationZ = f / i * 0.1;
     }
 
     @Override
@@ -43,35 +71,6 @@ public abstract class ProjectileEntity extends Entity {
 
         e *= 64.0;
         return d < e * e;
-    }
-
-    public ProjectileEntity(World world, double d, double e, double f, double g, double h, double i) {
-        super(world);
-        this.setSize(1.0F, 1.0F);
-        this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
-        this.setPosition(d, e, f);
-        double j = MathHelper.sqrt(g * g + h * h + i * i);
-        this.accelerationX = g / j * 0.1;
-        this.accelerationY = h / j * 0.1;
-        this.accelerationZ = i / j * 0.1;
-    }
-
-    public ProjectileEntity(World world, LivingEntity livingEntity, double d, double e, double f) {
-        super(world);
-        this.shooter = livingEntity;
-        this.setSize(1.0F, 1.0F);
-        this.setPositionAndAngles(livingEntity.x, livingEntity.y, livingEntity.z, livingEntity.yaw, livingEntity.pitch);
-        this.setPosition(this.x, this.y, this.z);
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
-        d += this.random.nextGaussian() * 0.4;
-        e += this.random.nextGaussian() * 0.4;
-        f += this.random.nextGaussian() * 0.4;
-        double g = MathHelper.sqrt(d * d + e * e + f * f);
-        this.accelerationX = d / g * 0.1;
-        this.accelerationY = e / g * 0.1;
-        this.accelerationZ = f / g * 0.1;
     }
 
     @Override

@@ -6,6 +6,10 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.Tickable;
 
 public class DaylightDetectorBlockEntity extends BlockEntity implements Tickable {
+    public DaylightDetectorBlockEntity() {
+        super(BlockEntityType.DAYLIGHT_DETECTOR);
+    }
+
     @Override
     public void tick() {
         if (this.world != null && !this.world.isClient && this.world.getTime() % 20L == 0L) {

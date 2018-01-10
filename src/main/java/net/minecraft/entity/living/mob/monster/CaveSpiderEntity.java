@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -17,12 +18,12 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class CaveSpiderEntity extends SpiderEntity {
     public CaveSpiderEntity(World world) {
-        super(world);
+        super(EntityType.CAVE_SPIDER, world);
         this.setSize(0.7F, 0.5F);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, CaveSpiderEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "cave_spider");
     }
 
     @Override

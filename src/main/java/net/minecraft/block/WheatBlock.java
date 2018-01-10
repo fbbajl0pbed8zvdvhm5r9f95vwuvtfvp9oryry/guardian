@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
-import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
@@ -28,13 +27,9 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
     };
 
-    protected WheatBlock() {
+    protected WheatBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(this.getAgeProperty(), 0));
-        this.setTicksRandomly(true);
-        this.setCreativeModeTab(null);
-        this.setStrength(0.0F);
-        this.setSounds(BlockSounds.GRASS);
-        this.disableStats();
     }
 
     @Override

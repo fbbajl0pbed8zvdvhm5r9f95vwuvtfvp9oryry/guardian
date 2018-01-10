@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import javax.annotation.Nullable;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
@@ -17,11 +18,11 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class StrayEntity extends AbstractSkeletonEntity {
     public StrayEntity(World world) {
-        super(world);
+        super(EntityType.STRAY, world);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, StrayEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "stray");
     }
 
     @Override

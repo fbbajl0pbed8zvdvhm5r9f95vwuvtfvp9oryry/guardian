@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -40,10 +39,9 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         VoxelShapes.block(0.25, 0.1875, 0.4375, 0.75, 0.75, 0.9375)
     };
 
-    public CocoaBlock() {
-        super(Material.PLANT);
+    public CocoaBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(AGE, 0));
-        this.setTicksRandomly(true);
     }
 
     @Override

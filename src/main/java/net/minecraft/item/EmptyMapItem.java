@@ -9,8 +9,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class EmptyMapItem extends NetworkSyncedItem {
-    protected EmptyMapItem() {
-        this.setCreativeModeTab(CreativeModeTab.MISC);
+    public EmptyMapItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

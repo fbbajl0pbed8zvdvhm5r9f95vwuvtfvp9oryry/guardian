@@ -6,6 +6,7 @@ import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
@@ -21,15 +22,15 @@ public class TntMinecartEntity extends MinecartEntity {
     private int fuseTicks = -1;
 
     public TntMinecartEntity(World world) {
-        super(world);
+        super(EntityType.TNT_MINECART, world);
     }
 
     public TntMinecartEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+        super(EntityType.TNT_MINECART, world, d, e, f);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MinecartEntity.registerSchema(dataFixerUpper, TntMinecartEntity.class);
+        MinecartEntity.registerSchema(dataFixerUpper, "tnt_minecart");
     }
 
     @Override

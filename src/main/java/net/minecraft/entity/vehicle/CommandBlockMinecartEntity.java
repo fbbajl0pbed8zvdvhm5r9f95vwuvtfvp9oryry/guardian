@@ -4,9 +4,8 @@ import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -58,6 +57,7 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
             return new CommandSourceStack(
                 this,
                 new Vec3d(CommandBlockMinecartEntity.this.x, CommandBlockMinecartEntity.this.y, CommandBlockMinecartEntity.this.z),
+                CommandBlockMinecartEntity.this.getRotation(),
                 this.getWorld(),
                 2,
                 this.getName(),
@@ -70,19 +70,19 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     private int lastExecuted;
 
     public CommandBlockMinecartEntity(World world) {
-        super(world);
+        super(EntityType.COMMAND_BLOCK_MINECART, world);
     }
 
     public CommandBlockMinecartEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+        super(EntityType.COMMAND_BLOCK_MINECART, world, d, e, f);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MinecartEntity.registerSchema(dataFixerUpper, CommandBlockMinecartEntity.class);
+        MinecartEntity.registerSchema(dataFixerUpper, "commandblock_minecart");
         dataFixerUpper.register(References.ENTITY, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if (BlockEntity.getKey(CommandBlockBlockEntity.class).equals(new Identifier(nbtCompound.getString("id")))) {
+                if ("minecraft:command_block".equals(new Identifier(nbtCompound.getString("id")))) {
                     nbtCompound.putString("id", "Control");
                     dataFixer.run(References.BLOCK_ENTITY, nbtCompound, i);
                     nbtCompound.putString("id", "MinecartCommandBlock");

@@ -9,8 +9,12 @@ import net.minecraft.util.datafix.fixes.EntitySlotFix;
 public class JukeboxBlockEntity extends BlockEntity {
     private ItemStack record = ItemStack.EMPTY;
 
+    public JukeboxBlockEntity() {
+        super(BlockEntityType.JUKEBOX);
+    }
+
     public static void m_68077015(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntitySlotFix(JukeboxBlockEntity.class, "RecordItem"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntitySlotFix("jukebox", "RecordItem"));
     }
 
     @Override

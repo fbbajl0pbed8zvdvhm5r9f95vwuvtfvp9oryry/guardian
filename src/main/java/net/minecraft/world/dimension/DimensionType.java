@@ -1,23 +1,22 @@
 package net.minecraft.world.dimension;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
+import java.util.function.Supplier;
 
 public enum DimensionType {
-    OVERWORLD(0, "overworld", "", OverworldDimension.class),
-    NETHER(-1, "the_nether", "_nether", NetherDimension.class),
-    THE_END(1, "the_end", "_end", TheEndDimension.class);
+    OVERWORLD(0, "overworld", "", OverworldDimension::new),
+    NETHER(-1, "the_nether", "_nether", NetherDimension::new),
+    THE_END(1, "the_end", "_end", TheEndDimension::new);
 
     private final int id;
     private final String key;
     private final String suffix;
-    private final Class<? extends Dimension> type;
+    private final Supplier<? extends Dimension> factory;
 
-    DimensionType(int i, String string, String string2, Class<? extends Dimension> class_) {
+    DimensionType(int i, String string, String string2, Supplier<? extends Dimension> supplier) {
         this.id = i;
         this.key = string;
         this.suffix = string2;
-        this.type = class_;
+        this.factory = supplier;
     }
 
     public int getId() {
@@ -33,18 +32,7 @@ public enum DimensionType {
     }
 
     public Dimension create() {
-        try {
-            Constructor<? extends Dimension> constructor = this.type.getConstructor();
-            return constructor.newInstance();
-        } catch (NoSuchMethodException noSuchMethodException) {
-            throw new Error("Could not create new dimension", noSuchMethodException);
-        } catch (InvocationTargetException invocationTargetException) {
-            throw new Error("Could not create new dimension", invocationTargetException);
-        } catch (InstantiationException instantiationException) {
-            throw new Error("Could not create new dimension", instantiationException);
-        } catch (IllegalAccessException illegalAccessException) {
-            throw new Error("Could not create new dimension", illegalAccessException);
-        }
+        return this.factory.get();
     }
 
     public static DimensionType byId(int i) {

@@ -21,6 +21,10 @@ public class BeetrootsBlock extends WheatBlock {
         VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0)
     };
 
+    public BeetrootsBlock(Block.Properties properties) {
+        super(properties);
+    }
+
     @Override
     public IntegerProperty getAgeProperty() {
         return AGE;

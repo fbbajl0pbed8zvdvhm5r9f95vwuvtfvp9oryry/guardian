@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.water;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.damage.DamageSource;
@@ -34,14 +35,14 @@ public class SquidEntity extends WaterMobEntity {
     private float targetZ;
 
     public SquidEntity(World world) {
-        super(world);
+        super(EntityType.SQUID, world);
         this.setSize(0.8F, 0.8F);
         this.random.setSeed(1 + this.getNetworkId());
         this.tentacleSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, SquidEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "squid");
     }
 
     @Override

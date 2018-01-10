@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
-import com.google.common.base.Predicate;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.pathing.AirPathNavigation;
@@ -24,7 +24,7 @@ public class FollowMobGoal extends Goal {
     public FollowMobGoal(final MobEntity mobEntity, double d, float f, float g) {
         this.entity = mobEntity;
         this.targetPredicate = new Predicate<MobEntity>() {
-            public boolean apply(@Nullable MobEntity mobEntityx) {
+            public boolean test(@Nullable MobEntity mobEntityx) {
                 return mobEntity != null && mobEntity.getClass() != mobEntity.getClass();
             }
         };

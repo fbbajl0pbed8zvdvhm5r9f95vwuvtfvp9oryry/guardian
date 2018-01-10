@@ -10,6 +10,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
@@ -41,6 +42,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -53,6 +55,7 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class RabbitEntity extends AnimalEntity {
     private static final DataAttribute<Integer> RABBIT_TYPE = SyncedData.registerSerializer(RabbitEntity.class, DataSerializers.INTEGER);
+    private static final Identifier KILLER_BUNNY = new Identifier("killer_bunny");
     private int jumpTicks;
     private int jumpDuration;
     private boolean lastOnGround;
@@ -60,7 +63,7 @@ public class RabbitEntity extends AnimalEntity {
     private int ticksBeforeHungry;
 
     public RabbitEntity(World world) {
-        super(world);
+        super(EntityType.RABBIT, world);
         this.setSize(0.4F, 0.5F);
         this.jumpControl = new RabbitEntity.JumpControl(this);
         this.movementControl = new RabbitEntity.MovementControl(this);
@@ -242,7 +245,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, RabbitEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "rabbit");
     }
 
     @Override
@@ -340,7 +343,7 @@ public class RabbitEntity extends AnimalEntity {
             this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
             this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, WolfEntity.class, true));
             if (!this.hasCustomName()) {
-                this.setCustomName(new TranslatableText("entity.KillerBunny.name"));
+                this.setCustomName(new TranslatableText(Utils.makeTranslationKey("entity", KILLER_BUNNY)));
             }
         }
 

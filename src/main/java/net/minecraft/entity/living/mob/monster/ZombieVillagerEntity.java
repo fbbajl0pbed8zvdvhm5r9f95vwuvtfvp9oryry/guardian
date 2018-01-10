@@ -9,6 +9,7 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -39,7 +40,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
     private UUID converter;
 
     public ZombieVillagerEntity(World world) {
-        super(world);
+        super(EntityType.ZOMBIE_VILLAGER, world);
     }
 
     @Override
@@ -58,7 +59,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, ZombieVillagerEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "zombie_villager");
     }
 
     @Override

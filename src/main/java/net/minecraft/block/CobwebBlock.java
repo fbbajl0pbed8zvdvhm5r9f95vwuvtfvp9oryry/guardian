@@ -2,12 +2,10 @@ package net.minecraft.block;
 
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -18,9 +16,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class CobwebBlock extends Block {
-    public CobwebBlock() {
-        super(Material.COBWEB, false);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    public CobwebBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

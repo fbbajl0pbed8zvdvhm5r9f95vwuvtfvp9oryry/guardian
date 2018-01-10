@@ -6,8 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ShulkerBoxBlockEntity;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -21,7 +19,6 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -43,10 +40,9 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     public static final EnumProperty<Direction> FACING = FacingBlock.FACING;
     private final DyeColor color;
 
-    public ShulkerBoxBlock(DyeColor dyeColor) {
-        super(Material.STONE, MapColor.AIR);
+    public ShulkerBoxBlock(DyeColor dyeColor, Block.Properties properties) {
+        super(properties);
         this.color = dyeColor;
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.UP));
     }
 

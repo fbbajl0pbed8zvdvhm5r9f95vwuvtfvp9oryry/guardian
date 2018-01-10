@@ -1,8 +1,7 @@
 package net.minecraft.stat;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.Entities;
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.registry.IdRegistry;
@@ -16,8 +15,8 @@ public class Stats {
     public static final StatType<Item> BROKEN = registerType("broken", Item.REGISTRY);
     public static final StatType<Item> PICKED_UP = registerType("picked_up", Item.REGISTRY);
     public static final StatType<Item> DROPPED = registerType("dropped", Item.REGISTRY);
-    public static final StatType<Class<? extends Entity>> KILLED = registerType("killed", Entities.REGISTRY);
-    public static final StatType<Class<? extends Entity>> KILLED_BY = registerType("killed_by", Entities.REGISTRY);
+    public static final StatType<EntityType<?>> KILLED = registerType("killed", EntityType.REGISTRY);
+    public static final StatType<EntityType<?>> KILLED_BY = registerType("killed_by", EntityType.REGISTRY);
     public static final StatType<Identifier> CUSTOM = registerType("custom", f_67918556);
     public static final Identifier GAMES_LEFT = register("leave_game", StatFormatter.NUMBER);
     public static final Identifier MINUTES_PLAYED = register("play_one_minute", StatFormatter.TIME);

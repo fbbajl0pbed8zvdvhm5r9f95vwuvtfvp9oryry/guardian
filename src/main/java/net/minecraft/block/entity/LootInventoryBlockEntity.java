@@ -21,6 +21,10 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
     protected long lootTableSeed;
     protected Text customName;
 
+    protected LootInventoryBlockEntity(BlockEntityType<?> blockEntityType) {
+        super(blockEntityType);
+    }
+
     public static void setLootTable(World world, Random random, BlockPos blockPos, Identifier identifier) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof LootInventoryBlockEntity) {

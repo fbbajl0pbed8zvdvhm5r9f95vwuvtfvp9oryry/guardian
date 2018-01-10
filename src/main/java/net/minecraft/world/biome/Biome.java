@@ -12,22 +12,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.mob.ambient.BatEntity;
-import net.minecraft.entity.living.mob.monster.CreeperEntity;
-import net.minecraft.entity.living.mob.monster.EndermanEntity;
-import net.minecraft.entity.living.mob.monster.SkeletonEntity;
-import net.minecraft.entity.living.mob.monster.SlimeEntity;
-import net.minecraft.entity.living.mob.monster.SpiderEntity;
-import net.minecraft.entity.living.mob.monster.WitchEntity;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
-import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
-import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
-import net.minecraft.entity.living.mob.passive.animal.CowEntity;
-import net.minecraft.entity.living.mob.passive.animal.PigEntity;
-import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
-import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.WeightedPicker;
@@ -109,20 +96,20 @@ public abstract class Biome {
         this.rainy = settings.hasRain;
         this.parent = settings.parent;
         this.decorator = this.createDecorator();
-        this.passiveEntries.add(new Biome.SpawnEntry(SheepEntity.class, 12, 4, 4));
-        this.passiveEntries.add(new Biome.SpawnEntry(PigEntity.class, 10, 4, 4));
-        this.passiveEntries.add(new Biome.SpawnEntry(ChickenEntity.class, 10, 4, 4));
-        this.passiveEntries.add(new Biome.SpawnEntry(CowEntity.class, 8, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(SpiderEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(ZombieEntity.class, 95, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(ZombieVillagerEntity.class, 5, 1, 1));
-        this.monsterEntries.add(new Biome.SpawnEntry(SkeletonEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(CreeperEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(SlimeEntity.class, 100, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(EndermanEntity.class, 10, 1, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(WitchEntity.class, 5, 1, 1));
-        this.waterEntries.add(new Biome.SpawnEntry(SquidEntity.class, 10, 4, 4));
-        this.ambientEntries.add(new Biome.SpawnEntry(BatEntity.class, 10, 8, 8));
+        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.SHEEP, 12, 4, 4));
+        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.PIG, 10, 4, 4));
+        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.CHICKEN, 10, 4, 4));
+        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.COW, 8, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.SPIDER, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.ZOMBIE, 95, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.ZOMBIE_VILLAGER, 5, 1, 1));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.SKELETON, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.CREEPER, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.SLIME, 100, 4, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 1, 4));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.WITCH, 5, 1, 1));
+        this.waterEntries.add(new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
+        this.ambientEntries.add(new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));
     }
 
     protected FeatureDecorator createDecorator() {
@@ -634,20 +621,20 @@ public abstract class Biome {
     }
 
     public static class SpawnEntry extends WeightedPicker.Entry {
-        public Class<? extends MobEntity> type;
+        public EntityType<? extends MobEntity> type;
         public int minGroupSize;
         public int maxGroupSize;
 
-        public SpawnEntry(Class<? extends MobEntity> class_, int i, int j, int k) {
+        public SpawnEntry(EntityType<? extends MobEntity> entityType, int i, int j, int k) {
             super(i);
-            this.type = class_;
+            this.type = entityType;
             this.minGroupSize = j;
             this.maxGroupSize = k;
         }
 
         @Override
         public String toString() {
-            return this.type.getSimpleName() + "*(" + this.minGroupSize + "-" + this.maxGroupSize + "):" + this.weight;
+            return EntityType.getKey(this.type) + "*(" + this.minGroupSize + "-" + this.maxGroupSize + "):" + this.weight;
         }
     }
 

@@ -11,8 +11,8 @@ import net.minecraft.world.World;
 public class WheatSeedsItem extends BlockItem {
     protected final Block plantBlock;
 
-    public WheatSeedsItem(Block block, Block block2) {
-        super(block);
+    public WheatSeedsItem(Block block, Block block2, Item.Properties properties) {
+        super(block, properties);
         this.plantBlock = block2;
     }
 

@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -9,7 +8,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -30,10 +28,9 @@ public abstract class AbstractRailBlock extends Block {
         return block == Blocks.RAIL || block == Blocks.POWERED_RAIL || block == Blocks.DETECTOR_RAIL || block == Blocks.ACTIVATOR_RAIL;
     }
 
-    protected AbstractRailBlock(boolean bl) {
-        super(Material.DECORATION, false);
+    protected AbstractRailBlock(boolean bl, Block.Properties properties) {
+        super(properties);
         this.alwaysStraight = bl;
-        this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
     }
 
     @Override

@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
@@ -9,8 +8,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class TallFlowerBlock extends BushBlock implements Fertilizable {
-    public TallFlowerBlock(Material material) {
-        super(material);
+    public TallFlowerBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

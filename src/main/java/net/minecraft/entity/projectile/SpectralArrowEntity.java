@@ -1,5 +1,6 @@
 package net.minecraft.entity.projectile;
 
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
@@ -14,15 +15,15 @@ public class SpectralArrowEntity extends AbstractArrowEntity {
     private int duration = 200;
 
     public SpectralArrowEntity(World world) {
-        super(world);
+        super(EntityType.SPECTRAL_ARROW, world);
     }
 
     public SpectralArrowEntity(World world, LivingEntity livingEntity) {
-        super(world, livingEntity);
+        super(EntityType.SPECTRAL_ARROW, livingEntity, world);
     }
 
     public SpectralArrowEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+        super(EntityType.SPECTRAL_ARROW, d, e, f, world);
     }
 
     @Override
@@ -46,7 +47,7 @@ public class SpectralArrowEntity extends AbstractArrowEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        AbstractArrowEntity.registerSchema(dataFixerUpper, SpectralArrowEntity.class);
+        AbstractArrowEntity.registerSchema(dataFixerUpper, "spectral_arrow");
     }
 
     @Override

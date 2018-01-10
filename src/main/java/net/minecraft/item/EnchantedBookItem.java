@@ -13,6 +13,10 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class EnchantedBookItem extends Item {
+    public EnchantedBookItem(Item.Properties properties) {
+        super(properties);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasEnchantmentGlint(ItemStack itemStack) {

@@ -119,11 +119,6 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         return clientPlayerEntity.getSkinTextureLocation();
     }
 
-    @Override
-    public void glTranslate() {
-        GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
-    }
-
     protected void applyScale(ClientPlayerEntity clientPlayerEntity, float f) {
         float g = 0.9375F;
         GlStateManager.scalef(0.9375F, 0.9375F, 0.9375F);

@@ -8,12 +8,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class LiquidSourceBlock extends LiquidBlock {
-    protected LiquidSourceBlock(Material material) {
-        super(material);
-        this.setTicksRandomly(false);
-        if (material == Material.LAVA) {
-            this.setTicksRandomly(true);
-        }
+    protected LiquidSourceBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

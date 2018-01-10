@@ -12,7 +12,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -59,8 +58,8 @@ public class RedstoneWireBlock extends Block {
     private boolean shouldSignal = true;
     private final Set<BlockPos> neighborsToUpdate = Sets.newHashSet();
 
-    public RedstoneWireBlock() {
-        super(Material.DECORATION, false);
+    public RedstoneWireBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(
             this.stateDefinition
                 .any()

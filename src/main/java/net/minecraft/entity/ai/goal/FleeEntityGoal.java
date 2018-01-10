@@ -1,8 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
-import com.google.common.base.Predicate;
-import com.google.common.base.Predicates;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -14,7 +13,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class FleeEntityGoal<T extends Entity> extends Goal {
     private final Predicate<Entity> entityFilter = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
+        public boolean test(@Nullable Entity entity) {
             return entity.isAlive() && FleeEntityGoal.this.mob.getMobVisibilityCache().canSee(entity) && !FleeEntityGoal.this.mob.isAlliedTo(entity);
         }
     };
@@ -26,13 +25,13 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
     private Path path;
     private final PathNavigation navigation;
     private final Class<T> targetType;
-    private final Predicate<? super T> targetFilter;
+    private final Predicate<? super Entity> targetFilter;
 
     public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, float f, double d, double e) {
-        this(pathFinderMobEntity, class_, Predicates.alwaysTrue(), f, d, e);
+        this(pathFinderMobEntity, class_, entity -> true, f, d, e);
     }
 
-    public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, Predicate<? super T> predicate, float f, double d, double e) {
+    public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, Predicate<? super Entity> predicate, float f, double d, double e) {
         this.mob = pathFinderMobEntity;
         this.targetType = class_;
         this.targetFilter = predicate;
@@ -50,7 +49,7 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
             .getEntitiesOfType(
                 this.targetType,
                 this.mob.getShape().grown(this.range, 3.0, this.range),
-                Predicates.and(EntityFilter.NOT_SPECTATOR_NOT_CREATIVE, this.entityFilter, this.targetFilter)
+                EntityFilter.NOT_SPECTATOR_NOT_CREATIVE.and(this.entityFilter).and(this.targetFilter)
             );
         if (list.isEmpty()) {
             return false;

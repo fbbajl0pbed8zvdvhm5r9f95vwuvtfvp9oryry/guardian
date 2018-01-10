@@ -1,6 +1,6 @@
 package net.minecraft.block;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -16,7 +16,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
         "shape",
         AbstractRailBlock.Shape.class,
         new Predicate<AbstractRailBlock.Shape>() {
-            public boolean apply(@Nullable AbstractRailBlock.Shape shape) {
+            public boolean test(@Nullable AbstractRailBlock.Shape shape) {
                 return shape != AbstractRailBlock.Shape.NORTH_EAST
                     && shape != AbstractRailBlock.Shape.NORTH_WEST
                     && shape != AbstractRailBlock.Shape.SOUTH_EAST
@@ -26,8 +26,8 @@ public class PoweredRailBlock extends AbstractRailBlock {
     );
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
-    protected PoweredRailBlock() {
-        super(false);
+    protected PoweredRailBlock(Block.Properties properties) {
+        super(false, properties);
         this.setDefaultState(this.stateDefinition.any().set(SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH).set(POWERED, false));
     }
 

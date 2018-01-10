@@ -4,7 +4,6 @@ import java.util.Random;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.MapColor;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -15,7 +14,6 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -79,15 +77,11 @@ public class StairsBlock extends Block {
         return voxelShape6;
     }
 
-    protected StairsBlock(BlockState blockState) {
-        super(blockState.getMaterial());
+    protected StairsBlock(BlockState blockState, Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(HALF, StairsBlock.Half.BOTTOM).set(SHAPE, StairsBlock.Shape.STRAIGHT));
         this.baseBlock = blockState.getBlock();
         this.baseState = blockState;
-        this.setStrength(this.baseBlock.miningTime);
-        this.setBlastResistance(this.baseBlock.blastResistance / 3.0F);
-        this.setSounds(this.baseBlock.sounds);
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
@@ -233,11 +227,6 @@ public class StairsBlock extends Block {
     @Override
     public boolean isFullBlock(BlockState blockState) {
         return blockState.get(HALF) == StairsBlock.Half.TOP;
-    }
-
-    @Override
-    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return this.baseBlock.getMapColor(this.baseState, worldView, blockPos);
     }
 
     @Override

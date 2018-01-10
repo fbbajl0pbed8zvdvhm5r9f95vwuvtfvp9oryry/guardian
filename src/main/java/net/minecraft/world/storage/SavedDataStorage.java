@@ -12,13 +12,17 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.datafix.References;
 import net.minecraft.world.saveddata.SavedData;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class SavedDataStorage {
+    private final Logger LOGGER = LogManager.getLogger();
     private final WorldStorage storage;
     protected Map<String, SavedData> savedDataById = Maps.newHashMap();
     private final List<SavedData> savedData = Lists.newArrayList();
@@ -31,38 +35,28 @@ public class SavedDataStorage {
     }
 
     @Nullable
-    public <T extends SavedData> T load(Class<T> class_, String string) {
-        T savedData = (T)this.savedDataById.get(string);
-        if (savedData != null) {
-            return savedData;
-        }
-
-        if (this.storage != null) {
+    public <T extends SavedData> T load(Function<String, T> function, String string) {
+        SavedData savedData = this.savedDataById.get(string);
+        if (savedData == null && this.storage != null) {
             try {
                 File file = this.storage.getDataFile(string);
                 if (file != null && file.exists()) {
-                    try {
-                        savedData = (T)class_.getConstructor(String.class).newInstance(string);
-                    } catch (Exception exception) {
-                        throw new RuntimeException("Failed to instantiate " + class_, exception);
-                    }
+                    savedData = function.apply(string);
 
                     try (FileInputStream fileInputStream = new FileInputStream(file)) {
                         NbtCompound nbtCompound = this.storage.getDataFixer().run(References.SAVED_DATA, NbtIo.readCompressed(fileInputStream));
                         savedData.readNbt(nbtCompound.getCompound("data"));
                     }
+
+                    this.savedDataById.put(string, savedData);
+                    this.savedData.add(savedData);
                 }
-            } catch (Exception exception2) {
-                exception2.printStackTrace();
+            } catch (Exception exception) {
+                this.LOGGER.error("Error loading saved data: {}", string, exception);
             }
         }
 
-        if (savedData != null) {
-            this.savedDataById.put(string, savedData);
-            this.savedData.add(savedData);
-        }
-
-        return savedData;
+        return (T)savedData;
     }
 
     public void set(String string, SavedData savedData) {

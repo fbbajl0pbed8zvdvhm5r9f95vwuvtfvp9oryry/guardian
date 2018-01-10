@@ -14,9 +14,9 @@ import net.minecraft.world.WorldView;
 public class FrostedIceBlock extends IceBlock {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
 
-    public FrostedIceBlock() {
+    public FrostedIceBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
-        this.setTicksRandomly(true);
     }
 
     @Override

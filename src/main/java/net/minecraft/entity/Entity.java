@@ -32,6 +32,7 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
+import net.minecraft.command.argument.AnchorArgument;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.damage.DamageSource;
@@ -67,6 +68,7 @@ import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -87,16 +89,18 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class Entity implements CommandSource, Nameable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    protected static final Logger LOGGER = LogManager.getLogger();
     private static final List<ItemStack> EMPTY_LIST = Collections.emptyList();
     private static final Box INITIAL_SHAPE = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     private static double viewDistanceScaling = 1.0;
     private static int nextNetworkId;
+    private final EntityType<?> type;
     private int networkId;
     public boolean blocksBuilding;
     private final List<Entity> passengers;
@@ -125,6 +129,7 @@ public abstract class Entity implements CommandSource, Nameable {
     public boolean damaged;
     protected boolean inCobweb;
     private boolean outsideWorldBorder;
+    private String f_16430162;
     public boolean removed;
     public float width;
     public float height;
@@ -182,7 +187,7 @@ public abstract class Entity implements CommandSource, Nameable {
     private final double[] pistonMovementDelta;
     private long f_96684349;
 
-    public Entity(World world) {
+    public Entity(EntityType<?> entityType, World world) {
         this.networkId = nextNetworkId++;
         this.passengers = Lists.newArrayList();
         this.shape = INITIAL_SHAPE;
@@ -197,6 +202,7 @@ public abstract class Entity implements CommandSource, Nameable {
         this.uuidString = this.uuid.toString();
         this.commandTags = Sets.newHashSet();
         this.pistonMovementDelta = new double[]{0.0, 0.0, 0.0};
+        this.type = entityType;
         this.world = world;
         this.setPosition(0.0, 0.0, 0.0);
         if (world != null) {
@@ -211,6 +217,10 @@ public abstract class Entity implements CommandSource, Nameable {
         this.syncedData.register(SILENT, false);
         this.syncedData.register(NO_GRAVITY, false);
         this.registerSyncedData();
+    }
+
+    public EntityType<?> getType() {
+        return this.type;
     }
 
     public int getNetworkId() {
@@ -1289,14 +1299,7 @@ public abstract class Entity implements CommandSource, Nameable {
     }
 
     public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
-        String string = this.getTypeId();
-        if (!this.removed && string != null && !this.isRiding()) {
-            nbtCompound.putString("id", string);
-            this.writeNbtWithoutId(nbtCompound);
-            return true;
-        } else {
-            return false;
-        }
+        return this.isRiding() ? false : this.writeNbt(nbtCompound);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -1473,8 +1476,9 @@ public abstract class Entity implements CommandSource, Nameable {
 
     @Nullable
     protected final String getTypeId() {
-        Identifier identifier = Entities.getKey(this);
-        return identifier == null ? null : identifier.toString();
+        EntityType<?> entityType = this.getType();
+        Identifier identifier = EntityType.getKey(entityType);
+        return entityType.isSerializable() && identifier != null ? identifier.toString() : null;
     }
 
     protected abstract void readCustomNbt(NbtCompound nbtCompound);
@@ -1910,19 +1914,18 @@ public abstract class Entity implements CommandSource, Nameable {
         this.fallDistance = 0.0F;
     }
 
+    public String m_66644009() {
+        if (this.f_16430162 == null) {
+            this.f_16430162 = Utils.makeTranslationKey("entity", EntityType.getKey(this.getType()));
+        }
+
+        return this.f_16430162;
+    }
+
     @Override
     public Text getName() {
         Text text = this.getCustomName();
-        if (text != null) {
-            return text;
-        }
-
-        String string = Entities.getName(this);
-        if (string == null) {
-            string = "generic";
-        }
-
-        return new TranslatableText("entity." + string + ".name");
+        return text == null ? new TranslatableText(this.m_66644009()) : text;
     }
 
     @Nullable
@@ -1957,7 +1960,7 @@ public abstract class Entity implements CommandSource, Nameable {
         return String.format(
             "%s['%s'/%d, l='%s', x=%.2f, y=%.2f, z=%.2f]",
             this.getClass().getSimpleName(),
-            this.getName(),
+            this.getName().getContent(),
             this.networkId,
             this.world == null ? "~NULL~" : this.world.getData().getName(),
             this.x,
@@ -1982,7 +1985,7 @@ public abstract class Entity implements CommandSource, Nameable {
         this.setPositionAndAngles(entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
     }
 
-    private void copyNbtFrom(Entity entity) {
+    public void copyNbtFrom(Entity entity) {
         NbtCompound nbtCompound = entity.writeNbtWithoutId(new NbtCompound());
         nbtCompound.remove("Dimension");
         this.readNbt(nbtCompound);
@@ -2002,7 +2005,7 @@ public abstract class Entity implements CommandSource, Nameable {
             ServerWorld serverWorld2 = minecraftServer.getWorld(i);
             this.dimension = i;
             if (j == 1 && i == 1) {
-                serverWorld2 = minecraftServer.getWorld(0);
+                serverWorld2 = minecraftServer.getWorld(DimensionType.OVERWORLD);
                 this.dimension = 0;
             }
 
@@ -2035,7 +2038,7 @@ public abstract class Entity implements CommandSource, Nameable {
 
             serverWorld.tickEntity(this, false);
             this.world.profiler.swap("reloading");
-            Entity entity = Entities.createSilently((Class<? extends Entity>)this.getClass(), serverWorld2);
+            Entity entity = this.getType().create(serverWorld2);
             if (entity != null) {
                 entity.copyNbtFrom(this);
                 if (j == 1 && i == 1) {
@@ -2094,7 +2097,7 @@ public abstract class Entity implements CommandSource, Nameable {
     public void populateCrashReport(CrashReportCategory crashReportCategory) {
         crashReportCategory.add("Entity Type", new CrashReportDetail<String>() {
             public String call() throws Exception {
-                return Entities.getKey(Entity.this) + " (" + Entity.this.getClass().getCanonicalName() + ")";
+                return EntityType.getKey(Entity.this.getType()) + " (" + Entity.this.getClass().getCanonicalName() + ")";
             }
         });
         crashReportCategory.add("Entity ID", this.networkId);
@@ -2120,14 +2123,14 @@ public abstract class Entity implements CommandSource, Nameable {
         });
     }
 
-    public void setUuid(UUID uUID) {
-        this.uuid = uUID;
-        this.uuidString = this.uuid.toString();
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public void setUuid(UUID uUID) {
+        this.uuid = uUID;
+        this.uuidString = this.uuid.toString();
     }
 
     public UUID getUuid() {
@@ -2146,6 +2149,14 @@ public abstract class Entity implements CommandSource, Nameable {
         return true;
     }
 
+    @Override
+    public Text getDisplayName() {
+        Text text = Team.getMemberDisplayName(this.getTeam(), this.getName());
+        text.getStyle().setHoverEvent(this.getHoverEvent());
+        text.getStyle().setInsertion(this.getUuidString());
+        return text;
+    }
+
     @Environment(EnvType.CLIENT)
     public static double getViewDistanceScaling() {
         return viewDistanceScaling;
@@ -2154,14 +2165,6 @@ public abstract class Entity implements CommandSource, Nameable {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        Text text = Team.getMemberDisplayName(this.getTeam(), this.getName());
-        text.getStyle().setHoverEvent(this.getHoverEvent());
-        text.getStyle().setInsertion(this.getUuidString());
-        return text;
     }
 
     public void setCustomName(@Nullable Text text) {
@@ -2193,12 +2196,12 @@ public abstract class Entity implements CommandSource, Nameable {
         this.world.tickEntity(this, false);
     }
 
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
     }
 
     public Direction getHorizontalFacing() {
@@ -2211,7 +2214,7 @@ public abstract class Entity implements CommandSource, Nameable {
 
     protected HoverEvent getHoverEvent() {
         NbtCompound nbtCompound = new NbtCompound();
-        Identifier identifier = Entities.getKey(this);
+        Identifier identifier = EntityType.getKey(this.getType());
         nbtCompound.putString("id", this.getUuidString());
         if (identifier != null) {
             nbtCompound.putString("type", identifier.toString());
@@ -2229,13 +2232,13 @@ public abstract class Entity implements CommandSource, Nameable {
         return this.shape;
     }
 
-    public void setShape(Box box) {
-        this.shape = box;
-    }
-
     @Environment(EnvType.CLIENT)
     public Box getCullingShape() {
         return this.getShape();
+    }
+
+    public void setShape(Box box) {
+        this.shape = box;
     }
 
     public float getEyeHeight() {
@@ -2354,23 +2357,28 @@ public abstract class Entity implements CommandSource, Nameable {
 
     public Collection<Entity> getAllUniquePassengers() {
         Set<Entity> set = Sets.newHashSet();
-        this.getAllUniquePassengersOfType(Entity.class, set);
-        return set;
-    }
 
-    public <T extends Entity> Collection<T> getAllUniquePassengersOfType(Class<T> class_) {
-        Set<T> set = Sets.newHashSet();
-        this.getAllUniquePassengersOfType(class_, set);
-        return set;
-    }
-
-    private <T extends Entity> void getAllUniquePassengersOfType(Class<T> class_, Set<T> set) {
         for (Entity entity : this.getPassengers()) {
-            if (class_.isAssignableFrom(entity.getClass())) {
-                set.add((T)entity);
+            set.add(entity);
+            entity.getAllUniquePassengersOfType(false, set);
+        }
+
+        return set;
+    }
+
+    public boolean hasPlayerRider() {
+        Set<Entity> set = Sets.newHashSet();
+        this.getAllUniquePassengersOfType(true, set);
+        return set.size() == 1;
+    }
+
+    private void getAllUniquePassengersOfType(boolean bl, Set<Entity> set) {
+        for (Entity entity : this.getPassengers()) {
+            if (!bl || ServerPlayerEntity.class.isAssignableFrom(entity.getClass())) {
+                set.add(entity);
             }
 
-            entity.getAllUniquePassengersOfType(class_, set);
+            entity.getAllUniquePassengersOfType(bl, set);
         }
     }
 
@@ -2428,6 +2436,7 @@ public abstract class Entity implements CommandSource, Nameable {
         return new CommandSourceStack(
             this,
             new Vec3d(this.x, this.y, this.z),
+            this.getRotation(),
             this.world instanceof ServerWorld ? (ServerWorld)this.world : null,
             this.getPermissions(),
             this.getName().getString(),
@@ -2456,10 +2465,11 @@ public abstract class Entity implements CommandSource, Nameable {
         return true;
     }
 
-    public void lookAt(Vec3d vec3d) {
-        double d = vec3d.x - this.x;
-        double e = vec3d.y - (this.y + this.getEyeHeight());
-        double f = vec3d.z - this.z;
+    public void lookAt(AnchorArgument.Anchor anchor, Vec3d vec3d) {
+        Vec3d vec3d2 = anchor.apply(this);
+        double d = vec3d.x - vec3d2.x;
+        double e = vec3d.y - vec3d2.y;
+        double f = vec3d.z - vec3d2.z;
         double g = MathHelper.sqrt(d * d + f * f);
         this.pitch = MathHelper.wrapDegrees((float)(-(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI)));
         this.yaw = MathHelper.wrapDegrees((float)(MathHelper.fastAtan2(f, d) * 180.0F / (float)Math.PI) - 90.0F);

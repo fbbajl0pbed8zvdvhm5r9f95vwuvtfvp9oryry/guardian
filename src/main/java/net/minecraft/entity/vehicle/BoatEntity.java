@@ -15,6 +15,7 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
@@ -67,7 +68,7 @@ public class BoatEntity extends Entity {
     private double fallVelocity;
 
     public BoatEntity(World world) {
-        super(world);
+        super(EntityType.BOAT, world);
         this.blocksBuilding = true;
         this.setSize(1.375F, 0.5625F);
     }

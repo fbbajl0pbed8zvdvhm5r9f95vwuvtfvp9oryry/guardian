@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
 import javax.annotation.Nullable;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -23,7 +24,7 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
     private int trapTicks;
 
     public SkeletonHorseEntity(World world) {
-        super(world);
+        super(EntityType.SKELETON_HORSE, world);
     }
 
     @Override
@@ -77,7 +78,7 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        HorseBaseEntity.registerSchema(dataFixerUpper, SkeletonHorseEntity.class);
+        HorseBaseEntity.registerSchema(dataFixerUpper, "skeleton_horse");
     }
 
     @Override

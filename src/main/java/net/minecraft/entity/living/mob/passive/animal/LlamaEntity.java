@@ -10,6 +10,7 @@ import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
@@ -61,7 +62,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     private LlamaEntity caravanTail;
 
     public LlamaEntity(World world) {
-        super(world);
+        super(EntityType.LLAMA, world);
         this.setSize(0.9F, 1.87F);
     }
 

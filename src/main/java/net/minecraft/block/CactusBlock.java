@@ -10,7 +10,6 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -21,11 +20,9 @@ public class CactusBlock extends Block {
     protected static final VoxelShape COLLISION_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.9375, 0.9375);
     protected static final VoxelShape OUTLINE_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 1.0, 0.9375);
 
-    protected CactusBlock() {
-        super(Material.CACTUS);
+    protected CactusBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
-        this.setTicksRandomly(true);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override

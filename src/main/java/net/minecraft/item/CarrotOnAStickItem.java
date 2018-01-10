@@ -1,7 +1,5 @@
 package net.minecraft.item;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.Stats;
@@ -11,22 +9,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class CarrotOnAStickItem extends Item {
-    public CarrotOnAStickItem() {
-        this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
-        this.setMaxStackSize(1);
-        this.setMaxDamage(25);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isHandheld() {
-        return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRotate() {
-        return true;
+    public CarrotOnAStickItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

@@ -47,7 +47,7 @@ public class TemptGoal extends Goal {
     }
 
     protected boolean isTempting(ItemStack itemStack) {
-        return this.temptingItems.apply(itemStack);
+        return this.temptingItems.test(itemStack);
     }
 
     @Override

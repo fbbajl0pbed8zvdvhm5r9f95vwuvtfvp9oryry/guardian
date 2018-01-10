@@ -17,6 +17,10 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class LingeringPotionItem extends PotionItem {
+    public LingeringPotionItem(Item.Properties properties) {
+        super(properties);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
