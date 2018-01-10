@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import javax.annotation.Nullable;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -18,11 +19,11 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SkeletonEntity extends AbstractSkeletonEntity {
     public SkeletonEntity(World world) {
-        super(world);
+        super(EntityType.SKELETON, world);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, SkeletonEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "skeleton");
     }
 
     @Nullable

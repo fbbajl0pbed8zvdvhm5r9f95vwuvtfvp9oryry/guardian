@@ -6,8 +6,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 
 public class ShulkerBoxItem extends BlockItem {
-    public ShulkerBoxItem(Block block) {
-        super(block);
+    public ShulkerBoxItem(Block block, Item.Properties properties) {
+        super(block, properties);
     }
 
     @Nullable

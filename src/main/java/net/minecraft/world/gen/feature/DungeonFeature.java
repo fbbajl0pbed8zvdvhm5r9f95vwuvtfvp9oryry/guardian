@@ -6,11 +6,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.LootInventoryBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.Entities;
-import net.minecraft.entity.living.mob.monster.SkeletonEntity;
-import net.minecraft.entity.living.mob.monster.SpiderEntity;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
-import net.minecraft.resource.Identifier;
+import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -21,9 +17,7 @@ import org.apache.logging.log4j.Logger;
 
 public class DungeonFeature extends Feature {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Identifier[] TYPES = new Identifier[]{
-        Entities.getId(SkeletonEntity.class), Entities.getId(ZombieEntity.class), Entities.getId(ZombieEntity.class), Entities.getId(SpiderEntity.class)
-    };
+    private static final EntityType<?>[] TYPES = new EntityType[]{EntityType.SKELETON, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.SPIDER};
 
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
@@ -119,7 +113,7 @@ public class DungeonFeature extends Feature {
         }
     }
 
-    private Identifier pickDungeonType(Random random) {
+    private EntityType<?> pickDungeonType(Random random) {
         return TYPES[random.nextInt(TYPES.length)];
     }
 }

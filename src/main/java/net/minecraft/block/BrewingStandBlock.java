@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -34,8 +33,8 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.125, 0.9375), VoxelShapes.block(0.4375, 0.0, 0.4375, 0.5625, 0.875, 0.5625)
     );
 
-    public BrewingStandBlock() {
-        super(Material.IRON);
+    public BrewingStandBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(HAS_BOTTLE[0], false).set(HAS_BOTTLE[1], false).set(HAS_BOTTLE[2], false));
     }
 

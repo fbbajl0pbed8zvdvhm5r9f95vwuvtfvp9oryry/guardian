@@ -11,9 +11,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class EnderPearlItem extends Item {
-    public EnderPearlItem() {
-        this.maxStackSize = 16;
-        this.setCreativeModeTab(CreativeModeTab.MISC);
+    public EnderPearlItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

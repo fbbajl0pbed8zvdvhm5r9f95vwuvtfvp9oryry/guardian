@@ -45,12 +45,13 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
     private DyeColor color;
     private boolean brokenInCreativeMode;
 
-    public ShulkerBoxBlockEntity() {
-        this(null);
+    public ShulkerBoxBlockEntity(@Nullable DyeColor dyeColor) {
+        super(BlockEntityType.SHULKER_BOX);
+        this.color = dyeColor;
     }
 
-    public ShulkerBoxBlockEntity(@Nullable DyeColor dyeColor) {
-        this.color = dyeColor;
+    public ShulkerBoxBlockEntity() {
+        this(null);
     }
 
     @Override
@@ -233,7 +234,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements T
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(ShulkerBoxBlockEntity.class, "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("shulker_box", "Items"));
     }
 
     @Override

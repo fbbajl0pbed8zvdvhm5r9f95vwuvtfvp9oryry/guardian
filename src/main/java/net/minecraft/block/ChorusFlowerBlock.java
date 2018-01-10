@@ -3,14 +3,11 @@ package net.minecraft.block;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -23,12 +20,10 @@ public class ChorusFlowerBlock extends Block {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 5);
     private final ChorusPlantBlock plant;
 
-    protected ChorusFlowerBlock(ChorusPlantBlock chorusPlantBlock) {
-        super(Material.PLANT, MapColor.PURPLE);
+    protected ChorusFlowerBlock(ChorusPlantBlock chorusPlantBlock, Block.Properties properties) {
+        super(properties);
         this.plant = chorusPlantBlock;
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.setTicksRandomly(true);
     }
 
     @Override

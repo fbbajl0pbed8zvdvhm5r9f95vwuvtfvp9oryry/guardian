@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.crafting.recipe.Ingredient;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -28,13 +29,17 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class CowEntity extends AnimalEntity {
-    public CowEntity(World world) {
-        super(world);
+    protected CowEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.setSize(0.9F, 1.4F);
     }
 
+    public CowEntity(World world) {
+        this(EntityType.COW, world);
+    }
+
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, CowEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "cow");
     }
 
     @Override

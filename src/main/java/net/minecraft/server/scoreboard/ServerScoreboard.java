@@ -55,7 +55,12 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void onScoreRemoved(String string, ScoreboardObjective scoreboardObjective) {
         super.onScoreRemoved(string, scoreboardObjective);
-        this.server.getPlayerManager().sendPacket(new ScoreboardScoreS2CPacket(ServerScoreboard.UpdateMode.REMOVE, scoreboardObjective.getName(), string, 0));
+        if (this.displayedObjectives.contains(scoreboardObjective)) {
+            this.server
+                .getPlayerManager()
+                .sendPacket(new ScoreboardScoreS2CPacket(ServerScoreboard.UpdateMode.REMOVE, scoreboardObjective.getName(), string, 0));
+        }
+
         this.markDirty();
     }
 

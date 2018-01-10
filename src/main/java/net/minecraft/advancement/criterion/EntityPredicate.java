@@ -1,18 +1,21 @@
 package net.minecraft.advancement.criterion;
 
+import com.google.common.base.Joiner;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import java.util.Objects;
 import javax.annotation.Nullable;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.JsonUtils;
 
 public class EntityPredicate {
     public static final EntityPredicate ANY = new EntityPredicate(null, DistancePredicate.ANY, LocationPredicate.ANY, EffectsPredicate.ANY, NbtPredicate.ANY);
-    private final Identifier id;
+    private static final Joiner f_3614638 = Joiner.on(", ");
+    private final EntityType<?> id;
     private final DistancePredicate distance;
     private final LocationPredicate location;
     private final EffectsPredicate effects;
@@ -25,7 +28,7 @@ public class EntityPredicate {
         EffectsPredicate effectsPredicate,
         NbtPredicate nbtPredicate
     ) {
-        this.id = identifier;
+        this.id = EntityType.REGISTRY.get(identifier);
         this.distance = distancePredicate;
         this.location = locationPredicate;
         this.effects = effectsPredicate;
@@ -37,7 +40,7 @@ public class EntityPredicate {
             return true;
         } else if (entity == null) {
             return false;
-        } else if (this.id != null && !Entities.is(entity, this.id)) {
+        } else if (!Objects.equals(entity.getType(), this.id)) {
             return false;
         } else if (!this.distance.matches(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, entity.x, entity.y, entity.z)) {
             return false;
@@ -54,8 +57,10 @@ public class EntityPredicate {
             Identifier identifier = null;
             if (jsonObject.has("type")) {
                 identifier = new Identifier(JsonUtils.getString(jsonObject, "type"));
-                if (!Entities.exists(identifier)) {
-                    throw new JsonSyntaxException("Unknown entity type '" + identifier + "', valid types are: " + Entities.getIdsAsString());
+                if (!EntityType.REGISTRY.containsKey(identifier)) {
+                    throw new JsonSyntaxException(
+                        "Unknown entity type '" + identifier + "', valid types are: " + f_3614638.join(EntityType.REGISTRY.m_0448370())
+                    );
                 }
             }
 

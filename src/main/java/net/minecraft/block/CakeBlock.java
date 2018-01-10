@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -29,10 +28,9 @@ public class CakeBlock extends Block {
         VoxelShapes.block(0.8125, 0.0, 0.0625, 0.9375, 0.5, 0.9375)
     };
 
-    protected CakeBlock() {
-        super(Material.CAKE);
+    protected CakeBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(BITES, 0));
-        this.setTicksRandomly(true);
     }
 
     @Override

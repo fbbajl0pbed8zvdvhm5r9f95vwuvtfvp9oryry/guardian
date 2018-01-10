@@ -17,6 +17,10 @@ public class EnderChestBlockEntity extends BlockEntity implements Animated, Tick
     public int viewerCount;
     private int ticks;
 
+    public EnderChestBlockEntity() {
+        super(BlockEntityType.ENDER_CHEST);
+    }
+
     @Override
     public void tick() {
         if (++this.ticks % 20 * 4 == 0) {

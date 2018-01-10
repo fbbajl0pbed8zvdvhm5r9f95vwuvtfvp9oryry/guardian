@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -11,7 +10,6 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.DustParticleOptions;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -29,12 +27,11 @@ public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
     protected static final VoxelShape CEILING_SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 0.6F, 0.75);
     protected static final VoxelShape FLOOR_SHAPE = VoxelShapes.block(0.25, 0.4F, 0.25, 0.75, 1.0, 0.75);
 
-    protected LeverBlock() {
-        super(Material.DECORATION, Material.DECORATION.getColor(), false);
+    protected LeverBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(
             this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(FACE, FaceAttachedHorizontalFacingBlock.AttachmentFace.WALL)
         );
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override

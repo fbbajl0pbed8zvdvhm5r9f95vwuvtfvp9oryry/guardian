@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
-import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -12,7 +11,6 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -31,14 +29,9 @@ public class TrapdoorBlock extends HorizontalFacingBlock {
     protected static final VoxelShape BOTTOM_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.1875, 1.0);
     protected static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.8125, 0.0, 1.0, 1.0, 1.0);
 
-    protected TrapdoorBlock(Material material) {
-        this(material, material.getColor());
-    }
-
-    protected TrapdoorBlock(Material material, MapColor mapColor) {
-        super(material, mapColor);
+    protected TrapdoorBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(OPEN, false).set(HALF, TrapdoorBlock.Half.BOTTOM).set(POWERED, false));
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override

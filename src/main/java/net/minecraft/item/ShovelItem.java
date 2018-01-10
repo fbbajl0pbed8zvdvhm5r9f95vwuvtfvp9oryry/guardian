@@ -16,7 +16,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
-public class ShovelItem extends ToolItem {
+public class ShovelItem extends MinerItem {
     private static final Set<Block> EFFECTIVE_BLOCKS = Sets.newHashSet(
         Blocks.CLAY,
         Blocks.DIRT,
@@ -51,8 +51,8 @@ public class ShovelItem extends ToolItem {
     );
     protected static final Map<Block, BlockState> FLATTENABLE_BLOCKS = Maps.newHashMap(ImmutableMap.of(Blocks.GRASS_BLOCK, Blocks.GRASS_PATH.defaultState()));
 
-    public ShovelItem(Item.Tier tier) {
-        super(1.5F, -3.0F, tier, EFFECTIVE_BLOCKS);
+    public ShovelItem(Tier tier, float f, float g, Item.Properties properties) {
+        super(f, g, tier, EFFECTIVE_BLOCKS, properties);
     }
 
     @Override

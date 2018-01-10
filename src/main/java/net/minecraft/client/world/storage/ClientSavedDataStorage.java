@@ -1,5 +1,6 @@
 package net.minecraft.client.world.storage;
 
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,7 +15,7 @@ public class ClientSavedDataStorage extends SavedDataStorage {
 
     @Nullable
     @Override
-    public <T extends SavedData> T load(Class<T> class_, String string) {
+    public <T extends SavedData> T load(Function<String, T> function, String string) {
         return (T)this.savedDataById.get(string);
     }
 

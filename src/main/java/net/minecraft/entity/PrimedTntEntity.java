@@ -16,7 +16,7 @@ public class PrimedTntEntity extends Entity {
     private int fuse = 80;
 
     public PrimedTntEntity(World world) {
-        super(world);
+        super(EntityType.TNT, world);
         this.blocksBuilding = true;
         this.immuneToFire = true;
         this.setSize(0.98F, 0.98F);

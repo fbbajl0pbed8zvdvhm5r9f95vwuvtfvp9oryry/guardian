@@ -26,11 +26,10 @@ public class MusicDiscItem extends Item {
     private final int analogSignal;
     private final SoundEvent sound;
 
-    protected MusicDiscItem(int i, SoundEvent soundEvent) {
+    protected MusicDiscItem(int i, SoundEvent soundEvent, Item.Properties properties) {
+        super(properties);
         this.analogSignal = i;
         this.sound = soundEvent;
-        this.maxStackSize = 1;
-        this.setCreativeModeTab(CreativeModeTab.MISC);
         RECORD_TYPES.put(this.sound, this);
         RECORDS.add(this);
     }

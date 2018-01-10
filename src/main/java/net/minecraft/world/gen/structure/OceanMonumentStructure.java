@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.Map.Entry;
-import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
@@ -24,7 +24,7 @@ public class OceanMonumentStructure extends StructureFeature {
     private int separation = 5;
     public static final List<Biome> VALID_BIOMES = Arrays.asList(Biomes.OCEAN, Biomes.DEEP_OCEAN, Biomes.RIVER, Biomes.FROZEN_OCEAN, Biomes.FROZEN_RIVER);
     public static final List<Biome> BIOMES = Arrays.asList(Biomes.DEEP_OCEAN);
-    private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList();
+    private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.GUARDIAN, 1, 2, 4));
 
     public OceanMonumentStructure() {
     }
@@ -94,10 +94,6 @@ public class OceanMonumentStructure extends StructureFeature {
 
     public List<Biome.SpawnEntry> getSpawnEntries() {
         return SPAWN_ENTRIES;
-    }
-
-    static {
-        SPAWN_ENTRIES.add(new Biome.SpawnEntry(GuardianEntity.class, 1, 2, 4));
     }
 
     public static class Start extends StructureStart {

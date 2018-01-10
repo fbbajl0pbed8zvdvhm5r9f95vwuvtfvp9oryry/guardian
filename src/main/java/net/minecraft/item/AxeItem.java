@@ -7,7 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 
-public class AxeItem extends ToolItem {
+public class AxeItem extends MinerItem {
     private static final Set<Block> EFFECTIVE_BLOCKS = Sets.newHashSet(
         Blocks.OAK_PLANKS,
         Blocks.SPRUCE_PLANKS,
@@ -47,13 +47,9 @@ public class AxeItem extends ToolItem {
         Blocks.DARK_OAK_PRESSURE_PLATE,
         Blocks.ACACIA_PRESSURE_PLATE
     );
-    private static final float[] ATTACK_DAMAGE = new float[]{6.0F, 8.0F, 8.0F, 8.0F, 6.0F};
-    private static final float[] ATTACK_SPEED = new float[]{-3.2F, -3.2F, -3.1F, -3.0F, -3.0F};
 
-    protected AxeItem(Item.Tier tier) {
-        super(tier, EFFECTIVE_BLOCKS);
-        this.attackDamage = ATTACK_DAMAGE[tier.ordinal()];
-        this.attackSpeed = ATTACK_SPEED[tier.ordinal()];
+    protected AxeItem(Tier tier, float f, float g, Item.Properties properties) {
+        super(f, g, tier, EFFECTIVE_BLOCKS, properties);
     }
 
     @Override

@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.control.MovementControl;
@@ -46,7 +47,7 @@ public class VexEntity extends MonsterEntity {
     private int ticksToLive;
 
     public VexEntity(World world) {
-        super(world);
+        super(EntityType.VEX, world);
         this.immuneToFire = true;
         this.movementControl = new VexEntity.VexMoveControl(this);
         this.setSize(0.4F, 0.8F);
@@ -98,7 +99,7 @@ public class VexEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, VexEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "vex");
     }
 
     @Override

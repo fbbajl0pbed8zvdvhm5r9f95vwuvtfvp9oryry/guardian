@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster.illager;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -12,8 +13,8 @@ import net.minecraft.world.World;
 public abstract class IllagerEntity extends MonsterEntity {
     protected static final DataAttribute<Byte> AGGRESSIVE = SyncedData.registerSerializer(IllagerEntity.class, DataSerializers.BYTE);
 
-    public IllagerEntity(World world) {
-        super(world);
+    protected IllagerEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override

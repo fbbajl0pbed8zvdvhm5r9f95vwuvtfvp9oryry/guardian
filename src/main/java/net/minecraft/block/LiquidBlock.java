@@ -29,12 +29,9 @@ public abstract class LiquidBlock extends Block {
     public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 15);
     public static final VoxelShape FULL_LIQUID_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.8888889F, 1.0);
 
-    protected LiquidBlock(Material material) {
-        super(material, material.getColor(), false);
+    protected LiquidBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(LEVEL, 0));
-        this.setTicksRandomly(true);
-        if (material == Material.WATER) {
-        }
     }
 
     @Override

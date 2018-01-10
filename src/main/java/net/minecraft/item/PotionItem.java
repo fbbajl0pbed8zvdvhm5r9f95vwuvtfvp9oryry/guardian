@@ -21,9 +21,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class PotionItem extends Item {
-    public PotionItem() {
-        this.setMaxStackSize(1);
-        this.setCreativeModeTab(CreativeModeTab.BREWING);
+    public PotionItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Environment(EnvType.CLIENT)

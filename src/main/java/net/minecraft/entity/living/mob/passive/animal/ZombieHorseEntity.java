@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
 import javax.annotation.Nullable;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -18,11 +19,11 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombieHorseEntity extends HorseBaseEntity {
     public ZombieHorseEntity(World world) {
-        super(world);
+        super(EntityType.ZOMBIE, world);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        HorseBaseEntity.registerSchema(dataFixerUpper, ZombieHorseEntity.class);
+        HorseBaseEntity.registerSchema(dataFixerUpper, "zombie_horse");
     }
 
     @Override

@@ -1,8 +1,6 @@
 package net.minecraft.world;
 
-import com.google.common.base.Function;
 import com.google.common.base.MoreObjects;
-import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import java.util.Calendar;
 import java.util.Collection;
@@ -10,6 +8,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,6 +17,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.BitSetVoxelSet;
 import net.minecraft.block.shape.BooleanOp;
@@ -1357,7 +1358,7 @@ public abstract class World implements WorldView {
                 BlockPos blockPos = blockEntity.getPos();
                 if (this.isChunkLoaded(blockPos) && this.worldBorder.contains(blockPos)) {
                     try {
-                        this.profiler.push(() -> String.valueOf(BlockEntity.getKey((Class<? extends BlockEntity>)blockEntity.getClass())));
+                        this.profiler.push(() -> String.valueOf(BlockEntityType.getKey(blockEntity.getType())));
                         ((Tickable)blockEntity).tick();
                         this.profiler.pop();
                     } catch (Throwable throwable3) {
@@ -1673,7 +1674,7 @@ public abstract class World implements WorldView {
         for (int o = i; o < j; o++) {
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
-                    if (materialPredicate.apply(this.getBlockState(pooledMutable.set(o, p, q)))) {
+                    if (materialPredicate.test(this.getBlockState(pooledMutable.set(o, p, q)))) {
                         pooledMutable.release();
                         return true;
                     }
@@ -2207,7 +2208,7 @@ public abstract class World implements WorldView {
         List<T> list = Lists.newArrayList();
 
         for (Entity entity : this.entities) {
-            if (class_.isAssignableFrom(entity.getClass()) && predicate.apply((T)entity)) {
+            if (class_.isAssignableFrom(entity.getClass()) && predicate.test((T)entity)) {
                 list.add((T)entity);
             }
         }
@@ -2219,7 +2220,7 @@ public abstract class World implements WorldView {
         List<T> list = Lists.newArrayList();
 
         for (Entity entity : this.players) {
-            if (class_.isAssignableFrom(entity.getClass()) && predicate.apply((T)entity)) {
+            if (class_.isAssignableFrom(entity.getClass()) && predicate.test((T)entity)) {
                 list.add((T)entity);
             }
         }
@@ -2257,7 +2258,7 @@ public abstract class World implements WorldView {
 
         for (int i = 0; i < list.size(); i++) {
             T entity3 = (T)list.get(i);
-            if (entity3 != entity && EntityFilter.NOT_SPECTATOR.apply(entity3)) {
+            if (entity3 != entity && EntityFilter.NOT_SPECTATOR.test(entity3)) {
                 double e = entity.squaredDistanceTo(entity3);
                 if (!(e > d)) {
                     entity2 = entity3;
@@ -2420,7 +2421,7 @@ public abstract class World implements WorldView {
 
         for (int i = 0; i < this.players.size(); i++) {
             PlayerEntity playerEntity2 = this.players.get(i);
-            if (predicate.apply(playerEntity2)) {
+            if (predicate.test(playerEntity2)) {
                 double j = playerEntity2.squaredDistanceTo(d, e, f);
                 if ((g < 0.0 || j < g * g) && (h == -1.0 || j < h)) {
                     h = j;
@@ -2435,7 +2436,7 @@ public abstract class World implements WorldView {
     public boolean isPlayerWithinRange(double d, double e, double f, double g) {
         for (int i = 0; i < this.players.size(); i++) {
             PlayerEntity playerEntity = this.players.get(i);
-            if (EntityFilter.NOT_SPECTATOR.apply(playerEntity)) {
+            if (EntityFilter.NOT_SPECTATOR.test(playerEntity)) {
                 double h = playerEntity.squaredDistanceTo(d, e, f);
                 if (g < 0.0 || h < g * g) {
                     return true;
@@ -2468,7 +2469,7 @@ public abstract class World implements WorldView {
             if (!playerEntity2.abilities.invulnerable
                 && playerEntity2.isAlive()
                 && !playerEntity2.isSpectator()
-                && (predicate == null || predicate.apply(playerEntity2))) {
+                && (predicate == null || predicate.test(playerEntity2))) {
                 double k = playerEntity2.squaredDistanceTo(d, playerEntity2.y, f);
                 double l = g;
                 if (playerEntity2.isSneaking()) {
@@ -2671,8 +2672,8 @@ public abstract class World implements WorldView {
     }
 
     @Nullable
-    public <T extends SavedData> T loadSavedData(Class<T> class_, String string) {
-        return this.savedDataStorage.load(class_, string);
+    public <T extends SavedData> T loadSavedData(Function<String, T> function, String string) {
+        return this.savedDataStorage.load(function, string);
     }
 
     public int getSavedDataCount(String string) {

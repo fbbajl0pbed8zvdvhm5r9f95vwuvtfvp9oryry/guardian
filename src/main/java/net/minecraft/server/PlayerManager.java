@@ -115,7 +115,7 @@ public abstract class PlayerManager {
 
         LOGGER.info(
             "{}[{}] logged in with entity id {} at ({}, {}, {})",
-            serverPlayerEntity.getName(),
+            serverPlayerEntity.getName().getString(),
             string2,
             serverPlayerEntity.getNetworkId(),
             serverPlayerEntity.x,
@@ -332,7 +332,7 @@ public abstract class PlayerManager {
         this.save(serverPlayerEntity);
         if (serverPlayerEntity.isRiding()) {
             Entity entity = serverPlayerEntity.getVehicle();
-            if (entity.getAllUniquePassengersOfType(ServerPlayerEntity.class).size() == 1) {
+            if (entity.hasPlayerRider()) {
                 LOGGER.debug("Removing player mount");
                 serverPlayerEntity.stopRiding();
                 serverWorld.removeEntityNow(entity);
@@ -410,12 +410,12 @@ public abstract class PlayerManager {
 
         ServerPlayerInteractionManager serverPlayerInteractionManager;
         if (this.server.isDemo()) {
-            serverPlayerInteractionManager = new DemoServerPlayerInteractionManager(this.server.getWorld(0));
+            serverPlayerInteractionManager = new DemoServerPlayerInteractionManager(this.server.getWorld(DimensionType.OVERWORLD));
         } else {
-            serverPlayerInteractionManager = new ServerPlayerInteractionManager(this.server.getWorld(0));
+            serverPlayerInteractionManager = new ServerPlayerInteractionManager(this.server.getWorld(DimensionType.OVERWORLD));
         }
 
-        return new ServerPlayerEntity(this.server, this.server.getWorld(0), gameProfile, serverPlayerInteractionManager);
+        return new ServerPlayerEntity(this.server, this.server.getWorld(DimensionType.OVERWORLD), gameProfile, serverPlayerInteractionManager);
     }
 
     public ServerPlayerEntity respawn(ServerPlayerEntity serverPlayerEntity, int i, boolean bl) {
@@ -850,7 +850,7 @@ public abstract class PlayerManager {
         UUID uUID = playerEntity.getUuid();
         ServerPlayerStats serverPlayerStats = uUID == null ? null : this.stats.get(uUID);
         if (serverPlayerStats == null) {
-            File file = new File(this.server.getWorld(0).getStorage().getDirectory(), "stats");
+            File file = new File(this.server.getWorld(DimensionType.OVERWORLD).getStorage().getDirectory(), "stats");
             File file2 = new File(file, uUID + ".json");
             if (!file2.exists()) {
                 File file3 = new File(file, playerEntity.getName() + ".json");
@@ -870,7 +870,7 @@ public abstract class PlayerManager {
         UUID uUID = serverPlayerEntity.getUuid();
         PlayerAdvancements playerAdvancements = this.advancements.get(uUID);
         if (playerAdvancements == null) {
-            File file = new File(this.server.getWorld(0).getStorage().getDirectory(), "advancements");
+            File file = new File(this.server.getWorld(DimensionType.OVERWORLD).getStorage().getDirectory(), "advancements");
             File file2 = new File(file, uUID + ".json");
             playerAdvancements = new PlayerAdvancements(this.server, file2, serverPlayerEntity);
             this.advancements.put(uUID, playerAdvancements);

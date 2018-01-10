@@ -1,6 +1,6 @@
 package net.minecraft.block.state.predicate;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
@@ -16,7 +16,7 @@ public class BlockPredicate implements Predicate<BlockState> {
         return new BlockPredicate(block);
     }
 
-    public boolean apply(@Nullable BlockState blockState) {
+    public boolean test(@Nullable BlockState blockState) {
         return blockState != null && blockState.getBlock() == this.block;
     }
 }

@@ -9,7 +9,6 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -26,10 +25,9 @@ public class NoteBlock extends Block {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final IntegerProperty NOTE = IntegerProperty.of("note", 0, 24);
 
-    public NoteBlock() {
-        super(Material.WOOD);
+    public NoteBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(INSTRUMENT, NoteBlock.C_2808555.f_1487142).set(NOTE, 0).set(POWERED, false));
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override

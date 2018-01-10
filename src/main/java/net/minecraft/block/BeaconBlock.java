@@ -2,14 +2,11 @@ package net.minecraft.block;
 
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
@@ -21,10 +18,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 
 public class BeaconBlock extends BlockWithBlockEntity {
-    public BeaconBlock() {
-        super(Material.GLASS, MapColor.DIAMOND);
-        this.setStrength(3.0F);
-        this.setCreativeModeTab(CreativeModeTab.MISC);
+    public BeaconBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

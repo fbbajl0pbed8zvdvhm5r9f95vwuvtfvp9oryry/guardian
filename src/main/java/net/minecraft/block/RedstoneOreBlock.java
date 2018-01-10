@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -20,10 +19,9 @@ import net.minecraft.world.World;
 public class RedstoneOreBlock extends Block {
     public static final BooleanProperty LIT = RedstoneTorchBlock.LIT;
 
-    public RedstoneOreBlock() {
-        super(Material.STONE);
+    public RedstoneOreBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.defaultState().set(LIT, false));
-        this.setTicksRandomly(true);
     }
 
     @Override

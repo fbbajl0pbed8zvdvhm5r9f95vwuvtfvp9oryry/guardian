@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -32,8 +31,8 @@ public class TripwireBlock extends Block {
     protected static final VoxelShape FREE_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
     private final TripwireHookBlock hook;
 
-    public TripwireBlock(TripwireHookBlock tripwireHookBlock) {
-        super(Material.DECORATION, false);
+    public TripwireBlock(TripwireHookBlock tripwireHookBlock, Block.Properties properties) {
+        super(properties);
         this.setDefaultState(
             this.stateDefinition
                 .any()
@@ -45,7 +44,6 @@ public class TripwireBlock extends Block {
                 .set(SOUTH, false)
                 .set(WEST, false)
         );
-        this.setTicksRandomly(true);
         this.hook = tripwireHookBlock;
     }
 

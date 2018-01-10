@@ -3,8 +3,6 @@ package net.minecraft.block;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -23,16 +21,8 @@ import org.apache.logging.log4j.Logger;
 public abstract class BlockWithBlockEntity extends Block implements BlockEntityProvider {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    protected BlockWithBlockEntity(Material material) {
-        this(material, material.getColor());
-    }
-
-    protected BlockWithBlockEntity(Material material, MapColor mapColor) {
-        this(material, mapColor, true);
-    }
-
-    protected BlockWithBlockEntity(Material material, MapColor mapColor, boolean bl) {
-        super(material, mapColor, bl);
+    protected BlockWithBlockEntity(Block.Properties properties) {
+        super(properties);
         this.hasBlockEntity = true;
     }
 

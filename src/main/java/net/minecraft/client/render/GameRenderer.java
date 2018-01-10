@@ -1,7 +1,5 @@
 package net.minecraft.client.render;
 
-import com.google.common.base.Predicate;
-import com.google.common.base.Predicates;
 import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
 import java.nio.Buffer;
@@ -337,11 +335,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     .getEntities(
                         entity,
                         entity.getShape().expanded(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d).grown(1.0, 1.0, 1.0),
-                        Predicates.and(EntityFilter.NOT_SPECTATOR, new Predicate<Entity>() {
-                            public boolean apply(@Nullable Entity entity) {
-                                return entity != null && entity.hasCollision();
-                            }
-                        })
+                        EntityFilter.NOT_SPECTATOR.and(Entity::hasCollision)
                     );
                 double h = e;
 

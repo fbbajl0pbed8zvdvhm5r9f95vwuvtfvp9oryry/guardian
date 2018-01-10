@@ -1,10 +1,10 @@
 package net.minecraft.block.pattern;
 
 import com.google.common.base.MoreObjects;
-import com.google.common.base.Predicate;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -50,7 +50,7 @@ public class BlockPattern {
         for (int i = 0; i < this.height; i++) {
             for (int j = 0; j < this.width; j++) {
                 for (int k = 0; k < this.depth; k++) {
-                    if (!this.pattern[k][j][i].apply(loadingCache.getUnchecked(transform(blockPos, direction, direction2, i, j, k)))) {
+                    if (!this.pattern[k][j][i].test(loadingCache.getUnchecked(transform(blockPos, direction, direction2, i, j, k)))) {
                         return null;
                     }
                 }

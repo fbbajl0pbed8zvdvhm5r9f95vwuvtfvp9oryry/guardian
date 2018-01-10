@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.DyeColor;
@@ -12,8 +11,8 @@ import net.minecraft.world.WorldView;
 public class StainedGlassBlock extends TransparentBlock {
     private final DyeColor color;
 
-    public StainedGlassBlock(DyeColor dyeColor) {
-        super(Material.GLASS, dyeColor.getMapColor());
+    public StainedGlassBlock(DyeColor dyeColor, Block.Properties properties) {
+        super(properties);
         this.color = dyeColor;
     }
 

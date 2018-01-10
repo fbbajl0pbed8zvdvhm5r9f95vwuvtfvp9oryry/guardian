@@ -190,25 +190,23 @@ public class BlockStateParser {
         return suggestionsBuilder.buildFuture();
     }
 
-    private <T extends Comparable<T>> CompletableFuture<Suggestions> suggestValues(SuggestionsBuilder suggestionsBuilder, Property<T> property) {
-        for (Comparable<T> comparable : property.values()) {
-            suggestionsBuilder.suggest(property.getName((T)comparable));
+    private static <T extends Comparable<T>> SuggestionsBuilder suggestValues(SuggestionsBuilder suggestionsBuilder, Property<T> property) {
+        for (T comparable : property.values()) {
+            suggestionsBuilder.suggest(property.getName(comparable));
         }
 
-        return suggestionsBuilder.buildFuture();
+        return suggestionsBuilder;
     }
 
-    private <T extends Comparable<T>> CompletableFuture<Suggestions> suggestVagueValue(SuggestionsBuilder suggestionsBuilder, String string) {
+    private CompletableFuture<Suggestions> suggestVagueValue(SuggestionsBuilder suggestionsBuilder, String string) {
         boolean bl = false;
         if (this.tag != null && !this.tag.getPath().isEmpty()) {
             Tag<Block> tag = BlockTags.getAll().get(this.tag);
             if (tag != null) {
                 for (Block block : tag.values()) {
-                    Property<T> property = (Property<T>)block.stateDefinition().getProperty(string);
+                    Property<?> property = block.stateDefinition().getProperty(string);
                     if (property != null) {
-                        for (Comparable<T> comparable : property.values()) {
-                            suggestionsBuilder.suggest(property.getName((T)comparable));
-                        }
+                        suggestValues(suggestionsBuilder, property);
                     }
 
                     if (!bl) {
@@ -330,7 +328,7 @@ public class BlockStateParser {
             }
 
             this.reader.skip();
-            this.suggestions = suggestionsBuilder -> this.suggestValues(suggestionsBuilder, property);
+            this.suggestions = suggestionsBuilder -> suggestValues(suggestionsBuilder, property).buildFuture();
             int j = this.reader.getCursor();
             this.setValue(property, this.reader.readString(), j);
             this.suggestions = this::suggestNextPropertyOrEnd;

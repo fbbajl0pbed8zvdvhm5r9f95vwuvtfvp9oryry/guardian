@@ -1,10 +1,10 @@
 package net.minecraft.entity.projectile;
 
-import com.google.common.base.Predicate;
 import java.util.List;
-import javax.annotation.Nullable;
+import java.util.function.Predicate;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -34,23 +34,19 @@ import org.apache.logging.log4j.Logger;
 public class PotionEntity extends ThrownEntity {
     private static final DataAttribute<ItemStack> ITEM = SyncedData.registerSerializer(PotionEntity.class, DataSerializers.ITEM_STACK);
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final Predicate<LivingEntity> AFFECTED_BY_WATER = new Predicate<LivingEntity>() {
-        public boolean apply(@Nullable LivingEntity livingEntity) {
-            return PotionEntity.isOnFire(livingEntity);
-        }
-    };
+    public static final Predicate<LivingEntity> AFFECTED_BY_WATER = PotionEntity::isOnFire;
 
     public PotionEntity(World world) {
-        super(world);
+        super(EntityType.POTION, world);
     }
 
     public PotionEntity(World world, LivingEntity livingEntity, ItemStack itemStack) {
-        super(world, livingEntity);
+        super(EntityType.POTION, livingEntity, world);
         this.setItem(itemStack);
     }
 
     public PotionEntity(World world, double d, double e, double f, ItemStack itemStack) {
-        super(world, d, e, f);
+        super(EntityType.POTION, d, e, f, world);
         if (!itemStack.isEmpty()) {
             this.setItem(itemStack);
         }
@@ -198,7 +194,7 @@ public class PotionEntity extends ThrownEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(PotionEntity.class, "Potion"));
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("potion", "Potion"));
     }
 
     @Override

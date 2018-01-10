@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.mob.monster.SlimeEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.BlockStateStorage;
@@ -27,7 +27,7 @@ public class SwampBiome extends Biome {
         this.decorator.sandPatchAttempts = 0;
         this.decorator.gravelPatchAttempts = 0;
         this.decorator.grassAttempts = 5;
-        this.monsterEntries.add(new Biome.SpawnEntry(SlimeEntity.class, 1, 1, 1));
+        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.SLIME, 1, 1, 1));
     }
 
     @Override

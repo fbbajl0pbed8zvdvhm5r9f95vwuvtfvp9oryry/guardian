@@ -1,7 +1,5 @@
 package net.minecraft.world.dimension.end;
 
-import com.google.common.base.Predicate;
-import com.google.common.base.Predicates;
 import com.google.common.collect.ContiguousSet;
 import com.google.common.collect.DiscreteDomain;
 import com.google.common.collect.Lists;
@@ -12,6 +10,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
@@ -49,7 +48,7 @@ import org.apache.logging.log4j.Logger;
 
 public class DragonFight {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Predicate<ServerPlayerEntity> VALID_PLAYER = Predicates.and(EntityFilter.ALIVE, EntityFilter.withinRange(0.0, 128.0, 0.0, 192.0));
+    private static final Predicate<Entity> VALID_PLAYER = EntityFilter.ALIVE.and(EntityFilter.withinRange(0.0, 128.0, 0.0, 192.0));
     private final ServerBossEvent bossEvent = (ServerBossEvent)new ServerBossEvent(
             new TranslatableText("entity.EnderDragon.name"), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS
         )

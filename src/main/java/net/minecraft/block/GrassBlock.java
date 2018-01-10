@@ -1,15 +1,14 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable {
-    public GrassBlock() {
-        super(Material.GRASS, Material.GRASS.getColor());
+    public GrassBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

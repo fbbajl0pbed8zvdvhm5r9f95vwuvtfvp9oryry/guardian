@@ -10,8 +10,8 @@ import net.minecraft.text.TranslatableText;
 import org.apache.commons.lang3.StringUtils;
 
 public class SkullItem extends WheatSeedsItem {
-    public SkullItem(Block block, Block block2) {
-        super(block, block2);
+    public SkullItem(Block block, Block block2, Item.Properties properties) {
+        super(block, block2, properties);
     }
 
     @Override

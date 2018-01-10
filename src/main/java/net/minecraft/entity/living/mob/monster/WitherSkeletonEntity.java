@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
@@ -23,13 +24,13 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     public WitherSkeletonEntity(World world) {
-        super(world);
+        super(EntityType.WITHER_SKELETON, world);
         this.setSize(0.7F, 2.4F);
         this.immuneToFire = true;
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, WitherSkeletonEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "wither_skeleton");
     }
 
     @Nullable

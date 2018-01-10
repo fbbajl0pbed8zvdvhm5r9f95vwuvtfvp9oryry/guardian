@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -19,11 +20,11 @@ import net.minecraft.world.World;
 
 public class LeadKnotEntity extends DecorationEntity {
     public LeadKnotEntity(World world) {
-        super(world);
+        super(EntityType.LEASH_KNOT, world);
     }
 
     public LeadKnotEntity(World world, BlockPos blockPos) {
-        super(world, blockPos);
+        super(EntityType.LEASH_KNOT, world, blockPos);
         this.setPosition(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
         float f = 0.125F;
         float g = 0.1875F;
@@ -72,11 +73,6 @@ public class LeadKnotEntity extends DecorationEntity {
     @Override
     public void onAttack(@Nullable Entity entity) {
         this.playSound(SoundEvents.ENTITY_LEASHKNOT_BREAK, 1.0F, 1.0F);
-    }
-
-    @Override
-    public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
-        return false;
     }
 
     @Override

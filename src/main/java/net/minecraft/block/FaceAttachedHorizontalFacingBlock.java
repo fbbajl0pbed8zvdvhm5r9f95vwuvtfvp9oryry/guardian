@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.BlockPlaceContext;
@@ -16,8 +14,8 @@ public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
         "face", FaceAttachedHorizontalFacingBlock.AttachmentFace.class
     );
 
-    protected FaceAttachedHorizontalFacingBlock(Material material, MapColor mapColor, boolean bl) {
-        super(material, mapColor, bl);
+    protected FaceAttachedHorizontalFacingBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

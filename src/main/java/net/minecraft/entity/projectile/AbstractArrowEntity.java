@@ -1,8 +1,7 @@
 package net.minecraft.entity.projectile;
 
-import com.google.common.base.Predicate;
-import com.google.common.base.Predicates;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,6 +12,7 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -40,11 +40,7 @@ import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public abstract class AbstractArrowEntity extends Entity implements Dispensable {
-    private static final Predicate<Entity> TARGETS = Predicates.and(EntityFilter.NOT_SPECTATOR, EntityFilter.ALIVE, new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
-            return entity.hasCollision();
-        }
-    });
+    private static final Predicate<Entity> TARGETS = EntityFilter.NOT_SPECTATOR.and(EntityFilter.ALIVE.and(Entity::hasCollision));
     private static final DataAttribute<Byte> PROJECTILE_FLAGS = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.BYTE);
     private int blockX = -1;
     private int blockY = -1;
@@ -61,18 +57,18 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     private double damage = 2.0;
     private int punchLevel;
 
-    public AbstractArrowEntity(World world) {
-        super(world);
+    protected AbstractArrowEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.setSize(0.5F, 0.5F);
     }
 
-    public AbstractArrowEntity(World world, double d, double e, double f) {
-        this(world);
+    protected AbstractArrowEntity(EntityType<?> entityType, double d, double e, double f, World world) {
+        this(entityType, world);
         this.setPosition(d, e, f);
     }
 
-    public AbstractArrowEntity(World world, LivingEntity livingEntity) {
-        this(world, livingEntity.x, livingEntity.y + livingEntity.getEyeHeight() - 0.1F, livingEntity.z);
+    protected AbstractArrowEntity(EntityType<?> entityType, LivingEntity livingEntity, World world) {
+        this(entityType, livingEntity.x, livingEntity.y + livingEntity.getEyeHeight() - 0.1F, livingEntity.z, world);
         this.shooter = livingEntity;
         if (livingEntity instanceof PlayerEntity) {
             this.pickup = AbstractArrowEntity.Pickup.ALLOWED;
@@ -432,12 +428,8 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         return entity;
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, Class<?> class_) {
-        dataFixerUpper.register(References.ENTITY, new C_9103438(class_, "inBlockState"));
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        registerSchema(dataFixerUpper, AbstractArrowEntity.class);
+    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+        dataFixerUpper.register(References.ENTITY, new C_9103438(string, "inBlockState"));
     }
 
     @Override

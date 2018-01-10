@@ -17,10 +17,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class FishingRodItem extends Item {
-    public FishingRodItem() {
-        this.setMaxDamage(64);
-        this.setMaxStackSize(1);
-        this.setCreativeModeTab(CreativeModeTab.TOOLS);
+    public FishingRodItem(Item.Properties properties) {
+        super(properties);
         this.addProperty(new Identifier("cast"), new ItemProperty() {
             @Environment(EnvType.CLIENT)
             @Override
@@ -38,18 +36,6 @@ public class FishingRodItem extends Item {
                 return (bl || bl2) && livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).fishingBobber != null ? 1.0F : 0.0F;
             }
         });
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isHandheld() {
-        return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRotate() {
-        return true;
     }
 
     @Override

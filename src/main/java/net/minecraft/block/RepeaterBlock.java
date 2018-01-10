@@ -20,7 +20,8 @@ public class RepeaterBlock extends DiodeBlock {
     public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
     public static final IntegerProperty DELAY = IntegerProperty.of("delay", 1, 4);
 
-    protected RepeaterBlock() {
+    protected RepeaterBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(DELAY, 1).set(LOCKED, false).set(POWERED, false));
     }
 

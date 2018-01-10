@@ -62,7 +62,6 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.entity.projectile.FireballEntity;
@@ -84,6 +83,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.unmapped.C_0029341;
 import net.minecraft.unmapped.C_0949143;
 import net.minecraft.unmapped.C_1104906;
+import net.minecraft.unmapped.C_1234609;
 import net.minecraft.unmapped.C_3668844;
 import net.minecraft.unmapped.C_3989423;
 import net.minecraft.unmapped.C_4434994;
@@ -190,10 +190,11 @@ public class DataFixes {
         dataFixerUpper.register(References.ENTITY, new C_8280138(1458));
         dataFixerUpper.register(References.f_0969557, new C_6984930(1458));
         dataFixerUpper.register(References.BLOCK_ENTITY, new C_0949143(1458));
+        dataFixerUpper.register(References.ENTITY, new C_1234609(1460));
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(1459);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(1461);
         WorldData.registerSchema(dataFixerUpper);
         ServerPlayerEntity.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);
@@ -202,7 +203,7 @@ public class DataFixes {
         StructureTemplate.registerSchema(dataFixerUpper);
         Entity.registerSchema(dataFixerUpper);
         ArmorStandEntity.registerSchema(dataFixerUpper);
-        AbstractArrowEntity.registerSchema(dataFixerUpper);
+        ArrowEntity.registerSchema(dataFixerUpper);
         BatEntity.registerSchema(dataFixerUpper);
         BlazeEntity.registerSchema(dataFixerUpper);
         CaveSpiderEntity.registerSchema(dataFixerUpper);

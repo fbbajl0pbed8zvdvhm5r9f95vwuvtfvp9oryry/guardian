@@ -27,9 +27,10 @@ import net.minecraft.command.serdes.ArgumentSerializers;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Dispensable;
-import net.minecraft.entity.Entities;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.PrimedTntEntity;
+import net.minecraft.entity.decoration.Motive;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
@@ -421,15 +422,19 @@ public class Bootstrap {
             FireBlock.init();
             StatusEffect.init();
             Enchantment.init();
+            if (EntityType.getKey(EntityType.PLAYER) == null) {
+                throw new IllegalStateException("Failed loading EntityTypes");
+            }
+
             Item.init();
             Potion.init();
             BrewingRecipes.init();
-            Entities.init();
             Biome.init();
             EntitySelectorOptions.init();
             ParticleType.init();
             registerDispenseBehaviors();
             ArgumentSerializers.init();
+            Motive.init();
             if (LOGGER.isDebugEnabled()) {
                 SimpleReloadableResourceManager simpleReloadableResourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
                 simpleReloadableResourceManager.add(new BuiltInPack("minecraft"));

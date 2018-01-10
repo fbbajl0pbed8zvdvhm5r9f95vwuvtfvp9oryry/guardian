@@ -1,15 +1,11 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.CreativeModeTab;
 
 public class PackedIceBlock extends Block {
-    public PackedIceBlock() {
-        super(Material.PACKED_ICE);
-        this.slipperiness = 0.98F;
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    public PackedIceBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

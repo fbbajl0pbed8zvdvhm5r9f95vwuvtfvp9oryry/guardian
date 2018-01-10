@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.base.Predicates;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.pattern.BlockPatternBuilder;
 import net.minecraft.block.pattern.BlockPointer;
@@ -29,8 +27,8 @@ public class EndPortalFrameBlock extends Block {
     protected static final VoxelShape COMBINED_SHAPE = VoxelShapes.or(SHAPE, EYE_SHAPE);
     private static BlockPattern PORTAL_PATTERN;
 
-    public EndPortalFrameBlock() {
-        super(Material.STONE, MapColor.GREEN);
+    public EndPortalFrameBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(EYE, false));
     }
 

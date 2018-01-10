@@ -1,14 +1,15 @@
 package net.minecraft.entity.living.mob;
 
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public abstract class FlyingMobEntity extends MobEntity {
-    public FlyingMobEntity(World world) {
-        super(world);
+    protected FlyingMobEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
     }
 
     @Override

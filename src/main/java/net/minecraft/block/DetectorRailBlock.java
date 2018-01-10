@@ -1,8 +1,8 @@
 package net.minecraft.block;
 
-import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -26,7 +26,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
         "shape",
         AbstractRailBlock.Shape.class,
         new Predicate<AbstractRailBlock.Shape>() {
-            public boolean apply(@Nullable AbstractRailBlock.Shape shape) {
+            public boolean test(@Nullable AbstractRailBlock.Shape shape) {
                 return shape != AbstractRailBlock.Shape.NORTH_EAST
                     && shape != AbstractRailBlock.Shape.NORTH_WEST
                     && shape != AbstractRailBlock.Shape.SOUTH_EAST
@@ -36,10 +36,9 @@ public class DetectorRailBlock extends AbstractRailBlock {
     );
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
-    public DetectorRailBlock() {
-        super(false);
+    public DetectorRailBlock(Block.Properties properties) {
+        super(false, properties);
         this.setDefaultState(this.stateDefinition.any().set(POWERED, false).set(SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH));
-        this.setTicksRandomly(true);
     }
 
     @Override
@@ -89,7 +88,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     private void updateOutputState(World world, BlockPos blockPos, BlockState blockState) {
         boolean bl = blockState.get(POWERED);
         boolean bl2 = false;
-        List<MinecartEntity> list = this.getMinecarts(world, blockPos, MinecartEntity.class);
+        List<MinecartEntity> list = this.getMinecarts(world, blockPos, MinecartEntity.class, null);
         if (!list.isEmpty()) {
             bl2 = true;
         }
@@ -146,7 +145,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     @Override
     public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         if (blockState.get(POWERED)) {
-            List<CommandBlockMinecartEntity> list = this.getMinecarts(world, blockPos, CommandBlockMinecartEntity.class);
+            List<CommandBlockMinecartEntity> list = this.getMinecarts(world, blockPos, CommandBlockMinecartEntity.class, null);
             if (!list.isEmpty()) {
                 return list.get(0).getCommandExecutor().getSuccessCount();
             }
@@ -160,9 +159,8 @@ public class DetectorRailBlock extends AbstractRailBlock {
         return 0;
     }
 
-    protected <T extends MinecartEntity> List<T> getMinecarts(World world, BlockPos blockPos, Class<T> class_, Predicate<Entity>... predicates) {
-        Box box = this.getBoundsForMinecarts(blockPos);
-        return predicates.length != 1 ? world.getEntitiesOfType(class_, box) : world.getEntitiesOfType(class_, box, predicates[0]);
+    protected <T extends MinecartEntity> List<T> getMinecarts(World world, BlockPos blockPos, Class<T> class_, @Nullable Predicate<Entity> predicate) {
+        return world.getEntitiesOfType(class_, this.getBoundsForMinecarts(blockPos), predicate);
     }
 
     private Box getBoundsForMinecarts(BlockPos blockPos) {

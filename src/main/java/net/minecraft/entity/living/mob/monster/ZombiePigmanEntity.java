@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
@@ -35,7 +36,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     private UUID attackerUuid;
 
     public ZombiePigmanEntity(World world) {
-        super(world);
+        super(EntityType.ZOMBIE_PIGMAN, world);
         this.immuneToFire = true;
     }
 
@@ -103,7 +104,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, ZombiePigmanEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "zombie_pigman");
     }
 
     @Override

@@ -1,18 +1,23 @@
 package net.minecraft.util;
 
-public abstract class LazySupplier<T> {
+import java.util.function.Supplier;
+
+public class LazySupplier<T> {
+    private Supplier<T> delegate;
     private T value;
-    private boolean loaded;
+
+    public LazySupplier(Supplier<T> supplier) {
+        this.delegate = supplier;
+    }
 
     public T get() {
-        if (!this.loaded) {
-            this.loaded = true;
-            this.value = this.load();
+        Supplier<T> supplier = this.delegate;
+        if (supplier != null) {
+            this.value = supplier.get();
+            this.delegate = null;
         }
 
         return this.value;
     }
-
-    protected abstract T load();
 }
 

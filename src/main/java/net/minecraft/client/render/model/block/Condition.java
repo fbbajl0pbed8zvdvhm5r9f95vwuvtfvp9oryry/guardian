@@ -1,6 +1,6 @@
 package net.minecraft.client.render.model.block;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;

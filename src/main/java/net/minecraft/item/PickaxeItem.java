@@ -7,7 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 
-public class PickaxeItem extends ToolItem {
+public class PickaxeItem extends MinerItem {
     private static final Set<Block> EFFECTIVE_BLOCKS = Sets.newHashSet(
         Blocks.ACTIVATOR_RAIL,
         Blocks.COAL_ORE,
@@ -59,34 +59,29 @@ public class PickaxeItem extends ToolItem {
         Blocks.STONE_PRESSURE_PLATE
     );
 
-    protected PickaxeItem(Item.Tier tier) {
-        super(1.0F, -2.8F, tier, EFFECTIVE_BLOCKS);
+    protected PickaxeItem(Tier tier, int i, float f, Item.Properties properties) {
+        super(i, f, tier, EFFECTIVE_BLOCKS, properties);
     }
 
     @Override
     public boolean canMineBlock(BlockState blockState) {
         Block block = blockState.getBlock();
+        int i = this.getTier().getLevel();
         if (block == Blocks.OBSIDIAN) {
-            return this.tier.getLevel() == 3;
-        } else if (block == Blocks.DIAMOND_BLOCK || block == Blocks.DIAMOND_ORE) {
-            return this.tier.getLevel() >= 2;
-        } else if (block == Blocks.EMERALD_ORE || block == Blocks.EMERALD_BLOCK) {
-            return this.tier.getLevel() >= 2;
-        } else if (block == Blocks.GOLD_BLOCK || block == Blocks.GOLD_ORE) {
-            return this.tier.getLevel() >= 2;
-        } else if (block == Blocks.IRON_BLOCK || block == Blocks.IRON_ORE) {
-            return this.tier.getLevel() >= 1;
-        } else if (block == Blocks.LAPIS_BLOCK || block == Blocks.LAPIS_ORE) {
-            return this.tier.getLevel() >= 1;
-        } else if (block == Blocks.REDSTONE_ORE) {
-            return this.tier.getLevel() >= 2;
-        } else {
+            return i == 3;
+        } else if (block == Blocks.DIAMOND_BLOCK
+            || block == Blocks.DIAMOND_ORE
+            || block == Blocks.EMERALD_ORE
+            || block == Blocks.EMERALD_BLOCK
+            || block == Blocks.GOLD_BLOCK
+            || block == Blocks.GOLD_ORE
+            || block == Blocks.REDSTONE_ORE) {
+            return i >= 2;
+        } else if (block != Blocks.IRON_BLOCK && block != Blocks.IRON_ORE && block != Blocks.LAPIS_BLOCK && block != Blocks.LAPIS_ORE) {
             Material material = blockState.getMaterial();
-            if (material == Material.STONE) {
-                return true;
-            } else {
-                return material == Material.IRON ? true : material == Material.ANVIL;
-            }
+            return material == Material.STONE || material == Material.IRON || material == Material.ANVIL;
+        } else {
+            return i >= 1;
         }
     }
 

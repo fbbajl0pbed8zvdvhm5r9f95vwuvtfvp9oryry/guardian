@@ -30,8 +30,14 @@ public class WallSignBlock extends SignBlock {
         )
     );
 
-    public WallSignBlock() {
+    public WallSignBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
+    }
+
+    @Override
+    public String getTranslationKey() {
+        return this.asItem().getTranslationKey();
     }
 
     @Override

@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.goal;
 
-import com.google.common.base.Predicates;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -43,9 +42,7 @@ public class LookAtEntityGoal extends Goal {
         if (this.tagetType == PlayerEntity.class) {
             this.targetEntity = this.mob
                 .world
-                .getNearestPlayer(
-                    this.mob.x, this.mob.y, this.mob.z, this.range, Predicates.and(EntityFilter.NOT_SPECTATOR, EntityFilter.isNotMounting(this.mob))
-                );
+                .getNearestPlayer(this.mob.x, this.mob.y, this.mob.z, this.range, EntityFilter.NOT_SPECTATOR.and(EntityFilter.isNotMounting(this.mob)));
         } else {
             this.targetEntity = this.mob.world.getNearestEntity(this.tagetType, this.mob.getShape().grown(this.range, 3.0, this.range), this.mob);
         }

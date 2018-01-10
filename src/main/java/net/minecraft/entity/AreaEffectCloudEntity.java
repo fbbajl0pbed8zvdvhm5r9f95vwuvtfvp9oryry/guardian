@@ -52,7 +52,7 @@ public class AreaEffectCloudEntity extends Entity {
     private UUID ownerUuid;
 
     public AreaEffectCloudEntity(World world) {
-        super(world);
+        super(EntityType.AREA_EFFECT_CLOUD, world);
         this.noClip = true;
         this.immuneToFire = true;
         this.setRadius(3.0F);

@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Map;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -25,12 +23,8 @@ public class PaneBlock extends Block {
     protected final VoxelShape[] shapes;
     protected final VoxelShape[] collisionShapes;
 
-    protected PaneBlock(Material material, float f, float g, float h, float i, float j) {
-        this(material, material.getColor(), f, g, h, i, j);
-    }
-
-    protected PaneBlock(Material material, MapColor mapColor, float f, float g, float h, float i, float j) {
-        super(material, mapColor);
+    protected PaneBlock(float f, float g, float h, float i, float j, Block.Properties properties) {
+        super(properties);
         this.shapes = this.makeShapes(f, g, j, j);
         this.collisionShapes = this.makeShapes(f, g, h, i);
     }

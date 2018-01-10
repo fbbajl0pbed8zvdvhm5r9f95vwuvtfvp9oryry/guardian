@@ -1,0 +1,288 @@
+package net.minecraft.entity;
+
+import java.util.function.Function;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.decoration.LeadKnotEntity;
+import net.minecraft.entity.decoration.PaintingEntity;
+import net.minecraft.entity.global.LightningBoltEntity;
+import net.minecraft.entity.living.ArmorStandEntity;
+import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.SnowGolemEntity;
+import net.minecraft.entity.living.mob.ambient.BatEntity;
+import net.minecraft.entity.living.mob.monster.BlazeEntity;
+import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
+import net.minecraft.entity.living.mob.monster.CreeperEntity;
+import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
+import net.minecraft.entity.living.mob.monster.EndermanEntity;
+import net.minecraft.entity.living.mob.monster.EndermiteEntity;
+import net.minecraft.entity.living.mob.monster.GhastEntity;
+import net.minecraft.entity.living.mob.monster.GiantEntity;
+import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.entity.living.mob.monster.HuskEntity;
+import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.living.mob.monster.ShulkerEntity;
+import net.minecraft.entity.living.mob.monster.SilverfishEntity;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.SlimeEntity;
+import net.minecraft.entity.living.mob.monster.SpiderEntity;
+import net.minecraft.entity.living.mob.monster.StrayEntity;
+import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.entity.living.mob.monster.WitherSkeletonEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
+import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
+import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
+import net.minecraft.entity.living.mob.monster.illager.EvokerFangsEntity;
+import net.minecraft.entity.living.mob.monster.illager.IllusionerEntity;
+import net.minecraft.entity.living.mob.monster.illager.VexEntity;
+import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
+import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
+import net.minecraft.entity.living.mob.passive.animal.CowEntity;
+import net.minecraft.entity.living.mob.passive.animal.DonkeyEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
+import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
+import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
+import net.minecraft.entity.living.mob.passive.animal.MuleEntity;
+import net.minecraft.entity.living.mob.passive.animal.PigEntity;
+import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
+import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
+import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
+import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
+import net.minecraft.entity.living.mob.passive.animal.ZombieHorseEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.entity.living.mob.water.SquidEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.DragonFireballEntity;
+import net.minecraft.entity.projectile.EggEntity;
+import net.minecraft.entity.projectile.EnderPearlEntity;
+import net.minecraft.entity.projectile.ExperienceBottleEntity;
+import net.minecraft.entity.projectile.FireballEntity;
+import net.minecraft.entity.projectile.LlamaSpitEntity;
+import net.minecraft.entity.projectile.PotionEntity;
+import net.minecraft.entity.projectile.ShulkerBulletEntity;
+import net.minecraft.entity.projectile.SmallFireballEntity;
+import net.minecraft.entity.projectile.SnowballEntity;
+import net.minecraft.entity.projectile.SpectralArrowEntity;
+import net.minecraft.entity.projectile.WitherSkullEntity;
+import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.entity.vehicle.ChestMinecartEntity;
+import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
+import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
+import net.minecraft.entity.vehicle.HopperMinecartEntity;
+import net.minecraft.entity.vehicle.RideableMinecartEntity;
+import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
+import net.minecraft.entity.vehicle.TntMinecartEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class EntityType<T extends Entity> {
+    private static final Logger LOGGER = LogManager.getLogger();
+    public static final IdRegistry<Identifier, EntityType<?>> REGISTRY = new IdRegistry<>();
+    public static final EntityType<AreaEffectCloudEntity> AREA_EFFECT_CLOUD = register("area_effect_cloud", EntityType.Builder.of(AreaEffectCloudEntity::new));
+    public static final EntityType<ArmorStandEntity> ARMOR_STAND = register("armor_stand", EntityType.Builder.of(ArmorStandEntity::new));
+    public static final EntityType<ArrowEntity> ARROW = register("arrow", EntityType.Builder.of(ArrowEntity::new));
+    public static final EntityType<BatEntity> BAT = register("bat", EntityType.Builder.of(BatEntity::new));
+    public static final EntityType<BlazeEntity> BLAZE = register("blaze", EntityType.Builder.of(BlazeEntity::new));
+    public static final EntityType<BoatEntity> BOAT = register("boat", EntityType.Builder.of(BoatEntity::new));
+    public static final EntityType<CaveSpiderEntity> CAVE_SPIDER = register("cave_spider", EntityType.Builder.of(CaveSpiderEntity::new));
+    public static final EntityType<ChickenEntity> CHICKEN = register("chicken", EntityType.Builder.of(ChickenEntity::new));
+    public static final EntityType<CowEntity> COW = register("cow", EntityType.Builder.of(CowEntity::new));
+    public static final EntityType<CreeperEntity> CREEPER = register("creeper", EntityType.Builder.of(CreeperEntity::new));
+    public static final EntityType<DonkeyEntity> DONKEY = register("donkey", EntityType.Builder.of(DonkeyEntity::new));
+    public static final EntityType<DragonFireballEntity> DRAGON_FIREBALL = register("dragon_fireball", EntityType.Builder.of(DragonFireballEntity::new));
+    public static final EntityType<ElderGuardianEntity> ELDER_GUARDIAN = register("elder_guardian", EntityType.Builder.of(ElderGuardianEntity::new));
+    public static final EntityType<EnderCrystalEntity> ENDER_CRYSTAL = register("ender_crystal", EntityType.Builder.of(EnderCrystalEntity::new));
+    public static final EntityType<EnderDragonEntity> ENDER_DRAGON = register("ender_dragon", EntityType.Builder.of(EnderDragonEntity::new));
+    public static final EntityType<EndermanEntity> ENDERMAN = register("enderman", EntityType.Builder.of(EndermanEntity::new));
+    public static final EntityType<EndermiteEntity> ENDERMITE = register("endermite", EntityType.Builder.of(EndermiteEntity::new));
+    public static final EntityType<EvokerFangsEntity> EVOCATION_FANGS = register("evocation_fangs", EntityType.Builder.of(EvokerFangsEntity::new));
+    public static final EntityType<EvokerEntity> EVOCATION_ILLAGER = register("evocation_illager", EntityType.Builder.of(EvokerEntity::new));
+    public static final EntityType<ExperienceOrbEntity> XP_ORB = register("xp_orb", EntityType.Builder.of(ExperienceOrbEntity::new));
+    public static final EntityType<EnderEyeEntity> EYE_OF_ENDER_SIGNAL = register("eye_of_ender_signal", EntityType.Builder.of(EnderEyeEntity::new));
+    public static final EntityType<FallingBlockEntity> FALLING_BLOCK = register("falling_block", EntityType.Builder.of(FallingBlockEntity::new));
+    public static final EntityType<FireworksEntity> FIREWORKS_ROCKET = register("fireworks_rocket", EntityType.Builder.of(FireworksEntity::new));
+    public static final EntityType<GhastEntity> GHAST = register("ghast", EntityType.Builder.of(GhastEntity::new));
+    public static final EntityType<GiantEntity> GIANT = register("giant", EntityType.Builder.of(GiantEntity::new));
+    public static final EntityType<GuardianEntity> GUARDIAN = register("guardian", EntityType.Builder.of(GuardianEntity::new));
+    public static final EntityType<HorseEntity> HORSE = register("horse", EntityType.Builder.of(HorseEntity::new));
+    public static final EntityType<HuskEntity> HUSK = register("husk", EntityType.Builder.of(HuskEntity::new));
+    public static final EntityType<IllusionerEntity> ILLUSION_ILLAGER = register("illusion_illager", EntityType.Builder.of(IllusionerEntity::new));
+    public static final EntityType<ItemEntity> ITEM = register("item", EntityType.Builder.of(ItemEntity::new));
+    public static final EntityType<ItemFrameEntity> ITEM_FRAME = register("item_frame", EntityType.Builder.of(ItemFrameEntity::new));
+    public static final EntityType<FireballEntity> FIREBALL = register("fireball", EntityType.Builder.of(FireballEntity::new));
+    public static final EntityType<LeadKnotEntity> LEASH_KNOT = register(
+        "leash_knot", EntityType.Builder.<LeadKnotEntity>of(LeadKnotEntity::new).notSerializable()
+    );
+    public static final EntityType<LlamaEntity> LLAMA = register("llama", EntityType.Builder.of(LlamaEntity::new));
+    public static final EntityType<LlamaSpitEntity> LLAMA_SPIT = register("llama_spit", EntityType.Builder.of(LlamaSpitEntity::new));
+    public static final EntityType<MagmaCubeEntity> MAGMA_CUBE = register("magma_cube", EntityType.Builder.of(MagmaCubeEntity::new));
+    public static final EntityType<RideableMinecartEntity> MINECART = register("minecart", EntityType.Builder.of(RideableMinecartEntity::new));
+    public static final EntityType<ChestMinecartEntity> CHEST_MINECART = register("chest_minecart", EntityType.Builder.of(ChestMinecartEntity::new));
+    public static final EntityType<CommandBlockMinecartEntity> COMMAND_BLOCK_MINECART = register(
+        "commandblock_minecart", EntityType.Builder.of(CommandBlockMinecartEntity::new)
+    );
+    public static final EntityType<FurnaceMinecartEntity> FURNACE_MINECART = register("furnace_minecart", EntityType.Builder.of(FurnaceMinecartEntity::new));
+    public static final EntityType<HopperMinecartEntity> HOPPER_MINECART = register("hopper_minecart", EntityType.Builder.of(HopperMinecartEntity::new));
+    public static final EntityType<SpawnerMinecartEntity> SPAWNER_MINECART = register("spawner_minecart", EntityType.Builder.of(SpawnerMinecartEntity::new));
+    public static final EntityType<TntMinecartEntity> TNT_MINECART = register("tnt_minecart", EntityType.Builder.of(TntMinecartEntity::new));
+    public static final EntityType<MuleEntity> MULE = register("mule", EntityType.Builder.of(MuleEntity::new));
+    public static final EntityType<MooshroomEntity> MOOSHROOM = register("mooshroom", EntityType.Builder.of(MooshroomEntity::new));
+    public static final EntityType<OcelotEntity> OCELOT = register("ocelot", EntityType.Builder.of(OcelotEntity::new));
+    public static final EntityType<PaintingEntity> PAINTING = register("painting", EntityType.Builder.of(PaintingEntity::new));
+    public static final EntityType<ParrotEntity> PARROT = register("parrot", EntityType.Builder.of(ParrotEntity::new));
+    public static final EntityType<PigEntity> PIG = register("pig", EntityType.Builder.of(PigEntity::new));
+    public static final EntityType<ZombiePigmanEntity> ZOMBIE_PIGMAN = register("zombie_pigman", EntityType.Builder.of(ZombiePigmanEntity::new));
+    public static final EntityType<PolarBearEntity> POLAR_BEAR = register("polar_bear", EntityType.Builder.of(PolarBearEntity::new));
+    public static final EntityType<PrimedTntEntity> TNT = register("tnt", EntityType.Builder.of(PrimedTntEntity::new));
+    public static final EntityType<RabbitEntity> RABBIT = register("rabbit", EntityType.Builder.of(RabbitEntity::new));
+    public static final EntityType<SheepEntity> SHEEP = register("sheep", EntityType.Builder.of(SheepEntity::new));
+    public static final EntityType<ShulkerEntity> SHULKER = register("shulker", EntityType.Builder.of(ShulkerEntity::new));
+    public static final EntityType<ShulkerBulletEntity> SHULKER_BULLET = register("shulker_bullet", EntityType.Builder.of(ShulkerBulletEntity::new));
+    public static final EntityType<SilverfishEntity> SILVERFISH = register("silverfish", EntityType.Builder.of(SilverfishEntity::new));
+    public static final EntityType<SkeletonEntity> SKELETON = register("skeleton", EntityType.Builder.of(SkeletonEntity::new));
+    public static final EntityType<SkeletonHorseEntity> SKELETON_HORSE = register("skeleton_horse", EntityType.Builder.of(SkeletonHorseEntity::new));
+    public static final EntityType<SlimeEntity> SLIME = register("slime", EntityType.Builder.of(SlimeEntity::new));
+    public static final EntityType<SmallFireballEntity> SMALL_FIREBALL = register("small_fireball", EntityType.Builder.of(SmallFireballEntity::new));
+    public static final EntityType<SnowGolemEntity> SNOWMAN = register("snowman", EntityType.Builder.of(SnowGolemEntity::new));
+    public static final EntityType<SnowballEntity> SNOWBALL = register("snowball", EntityType.Builder.of(SnowballEntity::new));
+    public static final EntityType<SpectralArrowEntity> SPECTRAL_ARROW = register("spectral_arrow", EntityType.Builder.of(SpectralArrowEntity::new));
+    public static final EntityType<SpiderEntity> SPIDER = register("spider", EntityType.Builder.of(SpiderEntity::new));
+    public static final EntityType<SquidEntity> SQUID = register("squid", EntityType.Builder.of(SquidEntity::new));
+    public static final EntityType<StrayEntity> STRAY = register("stray", EntityType.Builder.of(StrayEntity::new));
+    public static final EntityType<EggEntity> EGG = register("egg", EntityType.Builder.of(EggEntity::new));
+    public static final EntityType<EnderPearlEntity> ENDER_PEARL = register("ender_pearl", EntityType.Builder.of(EnderPearlEntity::new));
+    public static final EntityType<ExperienceBottleEntity> XP_BOTTLE = register("xp_bottle", EntityType.Builder.of(ExperienceBottleEntity::new));
+    public static final EntityType<PotionEntity> POTION = register("potion", EntityType.Builder.of(PotionEntity::new));
+    public static final EntityType<VexEntity> VEX = register("vex", EntityType.Builder.of(VexEntity::new));
+    public static final EntityType<VillagerEntity> VILLAGER = register("villager", EntityType.Builder.of(VillagerEntity::new));
+    public static final EntityType<IronGolemEntity> IRON_GOLEM = register("villager_golem", EntityType.Builder.of(IronGolemEntity::new));
+    public static final EntityType<VindicatorEntity> VINDICATION_ILLAGER = register("vindication_illager", EntityType.Builder.of(VindicatorEntity::new));
+    public static final EntityType<WitchEntity> WITCH = register("witch", EntityType.Builder.of(WitchEntity::new));
+    public static final EntityType<WitherEntity> WITCHER = register("wither", EntityType.Builder.of(WitherEntity::new));
+    public static final EntityType<WitherSkeletonEntity> WITHER_SKELETON = register("wither_skeleton", EntityType.Builder.of(WitherSkeletonEntity::new));
+    public static final EntityType<WitherSkullEntity> WITHER_SKULL = register("wither_skull", EntityType.Builder.of(WitherSkullEntity::new));
+    public static final EntityType<WolfEntity> WOLF = register("wolf", EntityType.Builder.of(WolfEntity::new));
+    public static final EntityType<ZombieEntity> ZOMBIE = register("zombie", EntityType.Builder.of(ZombieEntity::new));
+    public static final EntityType<ZombieHorseEntity> ZOMBIE_HORSE = register("zombie_horse", EntityType.Builder.of(ZombieHorseEntity::new));
+    public static final EntityType<ZombieVillagerEntity> ZOMBIE_VILLAGER = register("zombie_villager", EntityType.Builder.of(ZombieVillagerEntity::new));
+    public static final EntityType<LightningBoltEntity> LIGHTNING_BOLT = register(
+        "lightning_bolt", EntityType.Builder.<LightningBoltEntity>empty().notSerializable()
+    );
+    public static final EntityType<PlayerEntity> PLAYER = register("player", EntityType.Builder.<PlayerEntity>empty().notSerializable().notSummonable());
+    public static final EntityType<FishingBobberEntity> FISHING_BOBBER = register(
+        "fishing_bobber", EntityType.Builder.<FishingBobberEntity>empty().notSerializable().notSummonable()
+    );
+    private final Function<? super World, ? extends T> factory;
+    private final boolean serializable;
+    private final boolean summonable;
+
+    public static <T extends Entity> EntityType<T> register(String string, EntityType.Builder<T> builder) {
+        EntityType<T> entityType = builder.build();
+        REGISTRY.put(new Identifier(string), entityType);
+        return entityType;
+    }
+
+    @Nullable
+    public static Identifier getKey(EntityType<?> entityType) {
+        return REGISTRY.getKey(entityType);
+    }
+
+    @Nullable
+    public static EntityType<?> getType(String string) {
+        return REGISTRY.get(new Identifier(string));
+    }
+
+    public EntityType(Function<? super World, ? extends T> function, boolean bl, boolean bl2) {
+        this.factory = function;
+        this.serializable = bl;
+        this.summonable = bl2;
+    }
+
+    public boolean isSerializable() {
+        return this.serializable;
+    }
+
+    public boolean isSummonable() {
+        return this.summonable;
+    }
+
+    @Nullable
+    public T create(World world) {
+        return (T)this.factory.apply(world);
+    }
+
+    @Nullable
+    public static Entity create(World world, Identifier identifier) {
+        return create(world, REGISTRY.get(identifier));
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static Entity create(int i, World world) {
+        return create(world, REGISTRY.get(i));
+    }
+
+    @Nullable
+    public static Entity create(NbtCompound nbtCompound, World world) {
+        Identifier identifier = new Identifier(nbtCompound.getString("id"));
+        Entity entity = create(world, identifier);
+        if (entity == null) {
+            LOGGER.warn("Skipping Entity with id {}", identifier);
+        } else {
+            entity.readNbt(nbtCompound);
+        }
+
+        return entity;
+    }
+
+    @Nullable
+    private static Entity create(World world, @Nullable EntityType<?> entityType) {
+        return entityType == null ? null : entityType.create(world);
+    }
+
+    public static class Builder<T extends Entity> {
+        private final Function<? super World, ? extends T> factory;
+        private boolean serializable = true;
+        private boolean summonable = true;
+
+        private Builder(Function<? super World, ? extends T> function) {
+            this.factory = function;
+        }
+
+        public static <T extends Entity> EntityType.Builder<T> of(Function<? super World, ? extends T> function) {
+            return new EntityType.Builder<>(function);
+        }
+
+        public static <T extends Entity> EntityType.Builder<T> empty() {
+            return new EntityType.Builder<>(world -> null);
+        }
+
+        public EntityType.Builder<T> notSummonable() {
+            this.summonable = false;
+            return this;
+        }
+
+        public EntityType.Builder<T> notSerializable() {
+            this.serializable = false;
+            return this;
+        }
+
+        public EntityType<T> build() {
+            return new EntityType<>(this.factory, this.serializable, this.summonable);
+        }
+    }
+}
+

@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MobEntityActiveTargetGoal;
 import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
@@ -44,9 +45,13 @@ public class SlimeEntity extends MobEntity implements Monster {
     public float lastStretch;
     private boolean wasOnGround;
 
-    public SlimeEntity(World world) {
-        super(world);
+    protected SlimeEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.movementControl = new SlimeEntity.MovementControl(this);
+    }
+
+    public SlimeEntity(World world) {
+        this(EntityType.SLIME, world);
     }
 
     @Override
@@ -83,7 +88,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, SlimeEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "slime");
     }
 
     @Override
@@ -155,10 +160,6 @@ public class SlimeEntity extends MobEntity implements Monster {
         return this.random.nextInt(20) + 10;
     }
 
-    protected SlimeEntity getInstance() {
-        return new SlimeEntity(this.world);
-    }
-
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (SIZE.equals(dataAttribute)) {
@@ -175,6 +176,11 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
+    public EntityType<? extends SlimeEntity> getType() {
+        return (EntityType<? extends SlimeEntity>)super.getType();
+    }
+
+    @Override
     public void remove() {
         int i = this.getSize();
         if (!this.world.isClient && i > 1 && this.getHealth() <= 0.0F) {
@@ -183,7 +189,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             for (int k = 0; k < j; k++) {
                 float f = (k % 2 - 0.5F) * i / 4.0F;
                 float g = (k / 2 - 0.5F) * i / 4.0F;
-                SlimeEntity slimeEntity = this.getInstance();
+                SlimeEntity slimeEntity = this.getType().create(this.world);
                 if (this.hasCustomName()) {
                     slimeEntity.setCustomName(this.getCustomName());
                 }

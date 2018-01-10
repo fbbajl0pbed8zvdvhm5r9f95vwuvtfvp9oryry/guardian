@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -23,23 +24,23 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
     private NbtCompound owner;
 
     public LlamaSpitEntity(World world) {
-        super(world);
+        super(EntityType.LLAMA_SPIT, world);
+        this.setSize(0.25F, 0.25F);
     }
 
     public LlamaSpitEntity(World world, LlamaEntity llamaEntity) {
-        super(world);
+        this(world);
         this.llama = llamaEntity;
         this.setPosition(
             llamaEntity.x - (llamaEntity.width + 1.0F) * 0.5 * MathHelper.sin(llamaEntity.bodyYaw * (float) (Math.PI / 180.0)),
             llamaEntity.y + llamaEntity.getEyeHeight() - 0.1F,
             llamaEntity.z + (llamaEntity.width + 1.0F) * 0.5 * MathHelper.cos(llamaEntity.bodyYaw * (float) (Math.PI / 180.0))
         );
-        this.setSize(0.25F, 0.25F);
     }
 
     @Environment(EnvType.CLIENT)
     public LlamaSpitEntity(World world, double d, double e, double f, double g, double h, double i) {
-        super(world);
+        this(world);
         this.setPosition(d, e, f);
 
         for (int j = 0; j < 7; j++) {

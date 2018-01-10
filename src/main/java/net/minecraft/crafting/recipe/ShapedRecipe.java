@@ -102,7 +102,7 @@ public class ShapedRecipe implements Recipe {
                     }
                 }
 
-                if (!ingredient.apply(craftingInventory.getItem(k, l))) {
+                if (!ingredient.test(craftingInventory.getItem(k, l))) {
                     return false;
                 }
             }

@@ -17,13 +17,12 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -37,15 +36,16 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class SpawnEggItem extends Item {
-    private static final Map<Identifier, SpawnEggItem> BY_TYPE = Maps.newHashMap();
-    public final Identifier type;
-    private final int color2;
+    private static final Map<EntityType<?>, SpawnEggItem> BY_TYPE = Maps.newIdentityHashMap();
     private final int color1;
+    private final int color2;
+    private final EntityType<?> type;
 
-    public SpawnEggItem(String string, int i, int j) {
-        this.type = new Identifier(string);
-        this.color2 = i;
-        this.color1 = j;
+    public SpawnEggItem(EntityType<?> entityType, int i, int j, Item.Properties properties) {
+        super(properties);
+        this.type = entityType;
+        this.color1 = i;
+        this.color2 = j;
         BY_TYPE.put(this.type, this);
     }
 
@@ -90,7 +90,7 @@ public class SpawnEggItem extends Item {
 
     @Nullable
     public Entity spawnEntity(World world, @Nullable ItemStack itemStack, @Nullable PlayerEntity playerEntity, BlockPos blockPos, boolean bl, boolean bl2) {
-        Entity entity = Entities.create(this.type, world);
+        Entity entity = this.type.create(world);
         if (entity == null) {
             return entity;
         }
@@ -189,19 +189,18 @@ public class SpawnEggItem extends Item {
         }
     }
 
-    public boolean isType(Class<? extends Entity> class_) {
-        return Objects.equals(Entities.getId(class_), this.type);
+    public boolean isType(EntityType<?> entityType) {
+        return Objects.equals(this.type, entityType);
     }
 
     @Environment(EnvType.CLIENT)
     public int getColor(int i) {
-        return i == 0 ? this.color2 : this.color1;
+        return i == 0 ? this.color1 : this.color2;
     }
 
-    @Nullable
     @Environment(EnvType.CLIENT)
-    public static SpawnEggItem byType(@Nullable Identifier identifier) {
-        return BY_TYPE.get(identifier);
+    public static SpawnEggItem byType(@Nullable EntityType<?> entityType) {
+        return BY_TYPE.get(entityType);
     }
 
     public static Iterable<SpawnEggItem> getAll() {

@@ -1,41 +1,42 @@
 package net.minecraft.locale;
 
-import com.google.common.base.Splitter;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
-import java.io.IOException;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.io.InputStreamReader;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.apache.commons.io.IOUtils;
+import net.minecraft.util.JsonUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class Language {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern ILLEGAL_CHARACTERS_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
-    private static final Splitter TRANSLATION_SPLITTER = Splitter.on('=').limit(2);
     private static final Language INSTANCE = new Language();
     private final Map<String, String> translations = Maps.newHashMap();
     private long loadTime;
 
     public Language() {
         try {
-            InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.lang");
+            InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.json");
+            JsonElement jsonElement = new Gson().fromJson(new InputStreamReader(inputStream), JsonElement.class);
+            JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "strings");
 
-            for (String string : IOUtils.readLines(inputStream, StandardCharsets.UTF_8)) {
-                if (!string.isEmpty() && string.charAt(0) != '#') {
-                    String[] strings = Iterables.toArray(TRANSLATION_SPLITTER.split(string), String.class);
-                    if (strings != null && strings.length == 2) {
-                        String string2 = strings[0];
-                        String string3 = ILLEGAL_CHARACTERS_PATTERN.matcher(strings[1]).replaceAll("%$1s");
-                        this.translations.put(string2, string3);
-                    }
-                }
+            for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
+                String string = ILLEGAL_CHARACTERS_PATTERN.matcher(JsonUtils.asString(entry.getValue(), entry.getKey())).replaceAll("%$1s");
+                this.translations.put(entry.getKey(), string);
             }
 
             this.loadTime = System.currentTimeMillis();
-        } catch (IOException var7) {
+        } catch (JsonParseException jsonParseException) {
+            LOGGER.error("Couldn't read strings from /assets/minecraft/lang/en_us.json", jsonParseException);
         }
     }
 

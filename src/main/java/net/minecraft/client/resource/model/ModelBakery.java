@@ -1,9 +1,7 @@
 package net.minecraft.client.resource.model;
 
 import com.google.common.base.Joiner;
-import com.google.common.base.Predicate;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
@@ -145,7 +143,7 @@ public class ModelBakery {
         BlockModels blockModels = this.modelShaper.getModels();
 
         for (Block block : Block.REGISTRY) {
-            for (final Identifier identifier : blockModels.getLocations(block)) {
+            for (Identifier identifier : blockModels.getLocations(block)) {
                 try {
                     BlockModelDefinition blockModelDefinition = this.loadDefinition(identifier);
                     Map<BlockState, ModelIdentifier> map = blockModels.provide(block);
@@ -158,11 +156,7 @@ public class ModelBakery {
                             this.f_5550162.put(blockModelDefinition, collection2);
                         }
 
-                        collection2.addAll(Lists.newArrayList(Iterables.filter(collection, new Predicate<ModelIdentifier>() {
-                            public boolean apply(@Nullable ModelIdentifier modelIdentifier) {
-                                return identifier.equals(modelIdentifier);
-                            }
-                        })));
+                        collection.stream().filter(identifier::equals).forEach(collection2::add);
                     }
 
                     for (Entry<BlockState, ModelIdentifier> entry : map.entrySet()) {

@@ -11,7 +11,8 @@ import net.minecraft.world.World;
 public class AirItem extends Item {
     private final Block air;
 
-    public AirItem(Block block) {
+    public AirItem(Block block, Item.Properties properties) {
+        super(properties);
         this.air = block;
     }
 

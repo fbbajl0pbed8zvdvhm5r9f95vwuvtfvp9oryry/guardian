@@ -28,7 +28,12 @@ public class TextArgument implements ArgumentType<Text> {
 
     public <S> Text parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
         try {
-            return Text.Serializer.fromJson(stringReader);
+            Text text = Text.Serializer.fromJson(stringReader);
+            if (text == null) {
+                throw INVALID_TEXT_EXCEPTION.createWithContext(stringReader, "empty");
+            } else {
+                return text;
+            }
         } catch (JsonParseException jsonParseException) {
             String string = jsonParseException.getCause() != null ? jsonParseException.getCause().getMessage() : jsonParseException.getMessage();
             throw INVALID_TEXT_EXCEPTION.createWithContext(stringReader, string);

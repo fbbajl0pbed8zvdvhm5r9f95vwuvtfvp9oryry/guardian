@@ -11,8 +11,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class LeadItem extends Item {
-    public LeadItem() {
-        this.setCreativeModeTab(CreativeModeTab.TOOLS);
+    public LeadItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

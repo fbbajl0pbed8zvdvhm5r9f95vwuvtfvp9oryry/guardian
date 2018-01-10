@@ -6,8 +6,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.InteractionHand;
 
 public class NameTagItem extends Item {
-    public NameTagItem() {
-        this.setCreativeModeTab(CreativeModeTab.TOOLS);
+    public NameTagItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

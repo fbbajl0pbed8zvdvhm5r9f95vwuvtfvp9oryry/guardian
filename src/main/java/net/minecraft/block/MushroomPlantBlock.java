@@ -14,8 +14,8 @@ import net.minecraft.world.gen.feature.HugeRedMushroomFeature;
 public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.3F, 0.0, 0.3F, 0.7F, 0.4F, 0.7F);
 
-    protected MushroomPlantBlock() {
-        this.setTicksRandomly(true);
+    public MushroomPlantBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

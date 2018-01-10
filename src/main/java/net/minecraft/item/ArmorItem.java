@@ -1,11 +1,8 @@
 package net.minecraft.item;
 
-import com.google.common.base.Predicates;
 import com.google.common.collect.Multimap;
 import java.util.List;
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
@@ -16,9 +13,6 @@ import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.IBlockSource;
@@ -28,18 +22,11 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class ArmorItem extends Item {
-    private static final int[] BASE_DURABILITY = new int[]{13, 15, 16, 11};
     private static final UUID[] ARMOR_MODIFIER_UUIDS = new UUID[]{
         UUID.fromString("845DB27C-C624-495F-8C9F-6020A9A58B6B"),
         UUID.fromString("D8499B04-0E66-4726-AB29-64469D734E0D"),
         UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E"),
         UUID.fromString("2AD3F246-FEE1-4E67-B886-69FD380BB150")
-    };
-    public static final String[] EMPTY_SLOTS = new String[]{
-        "minecraft:items/empty_armor_slot_boots",
-        "minecraft:items/empty_armor_slot_leggings",
-        "minecraft:items/empty_armor_slot_chestplate",
-        "minecraft:items/empty_armor_slot_helmet"
     };
     public static final DispenseBehavior DISPENSE_BEHAVIOR = new DispenseItemBehavior() {
         @Override
@@ -48,18 +35,15 @@ public class ArmorItem extends Item {
             return itemStack2.isEmpty() ? super.dispenseItem(iBlockSource, itemStack) : itemStack2;
         }
     };
-    public final EquipmentSlot slot;
-    public final int protection;
-    public final float toughness;
-    public final int material;
-    private final ArmorItem.Tier tier;
+    protected final EquipmentSlot slot;
+    protected final int protection;
+    protected final float toughness;
+    protected final ArmorTier tier;
 
     public static ItemStack dispense(IBlockSource iBlockSource, ItemStack itemStack) {
         BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
         List<LivingEntity> list = iBlockSource.getWorld()
-            .getEntitiesOfType(
-                LivingEntity.class, new Box(blockPos), Predicates.and(EntityFilter.NOT_SPECTATOR, new EntityFilter.CanPickUpItemsFilter(itemStack))
-            );
+            .getEntitiesOfType(LivingEntity.class, new Box(blockPos), EntityFilter.NOT_SPECTATOR.and(new EntityFilter.CanPickUpItemsFilter(itemStack)));
         if (list.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -75,19 +59,15 @@ public class ArmorItem extends Item {
         return itemStack;
     }
 
-    public ArmorItem(ArmorItem.Tier tier, int i, EquipmentSlot equipmentSlot) {
-        this.tier = tier;
+    public ArmorItem(ArmorTier armorTier, EquipmentSlot equipmentSlot, Item.Properties properties) {
+        super(properties.maxDamage(armorTier.getDurability(equipmentSlot)));
+        this.tier = armorTier;
         this.slot = equipmentSlot;
-        this.material = i;
-        this.protection = tier.getProtection(equipmentSlot);
-        this.setMaxDamage(tier.getDurability(equipmentSlot));
-        this.toughness = tier.getToughness();
-        this.maxStackSize = 1;
-        this.setCreativeModeTab(CreativeModeTab.COMBAT);
+        this.protection = armorTier.getProtection(equipmentSlot);
+        this.toughness = armorTier.getToughness();
         DispenserBlock.registerDispenseBehavior(this, DISPENSE_BEHAVIOR);
     }
 
-    @Environment(EnvType.CLIENT)
     public EquipmentSlot getSlot() {
         return this.slot;
     }
@@ -97,48 +77,13 @@ public class ArmorItem extends Item {
         return this.tier.getEnchantability();
     }
 
-    public ArmorItem.Tier getTier() {
+    public ArmorTier getTier() {
         return this.tier;
-    }
-
-    public boolean hasColor(ItemStack itemStack) {
-        if (this.tier != ArmorItem.Tier.CLOTH) {
-            return false;
-        }
-
-        NbtCompound nbtCompound = itemStack.getNbt("display");
-        return nbtCompound != null && nbtCompound.contains("color", 99);
-    }
-
-    public int getColor(ItemStack itemStack) {
-        if (this.tier != ArmorItem.Tier.CLOTH) {
-            return 16777215;
-        }
-
-        NbtCompound nbtCompound = itemStack.getNbt("display");
-        return nbtCompound != null && nbtCompound.contains("color", 99) ? nbtCompound.getInt("color") : 10511680;
-    }
-
-    public void removeColor(ItemStack itemStack) {
-        if (this.tier == ArmorItem.Tier.CLOTH) {
-            NbtCompound nbtCompound = itemStack.getNbt("display");
-            if (nbtCompound != null && nbtCompound.contains("color")) {
-                nbtCompound.remove("color");
-            }
-        }
-    }
-
-    public void setColor(ItemStack itemStack, int i) {
-        if (this.tier != ArmorItem.Tier.CLOTH) {
-            throw new UnsupportedOperationException("Can't dye non-leather!");
-        }
-
-        itemStack.getOrCreateNbt("display").putInt("color", i);
     }
 
     @Override
     public boolean isRepairable(ItemStack itemStack, ItemStack itemStack2) {
-        return this.tier.getRepairIngredient() == itemStack2.getItem() ? true : super.isRepairable(itemStack, itemStack2);
+        return this.tier.getRepairIngredient().test(itemStack2) || super.isRepairable(itemStack, itemStack2);
     }
 
     @Override
@@ -171,67 +116,8 @@ public class ArmorItem extends Item {
         return multimap;
     }
 
-    public enum Tier {
-        CLOTH("leather", 5, new int[]{1, 2, 3, 1}, 15, SoundEvents.ITEM_ARMOR_EQUIP_LEATHER, 0.0F),
-        CHAIN("chainmail", 15, new int[]{1, 4, 5, 2}, 12, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, 0.0F),
-        IRON("iron", 15, new int[]{2, 5, 6, 2}, 9, SoundEvents.ITEM_ARMOR_EQUIP_IRON, 0.0F),
-        GOLD("gold", 7, new int[]{1, 3, 5, 2}, 25, SoundEvents.ITEM_ARMOR_EQUIP_GOLD, 0.0F),
-        DIAMOND("diamond", 33, new int[]{3, 6, 8, 3}, 10, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, 2.0F);
-
-        private final String key;
-        private final int durability;
-        private final int[] protection;
-        private final int enchantability;
-        private final SoundEvent equipSound;
-        private final float toughness;
-
-        Tier(String string, int i, int[] is, int j, SoundEvent soundEvent, float f) {
-            this.key = string;
-            this.durability = i;
-            this.protection = is;
-            this.enchantability = j;
-            this.equipSound = soundEvent;
-            this.toughness = f;
-        }
-
-        public int getDurability(EquipmentSlot equipmentSlot) {
-            return ArmorItem.BASE_DURABILITY[equipmentSlot.getId()] * this.durability;
-        }
-
-        public int getProtection(EquipmentSlot equipmentSlot) {
-            return this.protection[equipmentSlot.getId()];
-        }
-
-        public int getEnchantability() {
-            return this.enchantability;
-        }
-
-        public SoundEvent getEquipSound() {
-            return this.equipSound;
-        }
-
-        public Item getRepairIngredient() {
-            if (this == CLOTH) {
-                return Items.LEATHER;
-            } else if (this == CHAIN) {
-                return Items.IRON_INGOT;
-            } else if (this == GOLD) {
-                return Items.GOLD_INGOT;
-            } else if (this == IRON) {
-                return Items.IRON_INGOT;
-            } else {
-                return this == DIAMOND ? Items.DIAMOND : null;
-            }
-        }
-
-        @Environment(EnvType.CLIENT)
-        public String getKey() {
-            return this.key;
-        }
-
-        public float getToughness() {
-            return this.toughness;
-        }
+    public int getProtection() {
+        return this.protection;
     }
 }
 

@@ -2,18 +2,14 @@ package net.minecraft.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class BarrierBlock extends Block {
-    protected BarrierBlock() {
-        super(Material.BARRIER);
-        this.setUnbreakable();
-        this.setBlastResistance(6000001.0F);
-        this.disableStats();
+    protected BarrierBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

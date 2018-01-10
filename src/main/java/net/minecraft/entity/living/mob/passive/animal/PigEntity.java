@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
@@ -45,7 +46,7 @@ public class PigEntity extends AnimalEntity {
     private int boostTime;
 
     public PigEntity(World world) {
-        super(world);
+        super(EntityType.PIG, world);
         this.setSize(0.9F, 0.9F);
     }
 
@@ -105,7 +106,7 @@ public class PigEntity extends AnimalEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, PigEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "pig");
     }
 
     @Override
@@ -276,7 +277,7 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
-        return BREEDING_INGREDIENT.apply(itemStack);
+        return BREEDING_INGREDIENT.test(itemStack);
     }
 }
 

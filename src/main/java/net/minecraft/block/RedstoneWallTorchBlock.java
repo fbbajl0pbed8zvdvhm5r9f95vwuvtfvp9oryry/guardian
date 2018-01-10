@@ -20,9 +20,14 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty LIT = RedstoneTorchBlock.LIT;
 
-    protected RedstoneWallTorchBlock() {
+    protected RedstoneWallTorchBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(LIT, true));
-        this.setCreativeModeTab(null);
+    }
+
+    @Override
+    public String getTranslationKey() {
+        return this.asItem().getTranslationKey();
     }
 
     @Override

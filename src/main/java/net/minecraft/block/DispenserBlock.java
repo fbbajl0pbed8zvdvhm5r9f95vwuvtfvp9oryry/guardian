@@ -6,7 +6,6 @@ import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.DropperBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -17,7 +16,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
@@ -42,10 +40,9 @@ public class DispenserBlock extends BlockWithBlockEntity {
         BEHAVIORS.put(itemLike.asItem(), dispenseBehavior);
     }
 
-    protected DispenserBlock() {
-        super(Material.STONE);
+    protected DispenserBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TRIGGERED, false));
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override
@@ -85,16 +82,14 @@ public class DispenserBlock extends BlockWithBlockEntity {
     protected void dispense(World world, BlockPos blockPos) {
         BlockSource blockSource = new BlockSource(world, blockPos);
         DispenserBlockEntity dispenserBlockEntity = blockSource.getBlockEntity();
-        if (dispenserBlockEntity != null) {
-            int i = dispenserBlockEntity.pickNonEmptySlot();
-            if (i < 0) {
-                world.doEvent(1001, blockPos, 0);
-            } else {
-                ItemStack itemStack = dispenserBlockEntity.getItem(i);
-                DispenseBehavior dispenseBehavior = this.getDispenseBehavior(itemStack);
-                if (dispenseBehavior != DispenseBehavior.NONE) {
-                    dispenserBlockEntity.setItem(i, dispenseBehavior.dispense(blockSource, itemStack));
-                }
+        int i = dispenserBlockEntity.pickNonEmptySlot();
+        if (i < 0) {
+            world.doEvent(1001, blockPos, 0);
+        } else {
+            ItemStack itemStack = dispenserBlockEntity.getItem(i);
+            DispenseBehavior dispenseBehavior = this.getDispenseBehavior(itemStack);
+            if (dispenseBehavior != DispenseBehavior.NONE) {
+                dispenserBlockEntity.setItem(i, dispenseBehavior.dispense(blockSource, itemStack));
             }
         }
     }

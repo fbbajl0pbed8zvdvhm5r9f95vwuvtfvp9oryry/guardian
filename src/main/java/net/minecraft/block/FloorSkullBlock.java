@@ -14,8 +14,8 @@ public class FloorSkullBlock extends SkullBlock {
     public static final IntegerProperty ROTATION = IntegerProperty.of("rotation", 0, 15);
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 0.5, 0.75);
 
-    protected FloorSkullBlock(FloorSkullBlock.Type type) {
-        super(type);
+    protected FloorSkullBlock(FloorSkullBlock.Type type, Block.Properties properties) {
+        super(type, properties);
         this.setDefaultState(this.stateDefinition.any().set(ROTATION, 0));
     }
 

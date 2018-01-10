@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
@@ -11,8 +9,8 @@ import net.minecraft.util.math.Direction;
 public class AxisBlock extends Block {
     public static final EnumProperty<Direction.Axis> AXIS = EnumProperty.of("axis", Direction.Axis.class);
 
-    public AxisBlock(Material material, MapColor mapColor) {
-        super(material, mapColor);
+    public AxisBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.defaultState().set(AXIS, Direction.Axis.Y));
     }
 

@@ -20,11 +20,11 @@ public class PlayerBans extends StoredUserList<GameProfile, PlayerBanEntry> {
 
     @Override
     public String[] getNames() {
-        String[] strings = new String[this.getEntries().size()];
+        String[] strings = new String[this.getUsers().size()];
         int i = 0;
 
-        for (PlayerBanEntry playerBanEntry : this.getEntries().values()) {
-            strings[i++] = playerBanEntry.getUser().getName();
+        for (StoredUserEntry<GameProfile> storedUserEntry : this.getUsers()) {
+            strings[i++] = storedUserEntry.getUser().getName();
         }
 
         return strings;

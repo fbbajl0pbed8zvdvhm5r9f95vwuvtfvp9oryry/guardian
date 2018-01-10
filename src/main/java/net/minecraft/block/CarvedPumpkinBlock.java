@@ -1,9 +1,8 @@
 package net.minecraft.block;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
-import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.pattern.BlockPatternBuilder;
@@ -17,7 +16,6 @@ import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -30,15 +28,14 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     private BlockPattern ironGolemBodyPattern;
     private BlockPattern ironGolemPattern;
     private static final Predicate<BlockState> IS_GOLEM_BLOCK = new Predicate<BlockState>() {
-        public boolean apply(@Nullable BlockState blockState) {
+        public boolean test(@Nullable BlockState blockState) {
             return blockState != null && (blockState.getBlock() == Blocks.CARVED_PUMPKIN || blockState.getBlock() == Blocks.LIT_PUMPKIN);
         }
     };
 
-    protected CarvedPumpkinBlock() {
-        super(Material.PUMPKIN, MapColor.ORANGE);
+    protected CarvedPumpkinBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override

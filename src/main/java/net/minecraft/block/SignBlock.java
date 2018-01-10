@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -18,8 +17,8 @@ import net.minecraft.world.WorldView;
 public abstract class SignBlock extends BlockWithBlockEntity {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
 
-    protected SignBlock() {
-        super(Material.WOOD, Material.WOOD.getColor(), false);
+    protected SignBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

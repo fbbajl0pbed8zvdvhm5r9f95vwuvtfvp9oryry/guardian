@@ -1,11 +1,8 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
@@ -16,10 +13,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class PumpkinBlock extends GrowableBlock {
-    protected PumpkinBlock() {
-        super(Material.PUMPKIN, MapColor.ORANGE);
-        this.setTicksRandomly(true);
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    protected PumpkinBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

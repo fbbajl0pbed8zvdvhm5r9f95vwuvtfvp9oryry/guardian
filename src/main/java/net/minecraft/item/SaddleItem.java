@@ -8,9 +8,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.InteractionHand;
 
 public class SaddleItem extends Item {
-    public SaddleItem() {
-        this.maxStackSize = 1;
-        this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
+    public SaddleItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

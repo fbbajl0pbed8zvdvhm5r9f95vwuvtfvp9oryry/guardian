@@ -8,8 +8,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PlayerWallSkullBlock extends WallSkullBlock {
-    protected PlayerWallSkullBlock() {
-        super(FloorSkullBlock.Types.PLAYER);
+    protected PlayerWallSkullBlock(Block.Properties properties) {
+        super(FloorSkullBlock.Types.PLAYER, properties);
     }
 
     @Override

@@ -7,7 +7,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.entity.Entities;
+import net.minecraft.entity.EntityType;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 
@@ -27,7 +27,7 @@ public class SuggestionProviders {
     );
     public static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES = register(
         new Identifier("minecraft:summonable_entities"),
-        (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(Entities.getKeys(), suggestionsBuilder)
+        (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(EntityType.REGISTRY.m_0448370(), suggestionsBuilder)
     );
 
     public static <S extends SuggestionProvider> com.mojang.brigadier.suggestion.SuggestionProvider<S> register(

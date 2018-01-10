@@ -1,9 +1,7 @@
 package net.minecraft.resource.manager;
 
-import com.google.common.base.Function;
 import com.google.common.base.Joiner;
 import com.google.common.base.Stopwatch;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -16,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
@@ -98,11 +96,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     @Override
     public void reload(List<Pack> list) {
         this.clear();
-        LOGGER.info("Reloading ResourceManager: {}", JOINER.join(Iterables.transform(list, new Function<Pack, String>() {
-            public String apply(@Nullable Pack pack) {
-                return pack == null ? "<NULL>" : pack.getName();
-            }
-        })));
+        LOGGER.info("Reloading ResourceManager: {}", list.stream().map(Pack::getName).collect(Collectors.joining(", ")));
 
         for (Pack pack : list) {
             this.add(pack);

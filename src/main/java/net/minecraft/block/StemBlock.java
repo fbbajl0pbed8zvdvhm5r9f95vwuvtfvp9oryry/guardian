@@ -31,11 +31,10 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     };
     private final GrowableBlock plant;
 
-    protected StemBlock(GrowableBlock growableBlock) {
+    protected StemBlock(GrowableBlock growableBlock, Block.Properties properties) {
+        super(properties);
         this.plant = growableBlock;
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
-        this.setTicksRandomly(true);
-        this.setCreativeModeTab(null);
     }
 
     @Override

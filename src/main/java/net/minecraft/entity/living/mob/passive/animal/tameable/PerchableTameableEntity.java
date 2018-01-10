@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -7,8 +8,8 @@ import net.minecraft.world.World;
 public abstract class PerchableTameableEntity extends TameableEntity {
     private int ticks;
 
-    public PerchableTameableEntity(World world) {
-        super(world);
+    protected PerchableTameableEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
     }
 
     public boolean canPerch(PlayerEntity playerEntity) {

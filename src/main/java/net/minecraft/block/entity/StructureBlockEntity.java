@@ -1,10 +1,10 @@
 package net.minecraft.block.entity;
 
-import com.google.common.base.Predicate;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -45,6 +45,10 @@ public class StructureBlockEntity extends BlockEntity {
     private boolean showBoundingBox = true;
     private float integrity = 1.0F;
     private long seed;
+
+    public StructureBlockEntity() {
+        super(BlockEntityType.STRUCTURE_BLOCK);
+    }
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
@@ -302,16 +306,9 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     private List<StructureBlockEntity> filterCorners(List<StructureBlockEntity> list) {
-        Iterable<StructureBlockEntity> iterable = Iterables.filter(
-            list,
-            new Predicate<StructureBlockEntity>() {
-                public boolean apply(@Nullable StructureBlockEntity structureBlockEntity) {
-                    return structureBlockEntity.mode == StructureBlockEntity.Mode.CORNER
-                        && StructureBlockEntity.this.structureName.equals(structureBlockEntity.structureName);
-                }
-            }
-        );
-        return Lists.newArrayList(iterable);
+        Predicate<StructureBlockEntity> predicate = structureBlockEntity -> structureBlockEntity.mode == StructureBlockEntity.Mode.CORNER
+            && this.structureName.equals(structureBlockEntity.structureName);
+        return list.stream().filter(predicate).collect(Collectors.toList());
     }
 
     private List<StructureBlockEntity> findCorners(BlockPos blockPos, BlockPos blockPos2) {

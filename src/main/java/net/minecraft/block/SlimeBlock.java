@@ -1,19 +1,14 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SlimeBlock extends TransparentBlock {
-    public SlimeBlock() {
-        super(Material.CLAY, MapColor.GRASS);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.slipperiness = 0.8F;
+    public SlimeBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

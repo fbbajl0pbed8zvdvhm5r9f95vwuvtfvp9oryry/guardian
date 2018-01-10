@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -29,8 +28,8 @@ public class FlowerPotBlock extends Block {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.3125, 0.0, 0.3125, 0.6875, 0.375, 0.6875);
     private final Block content;
 
-    public FlowerPotBlock(Block block) {
-        super(Material.DECORATION);
+    public FlowerPotBlock(Block block, Block.Properties properties) {
+        super(properties);
         this.content = block;
         BLOCKS_BY_CONTENT.put(block, this);
     }

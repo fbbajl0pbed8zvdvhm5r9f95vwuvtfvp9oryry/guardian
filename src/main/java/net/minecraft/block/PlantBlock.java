@@ -1,32 +1,15 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PlantBlock extends Block {
-    protected PlantBlock() {
-        this(Material.PLANT);
-    }
-
-    protected PlantBlock(Material material) {
-        this(material, material.getColor());
-    }
-
-    protected PlantBlock(Material material, MapColor mapColor) {
-        this(material, mapColor, false);
-    }
-
-    protected PlantBlock(Material material, MapColor mapColor, boolean bl) {
-        super(material, mapColor, bl);
-        this.setTicksRandomly(true);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    protected PlantBlock(Block.Properties properties) {
+        super(properties);
     }
 
     protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {

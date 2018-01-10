@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.model.entity.SkeletonModel;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.AbstractSkeletonEntity;
 import net.minecraft.resource.Identifier;
 
@@ -23,11 +22,6 @@ public class SkeletonRenderer extends UndeadMobRenderer<AbstractSkeletonEntity> 
                 this.outerModel = new SkeletonModel(1.0F, true);
             }
         });
-    }
-
-    @Override
-    public void glTranslate() {
-        GlStateManager.translatef(0.09375F, 0.1875F, 0.0F);
     }
 
     protected Identifier getTextureLocation(AbstractSkeletonEntity abstractSkeletonEntity) {

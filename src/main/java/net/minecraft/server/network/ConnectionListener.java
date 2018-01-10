@@ -13,7 +13,6 @@ import io.netty.channel.epoll.Epoll;
 import io.netty.channel.epoll.EpollEventLoopGroup;
 import io.netty.channel.epoll.EpollServerSocketChannel;
 import io.netty.channel.local.LocalAddress;
-import io.netty.channel.local.LocalEventLoopGroup;
 import io.netty.channel.local.LocalServerChannel;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.ServerSocketChannel;
@@ -51,21 +50,12 @@ import org.apache.logging.log4j.Logger;
 
 public class ConnectionListener {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final LazySupplier<NioEventLoopGroup> NETWORK_GROUP = new LazySupplier<NioEventLoopGroup>() {
-        protected NioEventLoopGroup load() {
-            return new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Server IO #%d").setDaemon(true).build());
-        }
-    };
-    public static final LazySupplier<EpollEventLoopGroup> EPOLL_EVENT_LOOP_GROUP = new LazySupplier<EpollEventLoopGroup>() {
-        protected EpollEventLoopGroup load() {
-            return new EpollEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Epoll Server IO #%d").setDaemon(true).build());
-        }
-    };
-    public static final LazySupplier<LocalEventLoopGroup> LOCAL_NETWORK_GROUP = new LazySupplier<LocalEventLoopGroup>() {
-        protected LocalEventLoopGroup load() {
-            return new LocalEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Local Server IO #%d").setDaemon(true).build());
-        }
-    };
+    public static final LazySupplier<NioEventLoopGroup> NETWORK_GROUP = new LazySupplier<>(
+        () -> new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Server IO #%d").setDaemon(true).build())
+    );
+    public static final LazySupplier<EpollEventLoopGroup> EPOLL_EVENT_LOOP_GROUP = new LazySupplier<>(
+        () -> new EpollEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Epoll Server IO #%d").setDaemon(true).build())
+    );
     private final MinecraftServer server;
     public volatile boolean open;
     private final List<ChannelFuture> channels = Collections.synchronizedList(Lists.newArrayList());

@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -35,12 +36,12 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     private static final DataAttribute<Byte> SHEARED = SyncedData.registerSerializer(SnowGolemEntity.class, DataSerializers.BYTE);
 
     public SnowGolemEntity(World world) {
-        super(world);
+        super(EntityType.SNOWMAN, world);
         this.setSize(0.7F, 1.9F);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, SnowGolemEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "snowman");
     }
 
     @Override

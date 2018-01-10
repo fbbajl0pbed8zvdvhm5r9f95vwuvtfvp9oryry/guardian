@@ -13,10 +13,15 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
 
 public class PlayerMenu extends InventoryMenu {
+    private static final String[] EQUIPMENT_SLOT_TEXTURES = new String[]{
+        "minecraft:items/empty_armor_slot_boots",
+        "minecraft:items/empty_armor_slot_leggings",
+        "minecraft:items/empty_armor_slot_chestplate",
+        "minecraft:items/empty_armor_slot_helmet"
+    };
     private static final EquipmentSlot[] EQUIPMENT_SLOTS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     public CraftingInventory craftingInventory = new CraftingInventory(this, 2, 2);
     public ResultInventory resultInventory = new ResultInventory();
@@ -60,7 +65,7 @@ public class PlayerMenu extends InventoryMenu {
                     @Environment(EnvType.CLIENT)
                     @Override
                     public String getTexture() {
-                        return ArmorItem.EMPTY_SLOTS[equipmentSlot.getId()];
+                        return PlayerMenu.EQUIPMENT_SLOT_TEXTURES[equipmentSlot.getId()];
                     }
                 }
             );

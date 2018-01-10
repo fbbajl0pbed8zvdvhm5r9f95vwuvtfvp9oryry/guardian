@@ -1,6 +1,5 @@
 package net.minecraft.server.world;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -14,6 +13,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -23,8 +23,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.CraftingManager;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -125,7 +125,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     public World load() {
         this.savedDataStorage = new SavedDataStorage(this.storage);
         String string = SavedVillageData.getId(this.dimension);
-        SavedVillageData savedVillageData = this.savedDataStorage.load(SavedVillageData.class, string);
+        SavedVillageData savedVillageData = this.savedDataStorage.load(SavedVillageData::new, string);
         if (savedVillageData == null) {
             this.villages = new SavedVillageData(this);
             this.savedDataStorage.set(string, this.villages);
@@ -134,7 +134,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
             this.villages.setWorld(this);
         }
 
-        SavedScoreboardData savedScoreboardData = this.savedDataStorage.load(SavedScoreboardData.class, "scoreboard");
+        SavedScoreboardData savedScoreboardData = this.savedDataStorage.load(SavedScoreboardData::new, "scoreboard");
         if (savedScoreboardData == null) {
             savedScoreboardData = new SavedScoreboardData();
             this.savedDataStorage.set("scoreboard", savedScoreboardData);
@@ -408,7 +408,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         BlockPos blockPos2 = this.getPrecipitationHeight(blockPos);
         Box box = new Box(blockPos2, new BlockPos(blockPos2.getX(), this.getHeight(), blockPos2.getZ())).expand(3.0);
         List<LivingEntity> list = this.getEntitiesOfType(LivingEntity.class, box, new Predicate<LivingEntity>() {
-            public boolean apply(@Nullable LivingEntity livingEntity) {
+            public boolean test(@Nullable LivingEntity livingEntity) {
                 return livingEntity != null && livingEntity.isAlive() && ServerWorld.this.hasSkyAccess(livingEntity.getSourceBlockPos());
             }
         });
@@ -845,7 +845,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     private boolean canAddEntity(Entity entity) {
         if (entity.removed) {
-            LOGGER.warn("Tried to add entity {} but it was marked as removed already", Entities.getKey(entity));
+            LOGGER.warn("Tried to add entity {} but it was marked as removed already", EntityType.getKey(entity.getType()));
             return false;
         }
 
@@ -856,7 +856,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 this.entitiesToRemove.remove(entity2);
             } else {
                 if (!(entity instanceof PlayerEntity)) {
-                    LOGGER.warn("Keeping entity {} that already exists with UUID {}", Entities.getKey(entity2), uUID.toString());
+                    LOGGER.warn("Keeping entity {} that already exists with UUID {}", EntityType.getKey(entity2.getType()), uUID.toString());
                     return false;
                 }
 

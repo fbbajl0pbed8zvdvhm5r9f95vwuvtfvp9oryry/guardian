@@ -9,8 +9,8 @@ public class FishItem extends FoodItem {
     private final boolean cooked;
     private final FishItem.Type type;
 
-    public FishItem(FishItem.Type type, boolean bl) {
-        super(0, 0.0F, false);
+    public FishItem(FishItem.Type type, boolean bl, Item.Properties properties) {
+        super(0, 0.0F, false, properties);
         this.type = type;
         this.cooked = bl;
     }

@@ -1,8 +1,8 @@
 package net.minecraft.block;
 
-import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
@@ -26,7 +26,8 @@ import net.minecraft.world.WorldView;
 public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     public static final EnumProperty<ComparatorBlock.Mode> MODE = EnumProperty.of("mode", ComparatorBlock.Mode.class);
 
-    public ComparatorBlock() {
+    public ComparatorBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(MODE, ComparatorBlock.Mode.COMPARE));
         this.hasBlockEntity = true;
     }
@@ -88,7 +89,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
             ItemFrameEntity.class,
             new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1),
             new Predicate<Entity>() {
-                public boolean apply(@Nullable Entity entity) {
+                public boolean test(@Nullable Entity entity) {
                     return entity != null && entity.getHorizontalFacing() == direction;
                 }
             }

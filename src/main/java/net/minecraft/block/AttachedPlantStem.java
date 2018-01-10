@@ -33,10 +33,10 @@ public class AttachedPlantStem extends PlantBlock {
         )
     );
 
-    protected AttachedPlantStem(GrowableBlock growableBlock) {
+    protected AttachedPlantStem(GrowableBlock growableBlock, Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
         this.plant = growableBlock;
-        this.setCreativeModeTab(null);
     }
 
     @Override

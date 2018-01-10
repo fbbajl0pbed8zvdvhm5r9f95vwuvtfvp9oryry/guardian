@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -37,7 +38,7 @@ public class BlazeEntity extends MonsterEntity {
     private static final DataAttribute<Byte> BLAZE_FLAGS = SyncedData.registerSerializer(BlazeEntity.class, DataSerializers.BYTE);
 
     public BlazeEntity(World world) {
-        super(world);
+        super(EntityType.BLAZE, world);
         this.setPathfindingPenalty(PathBlockingType.WATER, -1.0F);
         this.setPathfindingPenalty(PathBlockingType.LAVA, 8.0F);
         this.setPathfindingPenalty(PathBlockingType.DANGER_FIRE, 0.0F);
@@ -47,7 +48,7 @@ public class BlazeEntity extends MonsterEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, BlazeEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "blaze");
     }
 
     @Override

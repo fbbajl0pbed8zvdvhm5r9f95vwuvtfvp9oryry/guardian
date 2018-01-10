@@ -11,9 +11,9 @@ import net.minecraft.world.WorldView;
 public class AbstractLogBlock extends AxisBlock {
     private final MapColor color;
 
-    public AbstractLogBlock(Material material, MapColor mapColor, MapColor mapColor2) {
-        super(material, mapColor);
-        this.color = mapColor2;
+    public AbstractLogBlock(MapColor mapColor, Block.Properties properties) {
+        super(properties);
+        this.color = mapColor;
     }
 
     @Override

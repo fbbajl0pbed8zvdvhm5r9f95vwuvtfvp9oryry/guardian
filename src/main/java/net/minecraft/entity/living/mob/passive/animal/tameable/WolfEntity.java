@@ -1,12 +1,13 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
-import com.google.common.base.Predicate;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.AttackWithOwnerGoal;
@@ -71,7 +72,7 @@ public class WolfEntity extends TameableEntity {
     private float lastShakeProgress;
 
     public WolfEntity(World world) {
-        super(world);
+        super(EntityType.WOLF, world);
         this.setSize(0.6F, 0.85F);
         this.setTamed(false);
     }
@@ -94,7 +95,7 @@ public class WolfEntity extends TameableEntity {
         this.targetSelector.addGoal(2, new OwnerHurtGoal(this));
         this.targetSelector.addGoal(3, new RevengeGoal(this, true));
         this.targetSelector.addGoal(4, new UntamedActiveTargetGoal<>(this, AnimalEntity.class, false, new Predicate<Entity>() {
-            public boolean apply(@Nullable Entity entity) {
+            public boolean test(@Nullable Entity entity) {
                 return entity instanceof SheepEntity || entity instanceof RabbitEntity;
             }
         }));
@@ -143,7 +144,7 @@ public class WolfEntity extends TameableEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, WolfEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "wolf");
     }
 
     @Override

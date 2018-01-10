@@ -22,6 +22,10 @@ public class PotatoesBlock extends WheatBlock {
         VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5625, 1.0)
     };
 
+    public PotatoesBlock(Block.Properties properties) {
+        super(properties);
+    }
+
     @Override
     protected ItemLike getSeedItem() {
         return Items.POTATO;

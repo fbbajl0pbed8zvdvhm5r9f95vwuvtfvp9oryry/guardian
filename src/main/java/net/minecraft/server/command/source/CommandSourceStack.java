@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.minecraft.command.SuggestionProvider;
+import net.minecraft.command.argument.AnchorArgument;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -20,6 +21,8 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
 public class CommandSourceStack implements SuggestionProvider {
@@ -40,10 +43,13 @@ public class CommandSourceStack implements SuggestionProvider {
     @Nullable
     private final Entity entity;
     private final ResultConsumer<CommandSourceStack> callback;
+    private final AnchorArgument.Anchor anchor;
+    private final Vec2f rotation;
 
     public CommandSourceStack(
         CommandSource commandSource,
         Vec3d vec3d,
+        Vec2f vec2f,
         ServerWorld serverWorld,
         Integer integer,
         String string,
@@ -51,12 +57,26 @@ public class CommandSourceStack implements SuggestionProvider {
         MinecraftServer minecraftServer,
         @Nullable Entity entity
     ) {
-        this(commandSource, vec3d, serverWorld, integer, string, text, minecraftServer, entity, false, (commandContext, bl, i) -> {});
+        this(
+            commandSource,
+            vec3d,
+            vec2f,
+            serverWorld,
+            integer,
+            string,
+            text,
+            minecraftServer,
+            entity,
+            false,
+            (commandContext, bl, i) -> {},
+            AnchorArgument.Anchor.FEET
+        );
     }
 
     protected CommandSourceStack(
         CommandSource commandSource,
         Vec3d vec3d,
+        Vec2f vec2f,
         ServerWorld serverWorld,
         Integer integer,
         String string,
@@ -64,7 +84,8 @@ public class CommandSourceStack implements SuggestionProvider {
         MinecraftServer minecraftServer,
         @Nullable Entity entity,
         boolean bl,
-        ResultConsumer<CommandSourceStack> resultConsumer
+        ResultConsumer<CommandSourceStack> resultConsumer,
+        AnchorArgument.Anchor anchor
     ) {
         this.source = commandSource;
         this.pos = vec3d;
@@ -76,6 +97,8 @@ public class CommandSourceStack implements SuggestionProvider {
         this.displayName = text;
         this.server = minecraftServer;
         this.callback = resultConsumer;
+        this.anchor = anchor;
+        this.rotation = vec2f;
     }
 
     public CommandSourceStack withEntity(Entity entity) {
@@ -84,6 +107,7 @@ public class CommandSourceStack implements SuggestionProvider {
             : new CommandSourceStack(
                 this.source,
                 this.pos,
+                this.rotation,
                 this.world,
                 this.permissions,
                 entity.getName().getString(),
@@ -91,15 +115,46 @@ public class CommandSourceStack implements SuggestionProvider {
                 this.server,
                 entity,
                 this.silent,
-                this.callback
+                this.callback,
+                this.anchor
             );
     }
 
-    public CommandSourceStack withPos(ServerWorld serverWorld, Vec3d vec3d) {
+    public CommandSourceStack withPos(Vec3d vec3d) {
         return this.pos.equals(vec3d)
             ? this
             : new CommandSourceStack(
-                this.source, vec3d, serverWorld, this.permissions, this.name, this.displayName, this.server, this.entity, this.silent, this.callback
+                this.source,
+                vec3d,
+                this.rotation,
+                this.world,
+                this.permissions,
+                this.name,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.callback,
+                this.anchor
+            );
+    }
+
+    public CommandSourceStack withRotation(Vec2f vec2f) {
+        return this.rotation.equals(vec2f)
+            ? this
+            : new CommandSourceStack(
+                this.source,
+                this.pos,
+                vec2f,
+                this.world,
+                this.permissions,
+                this.name,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.callback,
+                this.anchor
             );
     }
 
@@ -107,7 +162,18 @@ public class CommandSourceStack implements SuggestionProvider {
         return this.callback.equals(resultConsumer)
             ? this
             : new CommandSourceStack(
-                this.source, this.pos, this.world, this.permissions, this.name, this.displayName, this.server, this.entity, this.silent, resultConsumer
+                this.source,
+                this.pos,
+                this.rotation,
+                this.world,
+                this.permissions,
+                this.name,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                resultConsumer,
+                this.anchor
             );
     }
 
@@ -115,20 +181,110 @@ public class CommandSourceStack implements SuggestionProvider {
         return this.silent
             ? this
             : new CommandSourceStack(
-                this.source, this.pos, this.world, this.permissions, this.name, this.displayName, this.server, this.entity, true, this.callback
+                this.source,
+                this.pos,
+                this.rotation,
+                this.world,
+                this.permissions,
+                this.name,
+                this.displayName,
+                this.server,
+                this.entity,
+                true,
+                this.callback,
+                this.anchor
             );
     }
 
     public CommandSourceStack withPermissions(int i) {
         return i == this.permissions
             ? this
-            : new CommandSourceStack(this.source, this.pos, this.world, i, this.name, this.displayName, this.server, this.entity, this.silent, this.callback);
+            : new CommandSourceStack(
+                this.source,
+                this.pos,
+                this.rotation,
+                this.world,
+                i,
+                this.name,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.callback,
+                this.anchor
+            );
     }
 
     public CommandSourceStack withMaxPermissions(int i) {
         return i <= this.permissions
             ? this
-            : new CommandSourceStack(this.source, this.pos, this.world, i, this.name, this.displayName, this.server, this.entity, this.silent, this.callback);
+            : new CommandSourceStack(
+                this.source,
+                this.pos,
+                this.rotation,
+                this.world,
+                i,
+                this.name,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.callback,
+                this.anchor
+            );
+    }
+
+    public CommandSourceStack withAnchor(AnchorArgument.Anchor anchor) {
+        return anchor == this.anchor
+            ? this
+            : new CommandSourceStack(
+                this.source,
+                this.pos,
+                this.rotation,
+                this.world,
+                this.permissions,
+                this.name,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.callback,
+                anchor
+            );
+    }
+
+    public CommandSourceStack withWorld(ServerWorld serverWorld) {
+        return serverWorld == this.world
+            ? this
+            : new CommandSourceStack(
+                this.source,
+                this.pos,
+                this.rotation,
+                serverWorld,
+                this.permissions,
+                this.name,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.callback,
+                this.anchor
+            );
+    }
+
+    public CommandSourceStack withFacing(Entity entity, AnchorArgument.Anchor anchor) throws CommandSyntaxException {
+        return this.withFacing(anchor.apply(entity));
+    }
+
+    public CommandSourceStack withFacing(Vec3d vec3d) throws CommandSyntaxException {
+        Vec3d vec3d2 = this.anchor.apply(this);
+        double d = vec3d.x - vec3d2.x;
+        double e = vec3d.y - vec3d2.y;
+        double f = vec3d.z - vec3d2.z;
+        double g = MathHelper.sqrt(d * d + f * f);
+        float h = MathHelper.wrapDegrees((float)(-(MathHelper.fastAtan2(e, g) * 180.0F / (float)Math.PI)));
+        float i = MathHelper.wrapDegrees((float)(MathHelper.fastAtan2(f, d) * 180.0F / (float)Math.PI) - 90.0F);
+        return this.withRotation(new Vec2f(h, i));
     }
 
     public Text getDisplayName() {
@@ -172,8 +328,16 @@ public class CommandSourceStack implements SuggestionProvider {
         }
     }
 
+    public Vec2f getRotation() {
+        return this.rotation;
+    }
+
     public MinecraftServer getServer() {
         return this.server;
+    }
+
+    public AnchorArgument.Anchor getAnchor() {
+        return this.anchor;
     }
 
     public void sendSuccess(Text text, boolean bl) {
@@ -205,6 +369,7 @@ public class CommandSourceStack implements SuggestionProvider {
 
     public void sendFailure(Text text) {
         if (this.source.sendCommandFailure() && !this.silent) {
+            text.getStyle().setColor(Formatting.RED);
             this.source.sendMessage(text);
         }
     }

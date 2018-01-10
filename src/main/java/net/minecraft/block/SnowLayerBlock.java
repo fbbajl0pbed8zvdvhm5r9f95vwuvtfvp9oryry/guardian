@@ -13,7 +13,6 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -38,11 +37,9 @@ public class SnowLayerBlock extends Block {
         VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
     };
 
-    protected SnowLayerBlock() {
-        super(Material.SNOW_LAYER);
+    protected SnowLayerBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(LAYERS, 1));
-        this.setTicksRandomly(true);
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override

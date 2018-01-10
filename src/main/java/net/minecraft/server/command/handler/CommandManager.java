@@ -8,6 +8,7 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import java.io.File;
@@ -82,7 +83,10 @@ import net.minecraft.server.dedicated.command.StopCommand;
 import net.minecraft.server.dedicated.command.WhitelistCommand;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.integrated.command.PublishCommand;
+import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -177,8 +181,29 @@ public class CommandManager {
         } catch (CommandRuntimeException commandRuntimeException) {
             commandSourceStack.sendFailure(commandRuntimeException.getMessage());
             return 0;
+        } catch (CommandSyntaxException commandSyntaxException) {
+            commandSourceStack.sendFailure(new LiteralText(commandSyntaxException.getMessage()));
+            return 0;
         } catch (Exception exception) {
-            commandSourceStack.sendFailure(new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage()));
+            Text text = new TranslatableText("command.failed");
+            Text text2 = new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
+            if (LOGGER.isDebugEnabled()) {
+                StackTraceElement[] stackTraceElements = exception.getStackTrace();
+
+                for (int i = 0; i < Math.min(stackTraceElements.length, 3); i++) {
+                    text2.append(
+                        "\n\n"
+                            + stackTraceElements[i].getMethodName()
+                            + "\n "
+                            + stackTraceElements[i].getFileName()
+                            + ":"
+                            + stackTraceElements[i].getLineNumber()
+                    );
+                }
+            }
+
+            text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2));
+            commandSourceStack.sendFailure(text);
             return 0;
         }
     }

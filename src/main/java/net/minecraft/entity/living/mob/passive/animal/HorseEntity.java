@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -56,7 +57,7 @@ public class HorseEntity extends HorseBaseEntity {
     private final String[] textures = new String[3];
 
     public HorseEntity(World world) {
-        super(world);
+        super(EntityType.HORSE, world);
     }
 
     @Override
@@ -67,8 +68,8 @@ public class HorseEntity extends HorseBaseEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        HorseBaseEntity.registerSchema(dataFixerUpper, HorseEntity.class);
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(HorseEntity.class, "ArmorItem"));
+        HorseBaseEntity.registerSchema(dataFixerUpper, "horse");
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("horse", "ArmorItem"));
     }
 
     @Override

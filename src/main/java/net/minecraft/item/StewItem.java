@@ -4,9 +4,8 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.world.World;
 
 public class StewItem extends FoodItem {
-    public StewItem(int i) {
-        super(i, false);
-        this.setMaxStackSize(1);
+    public StewItem(int i, Item.Properties properties) {
+        super(i, 0.6F, false, properties);
     }
 
     @Override

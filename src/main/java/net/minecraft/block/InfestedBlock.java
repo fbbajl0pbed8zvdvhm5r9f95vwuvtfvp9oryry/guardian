@@ -3,7 +3,6 @@ package net.minecraft.block;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Random;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.SilverfishEntity;
 import net.minecraft.item.ItemStack;
@@ -14,8 +13,8 @@ public class InfestedBlock extends Block {
     private final Block host;
     private static final Map<Block, Block> BLOCKS_BY_HOST = Maps.newIdentityHashMap();
 
-    public InfestedBlock(Block block) {
-        super(Material.CLAY);
+    public InfestedBlock(Block block, Block.Properties properties) {
+        super(properties);
         this.host = block;
         BLOCKS_BY_HOST.put(block, this);
     }

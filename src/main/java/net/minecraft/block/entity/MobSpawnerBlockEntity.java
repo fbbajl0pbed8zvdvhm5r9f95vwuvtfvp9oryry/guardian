@@ -45,11 +45,15 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
         }
     };
 
+    public MobSpawnerBlockEntity() {
+        super(BlockEntityType.MOB_SPAWNER);
+    }
+
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
         dataFixerUpper.register(References.BLOCK_ENTITY, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if (BlockEntity.getKey(MobSpawnerBlockEntity.class).equals(new Identifier(nbtCompound.getString("id").toLowerCase(Locale.ROOT)))) {
+                if ("minecraft:mob_spawner".equals(new Identifier(nbtCompound.getString("id").toLowerCase(Locale.ROOT)))) {
                     if (nbtCompound.contains("SpawnPotentials", 9)) {
                         NbtList nbtList = nbtCompound.getList("SpawnPotentials", 10);
 

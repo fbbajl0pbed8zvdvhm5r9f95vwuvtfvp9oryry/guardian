@@ -2,8 +2,7 @@ package net.minecraft.world.biome;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.BlockStateStorage;
@@ -26,8 +25,8 @@ public class TaigaBiome extends Biome {
     public TaigaBiome(TaigaBiome.Variant variant, Biome.Settings settings) {
         super(settings);
         this.variant = variant;
-        this.passiveEntries.add(new Biome.SpawnEntry(WolfEntity.class, 8, 4, 4));
-        this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 4, 2, 3));
+        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.WOLF, 8, 4, 4));
+        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.RABBIT, 4, 2, 3));
         this.decorator.treeAttempts = 10;
         if (variant != TaigaBiome.Variant.MEGA && variant != TaigaBiome.Variant.MEGA_SPRUCE) {
             this.decorator.grassAttempts = 1;

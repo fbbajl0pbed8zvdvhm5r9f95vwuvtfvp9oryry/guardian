@@ -73,9 +73,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         return f + h * i;
     }
 
-    public void glTranslate() {
-    }
-
     public void render(T livingEntity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();

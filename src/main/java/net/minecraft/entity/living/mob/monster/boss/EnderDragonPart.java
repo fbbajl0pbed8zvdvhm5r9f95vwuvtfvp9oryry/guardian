@@ -9,7 +9,7 @@ public class EnderDragonPart extends Entity {
     public final String name;
 
     public EnderDragonPart(EnderDragon enderDragon, String string, float f, float g) {
-        super(enderDragon.getWorld());
+        super(enderDragon.getType(), enderDragon.getWorld());
         this.setSize(f, g);
         this.dragon = enderDragon;
         this.name = string;

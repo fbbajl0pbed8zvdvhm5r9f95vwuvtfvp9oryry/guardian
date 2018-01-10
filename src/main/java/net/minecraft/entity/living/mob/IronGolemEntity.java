@@ -1,12 +1,13 @@
 package net.minecraft.entity.living.mob;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.GoToEntityTargetGoal;
 import net.minecraft.entity.ai.goal.IronGolemLookGoal;
@@ -49,7 +50,7 @@ public class IronGolemEntity extends GolemEntity {
     private int lookingAtVillagerTicksLeft;
 
     public IronGolemEntity(World world) {
-        super(world);
+        super(EntityType.IRON_GOLEM, world);
         this.setSize(1.4F, 2.7F);
     }
 
@@ -66,8 +67,8 @@ public class IronGolemEntity extends GolemEntity {
         this.targetSelector.addGoal(1, new TrackIronGolemTargetGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, MobEntity.class, 10, false, true, new Predicate<MobEntity>() {
-            public boolean apply(@Nullable MobEntity mobEntity) {
-                return mobEntity != null && Monster.VISIBLE_MONSTER_FILTER.apply(mobEntity) && !(mobEntity instanceof CreeperEntity);
+            public boolean test(@Nullable MobEntity mobEntity) {
+                return mobEntity != null && Monster.VISIBLE_MONSTER_FILTER.test(mobEntity) && !(mobEntity instanceof CreeperEntity);
             }
         }));
     }
@@ -157,7 +158,7 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, IronGolemEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "villager_golem");
     }
 
     @Override

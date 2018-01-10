@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.DyeableArmorItem;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
@@ -25,7 +25,7 @@ public class ItemColors {
         itemColors.register(new ItemColor() {
             @Override
             public int getColor(ItemStack itemStack, int i) {
-                return i > 0 ? -1 : ((ArmorItem)itemStack.getItem()).getColor(itemStack);
+                return i > 0 ? -1 : ((DyeableArmorItem)itemStack.getItem()).getColor(itemStack);
             }
         }, Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
         itemColors.register(new ItemColor() {

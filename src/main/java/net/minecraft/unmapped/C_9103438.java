@@ -8,8 +8,8 @@ import net.minecraft.util.datafix.fixes.EntityNbtKeyFix;
 public class C_9103438 extends EntityNbtKeyFix {
     private final String[] f_9763610;
 
-    public C_9103438(Class<?> class_, String... strings) {
-        super(class_);
+    public C_9103438(String string, String... strings) {
+        super(string);
         this.f_9763610 = strings;
     }
 

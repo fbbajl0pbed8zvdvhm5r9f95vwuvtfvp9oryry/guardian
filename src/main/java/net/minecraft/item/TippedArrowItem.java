@@ -15,6 +15,10 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.world.World;
 
 public class TippedArrowItem extends ArrowItem {
+    public TippedArrowItem(Item.Properties properties) {
+        super(properties);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public ItemStack defaultItem() {

@@ -15,8 +15,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class ArmorStandItem extends Item {
-    public ArmorStandItem() {
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    public ArmorStandItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

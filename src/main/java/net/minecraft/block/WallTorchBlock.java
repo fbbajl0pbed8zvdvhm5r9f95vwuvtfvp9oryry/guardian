@@ -34,9 +34,14 @@ public class WallTorchBlock extends TorchBlock {
         )
     );
 
-    protected WallTorchBlock() {
+    protected WallTorchBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
-        this.setCreativeModeTab(null);
+    }
+
+    @Override
+    public String getTranslationKey() {
+        return this.asItem().getTranslationKey();
     }
 
     @Override

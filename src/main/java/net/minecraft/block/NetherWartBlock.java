@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -24,11 +22,9 @@ public class NetherWartBlock extends PlantBlock {
         VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.875, 1.0)
     };
 
-    protected NetherWartBlock() {
-        super(Material.PLANT, MapColor.RED);
+    protected NetherWartBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
-        this.setTicksRandomly(true);
-        this.setCreativeModeTab(null);
     }
 
     @Override

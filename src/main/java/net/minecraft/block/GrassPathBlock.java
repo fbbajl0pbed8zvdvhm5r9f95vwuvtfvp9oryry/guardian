@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockPlaceContext;
@@ -13,8 +12,8 @@ import net.minecraft.world.WorldView;
 public class GrassPathBlock extends Block {
     protected static final VoxelShape SHAPE = FarmlandBlock.SHAPE;
 
-    protected GrassPathBlock() {
-        super(Material.DIRT);
+    protected GrassPathBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

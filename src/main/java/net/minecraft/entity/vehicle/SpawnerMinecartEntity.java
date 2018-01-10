@@ -1,13 +1,12 @@
 package net.minecraft.entity.vehicle;
 
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entities;
+import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.datafix.DataFixer;
@@ -36,21 +35,21 @@ public class SpawnerMinecartEntity extends MinecartEntity {
     };
 
     public SpawnerMinecartEntity(World world) {
-        super(world);
+        super(EntityType.SPAWNER_MINECART, world);
     }
 
     public SpawnerMinecartEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+        super(EntityType.SPAWNER_MINECART, world, d, e, f);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        registerSchema(dataFixerUpper, SpawnerMinecartEntity.class);
+        registerSchema(dataFixerUpper, "spawner_minecart");
         dataFixerUpper.register(References.ENTITY, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
                 String string = nbtCompound.getString("id");
-                if (Entities.getId(SpawnerMinecartEntity.class).equals(new Identifier(string))) {
-                    nbtCompound.putString("id", BlockEntity.getKey(MobSpawnerBlockEntity.class).toString());
+                if (Objects.equals("minecraft:spawner_minecart", new Identifier(string).toString())) {
+                    nbtCompound.putString("id", "minecraft:mob_spawner");
                     dataFixer.run(References.BLOCK_ENTITY, nbtCompound, i);
                     nbtCompound.putString("id", string);
                 }

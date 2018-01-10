@@ -1,11 +1,12 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -36,18 +37,18 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 public class VindicatorEntity extends IllagerEntity {
     private boolean isJohnny;
     private static final Predicate<Entity> JOHNNY_SELECTOR = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
+        public boolean test(@Nullable Entity entity) {
             return entity instanceof LivingEntity && ((LivingEntity)entity).canAttack();
         }
     };
 
     public VindicatorEntity(World world) {
-        super(world);
+        super(EntityType.VINDICATION_ILLAGER, world);
         this.setSize(0.6F, 1.95F);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, VindicatorEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "vindication_illager");
     }
 
     @Override

@@ -14,11 +14,15 @@ import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.IdentifierException;
 import net.minecraft.resource.ResourceNotFoundException;
 import net.minecraft.util.Utils;
 import org.apache.commons.io.filefilter.DirectoryFileFilter;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class DirectoryPack extends CustomPack {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final boolean IS_WINDOWS = Utils.getOS() == Utils.OperatingSystem.WINDOWS;
     private static final CharMatcher BACKSLASH_MATCHER = CharMatcher.is('\\');
 
@@ -107,7 +111,11 @@ public class DirectoryPack extends CustomPack {
                         this.collectResources(file2, i - 1, string, list, string2 + file2.getName() + "/", predicate);
                     }
                 } else if (!file2.getName().endsWith(".mcmeta") && predicate.test(file2.getName())) {
-                    list.add(new Identifier(string, string2 + file2.getName()));
+                    try {
+                        list.add(new Identifier(string, string2 + file2.getName()));
+                    } catch (IdentifierException identifierException) {
+                        LOGGER.error(identifierException.getMessage());
+                    }
                 }
             }
         }

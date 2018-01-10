@@ -11,9 +11,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class SnowballItem extends Item {
-    public SnowballItem() {
-        this.maxStackSize = 16;
-        this.setCreativeModeTab(CreativeModeTab.MISC);
+    public SnowballItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

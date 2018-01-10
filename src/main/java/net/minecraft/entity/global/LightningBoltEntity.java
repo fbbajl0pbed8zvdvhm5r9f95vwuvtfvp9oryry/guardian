@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -19,7 +20,7 @@ public class LightningBoltEntity extends GlobalEntity {
     private final boolean trap;
 
     public LightningBoltEntity(World world, double d, double e, double f, boolean bl) {
-        super(world);
+        super(EntityType.LIGHTNING_BOLT, world);
         this.setPositionAndAngles(d, e, f, 0.0F, 0.0F);
         this.stage = 2;
         this.seed = this.random.nextLong();

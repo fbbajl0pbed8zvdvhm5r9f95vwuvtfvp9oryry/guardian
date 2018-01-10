@@ -14,6 +14,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.control.BodyControl;
@@ -92,8 +93,8 @@ public abstract class MobEntity extends LivingEntity {
     private Entity leashHolder;
     private NbtCompound leashNbt;
 
-    public MobEntity(World world) {
-        super(world);
+    protected MobEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.goalSelector = new GoalSelector(world != null && world.profiler != null ? world.profiler : null);
         this.targetSelector = new GoalSelector(world != null && world.profiler != null ? world.profiler : null);
         this.lookControl = new LookControl(this);
@@ -312,8 +313,8 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, Class<?> class_) {
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(class_, "ArmorItems", "HandItems"));
+    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
+        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(string, "ArmorItems", "HandItems"));
     }
 
     @Override
@@ -534,10 +535,10 @@ public abstract class MobEntity extends LivingEntity {
                 && !EnchantmentHelper.getBindingCurseLevel(itemStack2)) {
                 ArmorItem armorItem = (ArmorItem)itemStack.getItem();
                 ArmorItem armorItem2 = (ArmorItem)itemStack2.getItem();
-                if (armorItem.protection == armorItem2.protection) {
+                if (armorItem.getProtection() == armorItem2.getProtection()) {
                     bl = itemStack.getDamage() > itemStack2.getDamage() || itemStack.hasNbt() && !itemStack2.hasNbt();
                 } else {
-                    bl = armorItem.protection > armorItem2.protection;
+                    bl = armorItem.getProtection() > armorItem2.getProtection();
                 }
             } else {
                 bl = false;
@@ -823,7 +824,7 @@ public abstract class MobEntity extends LivingEntity {
         Item item = itemStack.getItem();
         if (item != Blocks.CARVED_PUMPKIN.asItem() && (!(item instanceof BlockItem) || !(((BlockItem)item).getBlock() instanceof SkullBlock))) {
             if (item instanceof ArmorItem) {
-                return ((ArmorItem)item).slot;
+                return ((ArmorItem)item).getSlot();
             } else if (item == Items.ELYTRA) {
                 return EquipmentSlot.CHEST;
             } else {

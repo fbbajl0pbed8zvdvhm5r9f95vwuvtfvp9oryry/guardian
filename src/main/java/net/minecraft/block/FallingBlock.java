@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.FallingBlockEntity;
@@ -16,8 +15,8 @@ import net.minecraft.world.World;
 public class FallingBlock extends Block {
     public static boolean fallImmediately;
 
-    public FallingBlock(Material material, MapColor mapColor) {
-        super(material, mapColor);
+    public FallingBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

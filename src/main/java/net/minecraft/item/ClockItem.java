@@ -10,7 +10,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ClockItem extends Item {
-    public ClockItem() {
+    public ClockItem(Item.Properties properties) {
+        super(properties);
         this.addProperty(new Identifier("time"), new ItemProperty() {
             @Environment(EnvType.CLIENT)
             double rotation;

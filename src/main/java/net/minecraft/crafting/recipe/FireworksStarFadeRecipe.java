@@ -30,7 +30,7 @@ public class FireworksStarFadeRecipe extends CustomRecipe {
                 if (itemStack.getItem() instanceof DyeItem) {
                     bl = true;
                 } else {
-                    if (!FIREWORKS_CHARGE.apply(itemStack)) {
+                    if (!FIREWORKS_CHARGE.test(itemStack)) {
                         return false;
                     }
 
@@ -56,7 +56,7 @@ public class FireworksStarFadeRecipe extends CustomRecipe {
             Item item = itemStack2.getItem();
             if (item instanceof DyeItem) {
                 list.add(((DyeItem)item).getColor().getFireworkColor());
-            } else if (FIREWORKS_CHARGE.apply(itemStack2)) {
+            } else if (FIREWORKS_CHARGE.test(itemStack2)) {
                 itemStack = itemStack2.copy();
                 itemStack.setSize(1);
             }

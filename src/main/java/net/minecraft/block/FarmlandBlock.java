@@ -23,10 +23,9 @@ public class FarmlandBlock extends Block {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.9375, 1.0);
     protected static final Box SHAPE_ABOVE = new Box(0.0, 0.9375, 0.0, 1.0, 1.0, 1.0);
 
-    protected FarmlandBlock() {
-        super(Material.DIRT);
+    protected FarmlandBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(MOISTURE, 0));
-        this.setTicksRandomly(true);
     }
 
     @Override

@@ -11,6 +11,10 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class SplashPotionItem extends PotionItem {
+    public SplashPotionItem(Item.Properties properties) {
+        super(properties);
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);

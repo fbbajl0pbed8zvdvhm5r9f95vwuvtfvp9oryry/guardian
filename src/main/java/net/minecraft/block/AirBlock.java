@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -12,8 +11,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class AirBlock extends Block {
-    protected AirBlock() {
-        super(Material.AIR, Material.AIR.getColor(), false);
+    protected AirBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

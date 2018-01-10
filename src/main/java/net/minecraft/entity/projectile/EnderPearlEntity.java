@@ -7,6 +7,7 @@ import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
@@ -21,17 +22,17 @@ public class EnderPearlEntity extends ThrownEntity {
     private LivingEntity owner;
 
     public EnderPearlEntity(World world) {
-        super(world);
+        super(EntityType.ENDER_PEARL, world);
     }
 
     public EnderPearlEntity(World world, LivingEntity livingEntity) {
-        super(world, livingEntity);
+        super(EntityType.ENDER_PEARL, livingEntity, world);
         this.owner = livingEntity;
     }
 
     @Environment(EnvType.CLIENT)
     public EnderPearlEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+        super(EntityType.ENDER_PEARL, d, e, f, world);
     }
 
     @Override

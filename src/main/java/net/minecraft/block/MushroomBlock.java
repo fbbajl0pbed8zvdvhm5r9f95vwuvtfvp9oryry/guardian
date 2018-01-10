@@ -3,8 +3,6 @@ package net.minecraft.block;
 import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -26,8 +24,8 @@ public class MushroomBlock extends Block {
     @Nullable
     private final Block plant;
 
-    public MushroomBlock(Material material, MapColor mapColor, @Nullable Block block) {
-        super(material, mapColor);
+    public MushroomBlock(@Nullable Block block, Block.Properties properties) {
+        super(properties);
         this.plant = block;
         this.setDefaultState(this.stateDefinition.any().set(NORTH, true).set(EAST, true).set(SOUTH, true).set(WEST, true).set(UP, true).set(DOWN, true));
     }

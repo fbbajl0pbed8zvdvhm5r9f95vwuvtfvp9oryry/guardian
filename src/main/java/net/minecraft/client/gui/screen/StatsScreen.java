@@ -23,8 +23,7 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
-import net.minecraft.entity.Entities;
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -38,6 +37,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen implements StatsListener {
@@ -179,15 +179,15 @@ public class StatsScreen extends Screen implements StatsListener {
 
     @Environment(EnvType.CLIENT)
     class EntityStatsListWidget extends ListWidget {
-        private final List<Class<? extends Entity>> entries = Lists.newArrayList();
+        private final List<EntityType<?>> entries = Lists.newArrayList();
 
         public EntityStatsListWidget(Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, StatsScreen.this.textRenderer.fontHeight * 4);
             this.setRenderSelectionHighlight(false);
 
-            for (Class<? extends Entity> class_ : Entities.REGISTRY) {
-                if (StatsScreen.this.stats.get(Stats.KILLED.get(class_)) > 0 || StatsScreen.this.stats.get(Stats.KILLED_BY.get(class_)) > 0) {
-                    this.entries.add(class_);
+            for (EntityType<?> entityType : EntityType.REGISTRY) {
+                if (StatsScreen.this.stats.get(Stats.KILLED.get(entityType)) > 0 || StatsScreen.this.stats.get(Stats.KILLED_BY.get(entityType)) > 0) {
+                    this.entries.add(entityType);
                 }
             }
         }
@@ -214,10 +214,10 @@ public class StatsScreen extends Screen implements StatsListener {
 
         @Override
         protected void renderEntry(int i, int j, int k, int l, int m, int n, float f) {
-            Class<? extends Entity> class_ = this.entries.get(i);
-            String string = I18n.translate("entity." + Entities.getName(Entities.getId(class_)) + ".name");
-            int o = StatsScreen.this.stats.get(Stats.KILLED.get(class_));
-            int p = StatsScreen.this.stats.get(Stats.KILLED_BY.get(class_));
+            EntityType<?> entityType = this.entries.get(i);
+            String string = I18n.translate(Utils.makeTranslationKey("entity", EntityType.getKey(entityType)));
+            int o = StatsScreen.this.stats.get(Stats.KILLED.get(entityType));
+            int p = StatsScreen.this.stats.get(Stats.KILLED_BY.get(entityType));
             this.drawString(StatsScreen.this.textRenderer, string, j + 2 - 10, k + 1, 16777215);
             this.drawString(
                 StatsScreen.this.textRenderer, this.m_2063615(string, o), j + 2, k + 1 + StatsScreen.this.textRenderer.fontHeight, o == 0 ? 6316128 : 9474192

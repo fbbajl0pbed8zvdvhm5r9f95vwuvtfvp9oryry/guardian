@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -18,12 +19,12 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class MagmaCubeEntity extends SlimeEntity {
     public MagmaCubeEntity(World world) {
-        super(world);
+        super(EntityType.MAGMA_CUBE, world);
         this.immuneToFire = true;
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, MagmaCubeEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "magma_cube");
     }
 
     @Override
@@ -64,11 +65,6 @@ public class MagmaCubeEntity extends SlimeEntity {
     @Override
     protected ParticleOptions getParticleType() {
         return ParticleTypes.FLAME;
-    }
-
-    @Override
-    protected SlimeEntity getInstance() {
-        return new MagmaCubeEntity(this.world);
     }
 
     @Nullable

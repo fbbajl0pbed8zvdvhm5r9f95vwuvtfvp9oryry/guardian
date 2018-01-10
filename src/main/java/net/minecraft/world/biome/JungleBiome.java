@@ -4,9 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -36,11 +34,11 @@ public class JungleBiome extends Biome {
         this.decorator.grassAttempts = 25;
         this.decorator.flowerAttempts = 4;
         if (!bl) {
-            this.monsterEntries.add(new Biome.SpawnEntry(OcelotEntity.class, 2, 1, 1));
+            this.monsterEntries.add(new Biome.SpawnEntry(EntityType.OCELOT, 2, 1, 1));
         }
 
-        this.passiveEntries.add(new Biome.SpawnEntry(ParrotEntity.class, 40, 1, 2));
-        this.passiveEntries.add(new Biome.SpawnEntry(ChickenEntity.class, 10, 4, 4));
+        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.PARROT, 40, 1, 2));
+        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.CHICKEN, 10, 4, 4));
     }
 
     @Override

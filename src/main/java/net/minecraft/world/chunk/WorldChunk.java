@@ -1,6 +1,5 @@
 package net.minecraft.world.chunk;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import java.util.Arrays;
@@ -8,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -676,7 +676,7 @@ public class WorldChunk {
             if (!this.entities[k].isEmpty()) {
                 for (Entity entity2 : this.entities[k]) {
                     if (entity2.getShape().intersects(box) && entity2 != entity) {
-                        if (predicate == null || predicate.apply(entity2)) {
+                        if (predicate == null || predicate.test(entity2)) {
                             list.add(entity2);
                         }
 
@@ -684,7 +684,7 @@ public class WorldChunk {
                         if (entitys != null) {
                             for (Entity entity3 : entitys) {
                                 entity2 = entity3;
-                                if (entity2 != entity && entity2.getShape().intersects(box) && (predicate == null || predicate.apply(entity2))) {
+                                if (entity2 != entity && entity2.getShape().intersects(box) && (predicate == null || predicate.test(entity2))) {
                                     list.add(entity2);
                                 }
                             }
@@ -695,7 +695,7 @@ public class WorldChunk {
         }
     }
 
-    public <T extends Entity> void getEntitiesOfType(Class<? extends T> class_, Box box, List<T> list, Predicate<? super T> predicate) {
+    public <T extends Entity> void getEntitiesOfType(Class<? extends T> class_, Box box, List<T> list, @Nullable Predicate<? super T> predicate) {
         int i = MathHelper.floor((box.minY - 2.0) / 16.0);
         int j = MathHelper.floor((box.maxY + 2.0) / 16.0);
         i = MathHelper.clamp(i, 0, this.entities.length - 1);
@@ -703,7 +703,7 @@ public class WorldChunk {
 
         for (int k = i; k <= j; k++) {
             for (T entity : this.entities[k].find(class_)) {
-                if (entity.getShape().intersects(box) && (predicate == null || predicate.apply(entity))) {
+                if (entity.getShape().intersects(box) && (predicate == null || predicate.test(entity))) {
                     list.add(entity);
                 }
             }

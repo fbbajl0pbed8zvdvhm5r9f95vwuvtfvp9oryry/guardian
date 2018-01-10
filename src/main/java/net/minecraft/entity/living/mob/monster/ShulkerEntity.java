@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.monster;
 
-import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,6 +12,7 @@ import net.minecraft.block.PistonHeadBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.control.BodyControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -62,7 +62,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     private int teleportLerpTimer;
 
     public ShulkerEntity(World world) {
-        super(world);
+        super(EntityType.SHULKER, world);
         this.setSize(1.0F, 1.0F);
         this.lastBodyYaw = 180.0F;
         this.bodyYaw = 180.0F;
@@ -147,7 +147,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, ShulkerEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "shulker");
     }
 
     @Override
@@ -634,11 +634,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
     static class TargetOtherTeamGoal extends ActiveTargetGoal<LivingEntity> {
         public TargetOtherTeamGoal(ShulkerEntity shulkerEntity) {
-            super(shulkerEntity, LivingEntity.class, 10, true, false, new Predicate<LivingEntity>() {
-                public boolean apply(@Nullable LivingEntity livingEntity) {
-                    return livingEntity instanceof Monster;
-                }
-            });
+            super(shulkerEntity, LivingEntity.class, 10, true, false, livingEntity -> livingEntity instanceof Monster);
         }
 
         @Override

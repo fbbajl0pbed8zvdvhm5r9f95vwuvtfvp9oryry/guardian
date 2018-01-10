@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -60,8 +61,8 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
         }
     };
 
-    public AbstractSkeletonEntity(World world) {
-        super(world);
+    protected AbstractSkeletonEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.setSize(0.6F, 1.99F);
         this.updateAttackType();
     }

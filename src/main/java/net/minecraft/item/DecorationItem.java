@@ -13,9 +13,9 @@ import net.minecraft.world.World;
 public class DecorationItem extends Item {
     private final Class<? extends DecorationEntity> type;
 
-    public DecorationItem(Class<? extends DecorationEntity> class_) {
+    public DecorationItem(Class<? extends DecorationEntity> class_, Item.Properties properties) {
+        super(properties);
         this.type = class_;
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override

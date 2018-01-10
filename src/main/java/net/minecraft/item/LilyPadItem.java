@@ -19,8 +19,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class LilyPadItem extends BlockItem {
-    public LilyPadItem(Block block) {
-        super(block);
+    public LilyPadItem(Block block, Item.Properties properties) {
+        super(block, properties);
     }
 
     @Override

@@ -1,11 +1,12 @@
 package net.minecraft.entity.living.mob.monster.illager;
 
-import com.google.common.base.Predicate;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
@@ -37,7 +38,7 @@ public class EvokerEntity extends IllagerSpellcaster {
     private SheepEntity targetSheep;
 
     public EvokerEntity(World world) {
-        super(world);
+        super(EntityType.EVOCATION_ILLAGER, world);
         this.setSize(0.6F, 1.95F);
         this.xpDrop = 10;
     }
@@ -74,7 +75,7 @@ public class EvokerEntity extends IllagerSpellcaster {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, EvokerEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "evocation_illager");
     }
 
     @Override
@@ -292,11 +293,7 @@ public class EvokerEntity extends IllagerSpellcaster {
     }
 
     public class WololoSpellGoal extends IllagerSpellcaster.SpellGoal {
-        final Predicate<SheepEntity> isValidTargetSheep = new Predicate<SheepEntity>() {
-            public boolean apply(SheepEntity sheepEntity) {
-                return sheepEntity.getColor() == DyeColor.BLUE;
-            }
-        };
+        final Predicate<SheepEntity> isValidTargetSheep = sheepEntity -> sheepEntity.getColor() == DyeColor.BLUE;
 
         @Override
         public boolean canStart() {

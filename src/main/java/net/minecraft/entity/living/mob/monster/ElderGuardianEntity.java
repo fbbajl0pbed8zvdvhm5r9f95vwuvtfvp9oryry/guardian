@@ -1,10 +1,11 @@
 package net.minecraft.entity.living.mob.monster;
 
-import com.google.common.base.Predicate;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
@@ -23,7 +24,7 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ElderGuardianEntity extends GuardianEntity {
     public ElderGuardianEntity(World world) {
-        super(world);
+        super(EntityType.ELDER_GUARDIAN, world);
         this.setSize(this.width * 2.35F, this.height * 2.35F);
         this.setPersistent();
         if (this.wanderGoal != null) {
@@ -40,7 +41,7 @@ public class ElderGuardianEntity extends GuardianEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, ElderGuardianEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "elder_guardian");
     }
 
     @Nullable
@@ -87,7 +88,7 @@ public class ElderGuardianEntity extends GuardianEntity {
         if ((this.ticks + this.getNetworkId()) % 1200 == 0) {
             StatusEffect statusEffect = StatusEffects.MINING_FATIGUE;
             List<ServerPlayerEntity> list = this.world.getPlayers(ServerPlayerEntity.class, new Predicate<ServerPlayerEntity>() {
-                public boolean apply(@Nullable ServerPlayerEntity serverPlayerEntity) {
+                public boolean test(@Nullable ServerPlayerEntity serverPlayerEntity) {
                     return ElderGuardianEntity.this.squaredDistanceTo(serverPlayerEntity) < 2500.0 && serverPlayerEntity.interactionManager.isSurvival();
                 }
             });

@@ -10,8 +10,7 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entities;
-import net.minecraft.entity.living.mob.monster.BlazeEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -161,7 +160,7 @@ public class FortressPieces {
                     world.setBlockState(blockPos, Blocks.MOB_SPAWNER.defaultState(), 2);
                     BlockEntity blockEntity = world.getBlockEntity(blockPos);
                     if (blockEntity instanceof MobSpawnerBlockEntity) {
-                        ((MobSpawnerBlockEntity)blockEntity).getSpawner().setEntityId(Entities.getId(BlazeEntity.class));
+                        ((MobSpawnerBlockEntity)blockEntity).getSpawner().setEntityId(EntityType.BLAZE);
                     }
                 }
             }

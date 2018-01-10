@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
@@ -16,12 +14,8 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
     private final int weight;
 
-    protected WeightedPressurePlateBlock(Material material, int i) {
-        this(material, i, material.getColor());
-    }
-
-    protected WeightedPressurePlateBlock(Material material, int i, MapColor mapColor) {
-        super(material, mapColor);
+    protected WeightedPressurePlateBlock(int i, Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(POWER, 0));
         this.weight = i;
     }

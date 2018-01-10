@@ -107,7 +107,7 @@ public final class NaturalSpawner {
                                             && isValidSpawnPos(SpawnPlacement.getEnvironment(spawnEntry.type), serverWorld, mutable)) {
                                             MobEntity mobEntity;
                                             try {
-                                                mobEntity = spawnEntry.type.getConstructor(World.class).newInstance(serverWorld);
+                                                mobEntity = spawnEntry.type.create(serverWorld);
                                             } catch (Exception exception) {
                                                 exception.printStackTrace();
                                                 return o;
@@ -203,7 +203,7 @@ public final class NaturalSpawner {
                         if (isValidSpawnPos(MobEntity.SpawnEnvironment.ON_GROUND, world, blockPos)) {
                             MobEntity mobEntity;
                             try {
-                                mobEntity = spawnEntry.type.getConstructor(World.class).newInstance(world);
+                                mobEntity = spawnEntry.type.create(world);
                             } catch (Exception exception) {
                                 exception.printStackTrace();
                                 continue;

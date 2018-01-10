@@ -9,9 +9,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SignItem extends WheatSeedsItem {
-    public SignItem() {
-        super(Blocks.STANDING_SIGN, Blocks.WALL_SIGN);
-        this.maxStackSize = 16;
+    public SignItem(Item.Properties properties) {
+        super(Blocks.STANDING_SIGN, Blocks.WALL_SIGN, properties);
     }
 
     @Override

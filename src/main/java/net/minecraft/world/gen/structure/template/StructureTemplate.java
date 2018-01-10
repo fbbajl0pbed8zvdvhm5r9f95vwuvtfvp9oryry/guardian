@@ -1,6 +1,5 @@
 package net.minecraft.world.gen.structure.template;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.Iterator;
@@ -15,8 +14,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
@@ -100,11 +99,7 @@ public class StructureTemplate {
     }
 
     private void fillEntities(World world, BlockPos blockPos, BlockPos blockPos2) {
-        List<Entity> list = world.getEntitiesOfType(Entity.class, new Box(blockPos, blockPos2), new Predicate<Entity>() {
-            public boolean apply(@Nullable Entity entity) {
-                return !(entity instanceof PlayerEntity);
-            }
-        });
+        List<Entity> list = world.getEntitiesOfType(Entity.class, new Box(blockPos, blockPos2), entityx -> !(entityx instanceof PlayerEntity));
         this.entities.clear();
 
         for (Entity entity : list) {
@@ -250,7 +245,7 @@ public class StructureTemplate {
 
                 Entity entity;
                 try {
-                    entity = Entities.create(nbtCompound, world);
+                    entity = EntityType.create(nbtCompound, world);
                 } catch (Exception exception) {
                     entity = null;
                 }
@@ -436,7 +431,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList2);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1459);
+        nbtCompound.putInt("DataVersion", 1461);
         return nbtCompound;
     }
 

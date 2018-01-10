@@ -33,6 +33,10 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
     private BlockPos exitPos;
     private boolean exactTeleport;
 
+    public EndGatewayBlockEntity() {
+        super(BlockEntityType.END_GATEWAY);
+    }
+
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);

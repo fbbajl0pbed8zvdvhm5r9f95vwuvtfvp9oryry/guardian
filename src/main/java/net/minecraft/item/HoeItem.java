@@ -4,8 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -21,9 +19,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
-public class HoeItem extends Item {
+public class HoeItem extends ToolItem {
     private final float attackSpeed;
-    protected Item.Tier tier;
     protected static final Map<Block, BlockState> TILLABLE_BLOCKS = Maps.newHashMap(
         ImmutableMap.of(
             Blocks.GRASS_BLOCK,
@@ -37,12 +34,9 @@ public class HoeItem extends Item {
         )
     );
 
-    public HoeItem(Item.Tier tier) {
-        this.tier = tier;
-        this.maxStackSize = 1;
-        this.setMaxDamage(tier.getDurability());
-        this.setCreativeModeTab(CreativeModeTab.TOOLS);
-        this.attackSpeed = tier.getAttackDamage() + 1.0F;
+    public HoeItem(Tier tier, float f, Item.Properties properties) {
+        super(tier, properties);
+        this.attackSpeed = f;
     }
 
     @Override
@@ -74,24 +68,12 @@ public class HoeItem extends Item {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isHandheld() {
-        return true;
-    }
-
-    public String getTierName() {
-        return this.tier.toString();
-    }
-
     @Override
     public Multimap<String, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
         Multimap<String, AttributeModifier> multimap = super.getDefaultAttributeModifiers(equipmentSlot);
         if (equipmentSlot == EquipmentSlot.MAIN_HAND) {
             multimap.put(EntityAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Weapon modifier", 0.0, 0));
-            multimap.put(
-                EntityAttributes.ATTACK_SPEED.getName(), new AttributeModifier(ATTACK_SPEED_MODIFIER_UUID, "Weapon modifier", this.attackSpeed - 4.0F, 0)
-            );
+            multimap.put(EntityAttributes.ATTACK_SPEED.getName(), new AttributeModifier(ATTACK_SPEED_MODIFIER_UUID, "Weapon modifier", this.attackSpeed, 0));
         }
 
         return multimap;

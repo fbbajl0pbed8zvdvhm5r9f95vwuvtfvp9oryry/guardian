@@ -17,6 +17,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.command.argument.AnchorArgument;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -65,6 +66,7 @@ import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerCombatS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
@@ -236,7 +238,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         Entity entity = this.getVehicle();
         Entity entity2 = this.getMount();
-        if (entity2 != null && entity != this && entity.getAllUniquePassengersOfType(ServerPlayerEntity.class).size() == 1) {
+        if (entity2 != null && entity != this && entity.hasPlayerRider()) {
             NbtCompound nbtCompound3 = new NbtCompound();
             NbtCompound nbtCompound4 = new NbtCompound();
             entity.writeNbtIfNotMount(nbtCompound4);
@@ -445,7 +447,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.getScoreboard().forEachObjective(ScoreboardCriterion.DEATH_COUNT, this.getScoreboardName(), ScoreboardScore::increment);
         LivingEntity livingEntity = this.getLastAttacker();
         if (livingEntity != null) {
-            this.incrementStat(Stats.KILLED_BY.get((Class<? extends Entity>)livingEntity.getClass()));
+            this.incrementStat(Stats.KILLED_BY.get(livingEntity.getType()));
             livingEntity.takeKillScore(this, this.score, damageSource);
         }
 
@@ -923,15 +925,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void lookAt(Vec3d vec3d) {
-        super.lookAt(vec3d);
-        this.networkHandler.sendPacket(new LookAtS2CPacket(vec3d.x, vec3d.y, vec3d.z));
+    public void lookAt(AnchorArgument.Anchor anchor, Vec3d vec3d) {
+        super.lookAt(anchor, vec3d);
+        this.networkHandler.sendPacket(new LookAtS2CPacket(anchor, vec3d.x, vec3d.y, vec3d.z));
     }
 
-    public void lookAtEntity(Entity entity) {
-        Vec3d vec3d = new Vec3d(entity.x, entity.y + entity.getEyeHeight(), entity.z);
-        super.lookAt(vec3d);
-        this.networkHandler.sendPacket(new LookAtS2CPacket(entity));
+    public void lookAtEntity(AnchorArgument.Anchor anchor, Entity entity, AnchorArgument.Anchor anchor2) {
+        Vec3d vec3d = anchor2.apply(entity);
+        super.lookAt(anchor, vec3d);
+        this.networkHandler.sendPacket(new LookAtS2CPacket(anchor, entity, anchor2));
     }
 
     public void copyFrom(ServerPlayerEntity serverPlayerEntity, boolean bl) {
@@ -1200,6 +1202,39 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Nullable
     public Vec3d getEnteredNetherPos() {
         return this.enteredNetherPos;
+    }
+
+    public void teleport(ServerWorld serverWorld, double d, double e, double f, float g, float h) {
+        this.setCamera(this);
+        this.stopRiding();
+        if (serverWorld == this.world) {
+            this.networkHandler.teleport(d, e, f, g, h);
+        } else {
+            ServerWorld serverWorld2 = this.getServerWorld();
+            this.dimension = serverWorld.dimension.getType().getId();
+            this.networkHandler
+                .sendPacket(
+                    new PlayerRespawnS2CPacket(
+                        this.dimension, serverWorld2.getDifficulty(), serverWorld2.getData().getGeneratorType(), this.interactionManager.getGameMode()
+                    )
+                );
+            this.server.getPlayerManager().updatePermissions(this);
+            serverWorld2.removeEntityNow(this);
+            this.removed = false;
+            this.setPositionAndAngles(d, e, f, g, h);
+            if (this.isAlive()) {
+                serverWorld2.tickEntity(this, false);
+                serverWorld.addEntity(this);
+                serverWorld.tickEntity(this, false);
+            }
+
+            this.setWorld(serverWorld);
+            this.server.getPlayerManager().onChangedDimension(this, serverWorld2);
+            this.networkHandler.teleport(d, e, f, g, h);
+            this.interactionManager.setWorld(serverWorld);
+            this.server.getPlayerManager().sendWorldInfo(this, serverWorld);
+            this.server.getPlayerManager().sendPlayerInfo(this);
+        }
     }
 }
 

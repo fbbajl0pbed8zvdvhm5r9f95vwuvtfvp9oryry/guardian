@@ -1,8 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
-import com.google.common.base.Predicate;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
@@ -30,7 +30,7 @@ public class MobEntityPlayerTargetGoal extends Goal {
         }
 
         this.targetFilter = new Predicate<Entity>() {
-            public boolean apply(@Nullable Entity entity) {
+            public boolean test(@Nullable Entity entity) {
                 if (!(entity instanceof PlayerEntity)) {
                     return false;
                 }

@@ -4,6 +4,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.recipe.Ingredient;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -28,15 +29,15 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     private static final Ingredient ACCEPTABLE_FUEL = Ingredient.of(Items.COAL, Items.CHARCOAL);
 
     public FurnaceMinecartEntity(World world) {
-        super(world);
+        super(EntityType.FURNACE_MINECART, world);
     }
 
     public FurnaceMinecartEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+        super(EntityType.FURNACE_MINECART, world, d, e, f);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MinecartEntity.registerSchema(dataFixerUpper, FurnaceMinecartEntity.class);
+        MinecartEntity.registerSchema(dataFixerUpper, "furnace_minecart");
     }
 
     @Override
@@ -125,7 +126,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     @Override
     public boolean interact(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (ACCEPTABLE_FUEL.apply(itemStack) && this.fuel + 3600 <= 32000) {
+        if (ACCEPTABLE_FUEL.test(itemStack) && this.fuel + 3600 <= 32000) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.decrease(1);
             }

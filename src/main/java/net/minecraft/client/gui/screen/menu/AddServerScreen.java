@@ -1,7 +1,7 @@
 package net.minecraft.client.gui.screen.menu;
 
-import com.google.common.base.Predicate;
 import java.net.IDN;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -22,7 +22,7 @@ public class AddServerScreen extends Screen {
     private TextFieldWidget serverNameField;
     private ButtonWidget resourcePackButton;
     private final Predicate<String> addressFilter = new Predicate<String>() {
-        public boolean apply(@Nullable String string) {
+        public boolean test(@Nullable String string) {
             if (StringUtils.isStringEmpty(string)) {
                 return true;
             }

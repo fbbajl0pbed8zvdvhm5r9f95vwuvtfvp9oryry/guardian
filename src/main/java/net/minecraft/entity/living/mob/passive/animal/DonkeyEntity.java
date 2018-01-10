@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
 import javax.annotation.Nullable;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.resource.Identifier;
@@ -12,11 +13,11 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class DonkeyEntity extends ChestedHorseEntity {
     public DonkeyEntity(World world) {
-        super(world);
+        super(EntityType.DONKEY, world);
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        ChestedHorseEntity.registerSchema(dataFixerUpper, DonkeyEntity.class);
+        ChestedHorseEntity.registerSchema(dataFixerUpper, "donkey");
     }
 
     @Nullable

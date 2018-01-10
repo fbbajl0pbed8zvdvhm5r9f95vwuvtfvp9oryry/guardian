@@ -107,7 +107,7 @@ public abstract class Enchantment {
         }
 
         if (i != 1 || this.getMaxLevel() != 1) {
-            text.append(new TranslatableText("enchantment.level." + i));
+            text.append(" ").append(new TranslatableText("enchantment.level." + i));
         }
 
         return text;

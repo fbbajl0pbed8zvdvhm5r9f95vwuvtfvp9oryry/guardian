@@ -10,7 +10,6 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -19,11 +18,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class IceBlock extends TransparentBlock {
-    public IceBlock() {
-        super(Material.ICE);
-        this.slipperiness = 0.98F;
-        this.setTicksRandomly(true);
-        this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    public IceBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

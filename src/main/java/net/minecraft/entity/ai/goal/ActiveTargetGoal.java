@@ -1,10 +1,10 @@
 package net.minecraft.entity.ai.goal;
 
-import com.google.common.base.Function;
-import com.google.common.base.Predicate;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -44,13 +44,13 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         this.comparator = new ActiveTargetGoal.EntityDistanceComparator(pathFinderMobEntity);
         this.setControls(1);
         this.targetFilter = new Predicate<T>() {
-            public boolean apply(@Nullable T livingEntity) {
+            public boolean test(@Nullable T livingEntity) {
                 if (livingEntity == null) {
                     return false;
-                } else if (predicate != null && !predicate.apply(livingEntity)) {
+                } else if (predicate != null && !predicate.test(livingEntity)) {
                     return false;
                 } else {
-                    return !EntityFilter.NOT_SPECTATOR.apply(livingEntity) ? false : ActiveTargetGoal.this.canTarget(livingEntity, false);
+                    return !EntityFilter.NOT_SPECTATOR.test(livingEntity) ? false : ActiveTargetGoal.this.canTarget(livingEntity, false);
                 }
             }
         };

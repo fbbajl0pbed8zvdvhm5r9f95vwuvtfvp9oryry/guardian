@@ -23,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -80,6 +81,7 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
     }
 
+    @Nullable
     public V get(K object) {
         this.removeExpiredEntries();
         return this.users.get(this.getKey(object));
@@ -125,16 +127,12 @@ public class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
 
         for (K object : list) {
-            this.users.remove(object);
+            this.users.remove(this.getKey(object));
         }
     }
 
     protected StoredUserEntry<K> deserialize(JsonObject jsonObject) {
         return new StoredUserEntry<>(null, jsonObject);
-    }
-
-    protected Map<String, V> getEntries() {
-        return this.users;
     }
 
     public Collection<V> getUsers() {

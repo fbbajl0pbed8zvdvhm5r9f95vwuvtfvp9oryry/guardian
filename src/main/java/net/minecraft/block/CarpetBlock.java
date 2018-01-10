@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -14,8 +13,8 @@ public class CarpetBlock extends Block {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0);
     private final DyeColor color;
 
-    protected CarpetBlock(DyeColor dyeColor) {
-        super(Material.CARPET);
+    protected CarpetBlock(DyeColor dyeColor, Block.Properties properties) {
+        super(properties);
         this.color = dyeColor;
     }
 

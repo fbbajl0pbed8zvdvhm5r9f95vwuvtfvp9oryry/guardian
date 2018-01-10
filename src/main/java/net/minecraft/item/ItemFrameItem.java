@@ -7,8 +7,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class ItemFrameItem extends DecorationItem {
-    public ItemFrameItem() {
-        super(ItemFrameEntity.class);
+    public ItemFrameItem(Item.Properties properties) {
+        super(ItemFrameEntity.class, properties);
     }
 
     @Override

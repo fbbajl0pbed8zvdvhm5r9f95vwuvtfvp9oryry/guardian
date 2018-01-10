@@ -3,6 +3,7 @@ package net.minecraft.item;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
+import com.google.gson.JsonParseException;
 import java.text.DecimalFormat;
 import java.util.List;
 import java.util.Random;
@@ -414,7 +415,15 @@ public final class ItemStack {
 
     public Text getHoverName() {
         NbtCompound nbtCompound = this.getNbt("display");
-        return nbtCompound != null && nbtCompound.contains("Name", 8) ? Text.Serializer.fromJson(nbtCompound.getString("Name")) : this.getItem().getName(this);
+        if (nbtCompound != null && nbtCompound.contains("Name", 8)) {
+            try {
+                return Text.Serializer.fromJson(nbtCompound.getString("Name"));
+            } catch (JsonParseException jsonParseException) {
+                nbtCompound.remove("Name");
+            }
+        }
+
+        return this.getItem().getName(this);
     }
 
     public ItemStack setHoverName(@Nullable Text text) {

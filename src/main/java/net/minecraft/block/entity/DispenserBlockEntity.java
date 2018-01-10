@@ -19,6 +19,14 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     private static final Random RANDOM = new Random();
     private DefaultedList<ItemStack> inventory = DefaultedList.of(9, ItemStack.EMPTY);
 
+    protected DispenserBlockEntity(BlockEntityType<?> blockEntityType) {
+        super(blockEntityType);
+    }
+
+    public DispenserBlockEntity() {
+        this(BlockEntityType.DISPENSER);
+    }
+
     @Override
     public int getSize() {
         return 9;
@@ -67,7 +75,7 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(DispenserBlockEntity.class, "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("dispenser", "Items"));
     }
 
     @Override

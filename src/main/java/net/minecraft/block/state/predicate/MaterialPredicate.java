@@ -1,6 +1,6 @@
 package net.minecraft.block.state.predicate;
 
-import com.google.common.base.Predicate;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -8,7 +8,7 @@ import net.minecraft.block.state.BlockState;
 public class MaterialPredicate implements Predicate<BlockState> {
     private static final MaterialPredicate AIR = new MaterialPredicate(Material.AIR) {
         @Override
-        public boolean apply(@Nullable BlockState blockState) {
+        public boolean test(@Nullable BlockState blockState) {
             return blockState != null && blockState.isAir();
         }
     };
@@ -22,7 +22,7 @@ public class MaterialPredicate implements Predicate<BlockState> {
         return material == Material.AIR ? AIR : new MaterialPredicate(material);
     }
 
-    public boolean apply(@Nullable BlockState blockState) {
+    public boolean test(@Nullable BlockState blockState) {
         return blockState != null && blockState.getMaterial() == this.material;
     }
 }

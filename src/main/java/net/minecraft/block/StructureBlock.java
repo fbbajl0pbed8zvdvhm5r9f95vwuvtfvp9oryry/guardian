@@ -4,8 +4,6 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
@@ -22,9 +20,8 @@ import net.minecraft.world.World;
 public class StructureBlock extends BlockWithBlockEntity {
     public static final EnumProperty<StructureBlockEntity.Mode> MODE = EnumProperty.of("mode", StructureBlockEntity.Mode.class);
 
-    public StructureBlock() {
-        super(Material.IRON, MapColor.LIGHT_GRAY);
-        this.setDefaultState(this.stateDefinition.any());
+    protected StructureBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

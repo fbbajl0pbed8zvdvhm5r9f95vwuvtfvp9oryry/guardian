@@ -7,7 +7,6 @@ import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -42,8 +41,8 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5625, 1.0);
     private final DyeColor color;
 
-    public BedBlock(DyeColor dyeColor) {
-        super(Material.WOOL);
+    public BedBlock(DyeColor dyeColor, Block.Properties properties) {
+        super(properties);
         this.color = dyeColor;
         this.setDefaultState(this.stateDefinition.any().set(PART, BedBlock.Part.FOOT).set(OCCUPIED, false));
         this.hasBlockEntity = true;

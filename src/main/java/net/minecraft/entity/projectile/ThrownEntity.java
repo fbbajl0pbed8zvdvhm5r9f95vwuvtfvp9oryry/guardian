@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
@@ -30,18 +31,18 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     public Entity collidedEntity;
     private int collidedEntityTime;
 
-    public ThrownEntity(World world) {
-        super(world);
+    protected ThrownEntity(EntityType<?> entityType, World world) {
+        super(entityType, world);
         this.setSize(0.25F, 0.25F);
     }
 
-    public ThrownEntity(World world, double d, double e, double f) {
-        this(world);
+    protected ThrownEntity(EntityType<?> entityType, double d, double e, double f, World world) {
+        this(entityType, world);
         this.setPosition(d, e, f);
     }
 
-    public ThrownEntity(World world, LivingEntity livingEntity) {
-        this(world, livingEntity.x, livingEntity.y + livingEntity.getEyeHeight() - 0.1F, livingEntity.z);
+    protected ThrownEntity(EntityType<?> entityType, LivingEntity livingEntity, World world) {
+        this(entityType, livingEntity.x, livingEntity.y + livingEntity.getEyeHeight() - 0.1F, livingEntity.z, world);
         this.thrower = livingEntity;
         this.throwerUuid = livingEntity.getUuid();
     }

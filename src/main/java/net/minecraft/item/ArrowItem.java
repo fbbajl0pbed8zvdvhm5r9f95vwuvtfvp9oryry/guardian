@@ -6,8 +6,8 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.world.World;
 
 public class ArrowItem extends Item {
-    public ArrowItem() {
-        this.setCreativeModeTab(CreativeModeTab.COMBAT);
+    public ArrowItem(Item.Properties properties) {
+        super(properties);
     }
 
     public AbstractArrowEntity asEntity(World world, ItemStack itemStack, LivingEntity livingEntity) {

@@ -40,8 +40,12 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
     private int transferCooldown = -1;
     private long lastTickTime;
 
+    public HopperBlockEntity() {
+        super(BlockEntityType.HOPPER);
+    }
+
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix(HopperBlockEntity.class, "Items"));
+        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("hopper", "Items"));
     }
 
     @Override

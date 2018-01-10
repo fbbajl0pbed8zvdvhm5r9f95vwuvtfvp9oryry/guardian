@@ -28,8 +28,8 @@ public class LeavesBlock extends Block {
     protected static boolean culling;
     int[] decayRegion;
 
-    public LeavesBlock() {
-        super(Material.LEAVES);
+    public LeavesBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(CHECK_DECAY, true).set(DECAYABLE, true));
     }
 

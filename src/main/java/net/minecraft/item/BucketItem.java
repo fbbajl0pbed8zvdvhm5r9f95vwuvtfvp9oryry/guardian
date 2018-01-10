@@ -24,10 +24,9 @@ import net.minecraft.world.World;
 public class BucketItem extends Item {
     private final Block liquid;
 
-    public BucketItem(Block block) {
-        this.maxStackSize = 1;
+    public BucketItem(Block block, Item.Properties properties) {
+        super(properties);
         this.liquid = block;
-        this.setCreativeModeTab(CreativeModeTab.MISC);
     }
 
     @Override

@@ -13,8 +13,8 @@ import net.minecraft.world.World;
 public class CropItem extends FoodItem {
     private final BlockState plant;
 
-    public CropItem(int i, float f, Block block) {
-        super(i, f, false);
+    public CropItem(int i, float f, Block block, Item.Properties properties) {
+        super(i, f, false, properties);
         this.plant = block.defaultState();
     }
 

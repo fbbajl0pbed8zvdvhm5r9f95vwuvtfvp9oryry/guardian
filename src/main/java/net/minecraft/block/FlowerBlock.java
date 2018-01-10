@@ -10,6 +10,10 @@ import net.minecraft.world.WorldView;
 public class FlowerBlock extends PlantBlock {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.3F, 0.0, 0.3F, 0.7F, 0.6F, 0.7F);
 
+    public FlowerBlock(Block.Properties properties) {
+        super(properties);
+    }
+
     @Override
     public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Vec3d vec3d = blockState.getOffset(worldView, blockPos);

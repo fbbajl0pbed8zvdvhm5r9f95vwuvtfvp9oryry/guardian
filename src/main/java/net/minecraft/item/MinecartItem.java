@@ -68,10 +68,9 @@ public class MinecartItem extends Item {
     };
     private final MinecartEntity.Type type;
 
-    public MinecartItem(MinecartEntity.Type type) {
-        this.maxStackSize = 1;
+    public MinecartItem(MinecartEntity.Type type, Item.Properties properties) {
+        super(properties);
         this.type = type;
-        this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
         DispenserBlock.registerDispenseBehavior(this, DISPENSE_BEHAVIOR);
     }
 

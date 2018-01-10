@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -16,8 +14,8 @@ import net.minecraft.world.WorldView;
 public class DragonEggBlock extends FallingBlock {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 1.0, 0.9375);
 
-    public DragonEggBlock() {
-        super(Material.EGG, MapColor.BLACK);
+    public DragonEggBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

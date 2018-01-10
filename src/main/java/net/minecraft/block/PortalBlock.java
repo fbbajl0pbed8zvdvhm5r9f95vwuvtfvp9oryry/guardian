@@ -4,7 +4,6 @@ import com.google.common.cache.LoadingCache;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.shape.VoxelShape;
@@ -30,10 +29,9 @@ public class PortalBlock extends Block {
     protected static final VoxelShape SHAPE_X = VoxelShapes.block(0.0, 0.0, 0.375, 1.0, 1.0, 0.625);
     protected static final VoxelShape SHAPE_Z = VoxelShapes.block(0.375, 0.0, 0.0, 0.625, 1.0, 1.0);
 
-    public PortalBlock() {
-        super(Material.PORTAL, false);
+    public PortalBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(AXIS, Direction.Axis.X));
-        this.setTicksRandomly(true);
     }
 
     @Override

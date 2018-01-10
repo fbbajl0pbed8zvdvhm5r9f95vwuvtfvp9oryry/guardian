@@ -14,8 +14,8 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.StringUtils;
 
 public class PlayerFloorSkullBlock extends FloorSkullBlock {
-    protected PlayerFloorSkullBlock() {
-        super(FloorSkullBlock.Types.PLAYER);
+    protected PlayerFloorSkullBlock(Block.Properties properties) {
+        super(FloorSkullBlock.Types.PLAYER, properties);
     }
 
     @Override

@@ -3,11 +3,7 @@ package net.minecraft.world.gen.structure;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.entity.living.mob.monster.BlazeEntity;
-import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
-import net.minecraft.entity.living.mob.monster.SkeletonEntity;
-import net.minecraft.entity.living.mob.monster.WitherSkeletonEntity;
-import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -16,11 +12,11 @@ public class FortressStructure extends StructureFeature {
     private final List<Biome.SpawnEntry> monsterSpawnEntries = Lists.newArrayList();
 
     public FortressStructure() {
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(BlazeEntity.class, 10, 2, 3));
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(ZombiePigmanEntity.class, 5, 4, 4));
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(WitherSkeletonEntity.class, 8, 5, 5));
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(SkeletonEntity.class, 2, 5, 5));
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(MagmaCubeEntity.class, 3, 4, 4));
+        this.monsterSpawnEntries.add(new Biome.SpawnEntry(EntityType.BLAZE, 10, 2, 3));
+        this.monsterSpawnEntries.add(new Biome.SpawnEntry(EntityType.ZOMBIE_PIGMAN, 5, 4, 4));
+        this.monsterSpawnEntries.add(new Biome.SpawnEntry(EntityType.WITHER_SKELETON, 8, 5, 5));
+        this.monsterSpawnEntries.add(new Biome.SpawnEntry(EntityType.SKELETON, 2, 5, 5));
+        this.monsterSpawnEntries.add(new Biome.SpawnEntry(EntityType.MAGMA_CUBE, 3, 4, 4));
     }
 
     @Override

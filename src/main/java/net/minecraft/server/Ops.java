@@ -16,11 +16,11 @@ public class Ops extends StoredUserList<GameProfile, OpEntry> {
 
     @Override
     public String[] getNames() {
-        String[] strings = new String[this.getEntries().size()];
+        String[] strings = new String[this.getUsers().size()];
         int i = 0;
 
-        for (OpEntry opEntry : this.getEntries().values()) {
-            strings[i++] = opEntry.getUser().getName();
+        for (StoredUserEntry<GameProfile> storedUserEntry : this.getUsers()) {
+            strings[i++] = storedUserEntry.getUser().getName();
         }
 
         return strings;

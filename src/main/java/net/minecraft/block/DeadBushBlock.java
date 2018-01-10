@@ -3,8 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -19,8 +17,8 @@ import net.minecraft.world.WorldView;
 public class DeadBushBlock extends PlantBlock {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.099999994F, 0.0, 0.099999994F, 0.9F, 0.8F, 0.9F);
 
-    protected DeadBushBlock() {
-        super(Material.REPLACEABLE_PLANT, MapColor.WOOD);
+    protected DeadBushBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

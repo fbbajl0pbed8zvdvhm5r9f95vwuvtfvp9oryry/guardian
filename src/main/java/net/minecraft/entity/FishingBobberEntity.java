@@ -45,9 +45,13 @@ public class FishingBobberEntity extends Entity {
     private int luck;
     private int lureSpeed;
 
+    private FishingBobberEntity(World world) {
+        super(EntityType.FISHING_BOBBER, world);
+    }
+
     @Environment(EnvType.CLIENT)
     public FishingBobberEntity(World world, PlayerEntity playerEntity, double d, double e, double f) {
-        super(world);
+        this(world);
         this.setOwner(playerEntity);
         this.setPosition(d, e, f);
         this.lastX = this.x;
@@ -56,7 +60,7 @@ public class FishingBobberEntity extends Entity {
     }
 
     public FishingBobberEntity(World world, PlayerEntity playerEntity) {
-        super(world);
+        this(world);
         this.setOwner(playerEntity);
         this.thrown();
     }

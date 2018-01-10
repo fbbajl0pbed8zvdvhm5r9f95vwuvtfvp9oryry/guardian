@@ -22,8 +22,8 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class EnderEyeItem extends Item {
-    public EnderEyeItem() {
-        this.setCreativeModeTab(CreativeModeTab.MISC);
+    public EnderEyeItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

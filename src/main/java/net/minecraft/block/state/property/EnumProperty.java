@@ -1,14 +1,15 @@
 package net.minecraft.block.state.property;
 
-import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
-import com.google.common.collect.Collections2;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import net.minecraft.util.StringSerializable;
 
 public class EnumProperty<T extends Enum<T> & StringSerializable> extends AbstractProperty<T> {
@@ -67,7 +68,7 @@ public class EnumProperty<T extends Enum<T> & StringSerializable> extends Abstra
     }
 
     public static <T extends Enum<T> & StringSerializable> EnumProperty<T> of(String string, Class<T> class_, Predicate<T> predicate) {
-        return of(string, class_, Collections2.filter(Lists.newArrayList(class_.getEnumConstants()), predicate));
+        return of(string, class_, Arrays.<T>stream(class_.getEnumConstants()).filter(predicate).collect(Collectors.toList()));
     }
 
     public static <T extends Enum<T> & StringSerializable> EnumProperty<T> of(String string, Class<T> class_, T... enums) {

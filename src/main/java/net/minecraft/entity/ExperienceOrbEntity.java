@@ -24,7 +24,7 @@ public class ExperienceOrbEntity extends Entity {
     private int lastTargetUpdateTick;
 
     public ExperienceOrbEntity(World world, double d, double e, double f, int i) {
-        super(world);
+        super(EntityType.XP_ORB, world);
         this.setSize(0.5F, 0.5F);
         this.setPosition(d, e, f);
         this.yaw = (float)(Math.random() * 360.0);
@@ -34,14 +34,14 @@ public class ExperienceOrbEntity extends Entity {
         this.xp = i;
     }
 
+    public ExperienceOrbEntity(World world) {
+        super(EntityType.XP_ORB, world);
+        this.setSize(0.25F, 0.25F);
+    }
+
     @Override
     protected boolean makesSteps() {
         return false;
-    }
-
-    public ExperienceOrbEntity(World world) {
-        super(world);
-        this.setSize(0.25F, 0.25F);
     }
 
     @Override

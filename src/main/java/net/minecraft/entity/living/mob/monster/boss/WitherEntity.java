@@ -1,8 +1,8 @@
 package net.minecraft.entity.living.mob.monster.boss;
 
-import com.google.common.base.Predicate;
-import com.google.common.base.Predicates;
+import com.google.common.collect.ImmutableList;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,6 +11,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -54,7 +55,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     private static final DataAttribute<Integer> TRACKED_ENTITY_ID_1 = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Integer> TRACKED_ENTITY_ID_2 = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Integer> TRACKED_ENTITY_ID_3 = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
-    private static final DataAttribute<Integer>[] TRACKED_ENTITY_IDS = new DataAttribute[]{TRACKED_ENTITY_ID_1, TRACKED_ENTITY_ID_2, TRACKED_ENTITY_ID_3};
+    private static final List<DataAttribute<Integer>> TRACKED_ENTITY_IDS = ImmutableList.of(TRACKED_ENTITY_ID_1, TRACKED_ENTITY_ID_2, TRACKED_ENTITY_ID_3);
     private static final DataAttribute<Integer> INVUL_TIMER = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
     private final float[] sideHeadPitches = new float[2];
     private final float[] sideHeadYaws = new float[2];
@@ -68,13 +69,13 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         )
         .setHasScreenEffects(true);
     private static final Predicate<Entity> UNDEAD_FILTER = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
+        public boolean test(@Nullable Entity entity) {
             return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() != MobType.UNDEAD && ((LivingEntity)entity).canAttack();
         }
     };
 
     public WitherEntity(World world) {
-        super(world);
+        super(EntityType.WITCHER, world);
         this.setHealth(this.getMaxHealth());
         this.setSize(0.9F, 3.5F);
         this.immuneToFire = true;
@@ -104,7 +105,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, WitherEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "wither");
     }
 
     @Override
@@ -293,9 +294,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
                         }
                     } else {
                         List<LivingEntity> list = this.world
-                            .getEntitiesOfType(
-                                LivingEntity.class, this.getShape().grown(20.0, 8.0, 20.0), Predicates.and(UNDEAD_FILTER, EntityFilter.NOT_SPECTATOR)
-                            );
+                            .getEntitiesOfType(LivingEntity.class, this.getShape().grown(20.0, 8.0, 20.0), UNDEAD_FILTER.and(EntityFilter.NOT_SPECTATOR));
 
                         for (int l = 0; l < 10 && !list.isEmpty(); l++) {
                             LivingEntity livingEntity = list.get(this.random.nextInt(list.size()));
@@ -556,11 +555,11 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     public int getTrackedEntityId(int i) {
-        return this.syncedData.get(TRACKED_ENTITY_IDS[i]);
+        return this.syncedData.get(TRACKED_ENTITY_IDS.get(i));
     }
 
     public void setTrackedEntityId(int i, int j) {
-        this.syncedData.set(TRACKED_ENTITY_IDS[i], j);
+        this.syncedData.set(TRACKED_ENTITY_IDS.get(i), j);
     }
 
     public boolean isAtHalfHealth() {

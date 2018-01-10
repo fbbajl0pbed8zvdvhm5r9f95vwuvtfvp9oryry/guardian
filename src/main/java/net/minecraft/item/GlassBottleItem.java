@@ -1,7 +1,7 @@
 package net.minecraft.item;
 
-import com.google.common.base.Predicate;
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.AreaEffectCloudEntity;
@@ -20,15 +20,15 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class GlassBottleItem extends Item {
-    public GlassBottleItem() {
-        this.setCreativeModeTab(CreativeModeTab.BREWING);
+    public GlassBottleItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         List<AreaEffectCloudEntity> list = world.getEntitiesOfType(
             AreaEffectCloudEntity.class, playerEntity.getShape().expand(2.0), new Predicate<AreaEffectCloudEntity>() {
-                public boolean apply(@Nullable AreaEffectCloudEntity areaEffectCloudEntity) {
+                public boolean test(@Nullable AreaEffectCloudEntity areaEffectCloudEntity) {
                     return areaEffectCloudEntity != null && areaEffectCloudEntity.isAlive() && areaEffectCloudEntity.getOwner() instanceof EnderDragonEntity;
                 }
             }

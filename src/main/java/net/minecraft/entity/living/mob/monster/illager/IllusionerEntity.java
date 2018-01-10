@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -45,7 +46,7 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
     private final Vec3d[][] mirrorCopyOffsets;
 
     public IllusionerEntity(World world) {
-        super(world);
+        super(EntityType.ILLUSION_ILLAGER, world);
         this.setSize(0.6F, 1.95F);
         this.xpDrop = 5;
         this.mirrorCopyOffsets = new Vec3d[2][4];

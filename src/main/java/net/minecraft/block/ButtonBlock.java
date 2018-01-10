@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
@@ -12,7 +11,6 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
@@ -41,13 +39,11 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     protected static final VoxelShape PRESSED_EAST_SHAPE = VoxelShapes.block(0.0, 0.375, 0.3125, 0.0625, 0.625, 0.6875);
     private final boolean wooden;
 
-    protected ButtonBlock(boolean bl) {
-        super(Material.DECORATION, Material.DECORATION.getColor(), false);
+    protected ButtonBlock(boolean bl, Block.Properties properties) {
+        super(properties);
         this.setDefaultState(
             this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(FACE, FaceAttachedHorizontalFacingBlock.AttachmentFace.WALL)
         );
-        this.setTicksRandomly(true);
-        this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.wooden = bl;
     }
 

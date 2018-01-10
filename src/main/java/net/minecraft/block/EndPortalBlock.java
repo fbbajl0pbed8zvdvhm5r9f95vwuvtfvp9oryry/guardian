@@ -5,8 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -22,9 +20,8 @@ import net.minecraft.world.WorldView;
 public class EndPortalBlock extends BlockWithBlockEntity {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
 
-    protected EndPortalBlock(Material material) {
-        super(material, material.getColor(), false);
-        this.setLight(1.0F);
+    protected EndPortalBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -77,11 +74,6 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     @Override
     public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
-    }
-
-    @Override
-    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return MapColor.BLACK;
     }
 
     @Override

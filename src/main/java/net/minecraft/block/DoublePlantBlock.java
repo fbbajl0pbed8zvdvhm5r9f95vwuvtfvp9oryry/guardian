@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemLike;
@@ -12,8 +11,8 @@ import net.minecraft.world.World;
 public class DoublePlantBlock extends BushBlock {
     private final Block base;
 
-    public DoublePlantBlock(Material material, Block block) {
-        super(material);
+    public DoublePlantBlock(Block block, Block.Properties properties) {
+        super(properties);
         this.base = block;
     }
 

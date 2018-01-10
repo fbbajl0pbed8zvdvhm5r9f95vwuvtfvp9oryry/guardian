@@ -6,7 +6,6 @@ import net.minecraft.client.render.entity.layer.ElytraLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.resource.Identifier;
 
@@ -23,11 +22,6 @@ public class UndeadMobRenderer<T extends MobEntity> extends MobRenderer<T> {
 
     protected Identifier getTextureLocation(T mobEntity) {
         return STEVE_LOCATION;
-    }
-
-    @Override
-    public void glTranslate() {
-        GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
     }
 }
 

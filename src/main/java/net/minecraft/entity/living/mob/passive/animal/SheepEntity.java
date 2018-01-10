@@ -12,6 +12,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EatGrassGoal;
@@ -59,7 +60,7 @@ public class SheepEntity extends AnimalEntity {
             return false;
         }
     }, 2, 1);
-    private static Map<DyeColor, ItemLike> DROPS = Utils.make(() -> {
+    private static final Map<DyeColor, ItemLike> DROPS = Utils.make(() -> {
         Map<DyeColor, ItemLike> map = Maps.newEnumMap(DyeColor.class);
         map.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
         map.put(DyeColor.ORANGE, Blocks.ORANGE_WOOL);
@@ -101,7 +102,7 @@ public class SheepEntity extends AnimalEntity {
     }
 
     public SheepEntity(World world) {
-        super(world);
+        super(EntityType.SHEEP, world);
         this.setSize(0.9F, 1.3F);
     }
 
@@ -248,7 +249,7 @@ public class SheepEntity extends AnimalEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, SheepEntity.class);
+        MobEntity.registerSchema(dataFixerUpper, "sheep");
     }
 
     @Override

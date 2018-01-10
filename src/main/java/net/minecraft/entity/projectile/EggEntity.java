@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
@@ -14,15 +15,15 @@ import net.minecraft.world.World;
 
 public class EggEntity extends ThrownEntity {
     public EggEntity(World world) {
-        super(world);
+        super(EntityType.EGG, world);
     }
 
     public EggEntity(World world, LivingEntity livingEntity) {
-        super(world, livingEntity);
+        super(EntityType.EGG, livingEntity, world);
     }
 
     public EggEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+        super(EntityType.EGG, d, e, f, world);
     }
 
     @Environment(EnvType.CLIENT)

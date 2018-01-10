@@ -1,19 +1,16 @@
 package net.minecraft.block.state;
 
-import com.google.common.base.Function;
-import com.google.common.base.Joiner;
-import com.google.common.collect.Iterables;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map.Entry;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
 
 public abstract class AbstractBlockState implements BlockState {
-    private static final Joiner ENTRY_JOINER = Joiner.on(',');
     private static final Function<Entry<Property<?>, Comparable<?>>, String> ENTRY_TO_STRING = new Function<Entry<Property<?>, Comparable<?>>, String>() {
-        @Nullable
         public String apply(@Nullable Entry<Property<?>, Comparable<?>> entry) {
             if (entry == null) {
                 return "<NULL>";
@@ -54,9 +51,9 @@ public abstract class AbstractBlockState implements BlockState {
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append(Block.REGISTRY.getKey(this.getBlock()));
         if (!this.values().isEmpty()) {
-            stringBuilder.append("[");
-            ENTRY_JOINER.appendTo(stringBuilder, Iterables.transform(this.values().entrySet(), ENTRY_TO_STRING));
-            stringBuilder.append("]");
+            stringBuilder.append('[');
+            stringBuilder.append(this.values().entrySet().stream().map(ENTRY_TO_STRING).collect(Collectors.joining(",")));
+            stringBuilder.append(']');
         }
 
         return stringBuilder.toString();

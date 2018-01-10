@@ -3,7 +3,6 @@ package net.minecraft.block;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -19,8 +18,8 @@ import net.minecraft.world.WorldView;
 public abstract class BannerBlock extends BlockWithBlockEntity {
     private final DyeColor color;
 
-    protected BannerBlock(DyeColor dyeColor) {
-        super(Material.WOOD, Material.WOOD.getColor(), false);
+    protected BannerBlock(DyeColor dyeColor, Block.Properties properties) {
+        super(properties);
         this.color = dyeColor;
     }
 

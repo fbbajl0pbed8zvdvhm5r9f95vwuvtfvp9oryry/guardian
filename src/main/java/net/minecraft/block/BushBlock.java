@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
@@ -20,8 +19,8 @@ import net.minecraft.world.World;
 public class BushBlock extends PlantBlock {
     public static final EnumProperty<BushBlock.Half> HALF = EnumProperty.of("half", BushBlock.Half.class);
 
-    public BushBlock(Material material) {
-        super(material);
+    public BushBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(HALF, BushBlock.Half.LOWER));
     }
 

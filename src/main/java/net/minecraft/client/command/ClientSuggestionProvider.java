@@ -72,7 +72,7 @@ public class ClientSuggestionProvider implements SuggestionProvider {
     @Override
     public Collection<String> getCoordinates(boolean bl) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.crosshairTarget == null || minecraft.crosshairTarget.type == HitResult.Type.MISS) {
+        if (minecraft.crosshairTarget == null || minecraft.crosshairTarget.type != HitResult.Type.BLOCK) {
             return Collections.singleton("~ ~ ~");
         } else if (bl) {
             Vec3d vec3d = minecraft.crosshairTarget.facePos;

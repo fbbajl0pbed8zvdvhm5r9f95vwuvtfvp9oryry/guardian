@@ -1,10 +1,8 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
-import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -39,11 +37,9 @@ public class PistonHeadBlock extends FacingBlock {
     protected static final VoxelShape SHORT_EAST_ARM_SHAPE = VoxelShapes.block(0.0, 0.375, 0.375, 0.75, 0.625, 0.625);
     protected static final VoxelShape SHORT_WEST_ARM_SHAPE = VoxelShapes.block(0.25, 0.375, 0.375, 1.0, 0.625, 0.625);
 
-    public PistonHeadBlock() {
-        super(Material.PISTON);
+    public PistonHeadBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock.Type.DEFAULT).set(SHORT, false));
-        this.setSounds(BlockSounds.STONE);
-        this.setStrength(0.5F);
     }
 
     private VoxelShape getHeadShape(BlockState blockState) {

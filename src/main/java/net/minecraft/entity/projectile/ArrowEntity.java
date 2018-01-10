@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -28,15 +29,19 @@ public class ArrowEntity extends AbstractArrowEntity {
     private boolean fixedColor;
 
     public ArrowEntity(World world) {
-        super(world);
+        super(EntityType.ARROW, world);
     }
 
     public ArrowEntity(World world, double d, double e, double f) {
-        super(world, d, e, f);
+        super(EntityType.ARROW, d, e, f, world);
     }
 
     public ArrowEntity(World world, LivingEntity livingEntity) {
-        super(world, livingEntity);
+        super(EntityType.ARROW, livingEntity, world);
+    }
+
+    public static void registerSchema(DataFixerUpper dataFixerUpper) {
+        registerSchema(dataFixerUpper, "arrow");
     }
 
     public void setEffects(ItemStack itemStack) {
@@ -131,10 +136,6 @@ public class ArrowEntity extends AbstractArrowEntity {
     private void setColor(int i) {
         this.fixedColor = true;
         this.syncedData.set(COLOR, i);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        AbstractArrowEntity.registerSchema(dataFixerUpper, ArrowEntity.class);
     }
 
     @Override

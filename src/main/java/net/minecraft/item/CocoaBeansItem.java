@@ -10,8 +10,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class CocoaBeansItem extends DyeItem {
-    public CocoaBeansItem(DyeColor dyeColor) {
-        super(dyeColor);
+    public CocoaBeansItem(DyeColor dyeColor, Item.Properties properties) {
+        super(dyeColor, properties);
     }
 
     @Override

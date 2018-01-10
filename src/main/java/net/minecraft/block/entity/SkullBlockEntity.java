@@ -26,6 +26,10 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
     private static GameProfileCache playerCache;
     private static MinecraftSessionService sessionService;
 
+    public SkullBlockEntity() {
+        super(BlockEntityType.SKULL);
+    }
+
     public static void setPlayerCache(GameProfileCache gameProfileCache) {
         playerCache = gameProfileCache;
     }

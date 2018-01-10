@@ -48,25 +48,25 @@ public class FireworksStarRecipe extends CustomRecipe {
         for (int i = 0; i < craftingInventory.getSize(); i++) {
             ItemStack itemStack = craftingInventory.getItem(i);
             if (!itemStack.isEmpty()) {
-                if (SHAPE.apply(itemStack)) {
+                if (SHAPE.test(itemStack)) {
                     if (bl3) {
                         return false;
                     }
 
                     bl3 = true;
-                } else if (FLICKER.apply(itemStack)) {
+                } else if (FLICKER.test(itemStack)) {
                     if (bl5) {
                         return false;
                     }
 
                     bl5 = true;
-                } else if (TRAIL.apply(itemStack)) {
+                } else if (TRAIL.test(itemStack)) {
                     if (bl4) {
                         return false;
                     }
 
                     bl4 = true;
-                } else if (GUNPOWDER.apply(itemStack)) {
+                } else if (GUNPOWDER.test(itemStack)) {
                     if (bl) {
                         return false;
                     }
@@ -95,11 +95,11 @@ public class FireworksStarRecipe extends CustomRecipe {
         for (int i = 0; i < craftingInventory.getSize(); i++) {
             ItemStack itemStack2 = craftingInventory.getItem(i);
             if (!itemStack2.isEmpty()) {
-                if (SHAPE.apply(itemStack2)) {
+                if (SHAPE.test(itemStack2)) {
                     shape = SHAPES.get(itemStack2.getItem());
-                } else if (FLICKER.apply(itemStack2)) {
+                } else if (FLICKER.test(itemStack2)) {
                     nbtCompound.putBoolean("Flicker", true);
-                } else if (TRAIL.apply(itemStack2)) {
+                } else if (TRAIL.test(itemStack2)) {
                     nbtCompound.putBoolean("Trail", true);
                 } else if (itemStack2.getItem() instanceof DyeItem) {
                     list.add(((DyeItem)itemStack2.getItem()).getColor().getFireworkColor());

@@ -13,10 +13,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class FlintAndSteelItem extends Item {
-    public FlintAndSteelItem() {
-        this.maxStackSize = 1;
-        this.setMaxDamage(64);
-        this.setCreativeModeTab(CreativeModeTab.TOOLS);
+    public FlintAndSteelItem(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

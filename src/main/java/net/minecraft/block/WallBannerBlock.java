@@ -30,9 +30,14 @@ public class WallBannerBlock extends BannerBlock {
         )
     );
 
-    public WallBannerBlock(DyeColor dyeColor) {
-        super(dyeColor);
+    public WallBannerBlock(DyeColor dyeColor, Block.Properties properties) {
+        super(dyeColor, properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
+    }
+
+    @Override
+    public String getTranslationKey() {
+        return this.asItem().getTranslationKey();
     }
 
     @Override

@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -18,8 +17,8 @@ import net.minecraft.world.WorldView;
 public abstract class SkullBlock extends BlockWithBlockEntity {
     private final FloorSkullBlock.Type type;
 
-    public SkullBlock(FloorSkullBlock.Type type) {
-        super(Material.DECORATION);
+    public SkullBlock(FloorSkullBlock.Type type, Block.Properties properties) {
+        super(properties);
         this.type = type;
     }
 

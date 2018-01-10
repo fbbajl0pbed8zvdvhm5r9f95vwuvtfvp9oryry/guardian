@@ -10,8 +10,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class SpongeBlock extends Block {
-    protected SpongeBlock(Material material) {
-        super(material);
+    protected SpongeBlock(Block.Properties properties) {
+        super(properties);
     }
 
     @Override

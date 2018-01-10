@@ -1,0 +1,84 @@
+package net.minecraft.command.argument;
+
+import com.google.common.collect.Maps;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
+import javax.annotation.Nullable;
+import net.minecraft.command.SuggestionProvider;
+import net.minecraft.entity.Entity;
+import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.util.math.Vec3d;
+
+public class AnchorArgument implements ArgumentType<AnchorArgument.Anchor> {
+    private static final ParameterizedCommandExceptionType INVALID_EXCEPTION = new ParameterizedCommandExceptionType(
+        "argument.anchor.invalid", "Invalid entity anchor position ${name}", "name"
+    );
+
+    public static AnchorArgument.Anchor getAnchor(CommandContext<CommandSourceStack> commandContext, String string) {
+        return commandContext.getArgument(string, AnchorArgument.Anchor.class);
+    }
+
+    public static AnchorArgument anchor() {
+        return new AnchorArgument();
+    }
+
+    public <S> AnchorArgument.Anchor parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+        int i = stringReader.getCursor();
+        String string = stringReader.readUnquotedString();
+        AnchorArgument.Anchor anchor = AnchorArgument.Anchor.byName(string);
+        if (anchor == null) {
+            stringReader.setCursor(i);
+            throw INVALID_EXCEPTION.createWithContext(stringReader, string);
+        } else {
+            return anchor;
+        }
+    }
+
+    @Override
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        return SuggestionProvider.suggestMatching(AnchorArgument.Anchor.BY_NAME.keySet(), suggestionsBuilder);
+    }
+
+    public enum Anchor {
+        FEET("feet", (vec3d, entity) -> vec3d),
+        EYES("eyes", (vec3d, entity) -> new Vec3d(vec3d.x, vec3d.y + entity.getEyeHeight(), vec3d.z));
+
+        private static final Map<String, AnchorArgument.Anchor> BY_NAME = Maps.newHashMap();
+        private final String name;
+        private final BiFunction<Vec3d, Entity, Vec3d> transform;
+
+        Anchor(String string, BiFunction<Vec3d, Entity, Vec3d> biFunction) {
+            this.name = string;
+            this.transform = biFunction;
+        }
+
+        @Nullable
+        public static AnchorArgument.Anchor byName(String string) {
+            return BY_NAME.get(string);
+        }
+
+        public Vec3d apply(Entity entity) {
+            return this.transform.apply(new Vec3d(entity.x, entity.y, entity.z), entity);
+        }
+
+        public Vec3d apply(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+            return this.transform.apply(commandSourceStack.getPos(), commandSourceStack.getEntityOrThrow());
+        }
+
+        static {
+            for (AnchorArgument.Anchor anchor : values()) {
+                BY_NAME.put(anchor.name, anchor);
+            }
+        }
+    }
+}
+

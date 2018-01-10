@@ -23,9 +23,9 @@ public class RedstoneTorchBlock extends TorchBlock {
     public static final BooleanProperty LIT = BooleanProperty.of("lit");
     private static final Map<World, List<RedstoneTorchBlock.ToggleEntry>> RECENT_TOGGLES = Maps.newHashMap();
 
-    protected RedstoneTorchBlock() {
+    protected RedstoneTorchBlock(Block.Properties properties) {
+        super(properties);
         this.setDefaultState(this.stateDefinition.any().set(LIT, true));
-        this.setTicksRandomly(true);
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.entity.decoration.Motive;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -27,7 +28,7 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
         GlStateManager.rotatef(180.0F - g, 0.0F, 1.0F, 0.0F);
         GlStateManager.enableRescaleNormal();
         this.bindTexture(paintingEntity);
-        PaintingEntity.Motive motive = paintingEntity.motive;
+        Motive motive = paintingEntity.motive;
         float i = 0.0625F;
         GlStateManager.scalef(0.0625F, 0.0625F, 0.0625F);
         if (this.solidRender) {
@@ -35,7 +36,7 @@ public class PaintingRenderer extends EntityRenderer<PaintingEntity> {
             GlStateManager.setupSolidRenderingTextureCombine(this.getTeamColor(paintingEntity));
         }
 
-        this.renderPainting(paintingEntity, motive.width, motive.height, motive.u, motive.v);
+        this.renderPainting(paintingEntity, motive.getWidth(), motive.getHeight(), motive.getWidthOffset(), motive.getHeightOffset());
         if (this.solidRender) {
             GlStateManager.tearDownSolidRenderingTextureCombine();
             GlStateManager.disableColorMaterial();

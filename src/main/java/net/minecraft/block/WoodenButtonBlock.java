@@ -4,8 +4,8 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 
 public class WoodenButtonBlock extends ButtonBlock {
-    protected WoodenButtonBlock() {
-        super(true);
+    protected WoodenButtonBlock(Block.Properties properties) {
+        super(true, properties);
     }
 
     @Override

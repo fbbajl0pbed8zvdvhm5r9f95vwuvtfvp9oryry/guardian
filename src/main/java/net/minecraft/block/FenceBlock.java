@@ -1,13 +1,10 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.LeadItem;
@@ -20,10 +17,9 @@ import net.minecraft.world.WorldView;
 public class FenceBlock extends PaneBlock {
     private final VoxelShape[] shapes;
 
-    public FenceBlock(Material material, MapColor mapColor) {
-        super(material, mapColor, 0.125F, 0.125F, 1.0F, 1.0F, 1.5F);
+    public FenceBlock(Block.Properties properties) {
+        super(0.125F, 0.125F, 1.0F, 1.0F, 1.5F, properties);
         this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.shapes = this.makeShapes(0.125F, 0.0625F, 1.0F, 0.9375F);
     }
 

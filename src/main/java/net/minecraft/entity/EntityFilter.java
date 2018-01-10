@@ -1,7 +1,7 @@
 package net.minecraft.entity;
 
-import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.LivingEntity;
@@ -12,50 +12,26 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.scoreboard.team.AbstractTeam;
 
 public final class EntityFilter {
-    public static final Predicate<Entity> ALIVE = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
-            return entity.isAlive();
-        }
-    };
-    public static final Predicate<Entity> NOT_RIDING = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
-            return entity.isAlive() && !entity.hasPassengers() && !entity.isRiding();
-        }
-    };
-    public static final Predicate<Entity> INVENTORY = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
-            return entity instanceof Inventory && entity.isAlive();
-        }
-    };
-    public static final Predicate<Entity> NOT_SPECTATOR_NOT_CREATIVE = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
-            return !(entity instanceof PlayerEntity) || !((PlayerEntity)entity).isSpectator() && !((PlayerEntity)entity).isCreative();
-        }
-    };
-    public static final Predicate<Entity> NOT_SPECTATOR = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
-            return !(entity instanceof PlayerEntity) || !((PlayerEntity)entity).isSpectator();
-        }
-    };
+    public static final Predicate<Entity> ALIVE = Entity::isAlive;
+    public static final Predicate<Entity> NOT_RIDING = entity -> entity.isAlive() && !entity.hasPassengers() && !entity.isRiding();
+    public static final Predicate<Entity> INVENTORY = entity -> entity instanceof Inventory && entity.isAlive();
+    public static final Predicate<Entity> NOT_SPECTATOR_NOT_CREATIVE = entity -> !(entity instanceof PlayerEntity)
+        || !((PlayerEntity)entity).isSpectator() && !((PlayerEntity)entity).isCreative();
+    public static final Predicate<Entity> NOT_SPECTATOR = entity -> !(entity instanceof PlayerEntity) || !((PlayerEntity)entity).isSpectator();
 
-    public static <T extends Entity> Predicate<T> withinRange(final double d, final double e, final double f, double g) {
-        final double h = g * g;
-        return new Predicate<T>() {
-            public boolean apply(@Nullable T entity) {
-                return entity != null && entity.squaredDistanceTo(d, e, f) <= h;
-            }
-        };
+    public static Predicate<Entity> withinRange(double d, double e, double f, double g) {
+        double h = g * g;
+        return entity -> entity != null && entity.squaredDistanceTo(d, e, f) <= h;
     }
 
-    public static <T extends Entity> Predicate<T> canBePushedBy(final Entity entity) {
+    public static Predicate<Entity> canBePushedBy(final Entity entity) {
         final AbstractTeam abstractTeam = entity.getTeam();
         final AbstractTeam.CollisionRule collisionRule = abstractTeam == null ? AbstractTeam.CollisionRule.ALWAYS : abstractTeam.getCollisionRule();
         return collisionRule == AbstractTeam.CollisionRule.NEVER
             ? Predicates.alwaysFalse()
-            : Predicates.and(
-                NOT_SPECTATOR,
+            : NOT_SPECTATOR.and(
                 new Predicate<Entity>() {
-                    public boolean apply(@Nullable Entity entityx) {
+                    public boolean test(Entity entityx) {
                         if (!entity.isPushable()) {
                             return false;
                         }
@@ -89,7 +65,7 @@ public final class EntityFilter {
 
     public static Predicate<Entity> isNotMounting(final Entity entity) {
         return new Predicate<Entity>() {
-            public boolean apply(@Nullable Entity entityx) {
+            public boolean test(@Nullable Entity entityx) {
                 while (entity.isRiding()) {
                     entity = entity.getMount();
                     if (entity == entity) {
@@ -109,7 +85,7 @@ public final class EntityFilter {
             this.item = itemStack;
         }
 
-        public boolean apply(@Nullable Entity entity) {
+        public boolean test(@Nullable Entity entity) {
             if (!entity.isAlive()) {
                 return false;
             } else if (!(entity instanceof LivingEntity)) {

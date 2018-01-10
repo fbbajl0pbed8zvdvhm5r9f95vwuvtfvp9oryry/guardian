@@ -1,18 +1,21 @@
 package net.minecraft.server;
 
 import com.google.gson.JsonObject;
+import javax.annotation.Nullable;
 
 public class StoredUserEntry<T> {
+    @Nullable
     private final T user;
 
     public StoredUserEntry(T object) {
         this.user = object;
     }
 
-    protected StoredUserEntry(T object, JsonObject jsonObject) {
+    protected StoredUserEntry(@Nullable T object, JsonObject jsonObject) {
         this.user = object;
     }
 
+    @Nullable
     T getUser() {
         return this.user;
     }

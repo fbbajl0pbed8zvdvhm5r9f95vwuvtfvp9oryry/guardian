@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DiodeBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -37,11 +38,11 @@ public class ItemFrameEntity extends DecorationEntity {
     private float setDropChance = 1.0F;
 
     public ItemFrameEntity(World world) {
-        super(world);
+        super(EntityType.ITEM_FRAME, world);
     }
 
     public ItemFrameEntity(World world, BlockPos blockPos, Direction direction) {
-        super(world, blockPos);
+        super(EntityType.ITEM_FRAME, world, blockPos);
         this.setDirection(direction);
     }
 
@@ -250,7 +251,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(ItemFrameEntity.class, "Item"));
+        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("item_frame", "Item"));
     }
 
     @Override
