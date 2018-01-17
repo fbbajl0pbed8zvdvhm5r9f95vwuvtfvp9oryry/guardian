@@ -43,6 +43,28 @@ public interface SuggestionProvider {
         return suggestionsBuilder.buildFuture();
     }
 
+    static CompletableFuture<Suggestions> suggestResource(Stream<Identifier> stream, SuggestionsBuilder suggestionsBuilder) {
+        return suggestResource(stream, suggestionsBuilder, "");
+    }
+
+    static CompletableFuture<Suggestions> suggestResource(Stream<Identifier> stream, SuggestionsBuilder suggestionsBuilder, String string) {
+        String string2 = suggestionsBuilder.getRemaining().toLowerCase();
+        boolean bl = suggestionsBuilder.getRemaining().indexOf(58) > -1;
+        stream.forEach(
+            identifier -> {
+                if (bl) {
+                    if (identifier.toString().startsWith(string2)) {
+                        suggestionsBuilder.suggest(string + identifier.toString());
+                    }
+                } else if (identifier.getNamespace().startsWith(string2)
+                    || identifier.getNamespace().equals("minecraft") && identifier.getPath().startsWith(string2)) {
+                    suggestionsBuilder.suggest(string + identifier.toString());
+                }
+            }
+        );
+        return suggestionsBuilder.buildFuture();
+    }
+
     static CompletableFuture<Suggestions> suggestMatching(Iterable<String> iterable, SuggestionsBuilder suggestionsBuilder) {
         String string = suggestionsBuilder.getRemaining().toLowerCase();
 

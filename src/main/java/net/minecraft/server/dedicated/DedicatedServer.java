@@ -108,7 +108,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
         thread.start();
-        LOGGER.info("Starting minecraft server version 18w02a");
+        LOGGER.info("Starting minecraft server version 18w03a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -230,7 +230,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         String string4 = String.format("%.3fs", o / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", string4);
         if (this.properties.has("announce-player-achievements")) {
-            this.getGameRules().set("announceAdvancements", this.properties.getBoolean("announce-player-achievements", true) ? "true" : "false");
+            this.getGameRules().set("announceAdvancements", this.properties.getBoolean("announce-player-achievements", true) ? "true" : "false", this);
             this.properties.remove("announce-player-achievements");
             this.properties.save();
         }

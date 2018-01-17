@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.regex.Pattern;
@@ -26,7 +27,7 @@ public class Language {
     public Language() {
         try {
             InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.json");
-            JsonElement jsonElement = new Gson().fromJson(new InputStreamReader(inputStream), JsonElement.class);
+            JsonElement jsonElement = new Gson().fromJson(new InputStreamReader(inputStream, StandardCharsets.UTF_8), JsonElement.class);
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "strings");
 
             for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {

@@ -176,7 +176,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         this.lastReceivedMovePacketCount = this.receivedMovePacketCount;
         if (this.floating) {
             if (++this.floatingTicks > 80) {
-                LOGGER.warn("{} was kicked for floating too long!", this.player.getName());
+                LOGGER.warn("{} was kicked for floating too long!", this.player.getName().getString());
                 this.sendDisconnect(new TranslatableText("multiplayer.disconnect.flying"));
                 return;
             }
@@ -195,7 +195,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             this.vehicleLastGoodZ = this.lastVehicle.z;
             if (this.vehicleFloating && this.player.getVehicle().getControllingPassenger() == this.player) {
                 if (++this.vehicleFloatingTicks > 80) {
-                    LOGGER.warn("{} was kicked for floating a vehicle too long!", this.player.getName());
+                    LOGGER.warn("{} was kicked for floating a vehicle too long!", this.player.getName().getString());
                     this.sendDisconnect(new TranslatableText("multiplayer.disconnect.flying"));
                     return;
                 }
@@ -322,7 +322,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 double o = entity.velocityX * entity.velocityX + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ;
                 double p = l * l + m * m + n * n;
                 if (p - o > 100.0 && (!this.server.isSingleplayer() || !this.server.getUsername().equals(entity.getName()))) {
-                    LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getName(), this.player.getName(), l, m, n);
+                    LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getName().getString(), this.player.getName().getString(), l, m, n);
                     this.connection.send(new VehicleMoveS2CPacket(entity));
                     return;
                 }
@@ -344,7 +344,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 boolean bl2 = false;
                 if (p > 0.0625) {
                     bl2 = true;
-                    LOGGER.warn("{} moved wrongly!", entity.getName());
+                    LOGGER.warn("{} moved wrongly!", entity.getName().getString());
                 }
 
                 entity.updatePositionAndAngles(g, h, i, j, k);
@@ -492,7 +492,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             this.receivedMovePacketCount++;
                             int r = this.receivedMovePacketCount - this.lastReceivedMovePacketCount;
                             if (r > 5) {
-                                LOGGER.debug("{} is sending move packets too frequently ({} packets since last tick)", this.player.getName(), r);
+                                LOGGER.debug("{} is sending move packets too frequently ({} packets since last tick)", this.player.getName().getString(), r);
                                 r = 1;
                             }
 
@@ -500,7 +500,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                                 && (!this.player.getServerWorld().getGameRules().getBoolean("disableElytraMovementCheck") || !this.player.isFallFlying())) {
                                 float s = this.player.isFallFlying() ? 300.0F : 100.0F;
                                 if (q - p > s * r && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getName()))) {
-                                    LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getName(), m, n, o);
+                                    LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getName().getString(), m, n, o);
                                     this.teleport(this.player.x, this.player.y, this.player.z, this.player.yaw, this.player.pitch);
                                     return;
                                 }
@@ -532,7 +532,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                                 && !this.player.interactionManager.isCreative()
                                 && this.player.interactionManager.getGameMode() != GameMode.SPECTATOR) {
                                 bl2 = true;
-                                LOGGER.warn("{} moved wrongly!", this.player.getName());
+                                LOGGER.warn("{} moved wrongly!", this.player.getName().getString());
                             }
 
                             this.player.updatePositionAndAngles(h, i, j, k, l);
@@ -786,7 +786,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             this.player.inventory.selectedSlot = selectSlotC2SPacket.getSlot();
             this.player.updateLastActionTime();
         } else {
-            LOGGER.warn("{} tried to set an invalid carried item", this.player.getName());
+            LOGGER.warn("{} tried to set an invalid carried item", this.player.getName().getString());
         }
     }
 
@@ -946,7 +946,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     this.player = this.server.getPlayerManager().respawn(this.player, 0, false);
                     if (this.server.isHardcore()) {
                         this.player.setGameMode(GameMode.SPECTATOR);
-                        this.player.getServerWorld().getGameRules().set("spectatorsGenerateChunks", "false");
+                        this.player.getServerWorld().getGameRules().set("spectatorsGenerateChunks", "false", this.server);
                     }
                 }
                 break;

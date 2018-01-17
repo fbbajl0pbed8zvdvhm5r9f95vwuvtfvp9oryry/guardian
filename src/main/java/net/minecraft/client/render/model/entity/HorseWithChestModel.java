@@ -8,17 +8,17 @@ import net.minecraft.entity.living.mob.passive.animal.ChestedHorseEntity;
 
 @Environment(EnvType.CLIENT)
 public class HorseWithChestModel extends HorseModel {
-    private final ModelPart leftChest = new ModelPart(this, 0, 44);
+    private final ModelPart leftChest = new ModelPart(this, 26, 21);
     private final ModelPart rightChest;
 
     public HorseWithChestModel() {
-        this.leftChest.addBox(-4.0F, 0.0F, -2.0F, 8, 8, 2);
-        this.rightChest = new ModelPart(this, 0, 44);
-        this.rightChest.addBox(-4.0F, 0.0F, -2.0F, 8, 8, 2);
+        this.leftChest.addBox(-4.0F, 0.0F, -2.0F, 8, 8, 3);
+        this.rightChest = new ModelPart(this, 26, 21);
+        this.rightChest.addBox(-4.0F, 0.0F, -2.0F, 8, 8, 3);
         this.leftChest.rotationY = (float) (-Math.PI / 2);
         this.rightChest.rotationY = (float) (Math.PI / 2);
-        this.leftChest.setPos(5.0F, -8.0F, 0.0F);
-        this.rightChest.setPos(-5.0F, -8.0F, 0.0F);
+        this.leftChest.setPos(6.0F, -8.0F, 0.0F);
+        this.rightChest.setPos(-6.0F, -8.0F, 0.0F);
         this.mainBody.addChild(this.leftChest);
         this.mainBody.addChild(this.rightChest);
     }

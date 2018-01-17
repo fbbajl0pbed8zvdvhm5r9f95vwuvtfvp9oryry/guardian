@@ -8,11 +8,16 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.TreeMap;
 import java.util.Map.Entry;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public class GameRules {
     private static final TreeMap<String, GameRules.GameRule> BY_NAME = new TreeMap<>();
@@ -24,10 +29,10 @@ public class GameRules {
         }
     }
 
-    public void set(String string, String string2) {
+    public void set(String string, String string2, @Nullable MinecraftServer minecraftServer) {
         GameRules.Value value = this.values.get(string);
         if (value != null) {
-            value.set(string2);
+            value.set(string2, minecraftServer);
         }
     }
 
@@ -54,7 +59,7 @@ public class GameRules {
 
     public void readNbt(NbtCompound nbtCompound) {
         for (String string : nbtCompound.getKeys()) {
-            this.set(string, nbtCompound.getString(string));
+            this.set(string, nbtCompound.getString(string), null);
         }
     }
 
@@ -81,7 +86,13 @@ public class GameRules {
         BY_NAME.put("showDeathMessages", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
         BY_NAME.put("randomTickSpeed", new GameRules.GameRule("3", GameRules.Type.NUMERICAL_VALUE));
         BY_NAME.put("sendCommandFeedback", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("reducedDebugInfo", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
+        BY_NAME.put("reducedDebugInfo", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE, (minecraftServer, value) -> {
+            byte b = (byte)(value.getBoolean() ? 22 : 23);
+
+            for (ServerPlayerEntity serverPlayerEntity : minecraftServer.getPlayerManager().getAll()) {
+                serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, b));
+            }
+        }));
         BY_NAME.put("spectatorsGenerateChunks", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
         BY_NAME.put("spawnRadius", new GameRules.GameRule("10", GameRules.Type.NUMERICAL_VALUE));
         BY_NAME.put("disableElytraMovementCheck", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
@@ -95,14 +106,20 @@ public class GameRules {
     public static class GameRule {
         private final GameRules.Type type;
         private final String name;
+        private final BiConsumer<MinecraftServer, GameRules.Value> callback;
 
         public GameRule(String string, GameRules.Type type) {
+            this(string, type, (minecraftServer, value) -> {});
+        }
+
+        public GameRule(String string, GameRules.Type type, BiConsumer<MinecraftServer, GameRules.Value> biConsumer) {
             this.type = type;
             this.name = string;
+            this.callback = biConsumer;
         }
 
         public GameRules.Value getValue() {
-            return new GameRules.Value(this.name, this.type);
+            return new GameRules.Value(this.name, this.type, this.callback);
         }
 
         public GameRules.Type getType() {
@@ -128,7 +145,7 @@ public class GameRules {
         }
 
         public void set(CommandContext<CommandSourceStack> commandContext, String string, GameRules.Value value) {
-            value.set(this.value.apply(commandContext, string));
+            value.set(this.value.apply(commandContext, string), commandContext.getSource().getServer());
         }
     }
 
@@ -138,25 +155,31 @@ public class GameRules {
         private int intValue;
         private double doubleValue;
         private final GameRules.Type type;
+        private final BiConsumer<MinecraftServer, GameRules.Value> listener;
 
-        public Value(String string, GameRules.Type type) {
+        public Value(String string, GameRules.Type type, BiConsumer<MinecraftServer, GameRules.Value> biConsumer) {
             this.type = type;
-            this.set(string);
+            this.listener = biConsumer;
+            this.set(string, null);
         }
 
-        public void set(String string) {
+        public void set(String string, @Nullable MinecraftServer minecraftServer) {
             this.value = string;
             this.booleanValue = Boolean.parseBoolean(string);
             this.intValue = this.booleanValue ? 1 : 0;
 
             try {
                 this.intValue = Integer.parseInt(string);
-            } catch (NumberFormatException var4) {
+            } catch (NumberFormatException var5) {
             }
 
             try {
                 this.doubleValue = Double.parseDouble(string);
-            } catch (NumberFormatException var3) {
+            } catch (NumberFormatException var4) {
+            }
+
+            if (minecraftServer != null) {
+                this.listener.accept(minecraftServer, this);
             }
         }
 

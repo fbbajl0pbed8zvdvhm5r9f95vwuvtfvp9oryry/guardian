@@ -64,7 +64,7 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         }
     }
 
-    public static Collection<? extends Entity> getOptionalEntities(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+    public static Collection<? extends Entity> getOptionalEntities(CommandContext<CommandSourceStack> commandContext, String string) {
         return commandContext.getArgument(string, EntitySelector.class).findEntities(commandContext.getSource());
     }
 

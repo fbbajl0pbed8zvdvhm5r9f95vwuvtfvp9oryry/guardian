@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.IllegalFormatException;
 import java.util.List;
 import java.util.Map;
@@ -87,7 +88,7 @@ public class Locale {
     }
 
     private void load(InputStream inputStream) {
-        JsonElement jsonElement = GSON.fromJson(new InputStreamReader(inputStream), JsonElement.class);
+        JsonElement jsonElement = GSON.fromJson(new InputStreamReader(inputStream, StandardCharsets.UTF_8), JsonElement.class);
         JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "strings");
 
         for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {

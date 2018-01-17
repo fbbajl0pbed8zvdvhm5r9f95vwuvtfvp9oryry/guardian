@@ -67,7 +67,7 @@ public class ExecuteCommand {
                 .then(addConditionals(literalCommandNode, CommandManager.literal("unless"), false))
                 .then(
                     CommandManager.literal("as")
-                        .then(CommandManager.argument("targets", EntityArgument.entities()).redirect(literalCommandNode, commandContext -> {
+                        .then(CommandManager.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {
                             List<CommandSourceStack> list = Lists.newArrayList();
 
                             for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
@@ -79,7 +79,7 @@ public class ExecuteCommand {
                 )
                 .then(
                     CommandManager.literal("at")
-                        .then(CommandManager.argument("targets", EntityArgument.entities()).redirect(literalCommandNode, commandContext -> {
+                        .then(CommandManager.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {
                             List<CommandSourceStack> list = Lists.newArrayList();
 
                             for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
@@ -104,13 +104,12 @@ public class ExecuteCommand {
                         .then(
                             CommandManager.argument("pos", Vec3dArgument.vec3d())
                                 .redirect(
-                                    literalCommandNode,
-                                    commandContext -> Collections.singleton(commandContext.getSource().withPos(Vec3dArgument.getVec3d(commandContext, "pos")))
+                                    literalCommandNode, commandContext -> commandContext.getSource().withPos(Vec3dArgument.getVec3d(commandContext, "pos"))
                                 )
                         )
                         .then(
                             CommandManager.literal("as")
-                                .then(CommandManager.argument("entities", EntityArgument.entities()).redirect(literalCommandNode, commandContext -> {
+                                .then(CommandManager.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {
                                     List<CommandSourceStack> list = Lists.newArrayList();
 
                                     for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
@@ -127,15 +126,13 @@ public class ExecuteCommand {
                             CommandManager.argument("rot", RotationArgument.rotation())
                                 .redirect(
                                     literalCommandNode,
-                                    commandContext -> Collections.singleton(
-                                        commandContext.getSource()
-                                            .withRotation(RotationArgument.getRotation(commandContext, "rot").getRotation(commandContext.getSource()))
-                                    )
+                                    commandContext -> commandContext.getSource()
+                                        .withRotation(RotationArgument.getRotation(commandContext, "rot").getRotation(commandContext.getSource()))
                                 )
                         )
                         .then(
                             CommandManager.literal("as")
-                                .then(CommandManager.argument("entities", EntityArgument.entities()).redirect(literalCommandNode, commandContext -> {
+                                .then(CommandManager.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {
                                     List<CommandSourceStack> list = Lists.newArrayList();
 
                                     for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
@@ -152,7 +149,7 @@ public class ExecuteCommand {
                             CommandManager.literal("entity")
                                 .then(
                                     CommandManager.argument("targets", EntityArgument.entities())
-                                        .then(CommandManager.argument("anchor", AnchorArgument.anchor()).redirect(literalCommandNode, commandContext -> {
+                                        .then(CommandManager.argument("anchor", AnchorArgument.anchor()).fork(literalCommandNode, commandContext -> {
                                             List<CommandSourceStack> list = Lists.newArrayList();
                                             AnchorArgument.Anchor anchor = AnchorArgument.getAnchor(commandContext, "anchor");
 
@@ -167,10 +164,7 @@ public class ExecuteCommand {
                         .then(
                             CommandManager.argument("pos", Vec3dArgument.vec3d())
                                 .redirect(
-                                    literalCommandNode,
-                                    commandContext -> Collections.singleton(
-                                        commandContext.getSource().withFacing(Vec3dArgument.getVec3d(commandContext, "pos"))
-                                    )
+                                    literalCommandNode, commandContext -> commandContext.getSource().withFacing(Vec3dArgument.getVec3d(commandContext, "pos"))
                                 )
                         )
                 )
@@ -180,10 +174,8 @@ public class ExecuteCommand {
                             CommandManager.argument("axes", AxesArgument.axes())
                                 .redirect(
                                     literalCommandNode,
-                                    commandContext -> Collections.singleton(
-                                        commandContext.getSource()
-                                            .withPos(commandContext.getSource().getPos().align(AxesArgument.getAxes(commandContext, "axes")))
-                                    )
+                                    commandContext -> commandContext.getSource()
+                                        .withPos(commandContext.getSource().getPos().align(AxesArgument.getAxes(commandContext, "axes")))
                                 )
                         )
                 )
@@ -193,9 +185,7 @@ public class ExecuteCommand {
                             CommandManager.argument("anchor", AnchorArgument.anchor())
                                 .redirect(
                                     literalCommandNode,
-                                    commandContext -> Collections.singleton(
-                                        commandContext.getSource().withAnchor(AnchorArgument.getAnchor(commandContext, "anchor"))
-                                    )
+                                    commandContext -> commandContext.getSource().withAnchor(AnchorArgument.getAnchor(commandContext, "anchor"))
                                 )
                         )
                 )
@@ -205,27 +195,24 @@ public class ExecuteCommand {
                             CommandManager.literal("overworld")
                                 .redirect(
                                     literalCommandNode,
-                                    commandContext -> Collections.singleton(
-                                        commandContext.getSource().withWorld(commandContext.getSource().getServer().getWorld(DimensionType.OVERWORLD))
-                                    )
+                                    commandContext -> commandContext.getSource()
+                                        .withWorld(commandContext.getSource().getServer().getWorld(DimensionType.OVERWORLD))
                                 )
                         )
                         .then(
                             CommandManager.literal("the_nether")
                                 .redirect(
                                     literalCommandNode,
-                                    commandContext -> Collections.singleton(
-                                        commandContext.getSource().withWorld(commandContext.getSource().getServer().getWorld(DimensionType.NETHER))
-                                    )
+                                    commandContext -> commandContext.getSource()
+                                        .withWorld(commandContext.getSource().getServer().getWorld(DimensionType.NETHER))
                                 )
                         )
                         .then(
                             CommandManager.literal("the_end")
                                 .redirect(
                                     literalCommandNode,
-                                    commandContext -> Collections.singleton(
-                                        commandContext.getSource().withWorld(commandContext.getSource().getServer().getWorld(DimensionType.THE_END))
-                                    )
+                                    commandContext -> commandContext.getSource()
+                                        .withWorld(commandContext.getSource().getServer().getWorld(DimensionType.THE_END))
                                 )
                         )
                 )
@@ -241,7 +228,7 @@ public class ExecuteCommand {
                     CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
                         .then(
                             CommandManager.argument("objective", ObjectiveArgument.objective())
-                                .redirect(
+                                .fork(
                                     literalCommandNode,
                                     commandContext -> storeValue(
                                         commandContext.getSource(),
@@ -379,11 +366,10 @@ public class ExecuteCommand {
         return list;
     }
 
-    private static Collection<CommandSourceStack> storeData(
+    private static CommandSourceStack storeData(
         CommandSourceStack commandSourceStack, DataAccess dataAccess, NbtPathArgument.NbtPath nbtPath, IntFunction<NbtElement> intFunction, boolean bl
     ) {
-        List<CommandSourceStack> list = Lists.newArrayList();
-        list.add(commandSourceStack.withCallback((commandContext, bl2, i) -> {
+        return commandSourceStack.withCallback((commandContext, bl2, i) -> {
             try {
                 NbtCompound nbtCompound = dataAccess.getData();
                 int j = bl ? i : (bl2 ? 1 : 0);
@@ -391,8 +377,7 @@ public class ExecuteCommand {
                 dataAccess.setData(nbtCompound);
             } catch (CommandSyntaxException var9) {
             }
-        }));
-        return list;
+        });
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> addConditionals(
@@ -404,7 +389,7 @@ public class ExecuteCommand {
                         CommandManager.argument("pos", BlockPosArgument.blockPos())
                             .then(
                                 CommandManager.argument("block", BlockPredicateArgument.blockPredicate())
-                                    .redirect(
+                                    .fork(
                                         commandNode,
                                         commandContext -> getSourceOrEmptyForConditionFork(
                                             commandContext,
@@ -445,7 +430,7 @@ public class ExecuteCommand {
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
                                                     .then(
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
-                                                            .redirect(
+                                                            .fork(
                                                                 commandNode,
                                                                 commandContext -> getSourceOrEmptyForConditionFork(
                                                                     commandContext, bl, testScoreCondition(commandContext, Integer::equals)
@@ -461,7 +446,7 @@ public class ExecuteCommand {
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
                                                     .then(
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
-                                                            .redirect(
+                                                            .fork(
                                                                 commandNode,
                                                                 commandContext -> getSourceOrEmptyForConditionFork(
                                                                     commandContext,
@@ -484,7 +469,7 @@ public class ExecuteCommand {
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
                                                     .then(
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
-                                                            .redirect(
+                                                            .fork(
                                                                 commandNode,
                                                                 commandContext -> getSourceOrEmptyForConditionFork(
                                                                     commandContext,
@@ -507,7 +492,7 @@ public class ExecuteCommand {
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
                                                     .then(
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
-                                                            .redirect(
+                                                            .fork(
                                                                 commandNode,
                                                                 commandContext -> getSourceOrEmptyForConditionFork(
                                                                     commandContext,
@@ -530,7 +515,7 @@ public class ExecuteCommand {
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
                                                     .then(
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
-                                                            .redirect(
+                                                            .fork(
                                                                 commandNode,
                                                                 commandContext -> getSourceOrEmptyForConditionFork(
                                                                     commandContext,
@@ -551,7 +536,7 @@ public class ExecuteCommand {
                                         CommandManager.literal("matches")
                                             .then(
                                                 CommandManager.argument("range", C_3652263.m_6194155())
-                                                    .redirect(
+                                                    .fork(
                                                         commandNode,
                                                         commandContext -> getSourceOrEmptyForConditionFork(
                                                             commandContext, bl, testScoreMatch(commandContext, C_3652263.m_0263528(commandContext, "range"))
@@ -577,7 +562,7 @@ public class ExecuteCommand {
                                         CommandManager.argument("destination", BlockPosArgument.blockPos())
                                             .then(
                                                 CommandManager.literal("all")
-                                                    .redirect(
+                                                    .fork(
                                                         commandNode,
                                                         commandContext -> getSourceOrEmptyForConditionFork(
                                                             commandContext,
@@ -606,7 +591,7 @@ public class ExecuteCommand {
                                             )
                                             .then(
                                                 CommandManager.literal("masked")
-                                                    .redirect(
+                                                    .fork(
                                                         commandNode,
                                                         commandContext -> getSourceOrEmptyForConditionFork(
                                                             commandContext,
@@ -641,7 +626,7 @@ public class ExecuteCommand {
                 CommandManager.literal("entity")
                     .then(
                         CommandManager.argument("entities", EntityArgument.entities())
-                            .redirect(
+                            .fork(
                                 commandNode,
                                 commandContext -> getSourceOrEmptyForConditionFork(
                                     commandContext, bl, !EntityArgument.getOptionalEntities(commandContext, "entities").isEmpty()

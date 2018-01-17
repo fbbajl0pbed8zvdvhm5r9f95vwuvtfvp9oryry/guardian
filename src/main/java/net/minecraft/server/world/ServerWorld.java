@@ -717,7 +717,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.data.setHardcore(false);
         this.data.setDifficulty(Difficulty.PEACEFUL);
         this.data.setDifficultyLocked(true);
-        this.getGameRules().set("doDaylightCycle", "false");
+        this.getGameRules().set("doDaylightCycle", "false", this.server);
     }
 
     private void initSpawnPoint(WorldSettings worldSettings) {

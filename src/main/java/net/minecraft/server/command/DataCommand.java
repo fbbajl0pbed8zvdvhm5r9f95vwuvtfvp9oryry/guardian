@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.function.Function;
 import net.minecraft.command.argument.NbtCompoundArgument;
 import net.minecraft.command.argument.NbtPathArgument;
+import net.minecraft.nbt.NbtCollection;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtNumber;
@@ -26,6 +27,9 @@ public class DataCommand {
     );
     private static final ParameterizedCommandExceptionType INVALID_DATA_EXCEPTION = new ParameterizedCommandExceptionType(
         "commands.data.get.invalid", "Can't get ${path}, only numeric tags are allowed", "path"
+    );
+    private static final ParameterizedCommandExceptionType UNKNOWN_DATA_EXCEPTION = new ParameterizedCommandExceptionType(
+        "commands.data.get.unknown", "Can't get ${path}, tag doesn't exist", "path"
     );
     public static final List<DataCommand.DataSource> DATA_SOURCES = Lists.newArrayList(EntityDataAccess.SOURCE, BlockDataAccess.SOURCE);
 
@@ -54,8 +58,8 @@ public class DataCommand {
                             .then(
                                 CommandManager.argument("path", NbtPathArgument.nbtPath())
                                     .executes(
-                                        commandContext -> getScaled(
-                                            commandContext.getSource(), dataSource.get(commandContext), NbtPathArgument.getNbtPath(commandContext, "path"), 1.0
+                                        commandContext -> get(
+                                            commandContext.getSource(), dataSource.get(commandContext), NbtPathArgument.getNbtPath(commandContext, "path")
                                         )
                                     )
                                     .then(
@@ -101,6 +105,25 @@ public class DataCommand {
         dataAccess.setData(nbtCompound);
         commandSourceStack.sendSuccess(dataAccess.getSuccessForModified(), true);
         return 1;
+    }
+
+    private static int get(CommandSourceStack commandSourceStack, DataAccess dataAccess, NbtPathArgument.NbtPath nbtPath) throws CommandSyntaxException {
+        NbtElement nbtElement = nbtPath.get(dataAccess.getData());
+        int i;
+        if (nbtElement instanceof NbtNumber) {
+            i = MathHelper.floor(((NbtNumber)nbtElement).getDouble());
+        } else if (nbtElement instanceof NbtCollection) {
+            i = ((NbtCollection)nbtElement).size();
+        } else {
+            if (!(nbtElement instanceof NbtCompound)) {
+                throw UNKNOWN_DATA_EXCEPTION.create(nbtPath.toString());
+            }
+
+            i = ((NbtCompound)nbtElement).getSize();
+        }
+
+        commandSourceStack.sendSuccess(dataAccess.getSuccessForPrint(nbtElement), false);
+        return i;
     }
 
     private static int getScaled(CommandSourceStack commandSourceStack, DataAccess dataAccess, NbtPathArgument.NbtPath nbtPath, double d) throws CommandSyntaxException {

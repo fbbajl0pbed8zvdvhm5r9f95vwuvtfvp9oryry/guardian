@@ -20,7 +20,7 @@ public class LocalCoordinates implements Coordinates {
     }
 
     @Override
-    public Vec3d getPosition(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+    public Vec3d getPosition(CommandSourceStack commandSourceStack) {
         Vec2f vec2f = commandSourceStack.getRotation();
         Vec3d vec3d = commandSourceStack.getAnchor().apply(commandSourceStack);
         float f = MathHelper.cos((vec2f.y + 90.0F) * (float) (Math.PI / 180.0));
@@ -39,7 +39,7 @@ public class LocalCoordinates implements Coordinates {
     }
 
     @Override
-    public Vec2f getRotation(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+    public Vec2f getRotation(CommandSourceStack commandSourceStack) {
         return Vec2f.ZERO;
     }
 

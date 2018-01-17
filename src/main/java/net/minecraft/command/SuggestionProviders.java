@@ -27,7 +27,9 @@ public class SuggestionProviders {
     );
     public static final com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES = register(
         new Identifier("minecraft:summonable_entities"),
-        (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(EntityType.REGISTRY.m_0448370(), suggestionsBuilder)
+        (commandContext, suggestionsBuilder) -> SuggestionProvider.suggestResource(
+            EntityType.REGISTRY.m_0448370().stream().filter(identifier -> EntityType.REGISTRY.get(identifier).isSummonable()), suggestionsBuilder
+        )
     );
 
     public static <S extends SuggestionProvider> com.mojang.brigadier.suggestion.SuggestionProvider<S> register(

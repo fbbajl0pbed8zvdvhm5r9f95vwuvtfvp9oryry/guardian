@@ -155,7 +155,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
 
             file.renameTo(file2);
         } catch (Exception exception) {
-            LOGGER.warn("Failed to save player data for {}", playerEntity.getName());
+            LOGGER.warn("Failed to save player data for {}", playerEntity.getName().getString());
         }
     }
 
@@ -170,7 +170,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
                 nbtCompound = NbtIo.readCompressed(new FileInputStream(file));
             }
         } catch (Exception exception) {
-            LOGGER.warn("Failed to load player data for {}", playerEntity.getName());
+            LOGGER.warn("Failed to load player data for {}", playerEntity.getName().getString());
         }
 
         if (nbtCompound != null) {

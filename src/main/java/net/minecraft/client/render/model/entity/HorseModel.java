@@ -27,35 +27,35 @@ public class HorseModel extends Model {
         this.mainBody = new ModelPart(this, 0, 32);
         this.mainBody.addBox(-5.0F, -8.0F, -17.0F, 10, 10, 22);
         this.mainBody.setPos(0.0F, 11.0F, 5.0F);
-        this.head = new ModelPart(this, 0, 27);
-        this.head.addBox(-2.05F, -5.0F, -2.0F, 4, 10, 7);
+        this.head = new ModelPart(this, 0, 42);
+        this.head.addBox(-2.05F, -6.0F, -2.0F, 4, 12, 7);
         this.head.rotationX = (float) (Math.PI / 6);
-        ModelPart modelPart = new ModelPart(this, 0, 12);
-        modelPart.addBox(-3.0F, -11.0F, -3.0F, 6, 6, 8);
-        ModelPart modelPart2 = new ModelPart(this, 56, 40);
-        modelPart2.addBox(-1.0F, -11.5F, 5.0F, 2, 12, 2);
-        ModelPart modelPart3 = new ModelPart(this, 29, 22);
-        modelPart3.addBox(-2.0F, -11.0F, -8.0F, 4, 5, 5);
+        ModelPart modelPart = new ModelPart(this, 0, 13);
+        modelPart.addBox(-3.0F, -11.0F, -2.0F, 6, 5, 7);
+        ModelPart modelPart2 = new ModelPart(this, 56, 36);
+        modelPart2.addBox(-1.0F, -11.0F, 5.0F, 2, 16, 2);
+        ModelPart modelPart3 = new ModelPart(this, 0, 25);
+        modelPart3.addBox(-2.0F, -11.0F, -7.0F, 4, 5, 5);
         this.head.addChild(modelPart);
         this.head.addChild(modelPart2);
         this.head.addChild(modelPart3);
         this.addEars(this.head);
-        this.leftFrontLeg = new ModelPart(this, 48, 25);
+        this.leftFrontLeg = new ModelPart(this, 48, 21);
         this.leftFrontLeg.flipped = true;
         this.leftFrontLeg.addBox(-3.1F, -1.0F, -1.0F, 4, 11, 4);
         this.leftFrontLeg.setPos(4.0F, 14.0F, 7.0F);
-        this.rightFrontLeg = new ModelPart(this, 48, 25);
+        this.rightFrontLeg = new ModelPart(this, 48, 21);
         this.rightFrontLeg.addBox(-0.9F, -1.0F, -1.0F, 4, 11, 4);
         this.rightFrontLeg.setPos(-4.0F, 14.0F, 7.0F);
-        this.leftHindLeg = new ModelPart(this, 48, 25);
+        this.leftHindLeg = new ModelPart(this, 48, 21);
         this.leftHindLeg.flipped = true;
         this.leftHindLeg.addBox(-3.1F, -1.0F, -1.9F, 4, 11, 4);
         this.leftHindLeg.setPos(4.0F, 6.0F, -12.0F);
-        this.rightHindLeg = new ModelPart(this, 48, 25);
+        this.rightHindLeg = new ModelPart(this, 48, 21);
         this.rightHindLeg.addBox(-0.9F, -1.0F, -1.9F, 4, 11, 4);
         this.rightHindLeg.setPos(-4.0F, 6.0F, -12.0F);
-        this.tail = new ModelPart(this, 42, 40);
-        this.tail.addBox(-1.5F, 0.0F, 0.0F, 3, 10, 4);
+        this.tail = new ModelPart(this, 42, 36);
+        this.tail.addBox(-1.5F, 0.0F, 0.0F, 3, 14, 4);
         this.tail.setPos(0.0F, -5.0F, 2.0F);
         this.tail.rotationX = (float) (Math.PI / 6);
         this.mainBody.addChild(this.tail);
@@ -80,10 +80,10 @@ public class HorseModel extends Model {
     }
 
     protected void addEars(ModelPart modelPart) {
-        ModelPart modelPart2 = new ModelPart(this, 0, 0);
-        modelPart2.addBox(0.45F, -13.0F, 4.0F, 2, 3, 1);
-        ModelPart modelPart3 = new ModelPart(this, 0, 0);
-        modelPart3.addBox(-2.45F, -13.0F, 4.0F, 2, 3, 1);
+        ModelPart modelPart2 = new ModelPart(this, 19, 16);
+        modelPart2.addBox(0.55F, -13.0F, 4.0F, 2, 3, 1);
+        ModelPart modelPart3 = new ModelPart(this, 19, 16);
+        modelPart3.addBox(-2.55F, -13.0F, 4.0F, 2, 3, 1);
         modelPart.addChild(modelPart2);
         modelPart.addChild(modelPart3);
     }

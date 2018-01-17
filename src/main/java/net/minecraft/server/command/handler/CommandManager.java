@@ -14,7 +14,6 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
 import java.util.Map;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.SuggestionProviders;
@@ -176,6 +175,8 @@ public class CommandManager {
             string = string.substring(1);
         }
 
+        commandSourceStack.getServer().profiler.push(string);
+
         try {
             return this.dispatcher.execute(string, commandSourceStack);
         } catch (CommandRuntimeException commandRuntimeException) {
@@ -205,6 +206,8 @@ public class CommandManager {
             text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2));
             commandSourceStack.sendFailure(text);
             return 0;
+        } finally {
+            commandSourceStack.getServer().profiler.pop();
         }
     }
 
@@ -238,7 +241,7 @@ public class CommandManager {
                 }
 
                 if (argumentBuilder.getRedirect() != null) {
-                    argumentBuilder.redirect(map.get(argumentBuilder.getRedirect()), commandContext -> Collections.singleton(commandContext.getSource()));
+                    argumentBuilder.redirect(map.get(argumentBuilder.getRedirect()));
                 }
 
                 CommandNode<SuggestionProvider> commandNode4 = argumentBuilder.build();

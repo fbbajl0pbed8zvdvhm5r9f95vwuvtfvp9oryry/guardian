@@ -123,7 +123,7 @@ public class ZippedPack extends CustomPack {
                     String string5 = string3.substring(j + 1);
                     if (string5.startsWith(string + "/")) {
                         String[] strings = string5.substring(string.length() + 2).split("/");
-                        if (strings.length >= i + 1 && !string3.endsWith(".mcmeta") && predicate.test(this.file.getName())) {
+                        if (strings.length >= i + 1 && !string3.endsWith(".mcmeta") && predicate.test(string5)) {
                             list.add(new Identifier(string4, string5));
                         }
                     }

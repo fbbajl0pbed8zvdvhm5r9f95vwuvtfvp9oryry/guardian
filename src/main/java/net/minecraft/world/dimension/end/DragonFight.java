@@ -50,7 +50,7 @@ public class DragonFight {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Predicate<Entity> VALID_PLAYER = EntityFilter.ALIVE.and(EntityFilter.withinRange(0.0, 128.0, 0.0, 192.0));
     private final ServerBossEvent bossEvent = (ServerBossEvent)new ServerBossEvent(
-            new TranslatableText("entity.EnderDragon.name"), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS
+            new TranslatableText("entity.minecraft.ender_dragon"), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS
         )
         .setHasMusic(true)
         .setHasFog(true);

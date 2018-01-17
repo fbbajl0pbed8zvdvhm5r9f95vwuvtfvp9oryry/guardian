@@ -47,7 +47,7 @@ public class BuiltInPack implements Pack {
                 }
             }
 
-            return this.openResource("/" + string);
+            return this.openResource(string);
         } else {
             throw new IllegalArgumentException("Root resources can only be filenames, not paths (no / allowed!)");
         }
@@ -142,7 +142,7 @@ public class BuiltInPack implements Pack {
 
     @Nullable
     protected InputStream openResource(String string) {
-        return BuiltInPack.class.getResourceAsStream(string);
+        return BuiltInPack.class.getResourceAsStream("/" + string);
     }
 
     @Override

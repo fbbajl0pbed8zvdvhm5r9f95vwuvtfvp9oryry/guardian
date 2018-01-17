@@ -25,6 +25,7 @@ public class LookAtS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     public LookAtS2CPacket(AnchorArgument.Anchor anchor, double d, double e, double f) {
+        this.from = anchor;
         this.x = d;
         this.y = e;
         this.z = f;
