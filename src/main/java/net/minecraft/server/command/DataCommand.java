@@ -17,6 +17,7 @@ import net.minecraft.nbt.NbtCollection;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtNumber;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.util.math.MathHelper;
@@ -114,12 +115,14 @@ public class DataCommand {
             i = MathHelper.floor(((NbtNumber)nbtElement).getDouble());
         } else if (nbtElement instanceof NbtCollection) {
             i = ((NbtCollection)nbtElement).size();
+        } else if (nbtElement instanceof NbtCompound) {
+            i = ((NbtCompound)nbtElement).getSize();
         } else {
-            if (!(nbtElement instanceof NbtCompound)) {
+            if (!(nbtElement instanceof NbtString)) {
                 throw UNKNOWN_DATA_EXCEPTION.create(nbtPath.toString());
             }
 
-            i = ((NbtCompound)nbtElement).getSize();
+            i = ((NbtString)nbtElement).asString().length();
         }
 
         commandSourceStack.sendSuccess(dataAccess.getSuccessForPrint(nbtElement), false);
