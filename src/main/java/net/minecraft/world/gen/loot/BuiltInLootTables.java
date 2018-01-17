@@ -4,7 +4,6 @@ import com.google.common.collect.Sets;
 import java.util.Collections;
 import java.util.Set;
 import net.minecraft.resource.Identifier;
-import net.minecraft.resource.manager.ReloadableResourceManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -105,20 +104,6 @@ public class BuiltInLootTables {
         } else {
             throw new IllegalArgumentException(identifier + " is already a registered built-in loot table");
         }
-    }
-
-    public static boolean validate(ReloadableResourceManager reloadableResourceManager) {
-        LootTables lootTables = new LootTables();
-        lootTables.reload(reloadableResourceManager);
-
-        for (Identifier identifier : ALL_UNMODIFIABLE) {
-            if (lootTables.get(identifier) == LootTable.EMPTY) {
-                LOGGER.error("Missing default loot table {}", identifier);
-                return false;
-            }
-        }
-
-        return true;
     }
 }
 

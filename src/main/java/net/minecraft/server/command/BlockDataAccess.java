@@ -10,6 +10,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.NbtPathArgument;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.Text;
@@ -70,8 +71,8 @@ public class BlockDataAccess implements DataAccess {
     }
 
     @Override
-    public Text getSuccessForPrint(NbtCompound nbtCompound) {
-        return new TranslatableText("commands.data.block.query", this.pos.getX(), this.pos.getY(), this.pos.getZ(), nbtCompound.getDisplayText());
+    public Text getSuccessForPrint(NbtElement nbtElement) {
+        return new TranslatableText("commands.data.block.query", this.pos.getX(), this.pos.getY(), this.pos.getZ(), nbtElement.getDisplayText());
     }
 
     @Override

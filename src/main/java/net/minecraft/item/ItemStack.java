@@ -459,7 +459,7 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public List<Text> getTooltip(@Nullable PlayerEntity playerEntity, TooltipFlag tooltipFlag) {
         List<Text> list = Lists.newArrayList();
-        Text text = this.getHoverName().copy();
+        Text text = new LiteralText("").append(this.getHoverName().copy());
         if (this.hasCustomHoverName()) {
             text.getStyle().setItalic(true);
         }
@@ -733,7 +733,7 @@ public final class ItemStack {
     }
 
     public Text getDisplayName() {
-        Text text = this.getHoverName();
+        Text text = new LiteralText("").append(this.getHoverName().copy());
         if (this.hasCustomHoverName()) {
             text.getStyle().setItalic(true);
         }

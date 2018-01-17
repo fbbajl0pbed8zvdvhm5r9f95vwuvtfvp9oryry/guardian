@@ -87,10 +87,6 @@ public class Profiler {
     }
 
     public List<Profiler.Result> getResults(String string) {
-        if (!this.profiling) {
-            return Collections.emptyList();
-        }
-
         String string2 = string;
         long l = this.timesByLocation.containsKey("root") ? this.timesByLocation.get("root") : 0L;
         long m = this.timesByLocation.containsKey(string) ? this.timesByLocation.get(string) : -1L;

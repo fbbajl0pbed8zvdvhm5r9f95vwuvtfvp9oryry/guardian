@@ -52,10 +52,6 @@ public class AdvancementManager implements ResourceReloadListener {
     public static final int PATH_SUFFIX_LENGTH = ".json".length();
     private boolean error;
 
-    public boolean hasError() {
-        return this.error;
-    }
-
     private Map<Identifier, Advancement.Builder> loadCustom(ResourceManager resourceManager) {
         Map<Identifier, Advancement.Builder> map = Maps.newHashMap();
 

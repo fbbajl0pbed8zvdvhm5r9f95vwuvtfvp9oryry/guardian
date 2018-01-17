@@ -63,10 +63,6 @@ public class CraftingManager implements ResourceReloadListener {
         LOGGER.info("Loaded {} recipes", this.recipes.size());
     }
 
-    public boolean m_88838241() {
-        return this.loaded;
-    }
-
     public void register(Recipe recipe) {
         if (this.recipes.containsKey(recipe.getId())) {
             throw new IllegalStateException("Duplicate recipe ignored with ID " + recipe.getId());

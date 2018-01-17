@@ -414,9 +414,9 @@ public class ClientWorld extends World {
     public void setTimeOfDay(long l) {
         if (l < 0L) {
             l = -l;
-            this.getGameRules().set("doDaylightCycle", "false");
+            this.getGameRules().set("doDaylightCycle", "false", null);
         } else {
-            this.getGameRules().set("doDaylightCycle", "true");
+            this.getGameRules().set("doDaylightCycle", "true", null);
         }
 
         super.setTimeOfDay(l);

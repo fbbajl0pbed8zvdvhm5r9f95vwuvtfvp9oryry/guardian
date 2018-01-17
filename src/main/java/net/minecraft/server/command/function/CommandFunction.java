@@ -93,6 +93,11 @@ public class CommandFunction {
             functionManager.getCommandDispatcher()
                 .execute(new ParseResults<>(this.results.getContext().withSource(commandSourceStack), this.results.getReader(), this.results.getExceptions()));
         }
+
+        @Override
+        public String toString() {
+            return this.results.getReader().getString();
+        }
     }
 
     public interface Entry {
@@ -118,6 +123,11 @@ public class CommandFunction {
                     arrayDeque.addFirst(new FunctionManager.QueuedCommand(functionManager, commandSourceStack, entrys[l]));
                 }
             }
+        }
+
+        @Override
+        public String toString() {
+            return "function " + this.function.getLocation();
         }
     }
 
@@ -152,7 +162,7 @@ public class CommandFunction {
 
         @Nullable
         public Identifier getLocation() {
-            return this.location;
+            return this.function != null ? this.function.location : this.location;
         }
     }
 }

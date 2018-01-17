@@ -25,7 +25,7 @@ public class GlobalCoordinates implements Coordinates {
     }
 
     @Override
-    public Vec2f getRotation(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+    public Vec2f getRotation(CommandSourceStack commandSourceStack) {
         Entity entity = commandSourceStack.getEntity();
         Vec2f vec2f = entity == null ? Vec2f.ZERO : entity.getRotation();
         return new Vec2f((float)this.x.get(vec2f.x), (float)this.y.get(vec2f.y));

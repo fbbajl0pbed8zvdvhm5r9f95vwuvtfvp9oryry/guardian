@@ -41,6 +41,18 @@ public class ParticleCommand {
                         )
                         .then(
                             CommandManager.argument("pos", Vec3dArgument.vec3d())
+                                .executes(
+                                    commandContext -> addParticles(
+                                        commandContext.getSource(),
+                                        ParticleArgument.getParticle(commandContext, "name"),
+                                        Vec3dArgument.getVec3d(commandContext, "pos"),
+                                        Vec3d.ZERO,
+                                        0.0F,
+                                        0,
+                                        false,
+                                        commandContext.getSource().getServer().getPlayerManager().getAll()
+                                    )
+                                )
                                 .then(
                                     CommandManager.argument("delta", Vec3dArgument.vec3d(false))
                                         .then(

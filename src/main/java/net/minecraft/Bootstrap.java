@@ -24,7 +24,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.EntitySelectorOptions;
 import net.minecraft.command.serdes.ArgumentSerializers;
-import net.minecraft.crafting.CraftingManager;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.EntityType;
@@ -54,10 +53,6 @@ import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
-import net.minecraft.resource.manager.SimpleReloadableResourceManager;
-import net.minecraft.resource.pack.BuiltInPack;
-import net.minecraft.resource.pack.PackType;
-import net.minecraft.server.AdvancementManager;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -70,14 +65,12 @@ import net.minecraft.world.IBlockSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Bootstrap {
     public static final PrintStream SYSOUT = System.out;
     private static boolean initialized;
-    public static boolean error;
     private static final Logger LOGGER = LogManager.getLogger();
 
     public static boolean isInitialized() {
@@ -435,33 +428,6 @@ public class Bootstrap {
             registerDispenseBehaviors();
             ArgumentSerializers.init();
             Motive.init();
-            if (LOGGER.isDebugEnabled()) {
-                SimpleReloadableResourceManager simpleReloadableResourceManager = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
-                simpleReloadableResourceManager.add(new BuiltInPack("minecraft"));
-                CraftingManager craftingManager = new CraftingManager();
-                simpleReloadableResourceManager.addListener(craftingManager);
-                if (craftingManager.m_88838241()) {
-                    error = true;
-                    LOGGER.error("Errors with built-in recipes!");
-                }
-
-                AdvancementManager advancementManager = new AdvancementManager();
-                simpleReloadableResourceManager.addListener(advancementManager);
-                if (advancementManager.hasError()) {
-                    error = true;
-                    LOGGER.error("Errors with built-in advancements!");
-                }
-
-                if (!advancementManager.getAll().iterator().hasNext()) {
-                    error = true;
-                    LOGGER.error("Built-in advancements do not exist!");
-                }
-
-                if (!BuiltInLootTables.validate(simpleReloadableResourceManager)) {
-                    error = true;
-                    LOGGER.error("Errors with built-in loot tables");
-                }
-            }
         }
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.command.argument.NbtPathArgument;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.Text;
@@ -62,8 +63,8 @@ public class EntityDataAccess implements DataAccess {
     }
 
     @Override
-    public Text getSuccessForPrint(NbtCompound nbtCompound) {
-        return new TranslatableText("commands.data.entity.query", this.entity.getDisplayName(), nbtCompound.getDisplayText());
+    public Text getSuccessForPrint(NbtElement nbtElement) {
+        return new TranslatableText("commands.data.entity.query", this.entity.getDisplayName(), nbtElement.getDisplayText());
     }
 
     @Override

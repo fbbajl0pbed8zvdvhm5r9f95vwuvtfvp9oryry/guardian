@@ -188,7 +188,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
                     if (nbtElement instanceof NbtCompound) {
                         itemStack = ItemStack.fromNbt((NbtCompound)nbtElement);
                     }
-                } catch (CommandSyntaxException var9) {
+                } catch (CommandSyntaxException var10) {
                 }
 
                 if (itemStack.isEmpty()) {
@@ -201,7 +201,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Co
                     try {
                         NbtCompound nbtCompound = SnbtParser.parse(hoverEvent.getValue().getString());
                         List<String> list = Lists.newArrayList();
-                        list.add(Text.Serializer.fromJson(nbtCompound.getString("name")).getFormattedString());
+                        Text text2 = Text.Serializer.fromJson(nbtCompound.getString("name"));
+                        if (text2 != null) {
+                            list.add(text2.getFormattedString());
+                        }
+
                         if (nbtCompound.contains("type", 8)) {
                             String string = nbtCompound.getString("type");
                             list.add("Type: " + string);

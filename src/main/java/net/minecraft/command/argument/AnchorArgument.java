@@ -70,8 +70,9 @@ public class AnchorArgument implements ArgumentType<AnchorArgument.Anchor> {
             return this.transform.apply(new Vec3d(entity.x, entity.y, entity.z), entity);
         }
 
-        public Vec3d apply(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-            return this.transform.apply(commandSourceStack.getPos(), commandSourceStack.getEntityOrThrow());
+        public Vec3d apply(CommandSourceStack commandSourceStack) {
+            Entity entity = commandSourceStack.getEntity();
+            return entity == null ? commandSourceStack.getPos() : this.transform.apply(commandSourceStack.getPos(), entity);
         }
 
         static {
