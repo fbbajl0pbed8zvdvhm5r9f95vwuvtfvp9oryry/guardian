@@ -3,11 +3,12 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -20,6 +21,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.tag.Tag;
 
 public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument.Result> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("stick", "minecraft:stick", "#stick", "#stick{foo=bar}");
     private final ParameterizedCommandExceptionType UNKNOWN_TAG_EXCEPTION = new ParameterizedCommandExceptionType(
         "arguments.item.tag.unknown", "Unknown item tag '${tag}'", "tag"
     );
@@ -28,7 +30,7 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
         return new ItemPredicateArgument();
     }
 
-    public <S> ItemPredicateArgument.Result parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> ItemPredicateArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
         ItemParser itemParser = new ItemParser(stringReader, true).parse();
         if (itemParser.getItem() != null) {
             ItemPredicateArgument.ItemPredicate itemPredicate = new ItemPredicateArgument.ItemPredicate(itemParser.getItem(), itemParser.getNbt());
@@ -60,6 +62,11 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
         }
 
         return itemParser.addSuggestions(suggestionsBuilder);
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 
     static class ItemPredicate implements Predicate<ItemStack> {

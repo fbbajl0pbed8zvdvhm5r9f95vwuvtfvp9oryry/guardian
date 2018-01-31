@@ -5,11 +5,11 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -19,6 +19,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public class GameProfileArgument implements ArgumentType<GameProfileArgument.Result> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "dd12be42-52a9-4a91-a8a1-11c01849e498", "@e");
     public static final SimpleCommandExceptionType UNKNOWN_PLAYER_EXCEPTION = new SimpleCommandExceptionType(
         "argument.player.unknown", "That player does not exist"
     );
@@ -31,9 +32,10 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
         return new GameProfileArgument();
     }
 
-    public <S> GameProfileArgument.Result parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> GameProfileArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
         if (stringReader.canRead() && stringReader.peek() == '@') {
-            EntitySelector entitySelector = EntitySelectorParser.parse(stringReader);
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
+            EntitySelector entitySelector = entitySelectorParser.parse();
             if (entitySelector.hasNonPlayers()) {
                 throw EntityArgument.NOT_PLAYER_EXCEPTION.create();
             } else {
@@ -60,9 +62,23 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return commandContext.getSource() instanceof SuggestionProvider
-            ? SuggestionProvider.suggestMatching(((SuggestionProvider)commandContext.getSource()).getPlayerNames(), suggestionsBuilder)
-            : Suggestions.empty();
+        if (commandContext.getSource() instanceof SuggestionProvider) {
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(suggestionsBuilder.getRemaining()));
+
+            try {
+                entitySelectorParser.parse();
+            } catch (CommandSyntaxException var5) {
+            }
+
+            return entitySelectorParser.addSuggestions(suggestionsBuilder, ((SuggestionProvider)commandContext.getSource())::getPlayerNames);
+        } else {
+            return Suggestions.empty();
+        }
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 
     @FunctionalInterface

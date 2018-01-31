@@ -74,8 +74,8 @@ public abstract class CustomPack implements Pack {
 
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             jsonObject = new JsonParser().parse(bufferedReader).getAsJsonObject();
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't load " + resourceMetadataSerializer.getName() + " metadata", iOException);
+        } catch (IOException | JsonParseException exception) {
+            LOGGER.error("Couldn't load " + resourceMetadataSerializer.getName() + " metadata", exception);
             return null;
         }
 

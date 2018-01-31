@@ -4,11 +4,11 @@ import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -20,6 +20,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public class EntityArgument implements ArgumentType<EntitySelector> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "@e", "@e[type=foo]", "dd12be42-52a9-4a91-a8a1-11c01849e498");
     public static final SimpleCommandExceptionType TOO_MANY_ENTITIES_EXCEPTION = new SimpleCommandExceptionType(
         "argument.entity.toomany", "Only one entity is allowed, but the provided selector allows more than one."
     );
@@ -68,6 +69,10 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         return commandContext.getArgument(string, EntitySelector.class).findEntities(commandContext.getSource());
     }
 
+    public static Collection<ServerPlayerEntity> getOptionalPlayers(CommandContext<CommandSourceStack> commandContext, String string) {
+        return commandContext.getArgument(string, EntitySelector.class).findPlayers(commandContext.getSource());
+    }
+
     public static EntityArgument player() {
         return new EntityArgument(true, true);
     }
@@ -89,9 +94,10 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         }
     }
 
-    public <S> EntitySelector parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> EntitySelector parse(StringReader stringReader) throws CommandSyntaxException {
         int i = 0;
-        EntitySelector entitySelector = EntitySelectorParser.parse(stringReader);
+        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
+        EntitySelector entitySelector = entitySelectorParser.parse();
         if (entitySelector.getMax() > 1 && this.single) {
             if (this.players) {
                 stringReader.setCursor(0);
@@ -110,9 +116,23 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return commandContext.getSource() instanceof SuggestionProvider
-            ? SuggestionProvider.suggestMatching(((SuggestionProvider)commandContext.getSource()).getPlayerNames(), suggestionsBuilder)
-            : Suggestions.empty();
+        if (commandContext.getSource() instanceof SuggestionProvider) {
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(suggestionsBuilder.getRemaining()));
+
+            try {
+                entitySelectorParser.parse();
+            } catch (CommandSyntaxException var5) {
+            }
+
+            return entitySelectorParser.addSuggestions(suggestionsBuilder, ((SuggestionProvider)commandContext.getSource())::getPlayerNames);
+        } else {
+            return Suggestions.empty();
+        }
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 
     public static class Serializer implements ArgumentSerializer<EntityArgument> {

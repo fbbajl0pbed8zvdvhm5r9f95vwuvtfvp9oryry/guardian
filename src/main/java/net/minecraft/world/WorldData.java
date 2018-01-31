@@ -65,6 +65,7 @@ public class WorldData {
     private Set<String> disabledDataPacks = Sets.newHashSet();
     private Set<String> enabledDataPacks = Sets.newLinkedHashSet();
     private final Map<DimensionType, NbtCompound> dimensionData = Maps.newEnumMap(DimensionType.class);
+    private NbtCompound customBossEvents;
     private GameRules gameRules = new GameRules();
 
     protected WorldData() {
@@ -225,6 +226,10 @@ public class WorldData {
                 this.enabledDataPacks.add(nbtList2.getString(k));
             }
         }
+
+        if (nbtCompound.contains("CustomBossEvents", 10)) {
+            this.customBossEvents = nbtCompound.getCompound("CustomBossEvents");
+        }
     }
 
     public WorldData(WorldSettings worldSettings, String string) {
@@ -282,6 +287,7 @@ public class WorldData {
         this.borderWarningBlocks = worldData.borderWarningBlocks;
         this.disabledDataPacks = worldData.disabledDataPacks;
         this.enabledDataPacks = worldData.enabledDataPacks;
+        this.customBossEvents = worldData.customBossEvents;
     }
 
     public NbtCompound toNbt(@Nullable NbtCompound nbtCompound) {
@@ -296,11 +302,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "18w03b");
-        nbtCompound3.putInt("Id", 1463);
+        nbtCompound3.putString("Name", "18w05a");
+        nbtCompound3.putInt("Id", 1464);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1463);
+        nbtCompound.putInt("DataVersion", 1464);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -366,6 +372,9 @@ public class WorldData {
 
         nbtCompound5.put("Disabled", nbtList2);
         nbtCompound.put("DataPacks", nbtCompound5);
+        if (this.customBossEvents != null) {
+            nbtCompound.put("CustomBossEvents", this.customBossEvents);
+        }
     }
 
     public long getSeed() {
@@ -753,6 +762,15 @@ public class WorldData {
 
     public Set<String> getEnabledDataPacks() {
         return this.enabledDataPacks;
+    }
+
+    @Nullable
+    public NbtCompound getCustomBossEvents() {
+        return this.customBossEvents;
+    }
+
+    public void setCustomBossEvents(@Nullable NbtCompound nbtCompound) {
+        this.customBossEvents = nbtCompound;
     }
 }
 

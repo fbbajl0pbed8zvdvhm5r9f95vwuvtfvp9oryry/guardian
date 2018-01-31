@@ -320,6 +320,7 @@ public abstract class PlayerManager {
 
         serverWorld.addEntity(serverPlayerEntity);
         this.onChangedDimension(serverPlayerEntity, null);
+        this.server.getCustomBossEvents().onPlayerConnect(serverPlayerEntity);
     }
 
     public void move(ServerPlayerEntity serverPlayerEntity) {
@@ -349,6 +350,7 @@ public abstract class PlayerManager {
         serverWorld.getChunkMap().removePlayer(serverPlayerEntity);
         serverPlayerEntity.getAdvancements().stopListening();
         this.players.remove(serverPlayerEntity);
+        this.server.getCustomBossEvents().onPlayerDisconnect(serverPlayerEntity);
         UUID uUID = serverPlayerEntity.getUuid();
         ServerPlayerEntity serverPlayerEntity2 = this.playersByUuid.get(uUID);
         if (serverPlayerEntity2 == serverPlayerEntity) {

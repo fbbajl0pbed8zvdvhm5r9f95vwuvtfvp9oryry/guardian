@@ -86,7 +86,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean isTooNew() {
-        return this.versionId > 1463;
+        return this.versionId > 1464;
     }
 
     public boolean isOutdated() {

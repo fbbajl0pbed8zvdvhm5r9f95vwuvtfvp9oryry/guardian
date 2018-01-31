@@ -3,17 +3,19 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.Formatting;
 
 public class ColorArgument implements ArgumentType<Formatting> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("red", "green");
     public static final ParameterizedCommandExceptionType INVALID_COLOR_EXCEPTION = new ParameterizedCommandExceptionType(
         "argument.color.invalid", "Unknown color '${value}'", "value"
     );
@@ -29,7 +31,7 @@ public class ColorArgument implements ArgumentType<Formatting> {
         return commandContext.getArgument(string, Formatting.class);
     }
 
-    public <S> Formatting parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> Formatting parse(StringReader stringReader) throws CommandSyntaxException {
         String string = stringReader.readUnquotedString();
         Formatting formatting = Formatting.byName(string);
         if (formatting != null && !formatting.isModifier()) {
@@ -42,6 +44,11 @@ public class ColorArgument implements ArgumentType<Formatting> {
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         return SuggestionProvider.suggestMatching(Formatting.getNames(true, false), suggestionsBuilder);
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 }
 

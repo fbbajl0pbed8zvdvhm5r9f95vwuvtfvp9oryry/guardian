@@ -5,9 +5,10 @@ import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -18,6 +19,17 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Result> {
+    public static final SuggestionProvider<CommandSourceStack> SCORE_HOLDER_SUGGESTIONS = (commandContext, suggestionsBuilder) -> {
+        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(suggestionsBuilder.getRemaining()));
+
+        try {
+            entitySelectorParser.parse();
+        } catch (CommandSyntaxException var4) {
+        }
+
+        return entitySelectorParser.addSuggestions(suggestionsBuilder, commandContext.getSource().getServer().getScoreboard()::getScoreOwners);
+    };
+    private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "*", "@e");
     private static final SimpleCommandExceptionType EMPTY_EXCEPTION = new SimpleCommandExceptionType(
         "argument.scoreHolder.empty", "No relevant score holders could be found"
     );
@@ -52,9 +64,10 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         return new ScoreHolderArgument(true);
     }
 
-    public <S> ScoreHolderArgument.Result parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> ScoreHolderArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
         if (stringReader.canRead() && stringReader.peek() == '@') {
-            EntitySelector entitySelector = EntitySelectorParser.parse(stringReader);
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
+            EntitySelector entitySelector = entitySelectorParser.parse();
             if (!this.multiple && entitySelector.getMax() > 1) {
                 throw EntityArgument.TOO_MANY_ENTITIES_EXCEPTION.create();
             } else {
@@ -82,6 +95,11 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
             Collection<String> collection = Collections.singleton(string);
             return (commandSourceStack, supplier) -> collection;
         }
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 
     @FunctionalInterface

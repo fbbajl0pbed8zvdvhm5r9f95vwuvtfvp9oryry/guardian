@@ -1,8 +1,7 @@
 package net.minecraft.world;
 
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 
 public abstract class BossEvent {
@@ -47,7 +46,6 @@ public abstract class BossEvent {
         return this.color;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setColor(BossEvent.BossBarColor bossBarColor) {
         this.color = bossBarColor;
     }
@@ -56,13 +54,12 @@ public abstract class BossEvent {
         return this.overlay;
     }
 
-    public boolean hasScreenEffects() {
-        return this.hasScreenEffects;
-    }
-
-    @Environment(EnvType.CLIENT)
     public void setOverlay(BossEvent.BossBarOverlay bossBarOverlay) {
         this.overlay = bossBarOverlay;
+    }
+
+    public boolean hasScreenEffects() {
+        return this.hasScreenEffects;
     }
 
     public BossEvent setHasScreenEffects(boolean bl) {
@@ -89,21 +86,67 @@ public abstract class BossEvent {
     }
 
     public enum BossBarColor {
-        PINK,
-        BLUE,
-        RED,
-        GREEN,
-        YELLOW,
-        PURPLE,
-        WHITE;
+        PINK("pink", Formatting.RED),
+        BLUE("blue", Formatting.BLUE),
+        RED("red", Formatting.DARK_RED),
+        GREEN("green", Formatting.GREEN),
+        YELLOW("yellow", Formatting.YELLOW),
+        PURPLE("purple", Formatting.DARK_BLUE),
+        WHITE("white", Formatting.WHITE);
+
+        private final String id;
+        private final Formatting color;
+
+        BossBarColor(String string, Formatting formatting) {
+            this.id = string;
+            this.color = formatting;
+        }
+
+        public Formatting getColor() {
+            return this.color;
+        }
+
+        public String getId() {
+            return this.id;
+        }
+
+        public static BossEvent.BossBarColor byId(String string) {
+            for (BossEvent.BossBarColor bossBarColor : values()) {
+                if (bossBarColor.id.equals(string)) {
+                    return bossBarColor;
+                }
+            }
+
+            return WHITE;
+        }
     }
 
     public enum BossBarOverlay {
-        PROGRESS,
-        NOTCHED_6,
-        NOTCHED_10,
-        NOTCHED_12,
-        NOTCHED_20;
+        PROGRESS("progress"),
+        NOTCHED_6("notched_6"),
+        NOTCHED_10("notched_10"),
+        NOTCHED_12("notched_12"),
+        NOTCHED_20("notched_20");
+
+        private final String id;
+
+        BossBarOverlay(String string) {
+            this.id = string;
+        }
+
+        public String getId() {
+            return this.id;
+        }
+
+        public static BossEvent.BossBarOverlay byId(String string) {
+            for (BossEvent.BossBarOverlay bossBarOverlay : values()) {
+                if (bossBarOverlay.id.equals(string)) {
+                    return bossBarOverlay;
+                }
+            }
+
+            return PROGRESS;
+        }
     }
 }
 

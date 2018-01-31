@@ -19,6 +19,7 @@ import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.TranslatableText;
 
 public class TriggerCommand {
     private static final SimpleCommandExceptionType TRIGGER_NOT_PRIMED_EXCEPTION = new SimpleCommandExceptionType(
@@ -35,8 +36,9 @@ public class TriggerCommand {
                     CommandManager.argument("objective", ObjectiveArgument.objective())
                         .suggests((commandContext, suggestionsBuilder) -> suggestObjectives(commandContext.getSource(), suggestionsBuilder))
                         .executes(
-                            commandContext -> addValue(
-                                getScore(commandContext.getSource().getPlayerOrThrow(), ObjectiveArgument.getObjective(commandContext, "objective")), 1
+                            commandContext -> incrementValue(
+                                commandContext.getSource(),
+                                getScore(commandContext.getSource().getPlayerOrThrow(), ObjectiveArgument.getObjective(commandContext, "objective"))
                             )
                         )
                         .then(
@@ -45,6 +47,7 @@ public class TriggerCommand {
                                     CommandManager.argument("value", IntegerArgumentType.integer())
                                         .executes(
                                             commandContext -> addValue(
+                                                commandContext.getSource(),
                                                 getScore(
                                                     commandContext.getSource().getPlayerOrThrow(), ObjectiveArgument.getObjective(commandContext, "objective")
                                                 ),
@@ -59,6 +62,7 @@ public class TriggerCommand {
                                     CommandManager.argument("value", IntegerArgumentType.integer())
                                         .executes(
                                             commandContext -> setValue(
+                                                commandContext.getSource(),
                                                 getScore(
                                                     commandContext.getSource().getPlayerOrThrow(), ObjectiveArgument.getObjective(commandContext, "objective")
                                                 ),
@@ -91,14 +95,28 @@ public class TriggerCommand {
         return SuggestionProvider.suggestMatching(list, suggestionsBuilder);
     }
 
-    private static int addValue(ScoreboardScore scoreboardScore, int i) {
+    private static int addValue(CommandSourceStack commandSourceStack, ScoreboardScore scoreboardScore, int i) {
         scoreboardScore.increase(i);
+        commandSourceStack.sendSuccess(
+            new TranslatableText("commands.trigger.add.success", scoreboardScore.getObjective().generateBracketedDisplayName(), i), true
+        );
         return scoreboardScore.get();
     }
 
-    private static int setValue(ScoreboardScore scoreboardScore, int i) {
+    private static int setValue(CommandSourceStack commandSourceStack, ScoreboardScore scoreboardScore, int i) {
         scoreboardScore.set(i);
+        commandSourceStack.sendSuccess(
+            new TranslatableText("commands.trigger.set.success", scoreboardScore.getObjective().generateBracketedDisplayName(), i), true
+        );
         return i;
+    }
+
+    private static int incrementValue(CommandSourceStack commandSourceStack, ScoreboardScore scoreboardScore) {
+        scoreboardScore.increase(1);
+        commandSourceStack.sendSuccess(
+            new TranslatableText("commands.trigger.simple.success", scoreboardScore.getObjective().generateBracketedDisplayName()), true
+        );
+        return scoreboardScore.get();
     }
 
     private static ScoreboardScore getScore(ServerPlayerEntity serverPlayerEntity, ScoreboardObjective scoreboardObjective) throws CommandSyntaxException {

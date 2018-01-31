@@ -5,15 +5,22 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.NumberPredicate;
+import net.minecraft.command.SuggestionProvider;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.Box;
@@ -42,6 +49,7 @@ public class EntitySelectorParser {
         (entity, entity2) -> Doubles.compare(entity2.squaredDistanceTo(vec3d), entity.squaredDistanceTo(vec3d))
     );
     public static final BiConsumer<Vec3d, List<? extends Entity>> ORDER_RANDOM = (vec3d, list) -> Collections.shuffle(list);
+    private static final BiFunction<SuggestionsBuilder, Supplier<Collection<String>>, CompletableFuture<Suggestions>> NO_SUGGESTIONS = (suggestionsBuilder, supplier) -> suggestionsBuilder.buildFuture();
     private final StringReader reader;
     private int max;
     private boolean allowNonPlayers;
@@ -69,8 +77,9 @@ public class EntitySelectorParser {
     private String name;
     @Nullable
     private UUID uuid;
+    private BiFunction<SuggestionsBuilder, Supplier<Collection<String>>, CompletableFuture<Suggestions>> suggestions = NO_SUGGESTIONS;
 
-    protected EntitySelectorParser(StringReader stringReader) {
+    public EntitySelectorParser(StringReader stringReader) {
         this.reader = stringReader;
     }
 
@@ -153,6 +162,7 @@ public class EntitySelectorParser {
     }
 
     protected void parseSelector() throws CommandSyntaxException {
+        this.suggestions = this::suggestSelector;
         if (!this.reader.canRead()) {
             throw SELECTOR_MISSING_EXCEPTION.createWithContext(this.reader);
         }
@@ -187,13 +197,19 @@ public class EntitySelectorParser {
             this.predicate = Entity::isAlive;
         }
 
+        this.suggestions = this::suggestOptionsStart;
         if (this.reader.canRead() && this.reader.peek() == '[') {
             this.reader.skip();
+            this.suggestions = this::suggestOptionsOrEnd;
             this.parseOptions();
         }
     }
 
     protected void parseNameOrUuid() throws CommandSyntaxException {
+        if (this.reader.canRead()) {
+            this.suggestions = this::suggestName;
+        }
+
         int i = this.reader.getCursor();
         String string = this.reader.readString();
 
@@ -320,21 +336,67 @@ public class EntitySelectorParser {
         this.order = biConsumer;
     }
 
-    public static EntitySelector parse(StringReader stringReader) throws CommandSyntaxException {
-        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
-        if (entitySelectorParser.reader.canRead() && entitySelectorParser.reader.peek() == '@') {
-            entitySelectorParser.reader.skip();
-            entitySelectorParser.parseSelector();
+    public EntitySelector parse() throws CommandSyntaxException {
+        this.suggestions = this::suggestSelectorOrName;
+        if (this.reader.canRead() && this.reader.peek() == '@') {
+            this.reader.skip();
+            this.parseSelector();
         } else {
-            entitySelectorParser.parseNameOrUuid();
+            this.parseNameOrUuid();
         }
 
-        entitySelectorParser.buildPredicate();
-        return entitySelectorParser.getSelector();
+        this.buildPredicate();
+        return this.getSelector();
+    }
+
+    private CompletableFuture<Suggestions> suggestSelectorOrName(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
+        SuggestionProvider.suggestMatching(supplier.get(), suggestionsBuilder);
+        suggestionsBuilder.suggest("@p");
+        suggestionsBuilder.suggest("@a");
+        suggestionsBuilder.suggest("@r");
+        suggestionsBuilder.suggest("@s");
+        suggestionsBuilder.suggest("@e");
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestName(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
+        String string = this.name == null ? suggestionsBuilder.getRemaining().toLowerCase() : this.name.toLowerCase();
+
+        for (String string2 : supplier.get()) {
+            if (string2.toLowerCase().startsWith(string)) {
+                suggestionsBuilder.suggest(string2.substring(string.length()));
+            }
+        }
+
+        suggestionsBuilder.buildFuture();
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestSelector(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
+        suggestionsBuilder.suggest("p");
+        suggestionsBuilder.suggest("a");
+        suggestionsBuilder.suggest("r");
+        suggestionsBuilder.suggest("s");
+        suggestionsBuilder.suggest("e");
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestOptionsStart(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
+        suggestionsBuilder.suggest(String.valueOf('['));
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestOptionsOrEnd(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
+        suggestionsBuilder.suggest(String.valueOf(']'));
+        return suggestionsBuilder.buildFuture();
     }
 
     public boolean hasSelf() {
         return this.allowSelf;
+    }
+
+    public CompletableFuture<Suggestions> addSuggestions(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
+        return this.suggestions.apply(new SuggestionsBuilder(suggestionsBuilder.getInput(), suggestionsBuilder.getStart() + this.reader.getCursor()), supplier);
     }
 }
 

@@ -3,9 +3,10 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import java.util.Arrays;
+import java.util.Collection;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.EntityType;
@@ -13,6 +14,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class IdentifierArgument implements ArgumentType<Identifier> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
     public static final ParameterizedCommandExceptionType UNKNOWN_ID_EXCEPTION = new ParameterizedCommandExceptionType(
         "argument.id.unknown", "Unknown ID: ${value}", "value"
     );
@@ -64,8 +66,13 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
         return commandContext.getArgument(string, Identifier.class);
     }
 
-    public <S> Identifier parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> Identifier parse(StringReader stringReader) throws CommandSyntaxException {
         return Identifier.parse(stringReader);
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 }
 

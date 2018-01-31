@@ -12,8 +12,8 @@ public class SetIdleTimeoutCommand {
             CommandManager.literal("setidletimeout")
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(3))
                 .then(
-                    CommandManager.argument("seconds", IntegerArgumentType.integer(0))
-                        .executes(commandContext -> setIdleTimeout(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "seconds")))
+                    CommandManager.argument("minutes", IntegerArgumentType.integer(0))
+                        .executes(commandContext -> setIdleTimeout(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "minutes")))
                 )
         );
     }

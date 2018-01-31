@@ -3,11 +3,12 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.scoreboard.Scoreboard;
@@ -15,6 +16,7 @@ import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class TeamArgument implements ArgumentType<String> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("foo", "123");
     private static final ParameterizedCommandExceptionType UNKNOWN_TEAM_EXCEPTION = new ParameterizedCommandExceptionType(
         "team.notFound", "Unknown team '${name}'", "name"
     );
@@ -34,7 +36,7 @@ public class TeamArgument implements ArgumentType<String> {
         }
     }
 
-    public <S> String parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> String parse(StringReader stringReader) throws CommandSyntaxException {
         return stringReader.readUnquotedString();
     }
 
@@ -43,6 +45,11 @@ public class TeamArgument implements ArgumentType<String> {
         return commandContext.getSource() instanceof SuggestionProvider
             ? SuggestionProvider.suggestMatching(((SuggestionProvider)commandContext.getSource()).getTeams(), suggestionsBuilder)
             : Suggestions.empty();
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 }
 

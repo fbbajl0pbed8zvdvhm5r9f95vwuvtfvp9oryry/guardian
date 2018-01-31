@@ -161,7 +161,9 @@ public class FunctionManager implements Tickable, ResourceReloadListener {
         if (throwable != null) {
             LOGGER.error("Couldn't load function at " + identifier.toString(), throwable);
             return null;
-        } else {
+        }
+
+        synchronized (this.customFunctions) {
             this.customFunctions.put(commandFunction.getLocation(), commandFunction);
             return commandFunction;
         }
