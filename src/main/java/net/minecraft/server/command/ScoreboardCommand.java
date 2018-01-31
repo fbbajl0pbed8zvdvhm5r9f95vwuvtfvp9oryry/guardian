@@ -127,6 +127,7 @@ public class ScoreboardCommand {
                                 .executes(commandContext -> listPlayers(commandContext.getSource()))
                                 .then(
                                     CommandManager.argument("target", ScoreHolderArgument.scoreHolder())
+                                        .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                         .executes(
                                             commandContext -> listPlayerScores(
                                                 commandContext.getSource(), ScoreHolderArgument.getName(commandContext, "target")
@@ -138,6 +139,7 @@ public class ScoreboardCommand {
                             CommandManager.literal("set")
                                 .then(
                                     CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
+                                        .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                         .then(
                                             CommandManager.argument("objective", ObjectiveArgument.objective())
                                                 .then(
@@ -162,6 +164,7 @@ public class ScoreboardCommand {
                             CommandManager.literal("get")
                                 .then(
                                     CommandManager.argument("target", ScoreHolderArgument.scoreHolder())
+                                        .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                         .then(
                                             CommandManager.argument("objective", ObjectiveArgument.objective())
                                                 .executes(
@@ -178,6 +181,7 @@ public class ScoreboardCommand {
                             CommandManager.literal("add")
                                 .then(
                                     CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
+                                        .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                         .then(
                                             CommandManager.argument("objective", ObjectiveArgument.objective())
                                                 .then(
@@ -202,6 +206,7 @@ public class ScoreboardCommand {
                             CommandManager.literal("remove")
                                 .then(
                                     CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
+                                        .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                         .then(
                                             CommandManager.argument("objective", ObjectiveArgument.objective())
                                                 .then(
@@ -226,6 +231,7 @@ public class ScoreboardCommand {
                             CommandManager.literal("reset")
                                 .then(
                                     CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
+                                        .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                         .executes(
                                             commandContext -> resetAll(
                                                 commandContext.getSource(),
@@ -252,6 +258,7 @@ public class ScoreboardCommand {
                             CommandManager.literal("enable")
                                 .then(
                                     CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
+                                        .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                         .then(
                                             CommandManager.argument("objective", ObjectiveArgument.objective())
                                                 .suggests(
@@ -279,12 +286,14 @@ public class ScoreboardCommand {
                             CommandManager.literal("operation")
                                 .then(
                                     CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
+                                        .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                         .then(
                                             CommandManager.argument("targetObjective", ObjectiveArgument.objective())
                                                 .then(
                                                     CommandManager.argument("operation", OperationArgument.operation())
                                                         .then(
                                                             CommandManager.argument("source", ScoreHolderArgument.scoreHolders())
+                                                                .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                                                 .then(
                                                                     CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
                                                                         .executes(

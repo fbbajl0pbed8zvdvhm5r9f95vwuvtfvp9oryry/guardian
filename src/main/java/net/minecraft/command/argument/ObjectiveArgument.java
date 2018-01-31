@@ -3,11 +3,12 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.scoreboard.Scoreboard;
@@ -15,6 +16,7 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class ObjectiveArgument implements ArgumentType<String> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("foo", "*", "012");
     private static final ParameterizedCommandExceptionType NOT_FOUND_EXCEPTION = new ParameterizedCommandExceptionType(
         "arguments.objective.notFound", "Unknown scoreboard objective '${name}'", "name"
     );
@@ -49,7 +51,7 @@ public class ObjectiveArgument implements ArgumentType<String> {
         }
     }
 
-    public <S> String parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> String parse(StringReader stringReader) throws CommandSyntaxException {
         String string = stringReader.readUnquotedString();
         if (string.length() > 16) {
             throw NAME_TOO_LONG_EXCEPTION.create(16);
@@ -70,6 +72,11 @@ public class ObjectiveArgument implements ArgumentType<String> {
         } else {
             return Suggestions.empty();
         }
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 }
 

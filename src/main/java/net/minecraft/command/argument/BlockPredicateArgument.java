@@ -3,11 +3,12 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -26,6 +27,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.tag.Tag;
 
 public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgument.Result> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "#stone", "#stone[foo=bar]{baz=nbt}");
     private final ParameterizedCommandExceptionType UNKNOWN_TAG_EXCEPTION = new ParameterizedCommandExceptionType(
         "arguments.block.tag.unknown", "Unknown block tag '${tag}'", "tag"
     );
@@ -34,7 +36,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
         return new BlockPredicateArgument();
     }
 
-    public <S> BlockPredicateArgument.Result parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> BlockPredicateArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
         BlockStateParser blockStateParser = new BlockStateParser(stringReader, true).parse(true);
         if (blockStateParser.getState() != null) {
             BlockPredicateArgument.BlockPredicate blockPredicate = new BlockPredicateArgument.BlockPredicate(
@@ -68,6 +70,11 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
         }
 
         return blockStateParser.addSuggestions(suggestionsBuilder);
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 
     static class BlockPredicate implements Predicate<BlockPointer> {

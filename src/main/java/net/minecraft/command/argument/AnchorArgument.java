@@ -4,11 +4,12 @@ import com.google.common.collect.Maps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
@@ -19,6 +20,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.util.math.Vec3d;
 
 public class AnchorArgument implements ArgumentType<AnchorArgument.Anchor> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("eyes", "feet");
     private static final ParameterizedCommandExceptionType INVALID_EXCEPTION = new ParameterizedCommandExceptionType(
         "argument.anchor.invalid", "Invalid entity anchor position ${name}", "name"
     );
@@ -31,7 +33,7 @@ public class AnchorArgument implements ArgumentType<AnchorArgument.Anchor> {
         return new AnchorArgument();
     }
 
-    public <S> AnchorArgument.Anchor parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> AnchorArgument.Anchor parse(StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
         String string = stringReader.readUnquotedString();
         AnchorArgument.Anchor anchor = AnchorArgument.Anchor.byName(string);
@@ -46,6 +48,11 @@ public class AnchorArgument implements ArgumentType<AnchorArgument.Anchor> {
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         return SuggestionProvider.suggestMatching(AnchorArgument.Anchor.BY_NAME.keySet(), suggestionsBuilder);
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 
     public enum Anchor {

@@ -49,6 +49,7 @@ import net.minecraft.resource.pack.PackType;
 import net.minecraft.resource.pack.repository.DirectoryRepositorySource;
 import net.minecraft.resource.pack.repository.PackRepository;
 import net.minecraft.resource.pack.repository.UnopenedPack;
+import net.minecraft.server.boss.CustomBossEvents;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -161,6 +162,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     private final CraftingManager craftingManager = new CraftingManager();
     private final TagManager tags = new TagManager();
     private final ServerScoreboard scoreboard = new ServerScoreboard(this);
+    private final CustomBossEvents customBossEvents = new CustomBossEvents(this);
     private final LootTables lootTables = new LootTables();
     private final AdvancementManager advancements = new AdvancementManager();
     private final FunctionManager functions = new FunctionManager(this);
@@ -295,6 +297,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
         }
 
         this.playerManager.setWorld(this.worlds);
+        if (worldData.getCustomBossEvents() != null) {
+            this.getCustomBossEvents().readNbt(worldData.getCustomBossEvents());
+        }
+
         this.setDifficulty(this.getDefaultDifficulty());
         this.prepareWorlds();
     }
@@ -456,7 +462,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w03b", 355));
+                this.status.setVersion(new ServerStatus.Version("18w05a", 356));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -824,7 +830,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "18w03b";
+        return "18w05a";
     }
 
     public int getPlayerCount() {
@@ -1380,6 +1386,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
     public GameRules getGameRules() {
         return this.worlds[0].getGameRules();
+    }
+
+    public CustomBossEvents getCustomBossEvents() {
+        return this.customBossEvents;
     }
 }
 

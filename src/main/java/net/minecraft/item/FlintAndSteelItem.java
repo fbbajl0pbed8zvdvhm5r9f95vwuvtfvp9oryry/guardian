@@ -26,18 +26,19 @@ public class FlintAndSteelItem extends Item {
         if (world.getBlockState(blockPos).isAir() && blockState.canSurvive(world, blockPos)) {
             world.playSound(playerEntity, blockPos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.4F + 0.8F);
             world.setBlockState(blockPos, blockState, 11);
-        }
+            ItemStack itemStack = itemUseContext.getItem();
+            if (playerEntity instanceof ServerPlayerEntity) {
+                CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
+            }
 
-        ItemStack itemStack = itemUseContext.getItem();
-        if (playerEntity instanceof ServerPlayerEntity) {
-            CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
-        }
+            if (playerEntity != null) {
+                itemStack.takeDamageAndBreak(1, playerEntity);
+            }
 
-        if (playerEntity != null) {
-            itemStack.takeDamageAndBreak(1, playerEntity);
+            return InteractionResult.SUCCESS;
+        } else {
+            return InteractionResult.FAIL;
         }
-
-        return InteractionResult.SUCCESS;
     }
 }
 

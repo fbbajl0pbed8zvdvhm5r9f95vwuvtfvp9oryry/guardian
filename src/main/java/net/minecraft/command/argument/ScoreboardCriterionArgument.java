@@ -4,11 +4,12 @@ import com.google.common.collect.Lists;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
@@ -19,6 +20,7 @@ import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
 
 public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCriterion> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo.bar.baz", "minecraft:foo");
     public static final ParameterizedCommandExceptionType INVALID_CRITERION_EXCEPTION = new ParameterizedCommandExceptionType(
         "argument.criteria.invalid", "Unknown criteria '${value}'", "value"
     );
@@ -34,7 +36,7 @@ public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCrite
         return commandContext.getArgument(string, ScoreboardCriterion.class);
     }
 
-    public <S> ScoreboardCriterion parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> ScoreboardCriterion parse(StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
 
         while (stringReader.canRead() && stringReader.peek() != ' ') {
@@ -67,6 +69,11 @@ public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCrite
 
     public <T> String getName(StatType<T> statType, Object object) {
         return Stat.buildName(statType, (T)object);
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 }
 

@@ -4,9 +4,10 @@ import com.google.common.collect.Lists;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.nbt.NbtCollection;
@@ -16,6 +17,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo.bar", "foo[0]", "[0]", ".");
     private static final ParameterizedCommandExceptionType INVALID_CHILD_EXCEPTION = new ParameterizedCommandExceptionType(
         "arguments.nbtpath.child.invalid", "Can't access child '${child}', either doesn't exist or parent isn't a compound", "child"
     );
@@ -31,7 +33,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         return commandContext.getArgument(string, NbtPathArgument.NbtPath.class);
     }
 
-    public <S> NbtPathArgument.NbtPath parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> NbtPathArgument.NbtPath parse(StringReader stringReader) throws CommandSyntaxException {
         List<NbtPathArgument.Node> list = Lists.newArrayList();
         int i = stringReader.getCursor();
 
@@ -64,6 +66,11 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
 
         return stringReader.getString().substring(i, stringReader.getCursor());
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 
     private static boolean isAllowedInUnquotedString(char c) {

@@ -5,8 +5,6 @@ import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Set;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.packet.s2c.play.BossEventS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -30,7 +28,6 @@ public class ServerBossEvent extends BossEvent {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void setColor(BossEvent.BossBarColor bossBarColor) {
         if (bossBarColor != this.color) {
@@ -39,7 +36,6 @@ public class ServerBossEvent extends BossEvent {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void setOverlay(BossEvent.BossBarOverlay bossBarOverlay) {
         if (bossBarOverlay != this.overlay) {
@@ -106,6 +102,18 @@ public class ServerBossEvent extends BossEvent {
         if (this.players.remove(serverPlayerEntity) && this.visible) {
             serverPlayerEntity.networkHandler.sendPacket(new BossEventS2CPacket(BossEventS2CPacket.Action.REMOVE, this));
         }
+    }
+
+    public void clearPlayers() {
+        if (!this.players.isEmpty()) {
+            for (ServerPlayerEntity serverPlayerEntity : this.players) {
+                this.removePlayer(serverPlayerEntity);
+            }
+        }
+    }
+
+    public boolean isVisible() {
+        return this.visible;
     }
 
     public void setVisible(boolean bl) {

@@ -3,14 +3,16 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.EnumSet;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.util.math.Direction;
 
 public class AxesArgument implements ArgumentType<EnumSet<Direction.Axis>> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("xyz", "x");
     private static final SimpleCommandExceptionType INVALID_EXCEPTION = new SimpleCommandExceptionType(
         "arguments.swizzle.invalid", "Invalid swizzle, expected combination of 'x' 'y' and 'z'"
     );
@@ -23,7 +25,7 @@ public class AxesArgument implements ArgumentType<EnumSet<Direction.Axis>> {
         return commandContext.getArgument(string, EnumSet.class);
     }
 
-    public <S> EnumSet<Direction.Axis> parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> EnumSet<Direction.Axis> parse(StringReader stringReader) throws CommandSyntaxException {
         EnumSet<Direction.Axis> enumSet = EnumSet.noneOf(Direction.Axis.class);
 
         while (stringReader.canRead() && stringReader.peek() != ' ') {
@@ -51,6 +53,11 @@ public class AxesArgument implements ArgumentType<EnumSet<Direction.Axis>> {
         }
 
         return enumSet;
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 }
 

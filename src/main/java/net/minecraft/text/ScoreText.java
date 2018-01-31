@@ -24,7 +24,8 @@ public class ScoreText extends BaseText {
         EntitySelector entitySelector = null;
 
         try {
-            entitySelector = EntitySelectorParser.parse(new StringReader(string));
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(string));
+            entitySelector = entitySelectorParser.parse();
         } catch (CommandSyntaxException var5) {
         }
 

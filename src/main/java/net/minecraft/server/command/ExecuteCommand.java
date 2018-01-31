@@ -25,6 +25,7 @@ import net.minecraft.command.argument.AxesArgument;
 import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.BlockPredicateArgument;
 import net.minecraft.command.argument.EntityArgument;
+import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.command.argument.NbtPathArgument;
 import net.minecraft.command.argument.ObjectiveArgument;
 import net.minecraft.command.argument.RotationArgument;
@@ -42,6 +43,7 @@ import net.minecraft.nbt.NbtShort;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
+import net.minecraft.server.boss.CustomBossEvent;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
@@ -226,6 +228,7 @@ public class ExecuteCommand {
             CommandManager.literal("score")
                 .then(
                     CommandManager.argument("targets", ScoreHolderArgument.scoreHolders())
+                        .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                         .then(
                             CommandManager.argument("objective", ObjectiveArgument.objective())
                                 .fork(
@@ -238,6 +241,27 @@ public class ExecuteCommand {
                                         ObjectiveArgument.getObjective(commandContext, "objective"),
                                         bl
                                     )
+                                )
+                        )
+                )
+        );
+        literalArgumentBuilder.then(
+            CommandManager.literal("bossbar")
+                .then(
+                    CommandManager.argument("id", IdentifierArgument.identifier())
+                        .suggests(BossbarCommand.BOSSBAR_SUGGESTIONS)
+                        .then(
+                            CommandManager.literal("value")
+                                .fork(
+                                    literalCommandNode,
+                                    commandContext -> storeValue(commandContext.getSource(), BossbarCommand.getBossbar(commandContext), true, bl)
+                                )
+                        )
+                        .then(
+                            CommandManager.literal("max")
+                                .fork(
+                                    literalCommandNode,
+                                    commandContext -> storeValue(commandContext.getSource(), BossbarCommand.getBossbar(commandContext), false, bl)
                                 )
                         )
                 )
@@ -366,6 +390,19 @@ public class ExecuteCommand {
         return list;
     }
 
+    private static Collection<CommandSourceStack> storeValue(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, boolean bl, boolean bl2) {
+        List<CommandSourceStack> list = Lists.newArrayList();
+        list.add(commandSourceStack.withCallback((commandContext, bl3, i) -> {
+            int j = bl2 ? i : (bl3 ? 1 : 0);
+            if (bl) {
+                customBossEvent.setValue(j);
+            } else {
+                customBossEvent.setMaxValue(j);
+            }
+        }));
+        return list;
+    }
+
     private static CommandSourceStack storeData(
         CommandSourceStack commandSourceStack, DataAccess dataAccess, NbtPathArgument.NbtPath nbtPath, IntFunction<NbtElement> intFunction, boolean bl
     ) {
@@ -422,12 +459,14 @@ public class ExecuteCommand {
                 CommandManager.literal("score")
                     .then(
                         CommandManager.argument("target", ScoreHolderArgument.scoreHolder())
+                            .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                             .then(
                                 CommandManager.argument("targetObjective", ObjectiveArgument.objective())
                                     .then(
                                         CommandManager.literal("=")
                                             .then(
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
+                                                    .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                                     .then(
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
                                                             .fork(
@@ -444,6 +483,7 @@ public class ExecuteCommand {
                                         CommandManager.literal("<")
                                             .then(
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
+                                                    .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                                     .then(
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
                                                             .fork(
@@ -467,6 +507,7 @@ public class ExecuteCommand {
                                         CommandManager.literal("<=")
                                             .then(
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
+                                                    .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                                     .then(
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
                                                             .fork(
@@ -490,6 +531,7 @@ public class ExecuteCommand {
                                         CommandManager.literal(">")
                                             .then(
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
+                                                    .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                                     .then(
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
                                                             .fork(
@@ -513,6 +555,7 @@ public class ExecuteCommand {
                                         CommandManager.literal(">=")
                                             .then(
                                                 CommandManager.argument("source", ScoreHolderArgument.scoreHolder())
+                                                    .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                                     .then(
                                                         CommandManager.argument("sourceObjective", ObjectiveArgument.objective())
                                                             .fork(

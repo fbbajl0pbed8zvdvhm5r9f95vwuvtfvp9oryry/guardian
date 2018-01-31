@@ -3,11 +3,11 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
@@ -17,6 +17,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.tag.Tag;
 
 public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "#foo");
     private static final ParameterizedCommandExceptionType UNKNOWN_FUNCTION_TAG_EXCEPTION = new ParameterizedCommandExceptionType(
         "arguments.function.tag.unknown", "Unknown function tag '${tag}'", "tag"
     );
@@ -28,7 +29,7 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
         return new FunctionArgument();
     }
 
-    public <S> FunctionArgument.Result parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> FunctionArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
         if (stringReader.canRead() && stringReader.peek() == '#') {
             stringReader.skip();
             Identifier identifier = Identifier.parse(stringReader);
@@ -67,6 +68,11 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
         }
 
         return itemParser.addSuggestions(suggestionsBuilder);
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 
     public interface Result {

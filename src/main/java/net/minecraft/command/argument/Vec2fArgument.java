@@ -3,14 +3,16 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Arrays;
+import java.util.Collection;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
 public class Vec2fArgument implements ArgumentType<Coordinates> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("0 0", "~ ~", "0.1 -0.5", "~1 ~-2");
     public static final SimpleCommandExceptionType INCOMPLETE_EXCEPTION = new SimpleCommandExceptionType(
         "argument.vec2.incomplete", "Incomplete (expected 2 coordinates)"
     );
@@ -29,7 +31,7 @@ public class Vec2fArgument implements ArgumentType<Coordinates> {
         return new Vec2f((float)vec3d.x, (float)vec3d.z);
     }
 
-    public <S> Coordinates parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
         if (!stringReader.canRead()) {
             throw INCOMPLETE_EXCEPTION.createWithContext(stringReader);
@@ -44,6 +46,11 @@ public class Vec2fArgument implements ArgumentType<Coordinates> {
                 throw INCOMPLETE_EXCEPTION.createWithContext(stringReader);
             }
         }
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 }
 

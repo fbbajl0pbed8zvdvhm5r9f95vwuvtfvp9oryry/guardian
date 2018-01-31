@@ -23,6 +23,7 @@ public class ScoreboardScore {
         this.scoreboard = scoreboard;
         this.objective = scoreboardObjective;
         this.owner = string;
+        this.locked = true;
         this.forceUpdate = true;
     }
 

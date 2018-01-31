@@ -121,6 +121,7 @@ public class TeamCommand {
                                 )
                                 .then(
                                     CommandManager.argument("members", ScoreHolderArgument.scoreHolders())
+                                        .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                         .executes(
                                             commandContext -> joinTeam(
                                                 commandContext.getSource(),
@@ -137,6 +138,7 @@ public class TeamCommand {
                     CommandManager.literal("leave")
                         .then(
                             CommandManager.argument("members", ScoreHolderArgument.scoreHolders())
+                                .suggests(ScoreHolderArgument.SCORE_HOLDER_SUGGESTIONS)
                                 .executes(
                                     commandContext -> leaveTeam(
                                         commandContext.getSource(),

@@ -3,17 +3,19 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class OperationArgument implements ArgumentType<OperationArgument.Operation> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("=", ">", "<");
     private static final SimpleCommandExceptionType INVALID_OPERATION_EXCEPTION = new SimpleCommandExceptionType(
         "arguments.operation.invalid", "Invalid operation"
     );
@@ -29,7 +31,7 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
         return commandContext.getArgument(string, OperationArgument.Operation.class);
     }
 
-    public <S> OperationArgument.Operation parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> OperationArgument.Operation parse(StringReader stringReader) throws CommandSyntaxException {
         if (!stringReader.canRead()) {
             throw INVALID_OPERATION_EXCEPTION.create();
         }
@@ -46,6 +48,11 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         return SuggestionProvider.suggestMatching(new String[]{"=", "+=", "-=", "*=", "/=", "%=", "<", ">", "><"}, suggestionsBuilder);
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 
     private static OperationArgument.Operation getOperation(String string) throws CommandSyntaxException {

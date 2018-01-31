@@ -4,6 +4,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Function;
 import net.minecraft.command.argument.EntityArgument;
@@ -69,7 +70,7 @@ public class EntityDataAccess implements DataAccess {
 
     @Override
     public Text getSuccessForPrint(NbtPathArgument.NbtPath nbtPath, double d, int i) {
-        return new TranslatableText("commands.data.entity.get", nbtPath, this.entity.getDisplayName(), String.format("%.2f", d), i);
+        return new TranslatableText("commands.data.entity.get", nbtPath, this.entity.getDisplayName(), String.format(Locale.ROOT, "%.2f", d), i);
     }
 }
 

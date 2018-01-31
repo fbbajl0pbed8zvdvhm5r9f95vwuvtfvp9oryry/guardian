@@ -824,6 +824,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.data.setBorderWarningTime(this.getWorldBorder().getWarningTime());
         this.data.setBorderSizeLerpTarget(this.getWorldBorder().getSizeLerpTarget());
         this.data.setBorderSizeLerpTime(this.getWorldBorder().getLerpTime());
+        this.data.setCustomBossEvents(this.server.getCustomBossEvents().toNbt());
         this.storage.saveData(this.data, this.server.getPlayerManager().getSingleplayerData());
         this.savedDataStorage.save();
     }

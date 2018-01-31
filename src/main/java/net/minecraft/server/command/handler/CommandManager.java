@@ -20,6 +20,7 @@ import net.minecraft.command.SuggestionProviders;
 import net.minecraft.command.serdes.ArgumentSerializers;
 import net.minecraft.network.packet.s2c.play.CommandsS2CPacket;
 import net.minecraft.server.command.AdvancementCommand;
+import net.minecraft.server.command.BossbarCommand;
 import net.minecraft.server.command.ClearCommand;
 import net.minecraft.server.command.CloneCommand;
 import net.minecraft.server.command.DataCommand;
@@ -99,6 +100,7 @@ public class CommandManager {
         BanIpCommand.register(this.dispatcher);
         BanListCommand.register(this.dispatcher);
         BanCommand.register(this.dispatcher);
+        BossbarCommand.register(this.dispatcher);
         ClearCommand.register(this.dispatcher);
         CloneCommand.register(this.dispatcher);
         DataCommand.register(this.dispatcher);
@@ -155,6 +157,17 @@ public class CommandManager {
         WeatherCommand.register(this.dispatcher);
         WhitelistCommand.register(this.dispatcher);
         WorldBorderCommand.register(this.dispatcher);
+        this.dispatcher
+            .findAmbiguities(
+                (commandNode, commandNode2, commandNode3, collection) -> LOGGER.warn(
+                    "Ambiguity between arguments "
+                        + this.dispatcher.getPath(commandNode2)
+                        + " and "
+                        + this.dispatcher.getPath(commandNode3)
+                        + " with inputs: "
+                        + collection
+                )
+            );
         this.dispatcher.setConsumer((commandContext, bl, i) -> commandContext.getSource().onCommandComplete(commandContext, bl, i));
     }
 

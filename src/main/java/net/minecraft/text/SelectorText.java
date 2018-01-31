@@ -20,7 +20,8 @@ public class SelectorText extends BaseText {
         EntitySelector entitySelector = null;
 
         try {
-            entitySelector = EntitySelectorParser.parse(new StringReader(string));
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(string));
+            entitySelector = entitySelectorParser.parse();
         } catch (CommandSyntaxException commandSyntaxException) {
             LOGGER.warn("Invalid selector component: " + string, commandSyntaxException.getMessage());
         }

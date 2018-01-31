@@ -4,11 +4,12 @@ import com.google.common.collect.Maps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
@@ -16,6 +17,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.server.command.source.CommandSourceStack;
 
 public class SlotArgument implements ArgumentType<Integer> {
+    private static final Collection<String> EXAMPLES = Arrays.asList("container.5", "12", "weapon");
     private static final ParameterizedCommandExceptionType UNKNOWN_SLOT_EXCEPTION = new ParameterizedCommandExceptionType(
         "slot.unknown", "Unknown slot '${id}'", "id"
     );
@@ -29,7 +31,7 @@ public class SlotArgument implements ArgumentType<Integer> {
         return commandContext.getArgument(string, Integer.class);
     }
 
-    public <S> Integer parse(StringReader stringReader, CommandContextBuilder<S> commandContextBuilder) throws CommandSyntaxException {
+    public <S> Integer parse(StringReader stringReader) throws CommandSyntaxException {
         String string = stringReader.readUnquotedString();
         if (!SLOTS.containsKey(string)) {
             throw UNKNOWN_SLOT_EXCEPTION.create(string);
@@ -41,6 +43,11 @@ public class SlotArgument implements ArgumentType<Integer> {
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         return SuggestionProvider.suggestMatching(SLOTS.keySet(), suggestionsBuilder);
+    }
+
+    @Override
+    public Collection<String> getExamples() {
+        return EXAMPLES;
     }
 
     static {
