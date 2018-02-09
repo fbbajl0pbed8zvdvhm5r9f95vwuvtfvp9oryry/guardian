@@ -284,7 +284,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         return block instanceof LeavesBlock
             || block == Blocks.GRASS
             || block instanceof AbstractLogBlock
-            || block == Blocks.AIR && this.world.getActualLight(blockPos) > 8 && super.canSpawn();
+            || block == Blocks.AIR && this.world.getLight(blockPos, 0) > 8 && super.canSpawn();
     }
 
     @Override

@@ -10,7 +10,9 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class TorchBlock extends Block {
@@ -21,7 +23,7 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return FLOOR_SHAPE;
     }
 
@@ -31,13 +33,15 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction == Direction.DOWN && !this.canBePlaced(blockState, world, blockPos) ? Blocks.AIR.defaultState() : blockState;
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return direction == Direction.DOWN && !this.canBePlaced(blockState, worldAccess, blockPos) ? Blocks.AIR.defaultState() : blockState;
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        BlockState blockState2 = world.getBlockState(blockPos.down());
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.down());
         Block block = blockState2.getBlock();
         boolean bl = block instanceof FenceBlock
             || block instanceof StainedGlassBlock

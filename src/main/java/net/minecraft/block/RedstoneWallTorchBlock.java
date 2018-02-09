@@ -13,7 +13,9 @@ import net.minecraft.entity.particle.DustParticleOptions;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
@@ -31,18 +33,20 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return Blocks.WALL_TORCH.getShape(blockState, worldView, blockPos);
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return Blocks.WALL_TORCH.getShape(blockState, blockView, blockPos);
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        return Blocks.WALL_TORCH.canBePlaced(blockState, world, blockPos);
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return Blocks.WALL_TORCH.canBePlaced(blockState, worldView, blockPos);
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return Blocks.WALL_TORCH.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return Blocks.WALL_TORCH.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Nullable

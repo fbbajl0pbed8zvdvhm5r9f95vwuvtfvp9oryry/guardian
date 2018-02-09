@@ -20,14 +20,19 @@ import net.minecraft.server.command.source.CommandSourceStack;
 
 public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Result> {
     public static final SuggestionProvider<CommandSourceStack> SCORE_HOLDER_SUGGESTIONS = (commandContext, suggestionsBuilder) -> {
-        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(suggestionsBuilder.getRemaining()));
+        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
+        stringReader.setCursor(suggestionsBuilder.getStart());
+        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
 
         try {
             entitySelectorParser.parse();
-        } catch (CommandSyntaxException var4) {
+        } catch (CommandSyntaxException var5) {
         }
 
-        return entitySelectorParser.addSuggestions(suggestionsBuilder, commandContext.getSource().getServer().getScoreboard()::getScoreOwners);
+        return entitySelectorParser.addSuggestions(
+            suggestionsBuilder,
+            suggestionsBuilderx -> net.minecraft.command.SuggestionProvider.suggestMatching(commandContext.getSource().getPlayerNames(), suggestionsBuilderx)
+        );
     };
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "*", "@e");
     private static final SimpleCommandExceptionType EMPTY_EXCEPTION = new SimpleCommandExceptionType(

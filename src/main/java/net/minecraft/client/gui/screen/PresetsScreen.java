@@ -24,8 +24,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.gen.chunk.FlatWorldGeneratorSettings;
-import net.minecraft.world.gen.chunk.FlatWorldLayer;
+import net.minecraft.world.gen.FlatWorldLayer;
+import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 
 @Environment(EnvType.CLIENT)
 public class PresetsScreen extends Screen {
@@ -102,36 +102,40 @@ public class PresetsScreen extends Screen {
         return this.listWidget.selectedEntryIndex > -1 && this.listWidget.selectedEntryIndex < PRESETS.size() || this.customPresetField.getText().length() > 1;
     }
 
-    private static void addFlatWorldPreset(String string, ItemLike itemLike, Biome biome, List<String> list, FlatWorldLayer... flatWorldLayers) {
-        FlatWorldGeneratorSettings flatWorldGeneratorSettings = new FlatWorldGeneratorSettings();
+    private static void m_4135617(String string, ItemLike itemLike, Biome biome, List<String> list, FlatWorldLayer... flatWorldLayers) {
+        addFlatWorldPreset(string, itemLike, 0, biome, list, flatWorldLayers);
+    }
 
-        for (int i = flatWorldLayers.length - 1; i >= 0; i--) {
-            flatWorldGeneratorSettings.getLayers().add(flatWorldLayers[i]);
+    private static void addFlatWorldPreset(String string, ItemLike itemLike, int i, Biome biome, List<String> list, FlatWorldLayer... flatWorldLayers) {
+        FlatChunkGeneratorSettings flatChunkGeneratorSettings = new FlatChunkGeneratorSettings();
+
+        for (int j = flatWorldLayers.length - 1; j >= 0; j--) {
+            flatChunkGeneratorSettings.getLayers().add(flatWorldLayers[j]);
         }
 
-        flatWorldGeneratorSettings.setBiome(Biome.getId(biome));
-        flatWorldGeneratorSettings.processLayers();
+        flatChunkGeneratorSettings.setBiome(Biome.getId(biome));
+        flatChunkGeneratorSettings.processLayers();
 
         for (String string2 : list) {
-            flatWorldGeneratorSettings.getFeatures().put(string2, Maps.newHashMap());
+            flatChunkGeneratorSettings.getFeatures().put(string2, Maps.newHashMap());
         }
 
-        PRESETS.add(new PresetsScreen.FlatWorldPreset(itemLike.asItem(), string, flatWorldGeneratorSettings.toString()));
+        PRESETS.add(new PresetsScreen.FlatWorldPreset(itemLike.asItem(), string, flatChunkGeneratorSettings.toString()));
     }
 
     static {
-        addFlatWorldPreset(
+        m_4135617(
             I18n.translate("createWorld.customize.preset.classic_flat"),
-            Blocks.GRASS_BLOCK,
+            Item.byBlock(Blocks.GRASS_BLOCK),
             Biomes.PLAINS,
             Arrays.asList("village"),
             new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
             new FlatWorldLayer(2, Blocks.DIRT),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addFlatWorldPreset(
+        m_4135617(
             I18n.translate("createWorld.customize.preset.tunnelers_dream"),
-            Blocks.STONE,
+            Item.byBlock(Blocks.STONE),
             Biomes.EXTREME_HILLS,
             Arrays.asList("biome_1", "dungeon", "decoration", "stronghold", "mineshaft"),
             new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
@@ -139,7 +143,7 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(230, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addFlatWorldPreset(
+        m_4135617(
             I18n.translate("createWorld.customize.preset.water_world"),
             Items.WATER_BUCKET,
             Biomes.DEEP_OCEAN,
@@ -150,9 +154,9 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(5, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addFlatWorldPreset(
+        m_4135617(
             I18n.translate("createWorld.customize.preset.overworld"),
-            Blocks.GRASS,
+            Item.byBlock(Blocks.GRASS),
             Biomes.PLAINS,
             Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon", "lake", "lava_lake"),
             new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
@@ -160,9 +164,9 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(59, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addFlatWorldPreset(
+        m_4135617(
             I18n.translate("createWorld.customize.preset.snowy_kingdom"),
-            Blocks.SNOW_LAYER,
+            Item.byBlock(Blocks.SNOW_LAYER),
             Biomes.ICE_FLATS,
             Arrays.asList("village", "biome_1"),
             new FlatWorldLayer(1, Blocks.SNOW_LAYER),
@@ -171,7 +175,7 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(59, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addFlatWorldPreset(
+        m_4135617(
             I18n.translate("createWorld.customize.preset.bottomless_pit"),
             Items.FEATHER,
             Biomes.PLAINS,
@@ -180,9 +184,9 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(3, Blocks.DIRT),
             new FlatWorldLayer(2, Blocks.COBBLESTONE)
         );
-        addFlatWorldPreset(
+        m_4135617(
             I18n.translate("createWorld.customize.preset.desert"),
-            Blocks.SAND,
+            Item.byBlock(Blocks.SAND),
             Biomes.DESERT,
             Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon"),
             new FlatWorldLayer(8, Blocks.SAND),
@@ -190,7 +194,7 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(3, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addFlatWorldPreset(
+        m_4135617(
             I18n.translate("createWorld.customize.preset.redstone_ready"),
             Items.REDSTONE,
             Biomes.DESERT,
@@ -199,9 +203,9 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(3, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        addFlatWorldPreset(
+        m_4135617(
             I18n.translate("createWorld.customize.preset.the_void"),
-            Blocks.BARRIER,
+            Item.byBlock(Blocks.BARRIER),
             Biomes.VOID,
             Arrays.asList("decoration"),
             new FlatWorldLayer(1, Blocks.AIR)

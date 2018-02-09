@@ -8,6 +8,7 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class ObserverBlock extends FacingBlock {
@@ -50,17 +51,19 @@ public class ObserverBlock extends FacingBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         if (blockState.get(FACING) == direction && !blockState.get(POWERED)) {
-            this.update(blockState, world, blockPos);
+            this.update(blockState, worldAccess, blockPos);
         }
 
-        return super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
-    private void update(BlockState blockState, World world, BlockPos blockPos) {
-        if (!world.hasScheduledTick(blockPos, this)) {
-            world.scheduleTick(blockPos, this, 2);
+    private void update(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos) {
+        if (!worldAccess.hasScheduledTick(blockPos, this)) {
+            worldAccess.scheduleTick(blockPos, this, 2);
         }
     }
 

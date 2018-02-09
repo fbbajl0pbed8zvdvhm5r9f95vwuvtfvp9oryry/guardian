@@ -13,12 +13,12 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.crafting.recipe.ShapedRecipe;
+import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_1765696;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -32,11 +32,16 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
     private RecipeCollection recipes;
     private Recipe lastClickedRecipe;
     private float time;
+    private boolean f_8940071 = false;
 
-    public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l, float f, RecipeBook recipeBook) {
+    public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l, float f) {
         this.minecraft = minecraft;
         this.recipes = recipeCollection;
-        boolean bl = recipeBook.isFilteringCraftable();
+        if (minecraft.player.menu instanceof FurnaceMenu) {
+            this.f_8940071 = true;
+        }
+
+        boolean bl = minecraft.player.getRecipeBook().isFilteringCraftable();
         List<Recipe> list = recipeCollection.getDisplayRecipes(true);
         List<Recipe> list2 = bl ? Collections.emptyList() : recipeCollection.getDisplayRecipes(false);
         int m = list.size();
@@ -69,7 +74,14 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
 
         for (int v = 0; v < n; v++) {
             boolean bl2 = v < m;
-            this.buttons.add(new RecipeOverlay.RecipeButton(this.x + 4 + 25 * (v % o), this.y + 5 + 25 * (v / o), bl2 ? list.get(v) : list2.get(v - m), bl2));
+            Recipe recipe = bl2 ? list.get(v) : list2.get(v - m);
+            int w = this.x + 4 + 25 * (v % o);
+            int x = this.y + 5 + 25 * (v / o);
+            if (this.f_8940071) {
+                this.buttons.add(new RecipeOverlay.C_0192506(w, x, recipe, bl2));
+            } else {
+                this.buttons.add(new RecipeOverlay.RecipeButton(w, x, recipe, bl2));
+            }
         }
 
         this.lastClickedRecipe = null;
@@ -167,9 +179,23 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
     }
 
     @Environment(EnvType.CLIENT)
-    class RecipeButton extends ButtonWidget {
+    class C_0192506 extends RecipeOverlay.RecipeButton {
+        public C_0192506(int i, int j, Recipe recipe, boolean bl) {
+            super(i, j, recipe, bl);
+        }
+
+        @Override
+        protected void m_2648268(Recipe recipe) {
+            ItemStack[] itemStacks = recipe.getIngredients().get(0).getItems();
+            this.f_4804666.add(new RecipeOverlay.RecipeButton.C_2850806(10, 10, itemStacks));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class RecipeButton extends ButtonWidget implements C_1765696<Ingredient> {
         private final Recipe recipe;
         private final boolean craftable;
+        protected final List<RecipeOverlay.RecipeButton.C_2850806> f_4804666 = Lists.newArrayList();
 
         public RecipeButton(int i, int j, Recipe recipe, boolean bl) {
             super(0, i, j, "");
@@ -177,6 +203,19 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
             this.height = 24;
             this.recipe = recipe;
             this.craftable = bl;
+            this.m_2648268(recipe);
+        }
+
+        protected void m_2648268(Recipe recipe) {
+            this.m_6640065(3, 3, -1, recipe, recipe.getIngredients().iterator(), 0);
+        }
+
+        @Override
+        public void m_6235940(Iterator<Ingredient> iterator, int i, int j, int k, int l) {
+            ItemStack[] itemStacks = iterator.next().getItems();
+            if (itemStacks.length != 0) {
+                this.f_4804666.add(new RecipeOverlay.RecipeButton.C_2850806(3 + l * 7, 3 + k * 7, itemStacks));
+            }
         }
 
         @Override
@@ -190,48 +229,42 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
                 k += 26;
             }
 
-            int l = 78;
+            int l = RecipeOverlay.this.f_8940071 ? 130 : 78;
             if (this.hovered) {
                 l += 26;
             }
 
             this.drawTexture(this.x, this.y, k, l, this.width, this.height);
-            int m = 3;
-            int n = 3;
-            if (this.recipe instanceof ShapedRecipe) {
-                ShapedRecipe shapedRecipe = (ShapedRecipe)this.recipe;
-                m = shapedRecipe.getWidth();
-                n = shapedRecipe.getHeight();
-            }
 
-            Iterator<Ingredient> iterator = this.recipe.getIngredients().iterator();
-
-            for (int o = 0; o < n; o++) {
-                int p = 3 + o * 7;
-
-                for (int q = 0; q < m; q++) {
-                    if (iterator.hasNext()) {
-                        ItemStack[] itemStacks = iterator.next().getItems();
-                        if (itemStacks.length != 0) {
-                            int r = 3 + q * 7;
-                            GlStateManager.pushMatrix();
-                            float g = 0.42F;
-                            int s = (int)((this.x + r) / 0.42F - 3.0F);
-                            int t = (int)((this.y + p) / 0.42F - 3.0F);
-                            GlStateManager.scalef(0.42F, 0.42F, 1.0F);
-                            GlStateManager.enableLighting();
-                            RecipeOverlay.this.minecraft
-                                .getItemRenderer()
-                                .renderGuiItem(itemStacks[MathHelper.floor(RecipeOverlay.this.time / 30.0F) % itemStacks.length], s, t);
-                            GlStateManager.disableLighting();
-                            GlStateManager.popMatrix();
-                        }
-                    }
-                }
+            for (RecipeOverlay.RecipeButton.C_2850806 c_2850806 : this.f_4804666) {
+                GlStateManager.pushMatrix();
+                float g = 0.42F;
+                int m = (int)((this.x + c_2850806.f_4234612) / 0.42F - 3.0F);
+                int n = (int)((this.y + c_2850806.f_6070111) / 0.42F - 3.0F);
+                GlStateManager.scalef(0.42F, 0.42F, 1.0F);
+                GlStateManager.enableLighting();
+                RecipeOverlay.this.minecraft
+                    .getItemRenderer()
+                    .renderGuiItem(c_2850806.f_8180673[MathHelper.floor(RecipeOverlay.this.time / 30.0F) % c_2850806.f_8180673.length], m, n);
+                GlStateManager.disableLighting();
+                GlStateManager.popMatrix();
             }
 
             GlStateManager.disableAlphaTest();
             Lighting.turnOff();
+        }
+
+        @Environment(EnvType.CLIENT)
+        public class C_2850806 {
+            public ItemStack[] f_8180673;
+            public int f_4234612;
+            public int f_6070111;
+
+            public C_2850806(int i, int j, ItemStack[] itemStacks) {
+                this.f_4234612 = i;
+                this.f_6070111 = j;
+                this.f_8180673 = itemStacks;
+            }
         }
     }
 }

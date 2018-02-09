@@ -16,6 +16,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -75,7 +76,7 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         return direction.getAxis() == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
     }

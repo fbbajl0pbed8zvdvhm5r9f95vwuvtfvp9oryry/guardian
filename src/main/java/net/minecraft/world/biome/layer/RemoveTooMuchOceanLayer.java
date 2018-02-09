@@ -1,38 +1,14 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.world.biome.IntCache;
+import net.minecraft.world.biome.context.Context;
+import net.minecraft.world.biome.layer.traits.CastleTransformer;
 
-public class RemoveTooMuchOceanLayer extends Layer {
-    public RemoveTooMuchOceanLayer(long l, Layer layer) {
-        super(l);
-        this.parent = layer;
-    }
+public enum RemoveTooMuchOceanLayer implements CastleTransformer {
+    INSTANCE;
 
     @Override
-    public int[] getArea(int i, int j, int k, int l) {
-        int m = i - 1;
-        int n = j - 1;
-        int o = k + 2;
-        int p = l + 2;
-        int[] is = this.parent.getArea(m, n, o, p);
-        int[] js = IntCache.push(k * l);
-
-        for (int q = 0; q < l; q++) {
-            for (int r = 0; r < k; r++) {
-                int s = is[r + 1 + (q + 1 - 1) * (k + 2)];
-                int t = is[r + 1 + 1 + (q + 1) * (k + 2)];
-                int u = is[r + 1 - 1 + (q + 1) * (k + 2)];
-                int v = is[r + 1 + (q + 1 + 1) * (k + 2)];
-                int w = is[r + 1 + (q + 1) * o];
-                js[r + q * k] = w;
-                this.setChunkSeed(r + i, q + j);
-                if (w == 0 && s == 0 && t == 0 && u == 0 && v == 0 && this.nextInt(2) == 0) {
-                    js[r + q * k] = 1;
-                }
-            }
-        }
-
-        return js;
+    public int apply(Context context, int i, int j, int k, int l, int m) {
+        return m == 0 && i == 0 && j == 0 && l == 0 && k == 0 && context.nextInt(2) == 0 ? 1 : m;
     }
 }
 

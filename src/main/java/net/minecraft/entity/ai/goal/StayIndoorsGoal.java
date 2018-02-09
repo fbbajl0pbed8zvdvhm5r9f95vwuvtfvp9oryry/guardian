@@ -4,6 +4,7 @@ import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.village.Village;
 import net.minecraft.world.village.VillageDoor;
 
@@ -21,7 +22,10 @@ public class StayIndoorsGoal extends Goal {
     @Override
     public boolean canStart() {
         BlockPos blockPos = new BlockPos(this.entity);
-        if ((!this.entity.world.isSunny() || this.entity.world.isRaining() && !this.entity.world.getBiome(blockPos).isRainy())
+        if ((
+                !this.entity.world.isSunny()
+                    || this.entity.world.isRaining() && this.entity.world.getBiome(blockPos).getPrecipitation() != Biome.Precipitation.RAIN
+            )
             && this.entity.world.dimension.hasSkyLight()) {
             if (this.entity.getRandom().nextInt(50) != 0) {
                 return false;

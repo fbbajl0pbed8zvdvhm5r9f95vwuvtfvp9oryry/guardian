@@ -1,37 +1,18 @@
 package net.minecraft.world.gen.structure;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
-import java.util.Map.Entry;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.feature.Feature;
 
-public class VillageStructure extends StructureFeature {
-    public static final List<Biome> VALID_BIOMES = Arrays.asList(Biomes.PLAINS, Biomes.DESERT, Biomes.SAVANNA, Biomes.TAIGA);
-    private int size;
-    private int distance = 32;
+public class VillageStructure extends StructureFeature<VillageConfiguration> {
     private final int minDistance = 8;
-
-    public VillageStructure() {
-    }
-
-    public VillageStructure(Map<String, String> map) {
-        this();
-
-        for (Entry<String, String> entry : map.entrySet()) {
-            if (entry.getKey().equals("size")) {
-                this.size = MathHelper.parseInt(entry.getValue(), this.size, 0);
-            } else if (entry.getKey().equals("distance")) {
-                this.distance = MathHelper.parseInt(entry.getValue(), this.distance, 9);
-            }
-        }
-    }
 
     @Override
     public String getName() {
@@ -39,45 +20,39 @@ public class VillageStructure extends StructureFeature {
     }
 
     @Override
-    protected boolean isFeatureChunk(int i, int j) {
-        int k = i;
-        int l = j;
-        if (i < 0) {
-            i -= this.distance - 1;
-        }
-
-        if (j < 0) {
-            j -= this.distance - 1;
-        }
-
-        int m = i / this.distance;
-        int n = j / this.distance;
-        Random random = this.world.setRandomSeed(m, n, 10387312);
-        m *= this.distance;
-        n *= this.distance;
-        m += random.nextInt(this.distance - 8);
-        n += random.nextInt(this.distance - 8);
-        i = k;
-        j = l;
-        if (i == m && j == n) {
-            boolean bl = this.world.getBiomeSource().isBiomeWithin(i * 16 + 8, j * 16 + 8, 0, VALID_BIOMES);
-            if (bl) {
-                return true;
-            }
-        }
-
-        return false;
+    protected int getLookupRange() {
+        return 8;
     }
 
     @Override
-    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
-        this.world = world;
-        return findNearestPosition(world, this, blockPos, this.distance, 8, 10387312, false, 100, bl);
+    protected boolean canGenerateStructures(WorldAccess worldAccess) {
+        return worldAccess.getData().allowStructures();
     }
 
     @Override
-    protected StructureStart createStructure(int i, int j) {
-        return new VillageStructure.Start(this.world, this.random, i, j, this.size);
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+        int k = chunkGenerator.getSettings().getVillagesSpacing();
+        int l = i < 0 ? i - k - 1 : i;
+        int m = j < 0 ? j - k - 1 : j;
+        int n = l / k;
+        int o = m / k;
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), n, o, 10387312);
+        n *= k;
+        o *= k;
+        n += random.nextInt(k - 8);
+        o += random.nextInt(k - 8);
+        if (i == n && j == o) {
+            Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+            return chunkGenerator.canGenerateStructure(biome, Feature.VILLAGE);
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        return new VillageStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
     }
 
     public static class Start extends StructureStart {
@@ -86,37 +61,38 @@ public class VillageStructure extends StructureFeature {
         public Start() {
         }
 
-        public Start(World world, Random random, int i, int j, int k) {
-            super(i, j);
-            List<VillagePieces.VillagePieceWeight> list = VillagePieces.getPieceWeights(random, k);
-            VillagePieces.Start start = new VillagePieces.Start(world.getBiomeSource(), 0, random, (i << 4) + 2, (j << 4) + 2, list, k);
+        public Start(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
+            VillageConfiguration villageConfiguration = (VillageConfiguration)chunkGenerator.getStructureConfiguration(biome, Feature.VILLAGE);
+            List<VillagePieces.VillagePieceWeight> list = VillagePieces.getPieceWeights(worldGenRandom, villageConfiguration.size);
+            VillagePieces.Start start = new VillagePieces.Start(0, worldGenRandom, (i << 4) + 2, (j << 4) + 2, list, villageConfiguration);
             this.pieces.add(start);
-            start.addChildren(start, this.pieces, random);
+            start.addChildren(start, this.pieces, worldGenRandom);
             List<StructurePiece> list2 = start.roadPieces;
             List<StructurePiece> list3 = start.buildingPieces;
 
             while (!list2.isEmpty() || !list3.isEmpty()) {
                 if (list2.isEmpty()) {
-                    int l = random.nextInt(list3.size());
-                    StructurePiece structurePiece = list3.remove(l);
-                    structurePiece.addChildren(start, this.pieces, random);
+                    int k = worldGenRandom.nextInt(list3.size());
+                    StructurePiece structurePiece = list3.remove(k);
+                    structurePiece.addChildren(start, this.pieces, worldGenRandom);
                 } else {
-                    int m = random.nextInt(list2.size());
-                    StructurePiece structurePiece2 = list2.remove(m);
-                    structurePiece2.addChildren(start, this.pieces, random);
+                    int l = worldGenRandom.nextInt(list2.size());
+                    StructurePiece structurePiece2 = list2.remove(l);
+                    structurePiece2.addChildren(start, this.pieces, worldGenRandom);
                 }
             }
 
-            this.findBounds();
-            int n = 0;
+            this.findBounds(worldAccess);
+            int m = 0;
 
             for (StructurePiece structurePiece3 : this.pieces) {
                 if (!(structurePiece3 instanceof VillagePieces.RoadPiece)) {
-                    n++;
+                    m++;
                 }
             }
 
-            this.valid = n > 2;
+            this.valid = m > 2;
         }
 
         @Override

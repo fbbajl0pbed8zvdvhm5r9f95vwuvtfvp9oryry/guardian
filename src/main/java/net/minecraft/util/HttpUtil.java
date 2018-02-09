@@ -37,7 +37,7 @@ public class HttpUtil {
         Executors.newCachedThreadPool(
             new ThreadFactoryBuilder()
                 .setDaemon(true)
-                .setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(throwable))
+                .setUncaughtExceptionHandler(new net.minecraft.util.logging.UncaughtExceptionLogger(LOGGER))
                 .setNameFormat("Downloader %d")
                 .build()
         )

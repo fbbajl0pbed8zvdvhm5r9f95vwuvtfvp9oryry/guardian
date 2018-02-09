@@ -17,13 +17,13 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.world.gen.chunk.FlatWorldGeneratorSettings;
-import net.minecraft.world.gen.chunk.FlatWorldLayer;
+import net.minecraft.world.gen.FlatWorldLayer;
+import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 
 @Environment(EnvType.CLIENT)
 public class CustomizeFlatWorldScreen extends Screen {
     private final CreateWorldScreen parent;
-    private FlatWorldGeneratorSettings generator = FlatWorldGeneratorSettings.ofDefault();
+    private FlatChunkGeneratorSettings generator = FlatChunkGeneratorSettings.ofDefault();
     private String title;
     private String blockText;
     private String heightText;
@@ -42,7 +42,7 @@ public class CustomizeFlatWorldScreen extends Screen {
     }
 
     public void setGeneratorOptions(String string) {
-        this.generator = FlatWorldGeneratorSettings.of(string);
+        this.generator = FlatChunkGeneratorSettings.of(string);
     }
 
     @Override

@@ -196,8 +196,6 @@ public class CreateWorldScreen extends Screen {
             public void click(double d, double e) {
                 if (WorldGeneratorType.BY_ID[CreateWorldScreen.this.generatorType] == WorldGeneratorType.FLAT) {
                     CreateWorldScreen.this.minecraft.openScreen(new CustomizeFlatWorldScreen(CreateWorldScreen.this, CreateWorldScreen.this.generatorOptions));
-                } else {
-                    CreateWorldScreen.this.minecraft.openScreen(new CustomizeWorldScreen(CreateWorldScreen.this, CreateWorldScreen.this.generatorOptions));
                 }
             }
         });

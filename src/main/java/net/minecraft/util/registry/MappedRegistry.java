@@ -41,7 +41,7 @@ public class MappedRegistry<K, V> implements Registry<K, V> {
         this.entries.put(object, object2);
     }
 
-    public Set<K> m_0448370() {
+    public Set<K> entrySet() {
         return Collections.unmodifiableSet(this.entries.keySet());
     }
 

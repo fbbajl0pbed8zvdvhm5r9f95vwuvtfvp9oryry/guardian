@@ -12,7 +12,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class CactusBlock extends Block {
@@ -59,7 +61,7 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return OUTLINE_SHAPE;
     }
 
@@ -74,25 +76,27 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        if (!blockState.canSurvive(world, blockPos)) {
-            world.scheduleTick(blockPos, this, 1);
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        if (!blockState.canSurvive(worldAccess, blockPos)) {
+            worldAccess.scheduleTick(blockPos, this, 1);
         }
 
-        return super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            Material material = world.getBlockState(blockPos.offset(direction)).getMaterial();
+            Material material = worldView.getBlockState(blockPos.offset(direction)).getMaterial();
             if (material.isSolid() || material == Material.LAVA) {
                 return false;
             }
         }
 
-        Block block = world.getBlockState(blockPos.down()).getBlock();
-        return (block == Blocks.CACTUS || block == Blocks.SAND || block == Blocks.RED_SAND) && !world.getBlockState(blockPos.up()).getMaterial().isLiquid();
+        Block block = worldView.getBlockState(blockPos.down()).getBlock();
+        return (block == Blocks.CACTUS || block == Blocks.SAND || block == Blocks.RED_SAND) && !worldView.getBlockState(blockPos.up()).getMaterial().isLiquid();
     }
 
     @Override

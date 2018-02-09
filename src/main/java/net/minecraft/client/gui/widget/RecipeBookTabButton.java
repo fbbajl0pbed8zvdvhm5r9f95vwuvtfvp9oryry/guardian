@@ -6,22 +6,22 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.crafting.ClientRecipeBook;
+import net.minecraft.client.crafting.RecipeBookGroup;
 import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class RecipeBookTabButton extends ToggleButton {
-    private final CreativeModeTab tab;
+    private final RecipeBookGroup tab;
     private float animationTime;
 
-    public RecipeBookTabButton(int i, CreativeModeTab creativeModeTab) {
+    public RecipeBookTabButton(int i, RecipeBookGroup recipeBookGroup) {
         super(i, 0, 0, 35, 27, false);
-        this.tab = creativeModeTab;
+        this.tab = recipeBookGroup;
         this.setTexture(153, 2, 35, 0, RecipeBookGui.RECIPE_BOOK_LOCATION);
     }
 
@@ -86,19 +86,17 @@ public class RecipeBookTabButton extends ToggleButton {
     }
 
     private void renderIcon(ItemRenderer itemRenderer) {
-        ItemStack itemStack = this.tab.getIcon();
-        if (this.tab == CreativeModeTab.TOOLS) {
-            itemRenderer.renderGuiItem(itemStack, this.x + 3, this.y + 5);
-            itemRenderer.renderGuiItem(CreativeModeTab.COMBAT.getIcon(), this.x + 14, this.y + 5);
-        } else if (this.tab == CreativeModeTab.MISC) {
-            itemRenderer.renderGuiItem(itemStack, this.x + 3, this.y + 5);
-            itemRenderer.renderGuiItem(CreativeModeTab.FOOD.getIcon(), this.x + 14, this.y + 5);
-        } else {
-            itemRenderer.renderGuiItem(itemStack, this.x + 9, this.y + 5);
+        List<ItemStack> list = this.tab.getIcons();
+        int i = this.on ? -2 : 0;
+        if (list.size() == 1) {
+            itemRenderer.renderGuiItem(list.get(0), this.x + 9 + i, this.y + 5);
+        } else if (list.size() == 2) {
+            itemRenderer.renderGuiItem(list.get(0), this.x + 3 + i, this.y + 5);
+            itemRenderer.renderGuiItem(list.get(1), this.x + 14 + i, this.y + 5);
         }
     }
 
-    public CreativeModeTab getTab() {
+    public RecipeBookGroup getTab() {
         return this.tab;
     }
 

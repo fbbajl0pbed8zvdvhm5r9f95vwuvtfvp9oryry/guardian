@@ -21,8 +21,8 @@ public class SavedFeatureData extends SavedData {
         return nbtCompound;
     }
 
-    public void put(NbtCompound nbtCompound, int i, int j) {
-        this.features.put(toKey(i, j), nbtCompound);
+    public NbtCompound get(int i, int j) {
+        return this.features.getCompound(toKey(i, j));
     }
 
     public static String toKey(int i, int j) {

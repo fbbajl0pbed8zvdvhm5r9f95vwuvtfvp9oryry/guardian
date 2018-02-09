@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.ItemTags;
@@ -26,9 +27,32 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.BUTTONS, ItemTags.BUTTONS);
         this.copy(BlockTags.CARPETS, ItemTags.CARPETS);
         this.copy(BlockTags.WOODEN_DOORS, ItemTags.WOODEN_DOORS);
+        this.copy(BlockTags.WOODEN_STAIRS, ItemTags.WOODEN_STAIRS);
+        this.copy(BlockTags.WOODEN_SLABS, ItemTags.WOODEN_SLABS);
+        this.copy(BlockTags.WOODEN_PRESSURE_PLATES, ItemTags.WOODEN_PRESSURE_PLATES);
         this.copy(BlockTags.DOORS, ItemTags.DOORS);
         this.copy(BlockTags.SAPLINGS, ItemTags.SAPLINGS);
         this.copy(BlockTags.LOGS, ItemTags.LOGS);
+        this.getBuilder(ItemTags.BANNERS)
+            .add(
+                Items.WHITE_BANNER,
+                Items.ORANGE_BANNER,
+                Items.MAGENTA_BANNER,
+                Items.LIGHT_BLUE_BANNER,
+                Items.YELLOW_BANNER,
+                Items.LIME_BANNER,
+                Items.PINK_BANNER,
+                Items.GRAY_BANNER,
+                Items.LIGHT_GRAY_BANNER,
+                Items.CYAN_BANNER,
+                Items.PURPLE_BANNER,
+                Items.BLUE_BANNER,
+                Items.BROWN_BANNER,
+                Items.GREEN_BANNER,
+                Items.RED_BANNER,
+                Items.BLACK_BANNER
+            );
+        this.getBuilder(ItemTags.BOATS).add(Items.OAK_BOAT, Items.SPRUCE_BOAT, Items.BIRCH_BOAT, Items.JUNGLE_BOAT, Items.ACACIA_BOAT, Items.DARK_OAK_BOAT);
     }
 
     protected void copy(Tag<Block> tag, Tag<Item> tag2) {

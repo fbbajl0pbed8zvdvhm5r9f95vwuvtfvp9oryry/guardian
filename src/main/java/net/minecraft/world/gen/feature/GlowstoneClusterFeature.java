@@ -4,28 +4,35 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class GlowstoneClusterFeature extends Feature {
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
-        if (!world.isAir(blockPos)) {
+public class GlowstoneClusterFeature extends Feature<FeatureConfiguration> {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
+        if (!worldAccess.isAir(blockPos)) {
             return false;
         }
 
-        if (world.getBlockState(blockPos.up()).getBlock() != Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.up()).getBlock() != Blocks.NETHERRACK) {
             return false;
         }
 
-        world.setBlockState(blockPos, Blocks.GLOWSTONE.defaultState(), 2);
+        worldAccess.setBlockState(blockPos, Blocks.GLOWSTONE.defaultState(), 2);
 
         for (int i = 0; i < 1500; i++) {
             BlockPos blockPos2 = blockPos.add(random.nextInt(8) - random.nextInt(8), -random.nextInt(12), random.nextInt(8) - random.nextInt(8));
-            if (world.getBlockState(blockPos2).isAir()) {
+            if (worldAccess.getBlockState(blockPos2).isAir()) {
                 int j = 0;
 
                 for (Direction direction : Direction.values()) {
-                    if (world.getBlockState(blockPos2.offset(direction)).getBlock() == Blocks.GLOWSTONE) {
+                    if (worldAccess.getBlockState(blockPos2.offset(direction)).getBlock() == Blocks.GLOWSTONE) {
                         j++;
                     }
 
@@ -35,7 +42,7 @@ public class GlowstoneClusterFeature extends Feature {
                 }
 
                 if (j == 1) {
-                    world.setBlockState(blockPos2, Blocks.GLOWSTONE.defaultState(), 2);
+                    worldAccess.setBlockState(blockPos2, Blocks.GLOWSTONE.defaultState(), 2);
                 }
             }
         }

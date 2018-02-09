@@ -9,8 +9,11 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class FenceGateBlock extends HorizontalFacingBlock {
@@ -30,7 +33,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         if (blockState.get(IN_WALL)) {
             return blockState.get(FACING).getAxis() == Direction.Axis.X ? IN_WALL_SHAPE_X : IN_WALL_SHAPE_Z;
         } else {
@@ -39,13 +42,15 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         Direction.Axis axis = direction.getAxis();
         if (blockState.get(FACING).clockwiseY().getAxis() != axis) {
             return blockState;
         }
 
-        boolean bl = this.isWall(blockState2) || this.isWall(world.getBlockState(blockPos.offset(direction.getOpposite())));
+        boolean bl = this.isWall(blockState2) || this.isWall(worldAccess.getBlockState(blockPos.offset(direction.getOpposite())));
         return blockState.set(IN_WALL, bl);
     }
 
@@ -64,7 +69,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         return blockState.get(OPEN);
     }
 

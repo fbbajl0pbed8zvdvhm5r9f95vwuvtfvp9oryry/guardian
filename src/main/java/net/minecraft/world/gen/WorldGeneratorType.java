@@ -9,7 +9,7 @@ public class WorldGeneratorType {
     public static final WorldGeneratorType FLAT = new WorldGeneratorType(1, "flat");
     public static final WorldGeneratorType LARGE_BIOMES = new WorldGeneratorType(2, "largeBiomes");
     public static final WorldGeneratorType AMPLIFIED = new WorldGeneratorType(3, "amplified").setHasInfo();
-    public static final WorldGeneratorType CUSTOMIZED = new WorldGeneratorType(4, "customized");
+    public static final WorldGeneratorType CUSTOMIZED = new WorldGeneratorType(4, "customized").setVisible(false);
     public static final WorldGeneratorType DEBUG_ALL_BLOCK_STATES = new WorldGeneratorType(5, "debug_all_block_states");
     public static final WorldGeneratorType DEFAULT_1_1 = new WorldGeneratorType(8, "default_1_1", 0).setVisible(false);
     private final int id;

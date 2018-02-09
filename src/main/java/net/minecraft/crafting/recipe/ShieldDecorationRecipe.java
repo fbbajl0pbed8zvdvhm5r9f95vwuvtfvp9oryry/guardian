@@ -2,7 +2,7 @@ package net.minecraft.crafting.recipe;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -16,12 +16,12 @@ public class ShieldDecorationRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory craftingInventory, World world) {
+    public boolean matches(Inventory inventory, World world) {
         ItemStack itemStack = ItemStack.EMPTY;
         ItemStack itemStack2 = ItemStack.EMPTY;
 
-        for (int i = 0; i < craftingInventory.getSize(); i++) {
-            ItemStack itemStack3 = craftingInventory.getItem(i);
+        for (int i = 0; i < inventory.getSize(); i++) {
+            ItemStack itemStack3 = inventory.getItem(i);
             if (!itemStack3.isEmpty()) {
                 if (itemStack3.getItem() instanceof BannerItem) {
                     if (!itemStack2.isEmpty()) {
@@ -51,12 +51,12 @@ public class ShieldDecorationRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory craftingInventory) {
+    public ItemStack getResult(Inventory inventory) {
         ItemStack itemStack = ItemStack.EMPTY;
         ItemStack itemStack2 = ItemStack.EMPTY;
 
-        for (int i = 0; i < craftingInventory.getSize(); i++) {
-            ItemStack itemStack3 = craftingInventory.getItem(i);
+        for (int i = 0; i < inventory.getSize(); i++) {
+            ItemStack itemStack3 = inventory.getItem(i);
             if (!itemStack3.isEmpty()) {
                 if (itemStack3.getItem() instanceof BannerItem) {
                     itemStack = itemStack3;

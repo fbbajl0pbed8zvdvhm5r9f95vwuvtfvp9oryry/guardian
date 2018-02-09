@@ -6,21 +6,35 @@ import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.WorldGenRegion;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.structure.StructureFeature;
 
-public interface ChunkGenerator {
-    WorldChunk generateChunk(int i, int j);
+public interface ChunkGenerator<C extends ChunkGeneratorSettings> {
+    void generate(ChunkAccess chunkAccess);
 
-    void populateChunk(int i, int j);
+    void carve(WorldGenRegion worldGenRegion);
 
-    boolean populateChunkAfterTerrain(WorldChunk worldChunk, int i, int j);
+    void decorate(WorldGenRegion worldGenRegion);
+
+    void populate(WorldGenRegion worldGenRegion);
 
     List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos);
 
     @Nullable
     BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl);
 
-    void placeStructures(WorldChunk worldChunk, int i, int j);
+    C getSettings();
 
-    boolean isInsideStructure(World world, String string, BlockPos blockPos);
+    boolean canGenerateStructure(Biome biome, StructureFeature<? extends Configuration> structureFeature);
+
+    @Nullable
+    Configuration getStructureConfiguration(Biome biome, StructureFeature<? extends Configuration> structureFeature);
+
+    BiomeSource getBiomeSource();
+
+    long getSeed();
 }
 

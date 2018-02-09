@@ -13,6 +13,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -64,7 +65,7 @@ public abstract class BlockEntity {
     }
 
     @Nullable
-    public static BlockEntity fromNbt(World world, NbtCompound nbtCompound) {
+    public static BlockEntity fromNbt(WorldAccess worldAccess, NbtCompound nbtCompound) {
         BlockEntity blockEntity = null;
         String string = nbtCompound.getString("id");
 
@@ -76,7 +77,7 @@ public abstract class BlockEntity {
 
         if (blockEntity != null) {
             try {
-                blockEntity.load(world);
+                blockEntity.load(worldAccess.getWorld());
                 blockEntity.readNbt(nbtCompound);
             } catch (Throwable throwable2) {
                 LOGGER.error("Failed to load data for block entity {}", string, throwable2);

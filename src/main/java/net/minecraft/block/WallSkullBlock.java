@@ -11,8 +11,8 @@ import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class WallSkullBlock extends SkullBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
@@ -40,7 +40,7 @@ public class WallSkullBlock extends SkullBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPES.get(blockState.get(FACING));
     }
 

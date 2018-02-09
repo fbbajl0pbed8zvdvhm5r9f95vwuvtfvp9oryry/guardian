@@ -34,7 +34,7 @@ import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 
-public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements Tickable, SidedInventory {
+public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements SidedInventory, Tickable {
     private static final int[] SLOTS = IntStream.range(0, 27).toArray();
     private DefaultedList<ItemStack> inventory = DefaultedList.of(27, ItemStack.EMPTY);
     private boolean cleared;

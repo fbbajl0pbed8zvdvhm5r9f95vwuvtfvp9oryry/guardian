@@ -2,55 +2,84 @@ package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
-import java.util.Map.Entry;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.feature.Feature;
 
-public class StrongholdStructure extends StructureFeature {
-    private final List<Biome> validBiomes;
+public class StrongholdStructure extends StructureFeature<StrongholdConfiguration> {
     private boolean positionsFound;
-    private ChunkPos[] positions = new ChunkPos[128];
-    private double distance = 32.0;
-    private int spread = 3;
+    private ChunkPos[] positions;
+    private long currentSeed;
 
-    public StrongholdStructure() {
-        this.validBiomes = Lists.newArrayList();
+    @Override
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+        if (this.currentSeed != chunkGenerator.getSeed()) {
+            this.reset();
+        }
 
-        for (Biome biome : Biome.REGISTRY) {
-            if (biome != null && biome.getDepth() > 0.0F) {
-                this.validBiomes.add(biome);
+        if (!this.positionsFound) {
+            this.generatePositions(chunkGenerator);
+            this.positionsFound = true;
+        }
+
+        for (ChunkPos chunkPos : this.positions) {
+            if (i == chunkPos.x && j == chunkPos.z) {
+                return true;
             }
         }
+
+        return false;
     }
 
-    public StrongholdStructure(Map<String, String> map) {
-        this();
-
-        for (Entry<String, String> entry : map.entrySet()) {
-            if (entry.getKey().equals("distance")) {
-                this.distance = MathHelper.parseDouble(entry.getValue(), this.distance, 1.0);
-            } else if (entry.getKey().equals("count")) {
-                this.positions = new ChunkPos[MathHelper.parseInt(entry.getValue(), this.positions.length, 1)];
-            } else if (entry.getKey().equals("spread")) {
-                this.spread = MathHelper.parseInt(entry.getValue(), this.spread, 1);
-            }
-        }
+    private void reset() {
+        this.positionsFound = false;
+        this.positions = null;
     }
 
     @Override
-    public String getName() {
+    protected boolean canGenerateStructures(WorldAccess worldAccess) {
+        return worldAccess.getData().allowStructures();
+    }
+
+    @Override
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        int k = 0;
+        StrongholdStructure.Start start = new StrongholdStructure.Start(worldAccess, worldGenRandom, i, j, biome, k++);
+
+        while (start.getPieces().isEmpty() || ((StrongholdPieces.Start)start.getPieces().get(0)).endPortalRoom == null) {
+            start = new StrongholdStructure.Start(worldAccess, worldGenRandom, i, j, biome, k++);
+        }
+
+        return start;
+    }
+
+    @Override
+    protected String getName() {
         return "Stronghold";
     }
 
     @Override
-    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
+    protected int getLookupRange() {
+        return 8;
+    }
+
+    @Override
+    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, boolean bl) {
+        if (this.currentSeed != world.getSeed()) {
+            this.reset();
+        }
+
         if (!this.positionsFound) {
-            this.generatePositions();
+            this.generatePositions(chunkGenerator);
             this.positionsFound = true;
         }
 
@@ -73,96 +102,83 @@ public class StrongholdStructure extends StructureFeature {
         return blockPos2;
     }
 
-    @Override
-    protected boolean isFeatureChunk(int i, int j) {
-        if (!this.positionsFound) {
-            this.generatePositions();
-            this.positionsFound = true;
-        }
+    private void generatePositions(ChunkGenerator chunkGenerator) {
+        this.currentSeed = chunkGenerator.getSeed();
+        List<Biome> list = Lists.newArrayList();
 
-        for (ChunkPos chunkPos : this.positions) {
-            if (i == chunkPos.x && j == chunkPos.z) {
-                return true;
+        for (Biome biome : Biome.REGISTRY) {
+            if (biome != null && chunkGenerator.canGenerateStructure(biome, Feature.STRONGHOLD)) {
+                list.add(biome);
             }
         }
 
-        return false;
-    }
-
-    private void generatePositions() {
-        this.loadSavedData(this.world);
-        int i = 0;
-
-        for (StructureStart structureStart : this.structures.values()) {
-            if (i < this.positions.length) {
-                this.positions[i++] = new ChunkPos(structureStart.getChunkX(), structureStart.getChunkZ());
+        int i = chunkGenerator.getSettings().getStrongholdsDistance();
+        int j = chunkGenerator.getSettings().getStrongholdsCount();
+        int k = chunkGenerator.getSettings().getStrongholdsSpread();
+        this.positions = new ChunkPos[j];
+        int l = 0;
+        synchronized (this.structures) {
+            for (StructureStart structureStart : this.structures.values()) {
+                if (l < this.positions.length) {
+                    this.positions[l++] = new ChunkPos(structureStart.getChunkX(), structureStart.getChunkZ());
+                }
             }
         }
 
         Random random = new Random();
-        random.setSeed(this.world.getSeed());
+        random.setSeed(chunkGenerator.getSeed());
         double d = random.nextDouble() * Math.PI * 2.0;
-        int j = 0;
-        int k = 0;
-        int l = this.structures.size();
-        if (l < this.positions.length) {
-            for (int m = 0; m < this.positions.length; m++) {
-                double e = 4.0 * this.distance + this.distance * j * 6.0 + (random.nextDouble() - 0.5) * (this.distance * 2.5);
-                int n = (int)Math.round(Math.cos(d) * e);
-                int o = (int)Math.round(Math.sin(d) * e);
-                BlockPos blockPos = this.world.getBiomeSource().findBiome((n << 4) + 8, (o << 4) + 8, 112, this.validBiomes, random);
+        int m = this.structures.size();
+        if (m < this.positions.length) {
+            int n = 0;
+            int o = 0;
+
+            for (int p = 0; p < this.positions.length; p++) {
+                double e = 4 * i + i * o * 6 + (random.nextDouble() - 0.5) * (i * 2.5);
+                int q = (int)Math.round(Math.cos(d) * e);
+                int r = (int)Math.round(Math.sin(d) * e);
+                BlockPos blockPos = chunkGenerator.getBiomeSource().findBiome((q << 4) + 8, (r << 4) + 8, 112, list, random);
                 if (blockPos != null) {
-                    n = blockPos.getX() >> 4;
-                    o = blockPos.getZ() >> 4;
+                    q = blockPos.getX() >> 4;
+                    r = blockPos.getZ() >> 4;
                 }
 
-                if (m >= l) {
-                    this.positions[m] = new ChunkPos(n, o);
+                if (p >= m) {
+                    this.positions[p] = new ChunkPos(q, r);
                 }
 
-                d += (Math.PI * 2) / this.spread;
-                if (++k == this.spread) {
-                    j++;
-                    k = 0;
-                    this.spread = this.spread + 2 * this.spread / (j + 1);
-                    this.spread = Math.min(this.spread, this.positions.length - m);
+                d += (Math.PI * 2) / k;
+                if (++n == k) {
+                    o++;
+                    n = 0;
+                    k += 2 * k / (o + 1);
+                    k = Math.min(k, this.positions.length - p);
                     d += random.nextDouble() * Math.PI * 2.0;
                 }
             }
         }
     }
 
-    @Override
-    protected StructureStart createStructure(int i, int j) {
-        StrongholdStructure.Start start = new StrongholdStructure.Start(this.world, this.random, i, j);
-
-        while (start.getPieces().isEmpty() || ((StrongholdPieces.Start)start.getPieces().get(0)).endPortalRoom == null) {
-            start = new StrongholdStructure.Start(this.world, this.random, i, j);
-        }
-
-        return start;
-    }
-
     public static class Start extends StructureStart {
         public Start() {
         }
 
-        public Start(World world, Random random, int i, int j) {
-            super(i, j);
+        public Start(WorldAccess worldAccess, WorldGenRandom worldGenRandom, int i, int j, Biome biome, int k) {
+            super(i, j, biome, worldGenRandom, worldAccess.getSeed() + k);
             StrongholdPieces.resetWeights();
-            StrongholdPieces.Start start = new StrongholdPieces.Start(0, random, (i << 4) + 2, (j << 4) + 2);
+            StrongholdPieces.Start start = new StrongholdPieces.Start(0, worldGenRandom, (i << 4) + 2, (j << 4) + 2);
             this.pieces.add(start);
-            start.addChildren(start, this.pieces, random);
+            start.addChildren(start, this.pieces, worldGenRandom);
             List<StructurePiece> list = start.children;
 
             while (!list.isEmpty()) {
-                int k = random.nextInt(list.size());
-                StructurePiece structurePiece = list.remove(k);
-                structurePiece.addChildren(start, this.pieces, random);
+                int l = worldGenRandom.nextInt(list.size());
+                StructurePiece structurePiece = list.remove(l);
+                structurePiece.addChildren(start, this.pieces, worldGenRandom);
             }
 
-            this.findBounds();
-            this.moveBelowSeaLevel(world, random, 10);
+            this.findBounds(worldAccess);
+            this.moveBelowSeaLevel(worldAccess, worldGenRandom, 10);
         }
     }
 }

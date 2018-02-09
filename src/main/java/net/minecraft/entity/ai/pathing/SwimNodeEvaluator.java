@@ -7,7 +7,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockLightView;
 
 public class SwimNodeEvaluator extends NodeEvaluator {
     @Override
@@ -39,12 +39,14 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public PathBlockingType getBlockingType(WorldView worldView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2) {
+    public PathBlockingType getBlockingType(
+        BlockLightView blockLightView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2
+    ) {
         return PathBlockingType.WATER;
     }
 
     @Override
-    public PathBlockingType getBlockingType(WorldView worldView, int i, int j, int k) {
+    public PathBlockingType getBlockingType(BlockLightView blockLightView, int i, int j, int k) {
         return PathBlockingType.WATER;
     }
 

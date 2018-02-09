@@ -1,66 +1,133 @@
 package net.minecraft.world.gen.feature;
 
+import java.util.BitSet;
 import java.util.Random;
-import java.util.function.Predicate;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class VeinFeature extends Feature {
-    private final BlockState state;
-    private final int size;
-    private final Predicate<BlockState> replaceable;
-
-    public VeinFeature(BlockState blockState, int i) {
-        this(blockState, i, new VeinFeature.Replacable());
-    }
-
-    public VeinFeature(BlockState blockState, int i, Predicate<BlockState> predicate) {
-        this.state = blockState;
-        this.size = i;
-        this.replaceable = predicate;
-    }
-
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
+public class VeinFeature extends Feature<VeinConfiguration> {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        VeinConfiguration veinConfiguration
+    ) {
         float f = random.nextFloat() * (float) Math.PI;
-        double d = blockPos.getX() + 8 + MathHelper.sin(f) * this.size / 8.0F;
-        double e = blockPos.getX() + 8 - MathHelper.sin(f) * this.size / 8.0F;
-        double g = blockPos.getZ() + 8 + MathHelper.cos(f) * this.size / 8.0F;
-        double h = blockPos.getZ() + 8 - MathHelper.cos(f) * this.size / 8.0F;
-        double i = blockPos.getY() + random.nextInt(3) - 2;
-        double j = blockPos.getY() + random.nextInt(3) - 2;
+        int i = veinConfiguration.size / 8;
+        int j = MathHelper.ceil((veinConfiguration.size / 16.0F * 2.0F + 1.0F) / 2.0F);
+        double d = blockPos.getX() + MathHelper.sin(f) * i;
+        double e = blockPos.getX() - MathHelper.sin(f) * i;
+        double g = blockPos.getZ() + MathHelper.cos(f) * i;
+        double h = blockPos.getZ() - MathHelper.cos(f) * i;
+        int k = 2;
+        double l = blockPos.getY() + random.nextInt(3) - 2;
+        double m = blockPos.getY() + random.nextInt(3) - 2;
+        int n = blockPos.getX() - i - j;
+        int o = blockPos.getY() - 2 - j;
+        int p = blockPos.getZ() - i - j;
+        int q = 2 * (i + j);
+        int r = 2 * (2 + j);
 
-        for (int k = 0; k < this.size; k++) {
-            float l = (float)k / this.size;
-            double m = d + (e - d) * l;
-            double n = i + (j - i) * l;
-            double o = g + (h - g) * l;
-            double p = random.nextDouble() * this.size / 16.0;
-            double q = (MathHelper.sin((float) Math.PI * l) + 1.0F) * p + 1.0;
-            double r = (MathHelper.sin((float) Math.PI * l) + 1.0F) * p + 1.0;
-            int s = MathHelper.floor(m - q / 2.0);
-            int t = MathHelper.floor(n - r / 2.0);
-            int u = MathHelper.floor(o - q / 2.0);
-            int v = MathHelper.floor(m + q / 2.0);
-            int w = MathHelper.floor(n + r / 2.0);
-            int x = MathHelper.floor(o + q / 2.0);
+        for (int s = n; s <= n + q; s++) {
+            for (int t = p; t <= p + q; t++) {
+                if (o <= worldAccess.getHeight(HeightMap.Type.SOLID, s, t)) {
+                    return this.placeVein(worldAccess, random, blockPos, veinConfiguration, d, e, g, h, l, m, n, o, p, q, r);
+                }
+            }
+        }
 
-            for (int y = s; y <= v; y++) {
-                double z = (y + 0.5 - m) / (q / 2.0);
-                if (z * z < 1.0) {
-                    for (int ab = t; ab <= w; ab++) {
-                        double bb = (ab + 0.5 - n) / (r / 2.0);
-                        if (z * z + bb * bb < 1.0) {
-                            for (int cb = u; cb <= x; cb++) {
-                                double db = (cb + 0.5 - o) / (q / 2.0);
-                                if (z * z + bb * bb + db * db < 1.0) {
-                                    BlockPos blockPos2 = new BlockPos(y, ab, cb);
-                                    if (this.replaceable.test(world.getBlockState(blockPos2))) {
-                                        world.setBlockState(blockPos2, this.state, 2);
+        return false;
+    }
+
+    protected boolean placeVein(
+        WorldAccess worldAccess,
+        Random random,
+        BlockPos blockPos,
+        VeinConfiguration veinConfiguration,
+        double d,
+        double e,
+        double f,
+        double g,
+        double h,
+        double i,
+        int j,
+        int k,
+        int l,
+        int m,
+        int n
+    ) {
+        int o = 0;
+        BitSet bitSet = new BitSet(m * n * m);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        double[] ds = new double[veinConfiguration.size * 4];
+
+        for (int p = 0; p < veinConfiguration.size; p++) {
+            float q = (float)p / veinConfiguration.size;
+            double r = d + (e - d) * q;
+            double s = h + (i - h) * q;
+            double t = f + (g - f) * q;
+            double u = random.nextDouble() * veinConfiguration.size / 16.0;
+            double v = ((MathHelper.sin((float) Math.PI * q) + 1.0F) * u + 1.0) / 2.0;
+            ds[p * 4 + 0] = r;
+            ds[p * 4 + 1] = s;
+            ds[p * 4 + 2] = t;
+            ds[p * 4 + 3] = v;
+        }
+
+        for (int w = 0; w < veinConfiguration.size - 1; w++) {
+            if (ds[w * 4 + 3] != 0.0) {
+                for (int x = w; x < veinConfiguration.size; x++) {
+                    double y = ds[w * 4 + 0] - ds[x * 4 + 0];
+                    double z = ds[w * 4 + 1] - ds[x * 4 + 1];
+                    double ab = ds[w * 4 + 2] - ds[x * 4 + 2];
+                    double bb = ds[w * 4 + 3] - ds[x * 4 + 3];
+                    if (bb * bb < y * y + z * z + ab * ab) {
+                        if (bb > 0.0) {
+                            ds[x * 4 + 3] = -1.0;
+                        } else {
+                            ds[w * 4 + 3] = -1.0;
+                        }
+                    }
+                }
+            }
+        }
+
+        for (int cb = 0; cb < veinConfiguration.size; cb++) {
+            double db = ds[cb * 4 + 3];
+            if (!(db < 0.0)) {
+                double eb = ds[cb * 4 + 0];
+                double fb = ds[cb * 4 + 1];
+                double gb = ds[cb * 4 + 2];
+                int hb = MathHelper.floor(eb - db);
+                int ib = MathHelper.floor(fb - db);
+                int jb = MathHelper.floor(gb - db);
+                int kb = MathHelper.floor(eb + db);
+                int lb = MathHelper.floor(fb + db);
+                int mb = MathHelper.floor(gb + db);
+
+                for (int nb = hb; nb <= kb; nb++) {
+                    double ob = (nb + 0.5 - eb) / db;
+                    if (ob * ob < 1.0) {
+                        for (int pb = ib; pb <= lb; pb++) {
+                            double qb = (pb + 0.5 - fb) / db;
+                            if (ob * ob + qb * qb < 1.0) {
+                                for (int rb = jb; rb <= mb; rb++) {
+                                    double sb = (rb + 0.5 - gb) / db;
+                                    if (ob * ob + qb * qb + sb * sb < 1.0) {
+                                        int tb = nb - j + (pb - k) * m + (rb - l) * m * n;
+                                        if (!bitSet.get(tb)) {
+                                            bitSet.set(tb);
+                                            mutable.set(nb, pb, rb);
+                                            if (veinConfiguration.replaceable.test(worldAccess.getBlockState(mutable))) {
+                                                worldAccess.setBlockState(mutable, veinConfiguration.state, 2);
+                                                o++;
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -70,21 +137,7 @@ public class VeinFeature extends Feature {
             }
         }
 
-        return true;
-    }
-
-    static class Replacable implements Predicate<BlockState> {
-        private Replacable() {
-        }
-
-        public boolean test(BlockState blockState) {
-            if (blockState == null) {
-                return false;
-            }
-
-            Block block = blockState.getBlock();
-            return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
-        }
+        return o > 0;
     }
 }
 

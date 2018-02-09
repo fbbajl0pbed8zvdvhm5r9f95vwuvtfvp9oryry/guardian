@@ -374,7 +374,7 @@ public class RabbitEntity extends AnimalEntity {
     private int getTypeFromPos() {
         Biome biome = this.world.getBiome(new BlockPos(this));
         int i = this.random.nextInt(100);
-        if (biome.isCold()) {
+        if (biome.getPrecipitation() == Biome.Precipitation.SNOW) {
             return i < 80 ? 1 : 3;
         } else if (biome instanceof DesertBiome) {
             return 4;

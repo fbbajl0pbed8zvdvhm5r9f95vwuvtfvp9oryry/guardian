@@ -196,7 +196,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                 int i = 1 << savedMapData.scale;
                 int j = savedMapData.centerX;
                 int k = savedMapData.centerZ;
-                Biome[] biomes = world.getBiomeSource().getBiomes(null, (j / i - 64) * i, (k / i - 64) * i, 128 * i, 128 * i, false);
+                Biome[] biomes = world.getChunkSource().getGenerator().getBiomeSource().getBiomes((j / i - 64) * i, (k / i - 64) * i, 128 * i, 128 * i, false);
 
                 for (int l = 0; l < 128; l++) {
                     for (int m = 0; m < 128; m++) {

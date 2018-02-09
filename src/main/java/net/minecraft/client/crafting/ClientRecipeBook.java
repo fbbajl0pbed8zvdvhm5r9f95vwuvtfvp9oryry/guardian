@@ -14,13 +14,20 @@ import net.minecraft.client.RecipeCollection;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.crafting.recipe.SmeltingRecipe;
+import net.minecraft.inventory.menu.CraftingTableMenu;
+import net.minecraft.inventory.menu.FurnaceMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.menu.PlayerMenu;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.FoodItem;
 import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class ClientRecipeBook extends RecipeBook {
     private final CraftingManager manager;
-    private final Map<CreativeModeTab, List<RecipeCollection>> COLLECTIONS_BY_TAB = Maps.newHashMap();
+    private final Map<RecipeBookGroup, List<RecipeCollection>> COLLECTIONS_BY_TAB = Maps.newHashMap();
     private final List<RecipeCollection> COLLECTIONS = Lists.newArrayList();
 
     public ClientRecipeBook(CraftingManager craftingManager) {
@@ -30,20 +37,20 @@ public class ClientRecipeBook extends RecipeBook {
     public void reload() {
         this.COLLECTIONS.clear();
         this.COLLECTIONS_BY_TAB.clear();
-        Table<CreativeModeTab, String, RecipeCollection> table = HashBasedTable.create();
+        Table<RecipeBookGroup, String, RecipeCollection> table = HashBasedTable.create();
 
         for (Recipe recipe : this.manager.getRecipes()) {
             if (!recipe.isSpecial()) {
-                CreativeModeTab creativeModeTab = getTab(recipe.getResult());
+                RecipeBookGroup recipeBookGroup = getTab(recipe);
                 String string = recipe.getGroup();
                 RecipeCollection recipeCollection;
                 if (string.isEmpty()) {
-                    recipeCollection = this.setupTab(creativeModeTab);
+                    recipeCollection = this.setupTab(recipeBookGroup);
                 } else {
-                    recipeCollection = table.get(creativeModeTab, string);
+                    recipeCollection = table.get(recipeBookGroup, string);
                     if (recipeCollection == null) {
-                        recipeCollection = this.setupTab(creativeModeTab);
-                        table.put(creativeModeTab, string, recipeCollection);
+                        recipeCollection = this.setupTab(recipeBookGroup);
+                        table.put(recipeBookGroup, string, recipeCollection);
                     }
                 }
 
@@ -52,20 +59,50 @@ public class ClientRecipeBook extends RecipeBook {
         }
     }
 
-    private RecipeCollection setupTab(CreativeModeTab creativeModeTab) {
+    private RecipeCollection setupTab(RecipeBookGroup recipeBookGroup) {
         RecipeCollection recipeCollection = new RecipeCollection();
         this.COLLECTIONS.add(recipeCollection);
-        this.COLLECTIONS_BY_TAB.computeIfAbsent(creativeModeTab, creativeModeTabx -> new ArrayList<>()).add(recipeCollection);
-        this.COLLECTIONS_BY_TAB.computeIfAbsent(CreativeModeTab.SEARCH, creativeModeTabx -> new ArrayList<>()).add(recipeCollection);
+        this.COLLECTIONS_BY_TAB.computeIfAbsent(recipeBookGroup, recipeBookGroupx -> new ArrayList<>()).add(recipeCollection);
+        if (recipeBookGroup != RecipeBookGroup.FURNACE_BLOCKS
+            && recipeBookGroup != RecipeBookGroup.FURNACE_FOOD
+            && recipeBookGroup != RecipeBookGroup.FURNACE_MISC) {
+            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.SEARCH, recipeBookGroupx -> new ArrayList<>()).add(recipeCollection);
+        } else {
+            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.FURNACE_SEARCH, recipeBookGroupx -> new ArrayList<>()).add(recipeCollection);
+        }
+
         return recipeCollection;
     }
 
-    private static CreativeModeTab getTab(ItemStack itemStack) {
-        CreativeModeTab creativeModeTab = itemStack.getItem().getCreativeModeTab();
-        if (creativeModeTab == CreativeModeTab.BUILDING_BLOCKS || creativeModeTab == CreativeModeTab.TOOLS || creativeModeTab == CreativeModeTab.REDSTONE) {
-            return creativeModeTab;
+    private static RecipeBookGroup getTab(Recipe recipe) {
+        if (recipe instanceof SmeltingRecipe) {
+            if (recipe.getResult().getItem() instanceof FoodItem) {
+                return RecipeBookGroup.FURNACE_FOOD;
+            } else {
+                return recipe.getResult().getItem() instanceof BlockItem ? RecipeBookGroup.FURNACE_BLOCKS : RecipeBookGroup.FURNACE_MISC;
+            }
         } else {
-            return creativeModeTab == CreativeModeTab.COMBAT ? CreativeModeTab.TOOLS : CreativeModeTab.MISC;
+            ItemStack itemStack = recipe.getResult();
+            CreativeModeTab creativeModeTab = itemStack.getItem().getCreativeModeTab();
+            if (creativeModeTab == CreativeModeTab.BUILDING_BLOCKS) {
+                return RecipeBookGroup.BUILDING_BLOCKS;
+            } else if (creativeModeTab == CreativeModeTab.TOOLS || creativeModeTab == CreativeModeTab.COMBAT) {
+                return RecipeBookGroup.EQUIPMENT;
+            } else {
+                return creativeModeTab == CreativeModeTab.REDSTONE ? RecipeBookGroup.REDSTONE : RecipeBookGroup.MISC;
+            }
+        }
+    }
+
+    public static List<RecipeBookGroup> getTabs(InventoryMenu inventoryMenu) {
+        if (inventoryMenu instanceof CraftingTableMenu || inventoryMenu instanceof PlayerMenu) {
+            return Lists.newArrayList(
+                RecipeBookGroup.SEARCH, RecipeBookGroup.EQUIPMENT, RecipeBookGroup.BUILDING_BLOCKS, RecipeBookGroup.MISC, RecipeBookGroup.REDSTONE
+            );
+        } else {
+            return inventoryMenu instanceof FurnaceMenu
+                ? Lists.newArrayList(RecipeBookGroup.FURNACE_SEARCH, RecipeBookGroup.FURNACE_FOOD, RecipeBookGroup.FURNACE_BLOCKS, RecipeBookGroup.FURNACE_MISC)
+                : Lists.newArrayList();
         }
     }
 
@@ -73,8 +110,8 @@ public class ClientRecipeBook extends RecipeBook {
         return this.COLLECTIONS;
     }
 
-    public List<RecipeCollection> getResultsForGroup(CreativeModeTab creativeModeTab) {
-        return this.COLLECTIONS_BY_TAB.getOrDefault(creativeModeTab, Collections.emptyList());
+    public List<RecipeCollection> getResultsForGroup(RecipeBookGroup recipeBookGroup) {
+        return this.COLLECTIONS_BY_TAB.getOrDefault(recipeBookGroup, Collections.emptyList());
     }
 }
 

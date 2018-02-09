@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
 import net.minecraft.network.PacketByteBuf;
@@ -43,7 +43,6 @@ public class ShapelessRecipe implements Recipe {
         return this.group;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getResult() {
         return this.result;
@@ -55,13 +54,13 @@ public class ShapelessRecipe implements Recipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory craftingInventory, World world) {
+    public boolean matches(Inventory inventory, World world) {
         StackedContents stackedContents = new StackedContents();
         int i = 0;
 
-        for (int j = 0; j < craftingInventory.getHeight(); j++) {
-            for (int k = 0; k < craftingInventory.getWidth(); k++) {
-                ItemStack itemStack = craftingInventory.getItem(k, j);
+        for (int j = 0; j < inventory.getHeight(); j++) {
+            for (int k = 0; k < inventory.getWidth(); k++) {
+                ItemStack itemStack = inventory.getItem(k + j * inventory.getWidth());
                 if (!itemStack.isEmpty()) {
                     i++;
                     stackedContents.addInput(new ItemStack(itemStack.getItem()));
@@ -73,7 +72,7 @@ public class ShapelessRecipe implements Recipe {
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory craftingInventory) {
+    public ItemStack getResult(Inventory inventory) {
         return this.result.copy();
     }
 

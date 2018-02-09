@@ -10,7 +10,9 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class LadderBlock extends Block {
@@ -26,7 +28,7 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         switch ((Direction)blockState.get(FACING)) {
             case NORTH:
                 return NORTH_SHAPE;
@@ -52,14 +54,16 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
-        return this.canAttach(world, blockPos.offset(direction.getOpposite()), direction);
+        return this.canAttach(worldView, blockPos.offset(direction.getOpposite()), direction);
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(world, blockPos) ? Blocks.AIR.defaultState() : blockState;
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(worldAccess, blockPos) ? Blocks.AIR.defaultState() : blockState;
     }
 
     @Nullable

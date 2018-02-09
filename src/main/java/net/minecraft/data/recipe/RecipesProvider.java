@@ -29,6 +29,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.unmapped.C_3539396;
+import net.minecraft.unmapped.C_3861755;
 import net.minecraft.unmapped.C_3944992;
 import net.minecraft.unmapped.C_5668481;
 import net.minecraft.unmapped.C_7652794;
@@ -898,7 +899,7 @@ public class RecipesProvider implements DataProvider {
         C_3944992.m_5320595(Blocks.DAYLIGHT_DETECTOR)
             .m_4915488('Q', Items.QUARTZ)
             .m_4915488('G', Blocks.GLASS)
-            .m_7921200('W', Ingredient.of(Blocks.OAK_SLAB, Blocks.SPRUCE_SLAB, Blocks.BIRCH_SLAB, Blocks.JUNGLE_SLAB, Blocks.ACACIA_SLAB, Blocks.DARK_OAK_SLAB))
+            .m_7921200('W', Ingredient.of(ItemTags.WOODEN_SLABS))
             .m_9416427("GGG")
             .m_9416427("QQQ")
             .m_9416427("WWW")
@@ -2305,27 +2306,7 @@ public class RecipesProvider implements DataProvider {
             .m_8609558(consumer);
         C_3944992.m_5320595(Items.PAINTING)
             .m_4915488('#', Items.STICK)
-            .m_7921200(
-                'X',
-                Ingredient.of(
-                    Blocks.WHITE_WOOL,
-                    Blocks.ORANGE_WOOL,
-                    Blocks.MAGENTA_WOOL,
-                    Blocks.LIGHT_BLUE_WOOL,
-                    Blocks.YELLOW_WOOL,
-                    Blocks.LIME_WOOL,
-                    Blocks.PINK_WOOL,
-                    Blocks.GRAY_WOOL,
-                    Blocks.LIGHT_GRAY_WOOL,
-                    Blocks.CYAN_WOOL,
-                    Blocks.PURPLE_WOOL,
-                    Blocks.BLUE_WOOL,
-                    Blocks.BROWN_WOOL,
-                    Blocks.GREEN_WOOL,
-                    Blocks.RED_WOOL,
-                    Blocks.BLACK_WOOL
-                )
-            )
+            .m_7921200('X', Ingredient.of(ItemTags.WOOL))
             .m_9416427("###")
             .m_9416427("#X#")
             .m_9416427("###")
@@ -3306,6 +3287,187 @@ public class RecipesProvider implements DataProvider {
         C_5668481.m_6582269(RecipeSerializers.SHIELD_DECORATION).m_3522366(consumer, "shield_decoration");
         C_5668481.m_6582269(RecipeSerializers.SHULKER_BOX_COLORING).m_3522366(consumer, "shulker_box_coloring");
         C_5668481.m_6582269(RecipeSerializers.TIPPED_ARROW).m_3522366(consumer, "tipped_arrow");
+        C_3861755.m_5421162(Ingredient.of(Items.POTATO), Items.BAKED_POTATO, 0.35F, 200)
+            .m_7390005("has_potato", this.m_6256906(Items.POTATO))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Items.CLAY_BALL), Items.BRICK, 0.3F, 200)
+            .m_7390005("has_clay_ball", this.m_6256906(Items.CLAY_BALL))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(ItemTags.LOGS), Items.CHARCOAL, 0.15F, 200).m_7390005("has_log", this.m_2207642(ItemTags.LOGS)).m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Items.CHORUS_FRUIT), Items.CHORUS_FRUIT_POPPED, 0.1F, 200)
+            .m_7390005("has_chorus_fruit", this.m_6256906(Items.CHORUS_FRUIT))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.COAL_ORE.asItem()), Items.COAL, 0.1F, 200)
+            .m_7390005("has_coal_ore", this.m_6256906(Blocks.COAL_ORE))
+            .m_2155823(consumer, "coal_from_smelting");
+        C_3861755.m_5421162(Ingredient.of(Items.BEEF), Items.COOKED_BEEF, 0.35F, 200).m_7390005("has_beef", this.m_6256906(Items.BEEF)).m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Items.CHICKEN), Items.COOKED_CHICKEN, 0.35F, 200)
+            .m_7390005("has_chicken", this.m_6256906(Items.CHICKEN))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Items.COD), Items.COOKED_COD, 0.35F, 200).m_7390005("has_cod", this.m_6256906(Items.COD)).m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Items.SALMON), Items.COOKED_SALMON, 0.35F, 200)
+            .m_7390005("has_salmon", this.m_6256906(Items.SALMON))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Items.MUTTON), Items.COOKED_MUTTON, 0.35F, 200)
+            .m_7390005("has_mutton", this.m_6256906(Items.MUTTON))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Items.PORKCHOP), Items.COOKED_PORKCHOP, 0.35F, 200)
+            .m_7390005("has_porkchop", this.m_6256906(Items.PORKCHOP))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Items.RABBIT), Items.COOKED_RABBIT, 0.35F, 200)
+            .m_7390005("has_rabbit", this.m_6256906(Items.RABBIT))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.DIAMOND_ORE.asItem()), Items.DIAMOND, 1.0F, 200)
+            .m_7390005("has_diamond_ore", this.m_6256906(Blocks.DIAMOND_ORE))
+            .m_2155823(consumer, "diamond_from_smelting");
+        C_3861755.m_5421162(Ingredient.of(Blocks.LAPIS_ORE.asItem()), Items.LAPIS_LAZULI, 0.2F, 200)
+            .m_7390005("has_lapis_ore", this.m_6256906(Blocks.LAPIS_ORE))
+            .m_2155823(consumer, "lapis_from_smelting");
+        C_3861755.m_5421162(Ingredient.of(Blocks.EMERALD_ORE.asItem()), Items.EMERALD, 1.0F, 200)
+            .m_7390005("has_emerald_ore", this.m_6256906(Blocks.EMERALD_ORE))
+            .m_2155823(consumer, "emerald_from_smelting");
+        C_3861755.m_5421162(Ingredient.of(Blocks.SAND), Blocks.GLASS.asItem(), 0.1F, 200)
+            .m_7390005("has_sand", this.m_6256906(Blocks.SAND))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.GOLD_ORE.asItem()), Items.GOLD_INGOT, 1.0F, 200)
+            .m_7390005("has_gold_ore", this.m_6256906(Blocks.GOLD_ORE))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(
+                Ingredient.of(
+                    Items.GOLDEN_PICKAXE,
+                    Items.GOLDEN_SHOVEL,
+                    Items.GOLDEN_AXE,
+                    Items.GOLDEN_HOE,
+                    Items.GOLDEN_SWORD,
+                    Items.GOLDEN_HELMET,
+                    Items.GOLDEN_CHESTPLATE,
+                    Items.GOLDEN_LEGGINGS,
+                    Items.GOLDEN_BOOTS,
+                    Items.GOLDEN_HORSE_ARMOR
+                ),
+                Items.GOLD_NUGGET,
+                0.1F,
+                200
+            )
+            .m_7390005("has_golden_pickaxe", this.m_6256906(Items.GOLDEN_PICKAXE))
+            .m_7390005("has_golden_shovel", this.m_6256906(Items.GOLDEN_SHOVEL))
+            .m_7390005("has_golden_axe", this.m_6256906(Items.GOLDEN_AXE))
+            .m_7390005("has_golden_hoe", this.m_6256906(Items.GOLDEN_HOE))
+            .m_7390005("has_golden_sword", this.m_6256906(Items.GOLDEN_SWORD))
+            .m_7390005("has_golden_helmet", this.m_6256906(Items.GOLDEN_HELMET))
+            .m_7390005("has_golden_chestplate", this.m_6256906(Items.GOLDEN_CHESTPLATE))
+            .m_7390005("has_golden_leggings", this.m_6256906(Items.GOLDEN_LEGGINGS))
+            .m_7390005("has_golden_boots", this.m_6256906(Items.GOLDEN_BOOTS))
+            .m_7390005("has_golden_horse_armor", this.m_6256906(Items.GOLDEN_HORSE_ARMOR))
+            .m_2155823(consumer, "gold_nugget_from_smelting");
+        C_3861755.m_5421162(
+                Ingredient.of(
+                    Items.IRON_PICKAXE,
+                    Items.IRON_SHOVEL,
+                    Items.IRON_AXE,
+                    Items.IRON_HOE,
+                    Items.IRON_SWORD,
+                    Items.IRON_HELMET,
+                    Items.IRON_CHESTPLATE,
+                    Items.IRON_LEGGINGS,
+                    Items.IRON_BOOTS,
+                    Items.IRON_HORSE_ARMOR,
+                    Items.CHAINMAIL_HELMET,
+                    Items.CHAINMAIL_CHESTPLATE,
+                    Items.CHAINMAIL_LEGGINGS,
+                    Items.CHAINMAIL_BOOTS
+                ),
+                Items.IRON_NUGGET,
+                0.1F,
+                200
+            )
+            .m_7390005("has_iron_pickaxe", this.m_6256906(Items.IRON_PICKAXE))
+            .m_7390005("has_iron_shovel", this.m_6256906(Items.IRON_SHOVEL))
+            .m_7390005("has_iron_axe", this.m_6256906(Items.IRON_AXE))
+            .m_7390005("has_iron_hoe", this.m_6256906(Items.IRON_HOE))
+            .m_7390005("has_iron_sword", this.m_6256906(Items.IRON_SWORD))
+            .m_7390005("has_iron_helmet", this.m_6256906(Items.IRON_HELMET))
+            .m_7390005("has_iron_chestplate", this.m_6256906(Items.IRON_CHESTPLATE))
+            .m_7390005("has_iron_leggings", this.m_6256906(Items.IRON_LEGGINGS))
+            .m_7390005("has_iron_boots", this.m_6256906(Items.IRON_BOOTS))
+            .m_7390005("has_iron_horse_armor", this.m_6256906(Items.IRON_HORSE_ARMOR))
+            .m_7390005("has_chainmail_helmet", this.m_6256906(Items.CHAINMAIL_HELMET))
+            .m_7390005("has_chainmail_chestplate", this.m_6256906(Items.CHAINMAIL_CHESTPLATE))
+            .m_7390005("has_chainmail_leggings", this.m_6256906(Items.CHAINMAIL_LEGGINGS))
+            .m_7390005("has_chainmail_boots", this.m_6256906(Items.CHAINMAIL_BOOTS))
+            .m_2155823(consumer, "iron_nugget_from_smelting");
+        C_3861755.m_5421162(Ingredient.of(Blocks.IRON_ORE.asItem()), Items.IRON_INGOT, 0.7F, 200)
+            .m_7390005("has_iron_ore", this.m_6256906(Blocks.IRON_ORE.asItem()))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.CLAY), Blocks.HARDENED_CLAY.asItem(), 0.35F, 200)
+            .m_7390005("has_clay_block", this.m_6256906(Blocks.CLAY))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.NETHERRACK), Items.NETHER_BRICK, 0.1F, 200)
+            .m_7390005("has_netherrack", this.m_6256906(Blocks.NETHERRACK))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.QUARTZ_ORE), Items.QUARTZ, 0.2F, 200)
+            .m_7390005("has_nether_quartz_ore", this.m_6256906(Blocks.QUARTZ_ORE))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.REDSTONE_ORE), Items.REDSTONE, 0.7F, 200)
+            .m_7390005("has_redstone_ore", this.m_6256906(Blocks.REDSTONE_ORE))
+            .m_2155823(consumer, "redstone_from_smelting");
+        C_3861755.m_5421162(Ingredient.of(Blocks.WET_SPONGE), Blocks.SPONGE.asItem(), 0.15F, 200)
+            .m_7390005("has_wet_sponge", this.m_6256906(Blocks.WET_SPONGE))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.COBBLESTONE), Blocks.STONE.asItem(), 0.1F, 200)
+            .m_7390005("has_cobblestone", this.m_6256906(Blocks.COBBLESTONE))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.STONE_BRICKS), Blocks.CRACKED_STONE_BRICKS.asItem(), 0.1F, 200)
+            .m_7390005("has_stone_bricks", this.m_6256906(Blocks.STONE_BRICKS))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.BLACK_TERRACOTTA), Blocks.BLACK_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_black_terracotta", this.m_6256906(Blocks.BLACK_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.BLUE_TERRACOTTA), Blocks.BLUE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_blue_terracotta", this.m_6256906(Blocks.BLUE_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.BROWN_TERRACOTTA), Blocks.BROWN_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_brown_terracotta", this.m_6256906(Blocks.BROWN_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.CYAN_TERRACOTTA), Blocks.CYAN_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_cyan_terracotta", this.m_6256906(Blocks.CYAN_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.GRAY_TERRACOTTA), Blocks.GRAY_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_gray_terracotta", this.m_6256906(Blocks.GRAY_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.GREEN_TERRACOTTA), Blocks.GREEN_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_green_terracotta", this.m_6256906(Blocks.GREEN_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.LIGHT_BLUE_TERRACOTTA), Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_light_blue_terracotta", this.m_6256906(Blocks.LIGHT_BLUE_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.LIGHT_GRAY_TERRACOTTA), Blocks.SILVER_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_light_gray_terracotta", this.m_6256906(Blocks.LIGHT_GRAY_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.LIME_TERRACOTTA), Blocks.LIME_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_lime_terracotta", this.m_6256906(Blocks.LIME_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.MAGENTA_TERRACOTTA), Blocks.MAGENTA_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_magenta_terracotta", this.m_6256906(Blocks.MAGENTA_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.ORANGE_TERRACOTTA), Blocks.ORANGE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_orange_terracotta", this.m_6256906(Blocks.ORANGE_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.PINK_TERRACOTTA), Blocks.PINK_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_pink_terracotta", this.m_6256906(Blocks.PINK_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.PURPLE_TERRACOTTA), Blocks.PURPLE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_purple_terracotta", this.m_6256906(Blocks.PURPLE_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.RED_TERRACOTTA), Blocks.RED_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_red_terracotta", this.m_6256906(Blocks.RED_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.WHITE_TERRACOTTA), Blocks.WHITE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_white_terracotta", this.m_6256906(Blocks.WHITE_TERRACOTTA))
+            .m_6989539(consumer);
+        C_3861755.m_5421162(Ingredient.of(Blocks.YELLOW_TERRACOTTA), Blocks.YELLOW_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+            .m_7390005("has_yellow_terracotta", this.m_6256906(Blocks.YELLOW_TERRACOTTA))
+            .m_6989539(consumer);
     }
 
     private EnterBlockTrigger.Instance m_3563200(Block block) {

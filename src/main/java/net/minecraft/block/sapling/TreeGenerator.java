@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 
 public abstract class TreeGenerator {
@@ -19,7 +20,7 @@ public abstract class TreeGenerator {
         }
 
         world.setBlockState(blockPos, Blocks.AIR.defaultState(), 4);
-        if (abstractTreeFeature.place(world, random, blockPos)) {
+        if (abstractTreeFeature.place(world, world.getChunkSource().getGenerator(), random, blockPos, Configuration.NONE)) {
             return true;
         }
 

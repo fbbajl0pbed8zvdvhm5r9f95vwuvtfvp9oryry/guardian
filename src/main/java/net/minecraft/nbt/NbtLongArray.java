@@ -1,5 +1,6 @@
 package net.minecraft.nbt;
 
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
@@ -17,6 +18,10 @@ public class NbtLongArray extends NbtElement implements NbtCollection<NbtLong> {
 
     public NbtLongArray(long[] ls) {
         this.value = ls;
+    }
+
+    public NbtLongArray(LongSet longSet) {
+        this.value = longSet.toLongArray();
     }
 
     public NbtLongArray(List<Long> list) {

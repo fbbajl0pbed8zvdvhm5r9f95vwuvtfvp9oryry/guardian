@@ -554,7 +554,7 @@ public class TextRenderer implements ResourceReloadListener {
         return Arrays.asList(this.insertLineBreaks(string, i).split("\n"));
     }
 
-    private String insertLineBreaks(String string, int i) {
+    public String insertLineBreaks(String string, int i) {
         String string2 = "";
 
         while (!string.isEmpty()) {

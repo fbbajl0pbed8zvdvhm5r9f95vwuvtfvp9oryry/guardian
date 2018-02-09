@@ -4,20 +4,22 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class RecipeToast implements Toast {
-    private final List<ItemStack> icons = Lists.newArrayList();
+    private final List<Recipe> icons = Lists.newArrayList();
     private long animationTime;
     private boolean changed;
 
-    public RecipeToast(ItemStack itemStack) {
-        this.icons.add(itemStack);
+    public RecipeToast(Recipe recipe) {
+        this.icons.add(recipe);
     }
 
     @Override
@@ -37,12 +39,24 @@ public class RecipeToast implements Toast {
         toastGui.getMinecraft().textRenderer.draw(I18n.translate("recipe.toast.title"), 30, 7, -11534256);
         toastGui.getMinecraft().textRenderer.draw(I18n.translate("recipe.toast.description"), 30, 18, -16777216);
         Lighting.turnOnGui();
-        toastGui.getMinecraft().getItemRenderer().renderGuiItem(null, this.icons.get((int)(l / (5000L / this.icons.size()) % this.icons.size())), 8, 8);
+        Recipe recipe = this.icons.get((int)(l / (5000L / this.icons.size()) % this.icons.size()));
+        ItemStack itemStack;
+        if (recipe instanceof SmeltingRecipe) {
+            itemStack = new ItemStack(Blocks.FURNACE);
+        } else {
+            itemStack = new ItemStack(Blocks.CRAFTING_TABLE);
+        }
+
+        GlStateManager.pushMatrix();
+        GlStateManager.scalef(0.6F, 0.6F, 1.0F);
+        toastGui.getMinecraft().getItemRenderer().renderGuiItem(null, itemStack, 3, 3);
+        GlStateManager.popMatrix();
+        toastGui.getMinecraft().getItemRenderer().renderGuiItem(null, recipe.getResult(), 8, 8);
         return l - this.animationTime >= 5000L ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
     }
 
-    public void addIcon(ItemStack itemStack) {
-        if (this.icons.add(itemStack)) {
+    public void addIcon(Recipe recipe) {
+        if (this.icons.add(recipe)) {
             this.changed = true;
         }
     }
@@ -50,9 +64,9 @@ public class RecipeToast implements Toast {
     public static void addOrUpdate(ToastGui toastGui, Recipe recipe) {
         RecipeToast recipeToast = toastGui.get(RecipeToast.class, NONE);
         if (recipeToast == null) {
-            toastGui.add(new RecipeToast(recipe.getResult()));
+            toastGui.add(new RecipeToast(recipe));
         } else {
-            recipeToast.addIcon(recipe.getResult());
+            recipeToast.addIcon(recipe);
         }
     }
 }

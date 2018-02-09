@@ -34,6 +34,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -130,7 +131,7 @@ public class SoundEngine {
                         SoundEngine.LOGGER.info(SoundEngine.MARKER, "Sound engine started");
                     }
                 }, "Sound Library Loader");
-                thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
+                thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
                 thread.start();
             } catch (RuntimeException runtimeException) {
                 LOGGER.error(MARKER, "Error starting SoundSystem. Turning off sounds & music", runtimeException);

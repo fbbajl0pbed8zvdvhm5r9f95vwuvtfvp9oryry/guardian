@@ -12,6 +12,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class MushroomBlock extends Block {
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
@@ -54,7 +55,9 @@ public class MushroomBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         return blockState2.getBlock() == this ? blockState.set(PROPERTIES_BY_DIRECTION.get(direction), false) : blockState;
     }
 

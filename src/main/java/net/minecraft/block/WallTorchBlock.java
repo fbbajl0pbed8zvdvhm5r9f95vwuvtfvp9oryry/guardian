@@ -16,7 +16,9 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class WallTorchBlock extends TorchBlock {
@@ -45,16 +47,16 @@ public class WallTorchBlock extends TorchBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPES.get(blockState.get(FACING));
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
-        BlockState blockState2 = world.getBlockState(blockPos2);
-        return blockState2.getFaceShape(world, blockPos2, direction) == FaceShape.SOLID && !isExceptionForAttachment(blockState2.getBlock());
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
+        return blockState2.getFaceShape(worldView, blockPos2, direction) == FaceShape.SOLID && !isExceptionForAttachment(blockState2.getBlock());
     }
 
     @Nullable
@@ -79,8 +81,10 @@ public class WallTorchBlock extends TorchBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(world, blockPos) ? Blocks.AIR.defaultState() : blockState;
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(worldAccess, blockPos) ? Blocks.AIR.defaultState() : blockState;
     }
 
     @Environment(EnvType.CLIENT)

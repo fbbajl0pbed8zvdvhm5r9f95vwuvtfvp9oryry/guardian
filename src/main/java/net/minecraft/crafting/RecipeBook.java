@@ -12,6 +12,8 @@ public class RecipeBook {
     protected final Set<Recipe> highlight = new HashSet<>();
     protected boolean guiOpen;
     protected boolean filteringCraftable;
+    protected boolean furnaceGuiOpen;
+    protected boolean furnaceFilteringCraftable;
 
     public void copyFrom(RecipeBook recipeBook) {
         this.recipes.clear();
@@ -64,6 +66,24 @@ public class RecipeBook {
     @Environment(EnvType.CLIENT)
     public boolean isFilteringCraftable() {
         return this.filteringCraftable;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isFurnaceGuiOpen() {
+        return this.furnaceGuiOpen;
+    }
+
+    public void setFurnaceGuiOpen(boolean bl) {
+        this.furnaceGuiOpen = bl;
+    }
+
+    public void setFurnaceFilteringCraftable(boolean bl) {
+        this.furnaceFilteringCraftable = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isFurnaceFilteringCraftable() {
+        return this.furnaceFilteringCraftable;
     }
 }
 

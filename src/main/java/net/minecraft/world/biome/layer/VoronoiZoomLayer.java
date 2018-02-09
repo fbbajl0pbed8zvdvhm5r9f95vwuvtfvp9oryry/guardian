@@ -1,81 +1,55 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.world.biome.IntCache;
+import net.minecraft.world.biome.area.Area;
+import net.minecraft.world.biome.area.ParentArea;
+import net.minecraft.world.biome.context.BigContext;
+import net.minecraft.world.biome.layer.traits.AreaTransformer1;
 
-public class VoronoiZoomLayer extends Layer {
-    public VoronoiZoomLayer(long l, Layer layer) {
-        super(l);
-        super.parent = layer;
+public enum VoronoiZoomLayer implements AreaTransformer1 {
+    INSTANCE;
+
+    @Override
+    public int applyPixel(BigContext<?> bigContext, ParentArea parentArea, Area area, int i, int j) {
+        int k = i + parentArea.getX() - 2;
+        int l = j + parentArea.getZ() - 2;
+        int m = parentArea.getX() >> 2;
+        int n = parentArea.getZ() >> 2;
+        int o = (k >> 2) - m;
+        int p = (l >> 2) - n;
+        bigContext.initRandom(o + m << 2, p + n << 2);
+        double d = (bigContext.nextInt(1024) / 1024.0 - 0.5) * 3.6;
+        double e = (bigContext.nextInt(1024) / 1024.0 - 0.5) * 3.6;
+        bigContext.initRandom(o + m + 1 << 2, p + n << 2);
+        double f = (bigContext.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+        double g = (bigContext.nextInt(1024) / 1024.0 - 0.5) * 3.6;
+        bigContext.initRandom(o + m << 2, p + n + 1 << 2);
+        double h = (bigContext.nextInt(1024) / 1024.0 - 0.5) * 3.6;
+        double q = (bigContext.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+        bigContext.initRandom(o + m + 1 << 2, p + n + 1 << 2);
+        double r = (bigContext.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+        double s = (bigContext.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+        int t = k & 3;
+        int u = l & 3;
+        double v = (u - e) * (u - e) + (t - d) * (t - d);
+        double w = (u - g) * (u - g) + (t - f) * (t - f);
+        double x = (u - q) * (u - q) + (t - h) * (t - h);
+        double y = (u - s) * (u - s) + (t - r) * (t - r);
+        if (v < w && v < x && v < y) {
+            return area.get(o + 0, p + 0);
+        } else if (w < v && w < x && w < y) {
+            return area.get(o + 1, p + 0) & 0xFF;
+        } else {
+            return x < v && x < w && x < y ? area.get(o + 0, p + 1) : area.get(o + 1, p + 1) & 0xFF;
+        }
     }
 
     @Override
-    public int[] getArea(int i, int j, int k, int l) {
-        i -= 2;
-        j -= 2;
-        int m = i >> 2;
-        int n = j >> 2;
-        int o = (k >> 2) + 2;
-        int p = (l >> 2) + 2;
-        int[] is = this.parent.getArea(m, n, o, p);
-        int q = o - 1 << 2;
-        int r = p - 1 << 2;
-        int[] js = IntCache.push(q * r);
-
-        for (int s = 0; s < p - 1; s++) {
-            int t = 0;
-            int u = is[t + 0 + (s + 0) * o];
-            int v = is[t + 0 + (s + 1) * o];
-
-            while (t < o - 1) {
-                double d = 3.6;
-                this.setChunkSeed(t + m << 2, s + n << 2);
-                double e = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
-                double f = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
-                this.setChunkSeed(t + m + 1 << 2, s + n << 2);
-                double g = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
-                double h = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
-                this.setChunkSeed(t + m << 2, s + n + 1 << 2);
-                double w = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
-                double x = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
-                this.setChunkSeed(t + m + 1 << 2, s + n + 1 << 2);
-                double y = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
-                double z = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
-                int ab = is[t + 1 + (s + 0) * o] & 0xFF;
-                int bb = is[t + 1 + (s + 1) * o] & 0xFF;
-
-                for (int cb = 0; cb < 4; cb++) {
-                    int db = ((s << 2) + cb) * q + (t << 2);
-
-                    for (int eb = 0; eb < 4; eb++) {
-                        double fb = (cb - f) * (cb - f) + (eb - e) * (eb - e);
-                        double gb = (cb - h) * (cb - h) + (eb - g) * (eb - g);
-                        double hb = (cb - x) * (cb - x) + (eb - w) * (eb - w);
-                        double ib = (cb - z) * (cb - z) + (eb - y) * (eb - y);
-                        if (fb < gb && fb < hb && fb < ib) {
-                            js[db++] = u;
-                        } else if (gb < fb && gb < hb && gb < ib) {
-                            js[db++] = ab;
-                        } else if (hb < fb && hb < gb && hb < ib) {
-                            js[db++] = v;
-                        } else {
-                            js[db++] = bb;
-                        }
-                    }
-                }
-
-                u = ab;
-                v = bb;
-                t++;
-            }
-        }
-
-        int[] ks = IntCache.push(k * l);
-
-        for (int jb = 0; jb < l; jb++) {
-            System.arraycopy(js, (jb + (j & 3)) * q + (i & 3), ks, jb * k, k);
-        }
-
-        return ks;
+    public ParentArea transformParentArea(ParentArea parentArea) {
+        int i = parentArea.getX() >> 2;
+        int j = parentArea.getZ() >> 2;
+        int k = (parentArea.getSizeX() >> 2) + 2;
+        int l = (parentArea.getSizeZ() >> 2) + 2;
+        return new ParentArea(i, j, k, l);
     }
 }
 

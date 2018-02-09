@@ -19,7 +19,9 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class VineBlock extends Block {
@@ -45,7 +47,7 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         VoxelShape voxelShape = VoxelShapes.empty();
         if (blockState.get(UP)) {
             voxelShape = VoxelShapes.or(voxelShape, CEILING_SHAPE);
@@ -76,8 +78,8 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        return this.isConnected(this.updateConnections(blockState, world, blockPos));
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return this.isConnected(this.updateConnections(blockState, worldView, blockPos));
     }
 
     private boolean isConnected(BlockState blockState) {
@@ -154,12 +156,14 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         if (direction == Direction.DOWN) {
             return blockState;
         }
 
-        BlockState blockState3 = this.updateConnections(blockState, world, blockPos);
+        BlockState blockState3 = this.updateConnections(blockState, worldAccess, blockPos);
         return !this.isConnected(blockState3) ? Blocks.AIR.defaultState() : blockState3;
     }
 

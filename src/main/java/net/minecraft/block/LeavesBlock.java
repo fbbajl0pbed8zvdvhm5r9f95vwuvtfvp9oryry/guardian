@@ -19,8 +19,8 @@ import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class LeavesBlock extends Block {
     public static final BooleanProperty DECAYABLE = BooleanProperty.of("decayable");
@@ -34,7 +34,7 @@ public class LeavesBlock extends Block {
     }
 
     @Override
-    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return 1;
     }
 

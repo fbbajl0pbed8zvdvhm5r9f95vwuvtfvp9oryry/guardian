@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.feature.EndPillarFeature;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 
@@ -63,7 +64,13 @@ public enum DragonRespawnStage {
                         endPillarFeature.prime(instance);
                         endPillarFeature.setCrystalInvulnerable(true);
                         endPillarFeature.setCrystalBeamTarget(new BlockPos(0, 128, 0));
-                        endPillarFeature.place(serverWorld, new Random(), new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()));
+                        endPillarFeature.place(
+                            serverWorld,
+                            serverWorld.getChunkSource().getGenerator(),
+                            new Random(),
+                            new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()),
+                            Configuration.NONE
+                        );
                     }
                 } else if (bl) {
                     dragonFight.setRespawnStage(SUMMONING_DRAGON);

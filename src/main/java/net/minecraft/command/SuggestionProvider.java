@@ -1,10 +1,12 @@
 package net.minecraft.command;
 
+import com.mojang.brigadier.Message;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.resource.Identifier;
 
@@ -43,22 +45,21 @@ public interface SuggestionProvider {
         return suggestionsBuilder.buildFuture();
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Stream<Identifier> stream, SuggestionsBuilder suggestionsBuilder) {
-        return suggestResource(stream, suggestionsBuilder, "");
-    }
-
-    static CompletableFuture<Suggestions> suggestResource(Stream<Identifier> stream, SuggestionsBuilder suggestionsBuilder, String string) {
+    static <T> CompletableFuture<Suggestions> suggestResource(
+        Stream<T> stream, SuggestionsBuilder suggestionsBuilder, Function<T, Identifier> function, Function<T, Message> function2, String string
+    ) {
         String string2 = suggestionsBuilder.getRemaining().toLowerCase();
         boolean bl = suggestionsBuilder.getRemaining().indexOf(58) > -1;
         stream.forEach(
-            identifier -> {
+            object -> {
+                Identifier identifier = function.apply((T)object);
                 if (bl) {
                     if (identifier.toString().startsWith(string2)) {
-                        suggestionsBuilder.suggest(string + identifier.toString());
+                        suggestionsBuilder.suggest(string + identifier.toString(), function2.apply((T)object));
                     }
                 } else if (identifier.getNamespace().startsWith(string2)
                     || identifier.getNamespace().equals("minecraft") && identifier.getPath().startsWith(string2)) {
-                    suggestionsBuilder.suggest(string + identifier.toString());
+                    suggestionsBuilder.suggest(string + identifier.toString(), function2.apply((T)object));
                 }
             }
         );

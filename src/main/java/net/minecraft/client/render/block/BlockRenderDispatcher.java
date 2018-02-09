@@ -17,7 +17,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockLightView;
 
 @Environment(EnvType.CLIENT)
 public class BlockRenderDispatcher implements ResourceReloadListener {
@@ -37,16 +37,16 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         return this.modelShaper;
     }
 
-    public void renderMiningProgress(BlockState blockState, BlockPos blockPos, TextureAtlasSprite textureAtlasSprite, WorldView worldView) {
+    public void renderMiningProgress(BlockState blockState, BlockPos blockPos, TextureAtlasSprite textureAtlasSprite, BlockLightView blockLightView) {
         if (blockState.getRenderType() == RenderType.MODEL) {
             BakedModel bakedModel = this.modelShaper.getModel(blockState);
             long l = MathHelper.hashCode(blockPos);
             BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, this.random, l).build();
-            this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true, this.random, l);
+            this.modelRenderer.render(blockLightView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true, this.random, l);
         }
     }
 
-    public boolean render(BlockState blockState, BlockPos blockPos, WorldView worldView, BufferBuilder bufferBuilder, Random random) {
+    public boolean render(BlockState blockState, BlockPos blockPos, BlockLightView blockLightView, BufferBuilder bufferBuilder, Random random) {
         try {
             RenderType renderType = blockState.getRenderType();
             if (renderType == RenderType.INVISIBLE) {
@@ -56,11 +56,11 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
             switch (renderType) {
                 case MODEL:
                     return this.modelRenderer
-                        .render(worldView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true, random, MathHelper.hashCode(blockPos));
+                        .render(blockLightView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true, random, MathHelper.hashCode(blockPos));
                 case ENTITYBLOCK_ANIMATED:
                     return false;
                 case LIQUID:
-                    return this.liquidRenderer.render(worldView, blockState, blockPos, bufferBuilder);
+                    return this.liquidRenderer.render(blockLightView, blockState, blockPos, bufferBuilder);
                 default:
                     return false;
             }

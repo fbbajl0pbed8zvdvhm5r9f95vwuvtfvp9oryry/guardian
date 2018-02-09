@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -16,11 +16,11 @@ public class RepairRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory craftingInventory, World world) {
+    public boolean matches(Inventory inventory, World world) {
         List<ItemStack> list = Lists.newArrayList();
 
-        for (int i = 0; i < craftingInventory.getSize(); i++) {
-            ItemStack itemStack = craftingInventory.getItem(i);
+        for (int i = 0; i < inventory.getSize(); i++) {
+            ItemStack itemStack = inventory.getItem(i);
             if (!itemStack.isEmpty()) {
                 list.add(itemStack);
                 if (list.size() > 1) {
@@ -39,11 +39,11 @@ public class RepairRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory craftingInventory) {
+    public ItemStack getResult(Inventory inventory) {
         List<ItemStack> list = Lists.newArrayList();
 
-        for (int i = 0; i < craftingInventory.getSize(); i++) {
-            ItemStack itemStack = craftingInventory.getItem(i);
+        for (int i = 0; i < inventory.getSize(); i++) {
+            ItemStack itemStack = inventory.getItem(i);
             if (!itemStack.isEmpty()) {
                 list.add(itemStack);
                 if (list.size() > 1) {

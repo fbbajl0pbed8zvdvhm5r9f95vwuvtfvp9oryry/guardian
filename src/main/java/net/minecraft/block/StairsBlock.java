@@ -18,9 +18,12 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
 
@@ -85,12 +88,12 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return worldView.getMaxLight();
+    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return blockView.getMaxLight();
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return (blockState.get(HALF) == StairsBlock.Half.TOP ? TOP_SHAPES : BOTTOM_SHAPES)[SHAPE_INDICES[this.getShapeIndex(blockState)]];
     }
 
@@ -145,8 +148,8 @@ public class StairsBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return this.baseState.getLightColor(worldView, blockPos);
+    public int getLightColor(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+        return this.baseState.getLightColor(blockLightView, blockPos);
     }
 
     @Override
@@ -160,8 +163,8 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public int getTickRate(World world) {
-        return this.baseBlock.getTickRate(world);
+    public int getTickRate(WorldAccess worldAccess) {
+        return this.baseBlock.getTickRate(worldAccess);
     }
 
     @Override
@@ -244,8 +247,10 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction.getAxis().isHorizontal() ? blockState.set(SHAPE, getStairShape(blockState, world, blockPos)) : blockState;
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return direction.getAxis().isHorizontal() ? blockState.set(SHAPE, getStairShape(blockState, worldAccess, blockPos)) : blockState;
     }
 
     private static StairsBlock.Shape getStairShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {

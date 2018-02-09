@@ -7,13 +7,15 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
 
-public class FossilFeature extends Feature {
+public class FossilFeature extends Feature<FeatureConfiguration> {
     private static final Identifier SPINE_1 = new Identifier("fossils/fossil_spine_01");
     private static final Identifier SPINE_2 = new Identifier("fossils/fossil_spine_02");
     private static final Identifier SPINE_3 = new Identifier("fossils/fossil_spine_03");
@@ -35,14 +37,19 @@ public class FossilFeature extends Feature {
         COAL_SPINE_1, COAL_SPINE_2, COAL_SPINE_3, COAL_SPINE_4, COAL_SKULL_1, COAL_SKULL_2, COAL_SKULL_3, COAL_SKULL_4
     };
 
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
-        Random random2 = world.getChunk(blockPos).getRandomForSlime(987234911L);
-        MinecraftServer minecraftServer = world.getServer();
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
+        Random random2 = worldAccess.getRandom();
+        MinecraftServer minecraftServer = worldAccess.getServer();
         BlockRotation[] blockRotations = BlockRotation.values();
         BlockRotation blockRotation = blockRotations[random2.nextInt(blockRotations.length)];
         int i = random2.nextInt(FOSSILS.length);
-        StructureManager structureManager = world.getStorage().getStructureManager();
+        StructureManager structureManager = worldAccess.getStorage().getStructureManager();
         StructureTemplate structureTemplate = structureManager.getOrCreate(FOSSILS[i]);
         StructureTemplate structureTemplate2 = structureManager.getOrCreate(COAL_FOSSILS[i]);
         ChunkPos chunkPos = new ChunkPos(blockPos);
@@ -57,16 +64,16 @@ public class FossilFeature extends Feature {
 
         for (int m = 0; m < blockPos2.getX(); m++) {
             for (int n = 0; n < blockPos2.getX(); n++) {
-                l = Math.min(l, world.getHeight(blockPos.getX() + m + j, blockPos.getZ() + n + k));
+                l = Math.min(l, worldAccess.getHeight(blockPos.getX() + m + j, blockPos.getZ() + n + k));
             }
         }
 
         int o = Math.max(l - 15 - random2.nextInt(10), 10);
         BlockPos blockPos3 = structureTemplate.getZeroPositionWithTransform(blockPos.add(j, o, k), BlockMirror.NONE, blockRotation);
         structurePlaceSettings.setIntegrity(0.9F);
-        structureTemplate.place(world, blockPos3, structurePlaceSettings, 4);
+        structureTemplate.place(worldAccess, blockPos3, structurePlaceSettings, 4);
         structurePlaceSettings.setIntegrity(0.1F);
-        structureTemplate2.place(world, blockPos3, structurePlaceSettings, 4);
+        structureTemplate2.place(worldAccess, blockPos3, structurePlaceSettings, 4);
         return true;
     }
 }

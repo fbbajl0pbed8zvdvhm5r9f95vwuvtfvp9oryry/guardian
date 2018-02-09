@@ -6,21 +6,29 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.gen.WorldGenRandom;
 
 public abstract class StructureStart {
-    protected List<StructurePiece> pieces = Lists.newLinkedList();
+    protected final List<StructurePiece> pieces = Lists.newArrayList();
     protected StructureBox bounds;
     private int chunkX;
     private int chunkZ;
+    private Biome biome;
 
     public StructureStart() {
     }
 
-    public StructureStart(int i, int j) {
+    public StructureStart(int i, int j, Biome biome, WorldGenRandom worldGenRandom, long l) {
         this.chunkX = i;
         this.chunkZ = j;
+        this.biome = biome;
+        worldGenRandom.setLargeFeatureSeed(l, this.chunkX, this.chunkZ);
     }
 
     public StructureBox getBounds() {
@@ -31,18 +39,22 @@ public abstract class StructureStart {
         return this.pieces;
     }
 
-    public void postProcess(World world, Random random, StructureBox structureBox) {
-        Iterator<StructurePiece> iterator = this.pieces.iterator();
+    public void postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        synchronized (this.pieces) {
+            Iterator<StructurePiece> iterator = this.pieces.iterator();
 
-        while (iterator.hasNext()) {
-            StructurePiece structurePiece = iterator.next();
-            if (structurePiece.getBounds().intersects(structureBox) && !structurePiece.postProcess(world, random, structureBox)) {
-                iterator.remove();
+            while (iterator.hasNext()) {
+                StructurePiece structurePiece = iterator.next();
+                if (structurePiece.getBounds().intersects(structureBox) && !structurePiece.postProcess(worldAccess, random, structureBox)) {
+                    iterator.remove();
+                }
             }
+
+            this.findBounds(worldAccess);
         }
     }
 
-    protected void findBounds() {
+    protected void findBounds(WorldAccess worldAccess) {
         this.bounds = StructureBox.infinite();
 
         for (StructurePiece structurePiece : this.pieces) {
@@ -52,27 +64,40 @@ public abstract class StructureStart {
 
     public NbtCompound toNbt(int i, int j) {
         NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.putString("id", StructureRegistry.getId(this));
-        nbtCompound.putInt("ChunkX", i);
-        nbtCompound.putInt("ChunkZ", j);
-        nbtCompound.put("BB", this.bounds.toNbt());
-        NbtList nbtList = new NbtList();
+        if (this.isValid()) {
+            nbtCompound.putString("id", StructureRegistry.getId(this));
+            nbtCompound.putString("biome", Biome.REGISTRY.getKey(this.biome).toString());
+            nbtCompound.putInt("ChunkX", i);
+            nbtCompound.putInt("ChunkZ", j);
+            nbtCompound.put("BB", this.bounds.toNbt());
+            NbtList nbtList = new NbtList();
+            synchronized (this.pieces) {
+                for (StructurePiece structurePiece : this.pieces) {
+                    nbtList.addElement(structurePiece.toNbt());
+                }
+            }
 
-        for (StructurePiece structurePiece : this.pieces) {
-            nbtList.addElement(structurePiece.toNbt());
+            nbtCompound.put("Children", nbtList);
+            this.writeValidityNbt(nbtCompound);
+            return nbtCompound;
+        } else {
+            nbtCompound.putString("id", "INVALID");
+            return nbtCompound;
         }
-
-        nbtCompound.put("Children", nbtList);
-        this.writeValidityNbt(nbtCompound);
-        return nbtCompound;
     }
 
     public void writeValidityNbt(NbtCompound nbtCompound) {
     }
 
-    public void readNbt(World world, NbtCompound nbtCompound) {
+    public void readNbt(WorldAccess worldAccess, NbtCompound nbtCompound) {
         this.chunkX = nbtCompound.getInt("ChunkX");
         this.chunkZ = nbtCompound.getInt("ChunkZ");
+        this.biome = nbtCompound.contains("biome")
+            ? Biome.REGISTRY.get(new Identifier(nbtCompound.getString("biome")))
+            : worldAccess.getChunkSource()
+                .getGenerator()
+                .getBiomeSource()
+                .getBiome(new BlockPos((this.chunkX << 4) + 9, 0, (this.chunkZ << 4) + 9), Biomes.PLAINS);
         if (nbtCompound.contains("BB")) {
             this.bounds = new StructureBox(nbtCompound.getIntArray("BB"));
         }
@@ -80,7 +105,7 @@ public abstract class StructureStart {
         NbtList nbtList = nbtCompound.getList("Children", 10);
 
         for (int i = 0; i < nbtList.size(); i++) {
-            this.pieces.add(StructureRegistry.getPieceFromNbt(nbtList.getCompound(i), world));
+            this.pieces.add(StructureRegistry.getPieceFromNbt(nbtList.getCompound(i), worldAccess));
         }
 
         this.readValidityNbt(nbtCompound);
@@ -89,8 +114,8 @@ public abstract class StructureStart {
     public void readValidityNbt(NbtCompound nbtCompound) {
     }
 
-    protected void moveBelowSeaLevel(World world, Random random, int i) {
-        int j = world.getSeaLevel() - i;
+    protected void moveBelowSeaLevel(WorldAccess worldAccess, Random random, int i) {
+        int j = worldAccess.getSeaLevel() - i;
         int k = this.bounds.getSpanY() + 1;
         if (k < j) {
             k += random.nextInt(j - k);
@@ -104,7 +129,7 @@ public abstract class StructureStart {
         }
     }
 
-    protected void moveBetweenYCoords(World world, Random random, int i, int j) {
+    protected void moveBetweenYCoords(WorldAccess worldAccess, Random random, int i, int j) {
         int k = j - i + 1 - this.bounds.getSpanY();
         int l;
         if (k > 1) {
@@ -122,10 +147,6 @@ public abstract class StructureStart {
     }
 
     public boolean isValid() {
-        return true;
-    }
-
-    public boolean isValid(ChunkPos chunkPos) {
         return true;
     }
 

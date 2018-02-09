@@ -1,77 +1,75 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class LiquidPocketFeature extends Feature {
-    private final Block liquid;
-    private final boolean canBeExposedToAir;
-
-    public LiquidPocketFeature(Block block, boolean bl) {
-        this.liquid = block;
-        this.canBeExposedToAir = bl;
-    }
-
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
-        if (world.getBlockState(blockPos.up()).getBlock() != Blocks.NETHERRACK) {
+public class LiquidPocketFeature extends Feature<LiquidPocketConfiguration> {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        LiquidPocketConfiguration liquidPocketConfiguration
+    ) {
+        if (worldAccess.getBlockState(blockPos.up()).getBlock() != Blocks.NETHERRACK) {
             return false;
         }
 
-        if (!world.getBlockState(blockPos).isAir() && world.getBlockState(blockPos).getBlock() != Blocks.NETHERRACK) {
+        if (!worldAccess.getBlockState(blockPos).isAir() && worldAccess.getBlockState(blockPos).getBlock() != Blocks.NETHERRACK) {
             return false;
         }
 
         int i = 0;
-        if (world.getBlockState(blockPos.west()).getBlock() == Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.west()).getBlock() == Blocks.NETHERRACK) {
             i++;
         }
 
-        if (world.getBlockState(blockPos.east()).getBlock() == Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.east()).getBlock() == Blocks.NETHERRACK) {
             i++;
         }
 
-        if (world.getBlockState(blockPos.north()).getBlock() == Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.north()).getBlock() == Blocks.NETHERRACK) {
             i++;
         }
 
-        if (world.getBlockState(blockPos.south()).getBlock() == Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.south()).getBlock() == Blocks.NETHERRACK) {
             i++;
         }
 
-        if (world.getBlockState(blockPos.down()).getBlock() == Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.down()).getBlock() == Blocks.NETHERRACK) {
             i++;
         }
 
         int j = 0;
-        if (world.isAir(blockPos.west())) {
+        if (worldAccess.isAir(blockPos.west())) {
             j++;
         }
 
-        if (world.isAir(blockPos.east())) {
+        if (worldAccess.isAir(blockPos.east())) {
             j++;
         }
 
-        if (world.isAir(blockPos.north())) {
+        if (worldAccess.isAir(blockPos.north())) {
             j++;
         }
 
-        if (world.isAir(blockPos.south())) {
+        if (worldAccess.isAir(blockPos.south())) {
             j++;
         }
 
-        if (world.isAir(blockPos.down())) {
+        if (worldAccess.isAir(blockPos.down())) {
             j++;
         }
 
-        if (!this.canBeExposedToAir && i == 4 && j == 1 || i == 5) {
-            BlockState blockState = this.liquid.defaultState();
-            world.setBlockState(blockPos, blockState, 2);
-            world.tickBlockNow(blockPos, blockState, random);
+        if (!liquidPocketConfiguration.avoidAir && i == 4 && j == 1 || i == 5) {
+            BlockState blockState = Blocks.FLOWING_LAVA.defaultState();
+            worldAccess.setBlockState(blockPos, blockState, 2);
+            worldAccess.tickBlock(blockPos, blockState);
         }
 
         return true;

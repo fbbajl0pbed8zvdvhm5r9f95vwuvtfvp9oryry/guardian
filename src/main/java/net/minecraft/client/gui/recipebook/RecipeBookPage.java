@@ -161,16 +161,7 @@ public class RecipeBookPage {
                         this.lastClickedRecipeCollection = recipeButton.getRecipes();
                     } else if (i == 1 && !this.overlay.isVisible() && !recipeButton.isOnlyOption()) {
                         this.overlay
-                            .init(
-                                this.minecraft,
-                                recipeButton.getRecipes(),
-                                recipeButton.x,
-                                recipeButton.y,
-                                j + l / 2,
-                                k + 13 + m / 2,
-                                recipeButton.getWidth(),
-                                this.recipeBook
-                            );
+                            .init(this.minecraft, recipeButton.getRecipes(), recipeButton.x, recipeButton.y, j + l / 2, k + 13 + m / 2, recipeButton.getWidth());
                     }
 
                     return true;

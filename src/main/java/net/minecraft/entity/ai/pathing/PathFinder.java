@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockLightView;
 
 public class PathFinder {
     private final BinaryHeap heap = new BinaryHeap();
@@ -19,19 +19,19 @@ public class PathFinder {
     }
 
     @Nullable
-    public Path findPath(WorldView worldView, MobEntity mobEntity, Entity entity, float f) {
-        return this.findPath(worldView, mobEntity, entity.x, entity.getShape().minY, entity.z, f);
+    public Path findPath(BlockLightView blockLightView, MobEntity mobEntity, Entity entity, float f) {
+        return this.findPath(blockLightView, mobEntity, entity.x, entity.getShape().minY, entity.z, f);
     }
 
     @Nullable
-    public Path findPath(WorldView worldView, MobEntity mobEntity, BlockPos blockPos, float f) {
-        return this.findPath(worldView, mobEntity, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, f);
+    public Path findPath(BlockLightView blockLightView, MobEntity mobEntity, BlockPos blockPos, float f) {
+        return this.findPath(blockLightView, mobEntity, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, f);
     }
 
     @Nullable
-    private Path findPath(WorldView worldView, MobEntity mobEntity, double d, double e, double f, float g) {
+    private Path findPath(BlockLightView blockLightView, MobEntity mobEntity, double d, double e, double f, float g) {
         this.heap.clear();
-        this.nodeEvaluator.prepare(worldView, mobEntity);
+        this.nodeEvaluator.prepare(blockLightView, mobEntity);
         PathNode pathNode = this.nodeEvaluator.getStart();
         PathNode pathNode2 = this.nodeEvaluator.getTarget(d, e, f);
         Path path = this.buildPath(pathNode, pathNode2, g);

@@ -3,114 +3,93 @@ package net.minecraft.server.crafting;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Iterator;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.crafting.recipe.ShapedRecipe;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.ResultInventory;
+import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.menu.CraftingTableMenu;
-import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
 import net.minecraft.network.packet.s2c.play.PlaceRecipeS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.unmapped.C_1765696;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class RecipePlacementHelper {
-    private final Logger logger = LogManager.getLogger();
-    private final StackedContents contents = new StackedContents();
-    private ServerPlayerEntity player;
-    private Recipe recipe;
-    private boolean hasShiftDown;
-    private ResultInventory resultInventory;
-    private CraftingInventory craftingInventory;
-    private List<InventorySlot> playerInventory;
+public class RecipePlacementHelper implements C_1765696<Integer> {
+    protected final Logger logger = LogManager.getLogger();
+    protected final StackedContents contents = new StackedContents();
+    protected PlayerInventory inventory;
+    protected AbstractRecipeMenu recipeMenu;
 
     public void clickRecipe(ServerPlayerEntity serverPlayerEntity, @Nullable Recipe recipe, boolean bl) {
         if (recipe != null && serverPlayerEntity.getRecipeBook().contains(recipe)) {
-            this.player = serverPlayerEntity;
-            this.recipe = recipe;
-            this.hasShiftDown = bl;
-            this.playerInventory = serverPlayerEntity.menu.slots;
-            InventoryMenu inventoryMenu = serverPlayerEntity.menu;
-            this.resultInventory = null;
-            this.craftingInventory = null;
-            if (inventoryMenu instanceof CraftingTableMenu) {
-                this.resultInventory = ((CraftingTableMenu)inventoryMenu).resultInventory;
-                this.craftingInventory = ((CraftingTableMenu)inventoryMenu).inventory;
-            } else if (inventoryMenu instanceof PlayerMenu) {
-                this.resultInventory = ((PlayerMenu)inventoryMenu).resultInventory;
-                this.craftingInventory = ((PlayerMenu)inventoryMenu).craftingInventory;
+            this.inventory = serverPlayerEntity.inventory;
+            this.recipeMenu = (AbstractRecipeMenu)serverPlayerEntity.menu;
+            if (this.canTakeBackIngredients() || serverPlayerEntity.isCreative()) {
+                this.contents.clear();
+                serverPlayerEntity.inventory.fill(this.contents);
+                this.recipeMenu.populateRecipeFinder(this.contents);
+                if (this.contents.canCraft(recipe, null)) {
+                    this.clickRecipe(recipe, bl);
+                } else {
+                    this.m_5089313();
+                    serverPlayerEntity.networkHandler.sendPacket(new PlaceRecipeS2CPacket(serverPlayerEntity.menu.networkId, recipe));
+                }
+
+                serverPlayerEntity.inventory.markDirty();
             }
+        }
+    }
 
-            if (this.resultInventory != null && this.craftingInventory != null) {
-                if (this.canTakeBackIngredients() || serverPlayerEntity.isCreative()) {
-                    this.contents.clear();
-                    serverPlayerEntity.inventory.fill(this.contents, false);
-                    this.craftingInventory.fill(this.contents);
-                    if (this.contents.canCraft(recipe, null)) {
-                        this.clickRecipe();
-                    } else {
-                        this.takeBackIngredients();
-                        serverPlayerEntity.networkHandler.sendPacket(new PlaceRecipeS2CPacket(serverPlayerEntity.menu.networkId, recipe));
-                    }
+    protected void m_5089313() {
+        for (int i = 0; i < this.recipeMenu.getCraftingWidth() * this.recipeMenu.getCraftingHeight() + 1; i++) {
+            if (i != this.recipeMenu.getCraftingResultSlotIndex()
+                || !(this.recipeMenu instanceof CraftingTableMenu) && !(this.recipeMenu instanceof PlayerMenu)) {
+                this.m_5716343(i);
+            }
+        }
 
-                    serverPlayerEntity.inventory.markDirty();
+        this.recipeMenu.clearCraftingSlots();
+    }
+
+    protected void m_5716343(int i) {
+        ItemStack itemStack = this.recipeMenu.getSlot(i).getItem();
+        if (!itemStack.isEmpty()) {
+            for (; itemStack.getSize() > 0; this.recipeMenu.getSlot(i).removeItem(1)) {
+                int j = this.inventory.getSlotWithSpace(itemStack);
+                if (j == -1) {
+                    j = this.inventory.getEmptySlot();
+                }
+
+                ItemStack itemStack2 = itemStack.copy();
+                itemStack2.setSize(1);
+                if (!this.inventory.addItem(j, itemStack2)) {
+                    this.logger.error("Can't find any space for item in the inventory");
                 }
             }
         }
     }
 
-    private void takeBackIngredients() {
-        PlayerInventory playerInventory = this.player.inventory;
-
-        for (int i = 0; i < this.craftingInventory.getSize(); i++) {
-            ItemStack itemStack = this.craftingInventory.getItem(i);
-            if (!itemStack.isEmpty()) {
-                while (itemStack.getSize() > 0) {
-                    int j = playerInventory.getSlotWithSpace(itemStack);
-                    if (j == -1) {
-                        j = playerInventory.getEmptySlot();
+    protected void clickRecipe(Recipe recipe, boolean bl) {
+        boolean bl2 = this.recipeMenu.matches(recipe);
+        int i = this.contents.countCrafts(recipe, null);
+        if (bl2) {
+            for (int j = 0; j < this.recipeMenu.getCraftingHeight() * this.recipeMenu.getCraftingWidth() + 1; j++) {
+                if (j != this.recipeMenu.getCraftingResultSlotIndex()) {
+                    ItemStack itemStack = this.recipeMenu.getSlot(j).getItem();
+                    if (!itemStack.isEmpty() && Math.min(i, itemStack.getMaxSize()) < itemStack.getSize() + 1) {
+                        return;
                     }
-
-                    ItemStack itemStack2 = itemStack.copy();
-                    itemStack2.setSize(1);
-                    playerInventory.addItem(j, itemStack2);
-                    this.craftingInventory.removeItem(i, 1);
                 }
             }
         }
 
-        this.craftingInventory.clear();
-        this.resultInventory.clear();
-    }
-
-    private void clickRecipe() {
-        boolean bl = this.recipe.matches(this.craftingInventory, this.player.world);
-        int i = this.contents.countCrafts(this.recipe, null);
-        if (bl) {
-            boolean bl2 = true;
-
-            for (int j = 0; j < this.craftingInventory.getSize(); j++) {
-                ItemStack itemStack = this.craftingInventory.getItem(j);
-                if (!itemStack.isEmpty() && Math.min(i, itemStack.getMaxSize()) > itemStack.getSize()) {
-                    bl2 = false;
-                }
-            }
-
-            if (bl2) {
-                return;
-            }
-        }
-
-        int k = this.getStackSize(i, bl);
+        int k = this.getStackSize(bl, i, bl2);
         IntList intList = new IntArrayList();
-        if (this.contents.canCraft(this.recipe, intList, k)) {
+        if (this.contents.canCraft(recipe, intList, k)) {
             int l = k;
 
             for (int m : intList) {
@@ -121,24 +100,44 @@ public class RecipePlacementHelper {
             }
 
             k = l;
-            if (this.contents.canCraft(this.recipe, intList, k)) {
-                this.takeBackIngredients();
-                this.placeItemsFromItemIdList(k, intList);
+            if (this.contents.canCraft(recipe, intList, k)) {
+                this.m_5089313();
+                this.m_6640065(
+                    this.recipeMenu.getCraftingWidth(),
+                    this.recipeMenu.getCraftingHeight(),
+                    this.recipeMenu.getCraftingResultSlotIndex(),
+                    recipe,
+                    intList.iterator(),
+                    k
+                );
             }
         }
     }
 
-    private int getStackSize(int i, boolean bl) {
+    @Override
+    public void m_6235940(Iterator<Integer> iterator, int i, int j, int k, int l) {
+        InventorySlot inventorySlot = this.recipeMenu.getSlot(i);
+        ItemStack itemStack = StackedContents.fromStackingIndex(iterator.next());
+        if (!itemStack.isEmpty()) {
+            for (int m = 0; m < j; m++) {
+                this.placeItem(inventorySlot, itemStack);
+            }
+        }
+    }
+
+    protected int getStackSize(boolean bl, int i, boolean bl2) {
         int j = 1;
-        if (this.hasShiftDown) {
+        if (bl) {
             j = i;
-        } else if (bl) {
+        } else if (bl2) {
             j = 64;
 
-            for (int k = 0; k < this.craftingInventory.getSize(); k++) {
-                ItemStack itemStack = this.craftingInventory.getItem(k);
-                if (!itemStack.isEmpty() && j > itemStack.getSize()) {
-                    j = itemStack.getSize();
+            for (int k = 0; k < this.recipeMenu.getCraftingWidth() * this.recipeMenu.getCraftingHeight() + 1; k++) {
+                if (k != this.recipeMenu.getCraftingResultSlotIndex()) {
+                    ItemStack itemStack = this.recipeMenu.getSlot(k).getItem();
+                    if (!itemStack.isEmpty() && j > itemStack.getSize()) {
+                        j = itemStack.getSize();
+                    }
                 }
             }
 
@@ -150,54 +149,15 @@ public class RecipePlacementHelper {
         return j;
     }
 
-    private void placeItemsFromItemIdList(int i, IntList intList) {
-        int j = this.craftingInventory.getWidth();
-        int k = this.craftingInventory.getHeight();
-        if (this.recipe instanceof ShapedRecipe) {
-            ShapedRecipe shapedRecipe = (ShapedRecipe)this.recipe;
-            j = shapedRecipe.getWidth();
-            k = shapedRecipe.getHeight();
-        }
-
-        int l = 1;
-        Iterator<Integer> iterator = intList.iterator();
-
-        for (int m = 0; m < this.craftingInventory.getWidth() && k != m; m++) {
-            for (int n = 0; n < this.craftingInventory.getHeight(); n++) {
-                if (j == n || !iterator.hasNext()) {
-                    l += this.craftingInventory.getWidth() - n;
-                    break;
-                }
-
-                InventorySlot inventorySlot = this.playerInventory.get(l);
-                ItemStack itemStack = StackedContents.fromStackingIndex(iterator.next());
-                if (itemStack.isEmpty()) {
-                    l++;
-                } else {
-                    for (int o = 0; o < i; o++) {
-                        this.placeItem(inventorySlot, itemStack);
-                    }
-
-                    l++;
-                }
-            }
-
-            if (!iterator.hasNext()) {
-                break;
-            }
-        }
-    }
-
-    private void placeItem(InventorySlot inventorySlot, ItemStack itemStack) {
-        PlayerInventory playerInventory = this.player.inventory;
-        int i = playerInventory.getMatchingSlot(itemStack);
+    protected void placeItem(InventorySlot inventorySlot, ItemStack itemStack) {
+        int i = this.inventory.getMatchingSlot(itemStack);
         if (i != -1) {
-            ItemStack itemStack2 = playerInventory.getItem(i).copy();
+            ItemStack itemStack2 = this.inventory.getItem(i).copy();
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.getSize() > 1) {
-                    playerInventory.removeItem(i, 1);
+                    this.inventory.removeItem(i, 1);
                 } else {
-                    playerInventory.removeItemQuietly(i);
+                    this.inventory.removeItemQuietly(i);
                 }
 
                 itemStack2.setSize(1);
@@ -211,18 +171,18 @@ public class RecipePlacementHelper {
     }
 
     private boolean canTakeBackIngredients() {
-        PlayerInventory playerInventory = this.player.inventory;
+        for (int i = 0; i < this.recipeMenu.getCraftingWidth() * this.recipeMenu.getCraftingHeight() + 1; i++) {
+            if (i != this.recipeMenu.getCraftingResultSlotIndex()) {
+                ItemStack itemStack = this.recipeMenu.getSlot(i).getItem();
+                if (!itemStack.isEmpty()) {
+                    int j = this.inventory.getSlotWithSpace(itemStack);
+                    if (j == -1) {
+                        j = this.inventory.getEmptySlot();
+                    }
 
-        for (int i = 0; i < this.craftingInventory.getSize(); i++) {
-            ItemStack itemStack = this.craftingInventory.getItem(i);
-            if (!itemStack.isEmpty()) {
-                int j = playerInventory.getSlotWithSpace(itemStack);
-                if (j == -1) {
-                    j = playerInventory.getEmptySlot();
-                }
-
-                if (j == -1) {
-                    return false;
+                    if (j == -1) {
+                        return false;
+                    }
                 }
             }
         }

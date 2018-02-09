@@ -17,7 +17,9 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class TripwireHookBlock extends Block {
@@ -35,7 +37,7 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         switch ((Direction)blockState.get(FACING)) {
             case EAST:
             default:
@@ -55,20 +57,22 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
-        BlockState blockState2 = world.getBlockState(blockPos2);
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
         boolean bl = isExceptionForAttachment(blockState2.getBlock());
         return !bl
             && direction.getAxis().isHorizontal()
-            && blockState2.getFaceShape(world, blockPos2, direction) == FaceShape.SOLID
+            && blockState2.getFaceShape(worldView, blockPos2, direction) == FaceShape.SOLID
             && !blockState2.isSignalSource();
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(world, blockPos) ? Blocks.AIR.defaultState() : blockState;
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(worldAccess, blockPos) ? Blocks.AIR.defaultState() : blockState;
     }
 
     @Nullable

@@ -33,6 +33,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.StructureBox;
 
 public class StructureTemplate {
@@ -149,20 +150,22 @@ public class StructureTemplate {
         return transform(blockPos, structurePlaceSettings.getMirror(), structurePlaceSettings.getRotation());
     }
 
-    public void placeInChunk(World world, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings) {
+    public void placeInChunk(WorldAccess worldAccess, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings) {
         structurePlaceSettings.updateBox();
-        this.place(world, blockPos, structurePlaceSettings);
+        this.place(worldAccess, blockPos, structurePlaceSettings);
     }
 
-    public void place(World world, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings) {
-        this.place(world, blockPos, new BlockRotProcessor(blockPos, structurePlaceSettings), structurePlaceSettings, 2);
+    public void place(WorldAccess worldAccess, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings) {
+        this.place(worldAccess, blockPos, new BlockRotProcessor(blockPos, structurePlaceSettings), structurePlaceSettings, 2);
     }
 
-    public void place(World world, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings, int i) {
-        this.place(world, blockPos, new BlockRotProcessor(blockPos, structurePlaceSettings), structurePlaceSettings, i);
+    public void place(WorldAccess worldAccess, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings, int i) {
+        this.place(worldAccess, blockPos, new BlockRotProcessor(blockPos, structurePlaceSettings), structurePlaceSettings, i);
     }
 
-    public void place(World world, BlockPos blockPos, @Nullable StructureProcessor structureProcessor, StructurePlaceSettings structurePlaceSettings, int i) {
+    public void place(
+        WorldAccess worldAccess, BlockPos blockPos, @Nullable StructureProcessor structureProcessor, StructurePlaceSettings structurePlaceSettings, int i
+    ) {
         if ((!this.blocks.isEmpty() || !structurePlaceSettings.ignoreEntities() && !this.entities.isEmpty())
             && this.size.getX() >= 1
             && this.size.getY() >= 1
@@ -173,7 +176,7 @@ public class StructureTemplate {
             for (StructureTemplate.StructureBlock structureBlock : this.blocks) {
                 BlockPos blockPos2 = calculateRelativePos(structurePlaceSettings, structureBlock.pos).add(blockPos);
                 StructureTemplate.StructureBlock structureBlock2 = structureProcessor != null
-                    ? structureProcessor.process(world, blockPos2, structureBlock)
+                    ? structureProcessor.process(worldAccess, blockPos2, structureBlock)
                     : structureBlock;
                 if (structureBlock2 != null) {
                     Block block2 = structureBlock2.state.getBlock();
@@ -181,20 +184,18 @@ public class StructureTemplate {
                         && (!structurePlaceSettings.removeStructureBlocks() || block2 != Blocks.STRUCTURE_BLOCK)
                         && (structureBox == null || structureBox.contains(blockPos2))) {
                         BlockState blockState = structureBlock2.state.mirror(structurePlaceSettings.getMirror());
-                        BlockState blockState2 = Block.updateFromNeighborShapes(blockState.rotate(structurePlaceSettings.getRotation()), world, blockPos2);
+                        BlockState blockState2 = Block.updateFromNeighborShapes(blockState.rotate(structurePlaceSettings.getRotation()), worldAccess, blockPos2);
                         if (structureBlock2.nbt != null) {
-                            BlockEntity blockEntity = world.getBlockEntity(blockPos2);
-                            if (blockEntity != null) {
-                                if (blockEntity instanceof Inventory) {
-                                    ((Inventory)blockEntity).clear();
-                                }
-
-                                world.setBlockState(blockPos2, Blocks.BARRIER.defaultState(), 4);
+                            BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos2);
+                            if (blockEntity instanceof Inventory) {
+                                ((Inventory)blockEntity).clear();
                             }
+
+                            worldAccess.setBlockState(blockPos2, Blocks.BARRIER.defaultState(), 4);
                         }
 
-                        if (world.setBlockState(blockPos2, blockState2, i) && structureBlock2.nbt != null) {
-                            BlockEntity blockEntity2 = world.getBlockEntity(blockPos2);
+                        if (worldAccess.setBlockState(blockPos2, blockState2, i) && structureBlock2.nbt != null) {
+                            BlockEntity blockEntity2 = worldAccess.getBlockEntity(blockPos2);
                             if (blockEntity2 != null) {
                                 structureBlock2.nbt.putInt("x", blockPos2.getX());
                                 structureBlock2.nbt.putInt("y", blockPos2.getY());
@@ -212,9 +213,9 @@ public class StructureTemplate {
                 if (block == null || block != structureBlock3.state.getBlock()) {
                     BlockPos blockPos3 = calculateRelativePos(structurePlaceSettings, structureBlock3.pos).add(blockPos);
                     if (structureBox == null || structureBox.contains(blockPos3)) {
-                        world.onBlockChanged(blockPos3, structureBlock3.state.getBlock());
+                        worldAccess.onBlockChanged(blockPos3, structureBlock3.state.getBlock());
                         if (structureBlock3.nbt != null) {
-                            BlockEntity blockEntity3 = world.getBlockEntity(blockPos3);
+                            BlockEntity blockEntity3 = worldAccess.getBlockEntity(blockPos3);
                             if (blockEntity3 != null) {
                                 blockEntity3.markDirty();
                             }
@@ -224,12 +225,14 @@ public class StructureTemplate {
             }
 
             if (!structurePlaceSettings.ignoreEntities()) {
-                this.placeEntities(world, blockPos, structurePlaceSettings.getMirror(), structurePlaceSettings.getRotation(), structureBox);
+                this.placeEntities(worldAccess, blockPos, structurePlaceSettings.getMirror(), structurePlaceSettings.getRotation(), structureBox);
             }
         }
     }
 
-    private void placeEntities(World world, BlockPos blockPos, BlockMirror blockMirror, BlockRotation blockRotation, @Nullable StructureBox structureBox) {
+    private void placeEntities(
+        WorldAccess worldAccess, BlockPos blockPos, BlockMirror blockMirror, BlockRotation blockRotation, @Nullable StructureBox structureBox
+    ) {
         for (StructureTemplate.StructureEntity structureEntity : this.entities) {
             BlockPos blockPos2 = transform(structureEntity.blockPos, blockMirror, blockRotation).add(blockPos);
             if (structureBox == null || structureBox.contains(blockPos2)) {
@@ -245,7 +248,7 @@ public class StructureTemplate {
 
                 Entity entity;
                 try {
-                    entity = EntityType.create(nbtCompound, world);
+                    entity = EntityType.create(nbtCompound, worldAccess.getWorld());
                 } catch (Exception exception) {
                     entity = null;
                 }
@@ -254,7 +257,7 @@ public class StructureTemplate {
                     float f = entity.mirror(blockMirror);
                     f += entity.yaw - entity.rotate(blockRotation);
                     entity.setPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, f, entity.pitch);
-                    world.addEntity(entity);
+                    worldAccess.addEntity(entity);
                 }
             }
         }
@@ -431,7 +434,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList2);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1464);
+        nbtCompound.putInt("DataVersion", 1466);
         return nbtCompound;
     }
 

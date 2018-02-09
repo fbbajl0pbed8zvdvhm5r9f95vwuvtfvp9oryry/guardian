@@ -13,9 +13,9 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class IceBlock extends TransparentBlock {
     public IceBlock(Block.Properties properties) {
@@ -23,8 +23,8 @@ public class IceBlock extends TransparentBlock {
     }
 
     @Override
-    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return Blocks.WATER.defaultState().getOpacity(worldView, blockPos);
+    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return Blocks.WATER.defaultState().getOpacity(blockView, blockPos);
     }
 
     @Override

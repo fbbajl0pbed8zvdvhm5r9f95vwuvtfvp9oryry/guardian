@@ -1,0 +1,446 @@
+package net.minecraft.world.chunk;
+
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.shorts.ShortList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import javax.annotation.Nullable;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.LightType;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.structure.StructureStart;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class ProtoChunk implements ChunkAccess {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final ChunkPos pos;
+    private boolean dirty;
+    private Biome[] biomes;
+    private final Map<HeightMap.Type, HeightMap> heightMaps = Maps.newHashMap();
+    private volatile ChunkStatus status = ChunkStatus.EMPTY;
+    private final Map<BlockPos, BlockEntity> blockEntities = Maps.newHashMap();
+    private final Map<BlockPos, NbtCompound> pendingBlockEntities = Maps.newHashMap();
+    private final WorldChunkSection[] sections = new WorldChunkSection[16];
+    private final List<NbtCompound> entities = Lists.newArrayList();
+    private final List<BlockPos> lights = Lists.newArrayList();
+    private final ShortList[] toBeTicked = new ShortList[16];
+    private final ShortList[] postProcessing = new ShortList[16];
+    private final Map<String, StructureStart> structures = Maps.newHashMap();
+    private final Map<String, LongSet> structureReferences = Maps.newHashMap();
+    private final UpgradeData upgradeData;
+
+    public ProtoChunk(int i, int j, UpgradeData upgradeData) {
+        this(new ChunkPos(i, j), upgradeData);
+    }
+
+    public ProtoChunk(ChunkPos chunkPos, UpgradeData upgradeData) {
+        this.pos = chunkPos;
+        this.upgradeData = upgradeData;
+    }
+
+    @Nullable
+    @Override
+    public BlockState getBlockState(BlockPos blockPos) {
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
+        if (j >= 0 && j < 256) {
+            return this.sections[j >> 4] == WorldChunk.EMPTY ? Blocks.AIR.defaultState() : this.sections[j >> 4].getBlockState(i & 15, j & 15, k & 15);
+        } else {
+            return Blocks.VOID_AIR.defaultState();
+        }
+    }
+
+    @Override
+    public List<BlockPos> getLights() {
+        return this.lights;
+    }
+
+    public ShortList[] getPackedLights() {
+        ShortList[] shortLists = new ShortList[16];
+
+        for (BlockPos blockPos : this.lights) {
+            this.getOrAddShortList(shortLists, blockPos.getY() >> 4).add(packBlockPos(blockPos));
+        }
+
+        return shortLists;
+    }
+
+    public void addLight(short s, int i) {
+        this.addLight(unpackBlockPos(s, i, this.pos));
+    }
+
+    public void addLight(BlockPos blockPos) {
+        this.lights.add(blockPos);
+    }
+
+    @Nullable
+    @Override
+    public BlockState setBlockState(BlockPos blockPos, BlockState blockState) {
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
+        if (j >= 0 && j < 256) {
+            if (blockState.getLight() > 0) {
+                this.lights.add(new BlockPos((i & 15) + this.getPos().getMinBlockPosX(), j, (k & 15) + this.getPos().getMinBlockPosZ()));
+            }
+
+            if (this.sections[j >> 4] == WorldChunk.EMPTY) {
+                if (blockState == Blocks.AIR.defaultState()) {
+                    return Blocks.AIR.defaultState();
+                }
+
+                this.sections[j >> 4] = new WorldChunkSection(j >> 4 << 4, this.hasSkyLight());
+            }
+
+            BlockState blockState2 = this.sections[j >> 4].getBlockState(i & 15, j & 15, k & 15);
+            this.sections[j >> 4].setBlockState(i & 15, j & 15, k & 15, blockState);
+            return blockState2;
+        } else {
+            return Blocks.VOID_AIR.defaultState();
+        }
+    }
+
+    @Override
+    public void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity) {
+        blockEntity.setPos(blockPos);
+        this.blockEntities.put(blockPos, blockEntity);
+    }
+
+    public Set<BlockPos> loadBlockEntities() {
+        Set<BlockPos> set = new HashSet<>(this.pendingBlockEntities.keySet());
+        set.addAll(this.blockEntities.keySet());
+        return set;
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity getBlockEntity(BlockPos blockPos) {
+        return this.blockEntities.get(blockPos);
+    }
+
+    public Map<BlockPos, BlockEntity> getBlockEntities() {
+        return this.blockEntities;
+    }
+
+    public void addEntity(NbtCompound nbtCompound) {
+        this.entities.add(nbtCompound);
+    }
+
+    @Override
+    public void addEntity(Entity entity) {
+        NbtCompound nbtCompound = new NbtCompound();
+        entity.writeNbtIfNotMount(nbtCompound);
+        this.addEntity(nbtCompound);
+    }
+
+    public List<NbtCompound> getEntities() {
+        return this.entities;
+    }
+
+    @Override
+    public void setBiomes(Biome[] biomes) {
+        this.biomes = biomes;
+    }
+
+    @Override
+    public Biome[] getBiomes() {
+        return this.biomes;
+    }
+
+    @Override
+    public void setDirty(boolean bl) {
+        this.dirty = bl;
+    }
+
+    @Override
+    public boolean isDirty() {
+        return this.dirty;
+    }
+
+    @Override
+    public ChunkStatus getStatus() {
+        return this.status;
+    }
+
+    @Override
+    public void setStatus(ChunkStatus chunkStatus) {
+        this.status = chunkStatus;
+        this.setDirty(true);
+    }
+
+    public void setStatus(String string) {
+        this.setStatus(ChunkStatus.byKey(string));
+    }
+
+    @Override
+    public WorldChunkSection[] getSections() {
+        return this.sections;
+    }
+
+    @Override
+    public int getLight(LightType lightType, BlockPos blockPos, boolean bl) {
+        int i = blockPos.getX() & 15;
+        int j = blockPos.getY();
+        int k = blockPos.getZ() & 15;
+        int l = j >> 4;
+        if (l >= 0 && l <= this.sections.length - 1) {
+            WorldChunkSection worldChunkSection = this.sections[l];
+            if (worldChunkSection == WorldChunk.EMPTY) {
+                return this.hasSkyAccess(blockPos) ? lightType.defaultValue : 0;
+            } else if (lightType == LightType.SKY) {
+                return bl ? 0 : worldChunkSection.getSkyLight(i, j & 15, k);
+            } else {
+                return lightType == LightType.BLOCK ? worldChunkSection.getBlockLight(i, j & 15, k) : lightType.defaultValue;
+            }
+        } else {
+            return 0;
+        }
+    }
+
+    @Override
+    public int getLight(BlockPos blockPos, int i, boolean bl) {
+        int j = blockPos.getX() & 15;
+        int k = blockPos.getY();
+        int l = blockPos.getZ() & 15;
+        int m = k >> 4;
+        if (m >= 0 && m <= this.sections.length - 1) {
+            WorldChunkSection worldChunkSection = this.sections[m];
+            if (worldChunkSection != WorldChunk.EMPTY) {
+                int n = bl ? 0 : worldChunkSection.getSkyLight(j, k & 15, l);
+                n -= i;
+                int o = worldChunkSection.getBlockLight(j, k & 15, l);
+                if (o > n) {
+                    n = o;
+                }
+
+                return n;
+            } else {
+                return this.hasSkyLight() && i < LightType.SKY.defaultValue ? LightType.SKY.defaultValue - i : 0;
+            }
+        } else {
+            return 0;
+        }
+    }
+
+    @Override
+    public boolean hasSkyAccess(BlockPos blockPos) {
+        int i = blockPos.getX() & 15;
+        int j = blockPos.getY();
+        int k = blockPos.getZ() & 15;
+        return j >= this.getPrecipitationHeight(i, k);
+    }
+
+    public void setSections(WorldChunkSection[] worldChunkSections) {
+        if (this.sections.length != worldChunkSections.length) {
+            LOGGER.warn("Could not set level chunk sections, array length is {} instead of {}", worldChunkSections.length, this.sections.length);
+        } else {
+            System.arraycopy(worldChunkSections, 0, this.sections, 0, this.sections.length);
+        }
+    }
+
+    public Set<HeightMap.Type> getHeightMapTypes() {
+        return this.heightMaps.keySet();
+    }
+
+    public HeightMap getHeightMap(HeightMap.Type type) {
+        return this.heightMaps.get(type);
+    }
+
+    public void setHeightMap(HeightMap.Type type, long[] ls) {
+        this.heightMaps.computeIfAbsent(type, typex -> new HeightMap(this, typex)).setRawData(ls);
+    }
+
+    @Override
+    public void addHeightMaps(HeightMap.Type... types) {
+        int i = 0;
+
+        for (int j = this.sections.length - 1; j >= 0; j--) {
+            if (this.sections[j] != WorldChunk.EMPTY && !this.sections[j].isEmpty()) {
+                i = this.sections[j].getOffsetY() + 16;
+                break;
+            }
+        }
+
+        for (HeightMap.Type type : types) {
+            HeightMap heightMap = this.heightMaps.computeIfAbsent(type, typex -> new HeightMap(this, typex));
+            heightMap.populate(i);
+        }
+    }
+
+    @Override
+    public int getPrecipitationHeight(int i, int j) {
+        return this.getHeight(HeightMap.Type.LIQUID, i, j);
+    }
+
+    @Override
+    public int getHeight(HeightMap.Type type, int i, int j) {
+        HeightMap heightMap = this.heightMaps.get(type);
+        if (heightMap == null) {
+            this.addHeightMaps(type);
+            heightMap = this.heightMaps.get(type);
+        }
+
+        return heightMap.get(i, j) - 1;
+    }
+
+    @Override
+    public ChunkPos getPos() {
+        return this.pos;
+    }
+
+    @Override
+    public void setLastSaveTime(long l) {
+    }
+
+    @Nullable
+    @Override
+    public StructureStart getStructureStart(String string) {
+        return this.structures.get(string);
+    }
+
+    @Override
+    public void setStructureStart(String string, StructureStart structureStart) {
+        this.structures.put(string, structureStart);
+        this.dirty = true;
+    }
+
+    public Map<String, StructureStart> getStructureStarts() {
+        return Collections.unmodifiableMap(this.structures);
+    }
+
+    public void setStructures(Map<String, StructureStart> map) {
+        this.structures.clear();
+        this.structures.putAll(map);
+        this.dirty = true;
+    }
+
+    @Nullable
+    @Override
+    public LongSet getStructureReferences(String string) {
+        return this.structureReferences.computeIfAbsent(string, stringx -> new LongOpenHashSet());
+    }
+
+    @Override
+    public void addStructureReference(String string, long l) {
+        this.structureReferences.computeIfAbsent(string, stringx -> new LongOpenHashSet()).add(l);
+        this.dirty = true;
+    }
+
+    public Map<String, LongSet> getStructureReferences() {
+        return Collections.unmodifiableMap(this.structureReferences);
+    }
+
+    public void setStructureReferences(Map<String, LongSet> map) {
+        this.structureReferences.clear();
+        this.structureReferences.putAll(map);
+        this.dirty = true;
+    }
+
+    @Override
+    public void setLight(LightType lightType, boolean bl, BlockPos blockPos, int i) {
+        int j = blockPos.getX() & 15;
+        int k = blockPos.getY();
+        int l = blockPos.getZ() & 15;
+        if (this.sections[k >> 4] == WorldChunk.EMPTY) {
+            if (i == lightType.defaultValue) {
+                return;
+            }
+
+            this.sections[k >> 4] = new WorldChunkSection(k >> 4 << 4, this.hasSkyLight());
+        }
+
+        if (lightType == LightType.SKY) {
+            if (bl) {
+                this.sections[k >> 4].setSkyLight(j, k & 15, l, i);
+            }
+        } else if (lightType == LightType.BLOCK) {
+            this.sections[k >> 4].setBlockLight(j, k & 15, l, i);
+        }
+    }
+
+    public static short packBlockPos(BlockPos blockPos) {
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
+        int l = i & 15;
+        int m = j & 15;
+        int n = k & 15;
+        return (short)(l | m << 4 | n << 8);
+    }
+
+    public static BlockPos unpackBlockPos(short s, int i, ChunkPos chunkPos) {
+        int j = (s & 15) + (chunkPos.x << 4);
+        int k = (s >>> 4 & 15) + (i << 4);
+        int l = (s >>> 8 & 15) + (chunkPos.z << 4);
+        return new BlockPos(j, k, l);
+    }
+
+    @Override
+    public void markForPostProcessing(BlockPos blockPos) {
+        this.getOrAddShortList(this.postProcessing, blockPos.getY() >> 4).add(packBlockPos(blockPos));
+    }
+
+    public ShortList[] getPostProcessing() {
+        return this.postProcessing;
+    }
+
+    public void markForPostProcessing(short s, int i) {
+        this.getOrAddShortList(this.postProcessing, i).add(s);
+    }
+
+    @Override
+    public void markToBeTicked(BlockPos blockPos) {
+        this.getOrAddShortList(this.toBeTicked, blockPos.getY() >> 4).add(packBlockPos(blockPos));
+    }
+
+    public void m_6078756(short s, int i) {
+        this.getOrAddShortList(this.toBeTicked, i).add(s);
+    }
+
+    public ShortList[] getToBeTicked() {
+        return this.toBeTicked;
+    }
+
+    private boolean hasSkyLight() {
+        return true;
+    }
+
+    public UpgradeData getUpgradeData() {
+        return this.upgradeData;
+    }
+
+    @Override
+    public void loadBlockEntity(NbtCompound nbtCompound) {
+        this.pendingBlockEntities.put(new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z")), nbtCompound);
+    }
+
+    public Map<BlockPos, NbtCompound> getPendingBlockEntities() {
+        return Collections.unmodifiableMap(this.pendingBlockEntities);
+    }
+
+    @Override
+    public NbtCompound getPendingBlockEntity(BlockPos blockPos) {
+        return this.pendingBlockEntities.get(blockPos);
+    }
+
+    @Override
+    public void removeBlockEntity(BlockPos blockPos) {
+        this.blockEntities.remove(blockPos);
+        this.pendingBlockEntities.remove(blockPos);
+    }
+}
+

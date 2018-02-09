@@ -1,70 +1,75 @@
 package net.minecraft.world.gen.structure;
 
-import java.util.Map;
-import java.util.Map.Entry;
+import java.util.Random;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.MesaBiome;
+import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.feature.Feature;
 
-public class MineshaftStructure extends StructureFeature {
-    private double spawnChance = 0.004;
-
-    public MineshaftStructure() {
+public class MineshaftStructure extends StructureFeature<MineshaftConfiguration> {
+    @Override
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+        ((WorldGenRandom)random).setLargeFeatureSeed(chunkGenerator.getSeed(), i, j);
+        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        if (chunkGenerator.canGenerateStructure(biome, Feature.MINESHAFT)) {
+            MineshaftConfiguration mineshaftConfiguration = (MineshaftConfiguration)chunkGenerator.getStructureConfiguration(biome, Feature.MINESHAFT);
+            double d = mineshaftConfiguration.probability;
+            return random.nextDouble() < d;
+        } else {
+            return false;
+        }
     }
 
     @Override
-    public String getName() {
+    protected boolean canGenerateStructures(WorldAccess worldAccess) {
+        return worldAccess.getData().allowStructures();
+    }
+
+    @Override
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        return new MineshaftStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
+    }
+
+    @Override
+    protected String getName() {
         return "Mineshaft";
     }
 
-    public MineshaftStructure(Map<String, String> map) {
-        for (Entry<String, String> entry : map.entrySet()) {
-            if (entry.getKey().equals("chance")) {
-                this.spawnChance = MathHelper.parseDouble(entry.getValue(), this.spawnChance);
-            }
+    @Override
+    protected int getLookupRange() {
+        return 8;
+    }
+
+    public static class Start extends StructureStart {
+        private MineshaftStructure.Variant variant;
+
+        public Start() {
         }
-    }
 
-    @Override
-    protected boolean isFeatureChunk(int i, int j) {
-        return this.random.nextDouble() < this.spawnChance && this.random.nextInt(80) < Math.max(Math.abs(i), Math.abs(j));
-    }
+        public Start(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
+            MineshaftConfiguration mineshaftConfiguration = (MineshaftConfiguration)chunkGenerator.getStructureConfiguration(biome, Feature.MINESHAFT);
+            this.variant = mineshaftConfiguration.variant;
+            MineshaftPieces.Room room = new MineshaftPieces.Room(0, worldGenRandom, (i << 4) + 2, (j << 4) + 2, this.variant);
+            this.pieces.add(room);
+            room.addChildren(room, this.pieces, worldGenRandom);
+            this.findBounds(worldAccess);
+            if (mineshaftConfiguration.variant == MineshaftStructure.Variant.MESA) {
+                int k = -5;
+                int l = worldAccess.getSeaLevel() - this.bounds.maxY + this.bounds.getSpanY() / 2 - -5;
+                this.bounds.move(0, l, 0);
 
-    @Override
-    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
-        int i = 1000;
-        int j = blockPos.getX() >> 4;
-        int k = blockPos.getZ() >> 4;
-
-        for (int l = 0; l <= 1000; l++) {
-            for (int m = -l; m <= l; m++) {
-                boolean bl2 = m == -l || m == l;
-
-                for (int n = -l; n <= l; n++) {
-                    boolean bl3 = n == -l || n == l;
-                    if (bl2 || bl3) {
-                        int o = j + m;
-                        int p = k + n;
-                        this.random.setSeed(o ^ p ^ world.getSeed());
-                        this.random.nextInt();
-                        if (this.isFeatureChunk(o, p) && (!bl || !world.doesChunkExist(o, p))) {
-                            return new BlockPos((o << 4) + 8, 64, (p << 4) + 8);
-                        }
-                    }
+                for (StructurePiece structurePiece : this.pieces) {
+                    structurePiece.move(0, l, 0);
                 }
+            } else {
+                this.moveBelowSeaLevel(worldAccess, worldGenRandom, 10);
             }
         }
-
-        return null;
-    }
-
-    @Override
-    protected StructureStart createStructure(int i, int j) {
-        Biome biome = this.world.getBiome(new BlockPos((i << 4) + 8, 64, (j << 4) + 8));
-        MineshaftStructure.Variant variant = biome instanceof MesaBiome ? MineshaftStructure.Variant.MESA : MineshaftStructure.Variant.NORMAL;
-        return new MineshaftStart(this.world, this.random, i, j, variant);
     }
 
     public enum Variant {

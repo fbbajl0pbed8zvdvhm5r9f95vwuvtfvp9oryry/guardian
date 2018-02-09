@@ -2,98 +2,85 @@ package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.Map.Entry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.feature.Feature;
 
-public class OceanMonumentStructure extends StructureFeature {
-    private int spacing = 32;
-    private int separation = 5;
-    public static final List<Biome> VALID_BIOMES = Arrays.asList(Biomes.OCEAN, Biomes.DEEP_OCEAN, Biomes.RIVER, Biomes.FROZEN_OCEAN, Biomes.FROZEN_RIVER);
-    public static final List<Biome> BIOMES = Arrays.asList(Biomes.DEEP_OCEAN);
-    private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.GUARDIAN, 1, 2, 4));
+public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfiguration> {
+    private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList();
 
-    public OceanMonumentStructure() {
-    }
-
-    public OceanMonumentStructure(Map<String, String> map) {
-        this();
-
-        for (Entry<String, String> entry : map.entrySet()) {
-            if (entry.getKey().equals("spacing")) {
-                this.spacing = MathHelper.parseInt(entry.getValue(), this.spacing, 1);
-            } else if (entry.getKey().equals("separation")) {
-                this.separation = MathHelper.parseInt(entry.getValue(), this.separation, 1);
+    @Override
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+        int k = chunkGenerator.getSettings().getMonumentsSpacing();
+        int l = chunkGenerator.getSettings().getMonumentsSeparation();
+        int m = i < 0 ? i - k - 1 : i;
+        int n = j < 0 ? j - k - 1 : j;
+        int o = m / k;
+        int p = n / k;
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), o, p, 10387313);
+        o *= k;
+        p *= k;
+        o += (random.nextInt(k - l) + random.nextInt(k - l)) / 2;
+        p += (random.nextInt(k - l) + random.nextInt(k - l)) / 2;
+        if (i == o && j == p) {
+            for (Biome biome : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 8, j * 16 + 8, 16)) {
+                if (!chunkGenerator.canGenerateStructure(biome, Feature.OCEAN_MONUMENT)) {
+                    return false;
+                }
             }
+
+            for (Biome biome2 : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 8, j * 16 + 8, 29)) {
+                if (!biome2.isCold()) {
+                    return false;
+                }
+            }
+
+            return true;
+        } else {
+            return false;
         }
     }
 
     @Override
-    public String getName() {
+    protected boolean canGenerateStructures(WorldAccess worldAccess) {
+        return worldAccess.getData().allowStructures();
+    }
+
+    @Override
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        return new OceanMonumentStructure.Start(worldAccess, worldGenRandom, i, j, biome);
+    }
+
+    @Override
+    protected String getName() {
         return "Monument";
     }
 
     @Override
-    protected boolean isFeatureChunk(int i, int j) {
-        int k = i;
-        int l = j;
-        if (i < 0) {
-            i -= this.spacing - 1;
-        }
-
-        if (j < 0) {
-            j -= this.spacing - 1;
-        }
-
-        int m = i / this.spacing;
-        int n = j / this.spacing;
-        Random random = this.world.setRandomSeed(m, n, 10387313);
-        m *= this.spacing;
-        n *= this.spacing;
-        m += (random.nextInt(this.spacing - this.separation) + random.nextInt(this.spacing - this.separation)) / 2;
-        n += (random.nextInt(this.spacing - this.separation) + random.nextInt(this.spacing - this.separation)) / 2;
-        i = k;
-        j = l;
-        if (i == m && j == n) {
-            if (!this.world.getBiomeSource().isBiomeWithin(i * 16 + 8, j * 16 + 8, 16, BIOMES)) {
-                return false;
-            }
-
-            boolean bl = this.world.getBiomeSource().isBiomeWithin(i * 16 + 8, j * 16 + 8, 29, VALID_BIOMES);
-            if (bl) {
-                return true;
-            }
-        }
-
-        return false;
+    protected int getLookupRange() {
+        return 8;
     }
 
     @Override
-    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
-        this.world = world;
-        return findNearestPosition(world, this, blockPos, this.spacing, this.separation, 10387313, true, 100, bl);
-    }
-
-    @Override
-    protected StructureStart createStructure(int i, int j) {
-        return new OceanMonumentStructure.Start(this.world, this.random, i, j);
-    }
-
     public List<Biome.SpawnEntry> getSpawnEntries() {
         return SPAWN_ENTRIES;
+    }
+
+    static {
+        SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.GUARDIAN, 1, 2, 4));
     }
 
     public static class Start extends StructureStart {
@@ -103,39 +90,28 @@ public class OceanMonumentStructure extends StructureFeature {
         public Start() {
         }
 
-        public Start(World world, Random random, int i, int j) {
-            super(i, j);
-            this.init(world, random, i, j);
+        public Start(WorldAccess worldAccess, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
+            this.init(worldAccess, worldGenRandom, i, j);
         }
 
-        private void init(World world, Random random, int i, int j) {
-            random.setSeed(world.getSeed());
-            long l = random.nextLong();
-            long m = random.nextLong();
-            long n = i * l;
-            long o = j * m;
-            random.setSeed(n ^ o ^ world.getSeed());
+        private void init(WorldAccess worldAccess, Random random, int i, int j) {
             int k = i * 16 + 8 - 29;
-            int p = j * 16 + 8 - 29;
+            int l = j * 16 + 8 - 29;
             Direction direction = Direction.Plane.HORIZONTAL.pick(random);
-            this.pieces.add(new OceanMonumentPieces.OceanMonument(random, k, p, direction));
-            this.findBounds();
+            this.pieces.add(new OceanMonumentPieces.OceanMonument(random, k, l, direction));
+            this.findBounds(worldAccess);
             this.initialized = true;
         }
 
         @Override
-        public void postProcess(World world, Random random, StructureBox structureBox) {
+        public void postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
             if (!this.initialized) {
                 this.pieces.clear();
-                this.init(world, random, this.getChunkX(), this.getChunkZ());
+                this.init(worldAccess, random, this.getChunkX(), this.getChunkZ());
             }
 
-            super.postProcess(world, random, structureBox);
-        }
-
-        @Override
-        public boolean isValid(ChunkPos chunkPos) {
-            return this.placedMonuments.contains(chunkPos) ? false : super.isValid(chunkPos);
+            super.postProcess(worldAccess, random, structureBox);
         }
 
         @Override

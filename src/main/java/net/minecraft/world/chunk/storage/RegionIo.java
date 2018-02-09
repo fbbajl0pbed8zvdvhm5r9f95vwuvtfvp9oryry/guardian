@@ -6,6 +6,7 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 public class RegionIo {
     private static final Map<File, RegionFile> REGION_FILES = Maps.newHashMap();
@@ -66,11 +67,13 @@ public class RegionIo {
         REGION_FILES.clear();
     }
 
+    @Nullable
     public static DataInputStream getChunkInputStream(File file, int i, int j) {
         RegionFile regionFile = getRegionFile(file, i, j);
         return regionFile.getChunkInputStream(i & 31, j & 31);
     }
 
+    @Nullable
     public static DataOutputStream getChunkOutputStream(File file, int i, int j) {
         RegionFile regionFile = getRegionFile(file, i, j);
         return regionFile.getChunkOutputStream(i & 31, j & 31);

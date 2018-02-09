@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.DyeableArmorItem;
 import net.minecraft.item.Item;
@@ -18,12 +18,12 @@ public class DyeArmorRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory craftingInventory, World world) {
+    public boolean matches(Inventory inventory, World world) {
         ItemStack itemStack = ItemStack.EMPTY;
         List<ItemStack> list = Lists.newArrayList();
 
-        for (int i = 0; i < craftingInventory.getSize(); i++) {
-            ItemStack itemStack2 = craftingInventory.getItem(i);
+        for (int i = 0; i < inventory.getSize(); i++) {
+            ItemStack itemStack2 = inventory.getItem(i);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.getItem() instanceof DyeableArmorItem) {
                     if (!itemStack.isEmpty()) {
@@ -45,15 +45,15 @@ public class DyeArmorRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory craftingInventory) {
+    public ItemStack getResult(Inventory inventory) {
         ItemStack itemStack = ItemStack.EMPTY;
         int[] is = new int[3];
         int i = 0;
         int j = 0;
         DyeableArmorItem dyeableArmorItem = null;
 
-        for (int k = 0; k < craftingInventory.getSize(); k++) {
-            ItemStack itemStack2 = craftingInventory.getItem(k);
+        for (int k = 0; k < inventory.getSize(); k++) {
+            ItemStack itemStack2 = inventory.getItem(k);
             if (!itemStack2.isEmpty()) {
                 Item item = itemStack2.getItem();
                 if (item instanceof DyeableArmorItem) {

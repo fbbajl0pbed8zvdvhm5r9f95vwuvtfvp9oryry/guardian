@@ -38,6 +38,7 @@ import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.BeaconMenu;
+import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -105,6 +106,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_8654054;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
@@ -157,7 +159,6 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     private int vehicleFloatingTicks;
     private int receivedMovePacketCount;
     private int lastReceivedMovePacketCount;
-    private final RecipePlacementHelper recipeManager = new RecipePlacementHelper();
 
     public ServerPlayNetworkHandler(MinecraftServer minecraftServer, Connection connection, ServerPlayerEntity serverPlayerEntity) {
         this.server = minecraftServer;
@@ -397,6 +398,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         } else if (recipeBookUpdateC2SPacket.getPurpose() == RecipeBookUpdateC2SPacket.Purpose.SETTINGS) {
             this.player.getRecipeBook().setGuiOpen(recipeBookUpdateC2SPacket.isGuiOpen());
             this.player.getRecipeBook().setFilteringCraftable(recipeBookUpdateC2SPacket.isFilteringCraftable());
+            this.player.getRecipeBook().setFurnaceGuiOpen(recipeBookUpdateC2SPacket.isFurnaceGuiOpen());
+            this.player.getRecipeBook().setFurnaceFilteringCraftable(recipeBookUpdateC2SPacket.isFurnaceFilteringCraftable());
         }
     }
 
@@ -1020,8 +1023,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         this.player.updateLastActionTime();
         if (!this.player.isSpectator() && this.player.menu.networkId == placeRecipeC2SPacket.getMenuId() && this.player.menu.isSynced(this.player)) {
             Recipe recipe = this.server.getCraftingManager().getRecipe(placeRecipeC2SPacket.getRecipe());
-            if (recipe != null) {
-                this.recipeManager.clickRecipe(this.player, recipe, placeRecipeC2SPacket.hasShiftDown());
+            if (this.player.menu instanceof FurnaceMenu) {
+                new C_8654054().clickRecipe(this.player, recipe, placeRecipeC2SPacket.hasShiftDown());
+            } else {
+                new RecipePlacementHelper().clickRecipe(this.player, recipe, placeRecipeC2SPacket.hasShiftDown());
             }
         }
     }

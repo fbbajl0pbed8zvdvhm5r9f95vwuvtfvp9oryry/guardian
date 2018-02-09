@@ -20,7 +20,9 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.dimension.TheEndDimension;
 
@@ -45,13 +47,15 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return VoxelShapes.empty();
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return this.getPlacementState(world, blockPos);
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return this.getPlacementState(worldAccess, blockPos);
     }
 
     @Nullable
@@ -62,15 +66,15 @@ public class FireBlock extends Block {
         return this.getPlacementState(world, blockPos);
     }
 
-    public BlockState getPlacementState(World world, BlockPos blockPos) {
-        BlockState blockState = world.getBlockState(blockPos.down());
+    public BlockState getPlacementState(WorldView worldView, BlockPos blockPos) {
+        BlockState blockState = worldView.getBlockState(blockPos.down());
         if (!blockState.isFullBlock() && !this.canBurn(blockState)) {
             BlockState blockState2 = this.defaultState();
 
             for (Direction direction : Direction.values()) {
                 BooleanProperty booleanProperty = PROPERTIES_BY_DIRECTION.get(direction);
                 if (booleanProperty != null) {
-                    blockState2 = blockState2.set(booleanProperty, this.canBurn(world.getBlockState(blockPos.offset(direction))));
+                    blockState2 = blockState2.set(booleanProperty, this.canBurn(worldView.getBlockState(blockPos.offset(direction))));
                 }
             }
 
@@ -81,8 +85,8 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos.down()).isFullBlock() || this.isFlammable(world, blockPos);
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return worldView.getBlockState(blockPos.down()).isFullBlock() || this.isFlammable(worldView, blockPos);
     }
 
     @Override
@@ -103,7 +107,7 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public int getTickRate(World world) {
+    public int getTickRate(WorldAccess worldAccess) {
         return 30;
     }
 
@@ -198,11 +202,6 @@ public class FireBlock extends Block {
             || world.isRaining(blockPos.east())
             || world.isRaining(blockPos.north())
             || world.isRaining(blockPos.south());
-    }
-
-    @Override
-    public boolean acceptsImmediateTicks() {
-        return false;
     }
 
     private int getBurnChance(Block block) {

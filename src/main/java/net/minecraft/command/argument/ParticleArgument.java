@@ -55,7 +55,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SuggestionProvider.suggestResource(ParticleType.BY_ID.m_0448370(), suggestionsBuilder);
+        return SuggestionProvider.suggestResource(ParticleType.BY_ID.entrySet(), suggestionsBuilder);
     }
 }
 

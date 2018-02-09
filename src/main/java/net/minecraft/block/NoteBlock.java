@@ -19,6 +19,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class NoteBlock extends Block {
     public static final EnumProperty<NoteBlock.C_2808555> INSTRUMENT = EnumProperty.of("instrument", NoteBlock.C_2808555.class);
@@ -37,10 +38,12 @@ public class NoteBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         return direction == Direction.DOWN
             ? blockState.set(INSTRUMENT, NoteBlock.C_2808555.m_8350379(blockState2))
-            : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override

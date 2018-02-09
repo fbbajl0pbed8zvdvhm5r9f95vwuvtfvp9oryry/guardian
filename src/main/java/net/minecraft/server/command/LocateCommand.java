@@ -18,14 +18,17 @@ public class LocateCommand {
         commandDispatcher.register(
             CommandManager.literal("locate")
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
-                .then(CommandManager.literal("Stronghold").executes(commandContext -> locate(commandContext.getSource(), "Stronghold")))
                 .then(CommandManager.literal("Village").executes(commandContext -> locate(commandContext.getSource(), "Village")))
-                .then(CommandManager.literal("Monument").executes(commandContext -> locate(commandContext.getSource(), "Monument")))
-                .then(CommandManager.literal("Mansion").executes(commandContext -> locate(commandContext.getSource(), "Mansion")))
-                .then(CommandManager.literal("EndCity").executes(commandContext -> locate(commandContext.getSource(), "EndCity")))
-                .then(CommandManager.literal("Temple").executes(commandContext -> locate(commandContext.getSource(), "Temple")))
                 .then(CommandManager.literal("Mineshaft").executes(commandContext -> locate(commandContext.getSource(), "Mineshaft")))
+                .then(CommandManager.literal("Mansion").executes(commandContext -> locate(commandContext.getSource(), "Mansion")))
+                .then(CommandManager.literal("Igloo").executes(commandContext -> locate(commandContext.getSource(), "Igloo")))
+                .then(CommandManager.literal("Desert_Pyramid").executes(commandContext -> locate(commandContext.getSource(), "Desert_Pyramid")))
+                .then(CommandManager.literal("Jungle_Pyramid").executes(commandContext -> locate(commandContext.getSource(), "Jungle_Pyramid")))
+                .then(CommandManager.literal("Swamp_Hut").executes(commandContext -> locate(commandContext.getSource(), "Swamp_Hut")))
+                .then(CommandManager.literal("Stronghold").executes(commandContext -> locate(commandContext.getSource(), "Stronghold")))
+                .then(CommandManager.literal("Monument").executes(commandContext -> locate(commandContext.getSource(), "Monument")))
                 .then(CommandManager.literal("Fortress").executes(commandContext -> locate(commandContext.getSource(), "Fortress")))
+                .then(CommandManager.literal("EndCity").executes(commandContext -> locate(commandContext.getSource(), "EndCity")))
         );
     }
 

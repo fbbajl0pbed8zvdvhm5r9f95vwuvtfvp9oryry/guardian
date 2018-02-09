@@ -7,7 +7,10 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class WallBlock extends PaneBlock {
@@ -23,8 +26,8 @@ public class WallBlock extends PaneBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.get(UP) ? this.SHAPES[this.getShapeIndex(blockState)] : super.getShape(blockState, worldView, blockPos);
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return blockState.get(UP) ? this.SHAPES[this.getShapeIndex(blockState)] : super.getShape(blockState, blockView, blockPos);
     }
 
     @Override
@@ -38,7 +41,7 @@ public class WallBlock extends PaneBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         return false;
     }
 
@@ -80,25 +83,27 @@ public class WallBlock extends PaneBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         if (direction == Direction.DOWN) {
             return blockState;
         }
 
         boolean bl = direction == Direction.NORTH
-            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(world, blockPos2, direction.getOpposite()))
+            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
             : blockState.get(NORTH);
         boolean bl2 = direction == Direction.EAST
-            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(world, blockPos2, direction.getOpposite()))
+            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
             : blockState.get(EAST);
         boolean bl3 = direction == Direction.SOUTH
-            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(world, blockPos2, direction.getOpposite()))
+            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
             : blockState.get(SOUTH);
         boolean bl4 = direction == Direction.WEST
-            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(world, blockPos2, direction.getOpposite()))
+            ? this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
             : blockState.get(WEST);
         boolean bl5 = (!bl || bl2 || !bl3 || bl4) && (bl || !bl2 || bl3 || !bl4);
-        return blockState.set(UP, bl5 || !world.isAir(blockPos.up())).set(NORTH, bl).set(EAST, bl2).set(SOUTH, bl3).set(WEST, bl4);
+        return blockState.set(UP, bl5 || !worldAccess.isAir(blockPos.up())).set(NORTH, bl).set(EAST, bl2).set(SOUTH, bl3).set(WEST, bl4);
     }
 
     @Override

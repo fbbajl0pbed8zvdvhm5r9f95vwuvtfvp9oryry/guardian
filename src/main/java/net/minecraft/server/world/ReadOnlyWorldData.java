@@ -70,6 +70,12 @@ public class ReadOnlyWorldData extends WorldData {
         return this.properties.getName();
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getDimension() {
+        return this.properties.getDimension();
+    }
+
     @Override
     public int getVersion() {
         return this.properties.getVersion();

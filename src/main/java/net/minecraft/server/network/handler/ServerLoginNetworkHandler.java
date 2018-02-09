@@ -29,6 +29,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -192,7 +193,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
                     : null;
             }
         };
-        thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
+        thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
     }
 

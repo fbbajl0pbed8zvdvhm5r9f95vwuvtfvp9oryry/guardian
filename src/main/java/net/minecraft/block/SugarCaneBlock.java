@@ -10,7 +10,9 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class SugarCaneBlock extends Block {
@@ -23,7 +25,7 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPE;
     }
 
@@ -49,15 +51,17 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return !blockState.canSurvive(world, blockPos)
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return !blockState.canSurvive(worldAccess, blockPos)
             ? Blocks.AIR.defaultState()
-            : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos.down()).getBlock();
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        Block block = worldView.getBlockState(blockPos.down()).getBlock();
         if (block == this) {
             return true;
         }
@@ -71,7 +75,7 @@ public class SugarCaneBlock extends Block {
             BlockPos blockPos2 = blockPos.down();
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                BlockState blockState2 = world.getBlockState(blockPos2.offset(direction));
+                BlockState blockState2 = worldView.getBlockState(blockPos2.offset(direction));
                 if (blockState2.getMaterial() == Material.WATER || blockState2.getBlock() == Blocks.FROSTED_ICE) {
                     return true;
                 }

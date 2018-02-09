@@ -108,7 +108,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         int j = MathHelper.floor(this.getShape().minY);
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
-        return this.world.getBlockState(blockPos.down()).getBlock() == this.spawnableBlock && this.world.getActualLight(blockPos) > 8 && super.canSpawn();
+        return this.world.getBlockState(blockPos.down()).getBlock() == this.spawnableBlock && this.world.getLight(blockPos, 0) > 8 && super.canSpawn();
     }
 
     @Override

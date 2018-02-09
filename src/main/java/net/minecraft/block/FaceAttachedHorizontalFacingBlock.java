@@ -7,7 +7,8 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
     public static final EnumProperty<FaceAttachedHorizontalFacingBlock.AttachmentFace> FACE = EnumProperty.of(
@@ -19,16 +20,16 @@ public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Direction direction = getFacing(blockState).getOpposite();
         BlockPos blockPos2 = blockPos.offset(direction);
-        BlockState blockState2 = world.getBlockState(blockPos2);
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
         if (isExceptionForPlacement(block)) {
             return false;
         }
 
-        boolean bl = blockState2.getFaceShape(world, blockPos2, direction.getOpposite()) == FaceShape.SOLID;
+        boolean bl = blockState2.getFaceShape(worldView, blockPos2, direction.getOpposite()) == FaceShape.SOLID;
         return direction == Direction.UP ? block == Blocks.HOPPER || bl : !isExceptionForAttachment(block) && bl;
     }
 
@@ -59,10 +60,12 @@ public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return getFacing(blockState).getOpposite() == direction && !blockState.canSurvive(world, blockPos)
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return getFacing(blockState).getOpposite() == direction && !blockState.canSurvive(worldAccess, blockPos)
             ? Blocks.AIR.defaultState()
-            : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     protected static Direction getFacing(BlockState blockState) {

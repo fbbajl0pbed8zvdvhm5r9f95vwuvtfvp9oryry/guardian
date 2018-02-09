@@ -14,6 +14,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class ChorusFlowerBlock extends Block {
@@ -46,12 +47,12 @@ public class ChorusFlowerBlock extends Block {
                     Block block = blockState2.getBlock();
                     if (block == Blocks.END_STONE) {
                         bl = true;
-                    } else if (block == this.plant) {
+                    } else if (block == Blocks.CHORUS_PLANT) {
                         int j = 1;
 
                         for (int k = 0; k < 4; k++) {
                             Block block2 = world.getBlockState(blockPos.down(j + 1)).getBlock();
-                            if (block2 != this.plant) {
+                            if (block2 != Blocks.CHORUS_PLANT) {
                                 if (block2 == Blocks.END_STONE) {
                                     bl2 = true;
                                 }
@@ -69,7 +70,7 @@ public class ChorusFlowerBlock extends Block {
                     }
 
                     if (bl && hasNoNeighbors(world, blockPos2, null) && world.isAir(blockPos.up(2))) {
-                        world.setBlockState(blockPos, this.plant.getPlacementState(world, blockPos), 2);
+                        world.setBlockState(blockPos, ((ChorusPlantBlock)Blocks.CHORUS_PLANT).getPlacementState(world, blockPos), 2);
                         this.placeFlower(world, blockPos2, i);
                     } else if (i < 4) {
                         int l = random.nextInt(4);
@@ -89,7 +90,7 @@ public class ChorusFlowerBlock extends Block {
                         }
 
                         if (bl3) {
-                            world.setBlockState(blockPos, this.plant.getPlacementState(world, blockPos), 2);
+                            world.setBlockState(blockPos, ((ChorusPlantBlock)Blocks.CHORUS_PLANT).getPlacementState(world, blockPos), 2);
                         } else {
                             this.placeDeadFlower(world, blockPos);
                         }
@@ -111,9 +112,9 @@ public class ChorusFlowerBlock extends Block {
         world.doEvent(1034, blockPos, 0);
     }
 
-    private static boolean hasNoNeighbors(World world, BlockPos blockPos, @Nullable Direction direction) {
+    private static boolean hasNoNeighbors(WorldAccess worldAccess, BlockPos blockPos, @Nullable Direction direction) {
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            if (direction2 != direction && !world.isAir(blockPos.offset(direction2))) {
+            if (direction2 != direction && !worldAccess.isAir(blockPos.offset(direction2))) {
                 return false;
             }
         }
@@ -127,19 +128,21 @@ public class ChorusFlowerBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        if (direction != Direction.UP && !blockState.canSurvive(world, blockPos)) {
-            world.scheduleTick(blockPos, this, 1);
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        if (direction != Direction.UP && !blockState.canSurvive(worldAccess, blockPos)) {
+            worldAccess.scheduleTick(blockPos, this, 1);
         }
 
-        return super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        BlockState blockState2 = world.getBlockState(blockPos.down());
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.down());
         Block block = blockState2.getBlock();
-        if (block != this.plant && block != Blocks.END_STONE) {
+        if (block != Blocks.CHORUS_PLANT && block != Blocks.END_STONE) {
             if (!blockState2.isAir()) {
                 return false;
             }
@@ -147,8 +150,8 @@ public class ChorusFlowerBlock extends Block {
             boolean bl = false;
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                BlockState blockState3 = world.getBlockState(blockPos.offset(direction));
-                if (blockState3.getBlock() == this.plant) {
+                BlockState blockState3 = worldView.getBlockState(blockPos.offset(direction));
+                if (blockState3.getBlock() == Blocks.CHORUS_PLANT) {
                     if (bl) {
                         return false;
                     }
@@ -188,12 +191,12 @@ public class ChorusFlowerBlock extends Block {
         return new StateDefinition(this, AGE);
     }
 
-    public void generate(World world, BlockPos blockPos, Random random, int i) {
-        world.setBlockState(blockPos, this.plant.getPlacementState(world, blockPos), 2);
-        this.grow(world, blockPos, random, blockPos, i, 0);
+    public static void generate(WorldAccess worldAccess, BlockPos blockPos, Random random, int i) {
+        worldAccess.setBlockState(blockPos, ((ChorusPlantBlock)Blocks.CHORUS_PLANT).getPlacementState(worldAccess, blockPos), 2);
+        grow(worldAccess, blockPos, random, blockPos, i, 0);
     }
 
-    private void grow(World world, BlockPos blockPos, Random random, BlockPos blockPos2, int i, int j) {
+    private static void grow(WorldAccess worldAccess, BlockPos blockPos, Random random, BlockPos blockPos2, int i, int j) {
         int k = random.nextInt(4) + 1;
         if (j == 0) {
             k++;
@@ -201,11 +204,11 @@ public class ChorusFlowerBlock extends Block {
 
         for (int l = 0; l < k; l++) {
             BlockPos blockPos3 = blockPos.up(l + 1);
-            if (!hasNoNeighbors(world, blockPos3, null)) {
+            if (!hasNoNeighbors(worldAccess, blockPos3, null)) {
                 return;
             }
 
-            world.setBlockState(blockPos3, this.plant.getPlacementState(world, blockPos3), 2);
+            worldAccess.setBlockState(blockPos3, ((ChorusPlantBlock)Blocks.CHORUS_PLANT).getPlacementState(worldAccess, blockPos3), 2);
         }
 
         boolean bl = false;
@@ -220,18 +223,18 @@ public class ChorusFlowerBlock extends Block {
                 BlockPos blockPos4 = blockPos.up(k).offset(direction);
                 if (Math.abs(blockPos4.getX() - blockPos2.getX()) < i
                     && Math.abs(blockPos4.getZ() - blockPos2.getZ()) < i
-                    && world.isAir(blockPos4)
-                    && world.isAir(blockPos4.down())
-                    && hasNoNeighbors(world, blockPos4, direction.getOpposite())) {
+                    && worldAccess.isAir(blockPos4)
+                    && worldAccess.isAir(blockPos4.down())
+                    && hasNoNeighbors(worldAccess, blockPos4, direction.getOpposite())) {
                     bl = true;
-                    world.setBlockState(blockPos4, this.plant.getPlacementState(world, blockPos4), 2);
-                    this.grow(world, blockPos4, random, blockPos2, i, j + 1);
+                    worldAccess.setBlockState(blockPos4, ((ChorusPlantBlock)Blocks.CHORUS_PLANT).getPlacementState(worldAccess, blockPos4), 2);
+                    grow(worldAccess, blockPos4, random, blockPos2, i, j + 1);
                 }
             }
         }
 
         if (!bl) {
-            world.setBlockState(blockPos.up(k), Blocks.CHORUS_FLOWER.defaultState().set(AGE, 5), 2);
+            worldAccess.setBlockState(blockPos.up(k), Blocks.CHORUS_FLOWER.defaultState().set(AGE, 5), 2);
         }
     }
 

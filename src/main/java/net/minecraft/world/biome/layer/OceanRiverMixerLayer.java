@@ -2,48 +2,36 @@ package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.biome.IntCache;
+import net.minecraft.world.biome.area.Area;
+import net.minecraft.world.biome.area.ParentArea;
+import net.minecraft.world.biome.context.Context;
+import net.minecraft.world.biome.layer.traits.AreaTransformer2;
+import net.minecraft.world.biome.layer.traits.DimensionOffset0Transformer;
 
-public class OceanRiverMixerLayer extends Layer {
-    private final Layer biomeLayer;
-    private final Layer riverLayer;
+public enum OceanRiverMixerLayer implements AreaTransformer2, DimensionOffset0Transformer {
+    INSTANCE;
 
-    public OceanRiverMixerLayer(long l, Layer layer, Layer layer2) {
-        super(l);
-        this.biomeLayer = layer;
-        this.riverLayer = layer2;
-    }
-
-    @Override
-    public void setLocalWorldSeed(long l) {
-        this.biomeLayer.setLocalWorldSeed(l);
-        this.riverLayer.setLocalWorldSeed(l);
-        super.setLocalWorldSeed(l);
-    }
+    private static final int DEEP_OCEAN = Biome.getId(Biomes.DEEP_OCEAN);
+    private static final int FROZEN_RIVER = Biome.getId(Biomes.FROZEN_RIVER);
+    private static final int ICE_FLATS = Biome.getId(Biomes.ICE_FLATS);
+    private static final int MUSHROOM_ISLAND = Biome.getId(Biomes.MUSHROOM_ISLAND);
+    private static final int MUSHROOM_ISLAND_SHORE = Biome.getId(Biomes.MUSHROOM_ISLAND_SHORE);
+    private static final int OCEAN = Biome.getId(Biomes.OCEAN);
+    private static final int RIVER = Biome.getId(Biomes.RIVER);
 
     @Override
-    public int[] getArea(int i, int j, int k, int l) {
-        int[] is = this.biomeLayer.getArea(i, j, k, l);
-        int[] js = this.riverLayer.getArea(i, j, k, l);
-        int[] ks = IntCache.push(k * l);
-
-        for (int m = 0; m < k * l; m++) {
-            if (is[m] == Biome.getId(Biomes.OCEAN) || is[m] == Biome.getId(Biomes.DEEP_OCEAN)) {
-                ks[m] = is[m];
-            } else if (js[m] == Biome.getId(Biomes.RIVER)) {
-                if (is[m] == Biome.getId(Biomes.ICE_FLATS)) {
-                    ks[m] = Biome.getId(Biomes.FROZEN_RIVER);
-                } else if (is[m] != Biome.getId(Biomes.MUSHROOM_ISLAND) && is[m] != Biome.getId(Biomes.MUSHROOM_ISLAND_SHORE)) {
-                    ks[m] = js[m] & 0xFF;
-                } else {
-                    ks[m] = Biome.getId(Biomes.MUSHROOM_ISLAND_SHORE);
-                }
-            } else {
-                ks[m] = is[m];
-            }
+    public int applyPixel(Context context, ParentArea parentArea, Area area, Area area2, int i, int j) {
+        int k = area.get(i, j);
+        int l = area2.get(i, j);
+        if (k == OCEAN || k == DEEP_OCEAN) {
+            return k;
+        } else if (l != RIVER) {
+            return k;
+        } else if (k == ICE_FLATS) {
+            return FROZEN_RIVER;
+        } else {
+            return k != MUSHROOM_ISLAND && k != MUSHROOM_ISLAND_SHORE ? l & 0xFF : MUSHROOM_ISLAND_SHORE;
         }
-
-        return ks;
     }
 }
 

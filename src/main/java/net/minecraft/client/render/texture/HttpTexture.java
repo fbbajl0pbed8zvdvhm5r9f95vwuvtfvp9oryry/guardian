@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -147,7 +148,7 @@ public class HttpTexture extends SimpleTexture {
             }
         };
         this.downloader.setDaemon(true);
-        this.downloader.setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(throwable));
+        this.downloader.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         this.downloader.start();
     }
 }

@@ -75,6 +75,7 @@ import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.feature.BonusChestFeature;
 import net.minecraft.world.gen.structure.StructureBox;
@@ -163,7 +164,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
             this.getData().setDifficulty(Difficulty.HARD);
         }
 
-        this.dimension.getBiomeSource().tick();
+        this.chunkSource.getGenerator().getBiomeSource().tick();
         if (this.canSkipNight()) {
             if (this.getGameRules().getBoolean("doDaylightCycle")) {
                 long l = this.data.getTimeOfDay() + 24000L;
@@ -297,6 +298,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     protected boolean isChunkLoadedAt(int i, int j, boolean bl) {
+        return this.isChunkLoaded(i, j);
+    }
+
+    public boolean isChunkLoaded(int i, int j) {
         return this.getChunkSource().isChunkLoaded(i, j);
     }
 
@@ -364,15 +369,16 @@ public class ServerWorld extends World implements BlockableEventLoop {
                     int m = this.randomTickLCG >> 2;
                     BlockPos blockPos2 = this.getPrecipitationHeight(new BlockPos(j + (m & 15), 0, k + (m >> 8 & 15)));
                     BlockPos blockPos3 = blockPos2.down();
-                    if (this.canFreezeNaturally(blockPos3)) {
+                    Biome biome = this.getBiome(blockPos2);
+                    if (biome.isFreezing(this, blockPos3)) {
                         this.setBlockState(blockPos3, Blocks.ICE.defaultState());
                     }
 
-                    if (bl && this.canSnowFall(blockPos2, true)) {
+                    if (bl && biome.isSnowing(this, blockPos2)) {
                         this.setBlockState(blockPos2, Blocks.SNOW_LAYER.defaultState());
                     }
 
-                    if (bl && this.getBiome(blockPos3).isRainy()) {
+                    if (bl && this.getBiome(blockPos3).getPrecipitation() == Biome.Precipitation.RAIN) {
                         this.getBlockState(blockPos3).getBlock().randomPrecipitationTick(this, blockPos3);
                     }
                 }
@@ -434,6 +440,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     @Override
+    public void tickBlock(BlockPos blockPos, BlockState blockState) {
+        this.scheduleTick(blockPos, blockState.getBlock(), 0, 0);
+    }
+
+    @Override
     public void scheduleTick(BlockPos blockPos, Block block, int i) {
         this.scheduleTick(blockPos, block, i, 0);
     }
@@ -441,21 +452,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     public void scheduleTick(BlockPos blockPos, Block block, int i, int j) {
         if (!block.defaultState().isAir()) {
-            if (this.doTicksImmediately) {
-                if (block.acceptsImmediateTicks()) {
-                    if (this.isAreaLoaded(blockPos.add(-8, -8, -8), blockPos.add(8, 8, 8))) {
-                        BlockState blockState = this.getBlockState(blockPos);
-                        if (!blockState.isAir() && blockState.getBlock() == block) {
-                            blockState.tick(this, blockPos, this.random);
-                        }
-
-                        return;
-                    }
-                } else {
-                    i = 1;
-                }
-            }
-
             if (this.isChunkLoaded(blockPos)) {
                 this.addScheduledTick(blockPos, block, i, j);
             }
@@ -673,7 +669,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     protected ChunkSource createChunkCache() {
         ChunkStorage chunkStorage = this.storage.getChunkStorage(this.dimension);
-        return new ServerChunkCache(this, chunkStorage, this.dimension.createChunkGenerator());
+        return new ServerChunkCache(this, chunkStorage, this.dimension.createChunkGenerator(), this.server);
     }
 
     @Override
@@ -727,7 +723,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
             this.data.setSpawnPoint(BlockPos.ORIGIN.up());
         } else {
             this.searchingSpawnPoint = true;
-            BiomeSource biomeSource = this.dimension.getBiomeSource();
+            BiomeSource biomeSource = this.chunkSource.getGenerator().getBiomeSource();
             List<Biome> list = biomeSource.getBiomesForSpawnPoint();
             Random random = new Random(this.getSeed());
             BlockPos blockPos = biomeSource.findBiome(0, 0, 256, list, random);
@@ -766,7 +762,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
             int j = this.data.getSpawnX() + this.random.nextInt(6) - this.random.nextInt(6);
             int k = this.data.getSpawnZ() + this.random.nextInt(6) - this.random.nextInt(6);
             BlockPos blockPos = this.getSurfaceHeight(new BlockPos(j, 0, k)).up();
-            if (bonusChestFeature.place(this, this.random, blockPos)) {
+            if (bonusChestFeature.place(this, this.chunkSource.getGenerator(), this.random, blockPos, Configuration.NONE)) {
                 break;
             }
         }
@@ -982,8 +978,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
             : false;
     }
 
-    public void forceSave() {
+    @Override
+    public void close() {
         this.storage.forceSave();
+        super.close();
     }
 
     @Override

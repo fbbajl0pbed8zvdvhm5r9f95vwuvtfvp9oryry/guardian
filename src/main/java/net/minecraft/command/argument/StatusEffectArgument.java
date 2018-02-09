@@ -41,7 +41,7 @@ public class StatusEffectArgument implements ArgumentType<StatusEffect> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SuggestionProvider.suggestResource(StatusEffect.REGISTRY.m_0448370(), suggestionsBuilder);
+        return SuggestionProvider.suggestResource(StatusEffect.REGISTRY.entrySet(), suggestionsBuilder);
     }
 
     @Override

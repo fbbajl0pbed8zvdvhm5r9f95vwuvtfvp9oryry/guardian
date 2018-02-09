@@ -3,20 +3,24 @@ package net.minecraft.world.gen.chunk;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.chunk.AbstractChunkGenerator;
+import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.gen.WorldGenRegion;
+import net.minecraft.world.gen.chunk.settings.DebugGeneratorSettings;
 
-public class DebugChunkGenerator implements ChunkGenerator {
+public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSettings> {
     private static final List<BlockState> BLOCK_STATES = StreamSupport.stream(Block.REGISTRY.spliterator(), false)
         .flatMap(block -> block.stateDefinition().all().stream())
         .collect(Collectors.toList());
@@ -24,39 +28,52 @@ public class DebugChunkGenerator implements ChunkGenerator {
     private static final int GRID_WIDTH = MathHelper.ceil((float)BLOCK_STATES.size() / GRID_LENGTH);
     protected static final BlockState AIR = Blocks.AIR.defaultState();
     protected static final BlockState BARRIER = Blocks.BARRIER.defaultState();
-    private final World world;
+    private final DebugGeneratorSettings settings;
 
-    public DebugChunkGenerator(World world) {
-        this.world = world;
+    public DebugChunkGenerator(World world, BiomeSource biomeSource, DebugGeneratorSettings debugGeneratorSettings) {
+        super(world, biomeSource);
+        this.settings = debugGeneratorSettings;
     }
 
     @Override
-    public WorldChunk generateChunk(int i, int j) {
-        BlockStateStorage blockStateStorage = new BlockStateStorage();
+    public void generate(ChunkAccess chunkAccess) {
+        ChunkPos chunkPos = chunkAccess.getPos();
+        int i = chunkPos.x;
+        int j = chunkPos.z;
+        Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
+        chunkAccess.setBiomes(biomes);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int k = 0; k < 16; k++) {
             for (int l = 0; l < 16; l++) {
                 int m = i * 16 + k;
                 int n = j * 16 + l;
-                blockStateStorage.set(k, 60, l, BARRIER);
+                chunkAccess.setBlockState(mutable.set(k, 60, l), BARRIER);
                 BlockState blockState = getBlockState(m, n);
                 if (blockState != null) {
-                    blockStateStorage.set(k, 70, l, blockState);
+                    chunkAccess.setBlockState(mutable.set(k, 70, l), blockState);
                 }
             }
         }
 
-        WorldChunk worldChunk = new WorldChunk(this.world, blockStateStorage, i, j);
-        worldChunk.populateHeightMap();
-        Biome[] biomes = this.world.getBiomeSource().getBiomes(null, i * 16, j * 16, 16, 16);
-        byte[] bs = worldChunk.getBiomes();
+        chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
+        chunkAccess.setStatus(ChunkStatus.BASE);
+    }
 
-        for (int o = 0; o < bs.length; o++) {
-            bs[o] = (byte)Biome.getId(biomes[o]);
-        }
+    @Override
+    public void carve(WorldGenRegion worldGenRegion) {
+    }
 
-        worldChunk.populateHeightMap();
-        return worldChunk;
+    public DebugGeneratorSettings getSettings() {
+        return this.settings;
+    }
+
+    @Override
+    public void decorate(WorldGenRegion worldGenRegion) {
+    }
+
+    @Override
+    public void populate(WorldGenRegion worldGenRegion) {
     }
 
     public static BlockState getBlockState(int i, int j) {
@@ -76,33 +93,9 @@ public class DebugChunkGenerator implements ChunkGenerator {
     }
 
     @Override
-    public void populateChunk(int i, int j) {
-    }
-
-    @Override
-    public boolean populateChunkAfterTerrain(WorldChunk worldChunk, int i, int j) {
-        return false;
-    }
-
-    @Override
     public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
         Biome biome = this.world.getBiome(blockPos);
         return biome.getSpawnEntries(mobCategory);
-    }
-
-    @Nullable
-    @Override
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl) {
-        return null;
-    }
-
-    @Override
-    public boolean isInsideStructure(World world, String string, BlockPos blockPos) {
-        return false;
-    }
-
-    @Override
-    public void placeStructures(WorldChunk worldChunk, int i, int j) {
     }
 }
 

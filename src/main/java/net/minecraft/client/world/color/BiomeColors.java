@@ -3,7 +3,7 @@ package net.minecraft.client.world.color;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockLightView;
 import net.minecraft.world.biome.Biome;
 
 @Environment(EnvType.CLIENT)
@@ -27,13 +27,13 @@ public class BiomeColors {
         }
     };
 
-    private static int getColor(WorldView worldView, BlockPos blockPos, BiomeColors.ColorProvider colorProvider) {
+    private static int getColor(BlockLightView blockLightView, BlockPos blockPos, BiomeColors.ColorProvider colorProvider) {
         int i = 0;
         int j = 0;
         int k = 0;
 
         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-1, 0, -1), blockPos.add(1, 0, 1))) {
-            int l = colorProvider.getColor(worldView.getBiome(mutable), mutable);
+            int l = colorProvider.getColor(blockLightView.getBiome(mutable), mutable);
             i += (l & 0xFF0000) >> 16;
             j += (l & 0xFF00) >> 8;
             k += l & 0xFF;
@@ -42,16 +42,16 @@ public class BiomeColors {
         return (i / 9 & 0xFF) << 16 | (j / 9 & 0xFF) << 8 | k / 9 & 0xFF;
     }
 
-    public static int getGrassColor(WorldView worldView, BlockPos blockPos) {
-        return getColor(worldView, blockPos, GRASS);
+    public static int getGrassColor(BlockLightView blockLightView, BlockPos blockPos) {
+        return getColor(blockLightView, blockPos, GRASS);
     }
 
-    public static int getFoliageColor(WorldView worldView, BlockPos blockPos) {
-        return getColor(worldView, blockPos, FOLIAGE);
+    public static int getFoliageColor(BlockLightView blockLightView, BlockPos blockPos) {
+        return getColor(blockLightView, blockPos, FOLIAGE);
     }
 
-    public static int getWaterFogColor(WorldView worldView, BlockPos blockPos) {
-        return getColor(worldView, blockPos, WATER_FOG);
+    public static int getWaterFogColor(BlockLightView blockLightView, BlockPos blockPos) {
+        return getColor(blockLightView, blockPos, WATER_FOG);
     }
 
     @Environment(EnvType.CLIENT)

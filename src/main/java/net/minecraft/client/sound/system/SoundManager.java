@@ -92,7 +92,7 @@ public class SoundManager implements Tickable, ResourceReloadListener {
             }
         }
 
-        for (Identifier identifier : this.registry.m_0448370()) {
+        for (Identifier identifier : this.registry.entrySet()) {
             SoundPool soundPool = this.registry.get(identifier);
             if (soundPool.getSubtitle() instanceof TranslatableText) {
                 String string2 = ((TranslatableText)soundPool.getSubtitle()).getKey();
@@ -102,7 +102,7 @@ public class SoundManager implements Tickable, ResourceReloadListener {
             }
         }
 
-        for (Identifier identifier2 : this.registry.m_0448370()) {
+        for (Identifier identifier2 : this.registry.entrySet()) {
             if (SoundEvent.REGISTRY.get(identifier2) == null) {
                 LOGGER.debug("Not having sound event for: {}", identifier2);
             }
@@ -203,7 +203,7 @@ public class SoundManager implements Tickable, ResourceReloadListener {
     }
 
     public Collection<Identifier> getLocations() {
-        return this.registry.m_0448370();
+        return this.registry.entrySet();
     }
 
     public void play(SoundInstance soundInstance) {

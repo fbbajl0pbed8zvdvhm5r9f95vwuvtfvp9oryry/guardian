@@ -7,6 +7,7 @@ import java.net.ServerSocket;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.server.dedicated.DedicatedServerAccess;
+import net.minecraft.util.UncaughtExceptionLogger;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -31,7 +32,7 @@ public abstract class RconBase implements Runnable {
 
     public synchronized void start() {
         this.thread = new Thread(this, this.description + " #" + count.incrementAndGet());
-        this.thread.setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(thread.getName(), throwable));
+        this.thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         this.thread.start();
         this.running = true;
     }

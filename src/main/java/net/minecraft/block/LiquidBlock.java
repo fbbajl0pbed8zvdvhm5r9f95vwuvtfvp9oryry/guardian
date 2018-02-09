@@ -21,8 +21,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class LiquidBlock extends Block {
@@ -39,12 +42,12 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return 3;
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         return this.material != Material.LAVA;
     }
 
@@ -76,8 +79,8 @@ public abstract class LiquidBlock extends Block {
         return rayTraceFluidContext == RayTraceFluidContext.ALWAYS || rayTraceFluidContext == RayTraceFluidContext.SOURCE_ONLY && blockState.get(LEVEL) == 0;
     }
 
-    private boolean isFaceSolid(WorldView worldView, BlockPos blockPos, Direction direction) {
-        BlockState blockState = worldView.getBlockState(blockPos);
+    private boolean isFaceSolid(BlockLightView blockLightView, BlockPos blockPos, Direction direction) {
+        BlockState blockState = blockLightView.getBlockState(blockPos);
         Block block = blockState.getBlock();
         Material material = blockState.getMaterial();
         if (material == this.material) {
@@ -93,7 +96,7 @@ public abstract class LiquidBlock extends Block {
         }
 
         boolean bl = isExceptionForAttachment(block) || block instanceof StairsBlock;
-        return !bl && blockState.getFaceShape(worldView, blockPos, direction) == FaceShape.SOLID;
+        return !bl && blockState.getFaceShape(blockLightView, blockPos, direction) == FaceShape.SOLID;
     }
 
     @Environment(EnvType.CLIENT)
@@ -105,8 +108,8 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.up());
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        BlockState blockState2 = blockView.getBlockState(blockPos.up());
         return blockState2.getBlock() instanceof LiquidBlock && blockState2.getMaterial() == blockState.getMaterial() ? VoxelShapes.block() : FULL_LIQUID_SHAPE;
     }
 
@@ -116,12 +119,12 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isNeighboringGap(WorldView worldView, BlockPos blockPos) {
+    public boolean isNeighboringGap(BlockLightView blockLightView, BlockPos blockPos) {
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
                 BlockPos blockPos2 = blockPos.add(i, 0, j);
-                BlockState blockState = worldView.getBlockState(blockPos2);
-                if (blockState.getMaterial() != this.material && !blockState.isSolidRender(worldView, blockPos2)) {
+                BlockState blockState = blockLightView.getBlockState(blockPos2);
+                if (blockState.getMaterial() != this.material && !blockState.isSolidRender(blockLightView, blockPos2)) {
                     return true;
                 }
             }
@@ -135,7 +138,7 @@ public abstract class LiquidBlock extends Block {
         return Items.AIR;
     }
 
-    protected Vec3d getFlow(WorldView worldView, BlockPos blockPos, BlockState blockState) {
+    protected Vec3d getFlow(BlockLightView blockLightView, BlockPos blockPos, BlockState blockState) {
         double d = 0.0;
         double e = 0.0;
         double f = 0.0;
@@ -144,10 +147,10 @@ public abstract class LiquidBlock extends Block {
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             pooledMutable.set(blockPos).move(direction);
-            int j = this.getLiquidDepth(worldView.getBlockState(pooledMutable));
+            int j = this.getLiquidDepth(blockLightView.getBlockState(pooledMutable));
             if (j < 0) {
-                if (!worldView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
-                    j = this.getLiquidDepth(worldView.getBlockState(pooledMutable.down()));
+                if (!blockLightView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
+                    j = this.getLiquidDepth(blockLightView.getBlockState(pooledMutable.down()));
                     if (j >= 0) {
                         int k = j - (i - 8);
                         d += direction.getOffsetX() * k;
@@ -167,7 +170,7 @@ public abstract class LiquidBlock extends Block {
         if (blockState.get(LEVEL) >= 8) {
             for (Direction direction2 : Direction.Plane.HORIZONTAL) {
                 pooledMutable.set(blockPos).move(direction2);
-                if (this.isFaceSolid(worldView, pooledMutable, direction2) || this.isFaceSolid(worldView, pooledMutable.up(), direction2)) {
+                if (this.isFaceSolid(blockLightView, pooledMutable, direction2) || this.isFaceSolid(blockLightView, pooledMutable.up(), direction2)) {
                     vec3d = vec3d.normalize().add(0.0, -6.0, 0.0);
                     break;
                 }
@@ -184,11 +187,11 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public int getTickRate(World world) {
+    public int getTickRate(WorldAccess worldAccess) {
         if (this.material == Material.WATER) {
             return 5;
         } else if (this.material == Material.LAVA) {
-            return world.dimension.hasCeiling() ? 10 : 30;
+            return worldAccess.getDimension().hasCeiling() ? 10 : 30;
         } else {
             return 0;
         }
@@ -196,9 +199,9 @@ public abstract class LiquidBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        int i = worldView.getLightColor(blockPos, 0);
-        int j = worldView.getLightColor(blockPos.up(), 0);
+    public int getLightColor(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+        int i = blockLightView.getLightColor(blockPos, 0);
+        int j = blockLightView.getLightColor(blockPos.up(), 0);
         int k = i & 0xFF;
         int l = j & 0xFF;
         int m = i >> 16 & 0xFF;
@@ -288,8 +291,8 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public static float getFlowAngle(WorldView worldView, BlockPos blockPos, Material material, BlockState blockState) {
-        Vec3d vec3d = getFlowing(material).getFlow(worldView, blockPos, blockState);
+    public static float getFlowAngle(BlockLightView blockLightView, BlockPos blockPos, Material material, BlockState blockState) {
+        Vec3d vec3d = getFlowing(material).getFlow(blockLightView, blockPos, blockState);
         return vec3d.x == 0.0 && vec3d.z == 0.0 ? -1000.0F : (float)MathHelper.fastAtan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
     }
 
@@ -328,16 +331,21 @@ public abstract class LiquidBlock extends Block {
         return false;
     }
 
-    protected void fizz(World world, BlockPos blockPos) {
+    protected void fizz(WorldAccess worldAccess, BlockPos blockPos) {
         double d = blockPos.getX();
         double e = blockPos.getY();
         double f = blockPos.getZ();
-        world.playSound(
-            null, blockPos, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
+        worldAccess.playSound(
+            null,
+            blockPos,
+            SoundEvents.BLOCK_LAVA_EXTINGUISH,
+            SoundCategory.BLOCKS,
+            0.5F,
+            2.6F + (worldAccess.getRandom().nextFloat() - worldAccess.getRandom().nextFloat()) * 0.8F
         );
 
         for (int i = 0; i < 8; i++) {
-            world.addParticle(ParticleTypes.LARGE_SMOKE, d + Math.random(), e + 1.2, f + Math.random(), 0.0, 0.0, 0.0);
+            worldAccess.addParticle(ParticleTypes.LARGE_SMOKE, d + Math.random(), e + 1.2, f + Math.random(), 0.0, 0.0, 0.0);
         }
     }
 
@@ -366,13 +374,13 @@ public abstract class LiquidBlock extends Block {
         }
     }
 
-    public static float getHeight(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public static float getHeight(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         int i = blockState.get(LEVEL);
-        return (i & 7) == 0 && worldView.getBlockState(blockPos.up()).getMaterial() == Material.WATER ? 1.0F : 1.0F - getHeightLoss(blockState);
+        return (i & 7) == 0 && blockLightView.getBlockState(blockPos.up()).getMaterial() == Material.WATER ? 1.0F : 1.0F - getHeightLoss(blockState);
     }
 
-    public static float getHeightY(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockPos.getY() + getHeight(blockState, worldView, blockPos);
+    public static float getHeightY(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+        return blockPos.getY() + getHeight(blockState, blockLightView, blockPos);
     }
 
     @Override

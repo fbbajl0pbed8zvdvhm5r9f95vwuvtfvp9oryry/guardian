@@ -32,6 +32,7 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -219,8 +220,8 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
         return blockEntity instanceof ShulkerBoxBlockEntity
             ? VoxelShapes.block(((ShulkerBoxBlockEntity)blockEntity).getShape(blockState))
             : VoxelShapes.block();

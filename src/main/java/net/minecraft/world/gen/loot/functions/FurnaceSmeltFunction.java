@@ -4,7 +4,9 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import java.util.Random;
-import net.minecraft.crafting.SmeltingManager;
+import javax.annotation.Nullable;
+import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.gen.loot.LootContext;
@@ -23,17 +25,31 @@ public class FurnaceSmeltFunction extends LootItemFunction {
     public ItemStack run(ItemStack itemStack, Random random, LootContext lootContext) {
         if (itemStack.isEmpty()) {
             return itemStack;
-        } else {
-            ItemStack itemStack2 = SmeltingManager.getInstance().getResult(itemStack);
-            if (itemStack2.isEmpty()) {
-                LOGGER.warn("Couldn't smelt {} because there is no smelting recipe", itemStack);
-                return itemStack;
-            } else {
+        }
+
+        Recipe recipe = isIngredient(lootContext, itemStack);
+        if (recipe != null) {
+            ItemStack itemStack2 = recipe.getResult();
+            if (!itemStack2.isEmpty()) {
                 ItemStack itemStack3 = itemStack2.copy();
                 itemStack3.setSize(itemStack.getSize());
                 return itemStack3;
             }
         }
+
+        LOGGER.warn("Couldn't smelt {} because there is no smelting recipe", itemStack);
+        return itemStack;
+    }
+
+    @Nullable
+    public static Recipe isIngredient(LootContext lootContext, ItemStack itemStack) {
+        for (Recipe recipe : lootContext.getWorld().getCraftingManager().getRecipes()) {
+            if (recipe instanceof SmeltingRecipe && recipe.getIngredients().get(0).test(itemStack)) {
+                return recipe;
+            }
+        }
+
+        return null;
     }
 
     public static class Serializer extends LootItemFunction.Serializer<FurnaceSmeltFunction> {

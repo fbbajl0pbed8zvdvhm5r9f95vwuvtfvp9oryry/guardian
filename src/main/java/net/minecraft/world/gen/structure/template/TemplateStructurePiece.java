@@ -9,7 +9,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.StructurePiece;
 
@@ -47,20 +47,20 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     }
 
     @Override
-    public boolean postProcess(World world, Random random, StructureBox structureBox) {
+    public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
         this.settings.setBox(structureBox);
-        this.template.place(world, this.pos, this.settings, 2);
+        this.template.place(worldAccess, this.pos, this.settings, 2);
         Map<BlockPos, String> map = this.template.filterBlocks(this.pos, this.settings);
 
         for (Entry<BlockPos, String> entry : map.entrySet()) {
             String string = entry.getValue();
-            this.handleDataMarker(string, entry.getKey(), world, random, structureBox);
+            this.handleDataMarker(string, entry.getKey(), worldAccess, random, structureBox);
         }
 
         return true;
     }
 
-    protected abstract void handleDataMarker(String string, BlockPos blockPos, World world, Random random, StructureBox structureBox);
+    protected abstract void handleDataMarker(String string, BlockPos blockPos, WorldAccess worldAccess, Random random, StructureBox structureBox);
 
     private void setup() {
         BlockRotation blockRotation = this.settings.getRotation();

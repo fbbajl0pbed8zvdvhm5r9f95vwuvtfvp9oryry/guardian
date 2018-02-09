@@ -135,6 +135,10 @@ public class NbtCompound extends NbtElement {
         this.elements.put(string, new NbtLongArray(ls));
     }
 
+    public void putLongArray(String string, List<Long> list) {
+        this.elements.put(string, new NbtLongArray(list));
+    }
+
     public void putBoolean(String string, boolean bl) {
         this.putByte(string, (byte)(bl ? 1 : 0));
     }

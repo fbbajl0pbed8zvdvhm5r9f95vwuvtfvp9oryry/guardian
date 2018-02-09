@@ -1137,7 +1137,6 @@ public abstract class MobEntity extends LivingEntity {
 
     public enum SpawnEnvironment {
         ON_GROUND,
-        IN_AIR,
         IN_WATER;
     }
 }

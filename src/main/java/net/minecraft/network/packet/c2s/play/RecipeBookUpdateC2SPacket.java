@@ -14,6 +14,8 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
     private Identifier recipe;
     private boolean guiOpen;
     private boolean filteringCraftable;
+    private boolean furnaceGuiOpen;
+    private boolean furnaceFilteringCraftable;
 
     public RecipeBookUpdateC2SPacket() {
     }
@@ -24,10 +26,12 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
     }
 
     @Environment(EnvType.CLIENT)
-    public RecipeBookUpdateC2SPacket(boolean bl, boolean bl2) {
+    public RecipeBookUpdateC2SPacket(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
         this.purpose = RecipeBookUpdateC2SPacket.Purpose.SETTINGS;
         this.guiOpen = bl;
         this.filteringCraftable = bl2;
+        this.furnaceGuiOpen = bl3;
+        this.furnaceFilteringCraftable = bl4;
     }
 
     @Override
@@ -38,6 +42,8 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
         } else if (this.purpose == RecipeBookUpdateC2SPacket.Purpose.SETTINGS) {
             this.guiOpen = packetByteBuf.readBoolean();
             this.filteringCraftable = packetByteBuf.readBoolean();
+            this.furnaceGuiOpen = packetByteBuf.readBoolean();
+            this.furnaceFilteringCraftable = packetByteBuf.readBoolean();
         }
     }
 
@@ -49,6 +55,8 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
         } else if (this.purpose == RecipeBookUpdateC2SPacket.Purpose.SETTINGS) {
             packetByteBuf.writeBoolean(this.guiOpen);
             packetByteBuf.writeBoolean(this.filteringCraftable);
+            packetByteBuf.writeBoolean(this.furnaceGuiOpen);
+            packetByteBuf.writeBoolean(this.furnaceFilteringCraftable);
         }
     }
 
@@ -70,6 +78,14 @@ public class RecipeBookUpdateC2SPacket implements Packet<ServerPlayPacketHandler
 
     public boolean isFilteringCraftable() {
         return this.filteringCraftable;
+    }
+
+    public boolean isFurnaceGuiOpen() {
+        return this.furnaceGuiOpen;
+    }
+
+    public boolean isFurnaceFilteringCraftable() {
+        return this.furnaceFilteringCraftable;
     }
 
     public enum Purpose {

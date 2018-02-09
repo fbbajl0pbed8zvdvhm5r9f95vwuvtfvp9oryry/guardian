@@ -1,59 +1,71 @@
 package net.minecraft.world.gen.carver;
 
+import com.google.common.collect.Sets;
+import java.util.BitSet;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
-import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.gen.Generator;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.gen.feature.FeatureConfiguration;
 
-public class RavineWorldCarver extends Generator {
-    protected static final BlockState FLOWING_LAVA = Blocks.FLOWING_LAVA.defaultState();
-    protected static final BlockState AIR = Blocks.AIR.defaultState();
+public class RavineWorldCarver extends AbstractWorldCarver<FeatureConfiguration> {
     private final float[] buffer = new float[1024];
 
-    protected void carveRavine(
-        long l, int i, int j, BlockStateStorage blockStateStorage, double d, double e, double f, float g, float h, float k, int m, int n, double o
+    public RavineWorldCarver() {
+        this.liquids = Sets.newHashSet(Blocks.FLOWING_WATER, Blocks.WATER);
+    }
+
+    @Override
+    protected float m_2738541() {
+        return 0.02F;
+    }
+
+    @Override
+    public boolean m_8454429(WorldAccess worldAccess, Random random, int i, int j, int k, int l, BitSet bitSet) {
+        int m = (this.getRange() * 2 - 1) * 16;
+        double d = i * 16 + random.nextInt(16);
+        double e = random.nextInt(random.nextInt(40) + 8) + 20;
+        double f = j * 16 + random.nextInt(16);
+        float g = random.nextFloat() * (float) (Math.PI * 2);
+        float h = (random.nextFloat() - 0.5F) * 2.0F / 8.0F;
+        double n = 3.0;
+        float o = (random.nextFloat() * 2.0F + random.nextFloat()) * 2.0F;
+        int p = m - random.nextInt(m / 4);
+        int q = 0;
+        this.carveRavine(worldAccess, random.nextLong(), k, l, d, e, f, o, g, h, 0, p, 3.0, bitSet);
+        return true;
+    }
+
+    private void carveRavine(
+        WorldAccess worldAccess, long l, int i, int j, double d, double e, double f, float g, float h, float k, int m, int n, double o, BitSet bitSet
     ) {
         Random random = new Random(l);
-        double p = i * 16 + 8;
-        double q = j * 16 + 8;
-        float r = 0.0F;
-        float s = 0.0F;
-        if (n <= 0) {
-            int t = this.range * 16 - 16;
-            n = t - random.nextInt(t / 4);
-        }
+        float p = 1.0F;
 
-        boolean bl = false;
-        if (m == -1) {
-            m = n / 2;
-            bl = true;
-        }
-
-        float u = 1.0F;
-
-        for (int v = 0; v < 256; v++) {
-            if (v == 0 || random.nextInt(3) == 0) {
-                u = 1.0F + random.nextFloat() * random.nextFloat();
+        for (int q = 0; q < 256; q++) {
+            if (q == 0 || random.nextInt(3) == 0) {
+                p = 1.0F + random.nextFloat() * random.nextFloat();
             }
 
-            this.buffer[v] = u * u;
+            this.buffer[q] = p * p;
         }
 
-        for (; m < n; m++) {
-            double w = 1.5 + MathHelper.sin(m * (float) Math.PI / n) * g;
-            double x = w * o;
-            w *= random.nextFloat() * 0.25 + 0.75;
-            x *= random.nextFloat() * 0.25 + 0.75;
-            float y = MathHelper.cos(k);
-            float z = MathHelper.sin(k);
-            d += MathHelper.cos(h) * y;
-            e += z;
-            f += MathHelper.sin(h) * y;
+        float r = 0.0F;
+        float s = 0.0F;
+
+        for (int t = m; t < n; t++) {
+            double u = 1.5 + MathHelper.sin(t * (float) Math.PI / n) * g;
+            double v = u * o;
+            u *= random.nextFloat() * 0.25 + 0.75;
+            v *= random.nextFloat() * 0.25 + 0.75;
+            float w = MathHelper.cos(k);
+            float x = MathHelper.sin(k);
+            d += MathHelper.cos(h) * w;
+            e += x;
+            f += MathHelper.sin(h) * w;
             k *= 0.7F;
             k += s * 0.05F;
             h += r * 0.05F;
@@ -61,125 +73,87 @@ public class RavineWorldCarver extends Generator {
             r *= 0.5F;
             s += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
             r += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
-            if (bl || random.nextInt(4) != 0) {
-                double ab = d - p;
-                double bb = f - q;
-                double cb = n - m;
-                double db = g + 2.0F + 16.0F;
-                if (ab * ab + bb * bb - cb * cb > db * db) {
+            if (random.nextInt(4) != 0) {
+                if (!this.canReach(i, j, d, f, t, n, g)) {
                     return;
                 }
 
-                if (!(d < p - 16.0 - w * 2.0) && !(f < q - 16.0 - w * 2.0) && !(d > p + 16.0 + w * 2.0) && !(f > q + 16.0 + w * 2.0)) {
-                    int eb = MathHelper.floor(d - w) - i * 16 - 1;
-                    int fb = MathHelper.floor(d + w) - i * 16 + 1;
-                    int gb = MathHelper.floor(e - x) - 1;
-                    int hb = MathHelper.floor(e + x) + 1;
-                    int ib = MathHelper.floor(f - w) - j * 16 - 1;
-                    int jb = MathHelper.floor(f + w) - j * 16 + 1;
-                    if (eb < 0) {
-                        eb = 0;
-                    }
-
-                    if (fb > 16) {
-                        fb = 16;
-                    }
-
-                    if (gb < 1) {
-                        gb = 1;
-                    }
-
-                    if (hb > 248) {
-                        hb = 248;
-                    }
-
-                    if (ib < 0) {
-                        ib = 0;
-                    }
-
-                    if (jb > 16) {
-                        jb = 16;
-                    }
-
-                    boolean bl2 = false;
-
-                    for (int kb = eb; !bl2 && kb < fb; kb++) {
-                        for (int lb = ib; !bl2 && lb < jb; lb++) {
-                            for (int mb = hb + 1; !bl2 && mb >= gb - 1; mb--) {
-                                if (mb >= 0 && mb < 256) {
-                                    BlockState blockState = blockStateStorage.get(kb, mb, lb);
-                                    if (blockState.getBlock() == Blocks.FLOWING_WATER || blockState.getBlock() == Blocks.WATER) {
-                                        bl2 = true;
-                                    }
-
-                                    if (mb != gb - 1 && kb != eb && kb != fb - 1 && lb != ib && lb != jb - 1) {
-                                        mb = gb;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (!bl2) {
-                        BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-                        for (int nb = eb; nb < fb; nb++) {
-                            double ob = (nb + i * 16 + 0.5 - d) / w;
-
-                            for (int pb = ib; pb < jb; pb++) {
-                                double qb = (pb + j * 16 + 0.5 - f) / w;
-                                boolean bl3 = false;
-                                if (ob * ob + qb * qb < 1.0) {
-                                    for (int rb = hb; rb > gb; rb--) {
-                                        double sb = (rb - 1 + 0.5 - e) / x;
-                                        if ((ob * ob + qb * qb) * this.buffer[rb - 1] + sb * sb / 6.0 < 1.0) {
-                                            BlockState blockState2 = blockStateStorage.get(nb, rb, pb);
-                                            if (blockState2.getBlock() == Blocks.GRASS_BLOCK) {
-                                                bl3 = true;
-                                            }
-
-                                            if (Block.isStone(blockState2.getBlock())
-                                                || Block.isDirt(blockState2.getBlock())
-                                                || blockState2.getBlock() == Blocks.GRASS_BLOCK) {
-                                                if (rb - 1 < 10) {
-                                                    blockStateStorage.set(nb, rb, pb, FLOWING_LAVA);
-                                                } else {
-                                                    blockStateStorage.set(nb, rb, pb, AIR);
-                                                    if (bl3 && Block.isDirt(blockStateStorage.get(nb, rb - 1, pb).getBlock())) {
-                                                        mutable.set(nb + i * 16, 0, pb + j * 16);
-                                                        blockStateStorage.set(nb, rb - 1, pb, this.world.getBiome(mutable).surfaceBlock);
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        if (bl) {
-                            break;
-                        }
-                    }
-                }
+                this.carve(worldAccess, i, j, d, e, f, u, v, bitSet);
             }
         }
     }
 
     @Override
-    protected void place(World world, int i, int j, int k, int l, BlockStateStorage blockStateStorage) {
-        if (this.random.nextInt(50) == 0) {
-            double d = i * 16 + this.random.nextInt(16);
-            double e = this.random.nextInt(this.random.nextInt(40) + 8) + 20;
-            double f = j * 16 + this.random.nextInt(16);
-            int m = 1;
-
-            for (int n = 0; n < 1; n++) {
-                float g = this.random.nextFloat() * (float) (Math.PI * 2);
-                float h = (this.random.nextFloat() - 0.5F) * 2.0F / 8.0F;
-                float o = (this.random.nextFloat() * 2.0F + this.random.nextFloat()) * 2.0F;
-                this.carveRavine(this.random.nextLong(), k, l, blockStateStorage, d, e, f, o, g, h, 0, 0, 3.0);
+    protected boolean carve(WorldAccess worldAccess, int i, int j, double d, double e, double f, double g, double h, BitSet bitSet) {
+        double k = i * 16 + 8;
+        double l = j * 16 + 8;
+        if (!(d < k - 16.0 - g * 2.0) && !(f < l - 16.0 - g * 2.0) && !(d > k + 16.0 + g * 2.0) && !(f > l + 16.0 + g * 2.0)) {
+            int m = Math.max(MathHelper.floor(d - g) - i * 16 - 1, 0);
+            int n = Math.min(MathHelper.floor(d + g) - i * 16 + 1, 16);
+            int o = Math.max(MathHelper.floor(e - h) - 1, 1);
+            int p = Math.min(MathHelper.floor(e + h) + 1, 248);
+            int q = Math.max(MathHelper.floor(f - g) - j * 16 - 1, 0);
+            int r = Math.min(MathHelper.floor(f + g) - j * 16 + 1, 16);
+            if (this.hasLiquid(worldAccess, i, j, m, n, o, p, q, r)) {
+                return false;
             }
+
+            if (m <= n && o <= p && q <= r) {
+                boolean bl = false;
+                BlockPos.Mutable mutable = new BlockPos.Mutable();
+                BlockPos.Mutable mutable2 = new BlockPos.Mutable();
+                BlockPos.Mutable mutable3 = new BlockPos.Mutable();
+
+                for (int s = m; s < n; s++) {
+                    int t = s + i * 16;
+                    double u = (t + 0.5 - d) / g;
+
+                    for (int v = q; v < r; v++) {
+                        int w = v + j * 16;
+                        double x = (w + 0.5 - f) / g;
+                        if (u * u + x * x < 1.0) {
+                            boolean bl2 = false;
+
+                            for (int y = p; y > o; y--) {
+                                double z = (y - 1 + 0.5 - e) / h;
+                                if ((u * u + x * x) * this.buffer[y - 1] + z * z / 6.0 < 1.0) {
+                                    int ab = s | v << 4 | y << 8;
+                                    if (!bitSet.get(ab)) {
+                                        bitSet.set(ab);
+                                        mutable.set(t, y, w);
+                                        BlockState blockState = worldAccess.getBlockState(mutable);
+                                        mutable2.set(mutable).move(Direction.UP);
+                                        mutable3.set(mutable).move(Direction.DOWN);
+                                        BlockState blockState2 = worldAccess.getBlockState(mutable2);
+                                        if (blockState.getBlock() == Blocks.GRASS_BLOCK || blockState.getBlock() == Blocks.MYCELIUM) {
+                                            bl2 = true;
+                                        }
+
+                                        if (this.canReplace(blockState, blockState2)) {
+                                            if (y - 1 < 10) {
+                                                worldAccess.setBlockState(mutable, FLOWING_LAVA, 2);
+                                            } else {
+                                                worldAccess.setBlockState(mutable, CAVE_AIR, 2);
+                                                if (bl2 && worldAccess.getBlockState(mutable3).getBlock() == Blocks.DIRT) {
+                                                    worldAccess.setBlockState(mutable3, worldAccess.getBiome(mutable).getSurfaceBlock(), 2);
+                                                }
+                                            }
+
+                                            bl = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return bl;
+            } else {
+                return false;
+            }
+        } else {
+            return false;
         }
     }
 }

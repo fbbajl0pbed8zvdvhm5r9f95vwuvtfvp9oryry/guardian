@@ -47,6 +47,7 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.BoneMealItem;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.DyeColor;
+import net.minecraft.item.FlintAndSteelItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -289,7 +290,7 @@ public class Bootstrap {
                 World world = iBlockSource.getWorld();
                 this.success = true;
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
-                if (world.isAir(blockPos)) {
+                if (FlintAndSteelItem.canLightFire(world, blockPos)) {
                     world.setBlockState(blockPos, Blocks.FIRE.defaultState());
                     if (itemStack.takeDamage(1, world.random, null)) {
                         itemStack.setSize(0);

@@ -7,7 +7,8 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class StandingSignBlock extends SignBlock {
     public static final IntegerProperty ROTATION = IntegerProperty.of("rotation", 0, 15);
@@ -18,8 +19,8 @@ public class StandingSignBlock extends SignBlock {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos.down()).getMaterial().isSolid();
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return worldView.getBlockState(blockPos.down()).getMaterial().isSolid();
     }
 
     @Override
@@ -28,8 +29,10 @@ public class StandingSignBlock extends SignBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction == Direction.DOWN && !this.canBePlaced(blockState, world, blockPos) ? Blocks.AIR.defaultState() : blockState;
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return direction == Direction.DOWN && !this.canBePlaced(blockState, worldAccess, blockPos) ? Blocks.AIR.defaultState() : blockState;
     }
 
     @Override

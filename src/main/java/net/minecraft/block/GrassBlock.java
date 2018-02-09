@@ -1,10 +1,13 @@
 package net.minecraft.block;
 
+import java.util.List;
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
 
 public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable {
     public GrassBlock(Block.Properties properties) {
@@ -26,22 +29,34 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable 
         BlockPos blockPos2 = blockPos.up();
         BlockState blockState2 = Blocks.GRASS.defaultState();
 
-        label37:
         for (int i = 0; i < 128; i++) {
             BlockPos blockPos3 = blockPos2;
+            int j = 0;
 
-            for (int j = 0; j < i / 16; j++) {
-                blockPos3 = blockPos3.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
-                if (world.getBlockState(blockPos3.down()).getBlock() != Blocks.GRASS_BLOCK || world.getBlockState(blockPos3).isSolid()) {
-                    continue label37;
+            while (true) {
+                if (j < i / 16) {
+                    blockPos3 = blockPos3.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
+                    if (world.getBlockState(blockPos3.down()).getBlock() == Blocks.GRASS_BLOCK && !world.getBlockState(blockPos3).isSolid()) {
+                        j++;
+                        continue;
+                    }
+                } else if (world.getBlockState(blockPos3).isAir()) {
+                    if (random.nextInt(8) == 0) {
+                        Biome biome = world.getBiome(blockPos3);
+                        List<FlowerConfiguration<?>> list = biome.getFlowers();
+                        if (!list.isEmpty()) {
+                            FlowerConfiguration<?> flowerConfiguration = list.get(0);
+                            BlockState blockState3 = flowerConfiguration.pickFlower(random, blockPos3);
+                            if (blockState3.canSurvive(world, blockPos3)) {
+                                world.setBlockState(blockPos3, blockState3, 3);
+                                return;
+                            }
+                        }
+                    } else if (blockState2.canSurvive(world, blockPos3)) {
+                        world.setBlockState(blockPos3, blockState2, 3);
+                    }
                 }
-            }
-
-            if (world.getBlockState(blockPos3).isAir()) {
-                BlockState blockState3 = random.nextInt(8) == 0 ? world.getBiome(blockPos3).getRandomFlower(random, blockPos3) : blockState2;
-                if (blockState3.canSurvive(world, blockPos3)) {
-                    world.setBlockState(blockPos3, blockState3, 3);
-                }
+                break;
             }
         }
     }

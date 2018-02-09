@@ -8,6 +8,7 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class PodzolBlock extends Block {
     public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
@@ -18,7 +19,9 @@ public class PodzolBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         if (direction != Direction.UP) {
             return blockState;
         }

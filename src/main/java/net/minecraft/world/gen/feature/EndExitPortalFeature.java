@@ -5,19 +5,25 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.WallTorchBlock;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class EndExitPortalFeature extends Feature {
+public class EndExitPortalFeature extends Feature<FeatureConfiguration> {
     public static final BlockPos PORTAL_POS = BlockPos.ORIGIN;
-    public static final BlockPos CORNER_POS = new BlockPos(PORTAL_POS.getX() - 4 & -16, 0, PORTAL_POS.getZ() - 4 & -16);
     private final boolean active;
 
     public EndExitPortalFeature(boolean bl) {
         this.active = bl;
     }
 
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
             new BlockPos(blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4),
             new BlockPos(blockPos.getX() + 4, blockPos.getY() + 32, blockPos.getZ() + 4)
@@ -26,30 +32,30 @@ public class EndExitPortalFeature extends Feature {
             if (d <= 3.5) {
                 if (mutable.getY() < blockPos.getY()) {
                     if (d <= 2.5) {
-                        this.setBlockState(world, mutable, Blocks.BEDROCK.defaultState());
+                        this.setBlockState(worldAccess, mutable, Blocks.BEDROCK.defaultState());
                     } else if (mutable.getY() < blockPos.getY()) {
-                        this.setBlockState(world, mutable, Blocks.END_STONE.defaultState());
+                        this.setBlockState(worldAccess, mutable, Blocks.END_STONE.defaultState());
                     }
                 } else if (mutable.getY() > blockPos.getY()) {
-                    this.setBlockState(world, mutable, Blocks.AIR.defaultState());
+                    this.setBlockState(worldAccess, mutable, Blocks.AIR.defaultState());
                 } else if (d > 2.5) {
-                    this.setBlockState(world, mutable, Blocks.BEDROCK.defaultState());
+                    this.setBlockState(worldAccess, mutable, Blocks.BEDROCK.defaultState());
                 } else if (this.active) {
-                    this.setBlockState(world, new BlockPos(mutable), Blocks.END_PORTAL.defaultState());
+                    this.setBlockState(worldAccess, new BlockPos(mutable), Blocks.END_PORTAL.defaultState());
                 } else {
-                    this.setBlockState(world, new BlockPos(mutable), Blocks.AIR.defaultState());
+                    this.setBlockState(worldAccess, new BlockPos(mutable), Blocks.AIR.defaultState());
                 }
             }
         }
 
         for (int i = 0; i < 4; i++) {
-            this.setBlockState(world, blockPos.up(i), Blocks.BEDROCK.defaultState());
+            this.setBlockState(worldAccess, blockPos.up(i), Blocks.BEDROCK.defaultState());
         }
 
         BlockPos blockPos2 = blockPos.up(2);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            this.setBlockState(world, blockPos2.offset(direction), Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, direction));
+            this.setBlockState(worldAccess, blockPos2.offset(direction), Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, direction));
         }
 
         return true;

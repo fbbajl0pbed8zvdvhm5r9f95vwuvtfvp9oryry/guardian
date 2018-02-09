@@ -57,6 +57,7 @@ public class BlockStateParser {
     @Nullable
     private NbtCompound nbt;
     private Identifier tag = new Identifier("");
+    private int cursor;
     private Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions = NO_SUGGESTIONS;
 
     public BlockStateParser(StringReader stringReader, boolean bl) {
@@ -85,7 +86,6 @@ public class BlockStateParser {
         this.suggestions = this::suggestBlockIdOrTag;
         if (this.reader.canRead() && this.reader.peek() == '#') {
             this.parseTag();
-            this.suggestions = this::m_3874747;
             if (this.reader.canRead() && this.reader.peek() == '[') {
                 this.parseVagueProperties();
                 this.suggestions = this::suggestNbtStart;
@@ -243,35 +243,8 @@ public class BlockStateParser {
         return suggestionsBuilder.buildFuture();
     }
 
-    private CompletableFuture<Suggestions> m_3874747(SuggestionsBuilder suggestionsBuilder) {
-        if (suggestionsBuilder.getRemaining().isEmpty()) {
-            boolean bl = false;
-            boolean bl2 = false;
-            if (this.tag != null && !this.tag.getPath().isEmpty()) {
-                Tag<Block> tag = BlockTags.getAll().get(this.tag);
-                if (tag != null) {
-                    for (Block block : tag.values()) {
-                        if (!block.stateDefinition().properties().isEmpty()) {
-                            bl = true;
-                        }
-
-                        if (block.hasBlockEntity()) {
-                            bl2 = true;
-                        }
-                    }
-                }
-            }
-
-            if (bl) {
-                suggestionsBuilder.suggest(String.valueOf('['));
-            }
-
-            if (bl2) {
-                suggestionsBuilder.suggest(String.valueOf('{'));
-            }
-        }
-
-        return suggestionsBuilder.buildFuture();
+    private CompletableFuture<Suggestions> suggestTag(SuggestionsBuilder suggestionsBuilder) {
+        return SuggestionProvider.suggestResource(BlockTags.getAll().getKeys(), suggestionsBuilder.createOffset(this.cursor));
     }
 
     private CompletableFuture<Suggestions> suggestBlockIdOrTag(SuggestionsBuilder suggestionsBuilder) {
@@ -279,7 +252,8 @@ public class BlockStateParser {
             SuggestionProvider.suggestResource(BlockTags.getAll().getKeys(), suggestionsBuilder, String.valueOf('#'));
         }
 
-        return SuggestionProvider.suggestResource(Block.REGISTRY.m_0448370(), suggestionsBuilder);
+        SuggestionProvider.suggestResource(Block.REGISTRY.entrySet(), suggestionsBuilder);
+        return suggestionsBuilder.buildFuture();
     }
 
     public void parseBlock() throws CommandSyntaxException {
@@ -300,15 +274,19 @@ public class BlockStateParser {
             throw NO_TAGS_ALLOWED_EXCEPTION.create();
         }
 
+        this.suggestions = this::suggestTag;
         this.reader.expect('#');
+        this.cursor = this.reader.getCursor();
         this.tag = Identifier.parse(this.reader);
     }
 
     public void parseProperties() throws CommandSyntaxException {
         this.reader.skip();
         this.suggestions = this::suggestPropertyOrEnd;
+        this.reader.skipWhitespace();
 
         while (this.reader.canRead() && this.reader.peek() != ']') {
+            this.reader.skipWhitespace();
             int i = this.reader.getCursor();
             String string = this.reader.readString();
             Property<?> property = this.definition.getProperty(string);
@@ -322,16 +300,19 @@ public class BlockStateParser {
                 throw DUPLICATE_PROPERTY_EXCEPTION.createWithContext(this.reader, this.id.toString(), string);
             }
 
+            this.reader.skipWhitespace();
             this.suggestions = this::suggestPropertyValueSeparator;
             if (!this.reader.canRead() || this.reader.peek() != '=') {
                 throw NO_VALUE_EXCEPTION.createWithContext(this.reader, this.id.toString(), string);
             }
 
             this.reader.skip();
+            this.reader.skipWhitespace();
             this.suggestions = suggestionsBuilder -> suggestValues(suggestionsBuilder, property).buildFuture();
             int j = this.reader.getCursor();
             this.setValue(property, this.reader.readString(), j);
             this.suggestions = this::suggestNextPropertyOrEnd;
+            this.reader.skipWhitespace();
             if (this.reader.canRead()) {
                 if (this.reader.peek() != ',') {
                     if (this.reader.peek() != ']') {
@@ -356,8 +337,10 @@ public class BlockStateParser {
         this.reader.skip();
         this.suggestions = this::suggestVaguePropertyOrEnd;
         int i = -1;
+        this.reader.skipWhitespace();
 
         while (this.reader.canRead() && this.reader.peek() != ']') {
+            this.reader.skipWhitespace();
             int j = this.reader.getCursor();
             String string = this.reader.readString();
             if (this.vagueProperties.containsKey(string)) {
@@ -365,15 +348,19 @@ public class BlockStateParser {
                 throw DUPLICATE_PROPERTY_EXCEPTION.createWithContext(this.reader, this.id.toString(), string);
             }
 
+            this.reader.skipWhitespace();
             if (!this.reader.canRead() || this.reader.peek() != '=') {
+                this.reader.setCursor(j);
                 throw NO_VALUE_EXCEPTION.createWithContext(this.reader, this.id.toString(), string);
             }
 
             this.reader.skip();
+            this.reader.skipWhitespace();
             this.suggestions = suggestionsBuilder -> this.suggestVagueValue(suggestionsBuilder, string);
             i = this.reader.getCursor();
             String string2 = this.reader.readString();
             this.vagueProperties.put(string, string2);
+            this.reader.skipWhitespace();
             if (this.reader.canRead()) {
                 i = -1;
                 if (this.reader.peek() != ',') {
@@ -442,7 +429,7 @@ public class BlockStateParser {
     }
 
     public CompletableFuture<Suggestions> addSuggestions(SuggestionsBuilder suggestionsBuilder) {
-        return this.suggestions.apply(new SuggestionsBuilder(suggestionsBuilder.getInput(), suggestionsBuilder.getStart() + this.reader.getCursor()));
+        return this.suggestions.apply(suggestionsBuilder.createOffset(this.reader.getCursor()));
     }
 
     public Map<String, String> getVagueProperties() {

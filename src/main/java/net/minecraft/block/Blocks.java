@@ -535,6 +535,8 @@ public class Blocks {
     public static final Block GREEN_CONCRETE_POWDER;
     public static final Block RED_CONCRETE_POWDER;
     public static final Block BLACK_CONCRETE_POWDER;
+    public static final Block VOID_AIR;
+    public static final Block CAVE_AIR;
     public static final Block STRUCTURE_BLOCK;
 
     private static Block getOrThrow(String string) {
@@ -1080,6 +1082,8 @@ public class Blocks {
         GREEN_CONCRETE_POWDER = getOrThrow("green_concrete_powder");
         RED_CONCRETE_POWDER = getOrThrow("red_concrete_powder");
         BLACK_CONCRETE_POWDER = getOrThrow("black_concrete_powder");
+        VOID_AIR = getOrThrow("void_air");
+        CAVE_AIR = getOrThrow("cave_air");
         STRUCTURE_BLOCK = getOrThrow("structure_block");
         ALL.clear();
     }

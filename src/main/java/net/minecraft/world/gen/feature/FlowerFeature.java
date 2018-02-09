@@ -3,31 +3,34 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class FlowerFeature extends Feature {
-    private BlockState state;
+public abstract class FlowerFeature extends Feature<FeatureConfiguration> {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
+        BlockState blockState = this.pickFlower(random, blockPos);
+        int i = 0;
 
-    public FlowerFeature(BlockState blockState) {
-        this.set(blockState);
-    }
-
-    public void set(BlockState blockState) {
-        this.state = blockState;
-    }
-
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
-        for (int i = 0; i < 64; i++) {
+        for (int j = 0; j < 64; j++) {
             BlockPos blockPos2 = blockPos.add(
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
-            if (world.isAir(blockPos2) && (!world.dimension.hasCeiling() || blockPos2.getY() < 255) && this.state.canSurvive(world, blockPos2)) {
-                world.setBlockState(blockPos2, this.state, 2);
+            if (worldAccess.isAir(blockPos2) && blockPos2.getY() < 255 && blockState.canSurvive(worldAccess, blockPos2)) {
+                worldAccess.setBlockState(blockPos2, blockState, 2);
+                i++;
             }
         }
 
-        return true;
+        return i > 0;
     }
+
+    public abstract BlockState pickFlower(Random random, BlockPos blockPos);
 }
 

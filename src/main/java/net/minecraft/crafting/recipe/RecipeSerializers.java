@@ -52,6 +52,7 @@ public class RecipeSerializers {
     public static final RecipeSerializers.SimpleSerializer<ShulkerBoxColoringRecipe> SHULKER_BOX_COLORING = register(
         new RecipeSerializers.SimpleSerializer<>("crafting_special_shulkerboxcoloring", ShulkerBoxColoringRecipe::new)
     );
+    public static final RecipeSerializer<SmeltingRecipe> SMELTING = register(new SmeltingRecipe.Serializer());
 
     public static <S extends RecipeSerializer<T>, T extends Recipe> S register(S recipeSerializer) {
         if (BY_NAME.containsKey(recipeSerializer.getName())) {

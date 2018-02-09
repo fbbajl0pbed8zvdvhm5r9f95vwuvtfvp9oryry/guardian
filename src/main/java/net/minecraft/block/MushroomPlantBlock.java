@@ -5,11 +5,11 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.HugeBrownMushroomFeature;
-import net.minecraft.world.gen.feature.HugeRedMushroomFeature;
 
 public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.3F, 0.0, 0.3F, 0.7F, 0.4F, 0.7F);
@@ -19,7 +19,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPE;
     }
 
@@ -57,12 +57,12 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        BlockState blockState2 = world.getBlockState(blockPos2);
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
         return block != Blocks.MYCELIUM && block != Blocks.PODZOL
-            ? world.getActualLight(blockPos) < 13 && this.canBePlacedOn(blockState2, world, blockPos2)
+            ? worldView.getLight(blockPos, 0) < 13 && this.canBePlacedOn(blockState2, worldView, blockPos2)
             : true;
     }
 
@@ -70,12 +70,12 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
         world.removeBlock(blockPos);
         Feature feature = null;
         if (this == Blocks.BROWN_MUSHROOM) {
-            feature = new HugeBrownMushroomFeature(true);
+            feature = Feature.HUGE_BROWN_MUSHROOM;
         } else if (this == Blocks.RED_MUSHROOM) {
-            feature = new HugeRedMushroomFeature(true);
+            feature = Feature.HUGE_RED_MUSHROOM;
         }
 
-        if (feature != null && feature.place(world, random, blockPos)) {
+        if (feature != null && feature.place(world, world.getChunkSource().getGenerator(), random, blockPos, Configuration.NONE)) {
             return true;
         }
 
@@ -96,6 +96,11 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     @Override
     public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
         this.grow(world, blockPos, blockState, random);
+    }
+
+    @Override
+    public boolean needsPostProcessing(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return true;
     }
 }
 

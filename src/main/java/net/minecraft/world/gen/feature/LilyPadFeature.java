@@ -4,19 +4,36 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class LilyPadFeature extends Feature {
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
-        BlockState blockState = Blocks.LILY_PAD.defaultState();
+public class LilyPadFeature extends Feature<FeatureConfiguration> {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
+        BlockPos blockPos2 = blockPos;
+
+        while (blockPos2.getY() > 0) {
+            BlockPos blockPos3 = blockPos2.down();
+            if (!worldAccess.isAir(blockPos3)) {
+                break;
+            }
+
+            blockPos2 = blockPos3;
+        }
 
         for (int i = 0; i < 10; i++) {
-            BlockPos blockPos2 = blockPos.add(
+            BlockPos blockPos4 = blockPos.add(
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
-            if (world.isAir(blockPos2) && blockState.canSurvive(world, blockPos2)) {
-                world.setBlockState(blockPos2, blockState, 2);
+            BlockState blockState = Blocks.LILY_PAD.defaultState();
+            if (worldAccess.isAir(blockPos4) && blockState.canSurvive(worldAccess, blockPos4)) {
+                worldAccess.setBlockState(blockPos4, blockState, 2);
             }
         }
 

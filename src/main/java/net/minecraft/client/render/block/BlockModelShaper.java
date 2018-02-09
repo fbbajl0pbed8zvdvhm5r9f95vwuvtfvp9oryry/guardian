@@ -272,7 +272,9 @@ public class BlockModelShaper {
             Blocks.BROWN_BED,
             Blocks.GREEN_BED,
             Blocks.RED_BED,
-            Blocks.BLACK_BED
+            Blocks.BLACK_BED,
+            Blocks.VOID_AIR,
+            Blocks.CAVE_AIR
         );
         this.register(Blocks.OAK_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());
         this.register(Blocks.SPRUCE_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());

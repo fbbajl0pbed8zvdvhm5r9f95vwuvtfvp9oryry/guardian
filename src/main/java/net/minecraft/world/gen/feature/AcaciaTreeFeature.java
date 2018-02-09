@@ -8,9 +8,11 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class AcaciaTreeFeature extends AbstractTreeFeature {
+public class AcaciaTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
     private static final BlockState LOG = Blocks.ACACIA_LOG.defaultState();
     private static final BlockState LEAVES = Blocks.ACACIA_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
 
@@ -18,8 +20,13 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
         super(bl);
     }
 
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
         int i = random.nextInt(3) + random.nextInt(3) + 5;
         boolean bl = true;
         if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
@@ -39,7 +46,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                     for (int m = blockPos.getZ() - k; m <= blockPos.getZ() + k && bl; m++) {
                         if (j < 0 || j >= 256) {
                             bl = false;
-                        } else if (!this.canReplace(world.getBlockState(mutable.set(l, j, m)).getBlock())) {
+                        } else if (!this.canReplace(worldAccess.getBlockState(mutable.set(l, j, m)).getBlock())) {
                             bl = false;
                         }
                     }
@@ -50,9 +57,9 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block block = world.getBlockState(blockPos.down()).getBlock();
+            Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
             if ((block == Blocks.GRASS_BLOCK || Block.isDirt(block)) && blockPos.getY() < 256 - i - 1) {
-                this.placeDirt(world, blockPos.down());
+                this.placeDirt(worldAccess, blockPos.down());
                 Direction direction = Direction.Plane.HORIZONTAL.pick(random);
                 int n = i - random.nextInt(4) - 1;
                 int o = 3 - random.nextInt(3);
@@ -69,9 +76,9 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                     }
 
                     BlockPos blockPos2 = new BlockPos(p, t, q);
-                    BlockState blockState = world.getBlockState(blockPos2);
+                    BlockState blockState = worldAccess.getBlockState(blockPos2);
                     if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
-                        this.placeLog(world, blockPos2);
+                        this.placeLog(worldAccess, blockPos2);
                         r = t;
                     }
                 }
@@ -81,7 +88,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                 for (int u = -3; u <= 3; u++) {
                     for (int v = -3; v <= 3; v++) {
                         if (Math.abs(u) != 3 || Math.abs(v) != 3) {
-                            this.placeLeaves(world, blockPos3.add(u, 0, v));
+                            this.placeLeaves(worldAccess, blockPos3.add(u, 0, v));
                         }
                     }
                 }
@@ -90,14 +97,14 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
 
                 for (int w = -1; w <= 1; w++) {
                     for (int x = -1; x <= 1; x++) {
-                        this.placeLeaves(world, blockPos3.add(w, 0, x));
+                        this.placeLeaves(worldAccess, blockPos3.add(w, 0, x));
                     }
                 }
 
-                this.placeLeaves(world, blockPos3.east(2));
-                this.placeLeaves(world, blockPos3.west(2));
-                this.placeLeaves(world, blockPos3.south(2));
-                this.placeLeaves(world, blockPos3.north(2));
+                this.placeLeaves(worldAccess, blockPos3.east(2));
+                this.placeLeaves(worldAccess, blockPos3.west(2));
+                this.placeLeaves(worldAccess, blockPos3.south(2));
+                this.placeLeaves(worldAccess, blockPos3.north(2));
                 p = blockPos.getX();
                 q = blockPos.getZ();
                 Direction direction2 = Direction.Plane.HORIZONTAL.pick(random);
@@ -112,9 +119,9 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                             p += direction2.getOffsetX();
                             q += direction2.getOffsetZ();
                             BlockPos blockPos4 = new BlockPos(p, bb, q);
-                            BlockState blockState2 = world.getBlockState(blockPos4);
+                            BlockState blockState2 = worldAccess.getBlockState(blockPos4);
                             if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES) {
-                                this.placeLog(world, blockPos4);
+                                this.placeLog(worldAccess, blockPos4);
                                 r = bb;
                             }
                         }
@@ -128,7 +135,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                         for (int cb = -2; cb <= 2; cb++) {
                             for (int db = -2; db <= 2; db++) {
                                 if (Math.abs(cb) != 2 || Math.abs(db) != 2) {
-                                    this.placeLeaves(world, blockPos5.add(cb, 0, db));
+                                    this.placeLeaves(worldAccess, blockPos5.add(cb, 0, db));
                                 }
                             }
                         }
@@ -137,7 +144,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
 
                         for (int eb = -1; eb <= 1; eb++) {
                             for (int fb = -1; fb <= 1; fb++) {
-                                this.placeLeaves(world, blockPos5.add(eb, 0, fb));
+                                this.placeLeaves(worldAccess, blockPos5.add(eb, 0, fb));
                             }
                         }
                     }
@@ -152,14 +159,14 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
         }
     }
 
-    private void placeLog(World world, BlockPos blockPos) {
-        this.setBlockState(world, blockPos, LOG);
+    private void placeLog(WorldAccess worldAccess, BlockPos blockPos) {
+        this.setBlockState(worldAccess, blockPos, LOG);
     }
 
-    private void placeLeaves(World world, BlockPos blockPos) {
-        BlockState blockState = world.getBlockState(blockPos);
+    private void placeLeaves(WorldAccess worldAccess, BlockPos blockPos) {
+        BlockState blockState = worldAccess.getBlockState(blockPos);
         if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
-            this.setBlockState(world, blockPos, LEAVES);
+            this.setBlockState(worldAccess, blockPos, LEAVES);
         }
     }
 }

@@ -259,7 +259,7 @@ public class ClientWorld extends World {
             BlockState blockState = worldChunk.getBlockState(blockPos);
             l += i;
             m += j;
-            if (blockState.isAir() && this.getActualLight(blockPos) <= this.random.nextInt(8) && this.getLight(LightType.SKY, blockPos) <= 0) {
+            if (blockState.isAir() && this.getLight(blockPos, 0) <= this.random.nextInt(8) && this.getLight(LightType.SKY, blockPos) <= 0) {
                 double d = this.minecraft.player.squaredDistanceTo(l + 0.5, n + 0.5, m + 0.5);
                 if (this.minecraft.player != null && d > 4.0 && d < 256.0) {
                     this.playSound(

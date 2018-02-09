@@ -6,9 +6,10 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.gen.Configuration;
 
-public abstract class GiantTreeFeature extends AbstractTreeFeature {
+public abstract class GiantTreeFeature<T extends Configuration> extends AbstractTreeFeature<T> {
     protected final int baseHeight;
     protected final BlockState log;
     protected final BlockState leaves;
@@ -31,7 +32,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
         return i;
     }
 
-    private boolean canGrow(World world, BlockPos blockPos, int i) {
+    private boolean canGrow(WorldAccess worldAccess, BlockPos blockPos, int i) {
         boolean bl = true;
         if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
             for (int j = 0; j <= 1 + i; j++) {
@@ -44,7 +45,9 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
 
                 for (int l = -k; l <= k && bl; l++) {
                     for (int m = -k; m <= k && bl; m++) {
-                        if (blockPos.getY() + j < 0 || blockPos.getY() + j >= 256 || !this.canReplace(world.getBlockState(blockPos.add(l, j, m)).getBlock())) {
+                        if (blockPos.getY() + j < 0
+                            || blockPos.getY() + j >= 256
+                            || !this.canReplace(worldAccess.getBlockState(blockPos.add(l, j, m)).getBlock())) {
                             bl = false;
                         }
                     }
@@ -57,25 +60,25 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
         }
     }
 
-    private boolean checkAndPlaceDirtUnderneath(BlockPos blockPos, World world) {
+    private boolean checkAndPlaceDirtUnderneath(WorldAccess worldAccess, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        Block block = world.getBlockState(blockPos2).getBlock();
+        Block block = worldAccess.getBlockState(blockPos2).getBlock();
         if ((block == Blocks.GRASS_BLOCK || Block.isDirt(block)) && blockPos.getY() >= 2) {
-            this.placeDirt(world, blockPos2);
-            this.placeDirt(world, blockPos2.east());
-            this.placeDirt(world, blockPos2.south());
-            this.placeDirt(world, blockPos2.south().east());
+            this.placeDirt(worldAccess, blockPos2);
+            this.placeDirt(worldAccess, blockPos2.east());
+            this.placeDirt(worldAccess, blockPos2.south());
+            this.placeDirt(worldAccess, blockPos2.south().east());
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean canGrow(World world, Random random, BlockPos blockPos, int i) {
-        return this.canGrow(world, blockPos, i) && this.checkAndPlaceDirtUnderneath(blockPos, world);
+    protected boolean canGrow(WorldAccess worldAccess, Random random, BlockPos blockPos, int i) {
+        return this.canGrow(worldAccess, blockPos, i) && this.checkAndPlaceDirtUnderneath(worldAccess, blockPos);
     }
 
-    protected void placeLeavesRingStrict(World world, BlockPos blockPos, int i) {
+    protected void placeLeavesRingStrict(WorldAccess worldAccess, BlockPos blockPos, int i) {
         int j = i * i;
 
         for (int k = -i; k <= i + 1; k++) {
@@ -84,25 +87,25 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
                 int n = l - 1;
                 if (k * k + l * l <= j || m * m + n * n <= j || k * k + n * n <= j || m * m + l * l <= j) {
                     BlockPos blockPos2 = blockPos.add(k, 0, l);
-                    BlockState blockState = world.getBlockState(blockPos2);
+                    BlockState blockState = worldAccess.getBlockState(blockPos2);
                     if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
-                        this.setBlockState(world, blockPos2, this.leaves);
+                        this.setBlockState(worldAccess, blockPos2, this.leaves);
                     }
                 }
             }
         }
     }
 
-    protected void placeLeavesRing(World world, BlockPos blockPos, int i) {
+    protected void placeLeavesRing(WorldAccess worldAccess, BlockPos blockPos, int i) {
         int j = i * i;
 
         for (int k = -i; k <= i; k++) {
             for (int l = -i; l <= i; l++) {
                 if (k * k + l * l <= j) {
                     BlockPos blockPos2 = blockPos.add(k, 0, l);
-                    BlockState blockState = world.getBlockState(blockPos2);
+                    BlockState blockState = worldAccess.getBlockState(blockPos2);
                     if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
-                        this.setBlockState(world, blockPos2, this.leaves);
+                        this.setBlockState(worldAccess, blockPos2, this.leaves);
                     }
                 }
             }

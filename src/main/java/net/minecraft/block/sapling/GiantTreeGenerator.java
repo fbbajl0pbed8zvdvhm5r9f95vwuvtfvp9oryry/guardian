@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 
 public abstract class GiantTreeGenerator extends TreeGenerator {
@@ -37,7 +38,7 @@ public abstract class GiantTreeGenerator extends TreeGenerator {
         world.setBlockState(blockPos.add(i + 1, 0, j), blockState2, 4);
         world.setBlockState(blockPos.add(i, 0, j + 1), blockState2, 4);
         world.setBlockState(blockPos.add(i + 1, 0, j + 1), blockState2, 4);
-        if (abstractTreeFeature.place(world, random, blockPos.add(i, 0, j))) {
+        if (abstractTreeFeature.place(world, world.getChunkSource().getGenerator(), random, blockPos.add(i, 0, j), Configuration.NONE)) {
             return true;
         }
 

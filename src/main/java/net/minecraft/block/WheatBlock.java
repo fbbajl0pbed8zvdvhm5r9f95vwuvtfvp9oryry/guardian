@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -33,7 +34,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPES[blockState.get(this.getAgeProperty())];
     }
 
@@ -65,7 +66,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         super.tick(blockState, world, blockPos, random);
-        if (world.getRawBrightness(blockPos.up()) >= 9) {
+        if (world.getLight(blockPos.up(), 0) >= 9) {
             int i = this.getAge(blockState);
             if (i < this.getMaxAge()) {
                 float f = getGrowthSpeed(this, world, blockPos);
@@ -135,8 +136,8 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        return (world.getActualLight(blockPos) >= 8 || world.hasSkyAccess(blockPos)) && super.canBePlaced(blockState, world, blockPos);
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return (worldView.getLight(blockPos, 0) >= 8 || worldView.hasSkyAccess(blockPos)) && super.canBePlaced(blockState, worldView, blockPos);
     }
 
     protected ItemLike getSeedItem() {

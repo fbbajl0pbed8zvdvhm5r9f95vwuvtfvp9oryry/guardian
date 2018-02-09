@@ -5,6 +5,8 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class ConcretePowderBlock extends FallingBlock {
     private final BlockState concrete;
@@ -30,14 +32,14 @@ public class ConcretePowderBlock extends FallingBlock {
             : this.concrete;
     }
 
-    private static boolean isNextToLiquid(World world, BlockPos blockPos) {
+    private static boolean isNextToLiquid(WorldView worldView, BlockPos blockPos) {
         boolean bl = false;
         BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
 
         for (Direction direction : Direction.values()) {
             if (direction != Direction.DOWN) {
                 mutable.set(blockPos).move(direction);
-                if (world.getBlockState(mutable).getMaterial().isLiquid()) {
+                if (worldView.getBlockState(mutable).getMaterial().isLiquid()) {
                     bl = true;
                     break;
                 }
@@ -48,8 +50,10 @@ public class ConcretePowderBlock extends FallingBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return isNextToLiquid(world, blockPos) ? this.concrete : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return isNextToLiquid(worldAccess, blockPos) ? this.concrete : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 }
 

@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.cache.LoadingCache;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.pattern.BlockPattern;
@@ -21,7 +22,9 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class PortalBlock extends Block {
@@ -35,7 +38,7 @@ public class PortalBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         switch ((Direction.Axis)blockState.get(AXIS)) {
             case Z:
                 return SHAPE_Z;
@@ -70,32 +73,39 @@ public class PortalBlock extends Block {
     }
 
     public boolean create(World world, BlockPos blockPos) {
-        PortalBlock.PortalBuilder portalBuilder = new PortalBlock.PortalBuilder(world, blockPos, Direction.Axis.X);
-        if (portalBuilder.isValid() && portalBuilder.foundPortalBlocks == 0) {
+        PortalBlock.PortalBuilder portalBuilder = this.createBuilder(world, blockPos);
+        if (portalBuilder != null) {
             portalBuilder.build();
             return true;
         } else {
-            PortalBlock.PortalBuilder portalBuilder2 = new PortalBlock.PortalBuilder(world, blockPos, Direction.Axis.Z);
-            if (portalBuilder2.isValid() && portalBuilder2.foundPortalBlocks == 0) {
-                portalBuilder2.build();
-                return true;
-            } else {
-                return false;
-            }
+            return false;
         }
     }
 
+    @Nullable
+    public PortalBlock.PortalBuilder createBuilder(World world, BlockPos blockPos) {
+        PortalBlock.PortalBuilder portalBuilder = new PortalBlock.PortalBuilder(world, blockPos, Direction.Axis.X);
+        if (portalBuilder.isValid() && portalBuilder.foundPortalBlocks == 0) {
+            return portalBuilder;
+        }
+
+        PortalBlock.PortalBuilder portalBuilder2 = new PortalBlock.PortalBuilder(world, blockPos, Direction.Axis.Z);
+        return portalBuilder2.isValid() && portalBuilder2.foundPortalBlocks == 0 ? portalBuilder2 : null;
+    }
+
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         Direction.Axis axis = direction.getAxis();
         if (blockState2.getBlock() != this && !axis.isHorizontal() || blockState.get(AXIS) == axis) {
-            PortalBlock.PortalBuilder portalBuilder = new PortalBlock.PortalBuilder(world, blockPos, axis);
+            PortalBlock.PortalBuilder portalBuilder = new PortalBlock.PortalBuilder(worldAccess, blockPos, axis);
             if (!portalBuilder.isValid() || !portalBuilder.hasAllPortalBlocks()) {
                 return Blocks.AIR.defaultState();
             }
         }
 
-        return super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
@@ -242,7 +252,7 @@ public class PortalBlock extends Block {
     }
 
     public static class PortalBuilder {
-        private final World world;
+        private final WorldAccess world;
         private final Direction.Axis axis;
         private final Direction right;
         private final Direction left;
@@ -251,8 +261,8 @@ public class PortalBlock extends Block {
         private int height;
         private int width;
 
-        public PortalBuilder(World world, BlockPos blockPos, Direction.Axis axis) {
-            this.world = world;
+        public PortalBuilder(WorldAccess worldAccess, BlockPos blockPos, Direction.Axis axis) {
+            this.world = worldAccess;
             this.axis = axis;
             if (axis == Direction.Axis.X) {
                 this.left = Direction.EAST;
@@ -264,7 +274,7 @@ public class PortalBlock extends Block {
 
             BlockPos blockPos2 = blockPos;
 
-            while (blockPos.getY() > blockPos2.getY() - 21 && blockPos.getY() > 0 && this.canBeReplacedByPortal(world.getBlockState(blockPos.down()))) {
+            while (blockPos.getY() > blockPos2.getY() - 21 && blockPos.getY() > 0 && this.canBeReplacedByPortal(worldAccess.getBlockState(blockPos.down()))) {
                 blockPos = blockPos.down();
             }
 

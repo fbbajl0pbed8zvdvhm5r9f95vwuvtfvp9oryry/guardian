@@ -12,6 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeCollection;
 import net.minecraft.client.crafting.ClientRecipeBook;
+import net.minecraft.client.crafting.RecipeBookGroup;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
@@ -26,64 +27,56 @@ import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.search.SearchRegistry;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
-import net.minecraft.crafting.recipe.ShapedRecipe;
-import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.slot.InventorySlot;
-import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_1765696;
 
 @Environment(EnvType.CLIENT)
-public class RecipeBookGui extends GuiElement implements GuiEventListener, RecipeShownListener {
+public class RecipeBookGui extends GuiElement implements GuiEventListener, RecipeShownListener, C_1765696<Ingredient> {
     protected static final Identifier RECIPE_BOOK_LOCATION = new Identifier("textures/gui/recipe_book.png");
     private int offset;
     private int width;
     private int height;
-    private final GhostRecipe ghostRecipe = new GhostRecipe();
-    private final List<RecipeBookTabButton> tabButtons = Lists.newArrayList(
-        new RecipeBookTabButton(0, CreativeModeTab.SEARCH),
-        new RecipeBookTabButton(0, CreativeModeTab.TOOLS),
-        new RecipeBookTabButton(0, CreativeModeTab.BUILDING_BLOCKS),
-        new RecipeBookTabButton(0, CreativeModeTab.MISC),
-        new RecipeBookTabButton(0, CreativeModeTab.REDSTONE)
-    );
+    protected final GhostRecipe ghostRecipe = new GhostRecipe();
+    private List<RecipeBookTabButton> tabButtons = Lists.newArrayList();
     private RecipeBookTabButton selectedTabButton;
     private ToggleButton filterButton;
-    private CraftingInventory inventory;
-    private Minecraft minecraft;
+    protected AbstractRecipeMenu menu;
+    protected Minecraft minecraft;
     private TextFieldWidget searchField;
     private String prevSearch = "";
-    private ClientRecipeBook recipeBook;
-    private final RecipeBookPage page = new RecipeBookPage();
-    private final StackedContents contents = new StackedContents();
+    protected ClientRecipeBook recipeBook;
+    protected final RecipeBookPage page = new RecipeBookPage();
+    protected final StackedContents contents = new StackedContents();
     private int inventoryChangedCount;
     private boolean f_8548267;
 
-    public void init(int i, int j, Minecraft minecraft, boolean bl, CraftingInventory craftingInventory) {
+    public void init(int i, int j, Minecraft minecraft, boolean bl, AbstractRecipeMenu abstractRecipeMenu) {
         this.minecraft = minecraft;
         this.width = i;
         this.height = j;
-        this.inventory = craftingInventory;
+        this.menu = abstractRecipeMenu;
+        this.menu = abstractRecipeMenu;
         this.recipeBook = minecraft.player.getRecipeBook();
         this.inventoryChangedCount = minecraft.player.inventory.getChangedCount();
-        this.selectedTabButton = this.tabButtons.get(0);
-        this.selectedTabButton.setToggled(true);
         if (this.isGuiOpen()) {
-            this.initGui(bl, craftingInventory);
+            this.initGui(bl);
         }
 
         minecraft.keyboardHandler.setSendRepeatsToGui(true);
     }
 
-    public void initGui(boolean bl, CraftingInventory craftingInventory) {
+    public void initGui(boolean bl) {
         this.offset = bl ? 0 : 86;
         int i = (this.width - 147) / 2 - this.offset;
         int j = (this.height - 166) / 2;
         this.contents.clear();
-        this.minecraft.player.inventory.fill(this.contents, false);
-        craftingInventory.fill(this.contents);
+        this.minecraft.player.inventory.fill(this.contents);
+        this.menu.populateRecipeFinder(this.contents);
         this.searchField = new TextFieldWidget(0, this.minecraft.textRenderer, i + 25, j + 14, 80, this.minecraft.textRenderer.fontHeight + 5);
         this.searchField.setMaxLength(50);
         this.searchField.setHasBorder(false);
@@ -91,10 +84,22 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.searchField.setEditableColor(16777215);
         this.page.init(this.minecraft, i, j);
         this.page.addListener(this);
-        this.filterButton = new ToggleButton(0, i + 110, j + 12, 26, 16, this.recipeBook.isFilteringCraftable());
+        this.filterButton = new ToggleButton(0, i + 110, j + 12, 26, 16, this.isFilteringCraftable());
         this.filterButton.setTexture(152, 41, 28, 18, RECIPE_BOOK_LOCATION);
+        this.tabButtons.clear();
+
+        for (RecipeBookGroup recipeBookGroup : ClientRecipeBook.getTabs(this.menu)) {
+            this.tabButtons.add(new RecipeBookTabButton(0, recipeBookGroup));
+        }
+
+        this.selectedTabButton = this.tabButtons.get(0);
+        this.selectedTabButton.setToggled(true);
         this.updateCollections(false);
         this.updateTabs();
+    }
+
+    protected boolean isFilteringCraftable() {
+        return this.recipeBook.isFilteringCraftable();
     }
 
     public void removed() {
@@ -120,7 +125,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         return this.recipeBook.isGuiOpen();
     }
 
-    private void setGuiOpen(boolean bl) {
+    protected void setGuiOpen(boolean bl) {
         this.recipeBook.setGuiOpen(bl);
         if (!bl) {
             this.page.setInvisible();
@@ -142,7 +147,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         List<RecipeCollection> list = this.recipeBook.getResultsForGroup(this.selectedTabButton.getTab());
         list.forEach(
             recipeCollection -> recipeCollection.updateCraftableAndFittingRecipes(
-                this.contents, this.inventory.getWidth(), this.inventory.getHeight(), this.recipeBook
+                this.contents, this.menu.getCraftingWidth(), this.menu.getCraftingHeight(), this.recipeBook
             )
         );
         List<RecipeCollection> list2 = Lists.newArrayList(list);
@@ -156,7 +161,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
             list2.removeIf(recipeCollection -> !objectSet.contains(recipeCollection));
         }
 
-        if (this.recipeBook.isFilteringCraftable()) {
+        if (this.isFilteringCraftable()) {
             list2.removeIf(recipeCollection -> !recipeCollection.hasCraftableRecipes());
         }
 
@@ -170,8 +175,8 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         int l = 0;
 
         for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-            CreativeModeTab creativeModeTab = recipeBookTabButton.getTab();
-            if (creativeModeTab == CreativeModeTab.SEARCH) {
+            RecipeBookGroup recipeBookGroup = recipeBookTabButton.getTab();
+            if (recipeBookGroup == RecipeBookGroup.SEARCH || recipeBookGroup == RecipeBookGroup.FURNACE_SEARCH) {
                 recipeBookTabButton.visible = true;
                 recipeBookTabButton.setPosition(i, j + 27 * l++);
             } else if (recipeBookTabButton.updateVisibility(this.recipeBook)) {
@@ -192,8 +197,8 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
 
     private void updateContents() {
         this.contents.clear();
-        this.minecraft.player.inventory.fill(this.contents, false);
-        this.inventory.fill(this.contents);
+        this.minecraft.player.inventory.fill(this.contents);
+        this.menu.populateRecipeFinder(this.contents);
         this.updateCollections(false);
     }
 
@@ -281,8 +286,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
                 }
 
                 if (this.filterButton.mouseClicked(d, e, i)) {
-                    boolean bl = !this.recipeBook.isFilteringCraftable();
-                    this.recipeBook.setFilteringCraftable(bl);
+                    boolean bl = this.m_0537214();
                     this.filterButton.setToggled(bl);
                     this.sendUpdate();
                     this.updateCollections(false);
@@ -309,6 +313,12 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         }
     }
 
+    protected boolean m_0537214() {
+        boolean bl = !this.isFilteringCraftable();
+        this.recipeBook.setFilteringCraftable(bl);
+        return bl;
+    }
+
     public boolean hasClickedOutside(double d, double e, int i, int j, int k, int l, int m) {
         if (!this.isGuiOpen()) {
             return true;
@@ -316,7 +326,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
 
         boolean bl = d < i || e < j || d >= i + k || e >= j + l;
         boolean bl2 = i - 147 < d && d < i && j < e && e < j + l;
-        return bl && !bl2 && !this.selectedTabButton.mouseClicked(d, e, m);
+        return bl && !bl2 && !this.selectedTabButton.isHovered();
     }
 
     @Override
@@ -407,36 +417,32 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         ItemStack itemStack = recipe.getResult();
         this.ghostRecipe.setRecipe(recipe);
         this.ghostRecipe.addIngredient(Ingredient.of(itemStack), list.get(0).x, list.get(0).y);
-        int i = this.inventory.getWidth();
-        int j = this.inventory.getHeight();
-        int k = recipe instanceof ShapedRecipe ? ((ShapedRecipe)recipe).getWidth() : i;
-        int l = 1;
-        Iterator<Ingredient> iterator = recipe.getIngredients().iterator();
+        this.m_6640065(
+            this.menu.getCraftingWidth(), this.menu.getCraftingHeight(), this.menu.getCraftingResultSlotIndex(), recipe, recipe.getIngredients().iterator(), 0
+        );
+    }
 
-        for (int m = 0; m < j; m++) {
-            for (int n = 0; n < k; n++) {
-                if (!iterator.hasNext()) {
-                    return;
-                }
-
-                Ingredient ingredient = iterator.next();
-                if (ingredient != Ingredient.EMPTY) {
-                    InventorySlot inventorySlot = list.get(l);
-                    this.ghostRecipe.addIngredient(ingredient, inventorySlot.x, inventorySlot.y);
-                }
-
-                l++;
-            }
-
-            if (k < i) {
-                l += i - k;
-            }
+    @Override
+    public void m_6235940(Iterator<Ingredient> iterator, int i, int j, int k, int l) {
+        Ingredient ingredient = iterator.next();
+        if (ingredient != Ingredient.EMPTY) {
+            InventorySlot inventorySlot = this.menu.slots.get(i);
+            this.ghostRecipe.addIngredient(ingredient, inventorySlot.x, inventorySlot.y);
         }
     }
 
-    private void sendUpdate() {
+    protected void sendUpdate() {
         if (this.minecraft.getNetworkHandler() != null) {
-            this.minecraft.getNetworkHandler().sendPacket(new RecipeBookUpdateC2SPacket(this.isGuiOpen(), this.recipeBook.isFilteringCraftable()));
+            this.minecraft
+                .getNetworkHandler()
+                .sendPacket(
+                    new RecipeBookUpdateC2SPacket(
+                        this.recipeBook.isGuiOpen(),
+                        this.recipeBook.isFilteringCraftable(),
+                        this.recipeBook.isFurnaceGuiOpen(),
+                        this.recipeBook.isFurnaceFilteringCraftable()
+                    )
+                );
         }
     }
 }

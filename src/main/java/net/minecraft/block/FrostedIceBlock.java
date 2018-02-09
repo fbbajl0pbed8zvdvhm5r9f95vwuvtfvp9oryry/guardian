@@ -8,8 +8,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockLightView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class FrostedIceBlock extends IceBlock {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
@@ -53,7 +53,7 @@ public class FrostedIceBlock extends IceBlock {
         }
     }
 
-    private boolean hasFewerNeighborsThan(WorldView worldView, BlockPos blockPos) {
+    private boolean hasFewerNeighborsThan(BlockLightView blockLightView, BlockPos blockPos) {
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         try {
@@ -61,7 +61,7 @@ public class FrostedIceBlock extends IceBlock {
 
             for (Direction direction : Direction.values()) {
                 pooledMutable.set(blockPos).move(direction);
-                if (worldView.getBlockState(pooledMutable).getBlock() == this && ++i >= 4) {
+                if (blockLightView.getBlockState(pooledMutable).getBlock() == this && ++i >= 4) {
                     return false;
                 }
             }

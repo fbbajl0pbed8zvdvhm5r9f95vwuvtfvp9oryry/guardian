@@ -2,78 +2,81 @@ package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.biome.IntCache;
+import net.minecraft.world.biome.context.Context;
+import net.minecraft.world.biome.layer.traits.C0Transformer;
 import net.minecraft.world.gen.WorldGeneratorType;
-import net.minecraft.world.gen.chunk.OverworldGeneratorOptions;
+import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 
-public class BiomeInitLayer extends Layer {
-    private Biome[] warmBiomes = new Biome[]{Biomes.DESERT, Biomes.DESERT, Biomes.DESERT, Biomes.SAVANNA, Biomes.SAVANNA, Biomes.PLAINS};
-    private final Biome[] temperateBiomes = new Biome[]{
-        Biomes.FOREST, Biomes.ROOFED_FOREST, Biomes.EXTREME_HILLS, Biomes.PLAINS, Biomes.BIRCH_FOREST, Biomes.SWAMPLAND
-    };
-    private final Biome[] coolBiomes = new Biome[]{Biomes.FOREST, Biomes.EXTREME_HILLS, Biomes.TAIGA, Biomes.PLAINS};
-    private final Biome[] snowyBiomes = new Biome[]{Biomes.ICE_FLATS, Biomes.ICE_FLATS, Biomes.ICE_FLATS, Biomes.TAIGA_COLD};
-    private final OverworldGeneratorOptions options;
+public class BiomeInitLayer implements C0Transformer {
+    private static final int BIRCH_FOREST = Biome.getId(Biomes.BIRCH_FOREST);
+    private static final int DESERT = Biome.getId(Biomes.DESERT);
+    private static final int EXTREME_HILLS = Biome.getId(Biomes.EXTREME_HILLS);
+    private static final int FOREST = Biome.getId(Biomes.FOREST);
+    private static final int ICE_FLATS = Biome.getId(Biomes.ICE_FLATS);
+    private static final int JUNGLE = Biome.getId(Biomes.JUNGLE);
+    private static final int MESA_CLEAR_ROCK = Biome.getId(Biomes.MESA_CLEAR_ROCK);
+    private static final int MESA_ROCK = Biome.getId(Biomes.MESA_ROCK);
+    private static final int MUSHROOM_ISLAND = Biome.getId(Biomes.MUSHROOM_ISLAND);
+    private static final int PLAINS = Biome.getId(Biomes.PLAINS);
+    private static final int REDWOOD_TAIGA = Biome.getId(Biomes.REDWOOD_TAIGA);
+    private static final int ROOFED_FOREST = Biome.getId(Biomes.ROOFED_FOREST);
+    private static final int SAVANNA = Biome.getId(Biomes.SAVANNA);
+    private static final int SWAMPLAND = Biome.getId(Biomes.SWAMPLAND);
+    private static final int TAIGA = Biome.getId(Biomes.TAIGA);
+    private static final int TAIGA_COLD = Biome.getId(Biomes.TAIGA_COLD);
+    private static final int[] LEGACY_WARM_BIOMES = new int[]{DESERT, FOREST, EXTREME_HILLS, SWAMPLAND, PLAINS, TAIGA};
+    private static final int[] WARM_BIOMES = new int[]{DESERT, DESERT, DESERT, SAVANNA, SAVANNA, PLAINS};
+    private static final int[] MEDIUM_BIOMES = new int[]{FOREST, ROOFED_FOREST, EXTREME_HILLS, PLAINS, BIRCH_FOREST, SWAMPLAND};
+    private static final int[] COLD_BIOMES = new int[]{FOREST, EXTREME_HILLS, TAIGA, PLAINS};
+    private static final int[] ICE_BIOMES = new int[]{ICE_FLATS, ICE_FLATS, ICE_FLATS, TAIGA_COLD};
+    private final OverworldGeneratorSettings generatorSettings;
+    private int[] warmBiomes = WARM_BIOMES;
 
-    public BiomeInitLayer(long l, Layer layer, WorldGeneratorType worldGeneratorType, OverworldGeneratorOptions overworldGeneratorOptions) {
-        super(l);
-        this.parent = layer;
+    public BiomeInitLayer(WorldGeneratorType worldGeneratorType, OverworldGeneratorSettings overworldGeneratorSettings) {
         if (worldGeneratorType == WorldGeneratorType.DEFAULT_1_1) {
-            this.warmBiomes = new Biome[]{Biomes.DESERT, Biomes.FOREST, Biomes.EXTREME_HILLS, Biomes.SWAMPLAND, Biomes.PLAINS, Biomes.TAIGA};
-            this.options = null;
+            this.warmBiomes = LEGACY_WARM_BIOMES;
+            this.generatorSettings = null;
         } else {
-            this.options = overworldGeneratorOptions;
+            this.generatorSettings = overworldGeneratorSettings;
         }
     }
 
     @Override
-    public int[] getArea(int i, int j, int k, int l) {
-        int[] is = this.parent.getArea(i, j, k, l);
-        int[] js = IntCache.push(k * l);
-
-        for (int m = 0; m < l; m++) {
-            for (int n = 0; n < k; n++) {
-                this.setChunkSeed(n + i, m + j);
-                int o = is[n + m * k];
-                int p = (o & 3840) >> 8;
-                o &= -3841;
-                if (this.options != null && this.options.fixedBiome >= 0) {
-                    js[n + m * k] = this.options.fixedBiome;
-                } else if (isOcean(o)) {
-                    js[n + m * k] = o;
-                } else if (o == Biome.getId(Biomes.MUSHROOM_ISLAND)) {
-                    js[n + m * k] = o;
-                } else if (o == 1) {
-                    if (p > 0) {
-                        if (this.nextInt(3) == 0) {
-                            js[n + m * k] = Biome.getId(Biomes.MESA_CLEAR_ROCK);
-                        } else {
-                            js[n + m * k] = Biome.getId(Biomes.MESA_ROCK);
-                        }
-                    } else {
-                        js[n + m * k] = Biome.getId(this.warmBiomes[this.nextInt(this.warmBiomes.length)]);
-                    }
-                } else if (o == 2) {
-                    if (p > 0) {
-                        js[n + m * k] = Biome.getId(Biomes.JUNGLE);
-                    } else {
-                        js[n + m * k] = Biome.getId(this.temperateBiomes[this.nextInt(this.temperateBiomes.length)]);
-                    }
-                } else if (o == 3) {
-                    if (p > 0) {
-                        js[n + m * k] = Biome.getId(Biomes.REDWOOD_TAIGA);
-                    } else {
-                        js[n + m * k] = Biome.getId(this.coolBiomes[this.nextInt(this.coolBiomes.length)]);
-                    }
-                } else if (o == 4) {
-                    js[n + m * k] = Biome.getId(this.snowyBiomes[this.nextInt(this.snowyBiomes.length)]);
-                } else {
-                    js[n + m * k] = Biome.getId(Biomes.MUSHROOM_ISLAND);
-                }
-            }
+    public int run(Context context, int i) {
+        if (this.generatorSettings != null && this.generatorSettings.getFixedBiome() >= 0) {
+            return this.generatorSettings.getFixedBiome();
         }
 
-        return js;
+        int j = (i & 3840) >> 8;
+        i &= -3841;
+        if (!Layers.isOcean(i) && i != MUSHROOM_ISLAND) {
+            switch (i) {
+                case 1:
+                    if (j > 0) {
+                        return context.nextInt(3) == 0 ? MESA_CLEAR_ROCK : MESA_ROCK;
+                    }
+
+                    return this.warmBiomes[context.nextInt(this.warmBiomes.length)];
+                case 2:
+                    if (j > 0) {
+                        return JUNGLE;
+                    }
+
+                    return MEDIUM_BIOMES[context.nextInt(MEDIUM_BIOMES.length)];
+                case 3:
+                    if (j > 0) {
+                        return REDWOOD_TAIGA;
+                    }
+
+                    return COLD_BIOMES[context.nextInt(COLD_BIOMES.length)];
+                case 4:
+                    return ICE_BIOMES[context.nextInt(ICE_BIOMES.length)];
+                default:
+                    return MUSHROOM_ISLAND;
+            }
+        } else {
+            return i;
+        }
     }
 }
 

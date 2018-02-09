@@ -1,6 +1,7 @@
 package net.minecraft.inventory.slot;
 
-import net.minecraft.crafting.SmeltingManager;
+import net.minecraft.crafting.recipe.RecipeUnlocker;
+import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
@@ -48,7 +49,14 @@ public class FurnaceResultSlot extends InventorySlot {
         itemStack.onResult(this.player.world, this.player, this.removeAmount);
         if (!this.player.world.isClient) {
             int i = this.removeAmount;
-            float f = SmeltingManager.getInstance().getXp(itemStack);
+            SmeltingRecipe smeltingRecipe = (SmeltingRecipe)this.player.world.getCraftingManager().findRecipe(this.inventory, this.player.world);
+            float f;
+            if (smeltingRecipe != null) {
+                f = smeltingRecipe.getXp();
+            } else {
+                f = 0.0F;
+            }
+
             if (f == 0.0F) {
                 i = 0;
             } else if (f < 1.0F) {
@@ -65,6 +73,8 @@ public class FurnaceResultSlot extends InventorySlot {
                 i -= k;
                 this.player.world.addEntity(new ExperienceOrbEntity(this.player.world, this.player.x, this.player.y + 0.5, this.player.z + 0.5, k));
             }
+
+            ((RecipeUnlocker)this.inventory).unlockLastRecipe(this.player);
         }
 
         this.removeAmount = 0;

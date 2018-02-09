@@ -29,6 +29,7 @@ import net.minecraft.server.command.DebugCommand;
 import net.minecraft.server.command.DefaultGameModeCommand;
 import net.minecraft.server.command.DifficultyCommand;
 import net.minecraft.server.command.EffectCommand;
+import net.minecraft.server.command.EnchantCommand;
 import net.minecraft.server.command.ExecuteCommand;
 import net.minecraft.server.command.ExperienceCommand;
 import net.minecraft.server.command.FillCommand;
@@ -111,6 +112,7 @@ public class CommandManager {
         DifficultyCommand.register(this.dispatcher);
         EffectCommand.register(this.dispatcher);
         MeCommand.register(this.dispatcher);
+        EnchantCommand.register(this.dispatcher);
         ExperienceCommand.register(this.dispatcher);
         FillCommand.register(this.dispatcher);
         FunctionCommand.register(this.dispatcher);

@@ -35,7 +35,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 
-public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable, SidedInventory {
+public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInventory, Tickable {
     public static final StatusEffect[][] EFFECTS = new StatusEffect[][]{
         {StatusEffects.SPEED, StatusEffects.HASTE},
         {StatusEffects.RESISTANCE, StatusEffects.JUMP_BOOST},

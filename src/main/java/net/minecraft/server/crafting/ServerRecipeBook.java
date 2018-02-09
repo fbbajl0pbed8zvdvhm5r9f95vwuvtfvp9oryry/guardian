@@ -60,13 +60,20 @@ public class ServerRecipeBook extends RecipeBook {
     }
 
     private void sendRecipes(RecipeS2CPacket.State state, ServerPlayerEntity serverPlayerEntity, List<Recipe> list) {
-        serverPlayerEntity.networkHandler.sendPacket(new RecipeS2CPacket(state, list, Collections.emptyList(), this.guiOpen, this.filteringCraftable));
+        serverPlayerEntity.networkHandler
+            .sendPacket(
+                new RecipeS2CPacket(
+                    state, list, Collections.emptyList(), this.guiOpen, this.filteringCraftable, this.furnaceGuiOpen, this.furnaceFilteringCraftable
+                )
+            );
     }
 
     public NbtCompound toNbt() {
         NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.putBoolean("isGuiOpen", this.guiOpen);
         nbtCompound.putBoolean("isFilteringCraftable", this.filteringCraftable);
+        nbtCompound.putBoolean("isFurnaceGuiOpen", this.furnaceGuiOpen);
+        nbtCompound.putBoolean("isFurnaceFilteringCraftable", this.furnaceFilteringCraftable);
         NbtList nbtList = new NbtList();
 
         for (Recipe recipe : this.recipes) {
@@ -87,6 +94,8 @@ public class ServerRecipeBook extends RecipeBook {
     public void readNbt(NbtCompound nbtCompound) {
         this.guiOpen = nbtCompound.getBoolean("isGuiOpen");
         this.filteringCraftable = nbtCompound.getBoolean("isFilteringCraftable");
+        this.furnaceGuiOpen = nbtCompound.getBoolean("isFurnaceGuiOpen");
+        this.furnaceFilteringCraftable = nbtCompound.getBoolean("isFurnaceFilteringCraftable");
         NbtList nbtList = nbtCompound.getList("recipes", 8);
 
         for (int i = 0; i < nbtList.size(); i++) {
@@ -114,7 +123,17 @@ public class ServerRecipeBook extends RecipeBook {
 
     public void sendInitRecipes(ServerPlayerEntity serverPlayerEntity) {
         serverPlayerEntity.networkHandler
-            .sendPacket(new RecipeS2CPacket(RecipeS2CPacket.State.INIT, this.recipes, this.highlight, this.guiOpen, this.filteringCraftable));
+            .sendPacket(
+                new RecipeS2CPacket(
+                    RecipeS2CPacket.State.INIT,
+                    this.recipes,
+                    this.highlight,
+                    this.guiOpen,
+                    this.filteringCraftable,
+                    this.furnaceGuiOpen,
+                    this.furnaceFilteringCraftable
+                )
+            );
     }
 }
 

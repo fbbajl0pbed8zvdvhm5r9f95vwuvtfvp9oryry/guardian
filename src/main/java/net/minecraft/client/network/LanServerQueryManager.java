@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.integrated.LanServerPinger;
+import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -31,7 +32,7 @@ public class LanServerQueryManager {
             super("LanServerDetector #" + LanServerQueryManager.threadId.incrementAndGet());
             this.serverList = lanServerList;
             this.setDaemon(true);
-            this.setUncaughtExceptionHandler((thread, throwable) -> LanServerQueryManager.LOGGER.error(throwable));
+            this.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LanServerQueryManager.LOGGER));
             this.socket = new MulticastSocket(4445);
             this.address = InetAddress.getByName("224.0.2.60");
             this.socket.setSoTimeout(5000);

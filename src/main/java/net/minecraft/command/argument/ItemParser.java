@@ -34,6 +34,7 @@ public class ItemParser {
     @Nullable
     private NbtCompound nbt;
     private Identifier tag = new Identifier("");
+    private int cursor;
     private Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions = NO_SUGGESTIONS;
 
     public ItemParser(StringReader stringReader, boolean bl) {
@@ -70,7 +71,9 @@ public class ItemParser {
             throw NO_TAGS_ALLOWED_EXCEPTION.create();
         }
 
+        this.suggestions = this::suggestTag;
         this.reader.expect('#');
+        this.cursor = this.reader.getCursor();
         this.tag = Identifier.parse(this.reader);
     }
 
@@ -84,9 +87,9 @@ public class ItemParser {
             this.parseTag();
         } else {
             this.parseItem();
+            this.suggestions = this::suggestNbtStart;
         }
 
-        this.suggestions = this::suggestNbtStart;
         if (this.reader.canRead() && this.reader.peek() == '{') {
             this.suggestions = NO_SUGGESTIONS;
             this.parseNbt();
@@ -103,16 +106,20 @@ public class ItemParser {
         return suggestionsBuilder.buildFuture();
     }
 
+    private CompletableFuture<Suggestions> suggestTag(SuggestionsBuilder suggestionsBuilder) {
+        return SuggestionProvider.suggestResource(ItemTags.getAll().getKeys(), suggestionsBuilder.createOffset(this.cursor));
+    }
+
     private CompletableFuture<Suggestions> suggestItemIdOrTag(SuggestionsBuilder suggestionsBuilder) {
         if (this.testing) {
             SuggestionProvider.suggestResource(ItemTags.getAll().getKeys(), suggestionsBuilder, String.valueOf('#'));
         }
 
-        return SuggestionProvider.suggestResource(Item.REGISTRY.m_0448370(), suggestionsBuilder);
+        return SuggestionProvider.suggestResource(Item.REGISTRY.entrySet(), suggestionsBuilder);
     }
 
     public CompletableFuture<Suggestions> addSuggestions(SuggestionsBuilder suggestionsBuilder) {
-        return this.suggestions.apply(new SuggestionsBuilder(suggestionsBuilder.getInput(), suggestionsBuilder.getStart() + this.reader.getCursor()));
+        return this.suggestions.apply(suggestionsBuilder.createOffset(this.reader.getCursor()));
     }
 }
 

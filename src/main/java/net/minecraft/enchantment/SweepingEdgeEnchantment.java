@@ -1,7 +1,5 @@
 package net.minecraft.enchantment;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.EquipmentSlot;
 
 public class SweepingEdgeEnchantment extends Enchantment {
@@ -28,7 +26,6 @@ public class SweepingEdgeEnchantment extends Enchantment {
         return 1.0F - 1.0F / (i + 1);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public String getTranslationKey() {
         return "enchantment.sweeping";

@@ -3,7 +3,10 @@ package net.minecraft.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.FurnaceBlockEntity;
-import net.minecraft.crafting.SmeltingManager;
+import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.crafting.recipe.RecipeInputProvider;
+import net.minecraft.crafting.recipe.RecipeUnlocker;
+import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -11,9 +14,14 @@ import net.minecraft.inventory.slot.FurnaceFuelSlot;
 import net.minecraft.inventory.slot.FurnaceResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.StackedContents;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.world.World;
 
-public class FurnaceMenu extends InventoryMenu {
+public class FurnaceMenu extends AbstractRecipeMenu {
     private final Inventory inventory;
+    private final World world;
+    private final PlayerEntity player;
     private int cookTime;
     private int totalCookTime;
     private int fuelTime;
@@ -21,6 +29,8 @@ public class FurnaceMenu extends InventoryMenu {
 
     public FurnaceMenu(PlayerInventory playerInventory, Inventory inventory) {
         this.inventory = inventory;
+        this.world = playerInventory.player.world;
+        this.player = playerInventory.player;
         this.addSlot(new InventorySlot(inventory, 0, 56, 17));
         this.addSlot(new FurnaceFuelSlot(inventory, 1, 56, 53));
         this.addSlot(new FurnaceResultSlot(playerInventory.player, inventory, 2, 116, 35));
@@ -43,11 +53,42 @@ public class FurnaceMenu extends InventoryMenu {
     }
 
     @Override
+    public void populateRecipeFinder(StackedContents stackedContents) {
+        if (this.inventory instanceof RecipeInputProvider) {
+            ((RecipeInputProvider)this.inventory).fill(stackedContents);
+        }
+    }
+
+    @Override
+    public void clearCraftingSlots() {
+        this.inventory.clear();
+    }
+
+    @Override
+    public boolean matches(Recipe recipe) {
+        return recipe.matches(this.inventory, this.world);
+    }
+
+    @Override
+    public int getCraftingResultSlotIndex() {
+        return 2;
+    }
+
+    @Override
+    public int getCraftingWidth() {
+        return 1;
+    }
+
+    @Override
+    public int getCraftingHeight() {
+        return 1;
+    }
+
+    @Override
     public void updateListeners() {
         super.updateListeners();
 
-        for (int i = 0; i < this.listeners.size(); i++) {
-            InventoryMenuListener inventoryMenuListener = this.listeners.get(i);
+        for (InventoryMenuListener inventoryMenuListener : this.listeners) {
             if (this.cookTime != this.inventory.getData(2)) {
                 inventoryMenuListener.onDataChanged(this, 2, this.inventory.getData(2));
             }
@@ -69,6 +110,10 @@ public class FurnaceMenu extends InventoryMenu {
         this.fuelTime = this.inventory.getData(0);
         this.totalFuelTime = this.inventory.getData(1);
         this.totalCookTime = this.inventory.getData(3);
+        if (!this.world.isClient) {
+            SmeltingRecipe smeltingRecipe = (SmeltingRecipe)this.world.getCraftingManager().findRecipe(this.inventory, this.world);
+            ((RecipeUnlocker)this.inventory).shouldCraftRecipe(this.world, (ServerPlayerEntity)this.player, smeltingRecipe);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -96,7 +141,7 @@ public class FurnaceMenu extends InventoryMenu {
 
                 inventorySlot.onQuickMoved(itemStack2, itemStack);
             } else if (i != 1 && i != 0) {
-                if (!SmeltingManager.getInstance().getResult(itemStack2).isEmpty()) {
+                if (!this.world.getCraftingManager().getResult(this.inventory, this.world).isEmpty()) {
                     if (!this.moveItem(itemStack2, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }

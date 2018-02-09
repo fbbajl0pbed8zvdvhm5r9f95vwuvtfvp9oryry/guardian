@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ShulkerBoxBlock;
-import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -18,12 +18,12 @@ public class ShulkerBoxColoringRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory craftingInventory, World world) {
+    public boolean matches(Inventory inventory, World world) {
         int i = 0;
         int j = 0;
 
-        for (int k = 0; k < craftingInventory.getSize(); k++) {
-            ItemStack itemStack = craftingInventory.getItem(k);
+        for (int k = 0; k < inventory.getSize(); k++) {
+            ItemStack itemStack = inventory.getItem(k);
             if (!itemStack.isEmpty()) {
                 if (Block.byItem(itemStack.getItem()) instanceof ShulkerBoxBlock) {
                     i++;
@@ -45,12 +45,12 @@ public class ShulkerBoxColoringRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory craftingInventory) {
+    public ItemStack getResult(Inventory inventory) {
         ItemStack itemStack = ItemStack.EMPTY;
         DyeItem dyeItem = (DyeItem)Items.BONE_MEAL;
 
-        for (int i = 0; i < craftingInventory.getSize(); i++) {
-            ItemStack itemStack2 = craftingInventory.getItem(i);
+        for (int i = 0; i < inventory.getSize(); i++) {
+            ItemStack itemStack2 = inventory.getItem(i);
             if (!itemStack2.isEmpty()) {
                 Item item = itemStack2.getItem();
                 if (Block.byItem(item) instanceof ShulkerBoxBlock) {

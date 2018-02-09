@@ -27,26 +27,19 @@ public class PerlinSimplexNoise extends Noise {
         return f;
     }
 
-    public double[] getRegion(double[] ds, double d, double e, int i, int j, double f, double g, double h) {
-        return this.getRegion(ds, d, e, i, j, f, g, h, 0.5);
+    public double[] getRegion(double d, double e, int i, int j, double f, double g, double h) {
+        return this.getRegion(d, e, i, j, f, g, h, 0.5);
     }
 
-    public double[] getRegion(double[] ds, double d, double e, int i, int j, double f, double g, double h, double k) {
-        if (ds != null && ds.length >= i * j) {
-            for (int l = 0; l < ds.length; l++) {
-                ds[l] = 0.0;
-            }
-        } else {
-            ds = new double[i * j];
-        }
-
+    public double[] getRegion(double d, double e, int i, int j, double f, double g, double h, double k) {
+        double[] ds = new double[i * j];
+        double l = 1.0;
         double m = 1.0;
-        double n = 1.0;
 
-        for (int o = 0; o < this.levels; o++) {
-            this.noiseLevels[o].add(ds, d, e, i, j, f * n * m, g * n * m, 0.55 / m);
-            n *= h;
-            m *= k;
+        for (int n = 0; n < this.levels; n++) {
+            this.noiseLevels[n].add(ds, d, e, i, j, f * m * l, g * m * l, 0.55 / l);
+            m *= h;
+            l *= k;
         }
 
         return ds;

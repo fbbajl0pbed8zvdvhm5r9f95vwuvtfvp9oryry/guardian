@@ -669,13 +669,9 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    public void fill(StackedContents stackedContents, boolean bl) {
+    public void fill(StackedContents stackedContents) {
         for (ItemStack itemStack : this.items) {
             stackedContents.addUnenchantedInput(itemStack);
-        }
-
-        if (bl) {
-            stackedContents.addUnenchantedInput(this.offhand.get(0));
         }
     }
 }

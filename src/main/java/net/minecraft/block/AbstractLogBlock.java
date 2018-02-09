@@ -5,8 +5,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockLightView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class AbstractLogBlock extends AxisBlock {
     private final MapColor color;
@@ -33,7 +33,7 @@ public class AbstractLogBlock extends AxisBlock {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public MapColor getMapColor(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         return blockState.get(AXIS) == Direction.Axis.Y ? this.color : this.mapColor;
     }
 }

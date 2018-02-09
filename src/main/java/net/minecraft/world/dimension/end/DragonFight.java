@@ -39,9 +39,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
-import net.minecraft.world.gen.feature.EndGatewayFeature;
 import net.minecraft.world.gen.feature.EndPillarFeature;
+import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -343,7 +344,7 @@ public class DragonFight {
 
     private void placeGateway(BlockPos blockPos) {
         this.world.doEvent(3000, blockPos, 0);
-        new EndGatewayFeature().place(this.world, new Random(), blockPos);
+        Feature.END_GATEWAY.place(this.world, this.world.getChunkSource().getGenerator(), new Random(), blockPos, Configuration.NONE);
     }
 
     private void placeExitPortal(boolean bl) {
@@ -356,7 +357,7 @@ public class DragonFight {
             }
         }
 
-        endExitPortalFeature.place(this.world, new Random(), this.exitPortalPos);
+        endExitPortalFeature.place(this.world, this.world.getChunkSource().getGenerator(), new Random(), this.exitPortalPos, Configuration.NONE);
     }
 
     private EnderDragonEntity createDragon() {

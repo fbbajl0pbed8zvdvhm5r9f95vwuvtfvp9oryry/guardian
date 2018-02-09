@@ -14,9 +14,14 @@ public class ItemTags {
     public static final Tag<Item> BUTTONS = register("buttons");
     public static final Tag<Item> CARPETS = register("carpets");
     public static final Tag<Item> WOODEN_DOORS = register("wooden_doors");
+    public static final Tag<Item> WOODEN_STAIRS = register("wooden_stairs");
+    public static final Tag<Item> WOODEN_SLABS = register("wooden_slabs");
+    public static final Tag<Item> WOODEN_PRESSURE_PLATES = register("wooden_pressure_plates");
     public static final Tag<Item> DOORS = register("doors");
     public static final Tag<Item> SAPLINGS = register("saplings");
     public static final Tag<Item> LOGS = register("logs");
+    public static final Tag<Item> BANNERS = register("banners");
+    public static final Tag<Item> BOATS = register("boats");
 
     public static void reset(TagCollection<Item> tagCollection) {
         all = tagCollection;

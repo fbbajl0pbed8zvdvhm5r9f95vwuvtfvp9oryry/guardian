@@ -33,13 +33,12 @@ public abstract class TexturedButtonWidget extends ButtonWidget {
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.getTextureManager().bind(this.texture);
             GlStateManager.disableDepthTest();
-            int k = this.u;
-            int l = this.v;
+            int k = this.v;
             if (this.hovered) {
-                l += this.hoveredOffsetV;
+                k += this.hoveredOffsetV;
             }
 
-            this.drawTexture(this.x, this.y, k, l, this.width, this.height);
+            this.drawTexture(this.x, this.y, this.u, k, this.width, this.height);
             GlStateManager.enableDepthTest();
         }
     }

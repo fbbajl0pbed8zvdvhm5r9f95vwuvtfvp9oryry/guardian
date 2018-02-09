@@ -117,14 +117,21 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         if (commandContext.getSource() instanceof SuggestionProvider) {
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(suggestionsBuilder.getRemaining()));
+            StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
+            stringReader.setCursor(suggestionsBuilder.getStart());
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
 
             try {
                 entitySelectorParser.parse();
-            } catch (CommandSyntaxException var5) {
+            } catch (CommandSyntaxException var6) {
             }
 
-            return entitySelectorParser.addSuggestions(suggestionsBuilder, ((SuggestionProvider)commandContext.getSource())::getPlayerNames);
+            return entitySelectorParser.addSuggestions(
+                suggestionsBuilder,
+                suggestionsBuilderx -> SuggestionProvider.suggestMatching(
+                    ((SuggestionProvider)commandContext.getSource()).getPlayerNames(), suggestionsBuilderx
+                )
+            );
         } else {
             return Suggestions.empty();
         }

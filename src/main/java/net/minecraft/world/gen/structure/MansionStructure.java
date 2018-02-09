@@ -1,75 +1,68 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.ProtoChunk;
+import net.minecraft.world.chunk.UpgradeData;
+import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.feature.Feature;
 
-public class MansionStructure extends StructureFeature {
-    private final int f_1660138 = 80;
+public class MansionStructure extends StructureFeature<WitchHutConfiguration> {
     private final int f_1555538 = 20;
-    public static final List<Biome> VALID_BIOMES = Arrays.asList(Biomes.ROOFED_FOREST, Biomes.MUTATED_ROOFED_FOREST);
-    private final OverworldChunkGenerator generator;
 
-    public MansionStructure(OverworldChunkGenerator overworldChunkGenerator) {
-        this.generator = overworldChunkGenerator;
+    @Override
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+        int k = chunkGenerator.getSettings().getWoodlandMansionSpacing();
+        int l = i < 0 ? i - k - 1 : i;
+        int m = j < 0 ? j - k - 1 : j;
+        int n = l / k;
+        int o = m / k;
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), n, o, 10387319);
+        n *= k;
+        o *= k;
+        n += (random.nextInt(k - 20) + random.nextInt(k - 20)) / 2;
+        o += (random.nextInt(k - 20) + random.nextInt(k - 20)) / 2;
+        if (i == n && j == o) {
+            for (Biome biome : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 8, j * 16 + 8, 32)) {
+                if (!chunkGenerator.canGenerateStructure(biome, Feature.MANSION)) {
+                    return false;
+                }
+            }
+
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override
-    public String getName() {
+    protected boolean canGenerateStructures(WorldAccess worldAccess) {
+        return worldAccess.getData().allowStructures();
+    }
+
+    @Override
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        return new MansionStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
+    }
+
+    @Override
+    protected String getName() {
         return "Mansion";
     }
 
     @Override
-    protected boolean isFeatureChunk(int i, int j) {
-        int k = i;
-        int l = j;
-        if (k < 0) {
-            k -= 79;
-        }
-
-        if (l < 0) {
-            l -= 79;
-        }
-
-        int m = k / 80;
-        int n = l / 80;
-        Random random = this.world.setRandomSeed(m, n, 10387319);
-        m *= 80;
-        n *= 80;
-        m += (random.nextInt(60) + random.nextInt(60)) / 2;
-        n += (random.nextInt(60) + random.nextInt(60)) / 2;
-        if (i == m && j == n) {
-            boolean bl = this.world.getBiomeSource().isBiomeWithin(i * 16 + 8, j * 16 + 8, 32, VALID_BIOMES);
-            if (bl) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    @Override
-    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
-        this.world = world;
-        BiomeSource biomeSource = world.getBiomeSource();
-        return biomeSource.isFixed() && biomeSource.getFixedBiome() != Biomes.ROOFED_FOREST
-            ? null
-            : findNearestPosition(world, this, blockPos, 80, 20, 10387319, true, 100, bl);
-    }
-
-    @Override
-    protected StructureStart createStructure(int i, int j) {
-        return new MansionStructure.Start(this.world, this.generator, this.random, i, j);
+    protected int getLookupRange() {
+        return 8;
     }
 
     public static class Start extends StructureStart {
@@ -78,15 +71,9 @@ public class MansionStructure extends StructureFeature {
         public Start() {
         }
 
-        public Start(World world, OverworldChunkGenerator overworldChunkGenerator, Random random, int i, int j) {
-            super(i, j);
-            this.generatePieces(world, overworldChunkGenerator, random, i, j);
-        }
-
-        private void generatePieces(World world, OverworldChunkGenerator overworldChunkGenerator, Random random, int i, int j) {
-            BlockRotation blockRotation = BlockRotation.values()[random.nextInt(BlockRotation.values().length)];
-            BlockStateStorage blockStateStorage = new BlockStateStorage();
-            overworldChunkGenerator.buildTerrain(i, j, blockStateStorage);
+        public Start(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
+            BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
             int k = 5;
             int l = 5;
             if (blockRotation == BlockRotation.CLOCKWISE_90) {
@@ -98,36 +85,38 @@ public class MansionStructure extends StructureFeature {
                 l = -5;
             }
 
-            int m = blockStateStorage.getTop(7, 7);
-            int n = blockStateStorage.getTop(7, 7 + l);
-            int o = blockStateStorage.getTop(7 + k, 7);
-            int p = blockStateStorage.getTop(7 + k, 7 + l);
+            ProtoChunk protoChunk = new ProtoChunk(new ChunkPos(i, j), UpgradeData.EMPTY);
+            chunkGenerator.generate(protoChunk);
+            int m = protoChunk.getPrecipitationHeight(7, 7);
+            int n = protoChunk.getPrecipitationHeight(7, 7 + l);
+            int o = protoChunk.getPrecipitationHeight(7 + k, 7);
+            int p = protoChunk.getPrecipitationHeight(7 + k, 7 + l);
             int q = Math.min(Math.min(m, n), Math.min(o, p));
             if (q < 60) {
                 this.valid = false;
             } else {
                 BlockPos blockPos = new BlockPos(i * 16 + 8, q + 1, j * 16 + 8);
                 List<MansionPieces.MansionPiece> list = Lists.newLinkedList();
-                MansionPieces.generateMansion(world.getStorage().getStructureManager(), blockPos, blockRotation, list, random);
+                MansionPieces.generateMansion(worldAccess.getStorage().getStructureManager(), blockPos, blockRotation, list, worldGenRandom);
                 this.pieces.addAll(list);
-                this.findBounds();
+                this.findBounds(worldAccess);
                 this.valid = true;
             }
         }
 
         @Override
-        public void postProcess(World world, Random random, StructureBox structureBox) {
-            super.postProcess(world, random, structureBox);
+        public void postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+            super.postProcess(worldAccess, random, structureBox);
             int i = this.bounds.minY;
 
             for (int j = structureBox.minX; j <= structureBox.maxX; j++) {
                 for (int k = structureBox.minZ; k <= structureBox.maxZ; k++) {
                     BlockPos blockPos = new BlockPos(j, i, k);
-                    if (!world.isAir(blockPos) && this.bounds.contains(blockPos)) {
+                    if (!worldAccess.isAir(blockPos) && this.bounds.contains(blockPos)) {
                         boolean bl = false;
 
                         for (StructurePiece structurePiece : this.pieces) {
-                            if (structurePiece.bounds.contains(blockPos)) {
+                            if (structurePiece.getBounds().contains(blockPos)) {
                                 bl = true;
                                 break;
                             }
@@ -136,11 +125,11 @@ public class MansionStructure extends StructureFeature {
                         if (bl) {
                             for (int l = i - 1; l > 1; l--) {
                                 BlockPos blockPos2 = new BlockPos(j, l, k);
-                                if (!world.isAir(blockPos2) && !world.getBlockState(blockPos2).getMaterial().isLiquid()) {
+                                if (!worldAccess.isAir(blockPos2) && !worldAccess.getBlockState(blockPos2).getMaterial().isLiquid()) {
                                     break;
                                 }
 
-                                world.setBlockState(blockPos2, Blocks.COBBLESTONE.defaultState(), 2);
+                                worldAccess.setBlockState(blockPos2, Blocks.COBBLESTONE.defaultState(), 2);
                             }
                         }
                     }

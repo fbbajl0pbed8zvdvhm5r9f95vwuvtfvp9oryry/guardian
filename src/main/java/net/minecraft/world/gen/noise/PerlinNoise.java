@@ -16,38 +16,31 @@ public class PerlinNoise extends Noise {
         }
     }
 
-    public double[] getRegion(double[] ds, int i, int j, int k, int l, int m, int n, double d, double e, double f) {
-        if (ds == null) {
-            ds = new double[l * m * n];
-        } else {
-            for (int o = 0; o < ds.length; o++) {
-                ds[o] = 0.0;
-            }
-        }
-
+    public double[] getRegion(int i, int j, int k, int l, int m, int n, double d, double e, double f) {
+        double[] ds = new double[l * m * n];
         double g = 1.0;
 
-        for (int p = 0; p < this.levels; p++) {
+        for (int o = 0; o < this.levels; o++) {
             double h = i * g * d;
-            double q = j * g * e;
-            double r = k * g * f;
-            long s = MathHelper.lfloor(h);
-            long t = MathHelper.lfloor(r);
-            h -= s;
-            r -= t;
+            double p = j * g * e;
+            double q = k * g * f;
+            long r = MathHelper.lfloor(h);
+            long s = MathHelper.lfloor(q);
+            h -= r;
+            q -= s;
+            r %= 16777216L;
             s %= 16777216L;
-            t %= 16777216L;
-            h += s;
-            r += t;
-            this.noiseLevels[p].add(ds, h, q, r, l, m, n, d * g, e * g, f * g, g);
+            h += r;
+            q += s;
+            this.noiseLevels[o].add(ds, h, p, q, l, m, n, d * g, e * g, f * g, g);
             g /= 2.0;
         }
 
         return ds;
     }
 
-    public double[] getRegion(double[] ds, int i, int j, int k, int l, double d, double e, double f) {
-        return this.getRegion(ds, i, 10, j, k, 1, l, d, 1.0, e);
+    public double[] getRegion(int i, int j, int k, int l, double d, double e, double f) {
+        return this.getRegion(i, 10, j, k, 1, l, d, 1.0, e);
     }
 }
 

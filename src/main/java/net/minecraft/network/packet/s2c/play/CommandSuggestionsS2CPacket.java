@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import com.mojang.brigadier.context.StringRange;
+import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -10,6 +11,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.text.Text;
+import net.minecraft.text.TextUtils;
 
 public class CommandSuggestionsS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
@@ -28,14 +31,17 @@ public class CommandSuggestionsS2CPacket implements Packet<ClientPlayPacketHandl
         this.id = packetByteBuf.readVarInt();
         int i = packetByteBuf.readVarInt();
         int j = packetByteBuf.readVarInt();
+        StringRange stringRange = StringRange.between(i, i + j);
         int k = packetByteBuf.readVarInt();
-        List<String> list = new ArrayList<>(k);
+        List<Suggestion> list = new ArrayList<>(k);
 
         for (int l = 0; l < k; l++) {
-            list.add(packetByteBuf.readString(32767));
+            String string = packetByteBuf.readString(32767);
+            Text text = packetByteBuf.readBoolean() ? packetByteBuf.readText() : null;
+            list.add(new Suggestion(stringRange, string, text));
         }
 
-        this.suggestions = new Suggestions(StringRange.between(i, i + j), list);
+        this.suggestions = new Suggestions(stringRange, list);
     }
 
     @Override
@@ -45,8 +51,12 @@ public class CommandSuggestionsS2CPacket implements Packet<ClientPlayPacketHandl
         packetByteBuf.writeVarInt(this.suggestions.getRange().getLength());
         packetByteBuf.writeVarInt(this.suggestions.getList().size());
 
-        for (String string : this.suggestions.getList()) {
-            packetByteBuf.writeString(string);
+        for (Suggestion suggestion : this.suggestions.getList()) {
+            packetByteBuf.writeString(suggestion.getText());
+            packetByteBuf.writeBoolean(suggestion.getTooltip() != null);
+            if (suggestion.getTooltip() != null) {
+                packetByteBuf.writeText(TextUtils.fromMessage(suggestion.getTooltip()));
+            }
         }
     }
 

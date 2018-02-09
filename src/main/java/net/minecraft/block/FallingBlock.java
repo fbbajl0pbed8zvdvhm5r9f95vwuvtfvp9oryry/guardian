@@ -11,6 +11,7 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class FallingBlock extends Block {
     public static boolean fallImmediately;
@@ -25,9 +26,11 @@ public class FallingBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        world.scheduleTick(blockPos, this, this.getTickRate(world));
-        return super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        worldAccess.scheduleTick(blockPos, this, this.getTickRate(worldAccess));
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
@@ -70,7 +73,7 @@ public class FallingBlock extends Block {
     }
 
     @Override
-    public int getTickRate(World world) {
+    public int getTickRate(WorldAccess worldAccess) {
         return 2;
     }
 

@@ -1,0 +1,22 @@
+package net.minecraft.world.gen.chunk.settings;
+
+public interface ChunkGeneratorSettings {
+    int getVillagesSpacing();
+
+    int getMonumentsSpacing();
+
+    int getMonumentsSeparation();
+
+    int getStrongholdsDistance();
+
+    int getStrongholdsCount();
+
+    int getStrongholdsSpread();
+
+    int getTemplesSpacing();
+
+    int getEndCitySpacing();
+
+    int getWoodlandMansionSpacing();
+}
+

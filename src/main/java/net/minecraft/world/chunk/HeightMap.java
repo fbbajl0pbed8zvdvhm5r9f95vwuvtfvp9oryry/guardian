@@ -1,0 +1,100 @@
+package net.minecraft.world.chunk;
+
+import javax.annotation.Nullable;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.util.BitStorage;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockPredicate;
+import net.minecraft.world.NotLiquidPredicate;
+import net.minecraft.world.NotMotionBlockingPredicate;
+import net.minecraft.world.NotOpaquePredicate;
+import net.minecraft.world.Predicate;
+import net.minecraft.world.Predicates;
+
+public class HeightMap {
+    private BitStorage data = new BitStorage(9, 256);
+    private final Predicate<BlockState> isOpaque;
+    private final ChunkAccess chunk;
+
+    public HeightMap(ChunkAccess chunkAccess, HeightMap.Type type) {
+        this.isOpaque = Predicates.not(Predicates.or(type.isOpaque()));
+        this.chunk = chunkAccess;
+    }
+
+    public void populate(int i) {
+        for (int j = 0; j < 16; j++) {
+            for (int k = 0; k < 16; k++) {
+                this.set(j, k, this.update(j, k, this.isOpaque, i));
+            }
+        }
+    }
+
+    public boolean update(int i, int j, int k, @Nullable BlockState blockState) {
+        if (this.isOpaque.test(blockState, this.chunk, new BlockPos(i, j, k))) {
+            if (j >= this.get(i, k)) {
+                this.set(i, k, j + 1);
+                return true;
+            }
+        } else if (this.get(i, k) - 1 == j) {
+            this.set(i, k, this.update(i, k, this.isOpaque, j));
+            return true;
+        }
+
+        return false;
+    }
+
+    private int update(int i, int j, Predicate<BlockState> predicate, int k) {
+        for (int l = k - 1; l >= 0; l--) {
+            BlockPos blockPos = new BlockPos(i, l, j);
+            BlockState blockState = this.chunk.getBlockState(blockPos);
+            if (predicate.test(blockState, this.chunk, blockPos)) {
+                return l + 1;
+            }
+        }
+
+        return 0;
+    }
+
+    public int get(int i, int j) {
+        return this.get(index(i, j));
+    }
+
+    private int get(int i) {
+        return this.data.get(i);
+    }
+
+    private void set(int i, int j, int k) {
+        this.data.set(index(i, j), k);
+    }
+
+    public void setRawData(long[] ls) {
+        System.arraycopy(ls, 0, this.data.getRaw(), 0, ls.length);
+    }
+
+    public long[] getRawData() {
+        return this.data.getRaw();
+    }
+
+    private static int index(int i, int j) {
+        return i + j * 16;
+    }
+
+    public enum Type {
+        LIQUID(BlockPredicate.of(Blocks.AIR)),
+        SOLID(BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance()),
+        LIGHT(BlockPredicate.of(Blocks.AIR), NotOpaquePredicate.getInstance()),
+        RAIN(BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance());
+
+        private final Predicate<BlockState>[] isOpaque;
+
+        Type(Predicate<BlockState>... predicates) {
+            this.isOpaque = predicates;
+        }
+
+        public Predicate<BlockState>[] isOpaque() {
+            return this.isOpaque;
+        }
+    }
+}
+

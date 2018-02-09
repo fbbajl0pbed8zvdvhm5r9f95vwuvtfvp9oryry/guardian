@@ -10,6 +10,7 @@ import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.dimension.DimensionType;
+import net.minecraft.world.gen.feature.Feature;
 
 public class LocationPredicate {
     public static LocationPredicate ANY = new LocationPredicate(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, null, null, null);
@@ -63,7 +64,7 @@ public class LocationPredicate {
         BlockPos blockPos = new BlockPos(f, g, h);
         return this.biome != null && this.biome != serverWorld.getBiome(blockPos)
             ? false
-            : this.structure == null || serverWorld.getChunkSource().isInsideStructure(serverWorld, this.structure, blockPos);
+            : this.structure == null || Feature.isStructureValid(serverWorld, this.structure, blockPos);
     }
 
     public static LocationPredicate fromJson(@Nullable JsonElement jsonElement) {

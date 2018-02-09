@@ -12,61 +12,51 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class LargeOakTreeFeature extends AbstractTreeFeature {
-    private Random random;
-    private World world;
-    private BlockPos origin = BlockPos.ORIGIN;
-    int height;
-    int trunkHeight;
-    double trunkScale = 0.618;
-    double branchSlope = 0.381;
-    double branchLengthScale = 1.0;
-    double foliageDensity = 1.0;
-    int trunkWidth = 1;
-    int maxTrunkHeight = 12;
-    int foliageClusterHeight = 4;
-    List<LargeOakTreeFeature.BranchPos> branches;
+public class LargeOakTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
+    private final double trunkScale = 0.618;
+    private final double branchSlope = 0.381;
+    private final double branchLengthScale = 1.0;
+    private final double foliageDensity = 1.0;
+    private final int trunkWidth = 1;
+    private final int maxTrunkHeight = 12;
+    private final int foliageClusterHeight = 5;
 
     public LargeOakTreeFeature(boolean bl) {
         super(bl);
     }
 
-    void makeBranches() {
-        this.trunkHeight = (int)(this.height * this.trunkScale);
-        if (this.trunkHeight >= this.height) {
-            this.trunkHeight = this.height - 1;
+    void makeBranches(WorldAccess worldAccess, BlockPos blockPos, Random random, int i, int j, List<LargeOakTreeFeature.BranchPos> list) {
+        int k = (int)(1.382 + Math.pow(1.0 * i / 13.0, 2.0));
+        if (k < 1) {
+            k = 1;
         }
 
-        int i = (int)(1.382 + Math.pow(this.foliageDensity * this.height / 13.0, 2.0));
-        if (i < 1) {
-            i = 1;
-        }
+        int l = blockPos.getY() + j;
+        int m = i - 5;
+        list.add(new LargeOakTreeFeature.BranchPos(blockPos.up(m), l));
 
-        int j = this.origin.getY() + this.trunkHeight;
-        int k = this.height - this.foliageClusterHeight;
-        this.branches = Lists.newArrayList();
-        this.branches.add(new LargeOakTreeFeature.BranchPos(this.origin.up(k), j));
-
-        for (; k >= 0; k--) {
-            float f = this.getTreeShape(k);
+        for (; m >= 0; m--) {
+            float f = this.getTreeShape(i, m);
             if (!(f < 0.0F)) {
-                for (int l = 0; l < i; l++) {
-                    double d = this.branchLengthScale * f * (this.random.nextFloat() + 0.328);
-                    double e = this.random.nextFloat() * 2.0F * Math.PI;
+                for (int n = 0; n < k; n++) {
+                    double d = 1.0 * f * (random.nextFloat() + 0.328);
+                    double e = random.nextFloat() * 2.0F * Math.PI;
                     double g = d * Math.sin(e) + 0.5;
                     double h = d * Math.cos(e) + 0.5;
-                    BlockPos blockPos = this.origin.add(g, k - 1, h);
-                    BlockPos blockPos2 = blockPos.up(this.foliageClusterHeight);
-                    if (this.tryBranch(blockPos, blockPos2) == -1) {
-                        int m = this.origin.getX() - blockPos.getX();
-                        int n = this.origin.getZ() - blockPos.getZ();
-                        double o = blockPos.getY() - Math.sqrt(m * m + n * n) * this.branchSlope;
-                        int p = o > j ? j : (int)o;
-                        BlockPos blockPos3 = new BlockPos(this.origin.getX(), p, this.origin.getZ());
-                        if (this.tryBranch(blockPos3, blockPos) == -1) {
-                            this.branches.add(new LargeOakTreeFeature.BranchPos(blockPos, blockPos3.getY()));
+                    BlockPos blockPos2 = blockPos.add(g, m - 1, h);
+                    BlockPos blockPos3 = blockPos2.up(5);
+                    if (this.tryBranch(worldAccess, blockPos2, blockPos3) == -1) {
+                        int o = blockPos.getX() - blockPos2.getX();
+                        int p = blockPos.getZ() - blockPos2.getZ();
+                        double q = blockPos2.getY() - Math.sqrt(o * o + p * p) * 0.381;
+                        int r = q > l ? l : (int)q;
+                        BlockPos blockPos4 = new BlockPos(blockPos.getX(), r, blockPos.getZ());
+                        if (this.tryBranch(worldAccess, blockPos4, blockPos2) == -1) {
+                            list.add(new LargeOakTreeFeature.BranchPos(blockPos2, blockPos4.getY()));
                         }
                     }
                 }
@@ -74,54 +64,54 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
         }
     }
 
-    void placeCluster(BlockPos blockPos, float f, BlockState blockState) {
+    void placeCluster(WorldAccess worldAccess, BlockPos blockPos, float f, BlockState blockState) {
         int i = (int)(f + 0.618);
 
         for (int j = -i; j <= i; j++) {
             for (int k = -i; k <= i; k++) {
                 if (Math.pow(Math.abs(j) + 0.5, 2.0) + Math.pow(Math.abs(k) + 0.5, 2.0) <= f * f) {
                     BlockPos blockPos2 = blockPos.add(j, 0, k);
-                    BlockState blockState2 = this.world.getBlockState(blockPos2);
+                    BlockState blockState2 = worldAccess.getBlockState(blockPos2);
                     if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES) {
-                        this.setBlockState(this.world, blockPos2, blockState);
+                        this.setBlockState(worldAccess, blockPos2, blockState);
                     }
                 }
             }
         }
     }
 
-    float getTreeShape(int i) {
-        if (i < this.height * 0.3F) {
+    float getTreeShape(float f, int i) {
+        if (i < f * 0.3F) {
             return -1.0F;
         }
 
-        float f = this.height / 2.0F;
-        float g = f - i;
-        float h = MathHelper.sqrt(f * f - g * g);
-        if (g == 0.0F) {
-            h = f;
-        } else if (Math.abs(g) >= f) {
+        float g = f / 2.0F;
+        float h = g - i;
+        float j = MathHelper.sqrt(g * g - h * h);
+        if (h == 0.0F) {
+            j = g;
+        } else if (Math.abs(h) >= g) {
             return 0.0F;
         }
 
-        return h * 0.5F;
+        return j * 0.5F;
     }
 
     float getClusterShape(int i) {
-        if (i < 0 || i >= this.foliageClusterHeight) {
+        if (i < 0 || i >= 5) {
             return -1.0F;
         } else {
-            return i != 0 && i != this.foliageClusterHeight - 1 ? 3.0F : 2.0F;
+            return i != 0 && i != 4 ? 3.0F : 2.0F;
         }
     }
 
-    void placeFoliageCluster(BlockPos blockPos) {
-        for (int i = 0; i < this.foliageClusterHeight; i++) {
-            this.placeCluster(blockPos.up(i), this.getClusterShape(i), Blocks.OAK_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false));
+    void placeFoliageCluster(WorldAccess worldAccess, BlockPos blockPos) {
+        for (int i = 0; i < 5; i++) {
+            this.placeCluster(worldAccess, blockPos.up(i), this.getClusterShape(i), Blocks.OAK_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false));
         }
     }
 
-    void placeBranch(BlockPos blockPos, BlockPos blockPos2, Block block) {
+    void placeBranch(WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2, Block block) {
         BlockPos blockPos3 = blockPos2.add(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
         int i = this.max(blockPos3);
         float f = (float)blockPos3.getX() / i;
@@ -131,7 +121,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
         for (int j = 0; j <= i; j++) {
             BlockPos blockPos4 = blockPos.add(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
             Direction.Axis axis = this.getLogAxis(blockPos, blockPos4);
-            this.setBlockState(this.world, blockPos4, block.defaultState().set(AbstractLogBlock.AXIS, axis));
+            this.setBlockState(worldAccess, blockPos4, block.defaultState().set(AbstractLogBlock.AXIS, axis));
         }
     }
 
@@ -162,39 +152,34 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
         return axis;
     }
 
-    void placeFoliage() {
-        for (LargeOakTreeFeature.BranchPos branchPos : this.branches) {
-            this.placeFoliageCluster(branchPos);
+    void placeFoliage(WorldAccess worldAccess, List<LargeOakTreeFeature.BranchPos> list) {
+        for (LargeOakTreeFeature.BranchPos branchPos : list) {
+            this.placeFoliageCluster(worldAccess, branchPos);
         }
     }
 
-    boolean shouldPlaceBranch(int i) {
-        return i >= this.height * 0.2;
+    boolean shouldPlaceBranch(double d, int i) {
+        return i >= d * 0.2;
     }
 
-    void placeTrunk() {
-        BlockPos blockPos = this.origin;
-        BlockPos blockPos2 = this.origin.up(this.trunkHeight);
+    void placeTrunk(WorldAccess worldAccess, BlockPos blockPos, int i) {
+        BlockPos blockPos2 = blockPos;
+        BlockPos blockPos3 = blockPos.up(i);
         Block block = Blocks.OAK_LOG;
-        this.placeBranch(blockPos, blockPos2, block);
-        if (this.trunkWidth == 2) {
-            this.placeBranch(blockPos.east(), blockPos2.east(), block);
-            this.placeBranch(blockPos.east().south(), blockPos2.east().south(), block);
-            this.placeBranch(blockPos.south(), blockPos2.south(), block);
-        }
+        this.placeBranch(worldAccess, blockPos2, blockPos3, block);
     }
 
-    void placeBranches() {
-        for (LargeOakTreeFeature.BranchPos branchPos : this.branches) {
+    void placeBranches(WorldAccess worldAccess, BlockPos blockPos, List<LargeOakTreeFeature.BranchPos> list, double d) {
+        for (LargeOakTreeFeature.BranchPos branchPos : list) {
             int i = branchPos.getBaseY();
-            BlockPos blockPos = new BlockPos(this.origin.getX(), i, this.origin.getZ());
-            if (!blockPos.equals(branchPos) && this.shouldPlaceBranch(i - this.origin.getY())) {
-                this.placeBranch(blockPos, branchPos, Blocks.OAK_LOG);
+            BlockPos blockPos2 = new BlockPos(blockPos.getX(), i, blockPos.getZ());
+            if (!blockPos2.equals(branchPos) && this.shouldPlaceBranch(d, i - blockPos.getY())) {
+                this.placeBranch(worldAccess, blockPos2, branchPos, Blocks.OAK_LOG);
             }
         }
     }
 
-    int tryBranch(BlockPos blockPos, BlockPos blockPos2) {
+    int tryBranch(WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2) {
         BlockPos blockPos3 = blockPos2.add(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
         int i = this.max(blockPos3);
         float f = (float)blockPos3.getX() / i;
@@ -206,7 +191,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
 
         for (int j = 0; j <= i; j++) {
             BlockPos blockPos4 = blockPos.add(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
-            if (!this.canReplace(this.world.getBlockState(blockPos4).getBlock())) {
+            if (!this.canReplace(worldAccess.getBlockState(blockPos4).getBlock())) {
                 return j;
             }
         }
@@ -214,47 +199,40 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
         return -1;
     }
 
-    @Override
-    public void prepare() {
-        this.foliageClusterHeight = 5;
-    }
-
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
-        this.world = world;
-        this.origin = blockPos;
-        this.random = new Random(random.nextLong());
-        if (this.height == 0) {
-            this.height = 5 + this.random.nextInt(this.maxTrunkHeight);
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
+        int i = 0;
+        random = new Random(random.nextLong());
+        if (i == 0) {
+            i = 5 + random.nextInt(12);
         }
 
-        if (!this.canPlace()) {
-            return false;
-        }
-
-        this.makeBranches();
-        this.placeFoliage();
-        this.placeTrunk();
-        this.placeBranches();
-        return true;
-    }
-
-    private boolean canPlace() {
-        Block block = this.world.getBlockState(this.origin.down()).getBlock();
+        Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
         if (!Block.isDirt(block) && block != Blocks.GRASS_BLOCK && block != Blocks.FARMLAND) {
             return false;
         }
 
-        int i = this.tryBranch(this.origin, this.origin.up(this.height - 1));
-        if (i == -1) {
-            return true;
-        }
-
-        if (i < 6) {
+        int j = this.tryBranch(worldAccess, blockPos, blockPos.up(i - 1));
+        if (j != -1 && j < 6) {
             return false;
         }
 
-        this.height = i;
+        i = j;
+        int k = (int)(i * 0.618);
+        if (k >= i) {
+            k = i - 1;
+        }
+
+        List<LargeOakTreeFeature.BranchPos> list = Lists.newArrayList();
+        this.makeBranches(worldAccess, blockPos, random, i, k, list);
+        this.placeFoliage(worldAccess, list);
+        this.placeTrunk(worldAccess, blockPos, k);
+        this.placeBranches(worldAccess, blockPos, list, i);
         return true;
     }
 

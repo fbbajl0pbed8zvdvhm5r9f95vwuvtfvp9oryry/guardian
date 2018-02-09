@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.block.entity.BannerBlockEntity;
-import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.DyeItem;
@@ -22,11 +22,11 @@ public class BannerAddPatternRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory craftingInventory, World world) {
+    public boolean matches(Inventory inventory, World world) {
         boolean bl = false;
 
-        for (int i = 0; i < craftingInventory.getSize(); i++) {
-            ItemStack itemStack = craftingInventory.getItem(i);
+        for (int i = 0; i < inventory.getSize(); i++) {
+            ItemStack itemStack = inventory.getItem(i);
             if (itemStack.getItem() instanceof BannerItem) {
                 if (bl) {
                     return false;
@@ -40,15 +40,15 @@ public class BannerAddPatternRecipe extends CustomRecipe {
             }
         }
 
-        return bl && this.findPattern(craftingInventory) != null;
+        return bl && this.findPattern(inventory) != null;
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory craftingInventory) {
+    public ItemStack getResult(Inventory inventory) {
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int i = 0; i < craftingInventory.getSize(); i++) {
-            ItemStack itemStack2 = craftingInventory.getItem(i);
+        for (int i = 0; i < inventory.getSize(); i++) {
+            ItemStack itemStack2 = inventory.getItem(i);
             if (!itemStack2.isEmpty() && itemStack2.getItem() instanceof BannerItem) {
                 itemStack = itemStack2.copy();
                 itemStack.setSize(1);
@@ -56,12 +56,12 @@ public class BannerAddPatternRecipe extends CustomRecipe {
             }
         }
 
-        BannerPattern bannerPattern = this.findPattern(craftingInventory);
+        BannerPattern bannerPattern = this.findPattern(inventory);
         if (bannerPattern != null) {
             DyeColor dyeColor = DyeColor.WHITE;
 
-            for (int j = 0; j < craftingInventory.getSize(); j++) {
-                Item item = craftingInventory.getItem(j).getItem();
+            for (int j = 0; j < inventory.getSize(); j++) {
+                Item item = inventory.getItem(j).getItem();
                 if (item instanceof DyeItem) {
                     dyeColor = ((DyeItem)item).getColor();
                     break;
@@ -87,7 +87,7 @@ public class BannerAddPatternRecipe extends CustomRecipe {
     }
 
     @Nullable
-    private BannerPattern findPattern(CraftingInventory craftingInventory) {
+    private BannerPattern findPattern(Inventory inventory) {
         for (BannerPattern bannerPattern : BannerPattern.values()) {
             if (bannerPattern.hasPattern()) {
                 boolean bl = true;
@@ -95,8 +95,8 @@ public class BannerAddPatternRecipe extends CustomRecipe {
                     boolean bl2 = false;
                     boolean bl3 = false;
 
-                    for (int i = 0; i < craftingInventory.getSize() && bl; i++) {
-                        ItemStack itemStack = craftingInventory.getItem(i);
+                    for (int i = 0; i < inventory.getSize() && bl; i++) {
+                        ItemStack itemStack = inventory.getItem(i);
                         if (!itemStack.isEmpty() && !(itemStack.getItem() instanceof BannerItem)) {
                             if (itemStack.getItem() instanceof DyeItem) {
                                 if (bl3) {
@@ -119,13 +119,13 @@ public class BannerAddPatternRecipe extends CustomRecipe {
                     if (!bl2 || !bl3) {
                         bl = false;
                     }
-                } else if (craftingInventory.getSize() == bannerPattern.getPatterns().length * bannerPattern.getPatterns()[0].length()) {
+                } else if (inventory.getSize() == bannerPattern.getPatterns().length * bannerPattern.getPatterns()[0].length()) {
                     DyeColor dyeColor = null;
 
-                    for (int j = 0; j < craftingInventory.getSize() && bl; j++) {
+                    for (int j = 0; j < inventory.getSize() && bl; j++) {
                         int k = j / 3;
                         int l = j % 3;
-                        ItemStack itemStack2 = craftingInventory.getItem(j);
+                        ItemStack itemStack2 = inventory.getItem(j);
                         Item item = itemStack2.getItem();
                         if (!itemStack2.isEmpty() && !(item instanceof BannerItem)) {
                             if (!(item instanceof DyeItem)) {

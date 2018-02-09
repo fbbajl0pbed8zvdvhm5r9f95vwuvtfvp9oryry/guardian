@@ -21,8 +21,11 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public interface BlockState {
@@ -49,12 +52,12 @@ public interface BlockState {
         return this.getBlock().canSpawn(this, entity);
     }
 
-    default boolean propagateSkylight(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().propagatesSkyLight(this, worldView, blockPos);
+    default boolean propagateSkylight(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().propagatesSkyLight(this, blockView, blockPos);
     }
 
-    default int getOpacity(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().getOpacity(this, worldView, blockPos);
+    default int getOpacity(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().getOpacity(this, blockView, blockPos);
     }
 
     default int getLight() {
@@ -65,12 +68,12 @@ public interface BlockState {
         return this.getBlock().isAir(this);
     }
 
-    default boolean usesNeighborLight(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().usesNeighborLight(this, worldView, blockPos);
+    default boolean usesNeighborLight(BlockLightView blockLightView, BlockPos blockPos) {
+        return this.getBlock().usesNeighborLight(this, blockLightView, blockPos);
     }
 
-    default MapColor getMapColor(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().getMapColor(this, worldView, blockPos);
+    default MapColor getMapColor(BlockLightView blockLightView, BlockPos blockPos) {
+        return this.getBlock().getMapColor(this, blockLightView, blockPos);
     }
 
     default BlockState rotate(BlockRotation blockRotation) {
@@ -99,8 +102,8 @@ public interface BlockState {
     }
 
     @Environment(EnvType.CLIENT)
-    default int getLightColor(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().getLightColor(this, worldView, blockPos);
+    default int getLightColor(BlockLightView blockLightView, BlockPos blockPos) {
+        return this.getBlock().getLightColor(this, blockLightView, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -144,16 +147,16 @@ public interface BlockState {
         return this.getBlock().getPistonMoveBehavior(this);
     }
 
-    default boolean isSolidRender(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().isSolidRender(this, worldView, blockPos);
+    default boolean isSolidRender(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().isSolidRender(this, blockView, blockPos);
     }
 
     default boolean hasAmbientOcclusion() {
         return this.getBlock().hasAmbientOcclusion(this);
     }
 
-    default VoxelShape getShape(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().getShape(this, worldView, blockPos);
+    default VoxelShape getShape(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().getShape(this, blockView, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -165,20 +168,20 @@ public interface BlockState {
         return this.getBlock().getCollisionShape(this, worldView, blockPos);
     }
 
-    default VoxelShape getOcclusionShape(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().getOcclusionShape(this, worldView, blockPos);
+    default VoxelShape getOcclusionShape(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().getOcclusionShape(this, blockView, blockPos);
     }
 
-    default VoxelShape getInteractionShape(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().getInteractionShape(this, worldView, blockPos);
+    default VoxelShape getInteractionShape(BlockLightView blockLightView, BlockPos blockPos) {
+        return this.getBlock().getInteractionShape(this, blockLightView, blockPos);
     }
 
     default boolean isFullBlock() {
         return this.getBlock().isFullBlock(this);
     }
 
-    default Vec3d getOffset(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().getOffset(this, worldView, blockPos);
+    default Vec3d getOffset(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().getOffset(this, blockView, blockPos);
     }
 
     default boolean doEvent(World world, BlockPos blockPos, int i, int j) {
@@ -243,20 +246,24 @@ public interface BlockState {
         return this.getBlock().getFaceShape(worldView, this, blockPos, direction);
     }
 
-    default BlockState updateShape(Direction direction, BlockState blockState, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return this.getBlock().updateShape(this, direction, blockState, world, blockPos, blockPos2);
+    default BlockState updateShape(Direction direction, BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2) {
+        return this.getBlock().updateShape(this, direction, blockState, worldAccess, blockPos, blockPos2);
     }
 
-    default boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().canWalkThrough(this, worldView, blockPos);
+    default boolean canWalkThrough(BlockLightView blockLightView, BlockPos blockPos) {
+        return this.getBlock().canWalkThrough(this, blockLightView, blockPos);
     }
 
     default boolean canBeReplaced(BlockPlaceContext blockPlaceContext) {
         return this.getBlock().canBeReplaced(this, blockPlaceContext);
     }
 
-    default boolean canSurvive(World world, BlockPos blockPos) {
-        return this.getBlock().canBePlaced(this, world, blockPos);
+    default boolean canSurvive(WorldView worldView, BlockPos blockPos) {
+        return this.getBlock().canBePlaced(this, worldView, blockPos);
+    }
+
+    default boolean needsPostProcessing(WorldView worldView, BlockPos blockPos) {
+        return this.getBlock().needsPostProcessing(this, worldView, blockPos);
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
@@ -14,11 +15,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 
 @Environment(EnvType.CLIENT)
 public class EmptyChunk extends WorldChunk {
+    private static final Biome[] BIOMES = new Biome[256];
+
     public EmptyChunk(World world, int i, int j) {
-        super(world, i, j);
+        super(world, i, j, BIOMES);
     }
 
     @Override
@@ -41,25 +46,20 @@ public class EmptyChunk extends WorldChunk {
 
     @Override
     public BlockState getBlockState(BlockPos blockPos) {
-        return Blocks.AIR.defaultState();
+        return Blocks.VOID_AIR.defaultState();
     }
 
     @Override
-    public int getOpacity(BlockPos blockPos) {
-        return 255;
-    }
-
-    @Override
-    public int getLight(LightType lightType, BlockPos blockPos) {
+    public int getLight(LightType lightType, BlockPos blockPos, boolean bl) {
         return lightType.defaultValue;
     }
 
     @Override
-    public void setLight(LightType lightType, BlockPos blockPos, int i) {
+    public void setLight(LightType lightType, boolean bl, BlockPos blockPos, int i) {
     }
 
     @Override
-    public int getLight(BlockPos blockPos, int i) {
+    public int getLight(BlockPos blockPos, int i, boolean bl) {
         return 0;
     }
 
@@ -143,6 +143,10 @@ public class EmptyChunk extends WorldChunk {
     @Override
     public boolean isEmpty(int i, int j) {
         return true;
+    }
+
+    static {
+        Arrays.fill(BIOMES, Biomes.PLAINS);
     }
 }
 

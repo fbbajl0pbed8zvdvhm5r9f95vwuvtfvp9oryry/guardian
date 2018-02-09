@@ -28,11 +28,13 @@ public class ItemArgument implements ArgumentType<ItemInput> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        ItemParser itemParser = new ItemParser(new StringReader(suggestionsBuilder.getRemaining()), false);
+        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
+        stringReader.setCursor(suggestionsBuilder.getStart());
+        ItemParser itemParser = new ItemParser(stringReader, false);
 
         try {
             itemParser.parse();
-        } catch (CommandSyntaxException var5) {
+        } catch (CommandSyntaxException var6) {
         }
 
         return itemParser.addSuggestions(suggestionsBuilder);

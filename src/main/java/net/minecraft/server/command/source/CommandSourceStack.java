@@ -1,5 +1,6 @@
 package net.minecraft.server.command.source;
 
+import com.google.common.collect.Lists;
 import com.mojang.brigadier.ResultConsumer;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -382,17 +383,17 @@ public class CommandSourceStack implements SuggestionProvider {
 
     @Override
     public Collection<String> getPlayerNames() {
-        return null;
+        return Lists.newArrayList(this.server.getPlayerNames());
     }
 
     @Override
     public Collection<String> getTeams() {
-        return null;
+        return this.server.getScoreboard().getTeamNames();
     }
 
     @Override
     public Collection<Identifier> getAvailableSounds() {
-        return SoundEvent.REGISTRY.m_0448370();
+        return SoundEvent.REGISTRY.entrySet();
     }
 
     @Override

@@ -98,6 +98,7 @@ import net.minecraft.unmapped.C_6984930;
 import net.minecraft.unmapped.C_7316932;
 import net.minecraft.unmapped.C_7347232;
 import net.minecraft.unmapped.C_8280138;
+import net.minecraft.unmapped.C_9034910;
 import net.minecraft.unmapped.C_9441909;
 import net.minecraft.unmapped.C_9548373;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
@@ -191,10 +192,11 @@ public class DataFixes {
         dataFixerUpper.register(References.f_0969557, new C_6984930(1458));
         dataFixerUpper.register(References.BLOCK_ENTITY, new C_0949143(1458));
         dataFixerUpper.register(References.ENTITY, new C_1234609(1460));
+        dataFixerUpper.register(References.CHUNK, new C_9034910(1466));
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(1464);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(1466);
         WorldData.registerSchema(dataFixerUpper);
         ServerPlayerEntity.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);

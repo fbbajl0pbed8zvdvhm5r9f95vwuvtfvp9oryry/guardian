@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
 
 public class SlabBlock extends Block {
@@ -25,8 +26,8 @@ public class SlabBlock extends Block {
     }
 
     @Override
-    public int getOpacity(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return worldView.getMaxLight();
+    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return blockView.getMaxLight();
     }
 
     @Override
@@ -40,7 +41,7 @@ public class SlabBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         SlabBlock.Half half = blockState.get(HALF);
         switch (half) {
             case f_2858758:

@@ -1,0 +1,109 @@
+package net.minecraft.world.chunk;
+
+import com.google.common.collect.Maps;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import javax.annotation.Nullable;
+import net.minecraft.util.Task;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.World;
+
+public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
+    EMPTY("empty", null, -1, ChunkStatus.ChunkType.PROTO_CHUNK),
+    BASE("base", new BaseChunkTask(), 0, ChunkStatus.ChunkType.PROTO_CHUNK),
+    CARVED("carved", new CarveChunkTask(), 0, ChunkStatus.ChunkType.PROTO_CHUNK),
+    DECORATED("decorated", new DecorateChunkTask(), 1, ChunkStatus.ChunkType.PROTO_CHUNK) {
+        @Override
+        public void prepare(ChunkPos chunkPos, BiConsumer<ChunkPos, ChunkStatus> biConsumer) {
+            int i = chunkPos.x;
+            int j = chunkPos.z;
+            ChunkStatus chunkStatus = this.getParent();
+            int k = 8;
+
+            for (int l = i - 8; l <= i + 8; l++) {
+                for (int m = j - 8; m <= j + 8; m++) {
+                    ChunkPos chunkPos2 = new ChunkPos(l, m);
+                    biConsumer.accept(chunkPos2, EMPTY);
+                }
+            }
+
+            for (int n = i - 1; n <= i + 1; n++) {
+                for (int o = j - 1; o <= j + 1; o++) {
+                    ChunkPos chunkPos3 = new ChunkPos(n, o);
+                    biConsumer.accept(chunkPos3, chunkStatus);
+                }
+            }
+        }
+    },
+    LIGHTED("lighted", new LightChunkTask(), 1, ChunkStatus.ChunkType.PROTO_CHUNK),
+    MOBS_SPAWNED("mobs_spawned", new SpawnMobsChunkTask(), 1, ChunkStatus.ChunkType.PROTO_CHUNK),
+    FINALIZED("finalized", new FinalizeChunkTask(), 0, ChunkStatus.ChunkType.PROTO_CHUNK),
+    FULL_CHUNK("fullchunk", new EmptyChunkTask(), 0, ChunkStatus.ChunkType.WORLD_CHUNK),
+    POST_PROCESSED("postprocessed", new EmptyChunkTask(), 0, ChunkStatus.ChunkType.WORLD_CHUNK);
+
+    private final String key;
+    private static final Map<String, ChunkStatus> BY_KEY = Maps.newHashMap();
+    @Nullable
+    private final ChunkTask task;
+    private final int range;
+    private final ChunkStatus.ChunkType chunkType;
+    private static final int[] f_3242458;
+
+    ChunkStatus(String string, ChunkTask chunkTask, int i, @Nullable ChunkStatus.ChunkType chunkType) {
+        this.key = string;
+        this.task = chunkTask;
+        this.range = i;
+        this.chunkType = chunkType;
+    }
+
+    public String getKey() {
+        return this.key;
+    }
+
+    public ChunkAccess run(World world, ChunkGenerator<?> chunkGenerator, Map<ChunkPos, ChunkAccess> map, int i, int j) {
+        return this.task.run(this, world, chunkGenerator, map, i, j);
+    }
+
+    public void prepare(ChunkPos chunkPos, BiConsumer<ChunkPos, ChunkStatus> biConsumer) {
+        int i = chunkPos.x;
+        int j = chunkPos.z;
+        ChunkStatus chunkStatus = this.getParent();
+
+        for (int k = i - this.range; k <= i + this.range; k++) {
+            for (int l = j - this.range; l <= j + this.range; l++) {
+                biConsumer.accept(new ChunkPos(k, l), chunkStatus);
+            }
+        }
+    }
+
+    public int getRange() {
+        return this.range;
+    }
+
+    public ChunkStatus.ChunkType getChunkType() {
+        return this.chunkType;
+    }
+
+    public static ChunkStatus byKey(String string) {
+        return BY_KEY.get(string);
+    }
+
+    @Nullable
+    public ChunkStatus getParent() {
+        return this.ordinal() == 0 ? null : values()[this.ordinal() - 1];
+    }
+
+    static {
+        for (ChunkStatus chunkStatus : values()) {
+            BY_KEY.put(chunkStatus.getKey(), chunkStatus);
+        }
+
+        f_3242458 = new int[]{3, 2, 1, 5, 6, 7, 4, 8, 9};
+    }
+
+    public enum ChunkType {
+        PROTO_CHUNK,
+        WORLD_CHUNK;
+    }
+}
+

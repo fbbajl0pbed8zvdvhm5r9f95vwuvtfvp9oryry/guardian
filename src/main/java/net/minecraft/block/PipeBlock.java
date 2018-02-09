@@ -10,7 +10,7 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockView;
 
 public class PipeBlock extends Block {
     private static final Direction[] DIRECTIONS = Direction.values();
@@ -73,7 +73,7 @@ public class PipeBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return this.shapes[this.getShapeIndex(blockState)];
     }
 

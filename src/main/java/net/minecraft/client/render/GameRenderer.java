@@ -1190,7 +1190,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 BlockState blockState = world.getBlockState(blockPos3);
                 if (blockPos2.getY() <= blockPos.getY() + 10
                     && blockPos2.getY() >= blockPos.getY() - 10
-                    && biome.isRainy()
+                    && biome.getPrecipitation() == Biome.Precipitation.RAIN
                     && biome.getTemperature(blockPos2) >= 0.15F) {
                     double h = this.random.nextDouble();
                     double m = this.random.nextDouble();
@@ -1271,7 +1271,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     double t = this.rainSizeZ[r] * 0.5;
                     mutable.set(q, 0, p);
                     Biome biome = world.getBiome(mutable);
-                    if (biome.isRainy() || biome.isSnowy()) {
+                    if (biome.getPrecipitation() != Biome.Precipitation.NONE) {
                         int u = world.getPrecipitationHeight(mutable).getY();
                         int v = j - m;
                         int w = j + m;
@@ -1292,7 +1292,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                             this.random.setSeed(q * q * 3121 + q * 45238971 ^ p * p * 418711 + p * 13761);
                             mutable.set(q, v, p);
                             float y = biome.getTemperature(mutable);
-                            if (world.getBiomeSource().adjustTemperatureForHeight(y, u) >= 0.15F) {
+                            if (y >= 0.15F) {
                                 if (n != 0) {
                                     if (n >= 0) {
                                         tesselator.end();

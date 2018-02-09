@@ -12,6 +12,7 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gson.stream.JsonReader;
+import com.mojang.brigadier.Message;
 import java.io.IOException;
 import java.io.StringReader;
 import java.lang.reflect.Field;
@@ -23,7 +24,7 @@ import net.minecraft.util.JsonUtils;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 import net.minecraft.util.Utils;
 
-public interface Text extends Iterable<Text> {
+public interface Text extends Message, Iterable<Text> {
     Text setStyle(Style style);
 
     Style getStyle();
@@ -34,6 +35,7 @@ public interface Text extends Iterable<Text> {
 
     String getContent();
 
+    @Override
     String getString();
 
     String getFormattedString();

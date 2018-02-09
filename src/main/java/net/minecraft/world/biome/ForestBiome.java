@@ -1,155 +1,327 @@
 package net.minecraft.world.biome;
 
-import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import com.google.common.collect.Lists;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.AbstractTreeFeature;
-import net.minecraft.world.gen.feature.BirchTreeFeature;
-import net.minecraft.world.gen.feature.DarkOakTreeFeature;
+import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.feature.BushConfiguration;
+import net.minecraft.world.gen.feature.DiskConfiguration;
+import net.minecraft.world.gen.feature.DoublePlantConfiguration;
 import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.HugeBrownMushroomFeature;
-import net.minecraft.world.gen.feature.HugeRedMushroomFeature;
+import net.minecraft.world.gen.feature.GrassConfiguration;
+import net.minecraft.world.gen.feature.LakeConfiguration;
+import net.minecraft.world.gen.feature.LiquidFallConfiguration;
+import net.minecraft.world.gen.feature.RandomRandomSelectorConfiguration;
+import net.minecraft.world.gen.feature.RandomSelectorConfiguration;
+import net.minecraft.world.gen.feature.VeinConfiguration;
+import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.CountDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.CountDepthDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.CountRangeDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.CountWithExtraChanceDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
+import net.minecraft.world.gen.structure.DesertTempleConfiguration;
+import net.minecraft.world.gen.structure.IglooConfiguration;
+import net.minecraft.world.gen.structure.JungleTempleConfiguration;
+import net.minecraft.world.gen.structure.MansionConfiguration;
+import net.minecraft.world.gen.structure.MineshaftConfiguration;
+import net.minecraft.world.gen.structure.MineshaftStructure;
+import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
+import net.minecraft.world.gen.structure.StrongholdConfiguration;
+import net.minecraft.world.gen.structure.VillageConfiguration;
+import net.minecraft.world.gen.structure.VillagePieces;
+import net.minecraft.world.gen.structure.WitchHutConfiguration;
 
-public class ForestBiome extends Biome {
-    private static final Block[] FLOWERS = new Block[]{
-        Blocks.POPPY,
-        Blocks.POPPY,
-        Blocks.ALLIUM,
-        Blocks.AZURE_BLUET,
-        Blocks.RED_TULIP,
-        Blocks.ORANGE_TULIP,
-        Blocks.WHITE_TULIP,
-        Blocks.PINK_TULIP,
-        Blocks.OXEYE_DAISY
-    };
-    protected static final BirchTreeFeature TALL_BIRCH_TREE = new BirchTreeFeature(false, true);
-    protected static final BirchTreeFeature BIRCH_TREE = new BirchTreeFeature(false, false);
-    protected static final DarkOakTreeFeature DARK_OAK_TREE = new DarkOakTreeFeature(false);
-    private final ForestBiome.Variant variant;
-
-    public ForestBiome(ForestBiome.Variant variant, Biome.Settings settings) {
-        super(settings);
-        this.variant = variant;
-        this.decorator.treeAttempts = 10;
-        this.decorator.grassAttempts = 2;
-        if (this.variant == ForestBiome.Variant.FLOWER) {
-            this.decorator.treeAttempts = 6;
-            this.decorator.flowerAttempts = 100;
-            this.decorator.grassAttempts = 1;
-            this.passiveEntries.add(new Biome.SpawnEntry(EntityType.RABBIT, 4, 2, 3));
-        }
-
-        if (this.variant == ForestBiome.Variant.NORMAL) {
-            this.passiveEntries.add(new Biome.SpawnEntry(EntityType.WOLF, 5, 4, 4));
-        }
-
-        if (this.variant == ForestBiome.Variant.ROOFED) {
-            this.decorator.treeAttempts = -999;
-        }
-    }
-
-    @Override
-    public AbstractTreeFeature pickTree(Random random) {
-        if (this.variant == ForestBiome.Variant.ROOFED && random.nextInt(3) > 0) {
-            return DARK_OAK_TREE;
-        } else if (this.variant == ForestBiome.Variant.BIRCH || random.nextInt(5) == 0) {
-            return BIRCH_TREE;
-        } else {
-            return random.nextInt(10) == 0 ? LARGE_TREE : TREE;
-        }
-    }
-
-    @Override
-    public BlockState getRandomFlower(Random random, BlockPos blockPos) {
-        if (this.variant == ForestBiome.Variant.FLOWER) {
-            double d = MathHelper.clamp((1.0 + FOLIAGE_NOISE.getValue(blockPos.getX() / 48.0, blockPos.getZ() / 48.0)) / 2.0, 0.0, 0.9999);
-            return FLOWERS[(int)(d * FLOWERS.length)].defaultState();
-        } else {
-            return super.getRandomFlower(random, blockPos);
-        }
-    }
-
-    @Override
-    public void decorate(World world, Random random, BlockPos blockPos) {
-        if (this.variant == ForestBiome.Variant.ROOFED) {
-            this.placeTree(world, random, blockPos);
-        }
-
-        int i = random.nextInt(5) - 3;
-        if (this.variant == ForestBiome.Variant.FLOWER) {
-            i += 2;
-        }
-
-        this.placeDoublePlant(world, random, blockPos, i);
-        super.decorate(world, random, blockPos);
-    }
-
-    protected void placeTree(World world, Random random, BlockPos blockPos) {
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 4; j++) {
-                int k = i * 4 + 1 + 8 + random.nextInt(3);
-                int l = j * 4 + 1 + 8 + random.nextInt(3);
-                BlockPos blockPos2 = world.getHeight(blockPos.add(k, 0, l));
-                if (random.nextInt(20) == 0) {
-                    Feature feature = random.nextBoolean() ? new HugeRedMushroomFeature(false) : new HugeBrownMushroomFeature(false);
-                    feature.place(world, random, blockPos2);
-                } else {
-                    AbstractTreeFeature abstractTreeFeature = this.pickTree(random);
-                    abstractTreeFeature.prepare();
-                    if (abstractTreeFeature.place(world, random, blockPos2)) {
-                        abstractTreeFeature.placeSoil(world, random, blockPos2);
-                    }
-                }
-            }
-        }
-    }
-
-    protected void placeDoublePlant(World world, Random random, BlockPos blockPos, int i) {
-        for (int j = 0; j < i; j++) {
-            int k = random.nextInt(3);
-            if (k == 0) {
-                DOUBLE_PLANT.setVariant(Blocks.LILAC);
-            } else if (k == 1) {
-                DOUBLE_PLANT.setVariant(Blocks.ROSE_BUSH);
-            } else if (k == 2) {
-                DOUBLE_PLANT.setVariant(Blocks.PEONY);
-            }
-
-            for (int l = 0; l < 5; l++) {
-                int m = random.nextInt(16) + 8;
-                int n = random.nextInt(16) + 8;
-                int o = random.nextInt(world.getHeight(blockPos.add(m, 0, n)).getY() + 32);
-                if (DOUBLE_PLANT.place(world, random, new BlockPos(blockPos.getX() + m, o, blockPos.getZ() + n))) {
-                    break;
-                }
-            }
-        }
-    }
-
-    @Override
-    public Class<? extends Biome> getType() {
-        return ForestBiome.class;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getGrassColor(BlockPos blockPos) {
-        int i = super.getGrassColor(blockPos);
-        return this.variant == ForestBiome.Variant.ROOFED ? (i & 16711422) + 2634762 >> 1 : i;
-    }
-
-    public enum Variant {
-        NORMAL,
-        FLOWER,
-        BIRCH,
-        ROOFED;
+public final class ForestBiome extends Biome {
+    public ForestBiome() {
+        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
+        this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
+        this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.biomeCategory = Biome.BiomeCategory.FOREST;
+        this.name = "Forest";
+        this.depth = 0.1F;
+        this.scale = 0.2F;
+        this.temperature = 0.7F;
+        this.downfall = 0.8F;
+        this.waterFogColor = 16777215;
+        this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
+        this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
+        this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
+        this.addCarver(CAVE);
+        this.addCarver(RAVINE);
+        this.addFeature(
+            GenerationStep.UNDERGROUND_STRUCTURES,
+            configureFeature(
+                Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL), NOPE_DECORATOR, DecoratorConfiguration.NONE
+            )
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES,
+            configureFeature(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_STRUCTURES,
+            configureFeature(Feature.STRONGHOLD, new StrongholdConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.WITCH_HUT, new MansionConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES,
+            configureFeature(Feature.DESERT_TEMPLE, new DesertTempleConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES,
+            configureFeature(Feature.JUNGLE_TEMPLE, new JungleTempleConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.IGLOO, new IglooConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES,
+            configureFeature(Feature.OCEAN_MONUMENT, new OceanMonumentConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.MANSION, new WitchHutConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.LOCAL_MODIFICATIONS,
+            configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.WATER), WATER_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(4))
+        );
+        this.addFeature(
+            GenerationStep.LOCAL_MODIFICATIONS,
+            configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.LAVA), LAVA_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(80))
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_STRUCTURES,
+            configureFeature(Feature.DUNGEON, Configuration.NONE, DUNGEONS_DECORATOR, new DungeonsDecoratorConfiguration(8))
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(
+                Feature.RANDOM_RANDOM_SELECTOR,
+                new RandomRandomSelectorConfiguration(
+                    new Feature[]{Feature.DOUBLE_PLANT, Feature.DOUBLE_PLANT, Feature.DOUBLE_PLANT},
+                    new Configuration[]{
+                        new DoublePlantConfiguration(Blocks.LILAC.defaultState()),
+                        new DoublePlantConfiguration(Blocks.ROSE_BUSH.defaultState()),
+                        new DoublePlantConfiguration(Blocks.PEONY.defaultState())
+                    },
+                    0
+                ),
+                COUNT_HEIGHT_MAP_32_DECORATOR,
+                new CountDecoratorConfiguration(5)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIRT.defaultState(), 33),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(10, 0, 0, 256)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GRAVEL.defaultState(), 33),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(8, 0, 0, 256)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GRANITE.defaultState(), 33),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(10, 0, 0, 80)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIORITE.defaultState(), 33),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(10, 0, 0, 80)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.ANDESITE.defaultState(), 33),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(10, 0, 0, 80)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.COAL_ORE.defaultState(), 17),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(20, 0, 0, 128)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.IRON_ORE.defaultState(), 9),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(20, 0, 0, 64)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GOLD_ORE.defaultState(), 9),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(2, 0, 0, 32)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.REDSTONE_ORE.defaultState(), 8),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(8, 0, 0, 16)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIAMOND_ORE.defaultState(), 8),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(1, 0, 0, 16)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.LAPIS_ORE.defaultState(), 7),
+                COUNT_DEPTH_AVERAGE_DECORATOR,
+                new CountDepthDecoratorConfiguration(1, 16, 16)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.DISK,
+                new DiskConfiguration(Blocks.SAND, 7, 2, Lists.newArrayList(Blocks.DIRT, Blocks.GRASS_BLOCK)),
+                COUNT_TOP_SOLID_DECORATOR,
+                new CountDecoratorConfiguration(3)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.DISK,
+                new DiskConfiguration(Blocks.CLAY, 4, 1, Lists.newArrayList(Blocks.DIRT, Blocks.CLAY)),
+                COUNT_TOP_SOLID_DECORATOR,
+                new CountDecoratorConfiguration(1)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.DISK,
+                new DiskConfiguration(Blocks.GRAVEL, 6, 2, Lists.newArrayList(Blocks.DIRT, Blocks.GRASS_BLOCK)),
+                COUNT_TOP_SOLID_DECORATOR,
+                new CountDecoratorConfiguration(1)
+            )
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(
+                Feature.RANDOM_SELECTOR,
+                new RandomSelectorConfiguration(
+                    new Feature[]{Feature.BIRCH_TREE, Feature.LARGE_OAK_TREE},
+                    new Configuration[]{Configuration.NONE, Configuration.NONE},
+                    new float[]{0.2F, 0.1F},
+                    Feature.OAK_TREE,
+                    Configuration.NONE
+                ),
+                COUNT_EXTRA_HEIGHT_MAP_DECORATOR,
+                new CountWithExtraChanceDecoratorConfiguration(10, 0.1F, 1)
+            )
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFlowerFeature(Feature.DEFAULT_FLOWER, COUNT_HEIGHT_MAP_32_DECORATOR, new CountDecoratorConfiguration(2))
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(
+                Feature.GRASS, new GrassConfiguration(Blocks.GRASS.defaultState()), COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(2)
+            )
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(
+                Feature.BUSH, new BushConfiguration(Blocks.BROWN_MUSHROOM), CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(4)
+            )
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(Feature.BUSH, new BushConfiguration(Blocks.RED_MUSHROOM), CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(8))
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(Feature.SUGAR_CANE, Configuration.NONE, COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(10))
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(Feature.PUMPKIN_PATCH, Configuration.NONE, CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(32))
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(
+                Feature.LIQUID_FALL,
+                new LiquidFallConfiguration(Blocks.FLOWING_WATER),
+                COUNT_BIASED_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(50, 8, 8, 256)
+            )
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(
+                Feature.LIQUID_FALL,
+                new LiquidFallConfiguration(Blocks.FLOWING_LAVA),
+                COUNT_VERY_BIASED_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(20, 8, 16, 256)
+            )
+        );
+        this.addFeature(
+            GenerationStep.TOP_LAYER_MODIFICATION, configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_7396959, DecoratorConfiguration.NONE)
+        );
+        this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.SHEEP, 12, 4, 4));
+        this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.PIG, 10, 4, 4));
+        this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.CHICKEN, 10, 4, 4));
+        this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.COW, 8, 4, 4));
+        this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.WOLF, 5, 4, 4));
+        this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
+        this.addSpawnEntry(MobCategory.AMBIENT, new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SPIDER, 100, 4, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE, 95, 4, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE_VILLAGER, 5, 1, 1));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SKELETON, 100, 4, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.CREEPER, 100, 4, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SLIME, 100, 4, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 1, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.WITCH, 5, 1, 1));
     }
 }
 

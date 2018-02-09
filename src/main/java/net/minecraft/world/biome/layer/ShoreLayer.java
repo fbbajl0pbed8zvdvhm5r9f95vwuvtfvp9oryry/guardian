@@ -2,117 +2,87 @@ package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.biome.IntCache;
-import net.minecraft.world.biome.JungleBiome;
-import net.minecraft.world.biome.MesaBiome;
+import net.minecraft.world.biome.context.Context;
+import net.minecraft.world.biome.layer.traits.CastleTransformer;
 
-public class ShoreLayer extends Layer {
-    public ShoreLayer(long l, Layer layer) {
-        super(l);
-        this.parent = layer;
-    }
+public enum ShoreLayer implements CastleTransformer {
+    INSTANCE;
+
+    private static final int BEACHES = Biome.getId(Biomes.BEACHES);
+    private static final int COLD_BEACH = Biome.getId(Biomes.COLD_BEACH);
+    private static final int DEEP_OCEAN = Biome.getId(Biomes.DEEP_OCEAN);
+    private static final int DESERT = Biome.getId(Biomes.DESERT);
+    private static final int EXTREME_HILLS = Biome.getId(Biomes.EXTREME_HILLS);
+    private static final int EXTREME_HILLS_WITH_TREES = Biome.getId(Biomes.EXTREME_HILLS_WITH_TREES);
+    private static final int FOREST = Biome.getId(Biomes.FOREST);
+    private static final int JUNGLE = Biome.getId(Biomes.JUNGLE);
+    private static final int JUNGLE_EDGE = Biome.getId(Biomes.JUNGLE_EDGE);
+    private static final int JUNGLE_HILLS = Biome.getId(Biomes.JUNGLE_HILLS);
+    private static final int MESA = Biome.getId(Biomes.MESA);
+    private static final int MESA_ROCK = Biome.getId(Biomes.MESA_ROCK);
+    private static final int MESA_CLEAR_ROCK = Biome.getId(Biomes.MESA_CLEAR_ROCK);
+    private static final int MUTATED_MESA = Biome.getId(Biomes.MUTATED_MESA);
+    private static final int MUTATED_MESA_ROCK = Biome.getId(Biomes.MUTATED_MESA_ROCK);
+    private static final int MUTATED_MESA_CLEAR_ROCK = Biome.getId(Biomes.MUTATED_MESA_CLEAR_ROCK);
+    private static final int MUSHROOM_ISLAND = Biome.getId(Biomes.MUSHROOM_ISLAND);
+    private static final int MUSHROOM_ISLAND_SHORE = Biome.getId(Biomes.MUSHROOM_ISLAND_SHORE);
+    private static final int OCEAN = Biome.getId(Biomes.OCEAN);
+    private static final int RIVER = Biome.getId(Biomes.RIVER);
+    private static final int SMALLER_EXTREME_HILLS = Biome.getId(Biomes.SMALLER_EXTREME_HILLS);
+    private static final int STONE_BEACH = Biome.getId(Biomes.STONE_BEACH);
+    private static final int SWAMPLAND = Biome.getId(Biomes.SWAMPLAND);
+    private static final int TAIGA = Biome.getId(Biomes.TAIGA);
 
     @Override
-    public int[] getArea(int i, int j, int k, int l) {
-        int[] is = this.parent.getArea(i - 1, j - 1, k + 2, l + 2);
-        int[] js = IntCache.push(k * l);
+    public int apply(Context context, int i, int j, int k, int l, int m) {
+        Biome biome = Biome.byId(m);
+        if (m == MUSHROOM_ISLAND) {
+            if (i == OCEAN || j == OCEAN || k == OCEAN || l == OCEAN) {
+                return MUSHROOM_ISLAND_SHORE;
+            }
+        } else if (biome != null && biome.getBiomeCategory() == Biome.BiomeCategory.JUNGLE) {
+            if (!isJungleEdge(i) || !isJungleEdge(j) || !isJungleEdge(k) || !isJungleEdge(l)) {
+                return JUNGLE_EDGE;
+            }
 
-        for (int m = 0; m < l; m++) {
-            for (int n = 0; n < k; n++) {
-                this.setChunkSeed(n + i, m + j);
-                int o = is[n + 1 + (m + 1) * (k + 2)];
-                Biome biome = Biome.byId(o);
-                if (o == Biome.getId(Biomes.MUSHROOM_ISLAND)) {
-                    int p = is[n + 1 + (m + 1 - 1) * (k + 2)];
-                    int q = is[n + 1 + 1 + (m + 1) * (k + 2)];
-                    int r = is[n + 1 - 1 + (m + 1) * (k + 2)];
-                    int s = is[n + 1 + (m + 1 + 1) * (k + 2)];
-                    if (p != Biome.getId(Biomes.OCEAN) && q != Biome.getId(Biomes.OCEAN) && r != Biome.getId(Biomes.OCEAN) && s != Biome.getId(Biomes.OCEAN)) {
-                        js[n + m * k] = o;
-                    } else {
-                        js[n + m * k] = Biome.getId(Biomes.MUSHROOM_ISLAND_SHORE);
-                    }
-                } else if (biome != null && biome.getType() == JungleBiome.class) {
-                    int t = is[n + 1 + (m + 1 - 1) * (k + 2)];
-                    int u = is[n + 1 + 1 + (m + 1) * (k + 2)];
-                    int v = is[n + 1 - 1 + (m + 1) * (k + 2)];
-                    int w = is[n + 1 + (m + 1 + 1) * (k + 2)];
-                    if (!this.isJungleEdge(t) || !this.isJungleEdge(u) || !this.isJungleEdge(v) || !this.isJungleEdge(w)) {
-                        js[n + m * k] = Biome.getId(Biomes.JUNGLE_EDGE);
-                    } else if (!isOcean(t) && !isOcean(u) && !isOcean(v) && !isOcean(w)) {
-                        js[n + m * k] = o;
-                    } else {
-                        js[n + m * k] = Biome.getId(Biomes.BEACHES);
-                    }
-                } else if (o == Biome.getId(Biomes.EXTREME_HILLS)
-                    || o == Biome.getId(Biomes.EXTREME_HILLS_WITH_TREES)
-                    || o == Biome.getId(Biomes.SMALLER_EXTREME_HILLS)) {
-                    this.createShore(is, js, n, m, k, o, Biome.getId(Biomes.STONE_BEACH));
-                } else if (biome != null && biome.isCold()) {
-                    this.createShore(is, js, n, m, k, o, Biome.getId(Biomes.COLD_BEACH));
-                } else if (o == Biome.getId(Biomes.MESA) || o == Biome.getId(Biomes.MESA_ROCK)) {
-                    int x = is[n + 1 + (m + 1 - 1) * (k + 2)];
-                    int y = is[n + 1 + 1 + (m + 1) * (k + 2)];
-                    int z = is[n + 1 - 1 + (m + 1) * (k + 2)];
-                    int ab = is[n + 1 + (m + 1 + 1) * (k + 2)];
-                    if (isOcean(x) || isOcean(y) || isOcean(z) || isOcean(ab)) {
-                        js[n + m * k] = o;
-                    } else if (this.isDesert(x) && this.isDesert(y) && this.isDesert(z) && this.isDesert(ab)) {
-                        js[n + m * k] = o;
-                    } else {
-                        js[n + m * k] = Biome.getId(Biomes.DESERT);
-                    }
-                } else if (o != Biome.getId(Biomes.OCEAN)
-                    && o != Biome.getId(Biomes.DEEP_OCEAN)
-                    && o != Biome.getId(Biomes.RIVER)
-                    && o != Biome.getId(Biomes.SWAMPLAND)) {
-                    int bb = is[n + 1 + (m + 1 - 1) * (k + 2)];
-                    int cb = is[n + 1 + 1 + (m + 1) * (k + 2)];
-                    int db = is[n + 1 - 1 + (m + 1) * (k + 2)];
-                    int eb = is[n + 1 + (m + 1 + 1) * (k + 2)];
-                    if (!isOcean(bb) && !isOcean(cb) && !isOcean(db) && !isOcean(eb)) {
-                        js[n + m * k] = o;
-                    } else {
-                        js[n + m * k] = Biome.getId(Biomes.BEACHES);
-                    }
-                } else {
-                    js[n + m * k] = o;
+            if (Layers.isOcean(i) || Layers.isOcean(j) || Layers.isOcean(k) || Layers.isOcean(l)) {
+                return BEACHES;
+            }
+        } else if (m != EXTREME_HILLS && m != EXTREME_HILLS_WITH_TREES && m != SMALLER_EXTREME_HILLS) {
+            if (biome != null && biome.getPrecipitation() == Biome.Precipitation.SNOW) {
+                if (!Layers.isOcean(m) && (Layers.isOcean(i) || Layers.isOcean(j) || Layers.isOcean(k) || Layers.isOcean(l))) {
+                    return COLD_BEACH;
                 }
+            } else if (m != MESA && m != MESA_ROCK) {
+                if (m != OCEAN
+                    && m != DEEP_OCEAN
+                    && m != RIVER
+                    && m != SWAMPLAND
+                    && (Layers.isOcean(i) || Layers.isOcean(j) || Layers.isOcean(k) || Layers.isOcean(l))) {
+                    return BEACHES;
+                }
+            } else if (!Layers.isOcean(i)
+                && !Layers.isOcean(j)
+                && !Layers.isOcean(k)
+                && !Layers.isOcean(l)
+                && (!this.isDesert(i) || !this.isDesert(j) || !this.isDesert(k) || !this.isDesert(l))) {
+                return DESERT;
             }
+        } else if (!Layers.isOcean(m) && (Layers.isOcean(i) || Layers.isOcean(j) || Layers.isOcean(k) || Layers.isOcean(l))) {
+            return STONE_BEACH;
         }
 
-        return js;
+        return m;
     }
 
-    private void createShore(int[] is, int[] js, int i, int j, int k, int l, int m) {
-        if (isOcean(l)) {
-            js[i + j * k] = l;
-        } else {
-            int n = is[i + 1 + (j + 1 - 1) * (k + 2)];
-            int o = is[i + 1 + 1 + (j + 1) * (k + 2)];
-            int p = is[i + 1 - 1 + (j + 1) * (k + 2)];
-            int q = is[i + 1 + (j + 1 + 1) * (k + 2)];
-            if (!isOcean(n) && !isOcean(o) && !isOcean(p) && !isOcean(q)) {
-                js[i + j * k] = l;
-            } else {
-                js[i + j * k] = m;
-            }
-        }
-    }
-
-    private boolean isJungleEdge(int i) {
-        return Biome.byId(i) != null && Biome.byId(i).getType() == JungleBiome.class
+    private static boolean isJungleEdge(int i) {
+        return Biome.byId(i) != null && Biome.byId(i).getBiomeCategory() == Biome.BiomeCategory.JUNGLE
             ? true
-            : i == Biome.getId(Biomes.JUNGLE_EDGE)
-                || i == Biome.getId(Biomes.JUNGLE)
-                || i == Biome.getId(Biomes.JUNGLE_HILLS)
-                || i == Biome.getId(Biomes.FOREST)
-                || i == Biome.getId(Biomes.TAIGA)
-                || isOcean(i);
+            : i == JUNGLE_EDGE || i == JUNGLE || i == JUNGLE_HILLS || i == FOREST || i == TAIGA || Layers.isOcean(i);
     }
 
     private boolean isDesert(int i) {
-        return Biome.byId(i) instanceof MesaBiome;
+        return i == MESA || i == MESA_ROCK || i == MESA_CLEAR_ROCK || i == MUTATED_MESA || i == MUTATED_MESA_ROCK || i == MUTATED_MESA_CLEAR_ROCK;
     }
 }
 

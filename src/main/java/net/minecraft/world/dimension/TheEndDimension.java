@@ -8,25 +8,25 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.biome.source.FixedBiomeSource;
+import net.minecraft.world.biome.source.TheEndBiomeSource;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.dimension.end.DragonFight;
 import net.minecraft.world.gen.chunk.TheEndChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
 
 public class TheEndDimension extends Dimension {
     private DragonFight dragonFight;
 
     @Override
     public void initBiomeSource() {
-        this.biomeSource = new FixedBiomeSource(Biomes.SKY);
         NbtCompound nbtCompound = this.world.getData().getDimensionData(DimensionType.THE_END);
         this.dragonFight = this.world instanceof ServerWorld ? new DragonFight((ServerWorld)this.world, nbtCompound.getCompound("DragonFight")) : null;
+        this.hasSkyLight = false;
     }
 
     @Override
     public ChunkGenerator createChunkGenerator() {
-        return new TheEndChunkGenerator(this.world, this.world.getData().allowStructures(), this.world.getSeed(), this.getForcedSpawnPoint());
+        return new TheEndChunkGenerator(this.world, new TheEndBiomeSource(this.world), new TheEndGeneratorSettings(), this.getForcedSpawnPoint());
     }
 
     @Override

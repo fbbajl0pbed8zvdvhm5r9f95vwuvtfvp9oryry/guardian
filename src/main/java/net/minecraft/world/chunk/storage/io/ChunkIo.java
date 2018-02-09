@@ -3,6 +3,7 @@ package net.minecraft.world.chunk.storage.io;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.util.UncaughtExceptionLogger;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -16,7 +17,7 @@ public class ChunkIo implements Runnable {
 
     private ChunkIo() {
         Thread thread = new Thread(this, "File IO Thread");
-        thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(threadx.getName(), throwable));
+        thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.setPriority(1);
         thread.start();
     }

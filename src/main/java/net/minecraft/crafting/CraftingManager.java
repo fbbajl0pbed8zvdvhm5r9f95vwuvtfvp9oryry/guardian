@@ -14,7 +14,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RecipeSerializers;
-import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
@@ -71,10 +71,10 @@ public class CraftingManager implements ResourceReloadListener {
         this.recipes.put(recipe.getId(), recipe);
     }
 
-    public ItemStack getResult(CraftingInventory craftingInventory, World world) {
+    public ItemStack getResult(Inventory inventory, World world) {
         for (Recipe recipe : this.recipes.values()) {
-            if (recipe.matches(craftingInventory, world)) {
-                return recipe.getResult(craftingInventory);
+            if (recipe.matches(inventory, world)) {
+                return recipe.getResult(inventory);
             }
         }
 
@@ -82,9 +82,9 @@ public class CraftingManager implements ResourceReloadListener {
     }
 
     @Nullable
-    public Recipe findRecipe(CraftingInventory craftingInventory, World world) {
+    public Recipe findRecipe(Inventory inventory, World world) {
         for (Recipe recipe : this.recipes.values()) {
-            if (recipe.matches(craftingInventory, world)) {
+            if (recipe.matches(inventory, world)) {
                 return recipe;
             }
         }
@@ -92,17 +92,17 @@ public class CraftingManager implements ResourceReloadListener {
         return null;
     }
 
-    public DefaultedList<ItemStack> getRemainder(CraftingInventory craftingInventory, World world) {
+    public DefaultedList<ItemStack> getRemainder(Inventory inventory, World world) {
         for (Recipe recipe : this.recipes.values()) {
-            if (recipe.matches(craftingInventory, world)) {
-                return recipe.getRemainder(craftingInventory);
+            if (recipe.matches(inventory, world)) {
+                return recipe.getRemainder(inventory);
             }
         }
 
-        DefaultedList<ItemStack> defaultedList = DefaultedList.of(craftingInventory.getSize(), ItemStack.EMPTY);
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of(inventory.getSize(), ItemStack.EMPTY);
 
         for (int i = 0; i < defaultedList.size(); i++) {
-            defaultedList.set(i, craftingInventory.getItem(i));
+            defaultedList.set(i, inventory.getItem(i));
         }
 
         return defaultedList;

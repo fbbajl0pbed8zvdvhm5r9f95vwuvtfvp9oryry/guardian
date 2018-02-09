@@ -64,7 +64,6 @@ public class DebugCommand {
         int j = i - profiler.getLastResetTicks();
         File file = new File(minecraftServer.getFile("debug"), "profile-results-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".txt");
         file.getParentFile().mkdirs();
-        profiler.stop();
         Writer writer = null;
 
         try {
@@ -76,6 +75,7 @@ public class DebugCommand {
             IOUtils.closeQuietly(writer);
         }
 
+        profiler.stop();
         float f = (float)m / 1.0E9F;
         float g = j / f;
         commandSourceStack.sendSuccess(new TranslatableText("commands.debug.stopped", String.format("%.2f", f), j, String.format("%.2f", g)), true);
