@@ -10,8 +10,11 @@ import net.minecraft.item.Items;
 import net.minecraft.item.LeadItem;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class FenceBlock extends PaneBlock {
@@ -24,7 +27,7 @@ public class FenceBlock extends PaneBlock {
     }
 
     @Override
-    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getOcclusionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return this.shapes[this.getShapeIndex(blockState)];
     }
 
@@ -34,7 +37,7 @@ public class FenceBlock extends PaneBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         return false;
     }
 
@@ -95,10 +98,13 @@ public class FenceBlock extends PaneBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         return direction.getAxis().getPlane() == Direction.Plane.HORIZONTAL
             ? blockState.set(
-                PROPERTIES_BY_DIRECTION.get(direction), this.shouldConnectTo(blockState2, blockState2.getFaceShape(world, blockPos2, direction.getOpposite()))
+                PROPERTIES_BY_DIRECTION.get(direction),
+                this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
             )
             : blockState;
     }

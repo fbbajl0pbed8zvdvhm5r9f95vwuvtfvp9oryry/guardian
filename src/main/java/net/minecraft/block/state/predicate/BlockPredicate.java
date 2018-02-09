@@ -8,7 +8,7 @@ import net.minecraft.block.state.BlockState;
 public class BlockPredicate implements Predicate<BlockState> {
     private final Block block;
 
-    private BlockPredicate(Block block) {
+    public BlockPredicate(Block block) {
         this.block = block;
     }
 

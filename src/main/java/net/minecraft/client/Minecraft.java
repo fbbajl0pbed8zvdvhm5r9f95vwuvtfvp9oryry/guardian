@@ -157,6 +157,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.DataFixes;
+import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -182,7 +183,7 @@ import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft implements ContainerEventHandler, BlockableEventLoop, SnooperPopulator {
+public class Minecraft implements SnooperPopulator, ContainerEventHandler, BlockableEventLoop {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
@@ -547,7 +548,7 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
             }
         };
         thread.setDaemon(true);
-        thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
+        thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
     }
 
@@ -1418,7 +1419,6 @@ public class Minecraft implements ContainerEventHandler, BlockableEventLoop, Sno
             this.interactionManager.adjustPlayer(this.player);
             this.camera = this.player;
         } else {
-            this.worldStorageSource.flush();
             this.player = null;
         }
 

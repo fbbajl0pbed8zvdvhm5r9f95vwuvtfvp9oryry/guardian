@@ -19,16 +19,22 @@ public class RecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
     private List<Identifier> highlighted;
     private boolean guiOpen;
     private boolean filteringCraftable;
+    private boolean furnaceGuiOpen;
+    private boolean furnaceFilteringCraftable;
 
     public RecipeS2CPacket() {
     }
 
-    public RecipeS2CPacket(RecipeS2CPacket.State state, Collection<Recipe> collection, Collection<Recipe> collection2, boolean bl, boolean bl2) {
+    public RecipeS2CPacket(
+        RecipeS2CPacket.State state, Collection<Recipe> collection, Collection<Recipe> collection2, boolean bl, boolean bl2, boolean bl3, boolean bl4
+    ) {
         this.state = state;
         this.recipes = collection.stream().map(Recipe::getId).collect(Collectors.toList());
         this.highlighted = collection2.stream().map(Recipe::getId).collect(Collectors.toList());
         this.guiOpen = bl;
         this.filteringCraftable = bl2;
+        this.furnaceGuiOpen = bl3;
+        this.furnaceFilteringCraftable = bl4;
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
@@ -40,6 +46,8 @@ public class RecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.state = packetByteBuf.readEnum(RecipeS2CPacket.State.class);
         this.guiOpen = packetByteBuf.readBoolean();
         this.filteringCraftable = packetByteBuf.readBoolean();
+        this.furnaceGuiOpen = packetByteBuf.readBoolean();
+        this.furnaceFilteringCraftable = packetByteBuf.readBoolean();
         int i = packetByteBuf.readVarInt();
         this.recipes = Lists.newArrayList();
 
@@ -62,6 +70,8 @@ public class RecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeEnum(this.state);
         packetByteBuf.writeBoolean(this.guiOpen);
         packetByteBuf.writeBoolean(this.filteringCraftable);
+        packetByteBuf.writeBoolean(this.furnaceGuiOpen);
+        packetByteBuf.writeBoolean(this.furnaceFilteringCraftable);
         packetByteBuf.writeVarInt(this.recipes.size());
 
         for (Identifier identifier : this.recipes) {
@@ -95,6 +105,16 @@ public class RecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public boolean isFilteringCraftable() {
         return this.filteringCraftable;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isFurnaceGuiOpen() {
+        return this.furnaceGuiOpen;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isFurnaceFilteringCraftable() {
+        return this.furnaceFilteringCraftable;
     }
 
     @Environment(EnvType.CLIENT)

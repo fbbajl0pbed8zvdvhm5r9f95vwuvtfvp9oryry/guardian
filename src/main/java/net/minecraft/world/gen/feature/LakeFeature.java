@@ -6,21 +6,22 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LightType;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class LakeFeature extends Feature {
-    private final Block liquid;
-
-    public LakeFeature(Block block) {
-        this.liquid = block;
-    }
-
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
+public class LakeFeature extends Feature<LakeConfiguration> {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        LakeConfiguration lakeConfiguration
+    ) {
         blockPos = blockPos.add(-8, 0, -8);
 
-        while (blockPos.getY() > 5 && world.isAir(blockPos)) {
+        while (blockPos.getY() > 5 && worldAccess.isAir(blockPos)) {
             blockPos = blockPos.down();
         }
 
@@ -68,12 +69,12 @@ public class LakeFeature extends Feature {
                                 || u > 0 && bls[(s * 16 + t) * 8 + (u - 1)]
                         );
                     if (bl) {
-                        Material material = world.getBlockState(blockPos.add(s, u, t)).getMaterial();
+                        Material material = worldAccess.getBlockState(blockPos.add(s, u, t)).getMaterial();
                         if (u >= 4 && material.isLiquid()) {
                             return false;
                         }
 
-                        if (u < 4 && !material.isSolid() && world.getBlockState(blockPos.add(s, u, t)).getBlock() != this.liquid) {
+                        if (u < 4 && !material.isSolid() && worldAccess.getBlockState(blockPos.add(s, u, t)).getBlock() != lakeConfiguration.liquid) {
                             return false;
                         }
                     }
@@ -85,7 +86,7 @@ public class LakeFeature extends Feature {
             for (int w = 0; w < 16; w++) {
                 for (int x = 0; x < 8; x++) {
                     if (bls[(v * 16 + w) * 8 + x]) {
-                        world.setBlockState(blockPos.add(v, x, w), x >= 4 ? Blocks.AIR.defaultState() : this.liquid.defaultState(), 2);
+                        worldAccess.setBlockState(blockPos.add(v, x, w), x >= 4 ? Blocks.AIR.defaultState() : lakeConfiguration.liquid.defaultState(), 2);
                     }
                 }
             }
@@ -96,12 +97,12 @@ public class LakeFeature extends Feature {
                 for (int ab = 4; ab < 8; ab++) {
                     if (bls[(y * 16 + z) * 8 + ab]) {
                         BlockPos blockPos2 = blockPos.add(y, ab - 1, z);
-                        if (Block.isDirt(world.getBlockState(blockPos2).getBlock()) && world.getLight(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
-                            Biome biome = world.getBiome(blockPos2);
-                            if (biome.surfaceBlock.getBlock() == Blocks.MYCELIUM) {
-                                world.setBlockState(blockPos2, Blocks.MYCELIUM.defaultState(), 2);
+                        if (Block.isDirt(worldAccess.getBlockState(blockPos2).getBlock()) && worldAccess.getLight(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
+                            Biome biome = worldAccess.getBiome(blockPos2);
+                            if (biome.getSurfaceBlock().getBlock() == Blocks.MYCELIUM) {
+                                worldAccess.setBlockState(blockPos2, Blocks.MYCELIUM.defaultState(), 2);
                             } else {
-                                world.setBlockState(blockPos2, Blocks.GRASS_BLOCK.defaultState(), 2);
+                                worldAccess.setBlockState(blockPos2, Blocks.GRASS_BLOCK.defaultState(), 2);
                             }
                         }
                     }
@@ -109,7 +110,7 @@ public class LakeFeature extends Feature {
             }
         }
 
-        if (this.liquid.defaultState().getMaterial() == Material.LAVA) {
+        if (lakeConfiguration.liquid.defaultState().getMaterial() == Material.LAVA) {
             for (int bb = 0; bb < 16; bb++) {
                 for (int cb = 0; cb < 16; cb++) {
                     for (int db = 0; db < 8; db++) {
@@ -122,20 +123,21 @@ public class LakeFeature extends Feature {
                                     || db < 7 && bls[(bb * 16 + cb) * 8 + db + 1]
                                     || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
                             );
-                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && world.getBlockState(blockPos.add(bb, db, cb)).getMaterial().isSolid()) {
-                            world.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.defaultState(), 2);
+                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && worldAccess.getBlockState(blockPos.add(bb, db, cb)).getMaterial().isSolid()) {
+                            worldAccess.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.defaultState(), 2);
                         }
                     }
                 }
             }
         }
 
-        if (this.liquid.defaultState().getMaterial() == Material.WATER) {
+        if (lakeConfiguration.liquid.defaultState().getMaterial() == Material.WATER) {
             for (int eb = 0; eb < 16; eb++) {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;
-                    if (world.canFreeze(blockPos.add(eb, 4, fb))) {
-                        world.setBlockState(blockPos.add(eb, 4, fb), Blocks.ICE.defaultState(), 2);
+                    BlockPos blockPos3 = blockPos.add(eb, 4, fb);
+                    if (worldAccess.getBiome(blockPos3).isFreezing(worldAccess, blockPos3, false)) {
+                        worldAccess.setBlockState(blockPos3, Blocks.ICE.defaultState(), 2);
                     }
                 }
             }

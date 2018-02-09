@@ -66,13 +66,17 @@ public class LinearPalette implements Palette {
 
     @Override
     public int getSerializedSize() {
-        int i = PacketByteBuf.getVarIntSizeBytes(this.size);
+        int i = PacketByteBuf.getVarIntSizeBytes(this.getSize());
 
-        for (int j = 0; j < this.size; j++) {
+        for (int j = 0; j < this.getSize(); j++) {
             i += PacketByteBuf.getVarIntSizeBytes(Block.serialize(this.values[j]));
         }
 
         return i;
+    }
+
+    public int getSize() {
+        return this.size;
     }
 
     @Override

@@ -7,9 +7,10 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.gen.Configuration;
 
-public abstract class AbstractTreeFeature extends Feature {
+public abstract class AbstractTreeFeature<T extends Configuration> extends Feature<T> {
     public AbstractTreeFeature(boolean bl) {
         super(bl);
     }
@@ -26,12 +27,12 @@ public abstract class AbstractTreeFeature extends Feature {
             || block == Blocks.VINE;
     }
 
-    public void placeSoil(World world, Random random, BlockPos blockPos) {
+    public void placeSoil(WorldAccess worldAccess, Random random, BlockPos blockPos) {
     }
 
-    protected void placeDirt(World world, BlockPos blockPos) {
-        if (!Block.isDirt(world.getBlockState(blockPos).getBlock())) {
-            this.setBlockState(world, blockPos, Blocks.DIRT.defaultState());
+    protected void placeDirt(WorldAccess worldAccess, BlockPos blockPos) {
+        if (!Block.isDirt(worldAccess.getBlockState(blockPos).getBlock())) {
+            this.setBlockState(worldAccess, blockPos, Blocks.DIRT.defaultState());
         }
     }
 }

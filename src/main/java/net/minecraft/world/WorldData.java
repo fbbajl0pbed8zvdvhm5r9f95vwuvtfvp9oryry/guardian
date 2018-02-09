@@ -29,7 +29,8 @@ public class WorldData {
     public static final Difficulty DEFAULT_DIFFICULTY = Difficulty.NORMAL;
     private long seed;
     private WorldGeneratorType generatorType = WorldGeneratorType.DEFAULT;
-    private String generatorOptions = "";
+    @Nullable
+    private String generatorOptions;
     private int spawnX;
     private int spawnY;
     private int spawnZ;
@@ -69,6 +70,7 @@ public class WorldData {
     private GameRules gameRules = new GameRules();
 
     protected WorldData() {
+        this.setGeneratorOptions("");
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -108,7 +110,7 @@ public class WorldData {
             }
 
             if (nbtCompound.contains("generatorOptions", 8)) {
-                this.generatorOptions = nbtCompound.getString("generatorOptions");
+                this.setGeneratorOptions(nbtCompound.getString("generatorOptions"));
             }
         }
 
@@ -245,14 +247,14 @@ public class WorldData {
         this.allowStructures = worldSettings.allowStructures();
         this.hardcore = worldSettings.isHardcore();
         this.generatorType = worldSettings.getGeneratorType();
-        this.generatorOptions = worldSettings.getGeneratorOptions();
+        this.setGeneratorOptions(worldSettings.getGeneratorOptions());
         this.allowCommands = worldSettings.allowCommands();
     }
 
     public WorldData(WorldData worldData) {
         this.seed = worldData.seed;
         this.generatorType = worldData.generatorType;
-        this.generatorOptions = worldData.generatorOptions;
+        this.setGeneratorOptions(worldData.generatorOptions);
         this.defaultGameMode = worldData.defaultGameMode;
         this.allowStructures = worldData.allowStructures;
         this.spawnX = worldData.spawnX;
@@ -302,11 +304,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "18w05a");
-        nbtCompound3.putInt("Id", 1464);
+        nbtCompound3.putString("Name", "18w06a");
+        nbtCompound3.putInt("Id", 1466);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1464);
+        nbtCompound.putInt("DataVersion", 1466);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -412,6 +414,11 @@ public class WorldData {
 
     public void setTime(long l) {
         this.time = l;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getDimension() {
+        return this.dimension;
     }
 
     @Environment(EnvType.CLIENT)
@@ -534,6 +541,10 @@ public class WorldData {
 
     public String getGeneratorOptions() {
         return this.generatorOptions == null ? "" : this.generatorOptions;
+    }
+
+    public void setGeneratorOptions(String string) {
+        this.generatorOptions = string;
     }
 
     public boolean allowCommands() {
@@ -741,10 +752,6 @@ public class WorldData {
         this.dimensionData.put(dimensionType, nbtCompound);
     }
 
-    public Set<String> getDisabledDataPacks() {
-        return this.disabledDataPacks;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getVersionId() {
         return this.versionId;
@@ -758,6 +765,10 @@ public class WorldData {
     @Environment(EnvType.CLIENT)
     public String getVersionName() {
         return this.versionName;
+    }
+
+    public Set<String> getDisabledDataPacks() {
+        return this.disabledDataPacks;
     }
 
     public Set<String> getEnabledDataPacks() {

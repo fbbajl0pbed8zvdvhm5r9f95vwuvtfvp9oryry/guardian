@@ -7,22 +7,21 @@ import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.NumberPredicate;
-import net.minecraft.command.SuggestionProvider;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -49,7 +48,7 @@ public class EntitySelectorParser {
         (entity, entity2) -> Doubles.compare(entity2.squaredDistanceTo(vec3d), entity.squaredDistanceTo(vec3d))
     );
     public static final BiConsumer<Vec3d, List<? extends Entity>> ORDER_RANDOM = (vec3d, list) -> Collections.shuffle(list);
-    private static final BiFunction<SuggestionsBuilder, Supplier<Collection<String>>, CompletableFuture<Suggestions>> NO_SUGGESTIONS = (suggestionsBuilder, supplier) -> suggestionsBuilder.buildFuture();
+    public static final BiFunction<SuggestionsBuilder, Consumer<SuggestionsBuilder>, CompletableFuture<Suggestions>> NO_SUGGESTIONS = (suggestionsBuilder, consumer) -> suggestionsBuilder.buildFuture();
     private final StringReader reader;
     private int max;
     private boolean allowNonPlayers;
@@ -75,9 +74,22 @@ public class EntitySelectorParser {
     private boolean allowSelf;
     @Nullable
     private String name;
+    private int cursorStart;
     @Nullable
     private UUID uuid;
-    private BiFunction<SuggestionsBuilder, Supplier<Collection<String>>, CompletableFuture<Suggestions>> suggestions = NO_SUGGESTIONS;
+    private BiFunction<SuggestionsBuilder, Consumer<SuggestionsBuilder>, CompletableFuture<Suggestions>> suggestions = NO_SUGGESTIONS;
+    private boolean hasName;
+    private boolean hasNotName;
+    private boolean hasLimit;
+    private boolean hasOrder;
+    private boolean hasGameMode;
+    private boolean hasNotGameMode;
+    private boolean hasTeam;
+    private boolean hasNotTeam;
+    private Class<? extends Entity> type;
+    private boolean hasNotType;
+    private boolean hasScores;
+    private boolean hasAdvancements;
 
     public EntitySelectorParser(StringReader stringReader) {
         this.reader = stringReader;
@@ -114,7 +126,8 @@ public class EntitySelectorParser {
             this.order,
             this.allowSelf,
             this.name,
-            this.uuid
+            this.uuid,
+            this.type == null ? Entity.class : this.type
         );
     }
 
@@ -173,14 +186,17 @@ public class EntitySelectorParser {
             this.max = 1;
             this.allowNonPlayers = false;
             this.order = ORDER_NEAREST;
+            this.setType(ServerPlayerEntity.class);
         } else if (c == 'a') {
             this.max = Integer.MAX_VALUE;
             this.allowNonPlayers = false;
             this.order = ORDER_ARBITRARY;
+            this.setType(ServerPlayerEntity.class);
         } else if (c == 'r') {
             this.max = 1;
             this.allowNonPlayers = false;
             this.order = ORDER_RANDOM;
+            this.setType(ServerPlayerEntity.class);
         } else if (c == 's') {
             this.max = 1;
             this.allowNonPlayers = true;
@@ -230,34 +246,51 @@ public class EntitySelectorParser {
     }
 
     protected void parseOptions() throws CommandSyntaxException {
+        this.suggestions = this::suggestOptions;
+        this.reader.skipWhitespace();
+
         while (this.reader.canRead() && this.reader.peek() != ']') {
+            this.reader.skipWhitespace();
             int i = this.reader.getCursor();
             String string = this.reader.readString();
-            if (this.reader.canRead() && this.reader.peek() == '=') {
-                this.reader.skip();
-                EntitySelectorOptions.get(this, string, i);
-                if (!this.reader.canRead()) {
-                    continue;
-                }
-
-                if (this.reader.peek() == ',') {
-                    this.reader.skip();
-                    continue;
-                }
-
-                this.reader.expect(']');
-                return;
+            EntitySelectorOptions.Modifier modifier = EntitySelectorOptions.get(this, string, i);
+            this.reader.skipWhitespace();
+            if (!this.reader.canRead() || this.reader.peek() != '=') {
+                this.reader.setCursor(i);
+                throw OPTION_WITHOUT_VALUE_EXCEPTION.createWithContext(this.reader, string);
             }
 
-            throw OPTION_WITHOUT_VALUE_EXCEPTION.createWithContext(this.reader, string);
+            this.reader.skip();
+            this.reader.skipWhitespace();
+            this.suggestions = NO_SUGGESTIONS;
+            modifier.apply(this);
+            this.reader.skipWhitespace();
+            this.suggestions = this::suggestNextOptionOrEnd;
+            if (this.reader.canRead()) {
+                if (this.reader.peek() != ',') {
+                    if (this.reader.peek() != ']') {
+                        throw UNTERMINATED_OPTIONS_EXCEPTION.createWithContext(this.reader);
+                    }
+                    break;
+                }
+
+                this.reader.skip();
+                this.suggestions = this::suggestOptions;
+            }
         }
 
-        throw UNTERMINATED_OPTIONS_EXCEPTION.createWithContext(this.reader);
+        if (this.reader.canRead()) {
+            this.reader.skip();
+        } else {
+            throw UNTERMINATED_OPTIONS_EXCEPTION.createWithContext(this.reader);
+        }
     }
 
     public boolean shouldInvertValue() {
+        this.reader.skipWhitespace();
         if (this.reader.canRead() && this.reader.peek() == '!') {
             this.reader.skip();
+            this.reader.skipWhitespace();
             return true;
         } else {
             return false;
@@ -292,12 +325,35 @@ public class EntitySelectorParser {
         this.xp = numberPredicate;
     }
 
+    public NumberPredicate getPitch() {
+        return this.pitch;
+    }
+
     public void setPitch(NumberPredicate numberPredicate) {
         this.pitch = numberPredicate;
     }
 
+    public NumberPredicate getYaw() {
+        return this.yaw;
+    }
+
     public void setYaw(NumberPredicate numberPredicate) {
         this.yaw = numberPredicate;
+    }
+
+    @Nullable
+    public Double getX() {
+        return this.x;
+    }
+
+    @Nullable
+    public Double getY() {
+        return this.y;
+    }
+
+    @Nullable
+    public Double getZ() {
+        return this.z;
     }
 
     public void setX(double d) {
@@ -324,6 +380,21 @@ public class EntitySelectorParser {
         this.dz = d;
     }
 
+    @Nullable
+    public Double getDx() {
+        return this.dx;
+    }
+
+    @Nullable
+    public Double getDy() {
+        return this.dy;
+    }
+
+    @Nullable
+    public Double getDz() {
+        return this.dz;
+    }
+
     public void setMax(int i) {
         this.max = i;
     }
@@ -337,6 +408,7 @@ public class EntitySelectorParser {
     }
 
     public EntitySelector parse() throws CommandSyntaxException {
+        this.cursorStart = this.reader.getCursor();
         this.suggestions = this::suggestSelectorOrName;
         if (this.reader.canRead() && this.reader.peek() == '@') {
             this.reader.skip();
@@ -349,44 +421,51 @@ public class EntitySelectorParser {
         return this.getSelector();
     }
 
-    private CompletableFuture<Suggestions> suggestSelectorOrName(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
-        SuggestionProvider.suggestMatching(supplier.get(), suggestionsBuilder);
-        suggestionsBuilder.suggest("@p");
-        suggestionsBuilder.suggest("@a");
-        suggestionsBuilder.suggest("@r");
-        suggestionsBuilder.suggest("@s");
-        suggestionsBuilder.suggest("@e");
+    private CompletableFuture<Suggestions> suggestSelectorOrName(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
+        consumer.accept(suggestionsBuilder);
+        suggestionsBuilder.suggest("@p", new TranslatableText("argument.entity.selector.nearestPlayer"));
+        suggestionsBuilder.suggest("@a", new TranslatableText("argument.entity.selector.randomPlayer"));
+        suggestionsBuilder.suggest("@r", new TranslatableText("argument.entity.selector.allPlayers"));
+        suggestionsBuilder.suggest("@s", new TranslatableText("argument.entity.selector.allEntities"));
+        suggestionsBuilder.suggest("@e", new TranslatableText("argument.entity.selector.self"));
         return suggestionsBuilder.buildFuture();
     }
 
-    private CompletableFuture<Suggestions> suggestName(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
-        String string = this.name == null ? suggestionsBuilder.getRemaining().toLowerCase() : this.name.toLowerCase();
+    private CompletableFuture<Suggestions> suggestName(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
+        SuggestionsBuilder suggestionsBuilder2 = suggestionsBuilder.createOffset(this.cursorStart);
+        consumer.accept(suggestionsBuilder2);
+        return suggestionsBuilder.add(suggestionsBuilder2).buildFuture();
+    }
 
-        for (String string2 : supplier.get()) {
-            if (string2.toLowerCase().startsWith(string)) {
-                suggestionsBuilder.suggest(string2.substring(string.length()));
-            }
-        }
-
-        suggestionsBuilder.buildFuture();
+    private CompletableFuture<Suggestions> suggestSelector(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
+        SuggestionsBuilder suggestionsBuilder2 = suggestionsBuilder.createOffset(suggestionsBuilder.getStart() - 1);
+        suggestionsBuilder2.suggest("@p", new TranslatableText("argument.entity.selector.nearestPlayer"));
+        suggestionsBuilder2.suggest("@a", new TranslatableText("argument.entity.selector.randomPlayer"));
+        suggestionsBuilder2.suggest("@r", new TranslatableText("argument.entity.selector.allPlayers"));
+        suggestionsBuilder2.suggest("@s", new TranslatableText("argument.entity.selector.allEntities"));
+        suggestionsBuilder2.suggest("@e", new TranslatableText("argument.entity.selector.self"));
+        suggestionsBuilder.add(suggestionsBuilder2);
         return suggestionsBuilder.buildFuture();
     }
 
-    private CompletableFuture<Suggestions> suggestSelector(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
-        suggestionsBuilder.suggest("p");
-        suggestionsBuilder.suggest("a");
-        suggestionsBuilder.suggest("r");
-        suggestionsBuilder.suggest("s");
-        suggestionsBuilder.suggest("e");
-        return suggestionsBuilder.buildFuture();
-    }
-
-    private CompletableFuture<Suggestions> suggestOptionsStart(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
+    private CompletableFuture<Suggestions> suggestOptionsStart(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
         suggestionsBuilder.suggest(String.valueOf('['));
         return suggestionsBuilder.buildFuture();
     }
 
-    private CompletableFuture<Suggestions> suggestOptionsOrEnd(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
+    private CompletableFuture<Suggestions> suggestOptionsOrEnd(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
+        suggestionsBuilder.suggest(String.valueOf(']'));
+        EntitySelectorOptions.suggest(this, suggestionsBuilder);
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestOptions(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
+        EntitySelectorOptions.suggest(this, suggestionsBuilder);
+        return suggestionsBuilder.buildFuture();
+    }
+
+    private CompletableFuture<Suggestions> suggestNextOptionOrEnd(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
+        suggestionsBuilder.suggest(String.valueOf(','));
         suggestionsBuilder.suggest(String.valueOf(']'));
         return suggestionsBuilder.buildFuture();
     }
@@ -395,8 +474,104 @@ public class EntitySelectorParser {
         return this.allowSelf;
     }
 
-    public CompletableFuture<Suggestions> addSuggestions(SuggestionsBuilder suggestionsBuilder, Supplier<Collection<String>> supplier) {
-        return this.suggestions.apply(new SuggestionsBuilder(suggestionsBuilder.getInput(), suggestionsBuilder.getStart() + this.reader.getCursor()), supplier);
+    public void setSuggestions(BiFunction<SuggestionsBuilder, Consumer<SuggestionsBuilder>, CompletableFuture<Suggestions>> biFunction) {
+        this.suggestions = biFunction;
+    }
+
+    public CompletableFuture<Suggestions> addSuggestions(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
+        return this.suggestions.apply(suggestionsBuilder.createOffset(this.reader.getCursor()), consumer);
+    }
+
+    public boolean hasName() {
+        return this.hasName;
+    }
+
+    public void setHasName(boolean bl) {
+        this.hasName = bl;
+    }
+
+    public boolean hasNotName() {
+        return this.hasNotName;
+    }
+
+    public void setHasNotName(boolean bl) {
+        this.hasNotName = bl;
+    }
+
+    public boolean hasLimit() {
+        return this.hasLimit;
+    }
+
+    public void setHasLimit(boolean bl) {
+        this.hasLimit = bl;
+    }
+
+    public boolean hasOrder() {
+        return this.hasOrder;
+    }
+
+    public void setHasOrder(boolean bl) {
+        this.hasOrder = bl;
+    }
+
+    public boolean hasGameMode() {
+        return this.hasGameMode;
+    }
+
+    public void setHasGameMode(boolean bl) {
+        this.hasGameMode = bl;
+    }
+
+    public boolean hasNotGameMode() {
+        return this.hasNotGameMode;
+    }
+
+    public void setHasNotGameMode(boolean bl) {
+        this.hasNotGameMode = bl;
+    }
+
+    public boolean hasTeam() {
+        return this.hasTeam;
+    }
+
+    public void setHasTeam(boolean bl) {
+        this.hasTeam = bl;
+    }
+
+    public void setHasNotTeam(boolean bl) {
+        this.hasNotTeam = bl;
+    }
+
+    public void setType(Class<? extends Entity> class_) {
+        this.type = class_;
+    }
+
+    public void setHasNotType() {
+        this.hasNotType = true;
+    }
+
+    public boolean hasType() {
+        return this.type != null;
+    }
+
+    public boolean hasNotType() {
+        return this.hasNotType;
+    }
+
+    public boolean hasScores() {
+        return this.hasScores;
+    }
+
+    public void setHasScores(boolean bl) {
+        this.hasScores = bl;
+    }
+
+    public boolean hasAdvancements() {
+        return this.hasAdvancements;
+    }
+
+    public void setHasAdvancements(boolean bl) {
+        this.hasAdvancements = bl;
     }
 }
 

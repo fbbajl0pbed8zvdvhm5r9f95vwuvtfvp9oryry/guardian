@@ -235,13 +235,12 @@ public class Scoreboard {
         team.getMembers().remove(string);
     }
 
-    public Collection<Team> getTeams() {
-        return this.teamsByName.values();
-    }
-
-    @Environment(EnvType.CLIENT)
     public Collection<String> getTeamNames() {
         return this.teamsByName.keySet();
+    }
+
+    public Collection<Team> getTeams() {
+        return this.teamsByName.values();
     }
 
     @Nullable
@@ -252,11 +251,11 @@ public class Scoreboard {
     public void onObjectiveCreated(ScoreboardObjective scoreboardObjective) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void onObjectiveChanged(ScoreboardObjective scoreboardObjective) {
+    public void onObjectiveRemoved(ScoreboardObjective scoreboardObjective) {
     }
 
-    public void onObjectiveRemoved(ScoreboardObjective scoreboardObjective) {
+    @Environment(EnvType.CLIENT)
+    public void onObjectiveChanged(ScoreboardObjective scoreboardObjective) {
     }
 
     public void onScoreUpdated(ScoreboardScore scoreboardScore) {

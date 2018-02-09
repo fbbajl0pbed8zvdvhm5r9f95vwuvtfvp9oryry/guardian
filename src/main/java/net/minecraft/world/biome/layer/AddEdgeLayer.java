@@ -1,113 +1,39 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.world.biome.IntCache;
+import net.minecraft.world.biome.context.Context;
+import net.minecraft.world.biome.layer.traits.C0Transformer;
+import net.minecraft.world.biome.layer.traits.CastleTransformer;
 
-public class AddEdgeLayer extends Layer {
-    private final AddEdgeLayer.Mode mode;
+public class AddEdgeLayer {
+    public enum CoolWarm implements CastleTransformer {
+        INSTANCE;
 
-    public AddEdgeLayer(long l, Layer layer, AddEdgeLayer.Mode mode) {
-        super(l);
-        this.parent = layer;
-        this.mode = mode;
-    }
-
-    @Override
-    public int[] getArea(int i, int j, int k, int l) {
-        switch (this.mode) {
-            case COOL_WARM:
-            default:
-                return this.nextValuesCooldWarm(i, j, k, l);
-            case HEAT_ICE:
-                return this.nextValuesHeatIce(i, j, k, l);
-            case SPECIAL:
-                return this.nextValuesSpecial(i, j, k, l);
+        @Override
+        public int apply(Context context, int i, int j, int k, int l, int m) {
+            return m != 1 || i != 3 && j != 3 && l != 3 && k != 3 && i != 4 && j != 4 && l != 4 && k != 4 ? m : 2;
         }
     }
 
-    private int[] nextValuesCooldWarm(int i, int j, int k, int l) {
-        int m = i - 1;
-        int n = j - 1;
-        int o = 1 + k + 1;
-        int p = 1 + l + 1;
-        int[] is = this.parent.getArea(m, n, o, p);
-        int[] js = IntCache.push(k * l);
+    public enum HeatIce implements CastleTransformer {
+        INSTANCE;
 
-        for (int q = 0; q < l; q++) {
-            for (int r = 0; r < k; r++) {
-                this.setChunkSeed(r + i, q + j);
-                int s = is[r + 1 + (q + 1) * o];
-                if (s == 1) {
-                    int t = is[r + 1 + (q + 1 - 1) * o];
-                    int u = is[r + 1 + 1 + (q + 1) * o];
-                    int v = is[r + 1 - 1 + (q + 1) * o];
-                    int w = is[r + 1 + (q + 1 + 1) * o];
-                    boolean bl = t == 3 || u == 3 || v == 3 || w == 3;
-                    boolean bl2 = t == 4 || u == 4 || v == 4 || w == 4;
-                    if (bl || bl2) {
-                        s = 2;
-                    }
-                }
+        @Override
+        public int apply(Context context, int i, int j, int k, int l, int m) {
+            return m != 4 || i != 1 && j != 1 && l != 1 && k != 1 && i != 2 && j != 2 && l != 2 && k != 2 ? m : 3;
+        }
+    }
 
-                js[r + q * k] = s;
+    public enum IntroduceSpecial implements C0Transformer {
+        INSTANCE;
+
+        @Override
+        public int run(Context context, int i) {
+            if (i != 0 && context.nextInt(13) == 0) {
+                i |= 1 + context.nextInt(15) << 8 & 3840;
             }
+
+            return i;
         }
-
-        return js;
-    }
-
-    private int[] nextValuesHeatIce(int i, int j, int k, int l) {
-        int m = i - 1;
-        int n = j - 1;
-        int o = 1 + k + 1;
-        int p = 1 + l + 1;
-        int[] is = this.parent.getArea(m, n, o, p);
-        int[] js = IntCache.push(k * l);
-
-        for (int q = 0; q < l; q++) {
-            for (int r = 0; r < k; r++) {
-                int s = is[r + 1 + (q + 1) * o];
-                if (s == 4) {
-                    int t = is[r + 1 + (q + 1 - 1) * o];
-                    int u = is[r + 1 + 1 + (q + 1) * o];
-                    int v = is[r + 1 - 1 + (q + 1) * o];
-                    int w = is[r + 1 + (q + 1 + 1) * o];
-                    boolean bl = t == 2 || u == 2 || v == 2 || w == 2;
-                    boolean bl2 = t == 1 || u == 1 || v == 1 || w == 1;
-                    if (bl2 || bl) {
-                        s = 3;
-                    }
-                }
-
-                js[r + q * k] = s;
-            }
-        }
-
-        return js;
-    }
-
-    private int[] nextValuesSpecial(int i, int j, int k, int l) {
-        int[] is = this.parent.getArea(i, j, k, l);
-        int[] js = IntCache.push(k * l);
-
-        for (int m = 0; m < l; m++) {
-            for (int n = 0; n < k; n++) {
-                this.setChunkSeed(n + i, m + j);
-                int o = is[n + m * k];
-                if (o != 0 && this.nextInt(13) == 0) {
-                    o |= 1 + this.nextInt(15) << 8 & 3840;
-                }
-
-                js[n + m * k] = o;
-            }
-        }
-
-        return js;
-    }
-
-    public enum Mode {
-        COOL_WARM,
-        HEAT_ICE,
-        SPECIAL;
     }
 }
 

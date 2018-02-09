@@ -11,7 +11,9 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractRailBlock extends Block {
@@ -19,8 +21,8 @@ public abstract class AbstractRailBlock extends Block {
     protected static final VoxelShape ASCENDING_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
     protected final boolean alwaysStraight;
 
-    public static boolean isRail(World world, BlockPos blockPos) {
-        return isRail(world.getBlockState(blockPos));
+    public static boolean isRail(WorldAccess worldAccess, BlockPos blockPos) {
+        return isRail(worldAccess.getBlockState(blockPos));
     }
 
     public static boolean isRail(BlockState blockState) {
@@ -34,7 +36,7 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         AbstractRailBlock.Shape shape = blockState.getBlock() == this ? blockState.get(this.getShapeProperty()) : null;
         return shape != null && shape.isAscending() ? ASCENDING_SHAPE : FLAT_SHAPE;
     }
@@ -57,9 +59,11 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         if (blockState2.getBlock() instanceof AbstractRailBlock) {
-            RailNode railNode = new RailNode(world, blockPos2, blockState2);
+            RailNode railNode = new RailNode(worldAccess, blockPos2, blockState2);
             if (railNode.isConnected(blockPos)) {
                 RailNode railNode2 = railNode.hasNeighborRail(blockPos);
                 if (railNode2 != null) {
@@ -68,7 +72,7 @@ public abstract class AbstractRailBlock extends Block {
             }
         }
 
-        return super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
@@ -117,18 +121,18 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         AbstractRailBlock.Shape shape = blockState.get(this.getShapeProperty());
-        if (!world.getBlockState(blockPos.down()).isFullBlock()) {
+        if (!worldView.getBlockState(blockPos.down()).isFullBlock()) {
             return false;
-        } else if (shape == AbstractRailBlock.Shape.ASCENDING_EAST && !world.getBlockState(blockPos.east()).isFullBlock()) {
+        } else if (shape == AbstractRailBlock.Shape.ASCENDING_EAST && !worldView.getBlockState(blockPos.east()).isFullBlock()) {
             return false;
-        } else if (shape == AbstractRailBlock.Shape.ASCENDING_WEST && !world.getBlockState(blockPos.west()).isFullBlock()) {
+        } else if (shape == AbstractRailBlock.Shape.ASCENDING_WEST && !worldView.getBlockState(blockPos.west()).isFullBlock()) {
             return false;
         } else {
-            return shape == AbstractRailBlock.Shape.ASCENDING_NORTH && !world.getBlockState(blockPos.north()).isFullBlock()
+            return shape == AbstractRailBlock.Shape.ASCENDING_NORTH && !worldView.getBlockState(blockPos.north()).isFullBlock()
                 ? false
-                : shape != AbstractRailBlock.Shape.ASCENDING_SOUTH || world.getBlockState(blockPos.south()).isFullBlock();
+                : shape != AbstractRailBlock.Shape.ASCENDING_SOUTH || worldView.getBlockState(blockPos.south()).isFullBlock();
         }
     }
 

@@ -3,6 +3,7 @@ package net.minecraft.inventory.menu;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -14,8 +15,9 @@ import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.StackedContents;
 
-public class PlayerMenu extends InventoryMenu {
+public class PlayerMenu extends AbstractRecipeMenu {
     private static final String[] EQUIPMENT_SLOT_TEXTURES = new String[]{
         "minecraft:items/empty_armor_slot_boots",
         "minecraft:items/empty_armor_slot_leggings",
@@ -89,6 +91,22 @@ public class PlayerMenu extends InventoryMenu {
                 return "minecraft:items/empty_armor_slot_shield";
             }
         });
+    }
+
+    @Override
+    public void populateRecipeFinder(StackedContents stackedContents) {
+        this.craftingInventory.fill(stackedContents);
+    }
+
+    @Override
+    public void clearCraftingSlots() {
+        this.resultInventory.clear();
+        this.craftingInventory.clear();
+    }
+
+    @Override
+    public boolean matches(Recipe recipe) {
+        return recipe.matches(this.craftingInventory, this.player.world);
     }
 
     @Override
@@ -175,6 +193,21 @@ public class PlayerMenu extends InventoryMenu {
     @Override
     public boolean canRemoveForPickupAll(ItemStack itemStack, InventorySlot inventorySlot) {
         return inventorySlot.inventory != this.resultInventory && super.canRemoveForPickupAll(itemStack, inventorySlot);
+    }
+
+    @Override
+    public int getCraftingResultSlotIndex() {
+        return 0;
+    }
+
+    @Override
+    public int getCraftingWidth() {
+        return this.craftingInventory.getWidth();
+    }
+
+    @Override
+    public int getCraftingHeight() {
+        return this.craftingInventory.getHeight();
     }
 }
 

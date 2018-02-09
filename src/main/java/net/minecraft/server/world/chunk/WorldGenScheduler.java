@@ -1,0 +1,68 @@
+package net.minecraft.server.world.chunk;
+
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
+import net.minecraft.util.BlockableEventLoop;
+import net.minecraft.util.Long2ObjectCache;
+import net.minecraft.util.Scheduler;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.chunk.ProtoChunk;
+import net.minecraft.world.chunk.UpgradeData;
+import net.minecraft.world.chunk.storage.ChunkStorage;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class WorldGenScheduler extends Scheduler<ChunkPos, ChunkStatus, ChunkAccess> {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final World world;
+    private final ChunkGenerator<?> generator;
+    private final ChunkStorage storage;
+    private final BlockableEventLoop runner;
+    private final Long2ObjectMap<Scheduler<ChunkPos, ChunkStatus, ChunkAccess>.a> chunkTasks = new Long2ObjectCache<>(8192, 10000);
+
+    public WorldGenScheduler(int i, World world, ChunkGenerator<?> chunkGenerator, ChunkStorage chunkStorage, BlockableEventLoop blockableEventLoop) {
+        super("WorldGen", i, ChunkStatus.FINALIZED, () -> new EnumMap<>(ChunkStatus.class), () -> new EnumMap<>(ChunkStatus.class));
+        this.world = world;
+        this.generator = chunkGenerator;
+        this.storage = chunkStorage;
+        this.runner = blockableEventLoop;
+    }
+
+    protected Scheduler.Tasks getTasks(ChunkPos chunkPos) {
+        return (Scheduler.Tasks)this.chunkTasks.computeIfAbsent(chunkPos.toLong(), long_ -> {
+            ChunkAccess chunkAccess = this.loadProtoChunk(chunkPos.x, chunkPos.z);
+            if (chunkAccess != null) {
+                chunkAccess.setLastSaveTime(this.world.getTime());
+                return new Scheduler.Tasks(chunkPos, chunkAccess, chunkAccess.getStatus());
+            } else {
+                return new Scheduler.Tasks(chunkPos, new ProtoChunk(chunkPos, UpgradeData.EMPTY), ChunkStatus.EMPTY);
+            }
+        });
+    }
+
+    protected ChunkAccess runTask(ChunkPos chunkPos, ChunkStatus chunkStatus, Map<ChunkPos, ChunkAccess> map) {
+        return chunkStatus.run(this.world, this.generator, map, chunkPos.x, chunkPos.z);
+    }
+
+    public void submit(Consumer<ChunkAccess> consumer) {
+        this.scheduler.submit(() -> this.chunkTasks.values().forEach(tasks -> consumer.accept((ChunkAccess)tasks.getResult())));
+    }
+
+    @Nullable
+    private ChunkAccess loadProtoChunk(int i, int j) {
+        try {
+            return this.storage.loadProtoChunk(this.world, i, j, chunkAccess -> {});
+        } catch (Exception exception) {
+            LOGGER.error("Couldn't load protochunk", exception);
+            return null;
+        }
+    }
+}
+

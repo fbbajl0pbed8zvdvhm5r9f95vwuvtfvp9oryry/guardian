@@ -1,0 +1,357 @@
+package net.minecraft.world.gen;
+
+import java.util.List;
+import java.util.Random;
+import java.util.function.Function;
+import javax.annotation.Nullable;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityProvider;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.LightType;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldData;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.border.WorldBorder;
+import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.dimension.Dimension;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.saveddata.SavedData;
+import net.minecraft.world.storage.WorldStorage;
+
+public class WorldGenRegion implements WorldAccess {
+    private final ChunkAccess[] cache;
+    private final int chunkX;
+    private final int chunkZ;
+    private final int sizeX;
+    private final int sizeZ;
+    private final World world;
+    private final long seed;
+    private final int seaLevel;
+    private final WorldData data;
+    private final Random random;
+    private final Dimension dimension;
+    private final ChunkGeneratorSettings generatorSettings;
+
+    public WorldGenRegion(ChunkAccess[] chunkAccesss, int i, int j, int k, int l, World world) {
+        this.cache = chunkAccesss;
+        this.chunkX = k;
+        this.chunkZ = l;
+        this.sizeX = i;
+        this.sizeZ = j;
+        this.world = world;
+        this.seed = world.getSeed();
+        this.generatorSettings = world.getChunkSource().getGenerator().getSettings();
+        this.seaLevel = world.getSeaLevel();
+        this.data = world.getData();
+        this.random = world.getRandom();
+        this.dimension = world.getDimension();
+    }
+
+    public int getChunkX() {
+        return this.chunkX;
+    }
+
+    public int getChunkZ() {
+        return this.chunkZ;
+    }
+
+    public boolean hasChunkAt(int i, int j) {
+        ChunkAccess chunkAccess = this.cache[0];
+        ChunkAccess chunkAccess2 = this.cache[this.cache.length - 1];
+        return i >= chunkAccess.getPos().x && i <= chunkAccess2.getPos().x && j >= chunkAccess.getPos().z && j <= chunkAccess2.getPos().z;
+    }
+
+    public ChunkAccess getChunk(BlockPos blockPos) {
+        return this.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+    }
+
+    public ChunkAccess getChunkAt(int i, int j) {
+        if (this.hasChunkAt(i, j)) {
+            int k = i - this.cache[0].getPos().x;
+            int l = j - this.cache[0].getPos().z;
+            return this.cache[k + l * this.sizeX];
+        } else {
+            ChunkAccess chunkAccess = this.cache[0];
+            ChunkAccess chunkAccess2 = this.cache[this.cache.length - 1];
+            System.out.printf("Requested chunk : %s %s\n", i, j);
+            System.out
+                .printf("Region bounds : %s %s | %s %s\n", chunkAccess.getPos().x, chunkAccess.getPos().z, chunkAccess2.getPos().x, chunkAccess2.getPos().z);
+            throw new RuntimeException(String.format("We are asking a region for a chunk out of bound | %s %s", i, j));
+        }
+    }
+
+    @Override
+    public BlockState getBlockState(BlockPos blockPos) {
+        return this.getChunk(blockPos).getBlockState(blockPos);
+    }
+
+    @Override
+    public boolean isAir(BlockPos blockPos) {
+        return this.getBlockState(blockPos).getMaterial() == Material.AIR;
+    }
+
+    @Override
+    public Biome getBiome(BlockPos blockPos) {
+        Biome biome = this.getChunk(blockPos).getBiomes()[blockPos.getX() & 15 | (blockPos.getZ() & 15) << 4];
+        if (biome == null) {
+            throw new RuntimeException(String.format("Biome is null @ %s", blockPos));
+        } else {
+            return biome;
+        }
+    }
+
+    @Override
+    public int getLight(LightType lightType, BlockPos blockPos) {
+        ChunkAccess chunkAccess = this.getChunk(blockPos);
+        return chunkAccess.getLight(lightType, blockPos, this.getDimension().hasCeiling());
+    }
+
+    @Override
+    public int getLight(BlockPos blockPos, int i) {
+        return this.getChunk(blockPos).getLight(blockPos, i, this.getDimension().hasCeiling());
+    }
+
+    @Override
+    public boolean hasSkyAccess(BlockPos blockPos) {
+        return this.getChunk(blockPos).hasSkyAccess(blockPos);
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity getBlockEntity(BlockPos blockPos) {
+        ChunkAccess chunkAccess = this.getChunk(blockPos);
+        BlockEntity blockEntity = chunkAccess.getBlockEntity(blockPos);
+        if (blockEntity != null) {
+            return blockEntity;
+        }
+
+        NbtCompound nbtCompound = chunkAccess.getPendingBlockEntity(blockPos);
+        if (nbtCompound != null) {
+            if ("DUMMY".equals(nbtCompound.getString("id"))) {
+                blockEntity = ((BlockEntityProvider)this.getBlockState(blockPos).getBlock()).createBlockEntity(this.getWorld());
+            } else {
+                blockEntity = BlockEntity.fromNbt(this.getWorld(), nbtCompound);
+            }
+
+            if (blockEntity != null) {
+                chunkAccess.setBlockEntity(blockPos, blockEntity);
+                return blockEntity;
+            }
+        }
+
+        if (chunkAccess.getBlockState(blockPos).getBlock() instanceof BlockEntityProvider) {
+            throw new RuntimeException(String.format("Tried to access a block entity before it was created. %s", blockPos));
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public boolean setBlockState(BlockPos blockPos, BlockState blockState, int i) {
+        this.getChunk(blockPos).setBlockState(blockPos, blockState);
+        Block block = blockState.getBlock();
+        if (block instanceof BlockEntityProvider) {
+            NbtCompound nbtCompound = new NbtCompound();
+            nbtCompound.putInt("x", blockPos.getX());
+            nbtCompound.putInt("y", blockPos.getY());
+            nbtCompound.putInt("z", blockPos.getZ());
+            nbtCompound.putString("id", "DUMMY");
+            this.getChunk(blockPos).loadBlockEntity(nbtCompound);
+        } else {
+            this.getChunk(blockPos).removeBlockEntity(blockPos);
+        }
+
+        if (blockState.needsPostProcessing(this, blockPos)) {
+            this.markForPostProcessing(blockPos);
+        }
+
+        return true;
+    }
+
+    private void markForPostProcessing(BlockPos blockPos) {
+        this.getChunk(blockPos).markForPostProcessing(blockPos);
+    }
+
+    @Override
+    public boolean addEntity(Entity entity) {
+        int i = MathHelper.floor(entity.x / 16.0);
+        int j = MathHelper.floor(entity.z / 16.0);
+        this.getChunkAt(i, j).addEntity(entity);
+        return true;
+    }
+
+    @Override
+    public boolean removeBlock(BlockPos blockPos) {
+        return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
+    }
+
+    @Override
+    public void setLight(LightType lightType, BlockPos blockPos, int i) {
+        this.getChunk(blockPos).setLight(lightType, this.dimension.hasSkyLight(), blockPos, i);
+    }
+
+    @Override
+    public BlockPos getHeight(BlockPos blockPos) {
+        int i = blockPos.getX();
+        int j = blockPos.getZ();
+        return new BlockPos(i, this.getChunk(blockPos).getPrecipitationHeight(i & 15, j & 15) + 1, j);
+    }
+
+    @Override
+    public BlockPos getSurfaceHeight(BlockPos blockPos) {
+        return this.getHeight(blockPos);
+    }
+
+    @Override
+    public BlockPos getPrecipitationHeight(BlockPos blockPos) {
+        return this.getHeight(blockPos);
+    }
+
+    @Override
+    public WorldBorder getWorldBorder() {
+        return this.getWorld().getWorldBorder();
+    }
+
+    @Override
+    public List<Entity> getEntities(@Nullable Entity entity, Box box) {
+        throw new RuntimeException("Not yet implemented");
+    }
+
+    @Override
+    public int getDirectSignal(BlockPos blockPos, Direction direction) {
+        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
+    }
+
+    @Override
+    public boolean isClient() {
+        return false;
+    }
+
+    @Deprecated
+    @Override
+    public World getWorld() {
+        return this.world;
+    }
+
+    @Override
+    public WorldData getData() {
+        return this.data;
+    }
+
+    @Override
+    public LocalDifficulty getLocalDifficulty(BlockPos blockPos) {
+        if (!this.hasChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
+            throw new RuntimeException("We are asking a region for a chunk out of bound");
+        } else {
+            return new LocalDifficulty(this.getWorld().getDifficulty(), this.getWorld().getTimeOfDay(), 0L, this.getWorld().getMoonSize());
+        }
+    }
+
+    @Nullable
+    @Override
+    public <T extends SavedData> T loadSavedData(Function<String, T> function, String string) {
+        return this.getWorld().loadSavedData(function, string);
+    }
+
+    @Override
+    public void setSavedData(String string, SavedData savedData) {
+        this.getWorld().setSavedData(string, savedData);
+    }
+
+    @Nullable
+    @Override
+    public MinecraftServer getServer() {
+        return this.getWorld().getServer();
+    }
+
+    @Override
+    public ChunkSource getChunkSource() {
+        return this.getWorld().getChunkSource();
+    }
+
+    @Override
+    public WorldStorage getStorage() {
+        return this.getWorld().getStorage();
+    }
+
+    @Override
+    public long getSeed() {
+        return this.seed;
+    }
+
+    @Override
+    public boolean hasScheduledTick(BlockPos blockPos, Block block) {
+        throw new RuntimeException("Not yet implemented");
+    }
+
+    @Override
+    public void tickBlock(BlockPos blockPos, BlockState blockState) {
+        this.getChunk(blockPos).markToBeTicked(blockPos);
+    }
+
+    @Override
+    public void scheduleTick(BlockPos blockPos, Block block, int i) {
+        throw new RuntimeException("Not yet implemented");
+    }
+
+    @Override
+    public int getSeaLevel() {
+        return this.seaLevel;
+    }
+
+    @Override
+    public Random getRandom() {
+        return this.random;
+    }
+
+    @Override
+    public void onBlockChanged(BlockPos blockPos, Block block) {
+    }
+
+    @Override
+    public int getHeight(HeightMap.Type type, int i, int j) {
+        return this.getChunkAt(i >> 4, j >> 4).getHeight(type, i & 15, j & 15);
+    }
+
+    @Override
+    public int getHeight(int i, int j) {
+        return this.getHeight(HeightMap.Type.LIQUID, i, j);
+    }
+
+    @Override
+    public void playSound(@Nullable PlayerEntity playerEntity, BlockPos blockPos, SoundEvent soundEvent, SoundCategory soundCategory, float f, float g) {
+    }
+
+    @Override
+    public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
+    }
+
+    @Override
+    public BlockPos getSpawnPoint() {
+        return this.getWorld().getSpawnPoint();
+    }
+
+    @Override
+    public Dimension getDimension() {
+        return this.dimension;
+    }
+}
+

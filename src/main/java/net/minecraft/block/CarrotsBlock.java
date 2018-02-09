@@ -6,7 +6,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockView;
 
 public class CarrotsBlock extends WheatBlock {
     private static final VoxelShape[] SHAPES = new VoxelShape[]{
@@ -35,7 +35,7 @@ public class CarrotsBlock extends WheatBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPES[blockState.get(this.getAgeProperty())];
     }
 }

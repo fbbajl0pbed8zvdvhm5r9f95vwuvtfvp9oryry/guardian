@@ -12,7 +12,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class PistonHeadBlock extends FacingBlock {
@@ -61,7 +63,7 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return VoxelShapes.or(this.getHeadShape(blockState), this.getArmShape(blockState));
     }
 
@@ -127,15 +129,17 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(world, blockPos)
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(worldAccess, blockPos)
             ? Blocks.AIR.defaultState()
-            : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos.offset(blockState.get(FACING).getOpposite())).getBlock();
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        Block block = worldView.getBlockState(blockPos.offset(blockState.get(FACING).getOpposite())).getBlock();
         return block == Blocks.PISTON || block == Blocks.STICKY_PISTON;
     }
 

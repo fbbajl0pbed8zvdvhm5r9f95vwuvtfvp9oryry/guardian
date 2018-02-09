@@ -12,31 +12,43 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EndPillarFeature;
+import net.minecraft.world.gen.feature.Feature;
 
-public class EndIslandDecorator extends FeatureDecorator {
+public class EndIslandDecorator extends FeatureDecorator<NoneDecoratorConfiguration> {
     private static final LoadingCache<Long, EndPillarFeature.Instance[]> PILLAR_CACHE = CacheBuilder.newBuilder()
         .expireAfterWrite(5L, TimeUnit.MINUTES)
         .build(new EndIslandDecorator.PillarCacheLoader());
-    private final EndPillarFeature pillarFeature = new EndPillarFeature();
 
-    @Override
-    protected void decorate(Biome biome, World world, Random random) {
-        this.placeVeins(world, random);
-        EndPillarFeature.Instance[] instances = getPillars(world);
+    public <C extends Configuration> boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        NoneDecoratorConfiguration noneDecoratorConfiguration,
+        Feature<C> feature,
+        C configuration
+    ) {
+        EndPillarFeature.Instance[] instances = getPillars(worldAccess);
+        boolean bl = false;
 
         for (EndPillarFeature.Instance instance : instances) {
-            if (instance.isCenterInsideChunk(this.pos)) {
-                this.pillarFeature.prime(instance);
-                this.pillarFeature.place(world, random, new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()));
+            if (instance.isCenterInsideChunk(blockPos)) {
+                ((EndPillarFeature)feature).prime(instance);
+                bl |= ((EndPillarFeature)feature)
+                    .place(worldAccess, chunkGenerator, random, new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()), Configuration.NONE);
             }
         }
+
+        return bl;
     }
 
-    public static EndPillarFeature.Instance[] getPillars(World world) {
-        Random random = new Random(world.getSeed());
+    public static EndPillarFeature.Instance[] getPillars(WorldAccess worldAccess) {
+        Random random = new Random(worldAccess.getSeed());
         long l = random.nextLong() & 65535L;
         return PILLAR_CACHE.getUnchecked(l);
     }

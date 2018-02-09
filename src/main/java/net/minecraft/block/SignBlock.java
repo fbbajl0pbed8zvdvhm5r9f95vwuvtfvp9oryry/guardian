@@ -10,6 +10,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -22,7 +24,7 @@ public abstract class SignBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPE;
     }
 
@@ -38,7 +40,7 @@ public abstract class SignBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         return true;
     }
 

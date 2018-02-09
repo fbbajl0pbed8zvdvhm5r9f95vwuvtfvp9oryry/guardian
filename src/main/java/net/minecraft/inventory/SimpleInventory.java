@@ -3,12 +3,14 @@ package net.minecraft.inventory;
 import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.crafting.recipe.RecipeInputProvider;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.StackedContents;
 import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 
-public class SimpleInventory implements Inventory {
+public class SimpleInventory implements RecipeInputProvider, Inventory {
     private final Text name;
     private final int size;
     private final DefaultedList<ItemStack> items;
@@ -186,6 +188,13 @@ public class SimpleInventory implements Inventory {
     @Override
     public void clear() {
         this.items.clear();
+    }
+
+    @Override
+    public void fill(StackedContents stackedContents) {
+        for (ItemStack itemStack : this.items) {
+            stackedContents.addInput(itemStack);
+        }
     }
 }
 

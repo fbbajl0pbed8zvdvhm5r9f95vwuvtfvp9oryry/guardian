@@ -1,17 +1,21 @@
 package net.minecraft.world.biome;
 
-import com.google.common.collect.Lists;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import java.util.List;
-import net.minecraft.server.MinecraftServer;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
+import java.util.concurrent.TimeUnit;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.biome.source.BiomeSource;
 
 public class BiomeCache {
     private final BiomeSource source;
-    private long timeOfLastCleanUp;
-    private final Long2ObjectMap<BiomeCache.Entry> entriesByChunkPos = new Long2ObjectOpenHashMap<>(4096);
-    private final List<BiomeCache.Entry> entries = Lists.newArrayList();
+    private final LoadingCache<ChunkPos, BiomeCache.Entry> entries = CacheBuilder.newBuilder()
+        .expireAfterAccess(30000L, TimeUnit.MILLISECONDS)
+        .build(new CacheLoader<ChunkPos, BiomeCache.Entry>() {
+            public BiomeCache.Entry load(ChunkPos chunkPos) throws Exception {
+                return BiomeCache.this.new Entry(chunkPos.x, chunkPos.z);
+            }
+        });
 
     public BiomeCache(BiomeSource biomeSource) {
         this.source = biomeSource;
@@ -20,16 +24,7 @@ public class BiomeCache {
     public BiomeCache.Entry getEntry(int i, int j) {
         i >>= 4;
         j >>= 4;
-        long l = i & 4294967295L | (j & 4294967295L) << 32;
-        BiomeCache.Entry entry = this.entriesByChunkPos.get(l);
-        if (entry == null) {
-            entry = new BiomeCache.Entry(i, j);
-            this.entriesByChunkPos.put(l, entry);
-            this.entries.add(entry);
-        }
-
-        entry.timeOfCreation = MinecraftServer.getTimeMillis();
-        return entry;
+        return this.entries.getUnchecked(new ChunkPos(i, j));
     }
 
     public Biome getBiome(int i, int j, Biome biome) {
@@ -38,21 +33,6 @@ public class BiomeCache {
     }
 
     public void tick() {
-        long l = MinecraftServer.getTimeMillis();
-        long m = l - this.timeOfLastCleanUp;
-        if (m > 7500L || m < 0L) {
-            this.timeOfLastCleanUp = l;
-
-            for (int i = 0; i < this.entries.size(); i++) {
-                BiomeCache.Entry entry = this.entries.get(i);
-                long n = l - entry.timeOfCreation;
-                if (n > 30000L || n < 0L) {
-                    this.entries.remove(i--);
-                    long o = entry.chunkX & 4294967295L | (entry.chunkZ & 4294967295L) << 32;
-                    this.entriesByChunkPos.remove(o);
-                }
-            }
-        }
     }
 
     public Biome[] getBiomes(int i, int j) {
@@ -60,15 +40,14 @@ public class BiomeCache {
     }
 
     public class Entry {
-        public Biome[] biomes = new Biome[256];
-        public int chunkX;
-        public int chunkZ;
-        public long timeOfCreation;
+        private final Biome[] biomes;
+        private final int chunkX;
+        private final int chunkZ;
 
         public Entry(int i, int j) {
             this.chunkX = i;
             this.chunkZ = j;
-            BiomeCache.this.source.getBiomes(this.biomes, i << 4, j << 4, 16, 16, false);
+            this.biomes = BiomeCache.this.source.getBiomes(i << 4, j << 4, 16, 16, false);
         }
 
         public Biome getBiome(int i, int j) {

@@ -34,6 +34,7 @@ public class EntitySelector {
     private final String name;
     @Nullable
     private final UUID uuid;
+    private final Class<? extends Entity> type;
 
     public EntitySelector(
         int i,
@@ -46,7 +47,8 @@ public class EntitySelector {
         BiConsumer<Vec3d, List<? extends Entity>> biConsumer,
         boolean bl3,
         @Nullable String string,
-        @Nullable UUID uUID
+        @Nullable UUID uUID,
+        Class<? extends Entity> class_
     ) {
         this.max = i;
         this.allowNonPlayers = bl;
@@ -59,6 +61,7 @@ public class EntitySelector {
         this.allowSelf = bl3;
         this.name = string;
         this.uuid = uUID;
+        this.type = class_;
     }
 
     public int getMax() {
@@ -131,9 +134,9 @@ public class EntitySelector {
 
     private void collectEntities(List<Entity> list, ServerWorld serverWorld, Vec3d vec3d, Predicate<Entity> predicate) {
         if (this.bounds != null) {
-            list.addAll(serverWorld.getEntitiesOfType(Entity.class, this.bounds.move(vec3d), predicate::test));
+            list.addAll(serverWorld.getEntitiesOfType(this.type, this.bounds.move(vec3d), predicate::test));
         } else {
-            list.addAll(serverWorld.getEntities(Entity.class, predicate::test));
+            list.addAll(serverWorld.getEntities(this.type, predicate::test));
         }
     }
 

@@ -9,7 +9,9 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockLightView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class ChorusPlantBlock extends PipeBlock {
@@ -23,13 +25,13 @@ public class ChorusPlantBlock extends PipeBlock {
         return this.getPlacementState(blockPlaceContext.getWorld(), blockPlaceContext.getPos());
     }
 
-    public BlockState getPlacementState(World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos.down()).getBlock();
-        Block block2 = world.getBlockState(blockPos.up()).getBlock();
-        Block block3 = world.getBlockState(blockPos.north()).getBlock();
-        Block block4 = world.getBlockState(blockPos.east()).getBlock();
-        Block block5 = world.getBlockState(blockPos.south()).getBlock();
-        Block block6 = world.getBlockState(blockPos.west()).getBlock();
+    public BlockState getPlacementState(WorldView worldView, BlockPos blockPos) {
+        Block block = worldView.getBlockState(blockPos.down()).getBlock();
+        Block block2 = worldView.getBlockState(blockPos.up()).getBlock();
+        Block block3 = worldView.getBlockState(blockPos.north()).getBlock();
+        Block block4 = worldView.getBlockState(blockPos.east()).getBlock();
+        Block block5 = worldView.getBlockState(blockPos.south()).getBlock();
+        Block block6 = worldView.getBlockState(blockPos.west()).getBlock();
         return this.defaultState()
             .set(DOWN, block == this || block == Blocks.CHORUS_FLOWER || block == Blocks.END_STONE)
             .set(UP, block2 == this || block2 == Blocks.CHORUS_FLOWER)
@@ -40,10 +42,12 @@ public class ChorusPlantBlock extends PipeBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        if (!blockState.canSurvive(world, blockPos)) {
-            world.scheduleTick(blockPos, this, 1);
-            return super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        if (!blockState.canSurvive(worldAccess, blockPos)) {
+            worldAccess.scheduleTick(blockPos, this, 1);
+            return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         } else {
             Block block = blockState2.getBlock();
             boolean bl = block == this || block == Blocks.CHORUS_FLOWER || direction == Direction.DOWN && block == Blocks.END_STONE;
@@ -74,19 +78,19 @@ public class ChorusPlantBlock extends PipeBlock {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        BlockState blockState2 = world.getBlockState(blockPos.down());
-        boolean bl = !world.getBlockState(blockPos.up()).isAir() && !blockState2.isAir();
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.down());
+        boolean bl = !worldView.getBlockState(blockPos.up()).isAir() && !blockState2.isAir();
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
-            Block block = world.getBlockState(blockPos2).getBlock();
+            Block block = worldView.getBlockState(blockPos2).getBlock();
             if (block == this) {
                 if (bl) {
                     return false;
                 }
 
-                Block block2 = world.getBlockState(blockPos2.down()).getBlock();
+                Block block2 = worldView.getBlockState(blockPos2.down()).getBlock();
                 if (block2 == this || block2 == Blocks.END_STONE) {
                     return true;
                 }
@@ -108,7 +112,7 @@ public class ChorusPlantBlock extends PipeBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         return false;
     }
 

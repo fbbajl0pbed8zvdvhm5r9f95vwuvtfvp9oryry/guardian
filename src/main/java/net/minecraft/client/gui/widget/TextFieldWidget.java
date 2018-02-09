@@ -168,10 +168,6 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
         }
     }
 
-    public int getId() {
-        return this.id;
-    }
-
     public int getWordSkipPosition(int i) {
         return this.getWordSkipPosition(i, this.getCursor());
     }

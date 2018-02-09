@@ -3,7 +3,7 @@ package net.minecraft.world.gen.structure.template;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class BlockRotProcessor implements StructureProcessor {
     private final float integrity;
@@ -16,7 +16,7 @@ public class BlockRotProcessor implements StructureProcessor {
 
     @Nullable
     @Override
-    public StructureTemplate.StructureBlock process(World world, BlockPos blockPos, StructureTemplate.StructureBlock structureBlock) {
+    public StructureTemplate.StructureBlock process(WorldAccess worldAccess, BlockPos blockPos, StructureTemplate.StructureBlock structureBlock) {
         return !(this.integrity >= 1.0F) && !(this.random.nextFloat() <= this.integrity) ? null : structureBlock;
     }
 }

@@ -1,0 +1,204 @@
+package net.minecraft.world.gen.surface;
+
+import java.util.Arrays;
+import java.util.Random;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.gen.noise.PerlinSimplexNoise;
+
+public class BadlandsSurfaceBuilder implements SurfaceBuilder {
+    private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultState();
+    private static final BlockState ORANGE_TERRACOTTA = Blocks.ORANGE_TERRACOTTA.defaultState();
+    private static final BlockState HARDENED_CLAY = Blocks.HARDENED_CLAY.defaultState();
+    private static final BlockState YELLOW_TERRACOTTA = Blocks.YELLOW_TERRACOTTA.defaultState();
+    private static final BlockState BROWN_TERRACOTTA = Blocks.BROWN_TERRACOTTA.defaultState();
+    private static final BlockState RED_TERRACOTTA = Blocks.RED_TERRACOTTA.defaultState();
+    private static final BlockState LIGHT_GRAY_TERRACOTTA = Blocks.LIGHT_GRAY_TERRACOTTA.defaultState();
+    protected BlockState[] clayBands;
+    protected long seed;
+    protected PerlinSimplexNoise pillarNoise;
+    protected PerlinSimplexNoise pillarRoofNoise;
+    protected PerlinSimplexNoise clayBandsOffsetNoise;
+
+    @Override
+    public void build(Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, int l, long m) {
+        if (this.clayBands == null || this.seed != m) {
+            this.generateBands(m);
+        }
+
+        if (this.pillarNoise == null || this.pillarRoofNoise == null || this.seed != m) {
+            Random random2 = new Random(m);
+            this.pillarNoise = new PerlinSimplexNoise(random2, 4);
+            this.pillarRoofNoise = new PerlinSimplexNoise(random2, 1);
+        }
+
+        this.seed = m;
+        int n = i & 15;
+        int o = j & 15;
+        BlockState blockState = WHITE_TERRACOTTA;
+        BlockState blockState2 = biome.getSubsurfaceBlock();
+        int p = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
+        int q = -1;
+        boolean bl2 = false;
+        int r = 0;
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+        for (int s = 5; s >= 0; s--) {
+            if (s <= random.nextInt(5)) {
+                chunkAccess.setBlockState(mutable.set(n, s, o), Blocks.BEDROCK.defaultState());
+            }
+        }
+
+        for (int t = k; t >= 0; t--) {
+            if (r < 15) {
+                mutable.set(n, t, o);
+                BlockState blockState3 = chunkAccess.getBlockState(mutable);
+                if (blockState3.getMaterial() == Material.AIR) {
+                    q = -1;
+                } else if (blockState3.getBlock() == Blocks.STONE) {
+                    if (q == -1) {
+                        bl2 = false;
+                        if (p <= 0) {
+                            blockState = Blocks.AIR.defaultState();
+                            blockState2 = Blocks.STONE.defaultState();
+                        } else if (t >= l - 4 && t <= l + 1) {
+                            blockState = WHITE_TERRACOTTA;
+                            blockState2 = biome.getSubsurfaceBlock();
+                        }
+
+                        if (t < l && (blockState == null || blockState.getMaterial() == Material.AIR)) {
+                            blockState = Blocks.WATER.defaultState();
+                        }
+
+                        q = p + Math.max(0, t - l);
+                        if (t >= l - 1) {
+                            if (t <= l + 3 + p) {
+                                chunkAccess.setBlockState(mutable, biome.getSurfaceBlock());
+                                bl2 = true;
+                            } else {
+                                BlockState blockState4;
+                                if (t < 64 || t > 127) {
+                                    blockState4 = ORANGE_TERRACOTTA;
+                                } else if (bl) {
+                                    blockState4 = HARDENED_CLAY;
+                                } else {
+                                    blockState4 = this.getBand(i, t, j);
+                                }
+
+                                chunkAccess.setBlockState(mutable, blockState4);
+                            }
+                        } else {
+                            chunkAccess.setBlockState(mutable, blockState2);
+                            Block block = blockState2.getBlock();
+                            if (block == Blocks.WHITE_TERRACOTTA
+                                || block == Blocks.ORANGE_TERRACOTTA
+                                || block == Blocks.MAGENTA_TERRACOTTA
+                                || block == Blocks.LIGHT_BLUE_TERRACOTTA
+                                || block == Blocks.YELLOW_TERRACOTTA
+                                || block == Blocks.LIME_TERRACOTTA
+                                || block == Blocks.PINK_TERRACOTTA
+                                || block == Blocks.GRAY_TERRACOTTA
+                                || block == Blocks.LIGHT_GRAY_TERRACOTTA
+                                || block == Blocks.CYAN_TERRACOTTA
+                                || block == Blocks.PURPLE_TERRACOTTA
+                                || block == Blocks.BLUE_TERRACOTTA
+                                || block == Blocks.BROWN_TERRACOTTA
+                                || block == Blocks.GREEN_TERRACOTTA
+                                || block == Blocks.RED_TERRACOTTA
+                                || block == Blocks.BLACK_TERRACOTTA) {
+                                chunkAccess.setBlockState(mutable, ORANGE_TERRACOTTA);
+                            }
+                        }
+                    } else if (q > 0) {
+                        q--;
+                        if (bl2) {
+                            chunkAccess.setBlockState(mutable, ORANGE_TERRACOTTA);
+                        } else {
+                            chunkAccess.setBlockState(mutable, this.getBand(i, t, j));
+                        }
+                    }
+
+                    r++;
+                }
+            }
+        }
+    }
+
+    protected void generateBands(long l) {
+        this.clayBands = new BlockState[64];
+        Arrays.fill(this.clayBands, HARDENED_CLAY);
+        Random random = new Random(l);
+        this.clayBandsOffsetNoise = new PerlinSimplexNoise(random, 1);
+
+        for (int i = 0; i < 64; i++) {
+            i += random.nextInt(5) + 1;
+            if (i < 64) {
+                this.clayBands[i] = ORANGE_TERRACOTTA;
+            }
+        }
+
+        int j = random.nextInt(4) + 2;
+
+        for (int k = 0; k < j; k++) {
+            int m = random.nextInt(3) + 1;
+            int n = random.nextInt(64);
+
+            for (int o = 0; n + o < 64 && o < m; o++) {
+                this.clayBands[n + o] = YELLOW_TERRACOTTA;
+            }
+        }
+
+        int p = random.nextInt(4) + 2;
+
+        for (int q = 0; q < p; q++) {
+            int r = random.nextInt(3) + 2;
+            int s = random.nextInt(64);
+
+            for (int t = 0; s + t < 64 && t < r; t++) {
+                this.clayBands[s + t] = BROWN_TERRACOTTA;
+            }
+        }
+
+        int u = random.nextInt(4) + 2;
+
+        for (int v = 0; v < u; v++) {
+            int w = random.nextInt(3) + 1;
+            int x = random.nextInt(64);
+
+            for (int y = 0; x + y < 64 && y < w; y++) {
+                this.clayBands[x + y] = RED_TERRACOTTA;
+            }
+        }
+
+        int z = random.nextInt(3) + 3;
+        int ab = 0;
+
+        for (int bb = 0; bb < z; bb++) {
+            int cb = 1;
+            ab += random.nextInt(16) + 4;
+
+            for (int db = 0; ab + db < 64 && db < 1; db++) {
+                this.clayBands[ab + db] = WHITE_TERRACOTTA;
+                if (ab + db > 1 && random.nextBoolean()) {
+                    this.clayBands[ab + db - 1] = LIGHT_GRAY_TERRACOTTA;
+                }
+
+                if (ab + db < 63 && random.nextBoolean()) {
+                    this.clayBands[ab + db + 1] = LIGHT_GRAY_TERRACOTTA;
+                }
+            }
+        }
+    }
+
+    protected BlockState getBand(int i, int j, int k) {
+        int l = (int)Math.round(this.clayBandsOffsetNoise.getValue(i / 512.0, k / 512.0) * 2.0);
+        return this.clayBands[(j + l + 64) % 64];
+    }
+}
+

@@ -8,15 +8,18 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class HugeBrownMushroomFeature extends Feature {
-    public HugeBrownMushroomFeature(boolean bl) {
-        super(bl);
-    }
-
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
+public class HugeBrownMushroomFeature extends Feature<FeatureConfiguration> {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
         int i = random.nextInt(3) + 4;
         if (random.nextInt(12) == 0) {
             i *= 2;
@@ -24,7 +27,7 @@ public class HugeBrownMushroomFeature extends Feature {
 
         int j = blockPos.getY();
         if (j >= 1 && j + i + 1 < 256) {
-            Block block = world.getBlockState(blockPos.down()).getBlock();
+            Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
             if (!Block.isDirt(block) && block != Blocks.GRASS_BLOCK && block != Blocks.MYCELIUM) {
                 return false;
             }
@@ -36,7 +39,7 @@ public class HugeBrownMushroomFeature extends Feature {
 
                 for (int m = -l; m <= l; m++) {
                     for (int n = -l; n <= l; n++) {
-                        BlockState blockState = world.getBlockState(mutable.set(blockPos).move(m, k, n));
+                        BlockState blockState = worldAccess.getBlockState(mutable.set(blockPos).move(m, k, n));
                         if (!blockState.isAir() && blockState.getMaterial() != Material.LEAVES) {
                             return false;
                         }
@@ -57,13 +60,13 @@ public class HugeBrownMushroomFeature extends Feature {
                     boolean bl6 = bl3 || bl4;
                     if (!bl5 || !bl6) {
                         mutable.set(blockPos).move(p, i, q);
-                        if (!world.getBlockState(mutable).isSolidRender(world, mutable)) {
+                        if (!worldAccess.getBlockState(mutable).isSolidRender(worldAccess, mutable)) {
                             boolean bl7 = bl || bl6 && p == -2;
                             boolean bl8 = bl2 || bl6 && p == 2;
                             boolean bl9 = bl3 || bl5 && q == -2;
                             boolean bl10 = bl4 || bl5 && q == 2;
                             this.setBlockState(
-                                world,
+                                worldAccess,
                                 mutable,
                                 blockState2.set(MushroomBlock.WEST, bl7)
                                     .set(MushroomBlock.EAST, bl8)
@@ -79,8 +82,8 @@ public class HugeBrownMushroomFeature extends Feature {
 
             for (int r = 0; r < i; r++) {
                 mutable.set(blockPos).move(Direction.UP, r);
-                if (!world.getBlockState(mutable).isSolidRender(world, mutable)) {
-                    this.setBlockState(world, mutable, blockState3);
+                if (!worldAccess.getBlockState(mutable).isSolidRender(worldAccess, mutable)) {
+                    this.setBlockState(worldAccess, mutable, blockState3);
                 }
             }
 

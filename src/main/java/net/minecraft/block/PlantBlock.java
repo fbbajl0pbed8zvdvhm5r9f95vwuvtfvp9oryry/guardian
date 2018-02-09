@@ -4,7 +4,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class PlantBlock extends Block {
@@ -18,16 +18,18 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return !blockState.canSurvive(world, blockPos)
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return !blockState.canSurvive(worldAccess, blockPos)
             ? Blocks.AIR.defaultState()
-            : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
-        return this.canBePlacedOn(world.getBlockState(blockPos2), world, blockPos2);
+        return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2);
     }
 
     @Override

@@ -1,59 +1,302 @@
 package net.minecraft.world.biome;
 
-import java.util.Arrays;
-import java.util.Random;
+import com.google.common.collect.Lists;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.gen.feature.AbstractTreeFeature;
-import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
-import net.minecraft.world.gen.noise.PerlinSimplexNoise;
+import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.feature.BushConfiguration;
+import net.minecraft.world.gen.feature.DiskConfiguration;
+import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.GrassConfiguration;
+import net.minecraft.world.gen.feature.LakeConfiguration;
+import net.minecraft.world.gen.feature.LiquidFallConfiguration;
+import net.minecraft.world.gen.feature.VeinConfiguration;
+import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.CountDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.CountDepthDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.CountRangeDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
+import net.minecraft.world.gen.structure.DesertTempleConfiguration;
+import net.minecraft.world.gen.structure.IglooConfiguration;
+import net.minecraft.world.gen.structure.JungleTempleConfiguration;
+import net.minecraft.world.gen.structure.MansionConfiguration;
+import net.minecraft.world.gen.structure.MineshaftConfiguration;
+import net.minecraft.world.gen.structure.MineshaftStructure;
+import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
+import net.minecraft.world.gen.structure.StrongholdConfiguration;
+import net.minecraft.world.gen.structure.VillageConfiguration;
+import net.minecraft.world.gen.structure.VillagePieces;
+import net.minecraft.world.gen.structure.WitchHutConfiguration;
 
-public class MesaBiome extends Biome {
-    protected static final BlockState COARSE_DIRT = Blocks.COARSE_DIRT.defaultState();
-    protected static final BlockState GRASS_BLOCK = Blocks.GRASS_BLOCK.defaultState();
-    protected static final BlockState HARDENED_CLAY = Blocks.HARDENED_CLAY.defaultState();
-    protected static final BlockState ORANGE_TERRACOTTA = Blocks.ORANGE_TERRACOTTA.defaultState();
-    protected static final BlockState RED_SAND = Blocks.RED_SAND.defaultState();
-    private BlockState[] clayLayers;
-    private long seed;
-    private PerlinSimplexNoise clayPillarNoise;
-    private PerlinSimplexNoise claySurfaceNoise;
-    private PerlinSimplexNoise clayOffsetNoise;
-    private final boolean mutated;
-    private final boolean hasTrees;
-
-    public MesaBiome(boolean bl, boolean bl2, Biome.Settings settings) {
-        super(settings);
-        this.mutated = bl;
-        this.hasTrees = bl2;
-        this.passiveEntries.clear();
-        this.surfaceBlock = RED_SAND;
+public final class MesaBiome extends Biome {
+    public MesaBiome() {
+        this.surfaceBlock = Blocks.RED_SAND.defaultState();
         this.subsurfaceBlock = Blocks.WHITE_TERRACOTTA.defaultState();
-        this.decorator.treeAttempts = -999;
-        this.decorator.deadBushAttempts = 20;
-        this.decorator.sugarcaneAttempts = 3;
-        this.decorator.cactusAttempts = 5;
-        this.decorator.flowerAttempts = 0;
-        this.passiveEntries.clear();
-        if (bl2) {
-            this.decorator.treeAttempts = 5;
-        }
-    }
-
-    @Override
-    protected FeatureDecorator createDecorator() {
-        return new MesaBiome.Decorator();
-    }
-
-    @Override
-    public AbstractTreeFeature pickTree(Random random) {
-        return TREE;
+        this.surfaceBuilder = BADLANDS_SURFACE_BUILDER;
+        this.precipitation = Biome.Precipitation.NONE;
+        this.biomeCategory = Biome.BiomeCategory.BADLANDS;
+        this.name = "Mesa";
+        this.depth = 0.1F;
+        this.scale = 0.2F;
+        this.temperature = 2.0F;
+        this.downfall = 0.0F;
+        this.waterFogColor = 16777215;
+        this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.MESA));
+        this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
+        this.addCarver(CAVE);
+        this.addCarver(RAVINE);
+        this.addFeature(
+            GenerationStep.UNDERGROUND_STRUCTURES,
+            configureFeature(
+                Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL), NOPE_DECORATOR, DecoratorConfiguration.NONE
+            )
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES,
+            configureFeature(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_STRUCTURES,
+            configureFeature(Feature.STRONGHOLD, new StrongholdConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.WITCH_HUT, new MansionConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES,
+            configureFeature(Feature.DESERT_TEMPLE, new DesertTempleConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES,
+            configureFeature(Feature.JUNGLE_TEMPLE, new JungleTempleConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.IGLOO, new IglooConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES,
+            configureFeature(Feature.OCEAN_MONUMENT, new OceanMonumentConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.MANSION, new WitchHutConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.LOCAL_MODIFICATIONS,
+            configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.WATER), WATER_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(4))
+        );
+        this.addFeature(
+            GenerationStep.LOCAL_MODIFICATIONS,
+            configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.LAVA), LAVA_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(80))
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_STRUCTURES,
+            configureFeature(Feature.DUNGEON, Configuration.NONE, DUNGEONS_DECORATOR, new DungeonsDecoratorConfiguration(8))
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIRT.defaultState(), 33),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(10, 0, 0, 256)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GRAVEL.defaultState(), 33),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(8, 0, 0, 256)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GRANITE.defaultState(), 33),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(10, 0, 0, 80)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIORITE.defaultState(), 33),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(10, 0, 0, 80)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.ANDESITE.defaultState(), 33),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(10, 0, 0, 80)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.COAL_ORE.defaultState(), 17),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(20, 0, 0, 128)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.IRON_ORE.defaultState(), 9),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(20, 0, 0, 64)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GOLD_ORE.defaultState(), 9),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(2, 0, 0, 32)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.REDSTONE_ORE.defaultState(), 8),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(8, 0, 0, 16)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIAMOND_ORE.defaultState(), 8),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(1, 0, 0, 16)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.LAPIS_ORE.defaultState(), 7),
+                COUNT_DEPTH_AVERAGE_DECORATOR,
+                new CountDepthDecoratorConfiguration(1, 16, 16)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.ORE_VEIN,
+                new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GOLD_ORE.defaultState(), 9),
+                COUNT_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(20, 32, 32, 80)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.DISK,
+                new DiskConfiguration(Blocks.SAND, 7, 2, Lists.newArrayList(Blocks.DIRT, Blocks.GRASS_BLOCK)),
+                COUNT_TOP_SOLID_DECORATOR,
+                new CountDecoratorConfiguration(3)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.DISK,
+                new DiskConfiguration(Blocks.CLAY, 4, 1, Lists.newArrayList(Blocks.DIRT, Blocks.CLAY)),
+                COUNT_TOP_SOLID_DECORATOR,
+                new CountDecoratorConfiguration(1)
+            )
+        );
+        this.addFeature(
+            GenerationStep.UNDERGROUND_ORES,
+            configureFeature(
+                Feature.DISK,
+                new DiskConfiguration(Blocks.GRAVEL, 6, 2, Lists.newArrayList(Blocks.DIRT, Blocks.GRASS_BLOCK)),
+                COUNT_TOP_SOLID_DECORATOR,
+                new CountDecoratorConfiguration(1)
+            )
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(
+                Feature.GRASS, new GrassConfiguration(Blocks.GRASS.defaultState()), COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(1)
+            )
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(Feature.DEAD_BUSH, Configuration.NONE, COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(20))
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(
+                Feature.BUSH, new BushConfiguration(Blocks.BROWN_MUSHROOM), CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(4)
+            )
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(Feature.BUSH, new BushConfiguration(Blocks.RED_MUSHROOM), CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(8))
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(Feature.SUGAR_CANE, Configuration.NONE, COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(13))
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(Feature.PUMPKIN_PATCH, Configuration.NONE, CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(32))
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(Feature.CACTUS, Configuration.NONE, COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(5))
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(
+                Feature.LIQUID_FALL,
+                new LiquidFallConfiguration(Blocks.FLOWING_WATER),
+                COUNT_BIASED_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(50, 8, 8, 256)
+            )
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(
+                Feature.LIQUID_FALL,
+                new LiquidFallConfiguration(Blocks.FLOWING_LAVA),
+                COUNT_VERY_BIASED_RANGE_DECORATOR,
+                new CountRangeDecoratorConfiguration(20, 8, 16, 256)
+            )
+        );
+        this.addFeature(
+            GenerationStep.TOP_LAYER_MODIFICATION, configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_08660455, DecoratorConfiguration.NONE)
+        );
+        this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
+        this.addSpawnEntry(MobCategory.AMBIENT, new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SPIDER, 100, 4, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE, 95, 4, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE_VILLAGER, 5, 1, 1));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SKELETON, 100, 4, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.CREEPER, 100, 4, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SLIME, 100, 4, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 1, 4));
+        this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.WITCH, 5, 1, 1));
     }
 
     @Environment(EnvType.CLIENT)
@@ -66,214 +309,6 @@ public class MesaBiome extends Biome {
     @Override
     public int getGrassColor(BlockPos blockPos) {
         return 9470285;
-    }
-
-    @Override
-    public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
-        if (this.clayLayers == null || this.seed != world.getSeed()) {
-            this.placeClayLayers(world.getSeed());
-        }
-
-        if (this.clayPillarNoise == null || this.claySurfaceNoise == null || this.seed != world.getSeed()) {
-            Random random2 = new Random(this.seed);
-            this.clayPillarNoise = new PerlinSimplexNoise(random2, 4);
-            this.claySurfaceNoise = new PerlinSimplexNoise(random2, 1);
-        }
-
-        this.seed = world.getSeed();
-        double e = 0.0;
-        if (this.mutated) {
-            int k = (i & -16) + (j & 15);
-            int l = (j & -16) + (i & 15);
-            double f = Math.min(Math.abs(d), this.clayPillarNoise.getValue(k * 0.25, l * 0.25));
-            if (f > 0.0) {
-                double g = 0.001953125;
-                double h = Math.abs(this.claySurfaceNoise.getValue(k * 0.001953125, l * 0.001953125));
-                e = f * f * 2.5;
-                double m = Math.ceil(h * 50.0) + 14.0;
-                if (e > m) {
-                    e = m;
-                }
-
-                e += 64.0;
-            }
-        }
-
-        int n = i & 15;
-        int o = j & 15;
-        int p = world.getSeaLevel();
-        BlockState blockState = Blocks.WHITE_TERRACOTTA.defaultState();
-        BlockState blockState2 = this.subsurfaceBlock;
-        int q = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
-        boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
-        int r = -1;
-        boolean bl2 = false;
-        int s = 0;
-
-        for (int t = 255; t >= 0; t--) {
-            if (blockStateStorage.get(o, t, n).isAir() && t < (int)e) {
-                blockStateStorage.set(o, t, n, STONE);
-            }
-
-            if (t <= random.nextInt(5)) {
-                blockStateStorage.set(o, t, n, BEDROCK);
-            } else if (s < 15 || this.mutated) {
-                BlockState blockState3 = blockStateStorage.get(o, t, n);
-                if (blockState3.isAir()) {
-                    r = -1;
-                } else if (Block.isStone(blockState3.getBlock())) {
-                    if (r == -1) {
-                        bl2 = false;
-                        if (q <= 0) {
-                            blockState = AIR;
-                            blockState2 = STONE;
-                        } else if (t >= p - 4 && t <= p + 1) {
-                            blockState = Blocks.WHITE_TERRACOTTA.defaultState();
-                            blockState2 = this.subsurfaceBlock;
-                        }
-
-                        if (t < p && (blockState == null || blockState.isAir())) {
-                            blockState = WATER;
-                        }
-
-                        r = q + Math.max(0, t - p);
-                        if (t < p - 1) {
-                            blockStateStorage.set(o, t, n, blockState2);
-                            Block block = blockState2.getBlock();
-                            if (block == Blocks.WHITE_TERRACOTTA
-                                || block == Blocks.ORANGE_TERRACOTTA
-                                || block == Blocks.MAGENTA_TERRACOTTA
-                                || block == Blocks.LIGHT_BLUE_TERRACOTTA
-                                || block == Blocks.YELLOW_TERRACOTTA
-                                || block == Blocks.LIME_TERRACOTTA
-                                || block == Blocks.PINK_TERRACOTTA
-                                || block == Blocks.GRAY_TERRACOTTA
-                                || block == Blocks.LIGHT_GRAY_TERRACOTTA
-                                || block == Blocks.CYAN_TERRACOTTA
-                                || block == Blocks.PURPLE_TERRACOTTA
-                                || block == Blocks.BLUE_TERRACOTTA
-                                || block == Blocks.BROWN_TERRACOTTA
-                                || block == Blocks.GREEN_TERRACOTTA
-                                || block == Blocks.RED_TERRACOTTA
-                                || block == Blocks.BLACK_TERRACOTTA) {
-                                blockStateStorage.set(o, t, n, ORANGE_TERRACOTTA);
-                            }
-                        } else if (!this.hasTrees || t <= 86 + q * 2) {
-                            if (t <= p + 3 + q) {
-                                blockStateStorage.set(o, t, n, this.surfaceBlock);
-                                bl2 = true;
-                            } else {
-                                BlockState blockState4;
-                                if (t < 64 || t > 127) {
-                                    blockState4 = ORANGE_TERRACOTTA;
-                                } else if (bl) {
-                                    blockState4 = HARDENED_CLAY;
-                                } else {
-                                    blockState4 = this.getClayLayer(i, t, j);
-                                }
-
-                                blockStateStorage.set(o, t, n, blockState4);
-                            }
-                        } else if (bl) {
-                            blockStateStorage.set(o, t, n, COARSE_DIRT);
-                        } else {
-                            blockStateStorage.set(o, t, n, GRASS_BLOCK);
-                        }
-                    } else if (r > 0) {
-                        r--;
-                        if (bl2) {
-                            blockStateStorage.set(o, t, n, ORANGE_TERRACOTTA);
-                        } else {
-                            blockStateStorage.set(o, t, n, this.getClayLayer(i, t, j));
-                        }
-                    }
-
-                    s++;
-                }
-            }
-        }
-    }
-
-    private void placeClayLayers(long l) {
-        this.clayLayers = new BlockState[64];
-        Arrays.fill(this.clayLayers, HARDENED_CLAY);
-        Random random = new Random(l);
-        this.clayOffsetNoise = new PerlinSimplexNoise(random, 1);
-
-        for (int i = 0; i < 64; i++) {
-            i += random.nextInt(5) + 1;
-            if (i < 64) {
-                this.clayLayers[i] = ORANGE_TERRACOTTA;
-            }
-        }
-
-        int j = random.nextInt(4) + 2;
-
-        for (int k = 0; k < j; k++) {
-            int m = random.nextInt(3) + 1;
-            int n = random.nextInt(64);
-
-            for (int o = 0; n + o < 64 && o < m; o++) {
-                this.clayLayers[n + o] = Blocks.YELLOW_TERRACOTTA.defaultState();
-            }
-        }
-
-        int p = random.nextInt(4) + 2;
-
-        for (int q = 0; q < p; q++) {
-            int r = random.nextInt(3) + 2;
-            int s = random.nextInt(64);
-
-            for (int t = 0; s + t < 64 && t < r; t++) {
-                this.clayLayers[s + t] = Blocks.BROWN_TERRACOTTA.defaultState();
-            }
-        }
-
-        int u = random.nextInt(4) + 2;
-
-        for (int v = 0; v < u; v++) {
-            int w = random.nextInt(3) + 1;
-            int x = random.nextInt(64);
-
-            for (int y = 0; x + y < 64 && y < w; y++) {
-                this.clayLayers[x + y] = Blocks.RED_TERRACOTTA.defaultState();
-            }
-        }
-
-        int z = random.nextInt(3) + 3;
-        int ab = 0;
-
-        for (int bb = 0; bb < z; bb++) {
-            int cb = 1;
-            ab += random.nextInt(16) + 4;
-
-            for (int db = 0; ab + db < 64 && db < 1; db++) {
-                this.clayLayers[ab + db] = Blocks.WHITE_TERRACOTTA.defaultState();
-                if (ab + db > 1 && random.nextBoolean()) {
-                    this.clayLayers[ab + db - 1] = Blocks.LIGHT_GRAY_TERRACOTTA.defaultState();
-                }
-
-                if (ab + db < 63 && random.nextBoolean()) {
-                    this.clayLayers[ab + db + 1] = Blocks.LIGHT_GRAY_TERRACOTTA.defaultState();
-                }
-            }
-        }
-    }
-
-    private BlockState getClayLayer(int i, int j, int k) {
-        int l = (int)Math.round(this.clayOffsetNoise.getValue(i / 512.0, i / 512.0) * 2.0);
-        return this.clayLayers[(j + l + 64) % 64];
-    }
-
-    class Decorator extends FeatureDecorator {
-        private Decorator() {
-        }
-
-        @Override
-        protected void placeVeins(World world, Random random) {
-            super.placeVeins(world, random);
-            this.placeVeinLinear(world, random, 20, this.goldOreVein, 32, 80);
-        }
     }
 }
 

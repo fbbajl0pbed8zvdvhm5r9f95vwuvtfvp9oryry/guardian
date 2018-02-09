@@ -22,6 +22,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.BufferUploader;
 import net.minecraft.client.render.vertex.VertexBuffer;
 import net.minecraft.client.render.vertex.VertexBufferUploader;
+import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -32,7 +33,7 @@ public class ChunkRenderDispatcher {
     private static final ThreadFactory CHUNK_BATCHER_FACTORY = new ThreadFactoryBuilder()
         .setNameFormat("Chunk Batcher %d")
         .setDaemon(true)
-        .setUncaughtExceptionHandler((thread, throwable) -> LOGGER.error(throwable))
+        .setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER))
         .build();
     private final int bufferCount;
     private final List<Thread> threads = Lists.newArrayList();

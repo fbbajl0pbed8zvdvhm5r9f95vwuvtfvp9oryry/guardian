@@ -1,30 +1,42 @@
 package net.minecraft.world;
 
+import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.state.BlockState;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.border.WorldBorder;
 
-public interface WorldView {
-    @Nullable
-    BlockEntity getBlockEntity(BlockPos blockPos);
+public interface WorldView extends BlockView {
+    boolean isAir(BlockPos blockPos);
 
-    @Environment(EnvType.CLIENT)
-    int getLightColor(BlockPos blockPos, int i);
+    Biome getBiome(BlockPos blockPos);
 
-    BlockState getBlockState(BlockPos blockPos);
+    int getLight(LightType lightType, BlockPos blockPos);
+
+    int getLight(BlockPos blockPos, int i);
+
+    boolean hasSkyAccess(BlockPos blockPos);
+
+    BlockPos getHeight(BlockPos blockPos);
+
+    BlockPos getSurfaceHeight(BlockPos blockPos);
+
+    BlockPos getPrecipitationHeight(BlockPos blockPos);
+
+    WorldBorder getWorldBorder();
+
+    default boolean isWater(BlockPos blockPos) {
+        return this.getBlockState(blockPos).getMaterial() == Material.WATER;
+    }
+
+    List<Entity> getEntities(@Nullable Entity entity, Box box);
 
     int getDirectSignal(BlockPos blockPos, Direction direction);
 
-    @Environment(EnvType.CLIENT)
-    Biome getBiome(BlockPos blockPos);
-
-    default int getMaxLight() {
-        return 15;
-    }
+    boolean isClient();
 }
 

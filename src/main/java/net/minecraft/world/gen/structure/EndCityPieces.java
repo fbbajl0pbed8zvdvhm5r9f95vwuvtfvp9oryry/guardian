@@ -15,7 +15,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
@@ -358,21 +358,21 @@ public class EndCityPieces {
         }
 
         @Override
-        protected void handleDataMarker(String string, BlockPos blockPos, World world, Random random, StructureBox structureBox) {
+        protected void handleDataMarker(String string, BlockPos blockPos, WorldAccess worldAccess, Random random, StructureBox structureBox) {
             if (string.startsWith("Chest")) {
                 BlockPos blockPos2 = blockPos.down();
                 if (structureBox.contains(blockPos2)) {
-                    LootInventoryBlockEntity.setLootTable(world, random, blockPos2, BuiltInLootTables.END_CITY_TREASURE);
+                    LootInventoryBlockEntity.setLootTable(worldAccess, random, blockPos2, BuiltInLootTables.END_CITY_TREASURE);
                 }
             } else if (string.startsWith("Sentry")) {
-                ShulkerEntity shulkerEntity = new ShulkerEntity(world);
+                ShulkerEntity shulkerEntity = new ShulkerEntity(worldAccess.getWorld());
                 shulkerEntity.setPosition(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
                 shulkerEntity.setShulkerPos(blockPos);
-                world.addEntity(shulkerEntity);
+                worldAccess.addEntity(shulkerEntity);
             } else if (string.startsWith("Elytra")) {
-                ItemFrameEntity itemFrameEntity = new ItemFrameEntity(world, blockPos, this.rotation.apply(Direction.SOUTH));
+                ItemFrameEntity itemFrameEntity = new ItemFrameEntity(worldAccess.getWorld(), blockPos, this.rotation.apply(Direction.SOUTH));
                 itemFrameEntity.setDisplayItem(new ItemStack(Items.ELYTRA));
-                world.addEntity(itemFrameEntity);
+                worldAccess.addEntity(itemFrameEntity);
             }
         }
     }

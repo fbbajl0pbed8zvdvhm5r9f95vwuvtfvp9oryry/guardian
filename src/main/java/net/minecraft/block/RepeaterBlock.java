@@ -14,6 +14,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class RepeaterBlock extends DiodeBlock {
@@ -57,10 +58,12 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return !world.isClient && direction.getAxis() != blockState.get(FACING).getAxis()
-            ? blockState.set(LOCKED, this.isLocked(world, blockPos, blockState))
-            : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return !worldAccess.isClient() && direction.getAxis() != blockState.get(FACING).getAxis()
+            ? blockState.set(LOCKED, this.isLocked(worldAccess, blockPos, blockState))
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override

@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -20,12 +20,12 @@ public class FireworksStarFadeRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory craftingInventory, World world) {
+    public boolean matches(Inventory inventory, World world) {
         boolean bl = false;
         boolean bl2 = false;
 
-        for (int i = 0; i < craftingInventory.getSize(); i++) {
-            ItemStack itemStack = craftingInventory.getItem(i);
+        for (int i = 0; i < inventory.getSize(); i++) {
+            ItemStack itemStack = inventory.getItem(i);
             if (!itemStack.isEmpty()) {
                 if (itemStack.getItem() instanceof DyeItem) {
                     bl = true;
@@ -47,12 +47,12 @@ public class FireworksStarFadeRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory craftingInventory) {
+    public ItemStack getResult(Inventory inventory) {
         List<Integer> list = Lists.newArrayList();
         ItemStack itemStack = null;
 
-        for (int i = 0; i < craftingInventory.getSize(); i++) {
-            ItemStack itemStack2 = craftingInventory.getItem(i);
+        for (int i = 0; i < inventory.getSize(); i++) {
+            ItemStack itemStack2 = inventory.getItem(i);
             Item item = itemStack2.getItem();
             if (item instanceof DyeItem) {
                 list.add(((DyeItem)item).getColor().getFireworkColor());

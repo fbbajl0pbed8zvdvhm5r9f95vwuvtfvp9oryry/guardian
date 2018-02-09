@@ -9,7 +9,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
@@ -22,12 +25,12 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return this.getOutputSignal(blockState) > 0 ? PRESSED_SHAPE : UNPRESSED_SHAPE;
     }
 
     @Override
-    public int getTickRate(World world) {
+    public int getTickRate(WorldAccess worldAccess) {
         return 20;
     }
 
@@ -37,7 +40,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         return true;
     }
 
@@ -47,13 +50,15 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
-        return direction == Direction.DOWN && !blockState.canSurvive(world, blockPos) ? Blocks.AIR.defaultState() : blockState;
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return direction == Direction.DOWN && !blockState.canSurvive(worldAccess, blockPos) ? Blocks.AIR.defaultState() : blockState;
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        BlockState blockState2 = world.getBlockState(blockPos.down());
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.down());
         return blockState2.isFullBlock() || blockState2.getBlock() instanceof FenceBlock;
     }
 

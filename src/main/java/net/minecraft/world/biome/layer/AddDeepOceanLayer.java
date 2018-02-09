@@ -2,56 +2,40 @@ package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.biome.IntCache;
+import net.minecraft.world.biome.context.Context;
+import net.minecraft.world.biome.layer.traits.CastleTransformer;
 
-public class AddDeepOceanLayer extends Layer {
-    public AddDeepOceanLayer(long l, Layer layer) {
-        super(l);
-        this.parent = layer;
-    }
+public enum AddDeepOceanLayer implements CastleTransformer {
+    INSTANCE;
+
+    private static final int DEEP_OCEAN = Biome.getId(Biomes.DEEP_OCEAN);
 
     @Override
-    public int[] getArea(int i, int j, int k, int l) {
-        int m = i - 1;
-        int n = j - 1;
-        int o = k + 2;
-        int p = l + 2;
-        int[] is = this.parent.getArea(m, n, o, p);
-        int[] js = IntCache.push(k * l);
+    public int apply(Context context, int i, int j, int k, int l, int m) {
+        if (m == 0) {
+            int n = 0;
+            if (i == 0) {
+                n++;
+            }
 
-        for (int q = 0; q < l; q++) {
-            for (int r = 0; r < k; r++) {
-                int s = is[r + 1 + (q + 1 - 1) * (k + 2)];
-                int t = is[r + 1 + 1 + (q + 1) * (k + 2)];
-                int u = is[r + 1 - 1 + (q + 1) * (k + 2)];
-                int v = is[r + 1 + (q + 1 + 1) * (k + 2)];
-                int w = is[r + 1 + (q + 1) * o];
-                int x = 0;
-                if (s == 0) {
-                    x++;
-                }
+            if (j == 0) {
+                n++;
+            }
 
-                if (t == 0) {
-                    x++;
-                }
+            if (l == 0) {
+                n++;
+            }
 
-                if (u == 0) {
-                    x++;
-                }
+            if (k == 0) {
+                n++;
+            }
 
-                if (v == 0) {
-                    x++;
-                }
-
-                if (w == 0 && x > 3) {
-                    js[r + q * k] = Biome.getId(Biomes.DEEP_OCEAN);
-                } else {
-                    js[r + q * k] = w;
-                }
+            if (n > 3) {
+                return DEEP_OCEAN;
             }
         }
 
-        return js;
+        return m;
     }
 }
 

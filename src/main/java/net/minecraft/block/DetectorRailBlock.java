@@ -19,6 +19,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class DetectorRailBlock extends AbstractRailBlock {
@@ -42,7 +43,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public int getTickRate(World world) {
+    public int getTickRate(WorldAccess worldAccess) {
         return 20;
     }
 

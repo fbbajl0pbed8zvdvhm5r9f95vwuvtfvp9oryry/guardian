@@ -9,8 +9,8 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class BeetrootsBlock extends WheatBlock {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
@@ -63,7 +63,7 @@ public class BeetrootsBlock extends WheatBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPES[blockState.get(this.getAgeProperty())];
     }
 }

@@ -12,7 +12,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Lootable;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootTable;
 
@@ -25,8 +25,8 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
         super(blockEntityType);
     }
 
-    public static void setLootTable(World world, Random random, BlockPos blockPos, Identifier identifier) {
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+    public static void setLootTable(WorldAccess worldAccess, Random random, BlockPos blockPos, Identifier identifier) {
+        BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
         if (blockEntity instanceof LootInventoryBlockEntity) {
             ((LootInventoryBlockEntity)blockEntity).setLootTable(identifier, random.nextLong());
         }
@@ -170,7 +170,6 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
 
     @Override
     public void clear() {
-        this.unpackLoot(null);
         this.getInventory().clear();
     }
 

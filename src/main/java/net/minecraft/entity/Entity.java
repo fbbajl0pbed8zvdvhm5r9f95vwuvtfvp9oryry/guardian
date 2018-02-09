@@ -94,7 +94,7 @@ import net.minecraft.world.explosion.Explosion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class Entity implements CommandSource, Nameable {
+public abstract class Entity implements Nameable, CommandSource {
     protected static final Logger LOGGER = LogManager.getLogger();
     private static final List<ItemStack> EMPTY_LIST = Collections.emptyList();
     private static final Box INITIAL_SHAPE = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);

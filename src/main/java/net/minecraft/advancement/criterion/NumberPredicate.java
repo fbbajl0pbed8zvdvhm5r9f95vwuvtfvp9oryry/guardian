@@ -96,10 +96,12 @@ public class NumberPredicate {
 
         int i = stringReader.getCursor();
         Float float_ = process(valueFromString(stringReader, bl), function);
+        stringReader.skipWhitespace();
         Float float_2;
         if (stringReader.canRead(2) && stringReader.peek() == '.' && stringReader.peek(1) == '.') {
             stringReader.skip();
             stringReader.skip();
+            stringReader.skipWhitespace();
             float_2 = process(valueFromString(stringReader, bl), function);
             if (float_ == null && float_2 == null) {
                 stringReader.setCursor(i);

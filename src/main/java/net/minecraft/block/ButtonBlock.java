@@ -15,8 +15,10 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
@@ -48,7 +50,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public int getTickRate(World world) {
+    public int getTickRate(WorldAccess worldAccess) {
         return this.wooden ? 30 : 20;
     }
 
@@ -58,7 +60,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         boolean bl = blockState.get(POWERED);
         switch ((FaceAttachedHorizontalFacingBlock.AttachmentFace)blockState.get(FACE)) {

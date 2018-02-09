@@ -36,5 +36,13 @@ public interface Inventory extends Nameable {
     int getDataSize();
 
     void clear();
+
+    default int getHeight() {
+        return 0;
+    }
+
+    default int getWidth() {
+        return 0;
+    }
 }
 

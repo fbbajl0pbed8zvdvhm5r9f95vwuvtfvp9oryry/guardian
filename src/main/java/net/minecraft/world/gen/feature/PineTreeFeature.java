@@ -7,9 +7,11 @@ import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class PineTreeFeature extends AbstractTreeFeature {
+public class PineTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
     private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultState();
     private static final BlockState LEAVES = Blocks.SPRUCE_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
 
@@ -17,8 +19,13 @@ public class PineTreeFeature extends AbstractTreeFeature {
         super(false);
     }
 
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
         int i = random.nextInt(5) + 7;
         int j = i - random.nextInt(2) - 3;
         int k = i - j;
@@ -40,7 +47,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
                     for (int p = blockPos.getZ() - n; p <= blockPos.getZ() + n && bl; p++) {
                         if (m < 0 || m >= 256) {
                             bl = false;
-                        } else if (!this.canReplace(world.getBlockState(mutable.set(o, m, p)).getBlock())) {
+                        } else if (!this.canReplace(worldAccess.getBlockState(mutable.set(o, m, p)).getBlock())) {
                             bl = false;
                         }
                     }
@@ -51,9 +58,9 @@ public class PineTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block block = world.getBlockState(blockPos.down()).getBlock();
+            Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
             if ((block == Blocks.GRASS_BLOCK || Block.isDirt(block)) && blockPos.getY() < 256 - i - 1) {
-                this.placeDirt(world, blockPos.down());
+                this.placeDirt(worldAccess, blockPos.down());
                 int q = 0;
 
                 for (int r = blockPos.getY() + i; r >= blockPos.getY() + j; r--) {
@@ -64,8 +71,8 @@ public class PineTreeFeature extends AbstractTreeFeature {
                             int v = u - blockPos.getZ();
                             if (Math.abs(t) != q || Math.abs(v) != q || q <= 0) {
                                 BlockPos blockPos2 = new BlockPos(s, r, u);
-                                if (!world.getBlockState(blockPos2).isSolidRender(world, blockPos2)) {
-                                    this.setBlockState(world, blockPos2, LEAVES);
+                                if (!worldAccess.getBlockState(blockPos2).isSolidRender(worldAccess, blockPos2)) {
+                                    this.setBlockState(worldAccess, blockPos2, LEAVES);
                                 }
                             }
                         }
@@ -79,9 +86,9 @@ public class PineTreeFeature extends AbstractTreeFeature {
                 }
 
                 for (int w = 0; w < i - 1; w++) {
-                    BlockState blockState = world.getBlockState(blockPos.up(w));
+                    BlockState blockState = worldAccess.getBlockState(blockPos.up(w));
                     if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
-                        this.setBlockState(world, blockPos.up(w), LOG);
+                        this.setBlockState(worldAccess, blockPos.up(w), LOG);
                     }
                 }
 

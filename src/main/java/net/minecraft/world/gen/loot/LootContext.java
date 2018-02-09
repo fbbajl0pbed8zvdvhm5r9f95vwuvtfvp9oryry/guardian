@@ -71,6 +71,10 @@ public class LootContext {
         return this.luck;
     }
 
+    public ServerWorld getWorld() {
+        return this.world;
+    }
+
     @Nullable
     public Entity getTarget(LootContext.EntityTarget entityTarget) {
         switch (entityTarget) {

@@ -2,13 +2,14 @@ package net.minecraft.inventory;
 
 import javax.annotation.Nullable;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.crafting.recipe.RecipeUnlocker;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 
-public class ResultInventory implements Inventory {
+public class ResultInventory implements RecipeUnlocker, Inventory {
     private final DefaultedList<ItemStack> items = DefaultedList.of(1, ItemStack.EMPTY);
     private Recipe recipe;
 
@@ -110,11 +111,13 @@ public class ResultInventory implements Inventory {
         this.items.clear();
     }
 
+    @Override
     public void setRecipe(@Nullable Recipe recipe) {
         this.recipe = recipe;
     }
 
     @Nullable
+    @Override
     public Recipe getRecipe() {
         return this.recipe;
     }

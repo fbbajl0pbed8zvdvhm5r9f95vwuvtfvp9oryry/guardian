@@ -72,7 +72,7 @@ public class ClearCommand {
 
         if (j == 0) {
             if (collection.size() == 1) {
-                throw EXCEPTION_SINGLE.create(collection.iterator().next().getName().getStyle());
+                throw EXCEPTION_SINGLE.create(collection.iterator().next().getName().getFormattedString());
             } else {
                 throw EXCEPTION_MULTIPLE.create(collection.size());
             }

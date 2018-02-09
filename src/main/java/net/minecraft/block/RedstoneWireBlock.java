@@ -25,7 +25,9 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class RedstoneWireBlock extends Block {
@@ -72,7 +74,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPES[getShapeIndex(blockState)];
     }
 
@@ -113,16 +115,18 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         if (direction == Direction.DOWN) {
             return blockState;
         } else {
             return direction == Direction.UP
-                ? blockState.set(WEST, this.getConnection(world, blockPos, Direction.WEST))
-                    .set(EAST, this.getConnection(world, blockPos, Direction.EAST))
-                    .set(NORTH, this.getConnection(world, blockPos, Direction.NORTH))
-                    .set(SOUTH, this.getConnection(world, blockPos, Direction.SOUTH))
-                : blockState.set(CONNECTION_PROPERTIES.get(direction), this.getConnection(world, blockPos, direction));
+                ? blockState.set(WEST, this.getConnection(worldAccess, blockPos, Direction.WEST))
+                    .set(EAST, this.getConnection(worldAccess, blockPos, Direction.EAST))
+                    .set(NORTH, this.getConnection(worldAccess, blockPos, Direction.NORTH))
+                    .set(SOUTH, this.getConnection(worldAccess, blockPos, Direction.SOUTH))
+                : blockState.set(CONNECTION_PROPERTIES.get(direction), this.getConnection(worldAccess, blockPos, direction));
         }
     }
 
@@ -181,8 +185,8 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        BlockState blockState2 = world.getBlockState(blockPos.down());
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.down());
         return blockState2.isFullBlock() || blockState2.getBlock() == Blocks.GLOWSTONE;
     }
 

@@ -2,6 +2,7 @@ package net.minecraft.text;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.Message;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Collection;
 import java.util.List;
@@ -127,6 +128,10 @@ public class TextUtils {
 
     public static Text wrapInSquareBrackets(Text text) {
         return new LiteralText("[").append(text).append("]");
+    }
+
+    public static Text fromMessage(Message message) {
+        return message instanceof Text ? (Text)message : new LiteralText(message.getString());
     }
 }
 

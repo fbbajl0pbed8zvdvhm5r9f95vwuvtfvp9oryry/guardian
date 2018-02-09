@@ -2,6 +2,7 @@ package net.minecraft.enchantment;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -305,6 +306,16 @@ public class EnchantmentHelper {
                 iterator.remove();
             }
         }
+    }
+
+    public static boolean areCompatible(Collection<Enchantment> collection, Enchantment enchantment) {
+        for (Enchantment enchantment2 : collection) {
+            if (!enchantment2.isCompatibleWith(enchantment)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public static List<EnchantmentEntry> getAvailableEnchantmentEntries(int i, ItemStack itemStack, boolean bl) {

@@ -1,6 +1,7 @@
 package net.minecraft.inventory.menu;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.CraftingInventory;
@@ -9,10 +10,11 @@ import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.StackedContents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class CraftingTableMenu extends InventoryMenu {
+public class CraftingTableMenu extends AbstractRecipeMenu {
     public CraftingInventory inventory = new CraftingInventory(this, 3, 3);
     public ResultInventory resultInventory = new ResultInventory();
     private final World world;
@@ -45,6 +47,22 @@ public class CraftingTableMenu extends InventoryMenu {
     @Override
     public void onContentsChanged(Inventory inventory) {
         this.updateCraftingMenuSlot(this.world, this.player, this.inventory, this.resultInventory);
+    }
+
+    @Override
+    public void populateRecipeFinder(StackedContents stackedContents) {
+        this.inventory.fill(stackedContents);
+    }
+
+    @Override
+    public void clearCraftingSlots() {
+        this.inventory.clear();
+        this.resultInventory.clear();
+    }
+
+    @Override
+    public boolean matches(Recipe recipe) {
+        return recipe.matches(this.inventory, this.player.world);
     }
 
     @Override
@@ -110,6 +128,21 @@ public class CraftingTableMenu extends InventoryMenu {
     @Override
     public boolean canRemoveForPickupAll(ItemStack itemStack, InventorySlot inventorySlot) {
         return inventorySlot.inventory != this.resultInventory && super.canRemoveForPickupAll(itemStack, inventorySlot);
+    }
+
+    @Override
+    public int getCraftingResultSlotIndex() {
+        return 0;
+    }
+
+    @Override
+    public int getCraftingWidth() {
+        return this.inventory.getWidth();
+    }
+
+    @Override
+    public int getCraftingHeight() {
+        return this.inventory.getHeight();
     }
 }
 

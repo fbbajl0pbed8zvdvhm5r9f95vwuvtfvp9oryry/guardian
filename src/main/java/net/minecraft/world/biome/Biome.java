@@ -1,14 +1,19 @@
 package net.minecraft.world.biome;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
@@ -16,60 +21,176 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_86737639;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.IdRegistry;
-import net.minecraft.world.World;
-import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.gen.feature.AbstractTreeFeature;
-import net.minecraft.world.gen.feature.DoublePlantFeature;
+import net.minecraft.world.LightType;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.ErodedBadlandsSurfaceBuilder;
+import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.carver.AbstractWorldCarver;
+import net.minecraft.world.gen.carver.CaveWorldCarver;
+import net.minecraft.world.gen.carver.NetherCaveWorldCarver;
+import net.minecraft.world.gen.carver.RavineWorldCarver;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.feature.ConfiguredFeature;
+import net.minecraft.world.gen.feature.EmeraldOreDecorator;
 import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.LargeOakTreeFeature;
-import net.minecraft.world.gen.feature.SwampTreeFeature;
-import net.minecraft.world.gen.feature.TallPlantFeature;
-import net.minecraft.world.gen.feature.TreeFeature;
+import net.minecraft.world.gen.feature.FeatureConfiguration;
+import net.minecraft.world.gen.feature.FlowerConfiguration;
+import net.minecraft.world.gen.feature.FlowerFeature;
+import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.ChanceHeightMapDecorator;
+import net.minecraft.world.gen.feature.decorator.ChanceHeightMapDoubleDecorator;
+import net.minecraft.world.gen.feature.decorator.ChancePassthroughDecorator;
+import net.minecraft.world.gen.feature.decorator.ChanceRangeDecorator;
+import net.minecraft.world.gen.feature.decorator.ChanceRangeDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.ChorusPlantDecorator;
+import net.minecraft.world.gen.feature.decorator.CountBiasedRangeDecorator;
+import net.minecraft.world.gen.feature.decorator.CountChanceDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.CountChanceHeightMapDecorator;
+import net.minecraft.world.gen.feature.decorator.CountChanceHeightMapDoubleDecorator;
+import net.minecraft.world.gen.feature.decorator.CountDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.CountDepthAverageDecorator;
+import net.minecraft.world.gen.feature.decorator.CountDepthDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.CountExtraHeightMapDecorator;
+import net.minecraft.world.gen.feature.decorator.CountHeight64Decorator;
+import net.minecraft.world.gen.feature.decorator.CountHeightMap32Decorator;
+import net.minecraft.world.gen.feature.decorator.CountHeightMapDecorator;
+import net.minecraft.world.gen.feature.decorator.CountHeightMapDoubleDecorator;
+import net.minecraft.world.gen.feature.decorator.CountRangeDecorator;
+import net.minecraft.world.gen.feature.decorator.CountRangeDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.CountTopSolidDecorator;
+import net.minecraft.world.gen.feature.decorator.CountVeryBiasedRangeDecorator;
+import net.minecraft.world.gen.feature.decorator.CountWithExtraChanceDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.DarkOakTreeDecorator;
+import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.DungeonsDecorator;
+import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.EndGatewayDecorator;
+import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
+import net.minecraft.world.gen.feature.decorator.ForestRockDecorator;
+import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.LavaLakeDecorator;
+import net.minecraft.world.gen.feature.decorator.LightGemChanceDecorator;
+import net.minecraft.world.gen.feature.decorator.MagmaDecorator;
+import net.minecraft.world.gen.feature.decorator.NetherFireDecorator;
+import net.minecraft.world.gen.feature.decorator.NoiseDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.NoiseHeightMap32Decorator;
+import net.minecraft.world.gen.feature.decorator.NoiseHeightMapDoubleDecorator;
+import net.minecraft.world.gen.feature.decorator.NoneDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.NopeDecorator;
+import net.minecraft.world.gen.feature.decorator.SmallEndIslandDecorator;
+import net.minecraft.world.gen.feature.decorator.WaterLakeDecorator;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
+import net.minecraft.world.gen.structure.StructureFeature;
+import net.minecraft.world.gen.surface.BadlandsSurfaceBuilder;
+import net.minecraft.world.gen.surface.DefaultSurfaceBuilder;
+import net.minecraft.world.gen.surface.GiantTreeTaigaSurfaceBuilder;
+import net.minecraft.world.gen.surface.GravellyMountainSurfaceBuilder;
+import net.minecraft.world.gen.surface.MountainSurfaceBuilder;
+import net.minecraft.world.gen.surface.NopeSurfaceBuilder;
+import net.minecraft.world.gen.surface.ShatteredSavannaSurfaceBuilder;
+import net.minecraft.world.gen.surface.SurfaceBuilder;
+import net.minecraft.world.gen.surface.SurfaceBuilderConfiguration;
+import net.minecraft.world.gen.surface.SwampSurfaceBuilder;
+import net.minecraft.world.gen.surface.WoodedBadlandsSurfaceBuilder;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class Biome {
-    private static final Logger LOGGER = LogManager.getLogger();
-    protected static final BlockState STONE = Blocks.STONE.defaultState();
-    protected static final BlockState AIR = Blocks.AIR.defaultState();
-    protected static final BlockState BEDROCK = Blocks.BEDROCK.defaultState();
-    protected static final BlockState GRAVEL = Blocks.GRAVEL.defaultState();
-    protected static final BlockState RED_SANDSTONE = Blocks.RED_SANDSTONE.defaultState();
-    protected static final BlockState SANDSTONE = Blocks.SANDSTONE.defaultState();
-    protected static final BlockState ICE = Blocks.ICE.defaultState();
-    protected static final BlockState WATER = Blocks.WATER.defaultState();
+    public static final Logger LOGGER = LogManager.getLogger();
+    public static final AbstractWorldCarver<FeatureConfiguration> CAVE = new CaveWorldCarver();
+    public static final AbstractWorldCarver<FeatureConfiguration> NETHER_CAVE = new NetherCaveWorldCarver();
+    public static final AbstractWorldCarver<FeatureConfiguration> RAVINE = new RavineWorldCarver();
+    public static final FeatureDecorator<CountDecoratorConfiguration> COUNT_HEIGHT_MAP_DECORATOR = new CountHeightMapDecorator();
+    public static final FeatureDecorator<CountDecoratorConfiguration> COUNT_TOP_SOLID_DECORATOR = new CountTopSolidDecorator();
+    public static final FeatureDecorator<CountDecoratorConfiguration> COUNT_HEIGHT_MAP_32_DECORATOR = new CountHeightMap32Decorator();
+    public static final FeatureDecorator<CountDecoratorConfiguration> COUNT_HEIGHT_MAP_DOUBLE_DECORATOR = new CountHeightMapDoubleDecorator();
+    public static final FeatureDecorator<CountDecoratorConfiguration> COUNT_HEIGHT_64_DECORATOR = new CountHeight64Decorator();
+    public static final FeatureDecorator<NoiseDecoratorConfiguration> NOISE_HEIGHT_MAP_32_DECORATOR = new NoiseHeightMap32Decorator();
+    public static final FeatureDecorator<NoiseDecoratorConfiguration> NOISE_HEIGHT_MAP_DOUBLE_DECORATOR = new NoiseHeightMapDoubleDecorator();
+    public static final FeatureDecorator<NoneDecoratorConfiguration> NOPE_DECORATOR = new NopeDecorator();
+    public static final FeatureDecorator<NoneDecoratorConfiguration> f_08660455 = new C_86737639();
+    public static final FeatureDecorator<ChanceDecoratorConfiguration> CHANCE_HEIGHT_MAP_DECORATOR = new ChanceHeightMapDecorator();
+    public static final FeatureDecorator<ChanceDecoratorConfiguration> CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR = new ChanceHeightMapDoubleDecorator();
+    public static final FeatureDecorator<ChanceDecoratorConfiguration> CHANCE_PASSTHROUGH_DECORATOR = new ChancePassthroughDecorator();
+    public static final FeatureDecorator<CountWithExtraChanceDecoratorConfiguration> COUNT_EXTRA_HEIGHT_MAP_DECORATOR = new CountExtraHeightMapDecorator();
+    public static final FeatureDecorator<CountRangeDecoratorConfiguration> COUNT_RANGE_DECORATOR = new CountRangeDecorator();
+    public static final FeatureDecorator<CountRangeDecoratorConfiguration> COUNT_BIASED_RANGE_DECORATOR = new CountBiasedRangeDecorator();
+    public static final FeatureDecorator<CountRangeDecoratorConfiguration> COUNT_VERY_BIASED_RANGE_DECORATOR = new CountVeryBiasedRangeDecorator();
+    public static final FeatureDecorator<ChanceRangeDecoratorConfiguration> CHANCE_RANGE_DECORATOR = new ChanceRangeDecorator();
+    public static final FeatureDecorator<CountChanceDecoratorConfiguration> COUNT_CHANCE_HEIGHT_MAP_DECORATOR = new CountChanceHeightMapDecorator();
+    public static final FeatureDecorator<CountChanceDecoratorConfiguration> COUNT_CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR = new CountChanceHeightMapDoubleDecorator();
+    public static final FeatureDecorator<CountDepthDecoratorConfiguration> COUNT_DEPTH_AVERAGE_DECORATOR = new CountDepthAverageDecorator();
+    public static final FeatureDecorator<CountDecoratorConfiguration> FOREST_ROCK_DECORATOR = new ForestRockDecorator();
+    public static final FeatureDecorator<CountDecoratorConfiguration> NETHER_FIRE_DECORATOR = new NetherFireDecorator();
+    public static final FeatureDecorator<CountDecoratorConfiguration> MAGMA_DECORATOR = new MagmaDecorator();
+    public static final FeatureDecorator<NoneDecoratorConfiguration> EMERALD_ORE_DECORATOR = new EmeraldOreDecorator();
+    public static final FeatureDecorator<LakeChanceDecoratorConfiguration> LAVA_LAKE_DECORATOR = new LavaLakeDecorator();
+    public static final FeatureDecorator<LakeChanceDecoratorConfiguration> WATER_LAKE_DECORATOR = new WaterLakeDecorator();
+    public static final FeatureDecorator<DungeonsDecoratorConfiguration> DUNGEONS_DECORATOR = new DungeonsDecorator();
+    public static final FeatureDecorator<NoneDecoratorConfiguration> DARK_OAK_TREE_DECORATOR = new DarkOakTreeDecorator();
+    public static final FeatureDecorator<CountDecoratorConfiguration> LIGHT_GEM_CHANCE_DECORATOR = new LightGemChanceDecorator();
+    public static final FeatureDecorator<NoneDecoratorConfiguration> END_ISLAND_DECORATOR = new EndIslandDecorator();
+    public static final FeatureDecorator<NoneDecoratorConfiguration> SMALL_END_ISLAND_DECORATOR = new SmallEndIslandDecorator();
+    public static final FeatureDecorator<NoneDecoratorConfiguration> CHORUS_PLANT_DECORATOR = new ChorusPlantDecorator();
+    public static final FeatureDecorator<NoneDecoratorConfiguration> END_GATEWAY_DECORATOR = new EndGatewayDecorator();
+    public static final SurfaceBuilder DEFAULT_SURFACE_BUILDER = new DefaultSurfaceBuilder();
+    public static final SurfaceBuilder DIRT_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(Blocks.DIRT.defaultState(), Blocks.DIRT.defaultState());
+    public static final SurfaceBuilder GRASS_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(
+        Blocks.GRASS_BLOCK.defaultState(), Blocks.DIRT.defaultState()
+    );
+    public static final SurfaceBuilder STONE_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(Blocks.STONE.defaultState(), Blocks.STONE.defaultState());
+    public static final SurfaceBuilder GRAVEL_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(
+        Blocks.GRAVEL.defaultState(), Blocks.GRAVEL.defaultState()
+    );
+    public static final SurfaceBuilder COARSE_DIRT_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(
+        Blocks.COARSE_DIRT.defaultState(), Blocks.DIRT.defaultState()
+    );
+    public static final SurfaceBuilder PODZOL_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(Blocks.PODZOL.defaultState(), Blocks.DIRT.defaultState());
+    public static final SurfaceBuilder MOUNTAIN_SURFACE_BUILDER = new MountainSurfaceBuilder();
+    public static final SurfaceBuilder SHATTERED_SAVANNA_SURFACE_BUILDER = new ShatteredSavannaSurfaceBuilder();
+    public static final SurfaceBuilder GRAVELLY_MOUNTAIN_SURFACE_BUILDER = new GravellyMountainSurfaceBuilder();
+    public static final SurfaceBuilder GIANT_TREE_TAIGA_SURFACE_BUILDER = new GiantTreeTaigaSurfaceBuilder();
+    public static final SurfaceBuilder SWAMP_SURFACE_BUILDER = new SwampSurfaceBuilder();
+    public static final SurfaceBuilder BADLANDS_SURFACE_BUILDER = new BadlandsSurfaceBuilder();
+    public static final SurfaceBuilder WOODED_BADLANDS_SURFACE_BUILDER = new WoodedBadlandsSurfaceBuilder();
+    public static final SurfaceBuilder ERODED_BADLANDS_SURFACE_BUILDER = new ErodedBadlandsSurfaceBuilder();
+    public static final SurfaceBuilder NOPE_SURFACE_BUILDER = new NopeSurfaceBuilder();
+    public static final Set<Biome> EXPLORABLE = Sets.newHashSet();
     public static final Id2ObjectBiMap<Biome> MUTATED_BIOMES = new Id2ObjectBiMap<>();
     protected static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(1234L), 1);
-    protected static final PerlinSimplexNoise FOLIAGE_NOISE = new PerlinSimplexNoise(new Random(2345L), 1);
-    protected static final DoublePlantFeature DOUBLE_PLANT = new DoublePlantFeature();
-    protected static final TreeFeature TREE = new TreeFeature(false);
-    protected static final LargeOakTreeFeature LARGE_TREE = new LargeOakTreeFeature(false);
-    protected static final SwampTreeFeature SWAMP_TREE = new SwampTreeFeature();
+    public static final PerlinSimplexNoise FOLIAGE_NOISE = new PerlinSimplexNoise(new Random(2345L), 1);
     public static final IdRegistry<Identifier, Biome> REGISTRY = new IdRegistry<>();
-    private final String name;
-    private final float depth;
-    private final float scale;
-    private final float temperature;
-    private final float downfall;
-    private final int waterFogColor;
-    private final boolean snowy;
-    private final boolean rainy;
+    protected final List<AbstractWorldCarver> carvers = Lists.newArrayList();
+    protected final Map<GenerationStep, List<ConfiguredFeature<?, ?>>> features = Maps.newHashMap();
+    protected final List<FlowerConfiguration<?>> flowers = Lists.newArrayList();
+    protected final Map<StructureFeature<?>, Configuration> structureConfigs = Maps.newHashMap();
+    protected String name;
+    protected float depth;
+    protected float scale;
+    protected float temperature;
+    protected float downfall;
+    protected int waterFogColor;
     @Nullable
-    private final String parent;
-    public BlockState surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
-    public BlockState subsurfaceBlock = Blocks.DIRT.defaultState();
-    public FeatureDecorator decorator;
-    protected List<Biome.SpawnEntry> monsterEntries = Lists.newArrayList();
-    protected List<Biome.SpawnEntry> passiveEntries = Lists.newArrayList();
-    protected List<Biome.SpawnEntry> waterEntries = Lists.newArrayList();
-    protected List<Biome.SpawnEntry> ambientEntries = Lists.newArrayList();
+    protected String parent;
+    protected SurfaceBuilder surfaceBuilder = DEFAULT_SURFACE_BUILDER;
+    protected BlockState surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
+    protected BlockState subsurfaceBlock = Blocks.DIRT.defaultState();
+    protected Biome.BiomeCategory biomeCategory;
+    protected Biome.Precipitation precipitation = Biome.Precipitation.RAIN;
+    protected boolean snowy = false;
+    private Map<MobCategory, List<Biome.SpawnEntry>> spawnEntries = Maps.newHashMap();
 
     public static int getId(Biome biome) {
         return REGISTRY.getId(biome);
@@ -85,51 +206,30 @@ public abstract class Biome {
         return MUTATED_BIOMES.get(getId(biome));
     }
 
-    protected Biome(Biome.Settings settings) {
-        this.name = settings.name;
-        this.depth = settings.depth;
-        this.scale = settings.scale;
-        this.temperature = settings.temperature;
-        this.downfall = settings.downfall;
-        this.waterFogColor = settings.waterColor;
-        this.snowy = settings.snowy;
-        this.rainy = settings.hasRain;
-        this.parent = settings.parent;
-        this.decorator = this.createDecorator();
-        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.SHEEP, 12, 4, 4));
-        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.PIG, 10, 4, 4));
-        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.CHICKEN, 10, 4, 4));
-        this.passiveEntries.add(new Biome.SpawnEntry(EntityType.COW, 8, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.SPIDER, 100, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.ZOMBIE, 95, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.ZOMBIE_VILLAGER, 5, 1, 1));
-        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.SKELETON, 100, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.CREEPER, 100, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.SLIME, 100, 4, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 1, 4));
-        this.monsterEntries.add(new Biome.SpawnEntry(EntityType.WITCH, 5, 1, 1));
-        this.waterEntries.add(new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
-        this.ambientEntries.add(new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));
+    public static <F extends Configuration, D extends DecoratorConfiguration> ConfiguredFeature<F, D> configureFeature(
+        Feature<F> feature, F configuration, FeatureDecorator<D> featureDecorator, D decoratorConfiguration
+    ) {
+        return new ConfiguredFeature<>(feature, configuration, featureDecorator, decoratorConfiguration);
     }
 
-    protected FeatureDecorator createDecorator() {
-        return new FeatureDecorator();
+    public static <F extends Configuration, D extends DecoratorConfiguration> FlowerConfiguration<D> configureFlowerFeature(
+        FlowerFeature flowerFeature, FeatureDecorator<D> featureDecorator, D decoratorConfiguration
+    ) {
+        return new FlowerConfiguration<>(flowerFeature, featureDecorator, decoratorConfiguration);
+    }
+
+    protected Biome() {
+        for (GenerationStep generationStep : GenerationStep.values()) {
+            this.features.put(generationStep, Lists.newArrayList());
+        }
+
+        for (MobCategory mobCategory : MobCategory.values()) {
+            this.spawnEntries.put(mobCategory, Lists.newArrayList());
+        }
     }
 
     public boolean isMutated() {
         return this.parent != null;
-    }
-
-    public AbstractTreeFeature pickTree(Random random) {
-        return random.nextInt(10) == 0 ? LARGE_TREE : TREE;
-    }
-
-    public Feature pickPlant(Random random) {
-        return new TallPlantFeature(Blocks.GRASS.defaultState());
-    }
-
-    public BlockState getRandomFlower(Random random, BlockPos blockPos) {
-        return random.nextInt(3) > 0 ? Blocks.DANDELION.defaultState() : Blocks.POPPY.defaultState();
     }
 
     @Environment(EnvType.CLIENT)
@@ -139,27 +239,16 @@ public abstract class Biome {
         return MathHelper.toRgb(0.62222224F - f * 0.05F, 0.5F + f * 0.1F, 1.0F);
     }
 
+    protected void addSpawnEntry(MobCategory mobCategory, Biome.SpawnEntry spawnEntry) {
+        this.spawnEntries.get(mobCategory).add(spawnEntry);
+    }
+
     public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory) {
-        switch (mobCategory) {
-            case MONSTER:
-                return this.monsterEntries;
-            case CREATURE:
-                return this.passiveEntries;
-            case WATER_CREATURE:
-                return this.waterEntries;
-            case AMBIENT:
-                return this.ambientEntries;
-            default:
-                return Collections.emptyList();
-        }
+        return this.spawnEntries.get(mobCategory);
     }
 
-    public boolean isSnowy() {
-        return this.isCold();
-    }
-
-    public boolean isRainy() {
-        return this.isCold() ? false : this.rainy;
+    public Biome.Precipitation getPrecipitation() {
+        return this.precipitation;
     }
 
     public boolean isHumid() {
@@ -179,12 +268,111 @@ public abstract class Biome {
         }
     }
 
-    public void decorate(World world, Random random, BlockPos blockPos) {
-        this.decorator.decorate(world, random, this, blockPos);
+    public boolean isFreezing(WorldView worldView, BlockPos blockPos) {
+        return this.isFreezing(worldView, blockPos, true);
     }
 
-    public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
-        this.buildSurfaces(world, random, blockStateStorage, i, j, d);
+    public boolean isFreezing(WorldView worldView, BlockPos blockPos, boolean bl) {
+        if (this.getTemperature(blockPos) >= 0.15F) {
+            return false;
+        }
+
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256 && worldView.getLight(LightType.BLOCK, blockPos) < 10) {
+            BlockState blockState = worldView.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            if ((block == Blocks.WATER || block == Blocks.FLOWING_WATER) && blockState.get(LiquidBlock.LEVEL) == 0) {
+                if (!bl) {
+                    return true;
+                }
+
+                boolean bl2 = worldView.isWater(blockPos.west())
+                    && worldView.isWater(blockPos.east())
+                    && worldView.isWater(blockPos.north())
+                    && worldView.isWater(blockPos.south());
+                if (!bl2) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean isSnowing(WorldView worldView, BlockPos blockPos) {
+        if (this.getTemperature(blockPos) >= 0.15F) {
+            return false;
+        }
+
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256 && worldView.getLight(LightType.BLOCK, blockPos) < 10) {
+            BlockState blockState = worldView.getBlockState(blockPos);
+            if (blockState.isAir() && Blocks.SNOW_LAYER.defaultState().canSurvive(worldView, blockPos)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void addFeature(GenerationStep generationStep, ConfiguredFeature<?, ?> configuredFeature) {
+        if (configuredFeature instanceof FlowerConfiguration) {
+            this.flowers.add((FlowerConfiguration<?>)configuredFeature);
+        }
+
+        this.features.get(generationStep).add(configuredFeature);
+    }
+
+    public void addCarver(AbstractWorldCarver abstractWorldCarver) {
+        this.carvers.add(abstractWorldCarver);
+    }
+
+    public List<AbstractWorldCarver> getCarvers() {
+        return this.carvers;
+    }
+
+    public <C extends Configuration> void addStructure(StructureFeature<C> structureFeature, C configuration) {
+        this.structureConfigs.put(structureFeature, configuration);
+    }
+
+    public <C extends Configuration> boolean hasStructure(StructureFeature<C> structureFeature) {
+        return this.structureConfigs.containsKey(structureFeature);
+    }
+
+    @Nullable
+    public <C extends Configuration> Configuration getStructureConfig(StructureFeature<C> structureFeature) {
+        return this.structureConfigs.get(structureFeature);
+    }
+
+    public boolean isCold() {
+        return this.snowy;
+    }
+
+    public List<FlowerConfiguration<?>> getFlowers() {
+        return this.flowers;
+    }
+
+    public List<ConfiguredFeature<?, ?>> getFeatures(GenerationStep generationStep) {
+        return this.features.get(generationStep);
+    }
+
+    public void placeFeatures(
+        GenerationStep generationStep,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        WorldAccess worldAccess,
+        long l,
+        WorldGenRandom worldGenRandom,
+        BlockPos blockPos
+    ) {
+        int i = 0;
+
+        for (ConfiguredFeature<?, ?> configuredFeature : this.features.get(generationStep)) {
+            worldGenRandom.setFeatureSeed(l, i, generationStep.ordinal());
+            configuredFeature.place(worldAccess, chunkGenerator, worldGenRandom, blockPos, Configuration.NONE);
+            i++;
+        }
+    }
+
+    public void buildSurfaces(Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, int l, long m) {
+        this.surfaceBuilder.build(random, chunkAccess, this, i, j, k, d, l, m);
     }
 
     @Environment(EnvType.CLIENT)
@@ -201,70 +389,10 @@ public abstract class Biome {
         return FoliageColors.get(d, e);
     }
 
-    public final void buildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
-        int k = world.getSeaLevel();
-        BlockState blockState = this.surfaceBlock;
-        BlockState blockState2 = this.subsurfaceBlock;
-        int l = -1;
-        int m = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
-        int n = i & 15;
-        int o = j & 15;
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-        for (int p = 255; p >= 0; p--) {
-            if (p <= random.nextInt(5)) {
-                blockStateStorage.set(o, p, n, BEDROCK);
-            } else {
-                BlockState blockState3 = blockStateStorage.get(o, p, n);
-                if (blockState3.isAir()) {
-                    l = -1;
-                } else if (Block.isStone(blockState3.getBlock())) {
-                    if (l == -1) {
-                        if (m <= 0) {
-                            blockState = AIR;
-                            blockState2 = STONE;
-                        } else if (p >= k - 4 && p <= k + 1) {
-                            blockState = this.surfaceBlock;
-                            blockState2 = this.subsurfaceBlock;
-                        }
-
-                        if (p < k && (blockState == null || blockState.isAir())) {
-                            if (this.getTemperature(mutable.set(i, p, j)) < 0.15F) {
-                                blockState = ICE;
-                            } else {
-                                blockState = WATER;
-                            }
-                        }
-
-                        l = m;
-                        if (p >= k - 1) {
-                            blockStateStorage.set(o, p, n, blockState);
-                        } else if (p < k - 7 - m) {
-                            blockState = AIR;
-                            blockState2 = STONE;
-                            blockStateStorage.set(o, p, n, GRAVEL);
-                        } else {
-                            blockStateStorage.set(o, p, n, blockState2);
-                        }
-                    } else if (l > 0) {
-                        l--;
-                        blockStateStorage.set(o, p, n, blockState2);
-                        if (l == 0 && m > 1 && blockState2.getBlock() == Blocks.SAND || blockState2.getBlock() == Blocks.RED_SAND) {
-                            l = random.nextInt(4) + Math.max(0, p - 63);
-                            blockState2 = blockState2.getBlock() == Blocks.RED_SAND ? RED_SANDSTONE : SANDSTONE;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    public Class<? extends Biome> getType() {
-        return (Class<? extends Biome>)this.getClass();
-    }
-
     public Biome.TemperatureCategory getTemperatureCategory() {
-        if (this.getTemperature() < 0.2) {
+        if (this.biomeCategory == Biome.BiomeCategory.OCEAN) {
+            return Biome.TemperatureCategory.OCEAN;
+        } else if (this.getTemperature() < 0.2) {
             return Biome.TemperatureCategory.COLD;
         } else {
             return this.getTemperature() < 1.0 ? Biome.TemperatureCategory.MEDIUM : Biome.TemperatureCategory.WARM;
@@ -273,11 +401,11 @@ public abstract class Biome {
 
     @Nullable
     public static Biome byId(int i) {
-        return byId(i, null);
+        return get(i);
     }
 
     public static Biome byId(int i, Biome biome) {
-        Biome biome2 = get(i);
+        Biome biome2 = byId(i);
         return biome2 == null ? biome : biome2;
     }
 
@@ -311,244 +439,123 @@ public abstract class Biome {
         return this.waterFogColor;
     }
 
-    public final boolean isCold() {
-        return this.snowy;
+    public final BlockState getSurfaceBlock() {
+        return this.surfaceBlock;
+    }
+
+    public final BlockState getSubsurfaceBlock() {
+        return this.subsurfaceBlock;
+    }
+
+    public final Biome.BiomeCategory getBiomeCategory() {
+        return this.biomeCategory;
     }
 
     public static void init() {
-        register(0, "ocean", new OceanBiome(new Biome.Settings("Ocean").depth(-1.0F).scale(0.1F)));
-        register(1, "plains", new PlainsBiome(false, new Biome.Settings("Plains").depth(0.125F).scale(0.05F).temperature(0.8F).downfall(0.4F)));
-        register(2, "desert", new DesertBiome(new Biome.Settings("Desert").depth(0.125F).scale(0.05F).temperature(2.0F).downfall(0.0F).hasRain()));
-        register(
-            3,
-            "extreme_hills",
-            new ExtremeHillsBiome(
-                ExtremeHillsBiome.Variant.NORMAL, new Biome.Settings("Extreme Hills").depth(1.0F).scale(0.5F).temperature(0.2F).downfall(0.3F)
-            )
-        );
-        register(4, "forest", new ForestBiome(ForestBiome.Variant.NORMAL, new Biome.Settings("Forest").temperature(0.7F).downfall(0.8F)));
-        register(5, "taiga", new TaigaBiome(TaigaBiome.Variant.NORMAL, new Biome.Settings("Taiga").depth(0.2F).scale(0.2F).temperature(0.25F).downfall(0.8F)));
-        register(6, "swampland", new SwampBiome(new Biome.Settings("Swampland").depth(-0.2F).scale(0.1F).temperature(0.8F).downfall(0.9F).waterColor(14745518)));
-        register(7, "river", new RiverBiome(new Biome.Settings("River").depth(-0.5F).scale(0.0F)));
-        register(8, "hell", new HellBiome(new Biome.Settings("Hell").temperature(2.0F).downfall(0.0F).hasRain()));
-        register(9, "sky", new TheEndBiome(new Biome.Settings("The End").hasRain()));
-        register(10, "frozen_ocean", new OceanBiome(new Biome.Settings("FrozenOcean").depth(-1.0F).scale(0.1F).temperature(0.0F).downfall(0.5F).snowy()));
-        register(11, "frozen_river", new RiverBiome(new Biome.Settings("FrozenRiver").depth(-0.5F).scale(0.0F).temperature(0.0F).downfall(0.5F).snowy()));
-        register(12, "ice_flats", new IceBiome(false, new Biome.Settings("Ice Plains").depth(0.125F).scale(0.05F).temperature(0.0F).downfall(0.5F).snowy()));
-        register(
-            13, "ice_mountains", new IceBiome(false, new Biome.Settings("Ice Mountains").depth(0.45F).scale(0.3F).temperature(0.0F).downfall(0.5F).snowy())
-        );
-        register(14, "mushroom_island", new MushroomBiome(new Biome.Settings("MushroomIsland").depth(0.2F).scale(0.3F).temperature(0.9F).downfall(1.0F)));
-        register(
-            15,
-            "mushroom_island_shore",
-            new MushroomBiome(new Biome.Settings("MushroomIslandShore").depth(0.0F).scale(0.025F).temperature(0.9F).downfall(1.0F))
-        );
-        register(16, "beaches", new BeachBiome(new Biome.Settings("Beach").depth(0.0F).scale(0.025F).temperature(0.8F).downfall(0.4F)));
-        register(17, "desert_hills", new DesertBiome(new Biome.Settings("DesertHills").depth(0.45F).scale(0.3F).temperature(2.0F).downfall(0.0F).hasRain()));
-        register(
-            18,
-            "forest_hills",
-            new ForestBiome(ForestBiome.Variant.NORMAL, new Biome.Settings("ForestHills").depth(0.45F).scale(0.3F).temperature(0.7F).downfall(0.8F))
-        );
-        register(
-            19,
-            "taiga_hills",
-            new TaigaBiome(TaigaBiome.Variant.NORMAL, new Biome.Settings("TaigaHills").temperature(0.25F).downfall(0.8F).depth(0.45F).scale(0.3F))
-        );
-        register(
-            20,
-            "smaller_extreme_hills",
-            new ExtremeHillsBiome(
-                ExtremeHillsBiome.Variant.EXTRA_TREES, new Biome.Settings("Extreme Hills Edge").depth(0.8F).scale(0.3F).temperature(0.2F).downfall(0.3F)
-            )
-        );
-        register(21, "jungle", new JungleBiome(false, new Biome.Settings("Jungle").temperature(0.95F).downfall(0.9F)));
-        register(22, "jungle_hills", new JungleBiome(false, new Biome.Settings("JungleHills").depth(0.45F).scale(0.3F).temperature(0.95F).downfall(0.9F)));
-        register(23, "jungle_edge", new JungleBiome(true, new Biome.Settings("JungleEdge").temperature(0.95F).downfall(0.8F)));
-        register(24, "deep_ocean", new OceanBiome(new Biome.Settings("Deep Ocean").depth(-1.8F).scale(0.1F)));
-        register(25, "stone_beach", new StoneBeachBiome(new Biome.Settings("Stone Beach").depth(0.1F).scale(0.8F).temperature(0.2F).downfall(0.3F)));
-        register(26, "cold_beach", new BeachBiome(new Biome.Settings("Cold Beach").depth(0.0F).scale(0.025F).temperature(0.05F).downfall(0.3F).snowy()));
-        register(27, "birch_forest", new ForestBiome(ForestBiome.Variant.BIRCH, new Biome.Settings("Birch Forest").temperature(0.6F).downfall(0.6F)));
-        register(
-            28,
-            "birch_forest_hills",
-            new ForestBiome(ForestBiome.Variant.BIRCH, new Biome.Settings("Birch Forest Hills").depth(0.45F).scale(0.3F).temperature(0.6F).downfall(0.6F))
-        );
-        register(29, "roofed_forest", new ForestBiome(ForestBiome.Variant.ROOFED, new Biome.Settings("Roofed Forest").temperature(0.7F).downfall(0.8F)));
-        register(
-            30,
-            "taiga_cold",
-            new TaigaBiome(TaigaBiome.Variant.NORMAL, new Biome.Settings("Cold Taiga").depth(0.2F).scale(0.2F).temperature(-0.5F).downfall(0.4F).snowy())
-        );
-        register(
-            31,
-            "taiga_cold_hills",
-            new TaigaBiome(TaigaBiome.Variant.NORMAL, new Biome.Settings("Cold Taiga Hills").depth(0.45F).scale(0.3F).temperature(-0.5F).downfall(0.4F).snowy())
-        );
-        register(
-            32,
-            "redwood_taiga",
-            new TaigaBiome(TaigaBiome.Variant.MEGA, new Biome.Settings("Mega Taiga").temperature(0.3F).downfall(0.8F).depth(0.2F).scale(0.2F))
-        );
-        register(
-            33,
-            "redwood_taiga_hills",
-            new TaigaBiome(TaigaBiome.Variant.MEGA, new Biome.Settings("Mega Taiga Hills").depth(0.45F).scale(0.3F).temperature(0.3F).downfall(0.8F))
-        );
-        register(
-            34,
-            "extreme_hills_with_trees",
-            new ExtremeHillsBiome(
-                ExtremeHillsBiome.Variant.EXTRA_TREES, new Biome.Settings("Extreme Hills+").depth(1.0F).scale(0.5F).temperature(0.2F).downfall(0.3F)
-            )
-        );
-        register(35, "savanna", new SavannaBiome(new Biome.Settings("Savanna").depth(0.125F).scale(0.05F).temperature(1.2F).downfall(0.0F).hasRain()));
-        register(
-            36, "savanna_rock", new SavannaBiome(new Biome.Settings("Savanna Plateau").depth(1.5F).scale(0.025F).temperature(1.0F).downfall(0.0F).hasRain())
-        );
-        register(37, "mesa", new MesaBiome(false, false, new Biome.Settings("Mesa").temperature(2.0F).downfall(0.0F).hasRain()));
-        register(
-            38,
-            "mesa_rock",
-            new MesaBiome(false, true, new Biome.Settings("Mesa Plateau F").depth(1.5F).scale(0.025F).temperature(2.0F).downfall(0.0F).hasRain())
-        );
-        register(
-            39,
-            "mesa_clear_rock",
-            new MesaBiome(false, false, new Biome.Settings("Mesa Plateau").depth(1.5F).scale(0.025F).temperature(2.0F).downfall(0.0F).hasRain())
-        );
-        register(127, "void", new VoidBiome(new Biome.Settings("The Void").hasRain()));
-        register(
-            129,
-            "mutated_plains",
-            new PlainsBiome(true, new Biome.Settings("Sunflower Plains").parent("plains").depth(0.125F).scale(0.05F).temperature(0.8F).downfall(0.4F))
-        );
-        register(
-            130,
-            "mutated_desert",
-            new DesertBiome(new Biome.Settings("Desert M").parent("desert").depth(0.225F).scale(0.25F).temperature(2.0F).downfall(0.0F).hasRain())
-        );
-        register(
-            131,
-            "mutated_extreme_hills",
-            new ExtremeHillsBiome(
-                ExtremeHillsBiome.Variant.MUTATED,
-                new Biome.Settings("Extreme Hills M").parent("extreme_hills").depth(1.0F).scale(0.5F).temperature(0.2F).downfall(0.3F)
-            )
-        );
-        register(
-            132,
-            "mutated_forest",
-            new ForestBiome(ForestBiome.Variant.FLOWER, new Biome.Settings("Flower Forest").parent("forest").scale(0.4F).temperature(0.7F).downfall(0.8F))
-        );
-        register(
-            133,
-            "mutated_taiga",
-            new TaigaBiome(TaigaBiome.Variant.NORMAL, new Biome.Settings("Taiga M").parent("taiga").depth(0.3F).scale(0.4F).temperature(0.25F).downfall(0.8F))
-        );
-        register(
-            134,
-            "mutated_swampland",
-            new SwampBiome(new Biome.Settings("Swampland M").parent("swampland").depth(-0.1F).scale(0.3F).temperature(0.8F).downfall(0.9F).waterColor(14745518))
-        );
-        register(
-            140,
-            "mutated_ice_flats",
-            new IceBiome(
-                true, new Biome.Settings("Ice Plains Spikes").parent("ice_flats").depth(0.425F).scale(0.45000002F).temperature(0.0F).downfall(0.5F).snowy()
-            )
-        );
-        register(
-            149,
-            "mutated_jungle",
-            new JungleBiome(false, new Biome.Settings("Jungle M").parent("jungle").depth(0.2F).scale(0.4F).temperature(0.95F).downfall(0.9F))
-        );
-        register(
-            151,
-            "mutated_jungle_edge",
-            new JungleBiome(true, new Biome.Settings("JungleEdge M").parent("jungle_edge").depth(0.2F).scale(0.4F).temperature(0.95F).downfall(0.8F))
-        );
-        register(
-            155,
-            "mutated_birch_forest",
-            new TallBirchForestBiome(new Biome.Settings("Birch Forest M").parent("birch_forest").depth(0.2F).scale(0.4F).temperature(0.6F).downfall(0.6F))
-        );
-        register(
-            156,
-            "mutated_birch_forest_hills",
-            new TallBirchForestBiome(
-                new Biome.Settings("Birch Forest Hills M").parent("birch_forest_hills").depth(0.55F).scale(0.5F).temperature(0.6F).downfall(0.6F)
-            )
-        );
-        register(
-            157,
-            "mutated_roofed_forest",
-            new ForestBiome(
-                ForestBiome.Variant.ROOFED,
-                new Biome.Settings("Roofed Forest M").parent("roofed_forest").depth(0.2F).scale(0.4F).temperature(0.7F).downfall(0.8F)
-            )
-        );
-        register(
-            158,
-            "mutated_taiga_cold",
-            new TaigaBiome(
-                TaigaBiome.Variant.NORMAL,
-                new Biome.Settings("Cold Taiga M").parent("taiga_cold").depth(0.3F).scale(0.4F).temperature(-0.5F).downfall(0.4F).snowy()
-            )
-        );
-        register(
-            160,
-            "mutated_redwood_taiga",
-            new TaigaBiome(
-                TaigaBiome.Variant.MEGA_SPRUCE,
-                new Biome.Settings("Mega Spruce Taiga").parent("redwood_taiga").depth(0.2F).scale(0.2F).temperature(0.25F).downfall(0.8F)
-            )
-        );
-        register(
-            161,
-            "mutated_redwood_taiga_hills",
-            new TaigaBiome(
-                TaigaBiome.Variant.MEGA_SPRUCE,
-                new Biome.Settings("Redwood Taiga Hills M").parent("redwood_taiga_hills").depth(0.2F).scale(0.2F).temperature(0.25F).downfall(0.8F)
-            )
-        );
-        register(
-            162,
-            "mutated_extreme_hills_with_trees",
-            new ExtremeHillsBiome(
-                ExtremeHillsBiome.Variant.MUTATED,
-                new Biome.Settings("Extreme Hills+ M").parent("extreme_hills_with_trees").depth(1.0F).scale(0.5F).temperature(0.2F).downfall(0.3F)
-            )
-        );
-        register(
-            163,
-            "mutated_savanna",
-            new ShatteredSavannaBiome(new Biome.Settings("Savanna M").parent("savanna").depth(0.3625F).scale(1.225F).temperature(1.1F).downfall(0.0F).hasRain())
-        );
-        register(
-            164,
-            "mutated_savanna_rock",
-            new ShatteredSavannaBiome(
-                new Biome.Settings("Savanna Plateau M").parent("savanna_rock").depth(1.05F).scale(1.2125001F).temperature(1.0F).downfall(0.0F).hasRain()
-            )
-        );
-        register(165, "mutated_mesa", new MesaBiome(true, false, new Biome.Settings("Mesa (Bryce)").parent("mesa").temperature(2.0F).downfall(0.0F).hasRain()));
-        register(
-            166,
-            "mutated_mesa_rock",
-            new MesaBiome(
-                false, true, new Biome.Settings("Mesa Plateau F M").parent("mesa_rock").depth(0.45F).scale(0.3F).temperature(2.0F).downfall(0.0F).hasRain()
-            )
-        );
-        register(
-            167,
-            "mutated_mesa_clear_rock",
-            new MesaBiome(
-                false,
-                false,
-                new Biome.Settings("Mesa Plateau M").parent("mesa_clear_rock").depth(0.45F).scale(0.3F).temperature(2.0F).downfall(0.0F).hasRain()
-            )
+        register(0, "ocean", new OceanBiome());
+        register(1, "plains", new PlainsBiome());
+        register(2, "desert", new DesertBiome());
+        register(3, "extreme_hills", new ExtremeHillsBiome());
+        register(4, "forest", new ForestBiome());
+        register(5, "taiga", new TaigaBiome());
+        register(6, "swampland", new SwampBiome());
+        register(7, "river", new RiverBiome());
+        register(8, "hell", new HellBiome());
+        register(9, "sky", new TheEndBiome());
+        register(10, "frozen_ocean", new FrozenOceanBiome());
+        register(11, "frozen_river", new FrozenRiverBiome());
+        register(12, "ice_flats", new IceBiome());
+        register(13, "ice_mountains", new SnowyMountainsBiome());
+        register(14, "mushroom_island", new MushroomBiome());
+        register(15, "mushroom_island_shore", new MushroomFieldShoreBiome());
+        register(16, "beaches", new BeachBiome());
+        register(17, "desert_hills", new DesertHillsBiome());
+        register(18, "forest_hills", new WoodedHillsBiome());
+        register(19, "taiga_hills", new TaigaHillsBiome());
+        register(20, "smaller_extreme_hills", new MountainEdgeBiome());
+        register(21, "jungle", new JungleBiome());
+        register(22, "jungle_hills", new JungleHillsBiome());
+        register(23, "jungle_edge", new JungleEdgeBiome());
+        register(24, "deep_ocean", new DeepOceanBiome());
+        register(25, "stone_beach", new StoneBeachBiome());
+        register(26, "cold_beach", new SnowyBeachBiome());
+        register(27, "birch_forest", new BirchForestBiome());
+        register(28, "birch_forest_hills", new BirchForestHillsBiome());
+        register(29, "roofed_forest", new DarkForestBiome());
+        register(30, "taiga_cold", new SnowyTaigaBiome());
+        register(31, "taiga_cold_hills", new SnowyTaigaHillsBiome());
+        register(32, "redwood_taiga", new GiantTreeTaigaBiome());
+        register(33, "redwood_taiga_hills", new GiantTreeTaigaHillsBiome());
+        register(34, "extreme_hills_with_trees", new WoodedMountainsBiome());
+        register(35, "savanna", new SavannaBiome());
+        register(36, "savanna_rock", new SavannaPlateauBiome());
+        register(37, "mesa", new MesaBiome());
+        register(38, "mesa_rock", new WoodedBadlandsPlateauBiome());
+        register(39, "mesa_clear_rock", new BadlandsPlateauBiome());
+        register(40, "sky_island_low", new SmallEndIslandsBiome());
+        register(41, "sky_island_medium", new EndMidlandsBiome());
+        register(42, "sky_island_high", new EndHighlandsBiome());
+        register(43, "sky_island_barren", new EndBarrensBiome());
+        register(127, "void", new VoidBiome());
+        register(129, "mutated_plains", new SunflowerPlainsBiome());
+        register(130, "mutated_desert", new DesertLakesBiome());
+        register(131, "mutated_extreme_hills", new GravellyMountainsBiome());
+        register(132, "mutated_forest", new FlowerForestBiome());
+        register(133, "mutated_taiga", new TaigaMountainsBiome());
+        register(134, "mutated_swampland", new SwampHillsBiome());
+        register(140, "mutated_ice_flats", new IceSpikesBiome());
+        register(149, "mutated_jungle", new ModifiedJungleBiome());
+        register(151, "mutated_jungle_edge", new ModifiedJungleEdgeBiome());
+        register(155, "mutated_birch_forest", new TallBirchForestBiome());
+        register(156, "mutated_birch_forest_hills", new TallBirchHillsBiome());
+        register(157, "mutated_roofed_forest", new DarkForestHillsBiome());
+        register(158, "mutated_taiga_cold", new SnowyTaigaMountainsBiome());
+        register(160, "mutated_redwood_taiga", new GiantSpriuceTaigaBiome());
+        register(161, "mutated_redwood_taiga_hills", new GiantSpruceTaigaHillsBiome());
+        register(162, "mutated_extreme_hills_with_trees", new ModifiedGravellyMountainsBiome());
+        register(163, "mutated_savanna", new ShatteredSavannaBiome());
+        register(164, "mutated_savanna_rock", new ShatteredSavannaPlateauBiome());
+        register(165, "mutated_mesa", new ErodedBadlandsBiome());
+        register(166, "mutated_mesa_rock", new ModifiedWoodedBadlandsPlateauBiome());
+        register(167, "mutated_mesa_clear_rock", new ModifiedBadlandsPlateauBiome());
+        Collections.addAll(
+            EXPLORABLE,
+            Biomes.OCEAN,
+            Biomes.PLAINS,
+            Biomes.DESERT,
+            Biomes.EXTREME_HILLS,
+            Biomes.FOREST,
+            Biomes.TAIGA,
+            Biomes.SWAMPLAND,
+            Biomes.RIVER,
+            Biomes.FROZEN_RIVER,
+            Biomes.ICE_FLATS,
+            Biomes.ICE_MOUNTAINS,
+            Biomes.MUSHROOM_ISLAND,
+            Biomes.MUSHROOM_ISLAND_SHORE,
+            Biomes.BEACHES,
+            Biomes.DESERT_HILLS,
+            Biomes.FOREST_HILLS,
+            Biomes.TAIGA_HILLS,
+            Biomes.JUNGLE,
+            Biomes.JUNGLE_HILLS,
+            Biomes.JUNGLE_EDGE,
+            Biomes.DEEP_OCEAN,
+            Biomes.STONE_BEACH,
+            Biomes.COLD_BEACH,
+            Biomes.BIRCH_FOREST,
+            Biomes.BIRCH_FOREST_HILLS,
+            Biomes.ROOFED_FOREST,
+            Biomes.TAIGA_COLD,
+            Biomes.TAIGA_COLD_HILLS,
+            Biomes.REDWOOD_TAIGA,
+            Biomes.REDWOOD_TAIGA_HILLS,
+            Biomes.EXTREME_HILLS_WITH_TREES,
+            Biomes.SAVANNA,
+            Biomes.SAVANNA_ROCK,
+            Biomes.MESA,
+            Biomes.MESA_ROCK,
+            Biomes.MESA_CLEAR_ROCK
         );
     }
 
@@ -559,65 +566,29 @@ public abstract class Biome {
         }
     }
 
-    public static class Settings {
-        private final String name;
-        private float depth = 0.1F;
-        private float scale = 0.2F;
-        private float temperature = 0.5F;
-        private float downfall = 0.5F;
-        private int waterColor = 16777215;
-        private boolean snowy;
-        private boolean hasRain = true;
-        @Nullable
-        private String parent;
+    public enum BiomeCategory {
+        NONE,
+        TAIGA,
+        MOUNTAINS,
+        JUNGLE,
+        BADLANDS,
+        PLAINS,
+        SAVANNA,
+        ICY,
+        END,
+        BEACH,
+        FOREST,
+        OCEAN,
+        DESERT,
+        RIVER,
+        SWAMP,
+        MUSHROOM;
+    }
 
-        public Settings(String string) {
-            this.name = string;
-        }
-
-        protected Biome.Settings temperature(float f) {
-            if (f > 0.1F && f < 0.2F) {
-                throw new IllegalArgumentException("Please avoid temperatures in the range 0.1 - 0.2 because of snow");
-            }
-
-            this.temperature = f;
-            return this;
-        }
-
-        protected Biome.Settings downfall(float f) {
-            this.downfall = f;
-            return this;
-        }
-
-        protected Biome.Settings depth(float f) {
-            this.depth = f;
-            return this;
-        }
-
-        protected Biome.Settings scale(float f) {
-            this.scale = f;
-            return this;
-        }
-
-        protected Biome.Settings hasRain() {
-            this.hasRain = false;
-            return this;
-        }
-
-        protected Biome.Settings snowy() {
-            this.snowy = true;
-            return this;
-        }
-
-        protected Biome.Settings waterColor(int i) {
-            this.waterColor = i;
-            return this;
-        }
-
-        protected Biome.Settings parent(String string) {
-            this.parent = string;
-            return this;
-        }
+    public enum Precipitation {
+        NONE,
+        RAIN,
+        SNOW;
     }
 
     public static class SpawnEntry extends WeightedPicker.Entry {

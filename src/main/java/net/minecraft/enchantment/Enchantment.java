@@ -3,8 +3,6 @@ package net.minecraft.enchantment;
 import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
@@ -94,12 +92,10 @@ public abstract class Enchantment {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getTranslationKey() {
         return "enchantment." + this.key;
     }
 
-    @Environment(EnvType.CLIENT)
     public Text getName(int i) {
         Text text = new TranslatableText(this.getTranslationKey());
         if (this.isCurse()) {
@@ -127,7 +123,6 @@ public abstract class Enchantment {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isCurse() {
         return false;
     }

@@ -8,7 +8,7 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockView;
 
 public class FloorSkullBlock extends SkullBlock {
     public static final IntegerProperty ROTATION = IntegerProperty.of("rotation", 0, 15);
@@ -20,12 +20,12 @@ public class FloorSkullBlock extends SkullBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPE;
     }
 
     @Override
-    public VoxelShape getOcclusionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getOcclusionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return VoxelShapes.empty();
     }
 

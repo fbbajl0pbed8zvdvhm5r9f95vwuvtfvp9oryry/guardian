@@ -7,20 +7,18 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 public enum GameMode {
-    NOT_SET(-1, "", ""),
-    SURVIVAL(0, "survival", "s"),
-    CREATIVE(1, "creative", "c"),
-    ADVENTURE(2, "adventure", "a"),
-    SPECTATOR(3, "spectator", "sp");
+    NOT_SET(-1, ""),
+    SURVIVAL(0, "survival"),
+    CREATIVE(1, "creative"),
+    ADVENTURE(2, "adventure"),
+    SPECTATOR(3, "spectator");
 
     int id;
     String key;
-    String shortKey;
 
-    GameMode(int i, String string, String string2) {
+    GameMode(int i, String string) {
         this.id = i;
         this.key = string;
-        this.shortKey = string2;
     }
 
     public int getId() {
@@ -88,7 +86,7 @@ public enum GameMode {
 
     public static GameMode byKeyOrDefault(String string, GameMode gameMode) {
         for (GameMode gameMode2 : values()) {
-            if (gameMode2.key.equals(string) || gameMode2.shortKey.equals(string)) {
+            if (gameMode2.key.equals(string)) {
                 return gameMode2;
             }
         }

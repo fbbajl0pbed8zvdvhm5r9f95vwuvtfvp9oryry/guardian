@@ -26,7 +26,7 @@ import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
-public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tickable, SidedInventory {
+public class BrewingStandBlockEntity extends InventoryBlockEntity implements SidedInventory, Tickable {
     private static final int[] INGREDIENT_SLOTS = new int[]{3};
     private static final int[] POTION_SLOTS = new int[]{0, 1, 2, 3};
     private static final int[] SIDE_SLOTS = new int[]{0, 1, 2, 4};

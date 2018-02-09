@@ -2,7 +2,7 @@ package net.minecraft.crafting.recipe;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -14,12 +14,12 @@ public class CloneMapRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory craftingInventory, World world) {
+    public boolean matches(Inventory inventory, World world) {
         int i = 0;
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int j = 0; j < craftingInventory.getSize(); j++) {
-            ItemStack itemStack2 = craftingInventory.getItem(j);
+        for (int j = 0; j < inventory.getSize(); j++) {
+            ItemStack itemStack2 = inventory.getItem(j);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.getItem() == Items.FILLED_MAP) {
                     if (!itemStack.isEmpty()) {
@@ -41,12 +41,12 @@ public class CloneMapRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory craftingInventory) {
+    public ItemStack getResult(Inventory inventory) {
         int i = 0;
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int j = 0; j < craftingInventory.getSize(); j++) {
-            ItemStack itemStack2 = craftingInventory.getItem(j);
+        for (int j = 0; j < inventory.getSize(); j++) {
+            ItemStack itemStack2 = inventory.getItem(j);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.getItem() == Items.FILLED_MAP) {
                     if (!itemStack.isEmpty()) {

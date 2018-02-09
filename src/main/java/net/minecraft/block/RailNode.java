@@ -6,17 +6,17 @@ import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class RailNode {
-    private final World world;
+    private final WorldAccess world;
     private final BlockPos pos;
     private final AbstractRailBlock block;
     private BlockState state;
     private final List<BlockPos> connections = Lists.newArrayList();
 
-    public RailNode(World world, BlockPos blockPos, BlockState blockState) {
-        this.world = world;
+    public RailNode(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+        this.world = worldAccess;
         this.pos = blockPos;
         this.state = blockState;
         this.block = (AbstractRailBlock)blockState.getBlock();

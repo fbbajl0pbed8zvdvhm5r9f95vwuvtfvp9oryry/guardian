@@ -67,7 +67,6 @@ public class GhostRecipe {
                 GuiElement.fill(l, m, l + 16, m + 16, 822018048);
             }
 
-            GlStateManager.disableLighting();
             ItemStack itemStack = ghostIngredient.getItem();
             ItemRenderer itemRenderer = minecraft.getItemRenderer();
             itemRenderer.renderGuiItem(minecraft.player, itemStack, l, m);

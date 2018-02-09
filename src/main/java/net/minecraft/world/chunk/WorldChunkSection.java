@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 
 public class WorldChunkSection {
@@ -19,6 +20,7 @@ public class WorldChunkSection {
         }
     }
 
+    @Nullable
     public BlockState getBlockState(int i, int j, int k) {
         return this.blockStates.get(i, j, k);
     }

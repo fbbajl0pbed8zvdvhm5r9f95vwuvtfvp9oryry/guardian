@@ -21,7 +21,7 @@ public class PalettedContainer implements PaletteResizer {
         }
     };
     protected BitStorage storage;
-    protected Palette palette;
+    private Palette palette;
     private int bits;
 
     public PalettedContainer() {

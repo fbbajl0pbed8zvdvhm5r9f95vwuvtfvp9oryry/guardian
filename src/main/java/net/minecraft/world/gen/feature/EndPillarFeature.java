@@ -9,9 +9,11 @@ import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class EndPillarFeature extends Feature {
+public class EndPillarFeature extends Feature<FeatureConfiguration> {
     private boolean crystalInvulnerable;
     private EndPillarFeature.Instance instance;
     private BlockPos crystalBeamTarget;
@@ -24,8 +26,13 @@ public class EndPillarFeature extends Feature {
         this.crystalInvulnerable = bl;
     }
 
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
         if (this.instance == null) {
             throw new IllegalStateException("Decoration requires priming with a spike");
         }
@@ -36,9 +43,9 @@ public class EndPillarFeature extends Feature {
             new BlockPos(blockPos.getX() - i, 0, blockPos.getZ() - i), new BlockPos(blockPos.getX() + i, this.instance.getHeight() + 10, blockPos.getZ() + i)
         )) {
             if (mutable.squaredDistanceTo(blockPos.getX(), mutable.getY(), blockPos.getZ()) <= i * i + 1 && mutable.getY() < this.instance.getHeight()) {
-                this.setBlockState(world, mutable, Blocks.OBSIDIAN.defaultState());
+                this.setBlockState(worldAccess, mutable, Blocks.OBSIDIAN.defaultState());
             } else if (mutable.getY() > 65) {
-                this.setBlockState(world, mutable, Blocks.AIR.defaultState());
+                this.setBlockState(worldAccess, mutable, Blocks.AIR.defaultState());
             }
         }
 
@@ -63,21 +70,21 @@ public class EndPillarFeature extends Feature {
                                 .set(IronBarsBlock.SOUTH, bl4 && n != 2)
                                 .set(IronBarsBlock.WEST, bl5 && m != -2)
                                 .set(IronBarsBlock.EAST, bl5 && m != 2);
-                            this.setBlockState(world, mutable2.set(blockPos.getX() + m, this.instance.getHeight() + o, blockPos.getZ() + n), blockState);
+                            this.setBlockState(worldAccess, mutable2.set(blockPos.getX() + m, this.instance.getHeight() + o, blockPos.getZ() + n), blockState);
                         }
                     }
                 }
             }
         }
 
-        EnderCrystalEntity enderCrystalEntity = new EnderCrystalEntity(world);
+        EnderCrystalEntity enderCrystalEntity = new EnderCrystalEntity(worldAccess.getWorld());
         enderCrystalEntity.setBeamTarget(this.crystalBeamTarget);
         enderCrystalEntity.setInvulnerable(this.crystalInvulnerable);
         enderCrystalEntity.setPositionAndAngles(
             blockPos.getX() + 0.5F, this.instance.getHeight() + 1, blockPos.getZ() + 0.5F, random.nextFloat() * 360.0F, 0.0F
         );
-        world.addEntity(enderCrystalEntity);
-        this.setBlockState(world, new BlockPos(blockPos.getX(), this.instance.getHeight(), blockPos.getZ()), Blocks.BEDROCK.defaultState());
+        worldAccess.addEntity(enderCrystalEntity);
+        this.setBlockState(worldAccess, new BlockPos(blockPos.getX(), this.instance.getHeight(), blockPos.getZ()), Blocks.BEDROCK.defaultState());
         return true;
     }
 

@@ -62,10 +62,6 @@ public class ChunkMap {
                     ChunkHolder chunkHolder = iterator.next();
                     WorldChunk worldChunk = chunkHolder.getChunk();
                     if (worldChunk != null) {
-                        if (!worldChunk.isLightPopulated() && worldChunk.isTerrainPopulated()) {
-                            return worldChunk;
-                        }
-
                         if (!worldChunk.hasTicked()) {
                             return worldChunk;
                         }

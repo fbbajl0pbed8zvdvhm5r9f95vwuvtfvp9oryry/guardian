@@ -1,96 +1,83 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.List;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicBoolean;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.util.crash.CrashException;
-import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.crash.CrashReportDetail;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.unmapped.C_92720481;
+import net.minecraft.util.Long2ObjectCache;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.gen.Generator;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.SavedFeatureData;
 
-public abstract class StructureFeature extends Generator {
-    private SavedFeatureData savedData;
-    protected Long2ObjectMap<StructureStart> structures = new Long2ObjectOpenHashMap<>(1024);
-
-    public abstract String getName();
+public abstract class StructureFeature<C extends Configuration> extends Feature<C> {
+    protected final Long2ObjectMap<StructureStart> structures = Long2ObjectMaps.synchronize(new Long2ObjectCache<>(8192, 10000));
+    protected final Long2ObjectMap<LongSet> f_20635232 = Long2ObjectMaps.synchronize(new Long2ObjectCache<>(8192, 10000));
+    private final AtomicBoolean f_44199060 = new AtomicBoolean(true);
+    private volatile C_92720481 f_69159132;
+    private volatile SavedFeatureData savedData;
+    public static final StructureStart INVALID = new StructureStart() {
+        @Override
+        public boolean isValid() {
+            return false;
+        }
+    };
 
     @Override
-    protected final synchronized void place(World world, final int i, final int j, int k, int l, BlockStateStorage blockStateStorage) {
-        this.loadSavedData(world);
-        if (!this.structures.containsKey(ChunkPos.toLong(i, j))) {
-            this.random.nextInt();
-
-            try {
-                if (this.isFeatureChunk(i, j)) {
-                    StructureStart structureStart = this.createStructure(i, j);
-                    this.structures.put(ChunkPos.toLong(i, j), structureStart);
-                    if (structureStart.isValid()) {
-                        this.saveStructure(i, j, structureStart);
-                    }
-                }
-            } catch (Throwable throwable) {
-                CrashReport crashReport = CrashReport.of(throwable, "Exception preparing structure feature");
-                CrashReportCategory crashReportCategory = crashReport.addCategory("Feature being prepared");
-                crashReportCategory.add("Is feature chunk", new CrashReportDetail<String>() {
-                    public String call() throws Exception {
-                        return StructureFeature.this.isFeatureChunk(i, j) ? "True" : "False";
-                    }
-                });
-                crashReportCategory.add("Chunk location", String.format("%d,%d", i, j));
-                crashReportCategory.add("Chunk pos hash", new CrashReportDetail<String>() {
-                    public String call() throws Exception {
-                        return String.valueOf(ChunkPos.toLong(i, j));
-                    }
-                });
-                crashReportCategory.add("Structure type", new CrashReportDetail<String>() {
-                    public String call() throws Exception {
-                        return StructureFeature.this.getClass().getCanonicalName();
-                    }
-                });
-                throw new CrashException(crashReport);
-            }
+    public boolean place(
+        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, C configuration
+    ) {
+        if (!this.canGenerateStructures(worldAccess)) {
+            return false;
         }
-    }
 
-    public synchronized boolean place(World world, Random random, ChunkPos chunkPos) {
-        this.loadSavedData(world);
-        int i = (chunkPos.x << 4) + 8;
-        int j = (chunkPos.z << 4) + 8;
+        int i = this.getLookupRange();
+        int j = blockPos.getX() >> 4;
+        int k = blockPos.getZ() >> 4;
+        int l = (j << 4) + 8;
+        int m = (k << 4) + 8;
+        long n = ChunkPos.toLong(j, k);
         boolean bl = false;
 
-        for (StructureStart structureStart : this.structures.values()) {
-            if (structureStart.isValid() && structureStart.isValid(chunkPos) && structureStart.getBounds().intersects(i, j, i + 15, j + 15)) {
-                structureStart.postProcess(world, random, new StructureBox(i, j, i + 15, j + 15));
-                structureStart.postPlacement(chunkPos);
-                bl = true;
-                this.saveStructure(structureStart.getChunkX(), structureStart.getChunkZ(), structureStart);
+        for (int o = j - i; o <= j + i; o++) {
+            for (int p = k - i; p <= k + i; p++) {
+                long q = ChunkPos.toLong(o, p);
+                StructureStart structureStart = this.getStructureFromReference(worldAccess, chunkGenerator, (WorldGenRandom)random, q);
+                if (structureStart != INVALID && structureStart.getBounds().intersects(l, m, l + 15, m + 15)) {
+                    if (this.f_20635232.get(n) == null) {
+                        this.f_20635232.put(n, new LongOpenHashSet());
+                    }
+
+                    this.f_20635232.get(n).add(q);
+                    worldAccess.getChunkSource().getChunkForWorldGen(j, k).addStructureReference(this.getName(), q);
+                    structureStart.postProcess(worldAccess, random, new StructureBox(l, m, l + 15, m + 15));
+                    structureStart.postPlacement(new ChunkPos(j, k));
+                    bl = true;
+                }
             }
         }
 
         return bl;
     }
 
-    public boolean isInside(BlockPos blockPos) {
-        if (this.world == null) {
-            return false;
-        }
-
-        this.loadSavedData(this.world);
-        return this.findStructure(blockPos) != null;
-    }
-
-    @Nullable
-    protected StructureStart findStructure(BlockPos blockPos) {
-        for (StructureStart structureStart : this.structures.values()) {
+    protected StructureStart findStructure(WorldAccess worldAccess, BlockPos blockPos) {
+        for (StructureStart structureStart : this.getStructureReferences(worldAccess, blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
             if (structureStart.isValid() && structureStart.getBounds().contains(blockPos)) {
                 for (StructurePiece structurePiece : structureStart.getPieces()) {
                     if (structurePiece.getBounds().contains(blockPos)) {
@@ -100,13 +87,11 @@ public abstract class StructureFeature extends Generator {
             }
         }
 
-        return null;
+        return INVALID;
     }
 
     public boolean isInsideBounds(World world, BlockPos blockPos) {
-        this.loadSavedData(world);
-
-        for (StructureStart structureStart : this.structures.values()) {
+        for (StructureStart structureStart : this.getStructureReferences(world, blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
             if (structureStart.isValid() && structureStart.getBounds().contains(blockPos)) {
                 return true;
             }
@@ -115,110 +100,182 @@ public abstract class StructureFeature extends Generator {
         return false;
     }
 
-    @Nullable
-    public abstract BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl);
-
-    protected void loadSavedData(World world) {
-        if (this.savedData == null && world != null) {
-            this.savedData = world.loadSavedData(SavedFeatureData::new, this.getName());
-            if (this.savedData == null) {
-                this.savedData = new SavedFeatureData(this.getName());
-                world.setSavedData(this.getName(), this.savedData);
-            } else {
-                NbtCompound nbtCompound = this.savedData.getFeatures();
-
-                for (String string : nbtCompound.getKeys()) {
-                    NbtElement nbtElement = nbtCompound.get(string);
-                    if (nbtElement.getType() == 10) {
-                        NbtCompound nbtCompound2 = (NbtCompound)nbtElement;
-                        if (nbtCompound2.contains("ChunkX") && nbtCompound2.contains("ChunkZ")) {
-                            int i = nbtCompound2.getInt("ChunkX");
-                            int j = nbtCompound2.getInt("ChunkZ");
-                            StructureStart structureStart = StructureRegistry.getStartFromNbt(nbtCompound2, world);
-                            if (structureStart != null) {
-                                this.structures.put(ChunkPos.toLong(i, j), structureStart);
-                            }
-                        }
-                    }
-                }
-            }
-        }
+    public boolean isValid(World world, BlockPos blockPos) {
+        return this.findStructure(world, blockPos).isValid();
     }
 
-    private void saveStructure(int i, int j, StructureStart structureStart) {
-        this.savedData.put(structureStart.toNbt(i, j), i, j);
-        this.savedData.markDirty();
-    }
+    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, boolean bl) {
+        int i = blockPos.getX() >> 4;
+        int j = blockPos.getZ() >> 4;
+        int k = 0;
+        int l = 100;
+        WorldGenRandom worldGenRandom = new WorldGenRandom();
 
-    protected abstract boolean isFeatureChunk(int i, int j);
+        while (k <= 100) {
+            for (int m = -k; m <= k; m++) {
+                boolean bl2 = m == -k || m == k;
 
-    protected abstract StructureStart createStructure(int i, int j);
-
-    protected static BlockPos findNearestPosition(
-        World world, StructureFeature structureFeature, BlockPos blockPos, int i, int j, int k, boolean bl, int l, boolean bl2
-    ) {
-        int m = blockPos.getX() >> 4;
-        int n = blockPos.getZ() >> 4;
-        int o = 0;
-        Random random = new Random();
-
-        while (o <= l) {
-            int p = -o;
-
-            while (true) {
-                if (p <= o) {
-                    boolean bl3 = p == -o || p == o;
-
-                    for (int q = -o; q <= o; q++) {
-                        boolean bl4 = q == -o || q == o;
-                        if (bl3 || bl4) {
-                            int r = m + i * p;
-                            int s = n + i * q;
-                            if (r < 0) {
-                                r -= i - 1;
+                for (int n = -k; n <= k; n++) {
+                    boolean bl3 = n == -k || n == k;
+                    if (bl2 || bl3) {
+                        int o = i + m;
+                        int p = j + n;
+                        if (!bl || !world.doesChunkExist(o, p)) {
+                            long q = ChunkPos.toLong(o, p);
+                            StructureStart structureStart = this.getStructureFromReference(world, chunkGenerator, worldGenRandom, q);
+                            if (structureStart != INVALID) {
+                                return new BlockPos((structureStart.getChunkX() << 4) + 8, 0, (structureStart.getChunkZ() << 4) + 8);
                             }
 
-                            if (s < 0) {
-                                s -= i - 1;
-                            }
-
-                            int t = r / i;
-                            int u = s / i;
-                            Random random2 = world.setRandomSeed(t, u, k);
-                            t *= i;
-                            u *= i;
-                            if (bl) {
-                                t += (random2.nextInt(i - j) + random2.nextInt(i - j)) / 2;
-                                u += (random2.nextInt(i - j) + random2.nextInt(i - j)) / 2;
-                            } else {
-                                t += random2.nextInt(i - j);
-                                u += random2.nextInt(i - j);
-                            }
-
-                            Generator.setSeed(world.getSeed(), random, t, u);
-                            random.nextInt();
-                            if (structureFeature.isFeatureChunk(t, u)) {
-                                if (!bl2 || !world.doesChunkExist(t, u)) {
-                                    return new BlockPos((t << 4) + 8, 64, (u << 4) + 8);
-                                }
-                            } else if (o == 0) {
+                            if (k == 0) {
                                 break;
                             }
                         }
                     }
-
-                    if (o != 0) {
-                        p++;
-                        continue;
-                    }
                 }
 
-                o++;
-                break;
+                if (k == 0) {
+                    break;
+                }
             }
+
+            k++;
         }
 
         return null;
     }
+
+    private List<StructureStart> getStructureReferences(WorldAccess worldAccess, int i, int j) {
+        List<StructureStart> list = Lists.newArrayList();
+        long l = ChunkPos.toLong(i, j);
+        LongSet longSet = this.f_20635232.get(l);
+        if (longSet == null) {
+            longSet = worldAccess.getChunkSource().getChunkForWorldGen(i, j).getStructureReferences(this.getName());
+            this.f_20635232.put(l, longSet);
+        }
+
+        for (Long long_ : longSet) {
+            StructureStart structureStart = this.structures.get(long_);
+            if (structureStart != null) {
+                list.add(structureStart);
+            } else {
+                ChunkPos chunkPos = new ChunkPos(long_);
+                ChunkAccess chunkAccess = worldAccess.getChunkSource().getChunkForWorldGen(chunkPos.x, chunkPos.z);
+                structureStart = chunkAccess.getStructureStart(this.getName());
+                if (structureStart != null) {
+                    this.structures.put(long_, structureStart);
+                    list.add(structureStart);
+                }
+            }
+        }
+
+        return list;
+    }
+
+    private StructureStart getStructureFromReference(
+        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, WorldGenRandom worldGenRandom, long l
+    ) {
+        StructureStart structureStart = this.structures.get(l);
+        if (structureStart != null) {
+            return structureStart;
+        }
+
+        ChunkPos chunkPos = new ChunkPos(l);
+        ChunkAccess chunkAccess = worldAccess.getChunkSource().getChunkForWorldGen(chunkPos.x, chunkPos.z);
+        if (this.f_44199060.get()) {
+            structureStart = this.m_05376734(worldAccess, l);
+            if (structureStart != null) {
+                chunkAccess.setStructureStart(this.getName(), structureStart);
+                this.structures.put(l, structureStart);
+                return structureStart;
+            }
+        }
+
+        structureStart = chunkAccess.getStructureStart(this.getName());
+        if (structureStart != null) {
+            this.structures.put(l, structureStart);
+            return structureStart;
+        }
+
+        if (this.isFeatureChunk(chunkGenerator, worldGenRandom, chunkPos.x, chunkPos.z)) {
+            StructureStart structureStart2 = this.createStructure(worldAccess, chunkGenerator, worldGenRandom, chunkPos.x, chunkPos.z);
+            structureStart = structureStart2.isValid() ? structureStart2 : INVALID;
+        } else {
+            structureStart = INVALID;
+        }
+
+        chunkAccess.setStructureStart(this.getName(), structureStart);
+        this.structures.put(l, structureStart);
+        return structureStart;
+    }
+
+    @Nullable
+    private StructureStart m_05376734(WorldAccess worldAccess, long l) {
+        if (this.savedData == null) {
+            this.savedData = worldAccess.loadSavedData(SavedFeatureData::new, this.m_31384312());
+            if (this.savedData == null) {
+                this.f_44199060.set(false);
+                return null;
+            }
+        }
+
+        if (this.f_69159132 == null) {
+            String string = this.m_31384312() + "_index";
+            this.f_69159132 = worldAccess.loadSavedData(C_92720481::new, string);
+            if (this.f_69159132 == null) {
+                this.f_69159132 = new C_92720481(string);
+                NbtCompound nbtCompound = this.savedData.getFeatures();
+
+                for (String string2 : nbtCompound.getKeys()) {
+                    NbtCompound nbtCompound2 = nbtCompound.getCompound(string2);
+                    this.f_69159132.m_50055775(ChunkPos.toLong(nbtCompound2.getInt("ChunkX"), nbtCompound2.getInt("ChunkZ")));
+                }
+
+                worldAccess.setSavedData(string, this.f_69159132);
+                this.f_69159132.markDirty();
+            }
+        }
+
+        if (this.f_69159132.m_63228938(l)) {
+            ChunkPos chunkPos = new ChunkPos(l);
+            NbtCompound nbtCompound3 = this.savedData.get(chunkPos.x, chunkPos.z);
+            if ("Temple".equals(nbtCompound3.getString("id")) && nbtCompound3.contains("Children", 9)) {
+                NbtList nbtList = nbtCompound3.getList("Children", 10);
+                if (!nbtList.isEmpty()) {
+                    ImmutableMap<String, String> immutableMap = ImmutableMap.of(
+                        "TeDP", "Desert_Pyramid", "Iglu", "Igloo", "TeJP", "Jungle_Pyramid", "TeSH", "Swamp_Hut"
+                    );
+                    String string3 = nbtList.getCompound(0).getString("id");
+                    String string4 = immutableMap.get(string3);
+                    if (string4 == null) {
+                        throw new IllegalArgumentException(String.format("Unknown legacy temple type %s", string3));
+                    }
+
+                    nbtCompound3.putString("id", string4);
+                }
+            }
+
+            StructureStart structureStart = StructureRegistry.getStartFromNbt(nbtCompound3, worldAccess);
+            this.f_69159132.m_59686203(l);
+            this.f_69159132.markDirty();
+            return structureStart;
+        } else {
+            return null;
+        }
+    }
+
+    protected String m_31384312() {
+        return this.getName();
+    }
+
+    protected abstract boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j);
+
+    protected abstract boolean canGenerateStructures(WorldAccess worldAccess);
+
+    protected abstract StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j);
+
+    protected abstract String getName();
+
+    protected abstract int getLookupRange();
 }
 

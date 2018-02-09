@@ -3,69 +3,70 @@ package net.minecraft.world.gen.structure;
 import java.util.Random;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.gen.chunk.TheEndChunkGenerator;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.ProtoChunk;
+import net.minecraft.world.chunk.UpgradeData;
+import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.feature.Feature;
 
-public class EndCityStructure extends StructureFeature {
-    private final int f_59507231 = 20;
+public class EndCityStructure extends StructureFeature<EndCityConfiguration> {
     private final int f_95610379 = 11;
-    private final TheEndChunkGenerator generator;
-
-    public EndCityStructure(TheEndChunkGenerator theEndChunkGenerator) {
-        this.generator = theEndChunkGenerator;
-    }
 
     @Override
-    public String getName() {
-        return "EndCity";
-    }
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+        int k = chunkGenerator.getSettings().getEndCitySpacing();
+        int l = i < 0 ? i - k - 1 : k;
+        int m = j < 0 ? j - k - 1 : k;
+        int n = l / k;
+        int o = m / k;
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), n, o, 10387313);
+        n *= k;
+        o *= k;
+        n += (random.nextInt(k - 11) + random.nextInt(k - 11)) / 2;
+        o += (random.nextInt(k - 11) + random.nextInt(k - 11)) / 2;
+        if (i == n && j == o) {
+            Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+            if (!chunkGenerator.canGenerateStructure(biome, Feature.END_CITY)) {
+                return false;
+            }
 
-    @Override
-    protected boolean isFeatureChunk(int i, int j) {
-        int k = i;
-        int l = j;
-        if (i < 0) {
-            i -= 19;
-        }
-
-        if (j < 0) {
-            j -= 19;
-        }
-
-        int m = i / 20;
-        int n = j / 20;
-        Random random = this.world.setRandomSeed(m, n, 10387313);
-        m *= 20;
-        n *= 20;
-        m += (random.nextInt(9) + random.nextInt(9)) / 2;
-        n += (random.nextInt(9) + random.nextInt(9)) / 2;
-        i = k;
-        j = l;
-        if (i == m && j == n && this.generator.isIsland(i, j)) {
-            int o = getY(i, j, this.generator);
-            return o >= 60;
+            int p = getY(i, j, chunkGenerator);
+            return p >= 60;
         } else {
             return false;
         }
     }
 
     @Override
-    protected StructureStart createStructure(int i, int j) {
-        return new EndCityStructure.Start(this.world, this.generator, this.random, i, j);
+    protected boolean canGenerateStructures(WorldAccess worldAccess) {
+        return worldAccess.getData().allowStructures();
     }
 
     @Override
-    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
-        this.world = world;
-        return findNearestPosition(world, this, blockPos, 20, 11, 10387313, true, 100, bl);
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        return new EndCityStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
     }
 
-    private static int getY(int i, int j, TheEndChunkGenerator theEndChunkGenerator) {
+    @Override
+    protected String getName() {
+        return "EndCity";
+    }
+
+    @Override
+    protected int getLookupRange() {
+        return 4;
+    }
+
+    private static int getY(int i, int j, ChunkGenerator chunkGenerator) {
         Random random = new Random(i + j * 10387313);
         BlockRotation blockRotation = BlockRotation.values()[random.nextInt(BlockRotation.values().length)];
-        BlockStateStorage blockStateStorage = new BlockStateStorage();
-        theEndChunkGenerator.buildTerrain(i, j, blockStateStorage);
+        ProtoChunk protoChunk = new ProtoChunk(new ChunkPos(i, j), UpgradeData.EMPTY);
+        chunkGenerator.generate(protoChunk);
         int k = 5;
         int l = 5;
         if (blockRotation == BlockRotation.CLOCKWISE_90) {
@@ -77,10 +78,10 @@ public class EndCityStructure extends StructureFeature {
             l = -5;
         }
 
-        int m = blockStateStorage.getTop(7, 7);
-        int n = blockStateStorage.getTop(7, 7 + l);
-        int o = blockStateStorage.getTop(7 + k, 7);
-        int p = blockStateStorage.getTop(7 + k, 7 + l);
+        int m = protoChunk.getPrecipitationHeight(7, 7);
+        int n = protoChunk.getPrecipitationHeight(7, 7 + l);
+        int o = protoChunk.getPrecipitationHeight(7 + k, 7);
+        int p = protoChunk.getPrecipitationHeight(7 + k, 7 + l);
         return Math.min(Math.min(m, n), Math.min(o, p));
     }
 
@@ -90,21 +91,16 @@ public class EndCityStructure extends StructureFeature {
         public Start() {
         }
 
-        public Start(World world, TheEndChunkGenerator theEndChunkGenerator, Random random, int i, int j) {
-            super(i, j);
-            this.generatePieces(world, theEndChunkGenerator, random, i, j);
-        }
-
-        private void generatePieces(World world, TheEndChunkGenerator theEndChunkGenerator, Random random, int i, int j) {
-            Random random2 = new Random(i + j * 10387313);
-            BlockRotation blockRotation = BlockRotation.values()[random2.nextInt(BlockRotation.values().length)];
-            int k = EndCityStructure.getY(i, j, theEndChunkGenerator);
+        public Start(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
+            BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
+            int k = EndCityStructure.getY(i, j, chunkGenerator);
             if (k < 60) {
                 this.valid = false;
             } else {
                 BlockPos blockPos = new BlockPos(i * 16 + 8, k, j * 16 + 8);
-                EndCityPieces.startHouseTower(world.getStorage().getStructureManager(), blockPos, blockRotation, this.pieces, random);
-                this.findBounds();
+                EndCityPieces.startHouseTower(worldAccess.getStorage().getStructureManager(), blockPos, blockRotation, this.pieces, worldGenRandom);
+                this.findBounds(worldAccess);
                 this.valid = true;
             }
         }

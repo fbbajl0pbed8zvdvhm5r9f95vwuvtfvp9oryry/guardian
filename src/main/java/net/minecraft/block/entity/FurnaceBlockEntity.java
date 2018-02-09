@@ -1,13 +1,16 @@
 package net.minecraft.block.entity;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FurnaceBlock;
-import net.minecraft.block.material.Material;
-import net.minecraft.crafting.SmeltingManager;
+import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.crafting.recipe.RecipeInputProvider;
+import net.minecraft.crafting.recipe.RecipeUnlocker;
+import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -16,14 +19,13 @@ import net.minecraft.inventory.SidedInventory;
 import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.FurnaceFuelSlot;
-import net.minecraft.item.BoatItem;
-import net.minecraft.item.BuiltInTiers;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.ToolItem;
+import net.minecraft.item.StackedContents;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.tag.ItemTags;
+import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
@@ -34,7 +36,7 @@ import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
-public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable, SidedInventory {
+public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInventory, RecipeUnlocker, RecipeInputProvider, Tickable {
     private static final int[] INVENTORY_SLOTS_TOP = new int[]{0};
     private static final int[] INVENTORY_SLOTS_BOTTOM = new int[]{2, 1};
     private static final int[] INVENTORY_SLOTS_SIDES = new int[]{1};
@@ -44,9 +46,84 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     private int cookTime;
     private int totalCookTime;
     private Text customName;
+    private Recipe recipe;
+
+    private static void setFuelTime(Map<Item, Integer> map, Tag<Item> tag, int i) {
+        for (Item item : tag.values()) {
+            map.put(item, i);
+        }
+    }
+
+    public static Map<Item, Integer> getFuelTimes() {
+        Map<Item, Integer> map = Maps.newLinkedHashMap();
+        map.put(Items.LAVA_BUCKET, 20000);
+        map.put(Blocks.COAL_BLOCK.asItem(), 16000);
+        map.put(Items.BLAZE_ROD, 2400);
+        map.put(Items.COAL, 1600);
+        setFuelTime(map, ItemTags.LOGS, 300);
+        setFuelTime(map, ItemTags.PLANKS, 300);
+        setFuelTime(map, ItemTags.WOODEN_STAIRS, 300);
+        setFuelTime(map, ItemTags.WOODEN_SLABS, 150);
+        map.put(Blocks.OAK_TRAPDOOR.asItem(), 300);
+        map.put(Blocks.ACACIA_TRAPDOOR.asItem(), 300);
+        map.put(Blocks.BIRCH_TRAPDOOR.asItem(), 300);
+        map.put(Blocks.DARK_OAK_TRAPDOOR.asItem(), 300);
+        map.put(Blocks.JUNGLE_TRAPDOOR.asItem(), 300);
+        map.put(Blocks.SPRUCE_TRAPDOOR.asItem(), 300);
+        setFuelTime(map, ItemTags.WOODEN_PRESSURE_PLATES, 300);
+        map.put(Blocks.FENCE.asItem(), 300);
+        map.put(Blocks.BIRCH_FENCE.asItem(), 300);
+        map.put(Blocks.SPRUCE_FENCE.asItem(), 300);
+        map.put(Blocks.JUNGLE_FENCE.asItem(), 300);
+        map.put(Blocks.DARK_OAK_FENCE.asItem(), 300);
+        map.put(Blocks.ACACIA_FENCE.asItem(), 300);
+        map.put(Blocks.FENCE_GATE.asItem(), 300);
+        map.put(Blocks.BIRCH_FENCE_GATE.asItem(), 300);
+        map.put(Blocks.SPRUCE_FENCE_GATE.asItem(), 300);
+        map.put(Blocks.JUNGLE_FENCE_GATE.asItem(), 300);
+        map.put(Blocks.DARK_OAK_FENCE_GATE.asItem(), 300);
+        map.put(Blocks.ACACIA_FENCE_GATE.asItem(), 300);
+        map.put(Blocks.NOTE_BLOCK.asItem(), 300);
+        map.put(Blocks.BOOKSHELF.asItem(), 300);
+        map.put(Blocks.JUKEBOX.asItem(), 300);
+        map.put(Blocks.CHEST.asItem(), 300);
+        map.put(Blocks.TRAPPED_CHEST.asItem(), 300);
+        map.put(Blocks.CRAFTING_TABLE.asItem(), 300);
+        map.put(Blocks.DAYLIGHT_DETECTOR.asItem(), 300);
+        setFuelTime(map, ItemTags.BANNERS, 300);
+        map.put(Items.BOW, 300);
+        map.put(Items.FISHING_ROD, 300);
+        map.put(Blocks.LADDER.asItem(), 300);
+        map.put(Items.SIGN, 200);
+        map.put(Items.WOODEN_SHOVEL, 200);
+        map.put(Items.WOODEN_SWORD, 200);
+        map.put(Items.WOODEN_HOE, 200);
+        map.put(Items.WOODEN_AXE, 200);
+        map.put(Items.WOODEN_PICKAXE, 200);
+        setFuelTime(map, ItemTags.WOODEN_DOORS, 200);
+        setFuelTime(map, ItemTags.BOATS, 200);
+        setFuelTime(map, ItemTags.WOOL, 100);
+        setFuelTime(map, ItemTags.WOODEN_BUTTONS, 100);
+        map.put(Items.STICK, 100);
+        setFuelTime(map, ItemTags.SAPLINGS, 100);
+        map.put(Items.BOWL, 100);
+        setFuelTime(map, ItemTags.CARPETS, 67);
+        return map;
+    }
 
     public FurnaceBlockEntity() {
         super(BlockEntityType.FURNACE);
+    }
+
+    @Override
+    public void setRecipe(@Nullable Recipe recipe) {
+        this.recipe = recipe;
+    }
+
+    @Nullable
+    @Override
+    public Recipe getRecipe() {
+        return this.recipe;
     }
 
     @Override
@@ -90,7 +167,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         }
 
         if (i == 0 && !bl) {
-            this.totalCookTime = this.getTotalCookTime(itemStack);
+            this.totalCookTime = this.getTotalCookTime();
             this.cookTime = 0;
             this.markDirty();
         }
@@ -153,7 +230,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         return 64;
     }
 
-    public boolean hasFuel() {
+    private boolean hasFuel() {
         return this.fuelTime > 0;
     }
 
@@ -173,7 +250,8 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         if (!this.world.isClient) {
             ItemStack itemStack = this.inventory.get(1);
             if (this.hasFuel() || !itemStack.isEmpty() && !this.inventory.get(0).isEmpty()) {
-                if (!this.hasFuel() && this.canCook()) {
+                Recipe recipe = this.world.getCraftingManager().findRecipe(this, this.world);
+                if (!this.hasFuel() && this.canCook(recipe)) {
                     this.fuelTime = getFuelTime(itemStack);
                     this.totalFuelTime = this.fuelTime;
                     if (this.hasFuel()) {
@@ -189,12 +267,12 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                     }
                 }
 
-                if (this.hasFuel() && this.canCook()) {
+                if (this.hasFuel() && this.canCook(recipe)) {
                     this.cookTime++;
                     if (this.cookTime == this.totalCookTime) {
                         this.cookTime = 0;
-                        this.totalCookTime = this.getTotalCookTime(this.inventory.get(0));
-                        this.finishCooking();
+                        this.totalCookTime = this.getTotalCookTime();
+                        this.finishCooking(recipe);
                         bl2 = true;
                     }
                 } else {
@@ -215,15 +293,14 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         }
     }
 
-    public int getTotalCookTime(ItemStack itemStack) {
-        return 200;
+    private int getTotalCookTime() {
+        SmeltingRecipe smeltingRecipe = (SmeltingRecipe)this.world.getCraftingManager().findRecipe(this, this.world);
+        return smeltingRecipe != null ? smeltingRecipe.getTime() : 200;
     }
 
-    private boolean canCook() {
-        if (this.inventory.get(0).isEmpty()) {
-            return false;
-        } else {
-            ItemStack itemStack = SmeltingManager.getInstance().getResult(this.inventory.get(0));
+    private boolean canCook(@Nullable Recipe recipe) {
+        if (!this.inventory.get(0).isEmpty() && recipe != null) {
+            ItemStack itemStack = recipe.getResult();
             if (itemStack.isEmpty()) {
                 return false;
             } else {
@@ -238,13 +315,15 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                         : itemStack2.getSize() < itemStack.getMaxSize();
                 }
             }
+        } else {
+            return false;
         }
     }
 
-    public void finishCooking() {
-        if (this.canCook()) {
+    private void finishCooking(@Nullable Recipe recipe) {
+        if (recipe != null && this.canCook(recipe)) {
             ItemStack itemStack = this.inventory.get(0);
-            ItemStack itemStack2 = SmeltingManager.getInstance().getResult(itemStack);
+            ItemStack itemStack2 = recipe.getResult();
             ItemStack itemStack3 = this.inventory.get(2);
             if (itemStack3.isEmpty()) {
                 this.inventory.set(2, itemStack2.copy());
@@ -260,56 +339,17 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
         }
     }
 
-    public static int getFuelTime(ItemStack itemStack) {
+    private static int getFuelTime(ItemStack itemStack) {
         if (itemStack.isEmpty()) {
             return 0;
-        } else {
-            Item item = itemStack.getItem();
-            if (item == Blocks.OAK_SLAB.asItem()
-                || item == Blocks.SPRUCE_SLAB.asItem()
-                || item == Blocks.BIRCH_SLAB.asItem()
-                || item == Blocks.JUNGLE_SLAB.asItem()
-                || item == Blocks.ACACIA_SLAB.asItem()
-                || item == Blocks.DARK_OAK_SLAB.asItem()) {
-                return 150;
-            } else if (ItemTags.WOOL.contains(item)) {
-                return 100;
-            } else if (ItemTags.CARPETS.contains(item)) {
-                return 67;
-            } else if (item == Blocks.LADDER.asItem()) {
-                return 300;
-            } else if (ItemTags.WOODEN_BUTTONS.contains(item)) {
-                return 100;
-            } else if (Block.byItem(item).defaultState().getMaterial() == Material.WOOD) {
-                return 300;
-            } else if (item == Blocks.COAL_BLOCK.asItem()) {
-                return 16000;
-            } else if (item instanceof ToolItem && ((ToolItem)item).getTier() == BuiltInTiers.WOOD) {
-                return 200;
-            } else if (item == Items.STICK) {
-                return 100;
-            } else if (item == Items.BOW || item == Items.FISHING_ROD) {
-                return 300;
-            } else if (item == Items.SIGN) {
-                return 200;
-            } else if (item == Items.COAL || item == Items.CHARCOAL) {
-                return 1600;
-            } else if (item == Items.LAVA_BUCKET) {
-                return 20000;
-            } else if (ItemTags.SAPLINGS.contains(item) || item == Items.BOWL) {
-                return 100;
-            } else if (item == Items.BLAZE_ROD) {
-                return 2400;
-            } else if (ItemTags.WOODEN_DOORS.contains(item)) {
-                return 200;
-            } else {
-                return item instanceof BoatItem ? 400 : 0;
-            }
         }
+
+        Item item = itemStack.getItem();
+        return getFuelTimes().getOrDefault(item, 0);
     }
 
     public static boolean isFuel(ItemStack itemStack) {
-        return getFuelTime(itemStack) > 0;
+        return getFuelTimes().containsKey(itemStack.getItem());
     }
 
     @Override
@@ -418,6 +458,13 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     @Override
     public void clear() {
         this.inventory.clear();
+    }
+
+    @Override
+    public void fill(StackedContents stackedContents) {
+        for (ItemStack itemStack : this.inventory) {
+            stackedContents.addInput(itemStack);
+        }
     }
 }
 

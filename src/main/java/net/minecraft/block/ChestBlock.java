@@ -31,8 +31,10 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class ChestBlock extends BlockWithBlockEntity {
@@ -66,7 +68,9 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         if (blockState2.getBlock() == this && direction.getAxis().isHorizontal()) {
             ChestBlock.C_25610809 c_25610809 = blockState2.get(TYPE);
             if (blockState.get(TYPE) == ChestBlock.C_25610809.SINGLE
@@ -79,11 +83,11 @@ public class ChestBlock extends BlockWithBlockEntity {
             return blockState.set(TYPE, ChestBlock.C_25610809.SINGLE);
         }
 
-        return super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         if (blockState.get(TYPE) == ChestBlock.C_25610809.SINGLE) {
             return SHAPE;
         }

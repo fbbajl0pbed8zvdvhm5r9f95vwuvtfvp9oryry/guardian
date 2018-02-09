@@ -61,6 +61,10 @@ public class BlockTagsProvider extends TagsProvider<Block> {
             );
         this.getBuilder(BlockTags.WOODEN_DOORS)
             .add(Blocks.WOODEN_DOOR, Blocks.SPRUCE_DOOR, Blocks.BIRCH_DOOR, Blocks.JUNGLE_DOOR, Blocks.ACACIA_DOOR, Blocks.DARK_OAK_DOOR);
+        this.getBuilder(BlockTags.WOODEN_STAIRS)
+            .add(Blocks.OAK_STAIRS, Blocks.SPRUCE_STAIRS, Blocks.BIRCH_STAIRS, Blocks.JUNGLE_STAIRS, Blocks.ACACIA_STAIRS, Blocks.DARK_OAK_STAIRS);
+        this.getBuilder(BlockTags.WOODEN_SLABS)
+            .add(Blocks.OAK_SLAB, Blocks.SPRUCE_SLAB, Blocks.BIRCH_SLAB, Blocks.JUNGLE_SLAB, Blocks.ACACIA_SLAB, Blocks.DARK_OAK_SLAB);
         this.getBuilder(BlockTags.DOORS).add(BlockTags.WOODEN_DOORS).add(Blocks.IRON_DOOR);
         this.getBuilder(BlockTags.SAPLINGS)
             .add(Blocks.OAK_SAPLING, Blocks.POTTED_CORNFLOWER, Blocks.BIRCH_SAPLING, Blocks.JUNGLE_SAPLING, Blocks.ACACIA_SAPLING, Blocks.DARK_OAK_SAPLING);
@@ -134,6 +138,50 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.POTTED_DEAD_BUSH,
                 Blocks.POTTED_FERN,
                 Blocks.POTTED_CACTUS
+            );
+        this.getBuilder(BlockTags.BANNERS)
+            .add(
+                Blocks.WHITE_BANNER,
+                Blocks.ORANGE_BANNER,
+                Blocks.MAGENTA_BANNER,
+                Blocks.LIGHT_BLUE_BANNER,
+                Blocks.YELLOW_BANNER,
+                Blocks.LIME_BANNER,
+                Blocks.PINK_BANNER,
+                Blocks.GRAY_BANNER,
+                Blocks.LIGHT_GRAY_BANNER,
+                Blocks.CYAN_BANNER,
+                Blocks.PURPLE_BANNER,
+                Blocks.BLUE_BANNER,
+                Blocks.BROWN_BANNER,
+                Blocks.GREEN_BANNER,
+                Blocks.RED_BANNER,
+                Blocks.BLACK_BANNER,
+                Blocks.WHITE_WALL_BANNER,
+                Blocks.ORANGE_WALL_BANNER,
+                Blocks.MAGENTA_WALL_BANNER,
+                Blocks.LIGHT_BLUE_WALL_BANNER,
+                Blocks.YELLOW_WALL_BANNER,
+                Blocks.LIME_WALL_BANNER,
+                Blocks.PINK_WALL_BANNER,
+                Blocks.GRAY_WALL_BANNER,
+                Blocks.LIGHT_GRAY_WALL_BANNER,
+                Blocks.CYAN_WALL_BANNER,
+                Blocks.PURPLE_WALL_BANNER,
+                Blocks.BLUE_WALL_BANNER,
+                Blocks.BROWN_WALL_BANNER,
+                Blocks.GREEN_WALL_BANNER,
+                Blocks.RED_WALL_BANNER,
+                Blocks.BLACK_WALL_BANNER
+            );
+        this.getBuilder(BlockTags.WOODEN_PRESSURE_PLATES)
+            .add(
+                Blocks.OAK_PRESSURE_PLATE,
+                Blocks.SPRUCE_PRESSURE_PLATE,
+                Blocks.BIRCH_PRESSURE_PLATE,
+                Blocks.JUNGLE_PRESSURE_PLATE,
+                Blocks.ACACIA_PRESSURE_PLATE,
+                Blocks.DARK_OAK_PRESSURE_PLATE
             );
     }
 

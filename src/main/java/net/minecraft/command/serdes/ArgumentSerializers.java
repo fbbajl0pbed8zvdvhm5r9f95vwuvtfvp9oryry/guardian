@@ -18,6 +18,7 @@ import net.minecraft.command.argument.BlockArgument;
 import net.minecraft.command.argument.BlockPosArgument;
 import net.minecraft.command.argument.BlockPredicateArgument;
 import net.minecraft.command.argument.ColorArgument;
+import net.minecraft.command.argument.EnchantmentArgument;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.FunctionArgument;
 import net.minecraft.command.argument.GameProfileArgument;
@@ -106,6 +107,7 @@ public class ArgumentSerializers {
         register(new Identifier("minecraft:function"), FunctionArgument.class, new EmptyArgumentSerializer<>(FunctionArgument::functions));
         register(new Identifier("minecraft:entity_anchor"), AnchorArgument.class, new EmptyArgumentSerializer<>(AnchorArgument::anchor));
         register(new Identifier("minecraft:range"), C_26991301.class, new C_26991301.C_75102157());
+        register(new Identifier("minecraft:item_enchantment"), EnchantmentArgument.class, new EmptyArgumentSerializer<>(EnchantmentArgument::enchantment));
     }
 
     @Nullable

@@ -1,6 +1,7 @@
 package net.minecraft.inventory;
 
 import javax.annotation.Nullable;
+import net.minecraft.crafting.recipe.RecipeInputProvider;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
@@ -9,7 +10,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 
-public class CraftingInventory implements Inventory {
+public class CraftingInventory implements RecipeInputProvider, Inventory {
     private final DefaultedList<ItemStack> items;
     private final int size;
     private final int height;
@@ -41,10 +42,6 @@ public class CraftingInventory implements Inventory {
     @Override
     public ItemStack getItem(int i) {
         return i >= this.getSize() ? ItemStack.EMPTY : this.items.get(i);
-    }
-
-    public ItemStack getItem(int i, int j) {
-        return i >= 0 && i < this.size && j >= 0 && j <= this.height ? this.getItem(i + j * this.size) : ItemStack.EMPTY;
     }
 
     @Override
@@ -130,14 +127,17 @@ public class CraftingInventory implements Inventory {
         this.items.clear();
     }
 
+    @Override
     public int getHeight() {
         return this.height;
     }
 
+    @Override
     public int getWidth() {
         return this.size;
     }
 
+    @Override
     public void fill(StackedContents stackedContents) {
         for (ItemStack itemStack : this.items) {
             stackedContents.addUnenchantedInput(itemStack);

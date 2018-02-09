@@ -6,16 +6,23 @@ import net.minecraft.block.DeadBushBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class DeadBushFeature extends Feature {
+public class DeadBushFeature extends Feature<FeatureConfiguration> {
     private static final DeadBushBlock DEAD_BUSH = (DeadBushBlock)Blocks.DEADBUSH;
 
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
-        for (BlockState blockState = world.getBlockState(blockPos);
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
+        for (BlockState blockState = worldAccess.getBlockState(blockPos);
             (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 0;
-            blockState = world.getBlockState(blockPos)
+            blockState = worldAccess.getBlockState(blockPos)
         ) {
             blockPos = blockPos.down();
         }
@@ -26,8 +33,8 @@ public class DeadBushFeature extends Feature {
             BlockPos blockPos2 = blockPos.add(
                 random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
             );
-            if (world.isAir(blockPos2) && blockState2.canSurvive(world, blockPos2)) {
-                world.setBlockState(blockPos2, blockState2, 2);
+            if (worldAccess.isAir(blockPos2) && blockState2.canSurvive(worldAccess, blockPos2)) {
+                worldAccess.setBlockState(blockPos2, blockState2, 2);
             }
         }
 

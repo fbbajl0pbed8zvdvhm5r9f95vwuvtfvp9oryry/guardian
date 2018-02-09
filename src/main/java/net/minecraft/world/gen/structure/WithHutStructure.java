@@ -1,0 +1,73 @@
+package net.minecraft.world.gen.structure;
+
+import com.google.common.collect.Lists;
+import java.util.List;
+import net.minecraft.entity.EntityType;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.WorldGenRandom;
+
+public class WithHutStructure extends TempleFeature<MansionConfiguration> {
+    private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList();
+
+    @Override
+    protected String getName() {
+        return "Swamp_Hut";
+    }
+
+    @Override
+    protected int getLookupRange() {
+        return 3;
+    }
+
+    @Override
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.PLAINS);
+        return new WithHutStructure.Start(worldAccess, worldGenRandom, i, j, biome);
+    }
+
+    @Override
+    protected int getRandomSalt() {
+        return 14357620;
+    }
+
+    @Override
+    public List<Biome.SpawnEntry> getSpawnEntries() {
+        return SPAWN_ENTRIES;
+    }
+
+    public boolean isWitchHut(WorldAccess worldAccess, BlockPos blockPos) {
+        StructureStart structureStart = this.findStructure(worldAccess, blockPos);
+        if (structureStart != INVALID && structureStart instanceof WithHutStructure.Start && !structureStart.getPieces().isEmpty()) {
+            StructurePiece structurePiece = structureStart.getPieces().get(0);
+            return structurePiece instanceof SwapHutPiece;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    protected String m_31384312() {
+        return "Temple";
+    }
+
+    static {
+        SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.WITCH, 1, 1, 1));
+    }
+
+    public static class Start extends StructureStart {
+        public Start() {
+        }
+
+        public Start(WorldAccess worldAccess, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
+            SwapHutPiece swapHutPiece = new SwapHutPiece(worldGenRandom, i * 16, j * 16);
+            this.pieces.add(swapHutPiece);
+            this.findBounds(worldAccess);
+        }
+    }
+}
+

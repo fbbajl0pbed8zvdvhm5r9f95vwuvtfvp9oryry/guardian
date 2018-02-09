@@ -128,6 +128,28 @@ public class NbtList extends NbtElement implements NbtCollection<NbtElement> {
         return new NbtCompound();
     }
 
+    public NbtList getList(int i) {
+        if (i >= 0 && i < this.elements.size()) {
+            NbtElement nbtElement = this.elements.get(i);
+            if (nbtElement.getType() == 9) {
+                return (NbtList)nbtElement;
+            }
+        }
+
+        return new NbtList();
+    }
+
+    public short getShort(int i) {
+        if (i >= 0 && i < this.elements.size()) {
+            NbtElement nbtElement = this.elements.get(i);
+            if (nbtElement.getType() == 2) {
+                return ((NbtShort)nbtElement).getShort();
+            }
+        }
+
+        return 0;
+    }
+
     public int getInt(int i) {
         if (i >= 0 && i < this.elements.size()) {
             NbtElement nbtElement = this.elements.get(i);

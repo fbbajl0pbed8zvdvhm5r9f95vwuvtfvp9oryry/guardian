@@ -23,6 +23,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
@@ -32,8 +33,13 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
@@ -76,7 +82,9 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.DataFixes;
+import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
@@ -98,7 +106,7 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class MinecraftServer implements CommandSource, Runnable, BlockableEventLoop, SnooperPopulator {
+public abstract class MinecraftServer implements SnooperPopulator, CommandSource, Runnable, BlockableEventLoop {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final File USER_CACHE_FILE = new File("usercache.json");
     private final WorldStorageSource worldStorageSource;
@@ -328,27 +336,35 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     public void prepareWorlds() {
         int i = 16;
         int j = 4;
-        int k = 192;
-        int l = 625;
-        int m = 0;
+        int k = 12;
+        int l = 192;
+        int m = 625;
+        AtomicInteger atomicInteger = new AtomicInteger(0);
         this.setLoadingStage(new TranslatableText("menu.generatingTerrain"));
         int n = 0;
         LOGGER.info("Preparing start region for level 0");
         ServerWorld serverWorld = this.worlds[0];
         BlockPos blockPos = serverWorld.getSpawnPoint();
-        long o = getTimeMillis();
+        List<ChunkPos> list = new ArrayList<>();
 
-        for (int p = -192; p <= 192 && this.isRunning(); p += 16) {
-            for (int q = -192; q <= 192 && this.isRunning(); q += 16) {
-                long r = getTimeMillis();
-                if (r - o > 1000L) {
-                    this.logProgress(new LiteralText("Preparing spawn area"), m * 100 / 625);
-                    o = r;
-                }
-
-                m++;
-                serverWorld.getChunkSource().getChunk(blockPos.getX() + p >> 4, blockPos.getZ() + q >> 4);
+        for (int o = -192; o <= 192 && this.isRunning(); o += 16) {
+            for (int p = -192; p <= 192 && this.isRunning(); p += 16) {
+                list.add(new ChunkPos(blockPos.getX() + o >> 4, blockPos.getZ() + p >> 4));
             }
+
+            CompletableFuture<?> completableFuture = serverWorld.getChunkSource().generateChunks(list, worldChunk -> atomicInteger.incrementAndGet());
+
+            while (!completableFuture.isDone()) {
+                try {
+                    completableFuture.get(1L, TimeUnit.SECONDS);
+                } catch (InterruptedException | ExecutionException exception) {
+                    throw new RuntimeException(exception);
+                } catch (TimeoutException timeoutException) {
+                    this.logProgress(new LiteralText("Preparing spawn area"), atomicInteger.get() * 100 / 625);
+                }
+            }
+
+            this.logProgress(new LiteralText("Preparing spawn area"), atomicInteger.get() * 100 / 625);
         }
 
         this.clearProgress();
@@ -429,7 +445,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
 
             for (ServerWorld serverWorld2 : this.worlds) {
                 if (serverWorld2 != null) {
-                    serverWorld2.forceSave();
+                    serverWorld2.close();
                 }
             }
         }
@@ -462,7 +478,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w05a", 356));
+                this.status.setVersion(new ServerStatus.Version("18w06a", 357));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -794,7 +810,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
                     dedicatedServer.shutdown();
                 }
             };
-            thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
+            thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
             Runtime.getRuntime().addShutdownHook(thread);
         } catch (Exception exception) {
             LOGGER.fatal("Failed to start the minecraft server", exception);
@@ -830,7 +846,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Blocka
     }
 
     public String getGameVersion() {
-        return "18w05a";
+        return "18w06a";
     }
 
     public int getPlayerCount() {

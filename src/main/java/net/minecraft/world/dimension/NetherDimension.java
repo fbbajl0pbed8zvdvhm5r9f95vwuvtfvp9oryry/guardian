@@ -8,13 +8,14 @@ import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.NetherChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.NetherGeneratorSettings;
 
 public class NetherDimension extends Dimension {
     @Override
     public void initBiomeSource() {
-        this.biomeSource = new FixedBiomeSource(Biomes.HELL);
         this.yeetsWater = true;
         this.hasCeiling = true;
+        this.hasSkyLight = false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -35,7 +36,7 @@ public class NetherDimension extends Dimension {
 
     @Override
     public ChunkGenerator createChunkGenerator() {
-        return new NetherChunkGenerator(this.world, this.world.getData().allowStructures(), this.world.getSeed());
+        return new NetherChunkGenerator(this.world, new FixedBiomeSource(Biomes.HELL), new NetherGeneratorSettings());
     }
 
     @Override

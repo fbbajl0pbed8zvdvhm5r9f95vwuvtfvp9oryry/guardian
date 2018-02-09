@@ -161,33 +161,35 @@ public final class NaturalSpawner {
         }
     }
 
-    public static boolean isValidSpawnPos(MobEntity.SpawnEnvironment spawnEnvironment, World world, BlockPos blockPos) {
-        if (!world.getWorldBorder().contains(blockPos)) {
+    public static boolean isValidSpawnPos(MobEntity.SpawnEnvironment spawnEnvironment, WorldAccess worldAccess, BlockPos blockPos) {
+        if (!worldAccess.getWorldBorder().contains(blockPos)) {
             return false;
         }
 
-        BlockState blockState = world.getBlockState(blockPos);
-        if (spawnEnvironment == MobEntity.SpawnEnvironment.IN_WATER) {
-            return blockState.getMaterial() == Material.WATER
-                && world.getBlockState(blockPos.down()).getMaterial() == Material.WATER
-                && !world.getBlockState(blockPos.up()).isSolid();
+        BlockState blockState = worldAccess.getBlockState(blockPos);
+        switch (spawnEnvironment) {
+            case IN_WATER:
+                return blockState.getMaterial() == Material.WATER
+                    && worldAccess.getBlockState(blockPos.down()).getMaterial() == Material.WATER
+                    && !worldAccess.getBlockState(blockPos.up()).isSolid();
+            case ON_GROUND:
+            default:
+                BlockPos blockPos2 = blockPos.down();
+                if (!worldAccess.getBlockState(blockPos2).isFullBlock()) {
+                    return false;
+                } else {
+                    Block block = worldAccess.getBlockState(blockPos2).getBlock();
+                    boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
+                    return bl && canSpawnInside(blockState) && canSpawnInside(worldAccess.getBlockState(blockPos.up()));
+                }
         }
-
-        BlockPos blockPos2 = blockPos.down();
-        if (!world.getBlockState(blockPos2).isFullBlock()) {
-            return false;
-        }
-
-        Block block = world.getBlockState(blockPos2).getBlock();
-        boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
-        return bl && canSpawnInside(blockState) && canSpawnInside(world.getBlockState(blockPos.up()));
     }
 
-    public static void populateChunk(World world, Biome biome, int i, int j, int k, int l, Random random) {
+    public static void populateChunk(WorldAccess worldAccess, Biome biome, int i, int j, int k, int l, Random random) {
         List<Biome.SpawnEntry> list = biome.getSpawnEntries(MobCategory.CREATURE);
         if (!list.isEmpty()) {
             while (random.nextFloat() < biome.getAnimalSpawnChance()) {
-                Biome.SpawnEntry spawnEntry = WeightedPicker.pick(world.random, list);
+                Biome.SpawnEntry spawnEntry = WeightedPicker.pick(random, list);
                 int m = spawnEntry.minGroupSize + random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
                 EntityData entityData = null;
                 int n = i + random.nextInt(k);
@@ -199,19 +201,19 @@ public final class NaturalSpawner {
                     boolean bl = false;
 
                     for (int s = 0; !bl && s < 4; s++) {
-                        BlockPos blockPos = world.getSurfaceHeight(new BlockPos(n, 0, o));
-                        if (isValidSpawnPos(MobEntity.SpawnEnvironment.ON_GROUND, world, blockPos)) {
+                        BlockPos blockPos = worldAccess.getSurfaceHeight(new BlockPos(n, 0, o));
+                        if (isValidSpawnPos(MobEntity.SpawnEnvironment.ON_GROUND, worldAccess, blockPos)) {
                             MobEntity mobEntity;
                             try {
-                                mobEntity = spawnEntry.type.create(world);
+                                mobEntity = spawnEntry.type.create(worldAccess.getWorld());
                             } catch (Exception exception) {
                                 exception.printStackTrace();
                                 continue;
                             }
 
                             mobEntity.setPositionAndAngles(n + 0.5F, blockPos.getY(), o + 0.5F, random.nextFloat() * 360.0F, 0.0F);
-                            world.addEntity(mobEntity);
-                            entityData = mobEntity.initialize(world.getLocalDifficulty(new BlockPos(mobEntity)), entityData);
+                            worldAccess.addEntity(mobEntity);
+                            entityData = mobEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(mobEntity)), entityData);
                             bl = true;
                         }
 

@@ -9,6 +9,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
@@ -52,7 +53,7 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
-    public int getTickRate(World world) {
+    public int getTickRate(WorldAccess worldAccess) {
         return 10;
     }
 

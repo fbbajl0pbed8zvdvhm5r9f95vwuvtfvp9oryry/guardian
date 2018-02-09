@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -23,6 +24,9 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
     );
     private static final ParameterizedCommandExceptionType INVALID_ELEMENT_EXCEPTION = new ParameterizedCommandExceptionType(
         "arguments.nbtpath.element.invalid", "Can't access element ${index}, either doesn't exist or parent isn't a list", "index"
+    );
+    private static final SimpleCommandExceptionType INVALID_NODE_EXCEPTION = new SimpleCommandExceptionType(
+        "arguments.nbtpath.node.invalid", "Invalid nbt path, expected element name or index"
     );
 
     public static NbtPathArgument nbtPath() {
@@ -42,9 +46,6 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
                 case '"':
                     list.add(new NbtPathArgument.NbtCompoundNode(stringReader.readString()));
                     break;
-                case '.':
-                    stringReader.skip();
-                    break;
                 case '[':
                     stringReader.skip();
                     list.add(new NbtPathArgument.IndexedElementNode(stringReader.readInt()));
@@ -53,19 +54,30 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
                 default:
                     list.add(new NbtPathArgument.NbtCompoundNode(this.parseUnquotedString(stringReader)));
             }
+
+            if (stringReader.canRead()) {
+                char c = stringReader.peek();
+                if (c != ' ' && c != '[') {
+                    stringReader.expect('.');
+                }
+            }
         }
 
         return new NbtPathArgument.NbtPath(stringReader.getString().substring(i, stringReader.getCursor()), list.toArray(new NbtPathArgument.Node[0]));
     }
 
-    private String parseUnquotedString(StringReader stringReader) {
+    private String parseUnquotedString(StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
 
         while (stringReader.canRead() && isAllowedInUnquotedString(stringReader.peek())) {
             stringReader.skip();
         }
 
-        return stringReader.getString().substring(i, stringReader.getCursor());
+        if (stringReader.getCursor() == i) {
+            throw INVALID_NODE_EXCEPTION.createWithContext(stringReader);
+        } else {
+            return stringReader.getString().substring(i, stringReader.getCursor());
+        }
     }
 
     @Override

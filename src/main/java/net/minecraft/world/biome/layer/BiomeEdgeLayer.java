@@ -2,114 +2,96 @@ package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.biome.IntCache;
+import net.minecraft.world.biome.context.Context;
+import net.minecraft.world.biome.layer.traits.CastleTransformer;
 
-public class BiomeEdgeLayer extends Layer {
-    public BiomeEdgeLayer(long l, Layer layer) {
-        super(l);
-        this.parent = layer;
-    }
+public enum BiomeEdgeLayer implements CastleTransformer {
+    INSTANCE;
+
+    private static final int DESERT = Biome.getId(Biomes.DESERT);
+    private static final int EXTREME_HILLS = Biome.getId(Biomes.EXTREME_HILLS);
+    private static final int EXTREME_HILLS_WITH_TREES = Biome.getId(Biomes.EXTREME_HILLS_WITH_TREES);
+    private static final int ICE_FLATS = Biome.getId(Biomes.ICE_FLATS);
+    private static final int JUNGLE = Biome.getId(Biomes.JUNGLE);
+    private static final int JUNGLE_EDGE = Biome.getId(Biomes.JUNGLE_EDGE);
+    private static final int MESA = Biome.getId(Biomes.MESA);
+    private static final int MESA_CLEAR_ROCK = Biome.getId(Biomes.MESA_CLEAR_ROCK);
+    private static final int MESA_ROCK = Biome.getId(Biomes.MESA_ROCK);
+    private static final int PLAINS = Biome.getId(Biomes.PLAINS);
+    private static final int REDWOOD_TAIGA = Biome.getId(Biomes.REDWOOD_TAIGA);
+    private static final int SMALLER_EXTREME_HILLS = Biome.getId(Biomes.SMALLER_EXTREME_HILLS);
+    private static final int SWAMPLAND = Biome.getId(Biomes.SWAMPLAND);
+    private static final int TAIGA = Biome.getId(Biomes.TAIGA);
+    private static final int TAIGA_COLD = Biome.getId(Biomes.TAIGA_COLD);
 
     @Override
-    public int[] getArea(int i, int j, int k, int l) {
-        int[] is = this.parent.getArea(i - 1, j - 1, k + 2, l + 2);
-        int[] js = IntCache.push(k * l);
+    public int apply(Context context, int i, int j, int k, int l, int m) {
+        int[] is = new int[1];
+        if (!this.checkEdge(is, i, j, k, l, m, EXTREME_HILLS, SMALLER_EXTREME_HILLS)
+            && !this.checkEdgeStrict(is, i, j, k, l, m, MESA_ROCK, MESA)
+            && !this.checkEdgeStrict(is, i, j, k, l, m, MESA_CLEAR_ROCK, MESA)
+            && !this.checkEdgeStrict(is, i, j, k, l, m, REDWOOD_TAIGA, TAIGA)) {
+            if (m != DESERT || i != ICE_FLATS && j != ICE_FLATS && l != ICE_FLATS && k != ICE_FLATS) {
+                if (m == SWAMPLAND) {
+                    if (i == DESERT
+                        || j == DESERT
+                        || l == DESERT
+                        || k == DESERT
+                        || i == TAIGA_COLD
+                        || j == TAIGA_COLD
+                        || l == TAIGA_COLD
+                        || k == TAIGA_COLD
+                        || i == ICE_FLATS
+                        || j == ICE_FLATS
+                        || l == ICE_FLATS
+                        || k == ICE_FLATS) {
+                        return PLAINS;
+                    }
 
-        for (int m = 0; m < l; m++) {
-            for (int n = 0; n < k; n++) {
-                this.setChunkSeed(n + i, m + j);
-                int o = is[n + 1 + (m + 1) * (k + 2)];
-                if (!this.checkEdge(is, js, n, m, k, o, Biome.getId(Biomes.EXTREME_HILLS), Biome.getId(Biomes.SMALLER_EXTREME_HILLS))
-                    && !this.checkEdgeStrict(is, js, n, m, k, o, Biome.getId(Biomes.MESA_ROCK), Biome.getId(Biomes.MESA))
-                    && !this.checkEdgeStrict(is, js, n, m, k, o, Biome.getId(Biomes.MESA_CLEAR_ROCK), Biome.getId(Biomes.MESA))
-                    && !this.checkEdgeStrict(is, js, n, m, k, o, Biome.getId(Biomes.REDWOOD_TAIGA), Biome.getId(Biomes.TAIGA))) {
-                    if (o == Biome.getId(Biomes.DESERT)) {
-                        int p = is[n + 1 + (m + 1 - 1) * (k + 2)];
-                        int q = is[n + 1 + 1 + (m + 1) * (k + 2)];
-                        int r = is[n + 1 - 1 + (m + 1) * (k + 2)];
-                        int s = is[n + 1 + (m + 1 + 1) * (k + 2)];
-                        if (p != Biome.getId(Biomes.ICE_FLATS)
-                            && q != Biome.getId(Biomes.ICE_FLATS)
-                            && r != Biome.getId(Biomes.ICE_FLATS)
-                            && s != Biome.getId(Biomes.ICE_FLATS)) {
-                            js[n + m * k] = o;
-                        } else {
-                            js[n + m * k] = Biome.getId(Biomes.EXTREME_HILLS_WITH_TREES);
-                        }
-                    } else if (o == Biome.getId(Biomes.SWAMPLAND)) {
-                        int t = is[n + 1 + (m + 1 - 1) * (k + 2)];
-                        int u = is[n + 1 + 1 + (m + 1) * (k + 2)];
-                        int v = is[n + 1 - 1 + (m + 1) * (k + 2)];
-                        int w = is[n + 1 + (m + 1 + 1) * (k + 2)];
-                        if (t == Biome.getId(Biomes.DESERT)
-                            || u == Biome.getId(Biomes.DESERT)
-                            || v == Biome.getId(Biomes.DESERT)
-                            || w == Biome.getId(Biomes.DESERT)
-                            || t == Biome.getId(Biomes.TAIGA_COLD)
-                            || u == Biome.getId(Biomes.TAIGA_COLD)
-                            || v == Biome.getId(Biomes.TAIGA_COLD)
-                            || w == Biome.getId(Biomes.TAIGA_COLD)
-                            || t == Biome.getId(Biomes.ICE_FLATS)
-                            || u == Biome.getId(Biomes.ICE_FLATS)
-                            || v == Biome.getId(Biomes.ICE_FLATS)
-                            || w == Biome.getId(Biomes.ICE_FLATS)) {
-                            js[n + m * k] = Biome.getId(Biomes.PLAINS);
-                        } else if (t != Biome.getId(Biomes.JUNGLE)
-                            && w != Biome.getId(Biomes.JUNGLE)
-                            && u != Biome.getId(Biomes.JUNGLE)
-                            && v != Biome.getId(Biomes.JUNGLE)) {
-                            js[n + m * k] = o;
-                        } else {
-                            js[n + m * k] = Biome.getId(Biomes.JUNGLE_EDGE);
-                        }
-                    } else {
-                        js[n + m * k] = o;
+                    if (i == JUNGLE || k == JUNGLE || j == JUNGLE || l == JUNGLE) {
+                        return JUNGLE_EDGE;
                     }
                 }
-            }
-        }
 
-        return js;
+                return m;
+            } else {
+                return EXTREME_HILLS_WITH_TREES;
+            }
+        } else {
+            return is[0];
+        }
     }
 
-    private boolean checkEdge(int[] is, int[] js, int i, int j, int k, int l, int m, int n) {
-        if (!isSame(l, m)) {
+    private boolean checkEdge(int[] is, int i, int j, int k, int l, int m, int n, int o) {
+        if (!Layers.isSame(m, n)) {
             return false;
         }
 
-        int o = is[i + 1 + (j + 1 - 1) * (k + 2)];
-        int p = is[i + 1 + 1 + (j + 1) * (k + 2)];
-        int q = is[i + 1 - 1 + (j + 1) * (k + 2)];
-        int r = is[i + 1 + (j + 1 + 1) * (k + 2)];
-        if (this.isValidTemperatureEdge(o, m) && this.isValidTemperatureEdge(p, m) && this.isValidTemperatureEdge(q, m) && this.isValidTemperatureEdge(r, m)) {
-            js[i + j * k] = l;
+        if (this.isValidTemperatureEdge(i, n) && this.isValidTemperatureEdge(j, n) && this.isValidTemperatureEdge(l, n) && this.isValidTemperatureEdge(k, n)) {
+            is[0] = m;
         } else {
-            js[i + j * k] = n;
+            is[0] = o;
         }
 
         return true;
     }
 
-    private boolean checkEdgeStrict(int[] is, int[] js, int i, int j, int k, int l, int m, int n) {
-        if (l != m) {
+    private boolean checkEdgeStrict(int[] is, int i, int j, int k, int l, int m, int n, int o) {
+        if (m != n) {
             return false;
         }
 
-        int o = is[i + 1 + (j + 1 - 1) * (k + 2)];
-        int p = is[i + 1 + 1 + (j + 1) * (k + 2)];
-        int q = is[i + 1 - 1 + (j + 1) * (k + 2)];
-        int r = is[i + 1 + (j + 1 + 1) * (k + 2)];
-        if (isSame(o, m) && isSame(p, m) && isSame(q, m) && isSame(r, m)) {
-            js[i + j * k] = l;
+        if (Layers.isSame(i, n) && Layers.isSame(j, n) && Layers.isSame(l, n) && Layers.isSame(k, n)) {
+            is[0] = m;
         } else {
-            js[i + j * k] = n;
+            is[0] = o;
         }
 
         return true;
     }
 
     private boolean isValidTemperatureEdge(int i, int j) {
-        if (isSame(i, j)) {
+        if (Layers.isSame(i, j)) {
             return true;
         } else {
             Biome biome = Biome.byId(i);

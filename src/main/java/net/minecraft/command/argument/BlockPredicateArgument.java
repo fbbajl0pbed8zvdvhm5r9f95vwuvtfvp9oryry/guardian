@@ -62,11 +62,13 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        BlockStateParser blockStateParser = new BlockStateParser(new StringReader(suggestionsBuilder.getRemaining()), true);
+        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
+        stringReader.setCursor(suggestionsBuilder.getStart());
+        BlockStateParser blockStateParser = new BlockStateParser(stringReader, true);
 
         try {
             blockStateParser.parse(true);
-        } catch (CommandSyntaxException var5) {
+        } catch (CommandSyntaxException var6) {
         }
 
         return blockStateParser.addSuggestions(suggestionsBuilder);

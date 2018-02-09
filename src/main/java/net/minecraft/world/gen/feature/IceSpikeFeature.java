@@ -6,16 +6,23 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class IceSpikeFeature extends Feature {
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
-        while (world.isAir(blockPos) && blockPos.getY() > 2) {
+public class IceSpikeFeature extends Feature<FeatureConfiguration> {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
+        while (worldAccess.isAir(blockPos) && blockPos.getY() > 2) {
             blockPos = blockPos.down();
         }
 
-        if (world.getBlockState(blockPos).getBlock() != Blocks.SNOW) {
+        if (worldAccess.getBlockState(blockPos).getBlock() != Blocks.SNOW) {
             return false;
         }
 
@@ -36,17 +43,17 @@ public class IceSpikeFeature extends Feature {
                 for (int n = -l; n <= l; n++) {
                     float h = MathHelper.abs(n) - 0.25F;
                     if ((m == 0 && n == 0 || !(g * g + h * h > f * f)) && (m != -l && m != l && n != -l && n != l || !(random.nextFloat() > 0.75F))) {
-                        BlockState blockState = world.getBlockState(blockPos.add(m, k, n));
+                        BlockState blockState = worldAccess.getBlockState(blockPos.add(m, k, n));
                         Block block = blockState.getBlock();
                         if (blockState.isAir() || Block.isDirt(block) || block == Blocks.SNOW || block == Blocks.ICE) {
-                            this.setBlockState(world, blockPos.add(m, k, n), Blocks.PACKED_ICE.defaultState());
+                            this.setBlockState(worldAccess, blockPos.add(m, k, n), Blocks.PACKED_ICE.defaultState());
                         }
 
                         if (k != 0 && l > 1) {
-                            blockState = world.getBlockState(blockPos.add(m, -k, n));
+                            blockState = worldAccess.getBlockState(blockPos.add(m, -k, n));
                             block = blockState.getBlock();
                             if (blockState.isAir() || Block.isDirt(block) || block == Blocks.SNOW || block == Blocks.ICE) {
-                                this.setBlockState(world, blockPos.add(m, -k, n), Blocks.PACKED_ICE.defaultState());
+                                this.setBlockState(worldAccess, blockPos.add(m, -k, n), Blocks.PACKED_ICE.defaultState());
                             }
                         }
                     }
@@ -70,13 +77,13 @@ public class IceSpikeFeature extends Feature {
                 }
 
                 while (blockPos2.getY() > 50) {
-                    BlockState blockState2 = world.getBlockState(blockPos2);
+                    BlockState blockState2 = worldAccess.getBlockState(blockPos2);
                     Block block2 = blockState2.getBlock();
                     if (!blockState2.isAir() && !Block.isDirt(block2) && block2 != Blocks.SNOW && block2 != Blocks.ICE && block2 != Blocks.PACKED_ICE) {
                         break;
                     }
 
-                    this.setBlockState(world, blockPos2, Blocks.PACKED_ICE.defaultState());
+                    this.setBlockState(worldAccess, blockPos2, Blocks.PACKED_ICE.defaultState());
                     blockPos2 = blockPos2.down();
                     if (--r <= 0) {
                         blockPos2 = blockPos2.down(random.nextInt(5) + 1);

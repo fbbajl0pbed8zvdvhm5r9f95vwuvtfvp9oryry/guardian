@@ -23,6 +23,8 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -38,7 +40,7 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPE;
     }
 
@@ -198,7 +200,7 @@ public class CauldronBlock extends Block {
     public void randomPrecipitationTick(World world, BlockPos blockPos) {
         if (world.random.nextInt(20) == 1) {
             float f = world.getBiome(blockPos).getTemperature(blockPos);
-            if (!(world.getBiomeSource().adjustTemperatureForHeight(f, blockPos.getY()) < 0.15F)) {
+            if (!(f < 0.15F)) {
                 BlockState blockState = world.getBlockState(blockPos);
                 if (blockState.get(LEVEL) < 3) {
                     world.setBlockState(blockPos, blockState.next(LEVEL), 2);
@@ -223,7 +225,7 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         return true;
     }
 

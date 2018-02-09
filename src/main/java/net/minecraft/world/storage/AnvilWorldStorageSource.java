@@ -24,10 +24,12 @@ import net.minecraft.world.WorldData;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.FixedBiomeSource;
+import net.minecraft.world.biome.source.OverworldBiomeSource;
 import net.minecraft.world.chunk.storage.RegionChunkConverter;
 import net.minecraft.world.chunk.storage.RegionFile;
 import net.minecraft.world.chunk.storage.RegionIo;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 import net.minecraft.world.storage.exception.WorldStorageException;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
@@ -130,7 +132,8 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         if (worldData != null && worldData.getGeneratorType() == WorldGeneratorType.FLAT) {
             biomeSource = new FixedBiomeSource(Biomes.PLAINS);
         } else {
-            biomeSource = new BiomeSource(worldData);
+            OverworldGeneratorSettings overworldGeneratorSettings = new OverworldGeneratorSettings();
+            biomeSource = new OverworldBiomeSource(worldData, overworldGeneratorSettings);
         }
 
         this.convertRegionsToAnvil(new File(file, "region"), list, biomeSource, 0, i, progressListener);

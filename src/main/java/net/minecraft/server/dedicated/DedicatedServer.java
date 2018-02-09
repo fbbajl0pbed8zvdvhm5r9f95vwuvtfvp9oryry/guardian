@@ -37,6 +37,7 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportDetail;
 import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -72,7 +73,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         new Thread("Server Infinisleeper") {
             {
                 this.setDaemon(true);
-                this.setUncaughtExceptionHandler((thread, throwable) -> DedicatedServer.LOGGER.error(throwable));
+                this.setUncaughtExceptionHandler(new UncaughtExceptionLogger(DedicatedServer.LOGGER));
                 this.start();
             }
 
@@ -106,9 +107,9 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             }
         };
         thread.setDaemon(true);
-        thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(throwable));
+        thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version 18w05a");
+        LOGGER.info("Starting minecraft server version 18w06a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -249,7 +250,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
         if (this.getMaxTickTime() > 0L) {
             Thread thread2 = new Thread(new ServerWatchdog(this));
-            thread2.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error(threadx.getName(), throwable));
+            thread2.setUncaughtExceptionHandler(new net.minecraft.util.UncaughtExceptionLogger(LOGGER));
             thread2.setName("Server Watchdog");
             thread2.setDaemon(true);
             thread2.start();

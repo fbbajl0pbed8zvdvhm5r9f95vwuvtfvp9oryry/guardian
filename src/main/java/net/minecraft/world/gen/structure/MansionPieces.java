@@ -17,7 +17,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
@@ -434,7 +434,7 @@ public class MansionPieces {
         }
 
         @Override
-        protected void handleDataMarker(String string, BlockPos blockPos, World world, Random random, StructureBox structureBox) {
+        protected void handleDataMarker(String string, BlockPos blockPos, WorldAccess worldAccess, Random random, StructureBox structureBox) {
             if (string.startsWith("Chest")) {
                 BlockRotation blockRotation = this.settings.getRotation();
                 BlockState blockState = Blocks.CHEST.defaultState();
@@ -448,20 +448,20 @@ public class MansionPieces {
                     blockState = blockState.set(ChestBlock.FACING, blockRotation.apply(Direction.NORTH));
                 }
 
-                this.placeChestWithLoot(world, structureBox, random, blockPos, BuiltInLootTables.WOODLAND_MANSION, blockState);
+                this.placeChestWithLoot(worldAccess, structureBox, random, blockPos, BuiltInLootTables.WOODLAND_MANSION, blockState);
             } else if ("Mage".equals(string)) {
-                EvokerEntity evokerEntity = new EvokerEntity(world);
+                EvokerEntity evokerEntity = new EvokerEntity(worldAccess.getWorld());
                 evokerEntity.setPersistent();
                 evokerEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                world.addEntity(evokerEntity);
-                world.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
+                worldAccess.addEntity(evokerEntity);
+                worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
             } else if ("Warrior".equals(string)) {
-                VindicatorEntity vindicatorEntity = new VindicatorEntity(world);
+                VindicatorEntity vindicatorEntity = new VindicatorEntity(worldAccess.getWorld());
                 vindicatorEntity.setPersistent();
                 vindicatorEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                vindicatorEntity.initialize(world.getLocalDifficulty(new BlockPos(vindicatorEntity)), null);
-                world.addEntity(vindicatorEntity);
-                world.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
+                vindicatorEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(vindicatorEntity)), null);
+                worldAccess.addEntity(vindicatorEntity);
+                worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
             }
         }
     }

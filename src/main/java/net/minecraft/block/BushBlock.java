@@ -15,6 +15,8 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class BushBlock extends PlantBlock {
     public static final EnumProperty<BushBlock.Half> HALF = EnumProperty.of("half", BushBlock.Half.class);
@@ -25,14 +27,16 @@ public class BushBlock extends PlantBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         BushBlock.Half half = blockState.get(HALF);
         if (direction.getAxis() != Direction.Axis.Y
             || half == BushBlock.Half.LOWER != (direction == Direction.UP)
             || blockState2.getBlock() == this && blockState2.get(HALF) != half) {
-            return half == BushBlock.Half.LOWER && direction == Direction.DOWN && !blockState.canSurvive(world, blockPos)
+            return half == BushBlock.Half.LOWER && direction == Direction.DOWN && !blockState.canSurvive(worldAccess, blockPos)
                 ? Blocks.AIR.defaultState()
-                : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+                : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         } else {
             return Blocks.AIR.defaultState();
         }
@@ -53,18 +57,18 @@ public class BushBlock extends PlantBlock {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         if (blockState.get(HALF) != BushBlock.Half.UPPER) {
-            return super.canBePlaced(blockState, world, blockPos);
+            return super.canBePlaced(blockState, worldView, blockPos);
         }
 
-        BlockState blockState2 = world.getBlockState(blockPos.down());
+        BlockState blockState2 = worldView.getBlockState(blockPos.down());
         return blockState2.getBlock() == this && blockState2.get(HALF) == BushBlock.Half.LOWER;
     }
 
-    public void place(World world, BlockPos blockPos, int i) {
-        world.setBlockState(blockPos, this.defaultState().set(HALF, BushBlock.Half.LOWER), i);
-        world.setBlockState(blockPos.up(), this.defaultState().set(HALF, BushBlock.Half.UPPER), i);
+    public void place(WorldAccess worldAccess, BlockPos blockPos, int i) {
+        worldAccess.setBlockState(blockPos, this.defaultState().set(HALF, BushBlock.Half.LOWER), i);
+        worldAccess.setBlockState(blockPos.up(), this.defaultState().set(HALF, BushBlock.Half.UPPER), i);
     }
 
     @Override

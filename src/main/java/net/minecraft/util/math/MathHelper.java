@@ -225,18 +225,6 @@ public class MathHelper {
         return Math.max(j, parseInt(string, i));
     }
 
-    public static double parseDouble(String string, double d) {
-        try {
-            return Double.parseDouble(string);
-        } catch (Throwable throwable) {
-            return d;
-        }
-    }
-
-    public static double parseDouble(String string, double d, double e) {
-        return Math.max(e, parseDouble(string, d));
-    }
-
     public static int smallestEncompassingPowerOfTwo(int i) {
         int j = i - 1;
         j |= j >> 1;
@@ -245,6 +233,20 @@ public class MathHelper {
         j |= j >> 8;
         j |= j >> 16;
         return j + 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static double parseDouble(String string, double d) {
+        try {
+            return Double.parseDouble(string);
+        } catch (Throwable throwable) {
+            return d;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static double parseDouble(String string, double d, double e) {
+        return Math.max(e, parseDouble(string, d));
     }
 
     private static boolean isPowerOfTwo(int i) {

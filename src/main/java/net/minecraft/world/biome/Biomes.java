@@ -45,6 +45,10 @@ public abstract class Biomes {
     public static final Biome MESA;
     public static final Biome MESA_ROCK;
     public static final Biome MESA_CLEAR_ROCK;
+    public static final Biome SKY_ISLAND_LOW;
+    public static final Biome SKY_ISLAND_MEDIUM;
+    public static final Biome SKY_ISLAND_HIGH;
+    public static final Biome SKY_ISLAND_BARREN;
     public static final Biome VOID;
     public static final Biome MUTATED_PLAINS;
     public static final Biome MUTATED_DESERT;
@@ -123,6 +127,10 @@ public abstract class Biomes {
         MESA = getOrThrow("mesa");
         MESA_ROCK = getOrThrow("mesa_rock");
         MESA_CLEAR_ROCK = getOrThrow("mesa_clear_rock");
+        SKY_ISLAND_LOW = getOrThrow("sky_island_low");
+        SKY_ISLAND_MEDIUM = getOrThrow("sky_island_medium");
+        SKY_ISLAND_HIGH = getOrThrow("sky_island_high");
+        SKY_ISLAND_BARREN = getOrThrow("sky_island_barren");
         VOID = getOrThrow("void");
         MUTATED_PLAINS = getOrThrow("mutated_plains");
         MUTATED_DESERT = getOrThrow("mutated_desert");

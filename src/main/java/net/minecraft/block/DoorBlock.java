@@ -21,8 +21,11 @@ import net.minecraft.item.Items;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class DoorBlock extends Block {
@@ -50,7 +53,7 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         boolean bl = !blockState.get(OPEN);
         boolean bl2 = blockState.get(HINGE) == DoorBlock.Hinge.RIGHT;
@@ -68,12 +71,14 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2) {
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
         DoorBlock.Half half = blockState.get(HALF);
         if (direction.getAxis() != Direction.Axis.Y || half == DoorBlock.Half.LOWER != (direction == Direction.UP)) {
-            return half == DoorBlock.Half.LOWER && direction == Direction.DOWN && !blockState.canSurvive(world, blockPos)
+            return half == DoorBlock.Half.LOWER && direction == Direction.DOWN && !blockState.canSurvive(worldAccess, blockPos)
                 ? Blocks.AIR.defaultState()
-                : super.updateShape(blockState, direction, blockState2, world, blockPos, blockPos2);
+                : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         } else {
             return blockState2.getBlock() == this && blockState2.get(HALF) != half
                 ? blockState.set(FACING, blockState2.get(FACING))
@@ -113,7 +118,7 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         return blockState.get(OPEN);
     }
 
@@ -231,8 +236,8 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, World world, BlockPos blockPos) {
-        BlockState blockState2 = world.getBlockState(blockPos.down());
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.down());
         return blockState.get(HALF) == DoorBlock.Half.LOWER ? blockState2.isFullBlock() : blockState2.getBlock() == this;
     }
 

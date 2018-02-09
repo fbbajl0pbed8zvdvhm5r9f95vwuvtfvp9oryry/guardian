@@ -8,6 +8,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
+import net.minecraft.world.gen.WorldGeneratorType;
 
 @Environment(EnvType.CLIENT)
 public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
@@ -22,6 +23,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     private final String versionName;
     private final int versionId;
     private final boolean versionSnapshot;
+    private final WorldGeneratorType generatorType;
 
     public WorldSaveInfo(WorldData worldData, String string, String string2, long l, boolean bl) {
         this.saveName = string;
@@ -35,6 +37,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
         this.versionName = worldData.getVersionName();
         this.versionId = worldData.getVersionId();
         this.versionSnapshot = worldData.isVersionSnapshot();
+        this.generatorType = worldData.getGeneratorType();
     }
 
     public String getSaveName() {
@@ -82,11 +85,15 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean markInWorldList() {
-        return this.isTooNew() || !this.versionSnapshot || this.isOutdated();
+        return this.isTooNew() || !this.versionSnapshot || this.isOutdated() || this.isOldCustomizedWorld();
     }
 
     public boolean isTooNew() {
-        return this.versionId > 1464;
+        return this.versionId > 1466;
+    }
+
+    public boolean isOldCustomizedWorld() {
+        return this.generatorType == WorldGeneratorType.CUSTOMIZED && this.versionId < 1466;
     }
 
     public boolean isOutdated() {

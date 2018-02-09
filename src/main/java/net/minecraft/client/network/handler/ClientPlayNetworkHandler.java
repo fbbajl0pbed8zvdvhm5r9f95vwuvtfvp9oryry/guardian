@@ -1,5 +1,6 @@
 package net.minecraft.client.network.handler;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
@@ -59,6 +60,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
+import net.minecraft.client.gui.screen.inventory.menu.FurnaceScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
@@ -69,7 +71,7 @@ import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.debug.BlockUpdateRenderer;
-import net.minecraft.client.render.debug.PathfindingRenderer;
+import net.minecraft.client.render.debug.WorldGenAttemptRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.search.ReloadableIdSearchTree;
 import net.minecraft.client.search.SearchRegistry;
@@ -262,6 +264,7 @@ import net.minecraft.world.WorldSettings;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.OverworldDimension;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
@@ -1391,6 +1394,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
         clientRecipeBook.setGuiOpen(recipeS2CPacket.isGuiOpen());
         clientRecipeBook.setFilteringCraftable(recipeS2CPacket.isFilteringCraftable());
+        clientRecipeBook.setFurnaceGuiOpen(recipeS2CPacket.isFurnaceGuiOpen());
+        clientRecipeBook.setFurnaceFilteringCraftable(recipeS2CPacket.isFurnaceFilteringCraftable());
         RecipeS2CPacket.State state = recipeS2CPacket.getState();
         switch (state) {
             case REMOVE:
@@ -1806,13 +1811,66 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     int j = packetByteBuf.readInt();
                     float f = packetByteBuf.readFloat();
                     Path path = Path.fromPacket(packetByteBuf);
-                    ((PathfindingRenderer)this.minecraft.debugRenderer.pathfindingRenderer).addPath(j, path, f);
+                    this.minecraft.debugRenderer.pathfindingRenderer.addPath(j, path, f);
                     break;
                 case "MC|DebugNeighborsUpdate":
                     long l = packetByteBuf.readVarLong();
                     BlockPos blockPos = packetByteBuf.readBlockPos();
                     ((BlockUpdateRenderer)this.minecraft.debugRenderer.blockUpdateRenderer).addUpdate(l, blockPos);
                     break;
+                case "MC|DebugCaves":
+                    BlockPos blockPos2 = packetByteBuf.readBlockPos();
+                    int k = packetByteBuf.readInt();
+                    List<BlockPos> list = Lists.newArrayList();
+                    List<Float> list2 = Lists.newArrayList();
+
+                    for (int m = 0; m < k; m++) {
+                        list.add(packetByteBuf.readBlockPos());
+                        list2.add(packetByteBuf.readFloat());
+                    }
+
+                    this.minecraft.debugRenderer.caveRenderer.add(blockPos2, list, list2);
+                    break;
+                case "MC|DebugStructures":
+                    int n = packetByteBuf.readInt();
+                    StructureBox structureBox = new StructureBox(
+                        packetByteBuf.readInt(),
+                        packetByteBuf.readInt(),
+                        packetByteBuf.readInt(),
+                        packetByteBuf.readInt(),
+                        packetByteBuf.readInt(),
+                        packetByteBuf.readInt()
+                    );
+                    int o = packetByteBuf.readInt();
+                    List<StructureBox> list3 = Lists.newArrayList();
+                    List<Boolean> list4 = Lists.newArrayList();
+
+                    for (int p = 0; p < o; p++) {
+                        list3.add(
+                            new StructureBox(
+                                packetByteBuf.readInt(),
+                                packetByteBuf.readInt(),
+                                packetByteBuf.readInt(),
+                                packetByteBuf.readInt(),
+                                packetByteBuf.readInt(),
+                                packetByteBuf.readInt()
+                            )
+                        );
+                        list4.add(packetByteBuf.readBoolean());
+                    }
+
+                    this.minecraft.debugRenderer.structureRenderer.add(structureBox, list3, list4, n);
+                    break;
+                case "MC|DebugWorldGenAttempt":
+                    ((WorldGenAttemptRenderer)this.minecraft.debugRenderer.worldGenAttemptRenderer)
+                        .add(
+                            packetByteBuf.readBlockPos(),
+                            packetByteBuf.readFloat(),
+                            packetByteBuf.readFloat(),
+                            packetByteBuf.readFloat(),
+                            packetByteBuf.readFloat(),
+                            packetByteBuf.readFloat()
+                        );
                 default:
                     LOGGER.warn("Unknown custom packed identifier: {}", string);
             }
@@ -1996,11 +2054,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(placeRecipeS2CPacket, this, this.minecraft);
         InventoryMenu inventoryMenu = this.minecraft.player.menu;
         if (inventoryMenu.networkId == placeRecipeS2CPacket.getInventoryId() && inventoryMenu.isSynced(this.minecraft.player)) {
-            if (this.minecraft.screen instanceof RecipeUpdateListener) {
-                RecipeBookGui recipeBookGui = ((RecipeUpdateListener)this.minecraft.screen).getRecipeBookGui();
-                Recipe recipe = this.craftingManager.getRecipe(placeRecipeS2CPacket.getRecipe());
-                if (recipe != null) {
+            Recipe recipe = this.craftingManager.getRecipe(placeRecipeS2CPacket.getRecipe());
+            if (recipe != null) {
+                if (this.minecraft.screen instanceof RecipeUpdateListener) {
+                    RecipeBookGui recipeBookGui = ((RecipeUpdateListener)this.minecraft.screen).getRecipeBookGui();
                     recipeBookGui.setGhostRecipe(recipe, inventoryMenu.slots);
+                } else if (this.minecraft.screen instanceof FurnaceScreen) {
+                    ((FurnaceScreen)this.minecraft.screen).f_10895213.setGhostRecipe(recipe, inventoryMenu.slots);
                 }
             }
         }

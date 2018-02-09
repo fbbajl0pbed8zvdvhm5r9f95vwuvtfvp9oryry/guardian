@@ -10,12 +10,16 @@ import net.minecraft.entity.living.player.PlayerEntity;
 
 @Environment(EnvType.CLIENT)
 public class DebugRenderer {
-    public final DebugRenderer.SimpleDebugRenderer pathfindingRenderer;
+    public final PathfindingRenderer pathfindingRenderer;
     public final DebugRenderer.SimpleDebugRenderer waterRenderer;
     public final DebugRenderer.SimpleDebugRenderer chunkBorderRenderer;
     public final DebugRenderer.SimpleDebugRenderer heightMapRenderer;
     public final DebugRenderer.SimpleDebugRenderer collisionRenderer;
     public final DebugRenderer.SimpleDebugRenderer blockUpdateRenderer;
+    public final CaveRenderer caveRenderer;
+    public final StructureRenderer structureRenderer;
+    public final DebugRenderer.SimpleDebugRenderer skyLightRenderer;
+    public final DebugRenderer.SimpleDebugRenderer worldGenAttemptRenderer;
     public final DebugRenderer.SimpleDebugRenderer solidFaceRenderer;
     private boolean renderChunkBorders;
     private boolean renderPathfinding;
@@ -23,6 +27,10 @@ public class DebugRenderer {
     private boolean renderHeightMap;
     private boolean renderCollisions;
     private boolean renderBlockUpdates;
+    private boolean renderCaves;
+    private boolean renderStructures;
+    private boolean renderSkyLight;
+    private boolean renderWorldGenAttempts;
     private boolean renderSolidFaces;
 
     public DebugRenderer(Minecraft minecraft) {
@@ -32,6 +40,10 @@ public class DebugRenderer {
         this.heightMapRenderer = new HeightMapRenderer(minecraft);
         this.collisionRenderer = new CollisionRenderer(minecraft);
         this.blockUpdateRenderer = new BlockUpdateRenderer(minecraft);
+        this.caveRenderer = new CaveRenderer(minecraft);
+        this.structureRenderer = new StructureRenderer(minecraft);
+        this.skyLightRenderer = new SkyLightRenderer(minecraft);
+        this.worldGenAttemptRenderer = new WorldGenAttemptRenderer(minecraft);
         this.solidFaceRenderer = new SolidFaceRenderer(minecraft);
     }
 
@@ -42,6 +54,8 @@ public class DebugRenderer {
             || this.renderHeightMap
             || this.renderCollisions
             || this.renderBlockUpdates
+            || this.renderSkyLight
+            || this.renderWorldGenAttempts
             || this.renderSolidFaces;
     }
 
@@ -73,6 +87,22 @@ public class DebugRenderer {
 
         if (this.renderBlockUpdates) {
             this.blockUpdateRenderer.render(f, l);
+        }
+
+        if (this.renderCaves) {
+            this.caveRenderer.render(f, l);
+        }
+
+        if (this.renderStructures) {
+            this.structureRenderer.render(f, l);
+        }
+
+        if (this.renderSkyLight) {
+            this.skyLightRenderer.render(f, l);
+        }
+
+        if (this.renderWorldGenAttempts) {
+            this.worldGenAttemptRenderer.render(f, l);
         }
 
         if (this.renderSolidFaces) {

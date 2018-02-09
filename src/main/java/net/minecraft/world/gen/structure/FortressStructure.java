@@ -5,92 +5,91 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.WorldGenRandom;
+import net.minecraft.world.gen.feature.Feature;
 
-public class FortressStructure extends StructureFeature {
-    private final List<Biome.SpawnEntry> monsterSpawnEntries = Lists.newArrayList();
+public class FortressStructure extends StructureFeature<FortressConfiguration> {
+    private static final List<Biome.SpawnEntry> MONSTER_SPAWN_ENTRIES = Lists.newArrayList();
 
-    public FortressStructure() {
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(EntityType.BLAZE, 10, 2, 3));
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(EntityType.ZOMBIE_PIGMAN, 5, 4, 4));
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(EntityType.WITHER_SKELETON, 8, 5, 5));
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(EntityType.SKELETON, 2, 5, 5));
-        this.monsterSpawnEntries.add(new Biome.SpawnEntry(EntityType.MAGMA_CUBE, 3, 4, 4));
+    @Override
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+        int k = i >> 4;
+        int l = j >> 4;
+        random.setSeed(k ^ l << 4 ^ chunkGenerator.getSeed());
+        random.nextInt();
+        if (random.nextInt(3) != 0) {
+            return false;
+        }
+
+        if (i != (k << 4) + 4 + random.nextInt(8)) {
+            return false;
+        }
+
+        if (j != (l << 4) + 4 + random.nextInt(8)) {
+            return false;
+        }
+
+        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        return chunkGenerator.canGenerateStructure(biome, Feature.FORTRESS);
     }
 
     @Override
-    public String getName() {
+    protected boolean canGenerateStructures(WorldAccess worldAccess) {
+        return worldAccess.getData().allowStructures();
+    }
+
+    @Override
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+        Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
+        return new FortressStructure.Start(worldAccess, worldGenRandom, i, j, biome);
+    }
+
+    @Override
+    protected String getName() {
         return "Fortress";
     }
 
-    public List<Biome.SpawnEntry> getMonsterSpawnEntries() {
-        return this.monsterSpawnEntries;
+    @Override
+    protected int getLookupRange() {
+        return 8;
     }
 
     @Override
-    protected boolean isFeatureChunk(int i, int j) {
-        int k = i >> 4;
-        int l = j >> 4;
-        this.random.setSeed(k ^ l << 4 ^ this.world.getSeed());
-        this.random.nextInt();
-        if (this.random.nextInt(3) != 0) {
-            return false;
-        } else {
-            return i != (k << 4) + 4 + this.random.nextInt(8) ? false : j == (l << 4) + 4 + this.random.nextInt(8);
-        }
+    public List<Biome.SpawnEntry> getSpawnEntries() {
+        return MONSTER_SPAWN_ENTRIES;
     }
 
-    @Override
-    protected StructureStart createStructure(int i, int j) {
-        return new FortressStructure.Start(this.world, this.random, i, j);
-    }
-
-    @Override
-    public BlockPos findNearestPosition(World world, BlockPos blockPos, boolean bl) {
-        int i = 1000;
-        int j = blockPos.getX() >> 4;
-        int k = blockPos.getZ() >> 4;
-
-        for (int l = 0; l <= 1000; l++) {
-            for (int m = -l; m <= l; m++) {
-                boolean bl2 = m == -l || m == l;
-
-                for (int n = -l; n <= l; n++) {
-                    boolean bl3 = n == -l || n == l;
-                    if (bl2 || bl3) {
-                        int o = j + m;
-                        int p = k + n;
-                        if (this.isFeatureChunk(o, p) && (!bl || !world.doesChunkExist(o, p))) {
-                            return new BlockPos((o << 4) + 8, 64, (p << 4) + 8);
-                        }
-                    }
-                }
-            }
-        }
-
-        return null;
+    static {
+        MONSTER_SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.BLAZE, 10, 2, 3));
+        MONSTER_SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.ZOMBIE_PIGMAN, 5, 4, 4));
+        MONSTER_SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.WITHER_SKELETON, 8, 5, 5));
+        MONSTER_SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.SKELETON, 2, 5, 5));
+        MONSTER_SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.MAGMA_CUBE, 3, 4, 4));
     }
 
     public static class Start extends StructureStart {
         public Start() {
         }
 
-        public Start(World world, Random random, int i, int j) {
-            super(i, j);
-            FortressPieces.Start start = new FortressPieces.Start(random, (i << 4) + 2, (j << 4) + 2);
+        public Start(WorldAccess worldAccess, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+            super(i, j, biome, worldGenRandom, worldAccess.getSeed());
+            FortressPieces.Start start = new FortressPieces.Start(worldGenRandom, (i << 4) + 2, (j << 4) + 2);
             this.pieces.add(start);
-            start.addChildren(start, this.pieces, random);
+            start.addChildren(start, this.pieces, worldGenRandom);
             List<StructurePiece> list = start.children;
 
             while (!list.isEmpty()) {
-                int k = random.nextInt(list.size());
+                int k = worldGenRandom.nextInt(list.size());
                 StructurePiece structurePiece = list.remove(k);
-                structurePiece.addChildren(start, this.pieces, random);
+                structurePiece.addChildren(start, this.pieces, worldGenRandom);
             }
 
-            this.findBounds();
-            this.moveBetweenYCoords(world, random, 48, 70);
+            this.findBounds(worldAccess);
+            this.moveBetweenYCoords(worldAccess, worldGenRandom, 48, 70);
         }
     }
 }

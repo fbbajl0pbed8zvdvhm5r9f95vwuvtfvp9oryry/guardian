@@ -6,15 +6,22 @@ import net.minecraft.block.entity.LootInventoryBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
-public class BonusChestFeature extends Feature {
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
-        for (BlockState blockState = world.getBlockState(blockPos);
+public class BonusChestFeature extends Feature<FeatureConfiguration> {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        FeatureConfiguration featureConfiguration
+    ) {
+        for (BlockState blockState = worldAccess.getBlockState(blockPos);
             (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 1;
-            blockState = world.getBlockState(blockPos)
+            blockState = worldAccess.getBlockState(blockPos)
         ) {
             blockPos = blockPos.down();
         }
@@ -29,27 +36,27 @@ public class BonusChestFeature extends Feature {
             BlockPos blockPos2 = blockPos.add(
                 random.nextInt(4) - random.nextInt(4), random.nextInt(3) - random.nextInt(3), random.nextInt(4) - random.nextInt(4)
             );
-            if (world.isAir(blockPos2) && world.getBlockState(blockPos2.down()).isFullBlock()) {
-                world.setBlockState(blockPos2, Blocks.CHEST.defaultState(), 2);
-                LootInventoryBlockEntity.setLootTable(world, random, blockPos2, BuiltInLootTables.SPAWN_BONUS_CHEST);
+            if (worldAccess.isAir(blockPos2) && worldAccess.getBlockState(blockPos2.down()).isFullBlock()) {
+                worldAccess.setBlockState(blockPos2, Blocks.CHEST.defaultState(), 2);
+                LootInventoryBlockEntity.setLootTable(worldAccess, random, blockPos2, BuiltInLootTables.SPAWN_BONUS_CHEST);
                 BlockPos blockPos3 = blockPos2.east();
                 BlockPos blockPos4 = blockPos2.west();
                 BlockPos blockPos5 = blockPos2.north();
                 BlockPos blockPos6 = blockPos2.south();
-                if (world.isAir(blockPos4) && world.getBlockState(blockPos4.down()).isFullBlock()) {
-                    world.setBlockState(blockPos4, Blocks.TORCH.defaultState(), 2);
+                if (worldAccess.isAir(blockPos4) && worldAccess.getBlockState(blockPos4.down()).isFullBlock()) {
+                    worldAccess.setBlockState(blockPos4, Blocks.TORCH.defaultState(), 2);
                 }
 
-                if (world.isAir(blockPos3) && world.getBlockState(blockPos3.down()).isFullBlock()) {
-                    world.setBlockState(blockPos3, Blocks.TORCH.defaultState(), 2);
+                if (worldAccess.isAir(blockPos3) && worldAccess.getBlockState(blockPos3.down()).isFullBlock()) {
+                    worldAccess.setBlockState(blockPos3, Blocks.TORCH.defaultState(), 2);
                 }
 
-                if (world.isAir(blockPos5) && world.getBlockState(blockPos5.down()).isFullBlock()) {
-                    world.setBlockState(blockPos5, Blocks.TORCH.defaultState(), 2);
+                if (worldAccess.isAir(blockPos5) && worldAccess.getBlockState(blockPos5.down()).isFullBlock()) {
+                    worldAccess.setBlockState(blockPos5, Blocks.TORCH.defaultState(), 2);
                 }
 
-                if (world.isAir(blockPos6) && world.getBlockState(blockPos6.down()).isFullBlock()) {
-                    world.setBlockState(blockPos6, Blocks.TORCH.defaultState(), 2);
+                if (worldAccess.isAir(blockPos6) && worldAccess.getBlockState(blockPos6.down()).isFullBlock()) {
+                    worldAccess.setBlockState(blockPos6, Blocks.TORCH.defaultState(), 2);
                 }
 
                 return true;

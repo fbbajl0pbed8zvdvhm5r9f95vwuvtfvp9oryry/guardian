@@ -4,7 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -20,7 +20,7 @@ public class StructureRegistry {
         START_TO_ID.put(class_, string);
     }
 
-    static void registerPiece(Class<? extends StructurePiece> class_, String string) {
+    public static void registerPiece(Class<? extends StructurePiece> class_, String string) {
         ID_TO_PIECE.put(string, class_);
         PIECE_TO_ID.put(class_, string);
     }
@@ -34,29 +34,33 @@ public class StructureRegistry {
     }
 
     @Nullable
-    public static StructureStart getStartFromNbt(NbtCompound nbtCompound, World world) {
+    public static StructureStart getStartFromNbt(NbtCompound nbtCompound, WorldAccess worldAccess) {
         StructureStart structureStart = null;
+        String string = nbtCompound.getString("id");
+        if ("INVALID".equals(string)) {
+            return StructureFeature.INVALID;
+        }
 
         try {
-            Class<? extends StructureStart> class_ = ID_TO_START.get(nbtCompound.getString("id"));
+            Class<? extends StructureStart> class_ = ID_TO_START.get(string);
             if (class_ != null) {
                 structureStart = class_.newInstance();
             }
         } catch (Exception exception) {
-            LOGGER.warn("Failed Start with id {}", nbtCompound.getString("id"));
+            LOGGER.warn("Failed Start with id {}", string);
             exception.printStackTrace();
         }
 
         if (structureStart != null) {
-            structureStart.readNbt(world, nbtCompound);
+            structureStart.readNbt(worldAccess, nbtCompound);
         } else {
-            LOGGER.warn("Skipping Structure with id {}", nbtCompound.getString("id"));
+            LOGGER.warn("Skipping Structure with id {}", string);
         }
 
         return structureStart;
     }
 
-    public static StructurePiece getPieceFromNbt(NbtCompound nbtCompound, World world) {
+    public static StructurePiece getPieceFromNbt(NbtCompound nbtCompound, WorldAccess worldAccess) {
         StructurePiece structurePiece = null;
 
         try {
@@ -70,7 +74,7 @@ public class StructureRegistry {
         }
 
         if (structurePiece != null) {
-            structurePiece.readNbt(world, nbtCompound);
+            structurePiece.readNbt(worldAccess, nbtCompound);
         } else {
             LOGGER.warn("Skipping Piece with id {}", nbtCompound.getString("id"));
         }
@@ -79,11 +83,14 @@ public class StructureRegistry {
     }
 
     static {
-        registerStart(MineshaftStart.class, "Mineshaft");
+        registerStart(MineshaftStructure.Start.class, "Mineshaft");
         registerStart(VillageStructure.Start.class, "Village");
         registerStart(FortressStructure.Start.class, "Fortress");
         registerStart(StrongholdStructure.Start.class, "Stronghold");
-        registerStart(TempleStructure.Start.class, "Temple");
+        registerStart(JungleTempleStructure.Start.class, "Jungle_Pyramid");
+        registerStart(DesertTempleStructure.Start.class, "Desert_Pyramid");
+        registerStart(IglooStructure.Start.class, "Igloo");
+        registerStart(WithHutStructure.Start.class, "Swamp_Hut");
         registerStart(OceanMonumentStructure.Start.class, "Monument");
         registerStart(EndCityStructure.Start.class, "EndCity");
         registerStart(MansionStructure.Start.class, "Mansion");
@@ -91,7 +98,10 @@ public class StructureRegistry {
         VillagePieces.register();
         FortressPieces.register();
         StrongholdPieces.register();
-        TemplePieces.register();
+        JungleTemplePiece.register();
+        IglooPiece.register();
+        SwapHutPiece.register();
+        DesertTemplePiece.register();
         OceanMonumentPieces.register();
         EndCityPieces.register();
         MansionPieces.register();

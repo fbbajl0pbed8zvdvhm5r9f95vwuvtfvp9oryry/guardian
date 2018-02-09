@@ -54,7 +54,7 @@ public class HashMapPalette implements Palette {
 
     @Override
     public void write(PacketByteBuf packetByteBuf) {
-        int i = this.values.size();
+        int i = this.getSize();
         packetByteBuf.writeVarInt(i);
 
         for (int j = 0; j < i; j++) {
@@ -64,13 +64,17 @@ public class HashMapPalette implements Palette {
 
     @Override
     public int getSerializedSize() {
-        int i = PacketByteBuf.getVarIntSizeBytes(this.values.size());
+        int i = PacketByteBuf.getVarIntSizeBytes(this.getSize());
 
-        for (int j = 0; j < this.values.size(); j++) {
+        for (int j = 0; j < this.getSize(); j++) {
             i += PacketByteBuf.getVarIntSizeBytes(Block.serialize(this.values.get(j)));
         }
 
         return i;
+    }
+
+    public int getSize() {
+        return this.values.size();
     }
 
     @Override
@@ -83,7 +87,7 @@ public class HashMapPalette implements Palette {
     }
 
     public void write(NbtList nbtList) {
-        for (int i = 0; i < this.values.size(); i++) {
+        for (int i = 0; i < this.getSize(); i++) {
             nbtList.addElement(NbtUtils.writeBlockState(new NbtCompound(), this.values.get(i)));
         }
     }

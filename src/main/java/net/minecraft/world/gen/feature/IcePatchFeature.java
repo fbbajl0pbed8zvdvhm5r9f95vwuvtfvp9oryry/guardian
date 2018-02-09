@@ -4,27 +4,29 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class IcePatchFeature extends Feature {
+public class IcePatchFeature extends Feature<IcePatchConfiguration> {
     private final Block ice = Blocks.PACKED_ICE;
-    private final int size;
 
-    public IcePatchFeature(int i) {
-        this.size = i;
-    }
-
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
-        while (world.isAir(blockPos) && blockPos.getY() > 2) {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        IcePatchConfiguration icePatchConfiguration
+    ) {
+        while (worldAccess.isAir(blockPos) && blockPos.getY() > 2) {
             blockPos = blockPos.down();
         }
 
-        if (world.getBlockState(blockPos).getBlock() != Blocks.SNOW) {
+        if (worldAccess.getBlockState(blockPos).getBlock() != Blocks.SNOW) {
             return false;
         }
 
-        int i = random.nextInt(this.size - 2) + 2;
+        int i = random.nextInt(icePatchConfiguration.radius) + 2;
         int j = 1;
 
         for (int k = blockPos.getX() - i; k <= blockPos.getX() + i; k++) {
@@ -34,9 +36,9 @@ public class IcePatchFeature extends Feature {
                 if (m * m + n * n <= i * i) {
                     for (int o = blockPos.getY() - 1; o <= blockPos.getY() + 1; o++) {
                         BlockPos blockPos2 = new BlockPos(k, o, l);
-                        Block block = world.getBlockState(blockPos2).getBlock();
+                        Block block = worldAccess.getBlockState(blockPos2).getBlock();
                         if (Block.isDirt(block) || block == Blocks.SNOW || block == Blocks.ICE) {
-                            world.setBlockState(blockPos2, this.ice.defaultState(), 2);
+                            worldAccess.setBlockState(blockPos2, this.ice.defaultState(), 2);
                         }
                     }
                 }

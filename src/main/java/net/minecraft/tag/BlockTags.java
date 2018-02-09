@@ -14,11 +14,15 @@ public class BlockTags {
     public static final Tag<Block> BUTTONS = register("buttons");
     public static final Tag<Block> CARPETS = register("carpets");
     public static final Tag<Block> WOODEN_DOORS = register("wooden_doors");
+    public static final Tag<Block> WOODEN_STAIRS = register("wooden_stairs");
+    public static final Tag<Block> WOODEN_SLABS = register("wooden_slabs");
+    public static final Tag<Block> WOODEN_PRESSURE_PLATES = register("wooden_pressure_plates");
     public static final Tag<Block> DOORS = register("doors");
     public static final Tag<Block> SAPLINGS = register("saplings");
     public static final Tag<Block> LOGS = register("logs");
     public static final Tag<Block> ANVIL = register("anvil");
     public static final Tag<Block> ENDERMAN_HOLDABLE = register("enderman_holdable");
+    public static final Tag<Block> BANNERS = register("banners");
     public static final Tag<Block> FLOWER_POTS = register("flower_pots");
 
     public static void reset(TagCollection<Block> tagCollection) {

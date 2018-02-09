@@ -1,250 +1,179 @@
 package net.minecraft.world.gen.carver;
 
-import com.google.common.base.MoreObjects;
+import com.google.common.collect.Sets;
+import java.util.BitSet;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
-import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.gen.Generator;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.gen.feature.FeatureConfiguration;
 
-public class CaveWorldCarver extends Generator {
-    protected static final BlockState LAVA = Blocks.LAVA.defaultState();
-    protected static final BlockState RED_SANDSTONE = Blocks.AIR.defaultState();
+public class CaveWorldCarver extends AbstractWorldCarver<FeatureConfiguration> {
+    public CaveWorldCarver() {
+        this.liquids = Sets.newHashSet(Blocks.FLOWING_WATER, Blocks.WATER);
+    }
 
-    protected void carveRoom(long l, int i, int j, BlockStateStorage blockStateStorage, double d, double e, double f) {
-        this.carveTunnel(l, i, j, blockStateStorage, d, e, f, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
+    @Override
+    protected float m_64395731() {
+        return 0.14285715F;
+    }
+
+    @Override
+    public boolean m_51978137(WorldAccess worldAccess, Random random, int i, int j, int k, int l, BitSet bitSet) {
+        int m = (this.getRange() * 2 - 1) * 16;
+        int n = random.nextInt(random.nextInt(random.nextInt(15) + 1) + 1);
+
+        for (int o = 0; o < n; o++) {
+            double d = i * 16 + random.nextInt(16);
+            double e = random.nextInt(random.nextInt(120) + 8);
+            double f = j * 16 + random.nextInt(16);
+            int p = 1;
+            if (random.nextInt(4) == 0) {
+                double g = 0.5;
+                float h = 1.0F + random.nextFloat() * 6.0F;
+                this.carveRoom(worldAccess, k, l, d, e, f, h, 0.5, bitSet);
+                p += random.nextInt(4);
+            }
+
+            for (int q = 0; q < p; q++) {
+                float r = random.nextFloat() * (float) (Math.PI * 2);
+                float s = (random.nextFloat() - 0.5F) / 4.0F;
+                double t = 1.0;
+                float u = random.nextFloat() * 2.0F + random.nextFloat();
+                if (random.nextInt(10) == 0) {
+                    u *= random.nextFloat() * random.nextFloat() * 3.0F + 1.0F;
+                }
+
+                int v = m - random.nextInt(m / 4);
+                int w = 0;
+                this.carveTunnel(worldAccess, random.nextLong(), k, l, d, e, f, u, r, s, 0, v, 1.0, bitSet);
+            }
+        }
+
+        return true;
+    }
+
+    protected void carveRoom(WorldAccess worldAccess, int i, int j, double d, double e, double f, float g, double h, BitSet bitSet) {
+        double k = 1.5 + MathHelper.sin((float) (Math.PI / 2)) * g;
+        double l = k * h;
+        this.carve(worldAccess, i, j, d + 1.0, e, f, k, l, bitSet);
     }
 
     protected void carveTunnel(
-        long l, int i, int j, BlockStateStorage blockStateStorage, double d, double e, double f, float g, float h, float k, int m, int n, double o
+        WorldAccess worldAccess, long l, int i, int j, double d, double e, double f, float g, float h, float k, int m, int n, double o, BitSet bitSet
     ) {
-        double p = i * 16 + 8;
-        double q = j * 16 + 8;
-        float r = 0.0F;
-        float s = 0.0F;
         Random random = new Random(l);
-        if (n <= 0) {
-            int t = this.range * 16 - 16;
-            n = t - random.nextInt(t / 4);
-        }
+        int p = random.nextInt(n / 2) + n / 4;
+        boolean bl = random.nextInt(6) == 0;
+        float q = 0.0F;
+        float r = 0.0F;
 
-        boolean bl = false;
-        if (m == -1) {
-            m = n / 2;
-            bl = true;
-        }
-
-        int u = random.nextInt(n / 2) + n / 4;
-        boolean bl2 = random.nextInt(6) == 0;
-
-        while (m < n) {
-            double v = 1.5 + MathHelper.sin(m * (float) Math.PI / n) * g;
-            double w = v * o;
-            float x = MathHelper.cos(k);
-            float y = MathHelper.sin(k);
-            d += MathHelper.cos(h) * x;
-            e += y;
-            f += MathHelper.sin(h) * x;
-            if (bl2) {
-                k *= 0.92F;
-            } else {
-                k *= 0.7F;
-            }
-
-            k += s * 0.1F;
-            h += r * 0.1F;
-            s *= 0.9F;
-            r *= 0.75F;
-            s += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
-            r += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
-            if (!bl && m == u && g > 1.0F && n > 0) {
+        for (int s = m; s < n; s++) {
+            double t = 1.5 + MathHelper.sin((float) Math.PI * s / n) * g;
+            double u = t * o;
+            float v = MathHelper.cos(k);
+            d += MathHelper.cos(h) * v;
+            e += MathHelper.sin(k);
+            f += MathHelper.sin(h) * v;
+            k *= bl ? 0.92F : 0.7F;
+            k += r * 0.1F;
+            h += q * 0.1F;
+            r *= 0.9F;
+            q *= 0.75F;
+            r += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
+            q += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
+            if (s == p && g > 1.0F) {
                 this.carveTunnel(
-                    random.nextLong(), i, j, blockStateStorage, d, e, f, random.nextFloat() * 0.5F + 0.5F, h - (float) (Math.PI / 2), k / 3.0F, m, n, 1.0
+                    worldAccess, random.nextLong(), i, j, d, e, f, random.nextFloat() * 0.5F + 0.5F, h - (float) (Math.PI / 2), k / 3.0F, s, n, 1.0, bitSet
                 );
                 this.carveTunnel(
-                    random.nextLong(), i, j, blockStateStorage, d, e, f, random.nextFloat() * 0.5F + 0.5F, h + (float) (Math.PI / 2), k / 3.0F, m, n, 1.0
+                    worldAccess, random.nextLong(), i, j, d, e, f, random.nextFloat() * 0.5F + 0.5F, h + (float) (Math.PI / 2), k / 3.0F, s, n, 1.0, bitSet
                 );
                 return;
             }
 
-            if (bl || random.nextInt(4) != 0) {
-                double z = d - p;
-                double ab = f - q;
-                double bb = n - m;
-                double cb = g + 2.0F + 16.0F;
-                if (z * z + ab * ab - bb * bb > cb * cb) {
+            if (random.nextInt(4) != 0) {
+                if (!this.canReach(i, j, d, f, s, n, g)) {
                     return;
                 }
 
-                if (!(d < p - 16.0 - v * 2.0) && !(f < q - 16.0 - v * 2.0) && !(d > p + 16.0 + v * 2.0) && !(f > q + 16.0 + v * 2.0)) {
-                    int db = MathHelper.floor(d - v) - i * 16 - 1;
-                    int eb = MathHelper.floor(d + v) - i * 16 + 1;
-                    int fb = MathHelper.floor(e - w) - 1;
-                    int gb = MathHelper.floor(e + w) + 1;
-                    int hb = MathHelper.floor(f - v) - j * 16 - 1;
-                    int ib = MathHelper.floor(f + v) - j * 16 + 1;
-                    if (db < 0) {
-                        db = 0;
-                    }
-
-                    if (eb > 16) {
-                        eb = 16;
-                    }
-
-                    if (fb < 1) {
-                        fb = 1;
-                    }
-
-                    if (gb > 248) {
-                        gb = 248;
-                    }
-
-                    if (hb < 0) {
-                        hb = 0;
-                    }
-
-                    if (ib > 16) {
-                        ib = 16;
-                    }
-
-                    boolean bl3 = false;
-
-                    for (int jb = db; !bl3 && jb < eb; jb++) {
-                        for (int kb = hb; !bl3 && kb < ib; kb++) {
-                            for (int lb = gb + 1; !bl3 && lb >= fb - 1; lb--) {
-                                if (lb >= 0 && lb < 256) {
-                                    BlockState blockState = blockStateStorage.get(jb, lb, kb);
-                                    if (blockState.getBlock() == Blocks.FLOWING_WATER || blockState.getBlock() == Blocks.WATER) {
-                                        bl3 = true;
-                                    }
-
-                                    if (lb != fb - 1 && jb != db && jb != eb - 1 && kb != hb && kb != ib - 1) {
-                                        lb = fb;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (!bl3) {
-                        BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-                        for (int mb = db; mb < eb; mb++) {
-                            double nb = (mb + i * 16 + 0.5 - d) / v;
-
-                            for (int ob = hb; ob < ib; ob++) {
-                                double pb = (ob + j * 16 + 0.5 - f) / v;
-                                boolean bl4 = false;
-                                if (nb * nb + pb * pb < 1.0) {
-                                    for (int qb = gb; qb > fb; qb--) {
-                                        double rb = (qb - 1 + 0.5 - e) / w;
-                                        if (rb > -0.7 && nb * nb + rb * rb + pb * pb < 1.0) {
-                                            BlockState blockState2 = blockStateStorage.get(mb, qb, ob);
-                                            BlockState blockState3 = MoreObjects.firstNonNull(blockStateStorage.get(mb, qb + 1, ob), RED_SANDSTONE);
-                                            if (blockState2.getBlock() == Blocks.GRASS_BLOCK || blockState2.getBlock() == Blocks.MYCELIUM) {
-                                                bl4 = true;
-                                            }
-
-                                            if (this.canReplace(blockState2, blockState3)) {
-                                                if (qb - 1 < 10) {
-                                                    blockStateStorage.set(mb, qb, ob, LAVA);
-                                                } else {
-                                                    blockStateStorage.set(mb, qb, ob, RED_SANDSTONE);
-                                                    if (bl4 && Block.isDirt(blockStateStorage.get(mb, qb - 1, ob).getBlock())) {
-                                                        mutable.set(mb + i * 16, 0, ob + j * 16);
-                                                        blockStateStorage.set(mb, qb - 1, ob, this.world.getBiome(mutable).surfaceBlock);
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        if (bl) {
-                            break;
-                        }
-                    }
-                }
+                this.carve(worldAccess, i, j, d, e, f, t, u, bitSet);
             }
-
-            m++;
-        }
-    }
-
-    protected boolean canReplace(BlockState blockState, BlockState blockState2) {
-        Block block = blockState.getBlock();
-        if (Block.isStone(block)) {
-            return true;
-        } else if (Block.isDirt(block)) {
-            return true;
-        } else if (block == Blocks.GRASS_BLOCK) {
-            return true;
-        } else if (block == Blocks.HARDENED_CLAY) {
-            return true;
-        } else if (block == Blocks.WHITE_TERRACOTTA
-            || block == Blocks.ORANGE_TERRACOTTA
-            || block == Blocks.MAGENTA_TERRACOTTA
-            || block == Blocks.LIGHT_BLUE_TERRACOTTA
-            || block == Blocks.YELLOW_TERRACOTTA
-            || block == Blocks.LIME_TERRACOTTA
-            || block == Blocks.PINK_TERRACOTTA
-            || block == Blocks.GRAY_TERRACOTTA
-            || block == Blocks.LIGHT_GRAY_TERRACOTTA
-            || block == Blocks.CYAN_TERRACOTTA
-            || block == Blocks.PURPLE_TERRACOTTA
-            || block == Blocks.BLUE_TERRACOTTA
-            || block == Blocks.BROWN_TERRACOTTA
-            || block == Blocks.GREEN_TERRACOTTA
-            || block == Blocks.RED_TERRACOTTA
-            || block == Blocks.BLACK_TERRACOTTA) {
-            return true;
-        } else if (block == Blocks.SANDSTONE || block == Blocks.CHISELED_SANDSTONE || block == Blocks.CUT_SANDSTONE) {
-            return true;
-        } else if (block == Blocks.RED_SANDSTONE || block == Blocks.CHISELED_RED_SANDSTONE || block == Blocks.CUT_RED_SANDSTONE) {
-            return true;
-        } else if (block == Blocks.MYCELIUM) {
-            return true;
-        } else {
-            return block == Blocks.SNOW_LAYER
-                ? true
-                : (block == Blocks.SAND || block == Blocks.RED_SAND || block == Blocks.GRAVEL) && blockState2.getMaterial() != Material.WATER;
         }
     }
 
     @Override
-    protected void place(World world, int i, int j, int k, int l, BlockStateStorage blockStateStorage) {
-        int m = this.random.nextInt(this.random.nextInt(this.random.nextInt(15) + 1) + 1);
-        if (this.random.nextInt(7) != 0) {
-            m = 0;
-        }
-
-        for (int n = 0; n < m; n++) {
-            double d = i * 16 + this.random.nextInt(16);
-            double e = this.random.nextInt(this.random.nextInt(120) + 8);
-            double f = j * 16 + this.random.nextInt(16);
-            int o = 1;
-            if (this.random.nextInt(4) == 0) {
-                this.carveRoom(this.random.nextLong(), k, l, blockStateStorage, d, e, f);
-                o += this.random.nextInt(4);
+    protected boolean carve(WorldAccess worldAccess, int i, int j, double d, double e, double f, double g, double h, BitSet bitSet) {
+        double k = i * 16 + 8;
+        double l = j * 16 + 8;
+        if (!(d < k - 16.0 - g * 2.0) && !(f < l - 16.0 - g * 2.0) && !(d > k + 16.0 + g * 2.0) && !(f > l + 16.0 + g * 2.0)) {
+            int m = Math.max(MathHelper.floor(d - g) - i * 16 - 1, 0);
+            int n = Math.min(MathHelper.floor(d + g) - i * 16 + 1, 16);
+            int o = Math.max(MathHelper.floor(e - h) - 1, 1);
+            int p = Math.min(MathHelper.floor(e + h) + 1, 248);
+            int q = Math.max(MathHelper.floor(f - g) - j * 16 - 1, 0);
+            int r = Math.min(MathHelper.floor(f + g) - j * 16 + 1, 16);
+            if (this.hasLiquid(worldAccess, i, j, m, n, o, p, q, r)) {
+                return false;
             }
 
-            for (int p = 0; p < o; p++) {
-                float g = this.random.nextFloat() * (float) (Math.PI * 2);
-                float h = (this.random.nextFloat() - 0.5F) * 2.0F / 8.0F;
-                float q = this.random.nextFloat() * 2.0F + this.random.nextFloat();
-                if (this.random.nextInt(10) == 0) {
-                    q *= this.random.nextFloat() * this.random.nextFloat() * 3.0F + 1.0F;
+            boolean bl = false;
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
+            BlockPos.Mutable mutable2 = new BlockPos.Mutable();
+            BlockPos.Mutable mutable3 = new BlockPos.Mutable();
+
+            for (int s = m; s < n; s++) {
+                int t = s + i * 16;
+                double u = (t + 0.5 - d) / g;
+
+                for (int v = q; v < r; v++) {
+                    int w = v + j * 16;
+                    double x = (w + 0.5 - f) / g;
+                    if (!(u * u + x * x >= 1.0)) {
+                        boolean bl2 = false;
+
+                        for (int y = p; y > o; y--) {
+                            double z = (y - 0.5 - e) / h;
+                            if (!(z <= -0.7) && !(u * u + z * z + x * x >= 1.0)) {
+                                int ab = s | v << 4 | y << 8;
+                                if (!bitSet.get(ab)) {
+                                    bitSet.set(ab);
+                                    mutable.set(t, y, w);
+                                    BlockState blockState = worldAccess.getBlockState(mutable);
+                                    BlockState blockState2 = worldAccess.getBlockState(mutable2.set(mutable).move(Direction.UP));
+                                    if (blockState.getBlock() == Blocks.GRASS_BLOCK || blockState.getBlock() == Blocks.MYCELIUM) {
+                                        bl2 = true;
+                                    }
+
+                                    if (this.canReplace(blockState, blockState2)) {
+                                        if (y < 11) {
+                                            worldAccess.setBlockState(mutable, LAVA, 2);
+                                        } else {
+                                            worldAccess.setBlockState(mutable, CAVE_AIR, 2);
+                                            if (bl2) {
+                                                mutable3.set(mutable).move(Direction.DOWN);
+                                                if (worldAccess.getBlockState(mutable3).getBlock() == Blocks.DIRT) {
+                                                    BlockState blockState3 = worldAccess.getBiome(mutable).getSurfaceBlock();
+                                                    worldAccess.setBlockState(mutable3, blockState3, 2);
+                                                }
+                                            }
+                                        }
+
+                                        bl = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
-
-                this.carveTunnel(this.random.nextLong(), k, l, blockStateStorage, d, e, f, q, g, h, 0, 0, 1.0);
             }
+
+            return bl;
+        } else {
+            return false;
         }
     }
 }

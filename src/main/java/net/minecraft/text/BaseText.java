@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Streams;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 
 public abstract class BaseText implements Text {
     protected List<Text> siblings = Lists.newArrayList();
@@ -107,7 +108,7 @@ public abstract class BaseText implements Text {
 
     @Override
     public int hashCode() {
-        return 31 * this.style.hashCode() + this.siblings.hashCode();
+        return Objects.hash(this.getStyle(), this.siblings);
     }
 
     @Override

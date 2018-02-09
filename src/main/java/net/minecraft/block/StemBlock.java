@@ -14,6 +14,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -38,7 +39,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPES[blockState.get(AGE)];
     }
 
@@ -50,7 +51,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         super.tick(blockState, world, blockPos, random);
-        if (world.getRawBrightness(blockPos.up()) >= 9) {
+        if (world.getLight(blockPos.up(), 0) >= 9) {
             float f = WheatBlock.getGrowthSpeed(this, world, blockPos);
             if (random.nextInt((int)(25.0F / f) + 1) == 0) {
                 int i = blockState.get(AGE);

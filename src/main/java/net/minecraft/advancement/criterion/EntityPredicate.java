@@ -59,7 +59,7 @@ public class EntityPredicate {
                 identifier = new Identifier(JsonUtils.getString(jsonObject, "type"));
                 if (!EntityType.REGISTRY.containsKey(identifier)) {
                     throw new JsonSyntaxException(
-                        "Unknown entity type '" + identifier + "', valid types are: " + f_19310064.join(EntityType.REGISTRY.m_64981899())
+                        "Unknown entity type '" + identifier + "', valid types are: " + f_19310064.join(EntityType.REGISTRY.entrySet())
                     );
                 }
             }

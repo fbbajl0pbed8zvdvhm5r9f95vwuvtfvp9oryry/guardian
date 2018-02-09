@@ -17,11 +17,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.LightType;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
 public abstract class StructurePiece {
+    protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultState();
     protected StructureBox bounds;
     @Nullable
     private Direction facing;
@@ -49,7 +49,7 @@ public abstract class StructurePiece {
 
     protected abstract void writeNbt(NbtCompound nbtCompound);
 
-    public void readNbt(World world, NbtCompound nbtCompound) {
+    public void readNbt(WorldAccess worldAccess, NbtCompound nbtCompound) {
         if (nbtCompound.contains("BB")) {
             this.bounds = new StructureBox(nbtCompound.getIntArray("BB"));
         }
@@ -57,7 +57,7 @@ public abstract class StructurePiece {
         int i = nbtCompound.getInt("O");
         this.setFacing(i == -1 ? null : Direction.byIdHorizontal(i));
         this.generationDepth = nbtCompound.getInt("GD");
-        this.readNbt(nbtCompound, world.getStorage().getStructureManager());
+        this.readNbt(nbtCompound, worldAccess.getStorage().getStructureManager());
     }
 
     protected abstract void readNbt(NbtCompound nbtCompound, StructureManager structureManager);
@@ -65,7 +65,7 @@ public abstract class StructurePiece {
     public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
     }
 
-    public abstract boolean postProcess(World world, Random random, StructureBox structureBox);
+    public abstract boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox);
 
     public StructureBox getBounds() {
         return this.bounds;
@@ -85,7 +85,7 @@ public abstract class StructurePiece {
         return null;
     }
 
-    protected boolean bordersOnLiquids(World world, StructureBox structureBox) {
+    protected boolean bordersOnLiquids(WorldAccess worldAccess, StructureBox structureBox) {
         int i = Math.max(this.bounds.minX - 1, structureBox.minX);
         int j = Math.max(this.bounds.minY - 1, structureBox.minY);
         int k = Math.max(this.bounds.minZ - 1, structureBox.minZ);
@@ -96,11 +96,11 @@ public abstract class StructurePiece {
 
         for (int o = i; o <= l; o++) {
             for (int p = k; p <= n; p++) {
-                if (world.getBlockState(mutable.set(o, j, p)).getMaterial().isLiquid()) {
+                if (worldAccess.getBlockState(mutable.set(o, j, p)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (world.getBlockState(mutable.set(o, m, p)).getMaterial().isLiquid()) {
+                if (worldAccess.getBlockState(mutable.set(o, m, p)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -108,11 +108,11 @@ public abstract class StructurePiece {
 
         for (int q = i; q <= l; q++) {
             for (int r = j; r <= m; r++) {
-                if (world.getBlockState(mutable.set(q, r, k)).getMaterial().isLiquid()) {
+                if (worldAccess.getBlockState(mutable.set(q, r, k)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (world.getBlockState(mutable.set(q, r, n)).getMaterial().isLiquid()) {
+                if (worldAccess.getBlockState(mutable.set(q, r, n)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -120,11 +120,11 @@ public abstract class StructurePiece {
 
         for (int s = k; s <= n; s++) {
             for (int t = j; t <= m; t++) {
-                if (world.getBlockState(mutable.set(i, t, s)).getMaterial().isLiquid()) {
+                if (worldAccess.getBlockState(mutable.set(i, t, s)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (world.getBlockState(mutable.set(l, t, s)).getMaterial().isLiquid()) {
+                if (worldAccess.getBlockState(mutable.set(l, t, s)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -175,7 +175,7 @@ public abstract class StructurePiece {
         }
     }
 
-    protected void setBlockState(World world, BlockState blockState, int i, int j, int k, StructureBox structureBox) {
+    protected void setBlockState(WorldAccess worldAccess, BlockState blockState, int i, int j, int k, StructureBox structureBox) {
         BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
         if (structureBox.contains(blockPos)) {
             if (this.mirror != BlockMirror.NONE) {
@@ -186,47 +186,47 @@ public abstract class StructurePiece {
                 blockState = blockState.rotate(this.rotation);
             }
 
-            world.setBlockState(blockPos, blockState, 2);
+            worldAccess.setBlockState(blockPos, blockState, 2);
         }
     }
 
-    protected BlockState getBlockState(World world, int i, int j, int k, StructureBox structureBox) {
+    protected BlockState getBlockState(WorldAccess worldAccess, int i, int j, int k, StructureBox structureBox) {
         int l = this.transformX(i, k);
         int m = this.transformY(j);
         int n = this.transformZ(i, k);
         BlockPos blockPos = new BlockPos(l, m, n);
-        return !structureBox.contains(blockPos) ? Blocks.AIR.defaultState() : world.getBlockState(blockPos);
+        return !structureBox.contains(blockPos) ? Blocks.AIR.defaultState() : worldAccess.getBlockState(blockPos);
     }
 
-    protected int getLight(World world, int i, int j, int k, StructureBox structureBox) {
+    protected boolean getLight(WorldAccess worldAccess, int i, int j, int k, StructureBox structureBox) {
         int l = this.transformX(i, k);
         int m = this.transformY(j + 1);
         int n = this.transformZ(i, k);
         BlockPos blockPos = new BlockPos(l, m, n);
-        return !structureBox.contains(blockPos) ? LightType.SKY.defaultValue : world.getLight(LightType.SKY, blockPos);
+        return !structureBox.contains(blockPos) ? false : worldAccess.getBlockState(blockPos) == CAVE_AIR && !worldAccess.hasSkyAccess(blockPos);
     }
 
-    protected void fillAir(World world, StructureBox structureBox, int i, int j, int k, int l, int m, int n) {
+    protected void fillAir(WorldAccess worldAccess, StructureBox structureBox, int i, int j, int k, int l, int m, int n) {
         for (int o = j; o <= m; o++) {
             for (int p = i; p <= l; p++) {
                 for (int q = k; q <= n; q++) {
-                    this.setBlockState(world, Blocks.AIR.defaultState(), p, o, q, structureBox);
+                    this.setBlockState(worldAccess, Blocks.AIR.defaultState(), p, o, q, structureBox);
                 }
             }
         }
     }
 
     protected void fillWithOutline(
-        World world, StructureBox structureBox, int i, int j, int k, int l, int m, int n, BlockState blockState, BlockState blockState2, boolean bl
+        WorldAccess worldAccess, StructureBox structureBox, int i, int j, int k, int l, int m, int n, BlockState blockState, BlockState blockState2, boolean bl
     ) {
         for (int o = j; o <= m; o++) {
             for (int p = i; p <= l; p++) {
                 for (int q = k; q <= n; q++) {
-                    if (!bl || !this.getBlockState(world, p, o, q, structureBox).isAir()) {
+                    if (!bl || !this.getBlockState(worldAccess, p, o, q, structureBox).isAir()) {
                         if (o != j && o != m && p != i && p != l && q != k && q != n) {
-                            this.setBlockState(world, blockState2, p, o, q, structureBox);
+                            this.setBlockState(worldAccess, blockState2, p, o, q, structureBox);
                         } else {
-                            this.setBlockState(world, blockState, p, o, q, structureBox);
+                            this.setBlockState(worldAccess, blockState, p, o, q, structureBox);
                         }
                     }
                 }
@@ -235,14 +235,24 @@ public abstract class StructurePiece {
     }
 
     protected void fill(
-        World world, StructureBox structureBox, int i, int j, int k, int l, int m, int n, boolean bl, Random random, StructurePiece.BlockPicker blockPicker
+        WorldAccess worldAccess,
+        StructureBox structureBox,
+        int i,
+        int j,
+        int k,
+        int l,
+        int m,
+        int n,
+        boolean bl,
+        Random random,
+        StructurePiece.BlockPicker blockPicker
     ) {
         for (int o = j; o <= m; o++) {
             for (int p = i; p <= l; p++) {
                 for (int q = k; q <= n; q++) {
-                    if (!bl || !this.getBlockState(world, p, o, q, structureBox).isAir()) {
+                    if (!bl || !this.getBlockState(worldAccess, p, o, q, structureBox).isAir()) {
                         blockPicker.pick(random, p, o, q, o == j || o == m || p == i || p == l || q == k || q == n);
-                        this.setBlockState(world, blockPicker.getBlockState(), p, o, q, structureBox);
+                        this.setBlockState(worldAccess, blockPicker.getBlockState(), p, o, q, structureBox);
                     }
                 }
             }
@@ -250,7 +260,7 @@ public abstract class StructurePiece {
     }
 
     protected void fillRandomlyWithOutline(
-        World world,
+        WorldAccess worldAccess,
         StructureBox structureBox,
         Random random,
         float f,
@@ -263,18 +273,18 @@ public abstract class StructurePiece {
         BlockState blockState,
         BlockState blockState2,
         boolean bl,
-        int o
+        boolean bl2
     ) {
-        for (int p = j; p <= m; p++) {
-            for (int q = i; q <= l; q++) {
-                for (int r = k; r <= n; r++) {
+        for (int o = j; o <= m; o++) {
+            for (int p = i; p <= l; p++) {
+                for (int q = k; q <= n; q++) {
                     if (!(random.nextFloat() > f)
-                        && (!bl || !this.getBlockState(world, q, p, r, structureBox).isAir())
-                        && (o <= 0 || this.getLight(world, q, p, r, structureBox) < o)) {
-                        if (p != j && p != m && q != i && q != l && r != k && r != n) {
-                            this.setBlockState(world, blockState2, q, p, r, structureBox);
+                        && (!bl || !this.getBlockState(worldAccess, p, o, q, structureBox).isAir())
+                        && (!bl2 || this.getLight(worldAccess, p, o, q, structureBox))) {
+                        if (o != j && o != m && p != i && p != l && q != k && q != n) {
+                            this.setBlockState(worldAccess, blockState2, p, o, q, structureBox);
                         } else {
-                            this.setBlockState(world, blockState, q, p, r, structureBox);
+                            this.setBlockState(worldAccess, blockState, p, o, q, structureBox);
                         }
                     }
                 }
@@ -282,13 +292,17 @@ public abstract class StructurePiece {
         }
     }
 
-    protected void setBlockStateWithThreshold(World world, StructureBox structureBox, Random random, float f, int i, int j, int k, BlockState blockState) {
+    protected void setBlockStateWithThreshold(
+        WorldAccess worldAccess, StructureBox structureBox, Random random, float f, int i, int j, int k, BlockState blockState
+    ) {
         if (random.nextFloat() < f) {
-            this.setBlockState(world, blockState, i, j, k, structureBox);
+            this.setBlockState(worldAccess, blockState, i, j, k, structureBox);
         }
     }
 
-    protected void placeUpperHemisphere(World world, StructureBox structureBox, int i, int j, int k, int l, int m, int n, BlockState blockState, boolean bl) {
+    protected void placeUpperHemisphere(
+        WorldAccess worldAccess, StructureBox structureBox, int i, int j, int k, int l, int m, int n, BlockState blockState, boolean bl
+    ) {
         float f = l - i + 1;
         float g = m - j + 1;
         float h = n - k + 1;
@@ -303,10 +317,10 @@ public abstract class StructurePiece {
 
                 for (int u = k; u <= n; u++) {
                     float v = (u - p) / (h * 0.5F);
-                    if (!bl || !this.getBlockState(world, s, q, u, structureBox).isAir()) {
+                    if (!bl || !this.getBlockState(worldAccess, s, q, u, structureBox).isAir()) {
                         float w = t * t + r * r + v * v;
                         if (w <= 1.05F) {
-                            this.setBlockState(world, blockState, s, q, u, structureBox);
+                            this.setBlockState(worldAccess, blockState, s, q, u, structureBox);
                         }
                     }
                 }
@@ -314,44 +328,44 @@ public abstract class StructurePiece {
         }
     }
 
-    protected void fillAirColumnUp(World world, int i, int j, int k, StructureBox structureBox) {
+    protected void fillAirColumnUp(WorldAccess worldAccess, int i, int j, int k, StructureBox structureBox) {
         BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
         if (structureBox.contains(blockPos)) {
-            while (!world.isAir(blockPos) && blockPos.getY() < 255) {
-                world.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
+            while (!worldAccess.isAir(blockPos) && blockPos.getY() < 255) {
+                worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
                 blockPos = blockPos.up();
             }
         }
     }
 
-    protected void fillColumnDown(World world, BlockState blockState, int i, int j, int k, StructureBox structureBox) {
+    protected void fillColumnDown(WorldAccess worldAccess, BlockState blockState, int i, int j, int k, StructureBox structureBox) {
         int l = this.transformX(i, k);
         int m = this.transformY(j);
         int n = this.transformZ(i, k);
         if (structureBox.contains(new BlockPos(l, m, n))) {
-            while ((world.isAir(new BlockPos(l, m, n)) || world.getBlockState(new BlockPos(l, m, n)).getMaterial().isLiquid()) && m > 1) {
-                world.setBlockState(new BlockPos(l, m, n), blockState, 2);
+            while ((worldAccess.isAir(new BlockPos(l, m, n)) || worldAccess.getBlockState(new BlockPos(l, m, n)).getMaterial().isLiquid()) && m > 1) {
+                worldAccess.setBlockState(new BlockPos(l, m, n), blockState, 2);
                 m--;
             }
         }
     }
 
-    protected boolean placeChestWithLoot(World world, StructureBox structureBox, Random random, int i, int j, int k, Identifier identifier) {
+    protected boolean placeChestWithLoot(WorldAccess worldAccess, StructureBox structureBox, Random random, int i, int j, int k, Identifier identifier) {
         BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
-        return this.placeChestWithLoot(world, structureBox, random, blockPos, identifier, null);
+        return this.placeChestWithLoot(worldAccess, structureBox, random, blockPos, identifier, null);
     }
 
-    public static BlockState orientBonusChest(World world, BlockPos blockPos, BlockState blockState) {
+    public static BlockState orientBonusChest(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
         Direction direction = null;
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction2);
-            BlockState blockState2 = world.getBlockState(blockPos2);
+            BlockState blockState2 = worldAccess.getBlockState(blockPos2);
             if (blockState2.getBlock() == Blocks.CHEST) {
                 return blockState;
             }
 
-            if (blockState2.isSolidRender(world, blockPos2)) {
+            if (blockState2.isSolidRender(worldAccess, blockPos2)) {
                 if (direction != null) {
                     direction = null;
                     break;
@@ -367,17 +381,17 @@ public abstract class StructurePiece {
 
         Direction direction3 = blockState.get(HorizontalFacingBlock.FACING);
         BlockPos blockPos3 = blockPos.offset(direction3);
-        if (world.getBlockState(blockPos3).isSolidRender(world, blockPos3)) {
+        if (worldAccess.getBlockState(blockPos3).isSolidRender(worldAccess, blockPos3)) {
             direction3 = direction3.getOpposite();
             blockPos3 = blockPos.offset(direction3);
         }
 
-        if (world.getBlockState(blockPos3).isSolidRender(world, blockPos3)) {
+        if (worldAccess.getBlockState(blockPos3).isSolidRender(worldAccess, blockPos3)) {
             direction3 = direction3.clockwiseY();
             blockPos3 = blockPos.offset(direction3);
         }
 
-        if (world.getBlockState(blockPos3).isSolidRender(world, blockPos3)) {
+        if (worldAccess.getBlockState(blockPos3).isSolidRender(worldAccess, blockPos3)) {
             direction3 = direction3.getOpposite();
             blockPos3 = blockPos.offset(direction3);
         }
@@ -386,15 +400,15 @@ public abstract class StructurePiece {
     }
 
     protected boolean placeChestWithLoot(
-        World world, StructureBox structureBox, Random random, BlockPos blockPos, Identifier identifier, @Nullable BlockState blockState
+        WorldAccess worldAccess, StructureBox structureBox, Random random, BlockPos blockPos, Identifier identifier, @Nullable BlockState blockState
     ) {
-        if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getBlock() != Blocks.CHEST) {
+        if (structureBox.contains(blockPos) && worldAccess.getBlockState(blockPos).getBlock() != Blocks.CHEST) {
             if (blockState == null) {
-                blockState = orientBonusChest(world, blockPos, Blocks.CHEST.defaultState());
+                blockState = orientBonusChest(worldAccess, blockPos, Blocks.CHEST.defaultState());
             }
 
-            world.setBlockState(blockPos, blockState, 2);
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            worldAccess.setBlockState(blockPos, blockState, 2);
+            BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
             if (blockEntity instanceof ChestBlockEntity) {
                 ((ChestBlockEntity)blockEntity).setLootTable(identifier, random.nextLong());
             }
@@ -406,12 +420,12 @@ public abstract class StructurePiece {
     }
 
     protected boolean placeDispenserWithLoot(
-        World world, StructureBox structureBox, Random random, int i, int j, int k, Direction direction, Identifier identifier
+        WorldAccess worldAccess, StructureBox structureBox, Random random, int i, int j, int k, Direction direction, Identifier identifier
     ) {
         BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
-        if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getBlock() != Blocks.DISPENSER) {
-            this.setBlockState(world, Blocks.DISPENSER.defaultState().set(DispenserBlock.FACING, direction), i, j, k, structureBox);
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (structureBox.contains(blockPos) && worldAccess.getBlockState(blockPos).getBlock() != Blocks.DISPENSER) {
+            this.setBlockState(worldAccess, Blocks.DISPENSER.defaultState().set(DispenserBlock.FACING, direction), i, j, k, structureBox);
+            BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
             if (blockEntity instanceof DispenserBlockEntity) {
                 ((DispenserBlockEntity)blockEntity).setLootTable(identifier, random.nextLong());
             }
@@ -422,10 +436,10 @@ public abstract class StructurePiece {
         }
     }
 
-    protected void placeDoor(World world, StructureBox structureBox, Random random, int i, int j, int k, Direction direction, DoorBlock doorBlock) {
-        this.setBlockState(world, doorBlock.defaultState().set(DoorBlock.FACING, direction), i, j, k, structureBox);
+    protected void placeDoor(WorldAccess worldAccess, StructureBox structureBox, Random random, int i, int j, int k, Direction direction, DoorBlock doorBlock) {
+        this.setBlockState(worldAccess, doorBlock.defaultState().set(DoorBlock.FACING, direction), i, j, k, structureBox);
         this.setBlockState(
-            world, doorBlock.defaultState().set(DoorBlock.FACING, direction).set(DoorBlock.HALF, DoorBlock.Half.UPPER), i, j + 1, k, structureBox
+            worldAccess, doorBlock.defaultState().set(DoorBlock.FACING, direction).set(DoorBlock.HALF, DoorBlock.Half.UPPER), i, j + 1, k, structureBox
         );
     }
 

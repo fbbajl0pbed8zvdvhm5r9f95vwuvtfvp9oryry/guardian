@@ -4,23 +4,21 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
-public class BlockVeinFeature extends Feature {
-    private final Block block;
-    private final int size;
-
-    public BlockVeinFeature(Block block, int i) {
-        super(false);
-        this.block = block;
-        this.size = i;
-    }
-
-    @Override
-    public boolean place(World world, Random random, BlockPos blockPos) {
+public class BlockVeinFeature extends Feature<BlockVeinConfiguration> {
+    public boolean place(
+        WorldAccess worldAccess,
+        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
+        Random random,
+        BlockPos blockPos,
+        BlockVeinConfiguration blockVeinConfiguration
+    ) {
         while (blockPos.getY() > 3) {
-            if (!world.isAir(blockPos.down())) {
-                Block block = world.getBlockState(blockPos.down()).getBlock();
+            if (!worldAccess.isAir(blockPos.down())) {
+                Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
                 if (block == Blocks.GRASS_BLOCK || Block.isDirt(block) || Block.isStone(block)) {
                     break;
                 }
@@ -33,7 +31,7 @@ public class BlockVeinFeature extends Feature {
             return false;
         }
 
-        int i = this.size;
+        int i = blockVeinConfiguration.size;
 
         for (int j = 0; i >= 0 && j < 3; j++) {
             int k = i + random.nextInt(2);
@@ -43,7 +41,7 @@ public class BlockVeinFeature extends Feature {
 
             for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-k, -l, -m), blockPos.add(k, l, m))) {
                 if (blockPos2.squaredDistanceTo(blockPos) <= f * f) {
-                    world.setBlockState(blockPos2, this.block.defaultState(), 4);
+                    worldAccess.setBlockState(blockPos2, blockVeinConfiguration.block.defaultState(), 4);
                 }
             }
 

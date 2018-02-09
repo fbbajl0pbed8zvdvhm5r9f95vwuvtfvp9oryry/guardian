@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.inventory.CraftingInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
@@ -72,14 +72,14 @@ public class ShapedRecipe implements Recipe {
     }
 
     @Override
-    public boolean matches(CraftingInventory craftingInventory, World world) {
+    public boolean matches(Inventory inventory, World world) {
         for (int i = 0; i <= 3 - this.width; i++) {
             for (int j = 0; j <= 3 - this.height; j++) {
-                if (this.matches(craftingInventory, i, j, true)) {
+                if (this.matches(inventory, i, j, true)) {
                     return true;
                 }
 
-                if (this.matches(craftingInventory, i, j, false)) {
+                if (this.matches(inventory, i, j, false)) {
                     return true;
                 }
             }
@@ -88,7 +88,7 @@ public class ShapedRecipe implements Recipe {
         return false;
     }
 
-    private boolean matches(CraftingInventory craftingInventory, int i, int j, boolean bl) {
+    private boolean matches(Inventory inventory, int i, int j, boolean bl) {
         for (int k = 0; k < 3; k++) {
             for (int l = 0; l < 3; l++) {
                 int m = k - i;
@@ -102,7 +102,7 @@ public class ShapedRecipe implements Recipe {
                     }
                 }
 
-                if (!ingredient.test(craftingInventory.getItem(k, l))) {
+                if (!ingredient.test(inventory.getItem(k + l * inventory.getWidth()))) {
                     return false;
                 }
             }
@@ -112,7 +112,7 @@ public class ShapedRecipe implements Recipe {
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory craftingInventory) {
+    public ItemStack getResult(Inventory inventory) {
         return this.getResult().copy();
     }
 

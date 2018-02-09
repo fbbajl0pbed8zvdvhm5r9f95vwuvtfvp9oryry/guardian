@@ -60,11 +60,13 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        ItemParser itemParser = new ItemParser(new StringReader(suggestionsBuilder.getRemaining()), true);
+        StringReader stringReader = new StringReader(suggestionsBuilder.getInput());
+        stringReader.setCursor(suggestionsBuilder.getStart());
+        ItemParser itemParser = new ItemParser(stringReader, true);
 
         try {
             itemParser.parse();
-        } catch (CommandSyntaxException var5) {
+        } catch (CommandSyntaxException var6) {
         }
 
         return itemParser.addSuggestions(suggestionsBuilder);

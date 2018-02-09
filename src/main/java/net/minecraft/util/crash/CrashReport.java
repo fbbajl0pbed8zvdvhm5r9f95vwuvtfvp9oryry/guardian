@@ -15,7 +15,6 @@ import java.util.Date;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.world.biome.IntCache;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
@@ -40,7 +39,7 @@ public class CrashReport {
     private void fillSystemDetails() {
         this.systemDetails.add("Minecraft Version", new CrashReportDetail<String>() {
             public String call() {
-                return "18w05a";
+                return "18w06a";
             }
         });
         this.systemDetails.add("Operating System", new CrashReportDetail<String>() {
@@ -88,11 +87,6 @@ public class CrashReport {
                 }
 
                 return String.format("%d total; %s", i, stringBuilder.toString());
-            }
-        });
-        this.systemDetails.add("IntCache", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return IntCache.getDebugInfo();
             }
         });
     }

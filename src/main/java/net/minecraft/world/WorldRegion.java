@@ -1,17 +1,21 @@
 package net.minecraft.world;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.WorldChunk;
 
-public class WorldRegion implements WorldView {
+public class WorldRegion implements BlockLightView {
     protected int chunkX;
     protected int chunkZ;
     protected WorldChunk[][] chunks;
@@ -74,6 +78,60 @@ public class WorldRegion implements WorldView {
     }
 
     @Override
+    public int getLight(BlockPos blockPos, int i) {
+        if (blockPos.getX() < -30000000 || blockPos.getZ() < -30000000 || blockPos.getX() >= 30000000 || blockPos.getZ() > 30000000) {
+            return 15;
+        }
+
+        if (blockPos.getY() < 0) {
+            return 0;
+        }
+
+        if (blockPos.getY() >= 256) {
+            int j = 15 - i;
+            if (j < 0) {
+                j = 0;
+            }
+
+            return j;
+        } else {
+            int k = (blockPos.getX() >> 4) - this.chunkX;
+            int l = (blockPos.getZ() >> 4) - this.chunkZ;
+            return this.chunks[k][l].getLight(blockPos, i);
+        }
+    }
+
+    @Override
+    public boolean hasSkyAccess(BlockPos blockPos) {
+        return false;
+    }
+
+    @Override
+    public BlockPos getHeight(BlockPos blockPos) {
+        throw new RuntimeException("NOT IMPLEMENTED!");
+    }
+
+    @Override
+    public BlockPos getSurfaceHeight(BlockPos blockPos) {
+        throw new RuntimeException("NOT IMPLEMENTED!");
+    }
+
+    @Override
+    public BlockPos getPrecipitationHeight(BlockPos blockPos) {
+        throw new RuntimeException("NOT IMPLEMENTED!");
+    }
+
+    @Override
+    public WorldBorder getWorldBorder() {
+        return this.world.getWorldBorder();
+    }
+
+    @Override
+    public List<Entity> getEntities(@Nullable Entity entity, Box box) {
+        throw new RuntimeException("Not yet implemented");
+    }
+
+    @Override
     public BlockState getBlockState(BlockPos blockPos) {
         if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
             int i = (blockPos.getX() >> 4) - this.chunkX;
@@ -90,21 +148,20 @@ public class WorldRegion implements WorldView {
     }
 
     @Override
-    public int getDirectSignal(BlockPos blockPos, Direction direction) {
-        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public Biome getBiome(BlockPos blockPos) {
         int i = (blockPos.getX() >> 4) - this.chunkX;
         int j = (blockPos.getZ() >> 4) - this.chunkZ;
-        return this.chunks[i][j].getBiome(blockPos, this.world.getBiomeSource());
+        return this.chunks[i][j].getBiome(blockPos);
+    }
+
+    @Override
+    public boolean isAir(BlockPos blockPos) {
+        return this.getBlockState(blockPos).isAir();
     }
 
     @Environment(EnvType.CLIENT)
     private int getBrightness(LightType lightType, BlockPos blockPos) {
-        if (lightType == LightType.SKY && !this.world.dimension.hasSkyLight()) {
+        if (lightType == LightType.SKY && !this.world.getDimension().hasSkyLight()) {
             return 0;
         }
 
@@ -134,7 +191,7 @@ public class WorldRegion implements WorldView {
         }
     }
 
-    @Environment(EnvType.CLIENT)
+    @Override
     public int getLight(LightType lightType, BlockPos blockPos) {
         if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
             int i = (blockPos.getX() >> 4) - this.chunkX;
@@ -143,6 +200,16 @@ public class WorldRegion implements WorldView {
         } else {
             return lightType.defaultValue;
         }
+    }
+
+    @Override
+    public int getDirectSignal(BlockPos blockPos, Direction direction) {
+        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
+    }
+
+    @Override
+    public boolean isClient() {
+        throw new RuntimeException("Not yet implemented");
     }
 }
 

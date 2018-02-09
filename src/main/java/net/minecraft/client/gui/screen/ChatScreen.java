@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.Message;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedArgument;
@@ -25,6 +26,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextUtils;
 import net.minecraft.unmapped.C_64846225;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
@@ -143,8 +145,8 @@ public class ChatScreen extends Screen {
             int i = 0;
             Suggestions suggestions = this.pendingSuggestions.join();
             if (suggestions.getList().size() > 0) {
-                for (String string : suggestions.getList()) {
-                    i = Math.max(i, this.textRenderer.getWidth(string));
+                for (Suggestion suggestion : suggestions.getList()) {
+                    i = Math.max(i, this.textRenderer.getWidth(suggestion.getText()));
                 }
 
                 int j = MathHelper.clamp(this.chatField.getScreenX(suggestions.getRange().getStart() + 1), 0, this.width - i);
@@ -464,19 +466,28 @@ public class ChatScreen extends Screen {
                 }
             }
 
+            boolean bl5 = false;
+
             for (int o = 0; o < k; o++) {
-                String string = this.suggestions.getList().get(o + this.offset);
+                Suggestion suggestion = this.suggestions.getList().get(o + this.offset);
                 GuiElement.fill(this.box.getX(), this.box.getY() + 12 * o, this.box.getX() + this.box.getWidth(), this.box.getY() + 12 * o + 12, -805306368);
-                if (bl4
-                    && i > this.box.getX()
-                    && i < this.box.getX() + this.box.getWidth()
-                    && j > this.box.getY() + 12 * o
-                    && j < this.box.getY() + 12 * o + 12) {
-                    this.select(o + this.offset);
+                if (i > this.box.getX() && i < this.box.getX() + this.box.getWidth() && j > this.box.getY() + 12 * o && j < this.box.getY() + 12 * o + 12) {
+                    if (bl4) {
+                        this.select(o + this.offset);
+                    }
+
+                    bl5 = true;
                 }
 
                 ChatScreen.this.textRenderer
-                    .drawWithShadow(string, this.box.getX() + 1, this.box.getY() + 2 + 12 * o, o + this.offset == this.current ? -256 : -5592406);
+                    .drawWithShadow(suggestion.getText(), this.box.getX() + 1, this.box.getY() + 2 + 12 * o, o + this.offset == this.current ? -256 : -5592406);
+            }
+
+            if (bl5) {
+                Message message = this.suggestions.getList().get(this.current).getTooltip();
+                if (message != null) {
+                    ChatScreen.this.renderTooltip(TextUtils.fromMessage(message).getFormattedString(), i, j);
+                }
             }
         }
 
@@ -516,11 +527,13 @@ public class ChatScreen extends Screen {
         public boolean keyPressed(int i, int j, int k) {
             if (i == 265) {
                 this.cycle(-1);
+                this.cycle = false;
                 return true;
             }
 
             if (i == 264) {
                 this.cycle(1);
+                this.cycle = false;
                 return true;
             }
 
@@ -560,7 +573,7 @@ public class ChatScreen extends Screen {
                 this.current = this.current - this.suggestions.getList().size();
             }
 
-            Suggestion suggestion = new Suggestion(this.suggestions.getRange(), this.suggestions.getList().get(this.current));
+            Suggestion suggestion = this.suggestions.getList().get(this.current);
             String string = "/" + suggestion.apply(this.input);
             if (string.startsWith(ChatScreen.this.chatField.getText())) {
                 ChatScreen.this.chatField.setSuggestion(string.substring(ChatScreen.this.chatField.getText().length()));
@@ -570,7 +583,7 @@ public class ChatScreen extends Screen {
         }
 
         public void useSuggestion() {
-            Suggestion suggestion = new Suggestion(this.suggestions.getRange(), this.suggestions.getList().get(this.current));
+            Suggestion suggestion = this.suggestions.getList().get(this.current);
             String string = "/" + suggestion.apply(this.input);
             ChatScreen.this.f_66802828 = string;
             ChatScreen.this.chatField.setText(string);

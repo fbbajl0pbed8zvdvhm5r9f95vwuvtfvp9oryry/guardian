@@ -29,6 +29,7 @@ import net.minecraft.world.BlockSource;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class DispenserBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = FacingBlock.FACING;
@@ -46,7 +47,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getTickRate(World world) {
+    public int getTickRate(WorldAccess worldAccess) {
         return 4;
     }
 

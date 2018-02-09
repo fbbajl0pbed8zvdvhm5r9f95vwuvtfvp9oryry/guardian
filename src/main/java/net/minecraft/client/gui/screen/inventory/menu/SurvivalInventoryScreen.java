@@ -15,12 +15,14 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.menu.ActionType;
-import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class SurvivalInventoryScreen extends PlayerInventoryScreen implements RecipeUpdateListener {
+    private static final Identifier RECIPE_BUTTON_LOCATION = new Identifier("textures/gui/recipe_button.png");
     private float mouseX;
     private float mouseY;
     private final RecipeBookGui recipeBookGui = new RecipeBookGui();
@@ -43,7 +45,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
     @Override
     protected void init() {
-        this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, ((PlayerMenu)this.menu).craftingInventory);
+        this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, (AbstractRecipeMenu)this.menu);
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             this.minecraft.openScreen(new CreativeInventoryScreen(this.minecraft.player));
         } else {
@@ -51,14 +53,14 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
         }
 
         this.slim = this.width < 379;
+        this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, (AbstractRecipeMenu)this.menu);
         this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
         this.children.add(this.recipeBookGui);
         this.addButton(
-            new TexturedButtonWidget(10, this.x + 104, this.height / 2 - 22, 20, 18, 178, 0, 19, MENU_LOCATION) {
+            new TexturedButtonWidget(10, this.x + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION) {
                 @Override
                 public void click(double d, double e) {
-                    SurvivalInventoryScreen.this.recipeBookGui
-                        .initGui(SurvivalInventoryScreen.this.slim, ((PlayerMenu)SurvivalInventoryScreen.this.menu).craftingInventory);
+                    SurvivalInventoryScreen.this.recipeBookGui.initGui(SurvivalInventoryScreen.this.slim);
                     SurvivalInventoryScreen.this.recipeBookGui.toggleGuiOpen();
                     SurvivalInventoryScreen.this.x = SurvivalInventoryScreen.this.recipeBookGui
                         .updatePosition(SurvivalInventoryScreen.this.slim, SurvivalInventoryScreen.this.width, SurvivalInventoryScreen.this.backgroundWidth);

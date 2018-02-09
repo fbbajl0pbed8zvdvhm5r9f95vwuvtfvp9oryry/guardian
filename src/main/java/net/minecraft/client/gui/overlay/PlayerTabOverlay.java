@@ -312,7 +312,7 @@ public class PlayerTabOverlay extends GuiElement {
             return ComparisonChain.start()
                 .compareTrueFirst(playerInfo.getGameMode() != GameMode.SPECTATOR, playerInfo2.getGameMode() != GameMode.SPECTATOR)
                 .compare(team != null ? team.getName() : "", team2 != null ? team2.getName() : "")
-                .compare(playerInfo.getProfile().getName(), playerInfo2.getProfile().getName())
+                .compare(playerInfo.getProfile().getName(), playerInfo2.getProfile().getName(), String::compareToIgnoreCase)
                 .result();
         }
     }

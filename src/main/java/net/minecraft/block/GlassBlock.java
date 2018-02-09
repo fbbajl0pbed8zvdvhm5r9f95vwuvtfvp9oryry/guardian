@@ -4,7 +4,7 @@ import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockView;
 
 public class GlassBlock extends TransparentBlock {
     public GlassBlock(Block.Properties properties) {
@@ -12,7 +12,7 @@ public class GlassBlock extends TransparentBlock {
     }
 
     @Override
-    public boolean propagatesSkyLight(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean propagatesSkyLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return true;
     }
 

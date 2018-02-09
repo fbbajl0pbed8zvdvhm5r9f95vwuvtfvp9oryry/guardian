@@ -1,0 +1,139 @@
+package net.minecraft.unmapped;
+
+import com.google.gson.JsonObject;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
+import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.AdvancementRewards;
+import net.minecraft.advancement.RequirementsStrategy;
+import net.minecraft.advancement.criterion.CriterionTriggerInstance;
+import net.minecraft.advancement.criterion.RecipeUnlockedTrigger;
+import net.minecraft.crafting.recipe.Ingredient;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemLike;
+import net.minecraft.resource.Identifier;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class C_23548635 {
+    private static final Logger f_35932192 = LogManager.getLogger();
+    private final Item f_53447861;
+    private final Ingredient f_79180509;
+    private final float f_22360440;
+    private final int f_14109611;
+    private final Advancement.Builder f_05205115 = Advancement.Builder.create();
+    private String f_43483338;
+
+    public C_23548635(Ingredient ingredient, ItemLike itemLike, float f, int i) {
+        this.f_53447861 = itemLike.asItem();
+        this.f_79180509 = ingredient;
+        this.f_22360440 = f;
+        this.f_14109611 = i;
+    }
+
+    public static C_23548635 m_99865122(Ingredient ingredient, ItemLike itemLike, float f, int i) {
+        return new C_23548635(ingredient, itemLike, f, i);
+    }
+
+    public C_23548635 m_39716207(String string, CriterionTriggerInstance criterionTriggerInstance) {
+        this.f_05205115.criterion(string, criterionTriggerInstance);
+        return this;
+    }
+
+    public void m_10647447(Consumer<C_23159014> consumer) {
+        this.m_57209491(consumer, Item.REGISTRY.getKey(this.f_53447861));
+    }
+
+    public void m_46466647(Consumer<C_23159014> consumer, String string) {
+        Identifier identifier = Item.REGISTRY.getKey(this.f_53447861);
+        if (new Identifier(string).equals(identifier)) {
+            throw new IllegalStateException("Smelting Recipe " + string + " should remove its 'save' argument");
+        }
+
+        this.m_57209491(consumer, new Identifier(string));
+    }
+
+    public void m_57209491(Consumer<C_23159014> consumer, Identifier identifier) {
+        this.m_19165492(identifier);
+        this.f_05205115
+            .parentId(new Identifier("minecraft:recipes/root"))
+            .criterion("has_the_recipe", new RecipeUnlockedTrigger.Instance(identifier))
+            .rewards(AdvancementRewards.Builder.recipe(identifier))
+            .strategy(RequirementsStrategy.OR);
+        consumer.accept(
+            new C_23548635.C_94055973(
+                identifier,
+                this.f_43483338 == null ? "" : this.f_43483338,
+                this.f_79180509,
+                this.f_53447861,
+                this.f_22360440,
+                this.f_14109611,
+                this.f_05205115,
+                new Identifier(identifier.getNamespace(), "recipes/" + this.f_53447861.getCreativeModeTab().getRecipeFolderName() + "/" + identifier.getPath())
+            )
+        );
+    }
+
+    private void m_19165492(Identifier identifier) {
+        if (this.f_05205115.getCriteria().isEmpty()) {
+            throw new IllegalStateException("No way of obtaining recipe " + identifier);
+        }
+    }
+
+    public static class C_94055973 implements C_23159014 {
+        private final Identifier f_54673286;
+        private final String f_93619731;
+        private final Ingredient f_16592806;
+        private final Item f_50761613;
+        private final float f_59036668;
+        private final int f_71143053;
+        private final Advancement.Builder f_17473083;
+        private final Identifier f_15505372;
+
+        public C_94055973(
+            Identifier identifier, String string, Ingredient ingredient, Item item, float f, int i, Advancement.Builder builder, Identifier identifier2
+        ) {
+            this.f_54673286 = identifier;
+            this.f_93619731 = string;
+            this.f_16592806 = ingredient;
+            this.f_50761613 = item;
+            this.f_59036668 = f;
+            this.f_71143053 = i;
+            this.f_17473083 = builder;
+            this.f_15505372 = identifier2;
+        }
+
+        @Override
+        public JsonObject m_13901626() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("type", "smelting");
+            if (!this.f_93619731.isEmpty()) {
+                jsonObject.addProperty("group", this.f_93619731);
+            }
+
+            jsonObject.add("ingredient", this.f_16592806.toJson());
+            jsonObject.addProperty("result", Item.REGISTRY.getKey(this.f_50761613).toString());
+            jsonObject.addProperty("experience", this.f_59036668);
+            jsonObject.addProperty("cookingtime", this.f_71143053);
+            return jsonObject;
+        }
+
+        @Override
+        public Identifier m_80989661() {
+            return this.f_54673286;
+        }
+
+        @Nullable
+        @Override
+        public JsonObject m_38911806() {
+            return this.f_17473083.toJson();
+        }
+
+        @Nullable
+        @Override
+        public Identifier m_66233363() {
+            return this.f_15505372;
+        }
+    }
+}
+

@@ -25,6 +25,8 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_52910124;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldSaveInfo;
 import net.minecraft.world.storage.WorldStorage;
@@ -115,7 +117,14 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
             int p = o < 32 ? 32 : 0;
             if (this.info.markInWorldList()) {
                 GuiElement.drawTexture(n, m, 32.0F, p, 32, 32, 256.0F, 256.0F);
-                if (this.info.isTooNew()) {
+                if (this.info.isOldCustomizedWorld()) {
+                    GuiElement.drawTexture(n, m, 96.0F, p, 32, 32, 256.0F, 256.0F);
+                    if (o < 32) {
+                        TranslatableText translatableText = new TranslatableText("selectWorld.tooltip.unsupported", this.info.getVersionName());
+                        translatableText.getStyle().setColor(Formatting.RED);
+                        this.screen.setTooltip(this.minecraft.textRenderer.insertLineBreaks(translatableText.getFormattedString(), 175));
+                    }
+                } else if (this.info.isTooNew()) {
                     GuiElement.drawTexture(n, m, 96.0F, p, 32, 32, 256.0F, 256.0F);
                     if (o < 32) {
                         this.screen
@@ -162,7 +171,16 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
     }
 
     public void select() {
-        if (this.info.isOutdated()) {
+        if (this.info.isOldCustomizedWorld()) {
+            this.minecraft
+                .openScreen(
+                    new C_52910124(
+                        () -> this.minecraft.openScreen(this.screen),
+                        new TranslatableText("selectWorld.unsupported.customized.title"),
+                        new TranslatableText("selectWorld.unsupported.customized.text", this.info.getVersionName().getFormattedString())
+                    )
+                );
+        } else if (this.info.isOutdated()) {
             this.minecraft
                 .openScreen(
                     new ConfirmScreen(
@@ -175,7 +193,7 @@ public final class WorldSelectionEntry extends EntryListWidget.Entry<WorldSelect
                             this.join();
                         },
                         I18n.translate("selectWorld.backupQuestion"),
-                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "18w05a"),
+                        I18n.translate("selectWorld.backupWarning", this.info.getVersionName().getFormattedString(), "18w06a"),
                         I18n.translate("selectWorld.backupJoinConfirmButton"),
                         I18n.translate("selectWorld.backupJoinSkipButton"),
                         0
