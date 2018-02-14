@@ -80,7 +80,7 @@ public class FallingBlock extends Block {
     public static boolean canFallThrough(BlockState blockState) {
         Block block = blockState.getBlock();
         Material material = blockState.getMaterial();
-        return blockState.isAir() || block == Blocks.FIRE || material == Material.WATER || material == Material.LAVA;
+        return blockState.isAir() || block == Blocks.FIRE || material.isLiquid();
     }
 
     public void land(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {

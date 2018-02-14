@@ -3,6 +3,7 @@ package net.minecraft.crafting.recipe;
 import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -31,7 +32,7 @@ public class SmeltingRecipe implements Recipe {
 
     @Override
     public boolean matches(Inventory inventory, World world) {
-        return this.ingredient.test(inventory.getItem(0));
+        return inventory instanceof FurnaceBlockEntity && this.ingredient.test(inventory.getItem(0));
     }
 
     @Override

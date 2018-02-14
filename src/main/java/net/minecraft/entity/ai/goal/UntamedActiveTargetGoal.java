@@ -16,5 +16,10 @@ public class UntamedActiveTargetGoal<T extends LivingEntity> extends ActiveTarge
     public boolean canStart() {
         return !this.pet.isTamed() && super.canStart();
     }
+
+    @Override
+    public boolean shouldContinue() {
+        return this.targetFilter != null ? this.targetFilter.test(this.target) : super.shouldContinue();
+    }
 }
 

@@ -68,21 +68,19 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.getBuilder(BlockTags.DOORS).add(BlockTags.WOODEN_DOORS).add(Blocks.IRON_DOOR);
         this.getBuilder(BlockTags.SAPLINGS)
             .add(Blocks.OAK_SAPLING, Blocks.POTTED_CORNFLOWER, Blocks.BIRCH_SAPLING, Blocks.JUNGLE_SAPLING, Blocks.ACACIA_SAPLING, Blocks.DARK_OAK_SAPLING);
+        this.getBuilder(BlockTags.DARK_OAK_LOGS).add(Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_LOG);
+        this.getBuilder(BlockTags.OAK_LOGS).add(Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.STRIPPED_OAK_LOG);
+        this.getBuilder(BlockTags.ACACIA_LOGS).add(Blocks.ACACIA_LOG, Blocks.ACACIA_WOOD, Blocks.STRIPPED_ACACIA_LOG);
+        this.getBuilder(BlockTags.BIRCH_LOGS).add(Blocks.BIRCH_LOG, Blocks.BIRCH_WOOD, Blocks.STRIPPED_BIRCH_LOG);
+        this.getBuilder(BlockTags.JUNGLE_LOGS).add(Blocks.JUNGLE_LOG, Blocks.JUNGLE_WOOD, Blocks.STRIPPED_JUNGLE_LOG);
+        this.getBuilder(BlockTags.SPRUCE_LOGS).add(Blocks.SPRUCE_LOG, Blocks.SPRUCE_WOOD, Blocks.STRIPPED_SPRUCE_LOG);
         this.getBuilder(BlockTags.LOGS)
-            .add(
-                Blocks.OAK_LOG,
-                Blocks.SPRUCE_LOG,
-                Blocks.BIRCH_LOG,
-                Blocks.JUNGLE_LOG,
-                Blocks.ACACIA_LOG,
-                Blocks.DARK_OAK_LOG,
-                Blocks.OAK_WOOD,
-                Blocks.SPRUCE_WOOD,
-                Blocks.BIRCH_WOOD,
-                Blocks.JUNGLE_WOOD,
-                Blocks.ACACIA_WOOD,
-                Blocks.DARK_OAK_WOOD
-            );
+            .add(BlockTags.DARK_OAK_LOGS)
+            .add(BlockTags.OAK_LOGS)
+            .add(BlockTags.ACACIA_LOGS)
+            .add(BlockTags.BIRCH_LOGS)
+            .add(BlockTags.JUNGLE_LOGS)
+            .add(BlockTags.SPRUCE_LOGS);
         this.getBuilder(BlockTags.ANVIL).add(Blocks.ANVIL, Blocks.CHIPPED_ANVIL, Blocks.DAMAGED_ANVIL);
         this.getBuilder(BlockTags.ENDERMAN_HOLDABLE)
             .add(
@@ -183,6 +181,52 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.ACACIA_PRESSURE_PLATE,
                 Blocks.DARK_OAK_PRESSURE_PLATE
             );
+        this.getBuilder(BlockTags.STAIRS)
+            .add(
+                Blocks.OAK_STAIRS,
+                Blocks.COBBLESTONE_STAIRS,
+                Blocks.SPRUCE_STAIRS,
+                Blocks.SANDSTONE_STAIRS,
+                Blocks.ACACIA_STAIRS,
+                Blocks.JUNGLE_STAIRS,
+                Blocks.BIRCH_STAIRS,
+                Blocks.DARK_OAK_STAIRS,
+                Blocks.NETHER_BRICK_STAIRS,
+                Blocks.STONE_BRICK_STAIRS,
+                Blocks.BRICK_STAIRS,
+                Blocks.PURPUR_STAIRS,
+                Blocks.QUARTZ_STAIRS,
+                Blocks.RED_SANDSTONE_STAIRS,
+                Blocks.PRISMARINE_BRICK_STAIRS,
+                Blocks.PRISMARINE_STAIRS,
+                Blocks.DARK_PRISMARINE_STAIRS
+            );
+        this.getBuilder(BlockTags.SLABS)
+            .add(
+                Blocks.STONE_SLAB,
+                Blocks.STONE_BRICK_SLAB,
+                Blocks.SANDSTONE_SLAB,
+                Blocks.ACACIA_SLAB,
+                Blocks.BIRCH_SLAB,
+                Blocks.DARK_OAK_SLAB,
+                Blocks.JUNGLE_SLAB,
+                Blocks.OAK_SLAB,
+                Blocks.SPRUCE_SLAB,
+                Blocks.PURPUR_SLAB,
+                Blocks.QUARTZ_SLAB,
+                Blocks.RED_SANDSTONE_SLAB,
+                Blocks.BRICK_SLAB,
+                Blocks.COBBLESTONE_SLAB,
+                Blocks.NETHER_BRICK_SLAB,
+                Blocks.PETRIFIED_OAK_SLAB,
+                Blocks.PRISMARINE_SLAB,
+                Blocks.PRISMARINE_BRICK_SLAB,
+                Blocks.DARK_PRISMARINE_SLAB
+            );
+        this.getBuilder(BlockTags.f_5394487)
+            .add(BlockTags.STAIRS)
+            .add(BlockTags.SLABS)
+            .add(Blocks.BUBBLE_COLUMN, Blocks.KELP, Blocks.KELP_PLANT, Blocks.SEA_GRASS, Blocks.TALL_SEAGRASS);
     }
 
     @Override

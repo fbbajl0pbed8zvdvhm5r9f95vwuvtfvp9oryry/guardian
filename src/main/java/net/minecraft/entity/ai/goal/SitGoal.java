@@ -16,7 +16,7 @@ public class SitGoal extends Goal {
     public boolean canStart() {
         if (!this.pet.isTamed()) {
             return false;
-        } else if (this.pet.isInWater()) {
+        } else if (this.pet.isInWaterOrInBubbleColumn()) {
             return false;
         } else if (!this.pet.onGround) {
             return false;

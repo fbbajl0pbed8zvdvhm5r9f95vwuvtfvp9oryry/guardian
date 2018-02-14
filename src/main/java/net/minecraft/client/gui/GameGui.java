@@ -841,42 +841,44 @@ public class GameGui extends GuiElement {
         if (this.minecraft.getCamera() instanceof PlayerEntity) {
             PlayerEntity playerEntity = (PlayerEntity)this.minecraft.getCamera();
             Entity entity = playerEntity.getMount();
-            if (entity instanceof LivingEntity) {
-                this.minecraft.profiler.swap("mountHealth");
-                LivingEntity livingEntity = (LivingEntity)entity;
-                int i = (int)Math.ceil(livingEntity.getHealth());
-                float f = livingEntity.getMaxHealth();
-                int j = (int)(f + 0.5F) / 2;
-                if (j > 30) {
-                    j = 30;
-                }
-
-                int k = this.f_0390887 - 39;
-                int l = this.f_2748637 / 2 + 91;
-                int m = k;
-                int n = 0;
-                boolean bl = false;
-
-                while (j > 0) {
-                    int o = Math.min(j, 10);
-                    j -= o;
-
-                    for (int p = 0; p < o; p++) {
-                        int q = 52;
-                        int r = 0;
-                        int s = l - p * 8 - 9;
-                        this.drawTexture(s, m, 52 + r * 9, 9, 9, 9);
-                        if (p * 2 + 1 + n < i) {
-                            this.drawTexture(s, m, 88, 9, 9, 9);
-                        }
-
-                        if (p * 2 + 1 + n == i) {
-                            this.drawTexture(s, m, 97, 9, 9, 9);
-                        }
+            if (entity != null) {
+                if (entity.isLiving()) {
+                    this.minecraft.profiler.swap("mountHealth");
+                    LivingEntity livingEntity = (LivingEntity)entity;
+                    int i = (int)Math.ceil(livingEntity.getHealth());
+                    float f = livingEntity.getMaxHealth();
+                    int j = (int)(f + 0.5F) / 2;
+                    if (j > 30) {
+                        j = 30;
                     }
 
-                    m -= 10;
-                    n += 20;
+                    int k = this.f_0390887 - 39;
+                    int l = this.f_2748637 / 2 + 91;
+                    int m = k;
+                    int n = 0;
+                    boolean bl = false;
+
+                    while (j > 0) {
+                        int o = Math.min(j, 10);
+                        j -= o;
+
+                        for (int p = 0; p < o; p++) {
+                            int q = 52;
+                            int r = 0;
+                            int s = l - p * 8 - 9;
+                            this.drawTexture(s, m, 52 + r * 9, 9, 9, 9);
+                            if (p * 2 + 1 + n < i) {
+                                this.drawTexture(s, m, 88, 9, 9, 9);
+                            }
+
+                            if (p * 2 + 1 + n == i) {
+                                this.drawTexture(s, m, 97, 9, 9, 9);
+                            }
+                        }
+
+                        m -= 10;
+                        n += 20;
+                    }
                 }
             }
         }

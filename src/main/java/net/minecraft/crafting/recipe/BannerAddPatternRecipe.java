@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.banner.BannerPattern;
 import net.minecraft.block.entity.BannerBlockEntity;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.DyeColor;
@@ -23,6 +24,10 @@ public class BannerAddPatternRecipe extends CustomRecipe {
 
     @Override
     public boolean matches(Inventory inventory, World world) {
+        if (!(inventory instanceof CraftingInventory)) {
+            return false;
+        }
+
         boolean bl = false;
 
         for (int i = 0; i < inventory.getSize(); i++) {

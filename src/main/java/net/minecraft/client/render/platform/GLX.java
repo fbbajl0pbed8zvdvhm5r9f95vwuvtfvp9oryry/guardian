@@ -1,9 +1,9 @@
 package net.minecraft.client.render.platform;
 
+import com.google.common.collect.Maps;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -88,8 +88,7 @@ public class GLX {
     private static boolean useVboArb;
     public static int GL_ARRAY_BUFFER;
     public static int GL_STATIC_DRAW;
-    private static final Map<Integer, String> ERRORS = Utils.make(() -> {
-        HashMap<Integer, String> hashMap = new HashMap<>();
+    private static final Map<Integer, String> ERRORS = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(0, "No error");
         hashMap.put(1280, "Enum parameter is invalid for this function");
         hashMap.put(1281, "Parameter is invalid for this function");
@@ -99,7 +98,6 @@ public class GLX {
         hashMap.put(1285, "Out of memory");
         hashMap.put(1286, "Operation on incomplete framebuffer");
         hashMap.put(1286, "Operation on incomplete framebuffer");
-        return hashMap;
     });
 
     public static void init() {
@@ -699,27 +697,49 @@ public class GLX {
     }
 
     public static void renderCrosshair(int i) {
+        renderCrosshair(i, true, true, true);
+    }
+
+    public static void renderCrosshair(int i, boolean bl, boolean bl2, boolean bl3) {
         GlStateManager.disableTexture();
         GlStateManager.depthMask(false);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         GL11.glLineWidth(4.0F);
         bufferBuilder.begin(1, DefaultVertexFormat.POSITION_COLOR);
-        bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).nextVertex();
-        bufferBuilder.vertex(i, 0.0, 0.0).color(0, 0, 0, 255).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).nextVertex();
-        bufferBuilder.vertex(0.0, i, 0.0).color(0, 0, 0, 255).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, i).color(0, 0, 0, 255).nextVertex();
+        if (bl) {
+            bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).nextVertex();
+            bufferBuilder.vertex(i, 0.0, 0.0).color(0, 0, 0, 255).nextVertex();
+        }
+
+        if (bl2) {
+            bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).nextVertex();
+            bufferBuilder.vertex(0.0, i, 0.0).color(0, 0, 0, 255).nextVertex();
+        }
+
+        if (bl3) {
+            bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).nextVertex();
+            bufferBuilder.vertex(0.0, 0.0, i).color(0, 0, 0, 255).nextVertex();
+        }
+
         tesselator.end();
         GL11.glLineWidth(2.0F);
         bufferBuilder.begin(1, DefaultVertexFormat.POSITION_COLOR);
-        bufferBuilder.vertex(0.0, 0.0, 0.0).color(255, 0, 0, 255).nextVertex();
-        bufferBuilder.vertex(i, 0.0, 0.0).color(255, 0, 0, 255).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 255, 0, 255).nextVertex();
-        bufferBuilder.vertex(0.0, i, 0.0).color(0, 255, 0, 255).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, 0.0).color(127, 127, 255, 255).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, i).color(127, 127, 255, 255).nextVertex();
+        if (bl) {
+            bufferBuilder.vertex(0.0, 0.0, 0.0).color(255, 0, 0, 255).nextVertex();
+            bufferBuilder.vertex(i, 0.0, 0.0).color(255, 0, 0, 255).nextVertex();
+        }
+
+        if (bl2) {
+            bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 255, 0, 255).nextVertex();
+            bufferBuilder.vertex(0.0, i, 0.0).color(0, 255, 0, 255).nextVertex();
+        }
+
+        if (bl3) {
+            bufferBuilder.vertex(0.0, 0.0, 0.0).color(127, 127, 255, 255).nextVertex();
+            bufferBuilder.vertex(0.0, 0.0, i).color(127, 127, 255, 255).nextVertex();
+        }
+
         tesselator.end();
         GL11.glLineWidth(1.0F);
         GlStateManager.depthMask(true);

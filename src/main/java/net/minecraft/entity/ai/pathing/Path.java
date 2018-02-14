@@ -11,7 +11,6 @@ public class Path {
     private final PathNode[] nodes;
     private PathNode[] open = new PathNode[0];
     private PathNode[] closed = new PathNode[0];
-    @Environment(EnvType.CLIENT)
     private PathNode debugTarget;
     private int currentIndex;
     private int length;
@@ -102,7 +101,7 @@ public class Path {
         return this.closed;
     }
 
-    @Environment(EnvType.CLIENT)
+    @Nullable
     public PathNode getDebugTarget() {
         return this.debugTarget;
     }

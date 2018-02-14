@@ -12,10 +12,10 @@ import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class AnimalBreedGoal extends Goal {
-    private final AnimalEntity animal;
+    protected final AnimalEntity animal;
     private final Class<? extends AnimalEntity> animalClass;
-    World world;
-    private AnimalEntity mate;
+    protected World world;
+    protected AnimalEntity mate;
     int breedTimer;
     double speedModifier;
 
@@ -77,7 +77,7 @@ public class AnimalBreedGoal extends Goal {
         return animalEntity;
     }
 
-    private void breed() {
+    protected void breed() {
         PassiveEntity passiveEntity = this.animal.makeChild(this.mate);
         if (passiveEntity != null) {
             ServerPlayerEntity serverPlayerEntity = this.animal.getLoveCausingPlayer();

@@ -9,6 +9,7 @@ public class ParticleTypes {
     public static final SimpleParticleType BARRIER;
     public static final ParticleType<BlockParticleOptions> BLOCK;
     public static final SimpleParticleType BUBBLE;
+    public static final SimpleParticleType BUBBLE_COLUMN_UP;
     public static final SimpleParticleType CLOUD;
     public static final SimpleParticleType CRIT;
     public static final SimpleParticleType DAMAGE_INDICATOR;
@@ -48,6 +49,9 @@ public class ParticleTypes {
     public static final SimpleParticleType SUSPENDED;
     public static final SimpleParticleType SPLASH;
     public static final SimpleParticleType WITCH;
+    public static final SimpleParticleType BUBBLE_POP;
+    public static final SimpleParticleType CURRENT_DOWN;
+    public static final SimpleParticleType SQUID_INK;
 
     private static <T extends ParticleType<?>> T getOrThrow(String string) {
         T particleType = (T)ParticleType.BY_ID.get(new Identifier(string));
@@ -68,6 +72,7 @@ public class ParticleTypes {
         BARRIER = getOrThrow("barrier");
         BLOCK = getOrThrow("block");
         BUBBLE = getOrThrow("bubble");
+        BUBBLE_COLUMN_UP = getOrThrow("bubble_column_up");
         CLOUD = getOrThrow("cloud");
         CRIT = getOrThrow("crit");
         DAMAGE_INDICATOR = getOrThrow("damage_indicator");
@@ -107,6 +112,9 @@ public class ParticleTypes {
         SUSPENDED = getOrThrow("underwater");
         SPLASH = getOrThrow("splash");
         WITCH = getOrThrow("witch");
+        BUBBLE_POP = getOrThrow("bubble_pop");
+        CURRENT_DOWN = getOrThrow("current_down");
+        SQUID_INK = getOrThrow("squid_ink");
     }
 }
 

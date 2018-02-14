@@ -24,6 +24,7 @@ import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.noise.PerlinNoise;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
+import net.minecraft.world.gen.spawner.PhantomSpawner;
 import net.minecraft.world.gen.structure.WithHutStructure;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -41,6 +42,7 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
     private final WorldGeneratorType type;
     private final float[] biomeWeights;
     private final BlockState defaultLiquid = Blocks.WATER.defaultState();
+    private final PhantomSpawner phantomSpawner = new PhantomSpawner();
 
     public OverworldChunkGenerator(World world, BiomeSource biomeSource, OverworldGeneratorSettings overworldGeneratorSettings) {
         super(world, biomeSource);
@@ -298,6 +300,12 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
                 ? Feature.OCEAN_MONUMENT.getSpawnEntries()
                 : biome.getSpawnEntries(mobCategory);
         }
+    }
+
+    @Override
+    public int tickSpawners(World world, boolean bl, boolean bl2) {
+        int i = 0;
+        return i + this.phantomSpawner.tick(world, bl, bl2);
     }
 
     public OverworldGeneratorSettings getSettings() {

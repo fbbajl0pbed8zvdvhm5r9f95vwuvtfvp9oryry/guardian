@@ -35,6 +35,7 @@ public class Blocks {
     public static final Block BEDROCK;
     public static final Block FLOWING_WATER;
     public static final Block WATER;
+    public static final BubbleColumnBlock BUBBLE_COLUMN;
     public static final Block FLOWING_LAVA;
     public static final Block LAVA;
     public static final Block SAND;
@@ -49,6 +50,12 @@ public class Blocks {
     public static final Block JUNGLE_LOG;
     public static final Block ACACIA_LOG;
     public static final Block DARK_OAK_LOG;
+    public static final Block STRIPPED_OAK_LOG;
+    public static final Block STRIPPED_SPRUCE_LOG;
+    public static final Block STRIPPED_BIRCH_LOG;
+    public static final Block STRIPPED_JUNGLE_LOG;
+    public static final Block STRIPPED_ACACIA_LOG;
+    public static final Block STRIPPED_DARK_OAK_LOG;
     public static final Block OAK_WOOD;
     public static final Block SPRUCE_WOOD;
     public static final Block BIRCH_WOOD;
@@ -94,6 +101,8 @@ public class Blocks {
     public static final Block GRASS;
     public static final Block FERN;
     public static final Block DEADBUSH;
+    public static final Block SEA_GRASS;
+    public static final Block TALL_SEAGRASS;
     public static final Block PISTON;
     public static final Block PISTON_HEAD;
     public static final Block WHITE_WOOL;
@@ -143,6 +152,9 @@ public class Blocks {
     public static final Block QUARTZ_SLAB;
     public static final Block RED_SANDSTONE_SLAB;
     public static final Block PURPUR_SLAB;
+    public static final Block PRISMARINE_SLAB;
+    public static final Block PRISMARINE_BRICK_SLAB;
+    public static final Block DARK_PRISMARINE_SLAB;
     public static final Block SMOOTH_STONE;
     public static final Block SMOOTH_SANDSTONE;
     public static final Block SMOOTH_QUARTZ;
@@ -415,6 +427,9 @@ public class Blocks {
     public static final Block PRISMARINE;
     public static final Block PRISMARINE_BRICKS;
     public static final Block DARK_PRISMARINE;
+    public static final Block PRISMARINE_STAIRS;
+    public static final Block PRISMARINE_BRICK_STAIRS;
+    public static final Block DARK_PRISMARINE_STAIRS;
     public static final Block SEA_LANTERN;
     public static final Block WHITE_BANNER;
     public static final Block ORANGE_BANNER;
@@ -535,6 +550,10 @@ public class Blocks {
     public static final Block GREEN_CONCRETE_POWDER;
     public static final Block RED_CONCRETE_POWDER;
     public static final Block BLACK_CONCRETE_POWDER;
+    public static final Block KELP;
+    public static final Block KELP_PLANT;
+    public static final Block DRIED_KELP_BLOCK;
+    public static final Block TURTLE_EGG;
     public static final Block VOID_AIR;
     public static final Block CAVE_AIR;
     public static final Block STRUCTURE_BLOCK;
@@ -582,6 +601,7 @@ public class Blocks {
         BEDROCK = getOrThrow("bedrock");
         FLOWING_WATER = getOrThrow("flowing_water");
         WATER = getOrThrow("water");
+        BUBBLE_COLUMN = (BubbleColumnBlock)getOrThrow("bubble_column");
         FLOWING_LAVA = getOrThrow("flowing_lava");
         LAVA = getOrThrow("lava");
         SAND = getOrThrow("sand");
@@ -596,6 +616,12 @@ public class Blocks {
         JUNGLE_LOG = getOrThrow("jungle_log");
         ACACIA_LOG = getOrThrow("acacia_log");
         DARK_OAK_LOG = getOrThrow("dark_oak_log");
+        STRIPPED_OAK_LOG = getOrThrow("stripped_oak_log");
+        STRIPPED_SPRUCE_LOG = getOrThrow("stripped_spruce_log");
+        STRIPPED_BIRCH_LOG = getOrThrow("stripped_birch_log");
+        STRIPPED_JUNGLE_LOG = getOrThrow("stripped_jungle_log");
+        STRIPPED_ACACIA_LOG = getOrThrow("stripped_acacia_log");
+        STRIPPED_DARK_OAK_LOG = getOrThrow("stripped_dark_oak_log");
         OAK_WOOD = getOrThrow("oak_bark");
         SPRUCE_WOOD = getOrThrow("spruce_bark");
         BIRCH_WOOD = getOrThrow("birch_bark");
@@ -641,6 +667,8 @@ public class Blocks {
         GRASS = getOrThrow("grass");
         FERN = getOrThrow("fern");
         DEADBUSH = getOrThrow("dead_bush");
+        SEA_GRASS = getOrThrow("sea_grass");
+        TALL_SEAGRASS = getOrThrow("tall_sea_grass");
         PISTON = getOrThrow("piston");
         PISTON_HEAD = getOrThrow("piston_head");
         WHITE_WOOL = getOrThrow("white_wool");
@@ -690,6 +718,9 @@ public class Blocks {
         QUARTZ_SLAB = getOrThrow("quartz_slab");
         RED_SANDSTONE_SLAB = getOrThrow("red_sandstone_slab");
         PURPUR_SLAB = getOrThrow("purpur_slab");
+        PRISMARINE_SLAB = getOrThrow("prismarine_slab");
+        PRISMARINE_BRICK_SLAB = getOrThrow("prismarine_bricks_slab");
+        DARK_PRISMARINE_SLAB = getOrThrow("dark_prismarine_slab");
         SMOOTH_STONE = getOrThrow("smooth_stone");
         SMOOTH_SANDSTONE = getOrThrow("smooth_sandstone");
         SMOOTH_QUARTZ = getOrThrow("smooth_quartz");
@@ -962,6 +993,9 @@ public class Blocks {
         PRISMARINE = getOrThrow("prismarine");
         PRISMARINE_BRICKS = getOrThrow("prismarine_bricks");
         DARK_PRISMARINE = getOrThrow("dark_prismarine");
+        PRISMARINE_STAIRS = getOrThrow("prismarine_stairs");
+        PRISMARINE_BRICK_STAIRS = getOrThrow("prismarine_bricks_stairs");
+        DARK_PRISMARINE_STAIRS = getOrThrow("dark_prismarine_stairs");
         SEA_LANTERN = getOrThrow("sea_lantern");
         WHITE_BANNER = getOrThrow("white_banner");
         ORANGE_BANNER = getOrThrow("orange_banner");
@@ -1082,6 +1116,10 @@ public class Blocks {
         GREEN_CONCRETE_POWDER = getOrThrow("green_concrete_powder");
         RED_CONCRETE_POWDER = getOrThrow("red_concrete_powder");
         BLACK_CONCRETE_POWDER = getOrThrow("black_concrete_powder");
+        KELP = getOrThrow("kelp");
+        KELP_PLANT = getOrThrow("kelp_top");
+        DRIED_KELP_BLOCK = getOrThrow("dried_kelp_block");
+        TURTLE_EGG = getOrThrow("turtle_egg");
         VOID_AIR = getOrThrow("void_air");
         CAVE_AIR = getOrThrow("cave_air");
         STRUCTURE_BLOCK = getOrThrow("structure_block");

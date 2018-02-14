@@ -99,11 +99,12 @@ public class HumanoidModel extends Model {
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         boolean bl = entity instanceof LivingEntity && ((LivingEntity)entity).getFlyingTicks() > 4;
+        boolean bl2 = entity.isSwimming();
         this.head.rotationY = i * (float) (Math.PI / 180.0);
-        if (bl) {
-            this.head.rotationX = (float) (-Math.PI / 4);
-        } else {
+        if (!bl && !bl2) {
             this.head.rotationX = j * (float) (Math.PI / 180.0);
+        } else {
+            this.head.rotationX = (float) (-Math.PI / 4);
         }
 
         this.body.rotationY = 0.0F;
@@ -156,6 +157,10 @@ public class HumanoidModel extends Model {
             case ITEM:
                 this.leftArm.rotationX = this.leftArm.rotationX * 0.5F - (float) (Math.PI / 10);
                 this.leftArm.rotationY = 0.0F;
+                break;
+            case THROW_SPEAR:
+                this.leftArm.rotationX = this.leftArm.rotationX * 0.5F - (float) Math.PI;
+                this.leftArm.rotationY = 0.0F;
         }
 
         switch (this.rightArmPose) {
@@ -168,6 +173,10 @@ public class HumanoidModel extends Model {
                 break;
             case ITEM:
                 this.rightArm.rotationX = this.rightArm.rotationX * 0.5F - (float) (Math.PI / 10);
+                this.rightArm.rotationY = 0.0F;
+                break;
+            case THROW_SPEAR:
+                this.rightArm.rotationX = this.rightArm.rotationX * 0.5F - (float) Math.PI;
                 this.rightArm.rotationY = 0.0F;
         }
 
@@ -232,7 +241,46 @@ public class HumanoidModel extends Model {
             this.leftArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
         }
 
+        if (bl2) {
+            if (this.attackAnimationProgress <= 0.0F) {
+                float p = f % 26.0F;
+                if (p < 14.0F) {
+                    this.leftArm.rotationX = 0.0F;
+                    this.rightArm.rotationX = 0.0F;
+                    this.leftArm.rotationY = (float) Math.PI;
+                    this.rightArm.rotationY = (float) Math.PI;
+                    this.leftArm.rotationZ = (float) Math.PI + 1.8707964F * this.m_3605299(p) / this.m_3605299(14.0F);
+                    this.rightArm.rotationZ = (float) Math.PI - 1.8707964F * this.m_3605299(p) / this.m_3605299(14.0F);
+                } else if (p >= 14.0F && p < 22.0F) {
+                    float q = (p - 14.0F) / 8.0F;
+                    this.leftArm.rotationX = (float) (Math.PI / 2) * q;
+                    this.rightArm.rotationX = (float) (Math.PI / 2) * q;
+                    this.leftArm.rotationY = (float) Math.PI;
+                    this.rightArm.rotationY = (float) Math.PI;
+                    this.leftArm.rotationZ = 5.012389F - 1.8707964F * q;
+                    this.rightArm.rotationZ = 1.2707963F + 1.8707964F * q;
+                } else if (p >= 22.0F && p < 26.0F) {
+                    float r = (p - 22.0F) / 4.0F;
+                    this.leftArm.rotationX = (float) (Math.PI / 2) - (float) (Math.PI / 2) * r;
+                    this.rightArm.rotationX = (float) (Math.PI / 2) - (float) (Math.PI / 2) * r;
+                    this.leftArm.rotationY = (float) Math.PI;
+                    this.rightArm.rotationY = (float) Math.PI;
+                    this.leftArm.rotationZ = (float) Math.PI;
+                    this.rightArm.rotationZ = (float) Math.PI;
+                }
+            }
+
+            float s = 0.3F;
+            float t = 0.33333334F;
+            this.leftLeg.rotationX = 0.3F * MathHelper.cos(f * 0.33333334F + (float) Math.PI);
+            this.rightLeg.rotationX = 0.3F * MathHelper.cos(f * 0.33333334F);
+        }
+
         copyRotation(this.head, this.hat);
+    }
+
+    private float m_3605299(float f) {
+        return -65.0F * f + f * f;
     }
 
     @Override
@@ -279,7 +327,8 @@ public class HumanoidModel extends Model {
         EMPTY,
         ITEM,
         BLOCK,
-        BOW_AND_ARROW;
+        BOW_AND_ARROW,
+        THROW_SPEAR;
     }
 }
 

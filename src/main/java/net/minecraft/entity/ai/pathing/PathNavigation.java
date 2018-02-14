@@ -33,7 +33,7 @@ public abstract class PathNavigation {
     private long lastRecomputeTime;
     protected NodeEvaluator nodeEvaluator;
     private BlockPos target;
-    private final PathFinder pathFinder;
+    private PathFinder pathFinder;
 
     public PathNavigation(MobEntity mobEntity, World world) {
         this.mob = mobEntity;
@@ -269,7 +269,7 @@ public abstract class PathNavigation {
     protected abstract boolean canUpdatePath();
 
     protected boolean isInLiquid() {
-        return this.mob.isInWater() || this.mob.isInLava();
+        return this.mob.isInWaterOrInBubbleColumn() || this.mob.isInLava();
     }
 
     protected void trimPath() {

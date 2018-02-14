@@ -1,0 +1,37 @@
+package net.minecraft.block;
+
+import net.minecraft.block.state.BlockState;
+import net.minecraft.item.ItemLike;
+import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+public class TallSeaGrassBlock extends DoublePlantBlock {
+    public TallSeaGrassBlock(Block block, Block.Properties properties) {
+        super(block, properties);
+    }
+
+    @Override
+    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.isSolid();
+    }
+
+    @Override
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return Items.AIR;
+    }
+
+    @Override
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        if (blockState.get(HALF) != BushBlock.Half.UPPER) {
+            BlockPos blockPos2 = blockPos.down();
+            return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2);
+        } else {
+            BlockState blockState2 = worldView.getBlockState(blockPos.down());
+            Block block = worldView.getBlockState(blockPos.up()).getBlock();
+            return blockState2.getBlock() == this && blockState2.get(HALF) == BushBlock.Half.LOWER && (block == Blocks.WATER || block == Blocks.FLOWING_WATER);
+        }
+    }
+}
+

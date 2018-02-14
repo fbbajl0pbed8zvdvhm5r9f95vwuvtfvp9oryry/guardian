@@ -90,6 +90,7 @@ import net.minecraft.world.gen.feature.decorator.NoiseHeightMapDoubleDecorator;
 import net.minecraft.world.gen.feature.decorator.NoneDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.NopeDecorator;
 import net.minecraft.world.gen.feature.decorator.SmallEndIslandDecorator;
+import net.minecraft.world.gen.feature.decorator.TopSolidHeightMapDecorator;
 import net.minecraft.world.gen.feature.decorator.WaterLakeDecorator;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 import net.minecraft.world.gen.structure.StructureFeature;
@@ -132,6 +133,7 @@ public abstract class Biome {
     public static final FeatureDecorator<CountChanceDecoratorConfiguration> COUNT_CHANCE_HEIGHT_MAP_DECORATOR = new CountChanceHeightMapDecorator();
     public static final FeatureDecorator<CountChanceDecoratorConfiguration> COUNT_CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR = new CountChanceHeightMapDoubleDecorator();
     public static final FeatureDecorator<CountDepthDecoratorConfiguration> COUNT_DEPTH_AVERAGE_DECORATOR = new CountDepthAverageDecorator();
+    public static final FeatureDecorator<NoneDecoratorConfiguration> TOP_SOLID_HEIGHT_MAP_DECORATOR = new TopSolidHeightMapDecorator();
     public static final FeatureDecorator<CountDecoratorConfiguration> FOREST_ROCK_DECORATOR = new ForestRockDecorator();
     public static final FeatureDecorator<CountDecoratorConfiguration> NETHER_FIRE_DECORATOR = new NetherFireDecorator();
     public static final FeatureDecorator<CountDecoratorConfiguration> MAGMA_DECORATOR = new MagmaDecorator();

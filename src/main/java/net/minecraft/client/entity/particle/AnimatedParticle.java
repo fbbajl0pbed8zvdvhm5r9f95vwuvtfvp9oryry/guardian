@@ -6,8 +6,8 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class AnimatedParticle extends Particle {
-    private final int velocityX;
-    private final int velocityY;
+    protected final int velocityX;
+    protected final int velocityY;
     private final float velocityZ;
     private float friction = 0.91F;
     private float fadeRed;

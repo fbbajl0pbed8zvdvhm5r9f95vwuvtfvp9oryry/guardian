@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.Fertilizable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -26,7 +27,16 @@ public class BoneMealItem extends DyeItem {
 
             return InteractionResult.SUCCESS;
         } else {
-            return InteractionResult.PASS;
+            BlockPos blockPos2 = blockPos.offset(itemUseContext.getFace());
+            if (growUnderwaterPlant(itemUseContext.getItem(), world, blockPos2)) {
+                if (!world.isClient) {
+                    world.doEvent(2005, blockPos2, 0);
+                }
+
+                return InteractionResult.SUCCESS;
+            } else {
+                return InteractionResult.PASS;
+            }
         }
     }
 
@@ -48,6 +58,35 @@ public class BoneMealItem extends DyeItem {
         }
 
         return false;
+    }
+
+    private static boolean growUnderwaterPlant(ItemStack itemStack, World world, BlockPos blockPos) {
+        BlockState blockState = Blocks.SEA_GRASS.defaultState();
+        if (!blockState.canSurvive(world, blockPos)) {
+            return false;
+        }
+
+        if (!world.isClient) {
+            label33:
+            for (int i = 0; i < 128; i++) {
+                BlockPos blockPos2 = blockPos;
+
+                for (int j = 0; j < i / 16; j++) {
+                    blockPos2 = blockPos2.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
+                    if (!blockState.canSurvive(world, blockPos2)) {
+                        continue label33;
+                    }
+                }
+
+                if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
+                    world.setBlockState(blockPos2, blockState, 3);
+                }
+            }
+
+            itemStack.decrease(1);
+        }
+
+        return true;
     }
 
     @Environment(EnvType.CLIENT)

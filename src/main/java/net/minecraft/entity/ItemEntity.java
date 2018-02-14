@@ -80,6 +80,12 @@ public class ItemEntity extends Entity {
             double d = this.velocityX;
             double e = this.velocityY;
             double f = this.velocityZ;
+            if (this.isSubmergedIn(Material.WATER)) {
+                this.m_1730454();
+            } else {
+                this.setNoGravity(false);
+            }
+
             if (!this.isNoGravity()) {
                 this.velocityY -= 0.04F;
             }
@@ -140,6 +146,14 @@ public class ItemEntity extends Entity {
                 this.remove();
             }
         }
+    }
+
+    private void m_1730454() {
+        this.setNoGravity(true);
+        this.velocityY += 5.0E-4F;
+        this.velocityY = Math.min(this.velocityY, 0.06F);
+        this.velocityX *= 0.99F;
+        this.velocityZ *= 0.99F;
     }
 
     private void mergeWithNearbyItems() {

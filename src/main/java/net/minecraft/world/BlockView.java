@@ -9,7 +9,6 @@ public interface BlockView {
     @Nullable
     BlockEntity getBlockEntity(BlockPos blockPos);
 
-    @Nullable
     BlockState getBlockState(BlockPos blockPos);
 
     default int getMaxLight() {

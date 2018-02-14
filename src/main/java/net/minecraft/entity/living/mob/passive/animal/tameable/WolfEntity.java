@@ -40,6 +40,7 @@ import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.LlamaEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
+import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
@@ -99,6 +100,7 @@ public class WolfEntity extends TameableEntity {
                 return entity instanceof SheepEntity || entity instanceof RabbitEntity;
             }
         }));
+        this.targetSelector.addGoal(4, new UntamedActiveTargetGoal<>(this, TurtleEntity.class, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER));
         this.targetSelector.addGoal(5, new ActiveTargetGoal<>(this, AbstractSkeletonEntity.class, false));
     }
 
@@ -220,7 +222,7 @@ public class WolfEntity extends TameableEntity {
             this.headRollAngle = this.headRollAngle + (0.0F - this.headRollAngle) * 0.4F;
         }
 
-        if (this.isInWaterOrRain()) {
+        if (this.isWetOrInBubbleColumn()) {
             this.wet = true;
             this.shaking = false;
             this.shakeProgress = 0.0F;

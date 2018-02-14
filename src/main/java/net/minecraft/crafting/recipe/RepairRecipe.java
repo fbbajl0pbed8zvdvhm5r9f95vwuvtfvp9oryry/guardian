@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -17,6 +18,10 @@ public class RepairRecipe extends CustomRecipe {
 
     @Override
     public boolean matches(Inventory inventory, World world) {
+        if (!(inventory instanceof CraftingInventory)) {
+            return false;
+        }
+
         List<ItemStack> list = Lists.newArrayList();
 
         for (int i = 0; i < inventory.getSize(); i++) {

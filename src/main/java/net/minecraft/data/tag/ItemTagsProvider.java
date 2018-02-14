@@ -32,6 +32,12 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.WOODEN_PRESSURE_PLATES, ItemTags.WOODEN_PRESSURE_PLATES);
         this.copy(BlockTags.DOORS, ItemTags.DOORS);
         this.copy(BlockTags.SAPLINGS, ItemTags.SAPLINGS);
+        this.copy(BlockTags.OAK_LOGS, ItemTags.OAK_LOGS);
+        this.copy(BlockTags.DARK_OAK_LOGS, ItemTags.DARK_OAK_LOGS);
+        this.copy(BlockTags.BIRCH_LOGS, ItemTags.BIRCH_LOGS);
+        this.copy(BlockTags.ACACIA_LOGS, ItemTags.ACACIA_LOGS);
+        this.copy(BlockTags.SPRUCE_LOGS, ItemTags.SPRUCE_LOGS);
+        this.copy(BlockTags.JUNGLE_LOGS, ItemTags.JUNGLE_LOGS);
         this.copy(BlockTags.LOGS, ItemTags.LOGS);
         this.getBuilder(ItemTags.BANNERS)
             .add(

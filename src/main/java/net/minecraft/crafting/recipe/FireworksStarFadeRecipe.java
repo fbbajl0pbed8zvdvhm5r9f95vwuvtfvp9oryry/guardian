@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
@@ -21,6 +22,10 @@ public class FireworksStarFadeRecipe extends CustomRecipe {
 
     @Override
     public boolean matches(Inventory inventory, World world) {
+        if (!(inventory instanceof CraftingInventory)) {
+            return false;
+        }
+
         boolean bl = false;
         boolean bl2 = false;
 

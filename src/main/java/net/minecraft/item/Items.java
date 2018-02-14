@@ -70,6 +70,7 @@ public class Items {
     public static final Item GOLDEN_CHESTPLATE;
     public static final Item GOLDEN_LEGGINGS;
     public static final Item GOLDEN_BOOTS;
+    public static final ArmorItem TURTLE_HELMET;
     public static final Item FLINT;
     public static final Item PORKCHOP;
     public static final Item COOKED_PORKCHOP;
@@ -148,6 +149,7 @@ public class Items {
     public static final Item FILLED_MAP;
     public static final Item SHEARS;
     public static final Item MELON;
+    public static final Item DRIED_KELP;
     public static final Item PUMPKIN_SEEDS;
     public static final Item MELON_SEEDS;
     public static final Item BEEF;
@@ -200,6 +202,7 @@ public class Items {
     public static final Item OCELOT_SPAWN_EGG;
     public static final Item PARROT_SPAWN_EGG;
     public static final Item PIG_SPAWN_EGG;
+    public static final Item PHANTOM_SPAWN_EGG;
     public static final Item POLAR_BEAR_SPAWN_EGG;
     public static final Item RABBIT_SPAWN_EGG;
     public static final Item SHEEP_SPAWN_EGG;
@@ -211,6 +214,7 @@ public class Items {
     public static final Item SPIDER_SPAWN_EGG;
     public static final Item SQUID_SPAWN_EGG;
     public static final Item STRAY_SPAWN_EGG;
+    public static final Item TURTLE_SPAWN_EGG;
     public static final Item VEX_SPAWN_EGG;
     public static final Item VILLAGER_SPAWN_EGG;
     public static final Item VINDICATOR_SPAWN_EGG;
@@ -298,7 +302,9 @@ public class Items {
     public static final Item SHULKER_SHELL;
     public static final Item IRON_NUGGET;
     public static final Item KNOWLEDGE_BOOK;
+    public static final Item SCUTE;
     public static final Item DEBUG_STICK;
+    public static final Item TRIDENT;
 
     private static Item getOrThrow(String string) {
         Item item = Item.REGISTRY.get(new Identifier(string));
@@ -380,6 +386,7 @@ public class Items {
         GOLDEN_CHESTPLATE = getOrThrow("golden_chestplate");
         GOLDEN_LEGGINGS = getOrThrow("golden_leggings");
         GOLDEN_BOOTS = getOrThrow("golden_boots");
+        TURTLE_HELMET = (ArmorItem)getOrThrow("turtle_helmet");
         FLINT = getOrThrow("flint");
         PORKCHOP = getOrThrow("porkchop");
         COOKED_PORKCHOP = getOrThrow("cooked_porkchop");
@@ -458,6 +465,7 @@ public class Items {
         FILLED_MAP = getOrThrow("filled_map");
         SHEARS = getOrThrow("shears");
         MELON = getOrThrow("melon");
+        DRIED_KELP = getOrThrow("dried_kelp");
         PUMPKIN_SEEDS = getOrThrow("pumpkin_seeds");
         MELON_SEEDS = getOrThrow("melon_seeds");
         BEEF = getOrThrow("beef");
@@ -510,6 +518,7 @@ public class Items {
         OCELOT_SPAWN_EGG = getOrThrow("ocelot_spawn_egg");
         PARROT_SPAWN_EGG = getOrThrow("parrot_spawn_egg");
         PIG_SPAWN_EGG = getOrThrow("pig_spawn_egg");
+        PHANTOM_SPAWN_EGG = getOrThrow("phantom_spawn_egg");
         POLAR_BEAR_SPAWN_EGG = getOrThrow("polar_bear_spawn_egg");
         RABBIT_SPAWN_EGG = getOrThrow("rabbit_spawn_egg");
         SHEEP_SPAWN_EGG = getOrThrow("sheep_spawn_egg");
@@ -521,6 +530,7 @@ public class Items {
         SPIDER_SPAWN_EGG = getOrThrow("spider_spawn_egg");
         SQUID_SPAWN_EGG = getOrThrow("squid_spawn_egg");
         STRAY_SPAWN_EGG = getOrThrow("stray_spawn_egg");
+        TURTLE_SPAWN_EGG = getOrThrow("turtle_spawn_egg");
         VEX_SPAWN_EGG = getOrThrow("vex_spawn_egg");
         VILLAGER_SPAWN_EGG = getOrThrow("villager_spawn_egg");
         VINDICATOR_SPAWN_EGG = getOrThrow("vindication_illager_spawn_egg");
@@ -608,7 +618,9 @@ public class Items {
         SHULKER_SHELL = getOrThrow("shulker_shell");
         IRON_NUGGET = getOrThrow("iron_nugget");
         KNOWLEDGE_BOOK = getOrThrow("knowledge_book");
+        SCUTE = getOrThrow("turtle_shell_piece");
         DEBUG_STICK = getOrThrow("debug_stick");
+        TRIDENT = getOrThrow("trident");
     }
 }
 

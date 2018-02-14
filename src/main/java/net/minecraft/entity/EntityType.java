@@ -23,6 +23,7 @@ import net.minecraft.entity.living.mob.monster.GiantEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.entity.living.mob.monster.HuskEntity;
 import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
+import net.minecraft.entity.living.mob.monster.PhantomEntity;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.entity.living.mob.monster.SilverfishEntity;
 import net.minecraft.entity.living.mob.monster.SkeletonEntity;
@@ -54,6 +55,7 @@ import net.minecraft.entity.living.mob.passive.animal.PolarBearEntity;
 import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
+import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.mob.passive.animal.ZombieHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
@@ -72,6 +74,7 @@ import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.SpectralArrowEntity;
+import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
@@ -204,6 +207,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<SpiderEntity> SPIDER = register("spider", EntityType.Builder.of(SpiderEntity.class, SpiderEntity::new));
     public static final EntityType<SquidEntity> SQUID = register("squid", EntityType.Builder.of(SquidEntity.class, SquidEntity::new));
     public static final EntityType<StrayEntity> STRAY = register("stray", EntityType.Builder.of(StrayEntity.class, StrayEntity::new));
+    public static final EntityType<TurtleEntity> TURTLE = register("turtle", EntityType.Builder.of(TurtleEntity.class, TurtleEntity::new));
     public static final EntityType<EggEntity> EGG = register("egg", EntityType.Builder.of(EggEntity.class, EggEntity::new));
     public static final EntityType<EnderPearlEntity> ENDER_PEARL = register("ender_pearl", EntityType.Builder.of(EnderPearlEntity.class, EnderPearlEntity::new));
     public static final EntityType<ExperienceBottleEntity> XP_BOTTLE = register(
@@ -232,6 +236,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<ZombieVillagerEntity> ZOMBIE_VILLAGER = register(
         "zombie_villager", EntityType.Builder.of(ZombieVillagerEntity.class, ZombieVillagerEntity::new)
     );
+    public static final EntityType<PhantomEntity> PHANTOM = register("phantom", EntityType.Builder.of(PhantomEntity.class, PhantomEntity::new));
     public static final EntityType<LightningBoltEntity> LIGHTNING_BOLT = register(
         "lightning_bolt", EntityType.Builder.empty(LightningBoltEntity.class).notSerializable()
     );
@@ -239,6 +244,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<FishingBobberEntity> FISHING_BOBBER = register(
         "fishing_bobber", EntityType.Builder.empty(FishingBobberEntity.class).notSerializable().notSummonable()
     );
+    public static final EntityType<TridentEntity> TRIDENT = register("trident", EntityType.Builder.of(TridentEntity.class, TridentEntity::new));
     private final Class<? extends T> type;
     private final Function<? super World, ? extends T> factory;
     private final boolean serializable;

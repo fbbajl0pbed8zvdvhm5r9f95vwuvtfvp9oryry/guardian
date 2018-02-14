@@ -282,7 +282,7 @@ public abstract class LivingEntity extends Entity {
             }
         }
 
-        if (this.isAlive() && this.isInWaterOrRain()) {
+        if (this.isAlive() && this.isWetOrInBubbleColumn()) {
             this.extinguish();
         }
 
@@ -1429,6 +1429,11 @@ public abstract class LivingEntity extends Entity {
         this.velocityY += 0.04F;
     }
 
+    @Environment(EnvType.CLIENT)
+    protected void knockDownwards() {
+        this.velocityY -= 0.04F;
+    }
+
     protected void jumpInLava() {
         this.velocityY += 0.04F;
     }
@@ -1569,7 +1574,7 @@ public abstract class LivingEntity extends Entity {
                 }
             } else {
                 double d = this.y;
-                float i = this.getBaseMovementSpeedMultiplier();
+                float i = this.isSprinting() ? 0.9F : this.getBaseMovementSpeedMultiplier();
                 float j = 0.02F;
                 float k = EnchantmentHelper.getDepthStriderLevel(this);
                 if (k > 3.0F) {
@@ -1590,8 +1595,8 @@ public abstract class LivingEntity extends Entity {
                 this.velocityX *= i;
                 this.velocityY *= 0.8F;
                 this.velocityZ *= i;
-                if (!this.isNoGravity()) {
-                    this.velocityY -= 0.02;
+                if (!this.isNoGravity() && !this.isSprinting()) {
+                    this.velocityY -= 0.005;
                 }
 
                 if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + d, this.velocityZ)) {

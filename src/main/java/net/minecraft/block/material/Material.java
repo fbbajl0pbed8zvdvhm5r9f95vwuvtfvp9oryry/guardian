@@ -8,6 +8,13 @@ public final class Material {
     public static final Material PORTAL = new Material.Builder(MapColor.AIR).notBlocksMotion().notTranslucent().notSolid().notMovable().build();
     public static final Material CARPET = new Material.Builder(MapColor.WEB).notBlocksMotion().notTranslucent().notSolid().flammable().build();
     public static final Material PLANT = new Material.Builder(MapColor.FOLIAGE).notBlocksMotion().notTranslucent().notSolid().destroyedWhenMoved().build();
+    public static final Material WATER_PLANT = new Material.Builder(MapColor.WATER)
+        .notBlocksMotion()
+        .notTranslucent()
+        .notSolid()
+        .destroyedWhenMoved()
+        .m_4593648()
+        .build();
     public static final Material REPLACEABLE_PLANT = new Material.Builder(MapColor.FOLIAGE)
         .notBlocksMotion()
         .notTranslucent()
@@ -22,6 +29,15 @@ public final class Material {
         .notSolid()
         .destroyedWhenMoved()
         .replaceable()
+        .m_4593648()
+        .liquid()
+        .build();
+    public static final Material BUBBLE_COLUMN = new Material.Builder(MapColor.WATER)
+        .notBlocksMotion()
+        .notTranslucent()
+        .notSolid()
+        .replaceable()
+        .m_4593648()
         .liquid()
         .build();
     public static final Material LAVA = new Material.Builder(MapColor.LAVA)
@@ -82,9 +98,19 @@ public final class Material {
     private final boolean translucent;
     private final boolean replaceable;
     private final boolean solid;
+    private final boolean f_7589189;
 
     public Material(
-        MapColor mapColor, boolean bl, boolean bl2, boolean bl3, boolean bl4, boolean bl5, boolean bl6, boolean bl7, PistonMoveBehavior pistonMoveBehavior
+        MapColor mapColor,
+        boolean bl,
+        boolean bl2,
+        boolean bl3,
+        boolean bl4,
+        boolean bl5,
+        boolean bl6,
+        boolean bl7,
+        boolean bl8,
+        PistonMoveBehavior pistonMoveBehavior
     ) {
         this.color = mapColor;
         this.liquid = bl;
@@ -94,6 +120,7 @@ public final class Material {
         this.toolNotRequired = bl5;
         this.flammable = bl6;
         this.replaceable = bl7;
+        this.f_7589189 = bl8;
         this.pistonMoveBehavior = pistonMoveBehavior;
     }
 
@@ -115,6 +142,10 @@ public final class Material {
 
     public boolean isReplaceable() {
         return this.replaceable;
+    }
+
+    public boolean m_2730625() {
+        return this.f_7589189;
     }
 
     public boolean isSolidBlocking() {
@@ -143,6 +174,7 @@ public final class Material {
         private boolean solid = true;
         private final MapColor color;
         private boolean translucent = true;
+        private boolean f_7710589;
 
         public Builder(MapColor mapColor) {
             this.color = mapColor;
@@ -183,6 +215,11 @@ public final class Material {
             return this;
         }
 
+        protected Material.Builder m_4593648() {
+            this.f_7710589 = true;
+            return this;
+        }
+
         protected Material.Builder destroyedWhenMoved() {
             this.pistonMoveBehavior = PistonMoveBehavior.DESTROY;
             return this;
@@ -203,6 +240,7 @@ public final class Material {
                 this.toolNotRequired,
                 this.flammable,
                 this.replaceable,
+                this.f_7710589,
                 this.pistonMoveBehavior
             );
         }

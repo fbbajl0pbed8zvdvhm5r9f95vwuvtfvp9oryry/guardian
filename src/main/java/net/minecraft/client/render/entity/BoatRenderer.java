@@ -59,6 +59,11 @@ public class BoatRenderer extends EntityRenderer<BoatEntity> {
             GlStateManager.rotatef(MathHelper.sin(h) * h * i / 10.0F * boatEntity.getDamagedSwingDirection(), 1.0F, 0.0F, 0.0F);
         }
 
+        float j = boatEntity.interpolateBubbleWobble(g);
+        if (!MathHelper.equalsApproximate(j, 0.0F)) {
+            GlStateManager.rotatef(boatEntity.interpolateBubbleWobble(g), 1.0F, 0.0F, 1.0F);
+        }
+
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
     }
 

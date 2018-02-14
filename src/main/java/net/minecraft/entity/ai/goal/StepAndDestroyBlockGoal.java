@@ -1,0 +1,140 @@
+package net.minecraft.entity.ai.goal;
+
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.minecraft.block.Block;
+import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.particle.ItemParticleOptions;
+import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+public class StepAndDestroyBlockGoal extends GoToBlockGoal {
+    private final Block f_2402327;
+    private final MobEntity f_5318116;
+    private int f_0265772;
+
+    public StepAndDestroyBlockGoal(Block block, PathFinderMobEntity pathFinderMobEntity, double d, int i) {
+        super(pathFinderMobEntity, d, 24, i);
+        this.f_2402327 = block;
+        this.f_5318116 = pathFinderMobEntity;
+    }
+
+    @Override
+    public boolean canStart() {
+        if (!this.f_5318116.world.getGameRules().getBoolean("mobGriefing")) {
+            return false;
+        } else {
+            return this.f_5318116.getRandom().nextInt(20) != 0 ? false : super.canStart();
+        }
+    }
+
+    @Override
+    protected int m_6793978(PathFinderMobEntity pathFinderMobEntity) {
+        return 0;
+    }
+
+    @Override
+    public boolean shouldContinue() {
+        return super.shouldContinue();
+    }
+
+    @Override
+    public void stop() {
+        super.stop();
+        this.f_5318116.fallDistance = 1.0F;
+    }
+
+    @Override
+    public void start() {
+        super.start();
+        this.f_0265772 = 0;
+    }
+
+    public void tickStepping(World world, BlockPos blockPos) {
+    }
+
+    public void onDestroyBlock(World world, BlockPos blockPos) {
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        World world = this.f_5318116.world;
+        BlockPos blockPos = new BlockPos(this.f_5318116);
+        BlockPos blockPos2 = this.m_2690577(blockPos, world);
+        Random random = this.f_5318116.getRandom();
+        double d = 0.08;
+        if (this.hasReachedTarget() && blockPos2 != null) {
+            if (this.f_0265772 > 0) {
+                this.f_5318116.velocityY = 0.3;
+                if (!world.isClient) {
+                    ((ServerWorld)world)
+                        .addParticle(
+                            new ItemParticleOptions(ParticleTypes.ITEM, new ItemStack(Items.EGG)),
+                            blockPos2.getX() + 0.5,
+                            blockPos2.getY() + 0.7,
+                            blockPos2.getZ() + 0.5,
+                            3,
+                            (random.nextFloat() - 0.5) * 0.08,
+                            (random.nextFloat() - 0.5) * 0.08,
+                            (random.nextFloat() - 0.5) * 0.08,
+                            0.15F
+                        );
+                }
+            }
+
+            if (this.f_0265772 % 2 == 0) {
+                this.f_5318116.velocityY = -0.3;
+                if (this.f_0265772 % 6 == 0) {
+                    this.tickStepping(world, this.target);
+                }
+            }
+
+            if (this.f_0265772 > 60) {
+                world.removeBlock(blockPos2);
+                if (!world.isClient) {
+                    for (int i = 0; i < 20; i++) {
+                        double e = random.nextGaussian() * 0.02;
+                        double f = random.nextGaussian() * 0.02;
+                        double g = random.nextGaussian() * 0.02;
+                        ((ServerWorld)world)
+                            .addParticle(ParticleTypes.POOF, blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5, 1, e, f, g, 0.15F);
+                    }
+
+                    this.onDestroyBlock(world, this.target);
+                }
+            }
+
+            this.f_0265772++;
+        }
+    }
+
+    @Nullable
+    private BlockPos m_2690577(BlockPos blockPos, World world) {
+        if (world.getBlockState(blockPos).getBlock() == this.f_2402327) {
+            return blockPos;
+        }
+
+        BlockPos[] blockPoss = new BlockPos[]{blockPos.down(), blockPos.west(), blockPos.east(), blockPos.north(), blockPos.south(), blockPos.down().down()};
+
+        for (BlockPos blockPos2 : blockPoss) {
+            if (world.getBlockState(blockPos2).getBlock() == this.f_2402327) {
+                return blockPos2;
+            }
+        }
+
+        return null;
+    }
+
+    @Override
+    protected boolean isValidTarget(World world, BlockPos blockPos) {
+        Block block = world.getBlockState(blockPos).getBlock();
+        return block == this.f_2402327;
+    }
+}
+

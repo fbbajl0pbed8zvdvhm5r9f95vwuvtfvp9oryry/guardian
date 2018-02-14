@@ -19,7 +19,7 @@ import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
 public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfiguration> {
-    private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList();
+    private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.GUARDIAN, 1, 2, 4));
 
     @Override
     protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
@@ -77,10 +77,6 @@ public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfig
     @Override
     public List<Biome.SpawnEntry> getSpawnEntries() {
         return SPAWN_ENTRIES;
-    }
-
-    static {
-        SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.GUARDIAN, 1, 2, 4));
     }
 
     public static class Start extends StructureStart {

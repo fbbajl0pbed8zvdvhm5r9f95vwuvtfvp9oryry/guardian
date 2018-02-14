@@ -11,7 +11,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -566,13 +565,13 @@ public abstract class InventoryMenu {
         return MathHelper.floor(f * 14.0F) + (i > 0 ? 1 : 0);
     }
 
-    protected void updateCraftingMenuSlot(World world, PlayerEntity playerEntity, CraftingInventory craftingInventory, ResultInventory resultInventory) {
+    protected void updateCraftingMenuSlot(World world, PlayerEntity playerEntity, Inventory inventory, ResultInventory resultInventory) {
         if (!world.isClient) {
             ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)playerEntity;
             ItemStack itemStack = ItemStack.EMPTY;
-            Recipe recipe = world.getServer().getCraftingManager().findRecipe(craftingInventory, world);
+            Recipe recipe = world.getServer().getCraftingManager().findRecipe(inventory, world);
             if (resultInventory.shouldCraftRecipe(world, serverPlayerEntity, recipe) && recipe != null) {
-                itemStack = recipe.getResult(craftingInventory);
+                itemStack = recipe.getResult(inventory);
             }
 
             resultInventory.setItem(0, itemStack);

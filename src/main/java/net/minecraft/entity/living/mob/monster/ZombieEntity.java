@@ -19,6 +19,7 @@ import net.minecraft.entity.ai.goal.BreakDoorGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.StepAndDestroyBlockGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
@@ -37,13 +38,16 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
+import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -80,6 +84,7 @@ public class ZombieEntity extends MonsterEntity {
     protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ZombieAttackGoal(this, 1.0, false));
+        this.goalSelector.addGoal(4, new ZombieEntity.DestroyEggGoal(Blocks.TURTLE_EGG, this, 1.0, 3));
         this.goalSelector.addGoal(5, new WanderThroughVillageGoal(this, 1.0));
         this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
@@ -93,6 +98,7 @@ public class ZombieEntity extends MonsterEntity {
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
+        this.targetSelector.addGoal(5, new ActiveTargetGoal<>(this, TurtleEntity.class, 10, true, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER));
     }
 
     @Override
@@ -484,6 +490,27 @@ public class ZombieEntity extends MonsterEntity {
 
         private Data(boolean bl) {
             this.baby = bl;
+        }
+    }
+
+    class DestroyEggGoal extends StepAndDestroyBlockGoal {
+        DestroyEggGoal(Block block, PathFinderMobEntity pathFinderMobEntity, double d, int i) {
+            super(block, pathFinderMobEntity, d, i);
+        }
+
+        @Override
+        public void tickStepping(World world, BlockPos blockPos) {
+            world.playSound(null, blockPos, SoundEvents.ENTITY_ZOMBIE_DESTROY_EGG, SoundCategory.MOBS, 0.5F, 0.9F + ZombieEntity.this.random.nextFloat() * 0.2F);
+        }
+
+        @Override
+        public void onDestroyBlock(World world, BlockPos blockPos) {
+            world.playSound(null, blockPos, SoundEvents.ENTITY_TURTLE_EGG_BREAK, SoundCategory.BLOCKS, 0.7F, 0.9F + world.random.nextFloat() * 0.2F);
+        }
+
+        @Override
+        public double getDesiredDistanceToTarget() {
+            return 1.3;
         }
     }
 }

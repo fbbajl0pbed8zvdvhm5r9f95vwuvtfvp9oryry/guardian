@@ -128,6 +128,7 @@ import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.SpectralArrowEntity;
+import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -353,6 +354,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             entity = new ArrowEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 91) {
             entity = new SpectralArrowEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 94) {
+            entity = new TridentEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 61) {
             entity = new SnowballEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 68) {
@@ -476,7 +479,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             entity.setUuid(addEntityS2CPacket.getUuid());
             this.world.forceEntity(addEntityS2CPacket.getId(), entity);
             if (addEntityS2CPacket.getData() > 0) {
-                if (addEntityS2CPacket.getType() == 60 || addEntityS2CPacket.getType() == 91) {
+                if (addEntityS2CPacket.getType() == 60 || addEntityS2CPacket.getType() == 91 || addEntityS2CPacket.getType() == 94) {
                     Entity entity4 = this.world.getEntity(addEntityS2CPacket.getData() - 1);
                     if (entity4 instanceof LivingEntity && entity instanceof AbstractArrowEntity) {
                         ((AbstractArrowEntity)entity).shooter = entity4;

@@ -59,6 +59,10 @@ public class DamageSource {
         return new ProjectileDamageSource("arrow", abstractArrowEntity, entity).setProjectile();
     }
 
+    public static DamageSource trident(Entity entity, @Nullable Entity entity2) {
+        return new ProjectileDamageSource("trident", entity, entity2).setProjectile();
+    }
+
     public static DamageSource fireball(ProjectileEntity projectileEntity, @Nullable Entity entity) {
         return entity == null
             ? new ProjectileDamageSource("onFire", projectileEntity, projectileEntity).setFire().setProjectile()

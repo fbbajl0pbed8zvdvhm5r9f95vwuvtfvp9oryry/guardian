@@ -27,6 +27,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.C_9103438;
 import net.minecraft.util.datafix.DataFixerUpper;
@@ -130,6 +131,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     @Override
     public void tick() {
         super.tick();
+        boolean bl = this.isNoClip();
         if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
             float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
             this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
@@ -140,7 +142,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
         BlockPos blockPos = new BlockPos(this.blockX, this.blockY, this.blockZ);
         BlockState blockState = this.world.getBlockState(blockPos);
-        if (!blockState.isAir()) {
+        if (!blockState.isAir() && !bl) {
             VoxelShape voxelShape = blockState.getCollisionShape(this.world, blockPos);
             if (!voxelShape.isEmpty()) {
                 for (Box box : voxelShape.getBoundingBoxes()) {
@@ -160,7 +162,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.extinguish();
         }
 
-        if (this.inGround) {
+        if (this.inGround && !bl) {
             if (this.block != blockState && this.world.getCollisions(null, this.getShape().expand(0.05))) {
                 this.inGround = false;
                 this.velocityX = this.velocityX * (this.random.nextFloat() * 0.2F);
@@ -169,10 +171,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 this.inBlockTicks = 0;
                 this.inAirTicks = 0;
             } else {
-                this.inBlockTicks++;
-                if (this.inBlockTicks >= 1200) {
-                    this.remove();
-                }
+                this.age();
             }
 
             this.inGroundTicks++;
@@ -200,7 +199,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 }
             }
 
-            if (hitResult != null) {
+            if (hitResult != null && !bl) {
                 this.onCollision(hitResult);
             }
 
@@ -223,7 +222,12 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.y = this.y + this.velocityY;
             this.z = this.z + this.velocityZ;
             float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
+            if (bl) {
+                this.yaw = (float)(MathHelper.fastAtan2(-this.velocityX, -this.velocityZ) * 180.0F / (float)Math.PI);
+            } else {
+                this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0F / (float)Math.PI);
+            }
+
             this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, g) * 180.0F / (float)Math.PI);
 
             while (this.pitch - this.lastPitch < -180.0F) {
@@ -261,13 +265,13 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                         );
                 }
 
-                h = 0.6F;
+                h = this.getDragInWater();
             }
 
             this.velocityX *= h;
             this.velocityY *= h;
             this.velocityZ *= h;
-            if (!this.isNoGravity()) {
+            if (!this.isNoGravity() && !bl) {
                 this.velocityY -= 0.05F;
             }
 
@@ -300,73 +304,16 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
     }
 
+    protected void age() {
+        this.inBlockTicks++;
+        if (this.inBlockTicks >= 1200) {
+            this.remove();
+        }
+    }
+
     protected void onCollision(HitResult hitResult) {
-        Entity entity = hitResult.entity;
-        if (entity != null) {
-            float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-            int i = MathHelper.ceil(f * this.damage);
-            if (this.isCritical()) {
-                i += this.random.nextInt(i / 2 + 2);
-            }
-
-            DamageSource damageSource;
-            if (this.shooter == null) {
-                damageSource = DamageSource.arrow(this, this);
-            } else {
-                damageSource = DamageSource.arrow(this, this.shooter);
-            }
-
-            if (this.isOnFire() && !(entity instanceof EndermanEntity)) {
-                entity.setOnFireFor(5);
-            }
-
-            if (entity.takeDamage(damageSource, i)) {
-                if (entity instanceof LivingEntity) {
-                    LivingEntity livingEntity = (LivingEntity)entity;
-                    if (!this.world.isClient) {
-                        livingEntity.setStuckArrows(livingEntity.getStuckArrows() + 1);
-                    }
-
-                    if (this.punchLevel > 0) {
-                        float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                        if (g > 0.0F) {
-                            livingEntity.addVelocity(this.velocityX * this.punchLevel * 0.6F / g, 0.1, this.velocityZ * this.punchLevel * 0.6F / g);
-                        }
-                    }
-
-                    if (this.shooter instanceof LivingEntity) {
-                        EnchantmentHelper.applyProtectionWildcard(livingEntity, this.shooter);
-                        EnchantmentHelper.applyDamageWildcard((LivingEntity)this.shooter, livingEntity);
-                    }
-
-                    this.onHit(livingEntity);
-                    if (this.shooter != null
-                        && livingEntity != this.shooter
-                        && livingEntity instanceof PlayerEntity
-                        && this.shooter instanceof ServerPlayerEntity) {
-                        ((ServerPlayerEntity)this.shooter).networkHandler.sendPacket(new GameEventS2CPacket(6, 0.0F));
-                    }
-                }
-
-                this.playSound(SoundEvents.ENTITY_ARROW_HIT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
-                if (!(entity instanceof EndermanEntity)) {
-                    this.remove();
-                }
-            } else {
-                this.velocityX *= -0.1F;
-                this.velocityY *= -0.1F;
-                this.velocityZ *= -0.1F;
-                this.yaw += 180.0F;
-                this.lastYaw += 180.0F;
-                this.inAirTicks = 0;
-                if (!this.world.isClient && this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ < 0.001F) {
-                    if (this.pickup == AbstractArrowEntity.Pickup.ALLOWED) {
-                        this.dropItem(this.asItemStack(), 0.1F);
-                    }
-
-                    this.remove();
-                }
-            }
+        if (hitResult.entity != null) {
+            this.onEntityHit(hitResult);
         } else {
             BlockPos blockPos = hitResult.getPos();
             this.blockX = blockPos.getX();
@@ -377,11 +324,11 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
             this.velocityX = (float)(hitResult.facePos.x - this.x);
             this.velocityY = (float)(hitResult.facePos.y - this.y);
             this.velocityZ = (float)(hitResult.facePos.z - this.z);
-            float h = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-            this.x = this.x - this.velocityX / h * 0.05F;
-            this.y = this.y - this.velocityY / h * 0.05F;
-            this.z = this.z - this.velocityZ / h * 0.05F;
-            this.playSound(SoundEvents.ENTITY_ARROW_HIT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+            float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ) * 20.0F;
+            this.x = this.x - this.velocityX / f;
+            this.y = this.y - this.velocityY / f;
+            this.z = this.z - this.velocityZ / f;
+            this.playSound(this.getHitSound(), 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
             this.inGround = true;
             this.shake = 7;
             this.setCritical(false);
@@ -389,6 +336,75 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 this.block.onEntityCollision(this.world, blockPos, this);
             }
         }
+    }
+
+    protected void onEntityHit(HitResult hitResult) {
+        Entity entity = hitResult.entity;
+        float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+        int i = MathHelper.ceil(f * this.damage);
+        if (this.isCritical()) {
+            i += this.random.nextInt(i / 2 + 2);
+        }
+
+        DamageSource damageSource;
+        if (this.shooter == null) {
+            damageSource = DamageSource.arrow(this, this);
+        } else {
+            damageSource = DamageSource.arrow(this, this.shooter);
+        }
+
+        if (this.isOnFire() && !(entity instanceof EndermanEntity)) {
+            entity.setOnFireFor(5);
+        }
+
+        if (entity.takeDamage(damageSource, i)) {
+            if (entity instanceof LivingEntity) {
+                LivingEntity livingEntity = (LivingEntity)entity;
+                if (!this.world.isClient) {
+                    livingEntity.setStuckArrows(livingEntity.getStuckArrows() + 1);
+                }
+
+                if (this.punchLevel > 0) {
+                    float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                    if (g > 0.0F) {
+                        livingEntity.addVelocity(this.velocityX * this.punchLevel * 0.6F / g, 0.1, this.velocityZ * this.punchLevel * 0.6F / g);
+                    }
+                }
+
+                if (this.shooter instanceof LivingEntity) {
+                    EnchantmentHelper.applyProtectionWildcard(livingEntity, this.shooter);
+                    EnchantmentHelper.applyDamageWildcard((LivingEntity)this.shooter, livingEntity);
+                }
+
+                this.onHit(livingEntity);
+                if (this.shooter != null && livingEntity != this.shooter && livingEntity instanceof PlayerEntity && this.shooter instanceof ServerPlayerEntity) {
+                    ((ServerPlayerEntity)this.shooter).networkHandler.sendPacket(new GameEventS2CPacket(6, 0.0F));
+                }
+            }
+
+            this.playSound(SoundEvents.ENTITY_ARROW_HIT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+            if (!(entity instanceof EndermanEntity)) {
+                this.remove();
+            }
+        } else {
+            this.velocityX *= -0.1F;
+            this.velocityY *= -0.1F;
+            this.velocityZ *= -0.1F;
+            this.yaw += 180.0F;
+            this.lastYaw += 180.0F;
+            this.inAirTicks = 0;
+            if (!this.world.isClient && this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ < 0.001F) {
+                if (this.pickup == AbstractArrowEntity.Pickup.ALLOWED) {
+                    this.dropItem(this.asItemStack(), 0.1F);
+                }
+
+                this.remove();
+            }
+        }
+    }
+
+    protected SoundEvent getHitSound() {
+        return SoundEvents.ENTITY_ARROW_HIT;
     }
 
     @Override
@@ -476,9 +492,10 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
     @Override
     public void onPlayerCollision(PlayerEntity playerEntity) {
-        if (!this.world.isClient && this.inGround && this.shake <= 0) {
+        if (!this.world.isClient && (this.inGround || this.isNoClip()) && this.shake <= 0) {
             boolean bl = this.pickup == AbstractArrowEntity.Pickup.ALLOWED
-                || this.pickup == AbstractArrowEntity.Pickup.CREATIVE_ONLY && playerEntity.abilities.creativeMode;
+                || this.pickup == AbstractArrowEntity.Pickup.CREATIVE_ONLY && playerEntity.abilities.creativeMode
+                || this.isNoClip() && this.shooter == playerEntity;
             if (this.pickup == AbstractArrowEntity.Pickup.ALLOWED && !playerEntity.inventory.addItem(this.asItemStack())) {
                 bl = false;
             }
@@ -520,11 +537,15 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     }
 
     public void setCritical(boolean bl) {
+        this.setCritical(1, bl);
+    }
+
+    private void setCritical(int i, boolean bl) {
         byte b = this.syncedData.get(PROJECTILE_FLAGS);
         if (bl) {
-            this.syncedData.set(PROJECTILE_FLAGS, (byte)(b | 1));
+            this.syncedData.set(PROJECTILE_FLAGS, (byte)(b | i));
         } else {
-            this.syncedData.set(PROJECTILE_FLAGS, (byte)(b & -2));
+            this.syncedData.set(PROJECTILE_FLAGS, (byte)(b & ~i));
         }
     }
 
@@ -548,6 +569,19 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         if (EnchantmentHelper.getLevel(Enchantments.FLAME, livingEntity) > 0) {
             this.setOnFireFor(100);
         }
+    }
+
+    protected float getDragInWater() {
+        return 0.6F;
+    }
+
+    public void setNoClip(boolean bl) {
+        this.noClip = bl;
+        this.setCritical(2, bl);
+    }
+
+    public boolean isNoClip() {
+        return !this.world.isClient ? this.noClip : (this.syncedData.get(PROJECTILE_FLAGS) & 2) != 0;
     }
 
     public enum Pickup {

@@ -91,6 +91,8 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
                         armPose = HumanoidModel.ArmPose.BLOCK;
                     } else if (useAction == UseAction.BOW) {
                         armPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
+                    } else if (useAction == UseAction.SPEAR) {
+                        armPose = HumanoidModel.ArmPose.THROW_SPEAR;
                     }
                 }
             }
@@ -101,6 +103,8 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
                     UseAction useAction2 = itemStack2.getUseAction();
                     if (useAction2 == UseAction.BLOCK) {
                         armPose2 = HumanoidModel.ArmPose.BLOCK;
+                    } else if (useAction2 == UseAction.SPEAR) {
+                        armPose2 = HumanoidModel.ArmPose.THROW_SPEAR;
                     }
                 }
             }
@@ -203,6 +207,10 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
                 double l = clientPlayerEntity.velocityX * vec3d.z - clientPlayerEntity.velocityZ * vec3d.x;
                 GlStateManager.rotatef((float)(Math.signum(l) * Math.acos(k)) * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
             }
+        } else if (clientPlayerEntity.isSwimming()) {
+            super.applyRotation(clientPlayerEntity, f, g, h);
+            GlStateManager.rotatef(-90.0F - clientPlayerEntity.pitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.translatef(0.0F, -1.0F, 0.5F);
         } else {
             super.applyRotation(clientPlayerEntity, f, g, h);
         }

@@ -12,7 +12,7 @@ public class PathFinder {
     private final BinaryHeap heap = new BinaryHeap();
     private final Set<PathNode> nodes = Sets.newHashSet();
     private final PathNode[] neighbors = new PathNode[32];
-    private final NodeEvaluator nodeEvaluator;
+    private NodeEvaluator nodeEvaluator;
 
     public PathFinder(NodeEvaluator nodeEvaluator) {
         this.nodeEvaluator = nodeEvaluator;

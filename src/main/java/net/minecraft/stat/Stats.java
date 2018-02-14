@@ -21,6 +21,7 @@ public class Stats {
     public static final Identifier GAMES_LEFT = register("leave_game", StatFormatter.DEFAULT);
     public static final Identifier MINUTES_PLAYED = register("play_one_minute", StatFormatter.TIME);
     public static final Identifier TIME_SINCE_DEATH = register("time_since_death", StatFormatter.TIME);
+    public static final Identifier TIME_SINCE_REST = register("time_since_sleep", StatFormatter.TIME);
     public static final Identifier SNEAK_TIME = register("sneak_time", StatFormatter.TIME);
     public static final Identifier CM_WALKED = register("walk_one_cm", StatFormatter.DISTANCE);
     public static final Identifier CROUCH_ONE_CM = register("crouch_one_cm", StatFormatter.DISTANCE);

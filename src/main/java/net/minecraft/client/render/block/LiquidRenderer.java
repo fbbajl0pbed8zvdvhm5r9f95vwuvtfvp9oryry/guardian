@@ -13,6 +13,7 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.world.color.BlockColors;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -74,6 +75,10 @@ public class LiquidRenderer {
         double r = blockPos.getZ();
         float s = 0.001F;
         if (bl2) {
+            if (BlockTags.f_5394487.contains(blockLightView.getBlockState(blockPos.up()).getBlock())) {
+                return false;
+            }
+
             bl4 = true;
             float t = LiquidBlock.getFlowAngle(blockLightView, blockPos, material, blockState);
             TextureAtlasSprite textureAtlasSprite = t > -999.0F ? textureAtlasSprites[1] : textureAtlasSprites[0];
@@ -131,6 +136,10 @@ public class LiquidRenderer {
         }
 
         if (bl3) {
+            if (BlockTags.f_5394487.contains(blockLightView.getBlockState(blockPos.down()).getBlock())) {
+                return false;
+            }
+
             float tb = textureAtlasSprites[0].getUMin();
             float ub = textureAtlasSprites[0].getUMax();
             float vb = textureAtlasSprites[0].getVMin();
@@ -170,6 +179,10 @@ public class LiquidRenderer {
                 Block block = blockLightView.getBlockState(blockPos2).getBlock();
                 if (block == Blocks.GLASS || block instanceof StainedGlassBlock) {
                     textureAtlasSprite2 = this.waterOverlay;
+                }
+
+                if (BlockTags.f_5394487.contains(block)) {
+                    return false;
                 }
             }
 

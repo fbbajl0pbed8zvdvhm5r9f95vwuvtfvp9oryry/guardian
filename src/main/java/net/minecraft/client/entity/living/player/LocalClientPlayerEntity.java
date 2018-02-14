@@ -712,7 +712,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.pushAwayFrom(this.x + this.width * 0.35, box.minY + 0.5, this.z - this.width * 0.35);
         this.pushAwayFrom(this.x + this.width * 0.35, box.minY + 0.5, this.z + this.width * 0.35);
         boolean bl5 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
-        if (this.onGround
+        if ((this.onGround || this.isInWater())
             && !bl2
             && !bl3
             && this.input.movementForward >= 0.8F
@@ -736,8 +736,16 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.setSprinting(true);
         }
 
-        if (this.isSprinting() && (this.input.movementForward < 0.8F || this.collidingHorizontally || !bl5)) {
-            this.setSprinting(false);
+        if (this.isSprinting()) {
+            boolean bl6 = this.input.movementForward < 0.8F || !bl5;
+            boolean bl7 = bl6 || this.collidingHorizontally;
+            if (this.isSwimming()) {
+                if (!this.onGround && !this.input.sneaking && bl6 || !this.isInWater()) {
+                    this.setSprinting(false);
+                }
+            } else if (this.onGround && bl7) {
+                this.setSprinting(false);
+            }
         }
 
         if (this.abilities.canFly) {
@@ -765,6 +773,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
 
         this.falling = this.isFallFlying();
+        if (this.isInWater() && this.input.sneaking) {
+            this.knockDownwards();
+        }
+
         if (this.abilities.flying && this.isCamera()) {
             if (this.input.sneaking) {
                 this.input.movementSideways = (float)(this.input.movementSideways / 0.3);

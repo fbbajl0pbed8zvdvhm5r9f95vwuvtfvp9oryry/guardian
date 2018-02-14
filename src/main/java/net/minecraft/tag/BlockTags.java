@@ -20,9 +20,18 @@ public class BlockTags {
     public static final Tag<Block> DOORS = register("doors");
     public static final Tag<Block> SAPLINGS = register("saplings");
     public static final Tag<Block> LOGS = register("logs");
+    public static final Tag<Block> DARK_OAK_LOGS = register("dark_oak_logs");
+    public static final Tag<Block> OAK_LOGS = register("oak_logs");
+    public static final Tag<Block> BIRCH_LOGS = register("birch_logs");
+    public static final Tag<Block> ACACIA_LOGS = register("acacia_logs");
+    public static final Tag<Block> JUNGLE_LOGS = register("jungle_logs");
+    public static final Tag<Block> SPRUCE_LOGS = register("spruce_logs");
     public static final Tag<Block> ANVIL = register("anvil");
     public static final Tag<Block> ENDERMAN_HOLDABLE = register("enderman_holdable");
     public static final Tag<Block> BANNERS = register("banners");
+    public static final Tag<Block> STAIRS = register("stairs");
+    public static final Tag<Block> SLABS = register("slabs");
+    public static final Tag<Block> f_5394487 = register("water_hacked");
     public static final Tag<Block> FLOWER_POTS = register("flower_pots");
 
     public static void reset(TagCollection<Block> tagCollection) {

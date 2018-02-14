@@ -19,6 +19,7 @@ public class FoodItem extends Item {
     private final float saturation;
     private final boolean canBeCooked;
     private boolean alwaysEdible;
+    private boolean large;
     private StatusEffectInstance effect;
     private float effectChance;
 
@@ -63,7 +64,7 @@ public class FoodItem extends Item {
 
     @Override
     public int getUseDuration(ItemStack itemStack) {
-        return 32;
+        return this.large ? 16 : 32;
     }
 
     @Override
@@ -102,6 +103,11 @@ public class FoodItem extends Item {
 
     public FoodItem setAlwaysEdible() {
         this.alwaysEdible = true;
+        return this;
+    }
+
+    public FoodItem setLarge() {
+        this.large = true;
         return this;
     }
 }

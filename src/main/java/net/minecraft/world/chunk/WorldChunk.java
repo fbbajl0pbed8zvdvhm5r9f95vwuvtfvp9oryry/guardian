@@ -5,6 +5,7 @@ import com.google.common.collect.Queues;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -129,6 +130,12 @@ public class WorldChunk implements ChunkAccess {
         this.setStatus(ChunkStatus.FULL_CHUNK);
     }
 
+    public Set<BlockPos> getBlockEntityPositions() {
+        Set<BlockPos> set = new HashSet<>(this.pendingBlockEntities.keySet());
+        set.addAll(this.blockEntities.keySet());
+        return set;
+    }
+
     public boolean isAt(int i, int j) {
         return i == this.chunkX && j == this.chunkZ;
     }
@@ -160,14 +167,6 @@ public class WorldChunk implements ChunkAccess {
     @Override
     public WorldChunkSection[] getSections() {
         return this.sections;
-    }
-
-    @Environment(EnvType.CLIENT)
-    protected void populateHeightMapOnly() {
-        int i = this.getHighestSectionOffset();
-        this.heightMaps.get(HeightMap.Type.LIGHT).populate(i + 16);
-        this.heightMaps.get(HeightMap.Type.RAIN).populate(i + 16);
-        this.dirty = true;
     }
 
     public void populateHeightMap() {
@@ -205,6 +204,14 @@ public class WorldChunk implements ChunkAccess {
             }
         }
 
+        this.dirty = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected void populateHeightMapOnly() {
+        int i = this.getHighestSectionOffset();
+        this.heightMaps.get(HeightMap.Type.LIGHT).populate(i + 16);
+        this.heightMaps.get(HeightMap.Type.RAIN).populate(i + 16);
         this.dirty = true;
     }
 
@@ -789,6 +796,12 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
+    public Biome getBiome(BlockPos blockPos) {
+        int i = blockPos.getX() & 15;
+        int j = blockPos.getZ() & 15;
+        return this.biomes[j << 4 | i];
+    }
+
     @Environment(EnvType.CLIENT)
     public void update(PacketByteBuf packetByteBuf, int i, boolean bl) {
         boolean bl2 = this.world.dimension.hasSkyLight();
@@ -832,20 +845,9 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
-    public Biome getBiome(BlockPos blockPos) {
-        int i = blockPos.getX() & 15;
-        int j = blockPos.getZ() & 15;
-        return this.biomes[j << 4 | i];
-    }
-
     @Override
     public Biome[] getBiomes() {
         return this.biomes;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void resetBorderLightChecks() {
-        this.nextBorderLightCheck = 0;
     }
 
     public void checkBorderLight() {
@@ -880,17 +882,22 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void resetBorderLightChecks() {
+        this.nextBorderLightCheck = 0;
+    }
+
     public boolean isLoaded() {
         return this.loaded;
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 
     @Environment(EnvType.CLIENT)
     public void setLoaded(boolean bl) {
         this.loaded = bl;
-    }
-
-    public World getWorld() {
-        return this.world;
     }
 
     public Set<HeightMap.Type> getHeightMapTypes() {
@@ -907,6 +914,11 @@ public class WorldChunk implements ChunkAccess {
 
     public TypeInstanceMultiMap<Entity>[] getEntities() {
         return this.entities;
+    }
+
+    @Override
+    public NbtCompound getPendingBlockEntity(BlockPos blockPos) {
+        return this.pendingBlockEntities.get(blockPos);
     }
 
     @Override

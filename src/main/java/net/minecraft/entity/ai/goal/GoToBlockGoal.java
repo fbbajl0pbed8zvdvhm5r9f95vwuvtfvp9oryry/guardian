@@ -6,18 +6,26 @@ import net.minecraft.world.World;
 
 public abstract class GoToBlockGoal extends Goal {
     private final PathFinderMobEntity entity;
-    private final double speed;
+    public double speed;
     protected int cooldown;
-    private int activeTicks;
+    protected int activeTicks;
     private int maxActiveTicks;
     protected BlockPos target = BlockPos.ORIGIN;
     private boolean reachedTarget;
+    private final int f_0269634;
     private final int range;
+    public int lowestY;
 
     public GoToBlockGoal(PathFinderMobEntity pathFinderMobEntity, double d, int i) {
+        this(pathFinderMobEntity, d, i, 1);
+    }
+
+    public GoToBlockGoal(PathFinderMobEntity pathFinderMobEntity, double d, int i, int j) {
         this.entity = pathFinderMobEntity;
         this.speed = d;
-        this.range = i;
+        this.f_0269634 = i;
+        this.lowestY = 0;
+        this.range = j;
         this.setControls(5);
     }
 
@@ -27,9 +35,13 @@ public abstract class GoToBlockGoal extends Goal {
             this.cooldown--;
             return false;
         } else {
-            this.cooldown = 200 + this.entity.getRandom().nextInt(200);
+            this.cooldown = this.m_6793978(this.entity);
             return this.findNearestBlock();
         }
+    }
+
+    protected int m_6793978(PathFinderMobEntity pathFinderMobEntity) {
+        return 200 + pathFinderMobEntity.getRandom().nextInt(200);
     }
 
     @Override
@@ -44,13 +56,17 @@ public abstract class GoToBlockGoal extends Goal {
         this.maxActiveTicks = this.entity.getRandom().nextInt(this.entity.getRandom().nextInt(1200) + 1200) + 1200;
     }
 
+    public double getDesiredDistanceToTarget() {
+        return 1.0;
+    }
+
     @Override
     public void tick() {
-        if (this.entity.getSquaredDistanceToCenter(this.target.up()) > 1.0) {
+        if (this.entity.getSquaredDistanceToCenter(this.target.up()) > this.getDesiredDistanceToTarget()) {
             this.reachedTarget = false;
             this.activeTicks++;
-            if (this.activeTicks % 40 == 0) {
-                this.entity.getNavigation().moveTo(this.target.getX() + 0.5, this.target.getY() + 1, this.target.getZ() + 0.5, this.speed);
+            if (this.shouldResetPath()) {
+                this.entity.getNavigation().moveTo(this.target.getX() + 0.5, this.target.getY() + this.m_3364102(), this.target.getZ() + 0.5, this.speed);
             }
         } else {
             this.reachedTarget = true;
@@ -58,16 +74,24 @@ public abstract class GoToBlockGoal extends Goal {
         }
     }
 
+    public boolean shouldResetPath() {
+        return this.activeTicks % 40 == 0;
+    }
+
+    public int m_3364102() {
+        return 1;
+    }
+
     protected boolean hasReachedTarget() {
         return this.reachedTarget;
     }
 
     private boolean findNearestBlock() {
-        int i = this.range;
-        int j = 1;
+        int i = this.f_0269634;
+        int j = this.range;
         BlockPos blockPos = new BlockPos(this.entity);
 
-        for (int k = 0; k <= 1; k = k > 0 ? -k : 1 - k) {
+        for (int k = this.lowestY; k <= j; k = k > 0 ? -k : 1 - k) {
             for (int l = 0; l < i; l++) {
                 for (int m = 0; m <= l; m = m > 0 ? -m : 1 - m) {
                     for (int n = m < l && m > -l ? l : 0; n <= l; n = n > 0 ? -n : 1 - n) {

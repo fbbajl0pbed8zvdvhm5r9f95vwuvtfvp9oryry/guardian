@@ -11,7 +11,7 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 
 public class WithHutStructure extends TempleFeature<MansionConfiguration> {
-    private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList();
+    private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.WITCH, 1, 1, 1));
 
     @Override
     protected String getName() {
@@ -52,10 +52,6 @@ public class WithHutStructure extends TempleFeature<MansionConfiguration> {
     @Override
     protected String m_9759413() {
         return "Temple";
-    }
-
-    static {
-        SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.WITCH, 1, 1, 1));
     }
 
     public static class Start extends StructureStart {

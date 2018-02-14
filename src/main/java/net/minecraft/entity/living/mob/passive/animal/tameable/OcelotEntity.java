@@ -30,6 +30,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
+import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -74,6 +75,7 @@ public class OcelotEntity extends TameableEntity {
         this.goalSelector.addGoal(10, new WaterAvoidingWanderAroundGoal(this, 0.8, 1.0000001E-5F));
         this.goalSelector.addGoal(11, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
         this.targetSelector.addGoal(1, new UntamedActiveTargetGoal<>(this, ChickenEntity.class, false, null));
+        this.targetSelector.addGoal(1, new UntamedActiveTargetGoal<>(this, TurtleEntity.class, false, TurtleEntity.BABY_TURTLE_ON_LAND_FILTER));
     }
 
     @Override

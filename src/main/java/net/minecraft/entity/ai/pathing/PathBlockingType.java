@@ -8,6 +8,7 @@ public enum PathBlockingType {
     FENCE(-1.0F),
     LAVA(-1.0F),
     WATER(8.0F),
+    WATER_BORDER(8.0F),
     RAIL(0.0F),
     DANGER_FIRE(8.0F),
     DAMAGE_FIRE(16.0F),

@@ -119,6 +119,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
     private float f_4946255;
     private float f_5994906;
     private PostChain shaderEffect;
+    private float f_4943100;
+    private float f_7482934;
     private static final Identifier[] SHADERS = new Identifier[]{
         new Identifier("shaders/post/notch.json"),
         new Identifier("shaders/post/fxaa.json"),
@@ -259,6 +261,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             this.minecraft.setCamera(this.minecraft.player);
         }
 
+        this.f_7482934 = this.f_4943100;
+        this.f_4943100 = this.f_4943100 + (this.minecraft.getCamera().getEyeHeight() - this.f_4943100) * 0.5F;
         float f = this.minecraft.world.getBrightness(new BlockPos(this.minecraft.getCamera()));
         float g = this.minecraft.options.viewDistance / 32.0F;
         float h = f * (1.0F - g) + g;
@@ -419,7 +423,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         }
 
         BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
-        if (blockState.getMaterial() == Material.WATER) {
+        if (blockState.getMaterial().m_2730625()) {
             d = d * 60.0 / 70.0;
         }
 
@@ -464,9 +468,9 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
     private void transformCamera(float f) {
         Entity entity = this.minecraft.getCamera();
-        float g = entity.getEyeHeight();
+        float g = this.f_7482934 + (this.f_4943100 - this.f_7482934) * f;
         double d = entity.lastX + (entity.x - entity.lastX) * f;
-        double e = entity.lastY + (entity.y - entity.lastY) * f + g;
+        double e = entity.lastY + (entity.y - entity.lastY) * f + entity.getEyeHeight();
         double h = entity.lastZ + (entity.z - entity.lastZ) * f;
         if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
             g = (float)(g + 1.0);
@@ -1452,7 +1456,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             this.fogRed = (float)vec3d4.x;
             this.fogGreen = (float)vec3d4.y;
             this.fogBlue = (float)vec3d4.z;
-        } else if (blockState.getMaterial() == Material.WATER) {
+        } else if (blockState.getMaterial().m_2730625()) {
             float q = 0.0F;
             if (entity instanceof LivingEntity) {
                 q = EnchantmentHelper.getRespirationLevel((LivingEntity)entity) * 0.2F;
@@ -1549,13 +1553,13 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         } else if (this.thiccFog) {
             GlStateManager.fogMode(GlStateManager.FogMode.EXP);
             GlStateManager.fogDensity(0.1F);
-        } else if (blockState.getMaterial() == Material.WATER) {
-            GlStateManager.fogMode(GlStateManager.FogMode.EXP);
+        } else if (blockState.getMaterial().m_2730625()) {
+            GlStateManager.fogMode(GlStateManager.FogMode.EXP2);
             if (entity instanceof LivingEntity) {
                 if (((LivingEntity)entity).hasStatusEffect(StatusEffects.WATER_BREATHING)) {
                     GlStateManager.fogDensity(0.01F);
                 } else {
-                    GlStateManager.fogDensity(0.1F - EnchantmentHelper.getRespirationLevel((LivingEntity)entity) * 0.03F);
+                    GlStateManager.fogDensity(0.05F - EnchantmentHelper.getRespirationLevel((LivingEntity)entity) / 75);
                 }
             } else {
                 GlStateManager.fogDensity(0.1F);

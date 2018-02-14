@@ -8,7 +8,6 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.BushConfiguration;
 import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.LakeConfiguration;
 import net.minecraft.world.gen.feature.LiquidFallConfiguration;
 import net.minecraft.world.gen.feature.LiquidPocketConfiguration;
 import net.minecraft.world.gen.feature.VeinConfiguration;
@@ -17,7 +16,6 @@ import net.minecraft.world.gen.feature.decorator.ChanceRangeDecoratorConfigurati
 import net.minecraft.world.gen.feature.decorator.CountDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.CountRangeDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
-import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
 import net.minecraft.world.gen.structure.FortressConfiguration;
 
 public final class HellBiome extends Biome {
@@ -32,10 +30,6 @@ public final class HellBiome extends Biome {
         this.waterFogColor = 16777215;
         this.addStructure(Feature.FORTRESS, new FortressConfiguration());
         this.addCarver(NETHER_CAVE);
-        this.addFeature(
-            GenerationStep.LOCAL_MODIFICATIONS,
-            configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.LAVA), LAVA_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(80))
-        );
         this.addFeature(
             GenerationStep.VEGETAL_DECORATION,
             configureFeature(

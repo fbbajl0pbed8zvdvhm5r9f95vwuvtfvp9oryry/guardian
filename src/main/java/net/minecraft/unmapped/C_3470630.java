@@ -1,0 +1,79 @@
+package net.minecraft.unmapped;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.math.MathHelper;
+
+@Environment(EnvType.CLIENT)
+public class C_3470630 extends Model {
+    private final ModelPart f_9764906;
+    private final ModelPart f_5857534;
+    private final ModelPart f_4227500;
+    private final ModelPart f_4636898;
+    private final ModelPart f_2835872;
+    private final ModelPart f_9285638;
+    private final ModelPart f_1653333;
+
+    public C_3470630() {
+        this.textureWidth = 64;
+        this.textureHeight = 64;
+        this.f_9764906 = new ModelPart(this, 0, 25);
+        this.f_9764906.addBox(-2.0F, -2.0F, -8.0F, 4, 3, 16);
+        this.f_1653333 = new ModelPart(this, 27, 12);
+        this.f_1653333.addBox(-1.5F, 0.0F, 0.0F, 3, 2, 8);
+        this.f_1653333.setPos(0.0F, -2.0F, 8.0F);
+        this.f_9764906.addChild(this.f_1653333);
+        this.f_5857534 = new ModelPart(this, 0, 0);
+        this.f_5857534.addBox(0.0F, 0.0F, 0.0F, 6, 2, 10);
+        this.f_5857534.setPos(2.0F, -2.0F, -8.0F);
+        this.f_4227500 = new ModelPart(this, 0, 13);
+        this.f_4227500.addBox(0.0F, 0.0F, 0.0F, 8, 1, 10);
+        this.f_4227500.setPos(6.0F, 0.0F, 0.0F);
+        this.f_5857534.addChild(this.f_4227500);
+        this.f_4636898 = new ModelPart(this, 0, 0);
+        this.f_4636898.flipped = true;
+        this.f_4636898.addBox(-6.0F, 0.0F, 0.0F, 6, 2, 10);
+        this.f_4636898.setPos(-2.0F, -2.0F, -8.0F);
+        this.f_2835872 = new ModelPart(this, 0, 13);
+        this.f_2835872.flipped = true;
+        this.f_2835872.addBox(-8.0F, 0.0F, 0.0F, 8, 1, 10);
+        this.f_2835872.setPos(-6.0F, 0.0F, 0.0F);
+        this.f_4636898.addChild(this.f_2835872);
+        this.f_5857534.rotationZ = 0.1F;
+        this.f_4227500.rotationZ = 0.1F;
+        this.f_4636898.rotationZ = -0.1F;
+        this.f_2835872.rotationZ = -0.1F;
+        this.f_9764906.rotationX = -0.1F;
+        this.f_9285638 = new ModelPart(this, 23, 0);
+        this.f_9285638.addBox(-4.0F, -2.0F, -5.0F, 8, 4, 5);
+        this.f_9285638.setPos(0.0F, -1.0F, -7.0F);
+        this.f_9285638.rotationX = 0.2F;
+        this.f_9764906.addChild(this.f_9285638);
+        this.f_9764906.addChild(this.f_5857534);
+        this.f_9764906.addChild(this.f_4636898);
+    }
+
+    public int m_2825010() {
+        return 61;
+    }
+
+    @Override
+    public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        this.f_9764906.render(k);
+    }
+
+    @Override
+    public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        float l = h * 0.13F;
+        float m = 1.0F;
+        this.f_5857534.rotationZ = (1.0F + MathHelper.cos(l) * 1.0F) * (float) (Math.PI / 180.0);
+        this.f_4227500.rotationZ = (1.0F + MathHelper.cos(l) * 1.0F) * (float) (Math.PI / 180.0);
+        this.f_4636898.rotationZ = -this.f_5857534.rotationZ;
+        this.f_2835872.rotationZ = -this.f_4227500.rotationZ;
+        this.f_1653333.rotationX = -(5.0F + MathHelper.cos(l * 2.0F) * 5.0F) * (float) (Math.PI / 180.0);
+    }
+}
+

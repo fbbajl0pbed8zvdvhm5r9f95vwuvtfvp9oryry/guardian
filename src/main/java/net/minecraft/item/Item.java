@@ -350,6 +350,12 @@ public class Item implements ItemLike {
         register(Blocks.JUNGLE_LOG, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.ACACIA_LOG, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.DARK_OAK_LOG, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_OAK_LOG, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_SPRUCE_LOG, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_BIRCH_LOG, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_JUNGLE_LOG, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_ACACIA_LOG, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_DARK_OAK_LOG, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.OAK_WOOD, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.SPRUCE_WOOD, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.BIRCH_WOOD, CreativeModeTab.BUILDING_BLOCKS);
@@ -379,6 +385,7 @@ public class Item implements ItemLike {
         register(Blocks.GRASS, CreativeModeTab.DECORATIONS);
         register(Blocks.FERN, CreativeModeTab.DECORATIONS);
         register(Blocks.DEADBUSH, CreativeModeTab.DECORATIONS);
+        register(Blocks.SEA_GRASS, CreativeModeTab.DECORATIONS);
         register(Blocks.PISTON, CreativeModeTab.REDSTONE);
         register(Blocks.WHITE_WOOL, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.ORANGE_WOOL, CreativeModeTab.BUILDING_BLOCKS);
@@ -426,6 +433,9 @@ public class Item implements ItemLike {
         register(Blocks.QUARTZ_SLAB, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.RED_SANDSTONE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.PURPUR_SLAB, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.PRISMARINE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.PRISMARINE_BRICK_SLAB, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.DARK_PRISMARINE_SLAB, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.SMOOTH_QUARTZ, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.SMOOTH_RED_SANDSTONE, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.SMOOTH_SANDSTONE, CreativeModeTab.BUILDING_BLOCKS);
@@ -641,6 +651,9 @@ public class Item implements ItemLike {
         register(Blocks.PRISMARINE, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.PRISMARINE_BRICKS, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.DARK_PRISMARINE, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.PRISMARINE_STAIRS, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.PRISMARINE_BRICK_STAIRS, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.DARK_PRISMARINE_STAIRS, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.SEA_LANTERN, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.RED_SANDSTONE, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.CHISELED_RED_SANDSTONE, CreativeModeTab.BUILDING_BLOCKS);
@@ -718,6 +731,7 @@ public class Item implements ItemLike {
         register(Blocks.GREEN_CONCRETE_POWDER, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.RED_CONCRETE_POWDER, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.BLACK_CONCRETE_POWDER, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.TURTLE_EGG, CreativeModeTab.MISC);
         register(new DoubleBlockItem(Blocks.IRON_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.WOODEN_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.SPRUCE_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
@@ -728,6 +742,8 @@ public class Item implements ItemLike {
         register(Blocks.REPEATER, CreativeModeTab.REDSTONE);
         register(Blocks.COMPARATOR, CreativeModeTab.REDSTONE);
         register(new ShulkerBoxItem(Blocks.STRUCTURE_BLOCK, new Item.Properties()));
+        register("turtle_helmet", new ArmorItem(BuiltInArmorTiers.TURTLE, EquipmentSlot.HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT)));
+        register("turtle_shell_piece", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("iron_shovel", new ShovelItem(BuiltInTiers.IRON, 1.5F, -3.0F, new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS)));
         register("iron_pickaxe", new PickaxeItem(BuiltInTiers.IRON, 1, -2.8F, new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS)));
         register("iron_axe", new AxeItem(BuiltInTiers.IRON, 6.0F, -3.1F, new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS)));
@@ -842,6 +858,8 @@ public class Item implements ItemLike {
         register("brick", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("clay_ball", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register(Blocks.REEDS, CreativeModeTab.MISC);
+        register(Blocks.KELP_PLANT, CreativeModeTab.MISC);
+        register(Blocks.DRIED_KELP_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
         register("paper", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("book", new BookItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("slime_ball", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
@@ -903,6 +921,7 @@ public class Item implements ItemLike {
         register("filled_map", new FilledMapItem(new Item.Properties()));
         register("shears", new ShearsItem(new Item.Properties().maxDamageUnstackable(238).creativeModeTab(CreativeModeTab.TOOLS)));
         register("melon", new FoodItem(2, 0.3F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+        register("dried_kelp", new FoodItem(1, 0.3F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)).setLarge());
         register("pumpkin_seeds", new PlaceableItem(Blocks.PUMPKIN_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("melon_seeds", new PlaceableItem(Blocks.MELON_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("beef", new FoodItem(3, 0.3F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
@@ -970,6 +989,7 @@ public class Item implements ItemLike {
         register("ocelot_spawn_egg", new SpawnEggItem(EntityType.OCELOT, 15720061, 5653556, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("parrot_spawn_egg", new SpawnEggItem(EntityType.PARROT, 894731, 16711680, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("pig_spawn_egg", new SpawnEggItem(EntityType.PIG, 15771042, 14377823, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
+        register("phantom_spawn_egg", new SpawnEggItem(EntityType.PHANTOM, 3485763, 7978566, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register(
             "polar_bear_spawn_egg", new SpawnEggItem(EntityType.POLAR_BEAR, 15921906, 9803152, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
         );
@@ -986,6 +1006,7 @@ public class Item implements ItemLike {
         register("spider_spawn_egg", new SpawnEggItem(EntityType.SPIDER, 3419431, 11013646, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("squid_spawn_egg", new SpawnEggItem(EntityType.SQUID, 2243405, 7375001, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("stray_spawn_egg", new SpawnEggItem(EntityType.STRAY, 6387319, 14543594, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
+        register("turtle_spawn_egg", new SpawnEggItem(EntityType.TURTLE, 15198183, 44975, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("vex_spawn_egg", new SpawnEggItem(EntityType.VEX, 8032420, 15265265, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("villager_spawn_egg", new SpawnEggItem(EntityType.VILLAGER, 5651507, 12422002, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register(
@@ -1181,6 +1202,7 @@ public class Item implements ItemLike {
         register("music_disc_ward", new MusicDiscItem(10, SoundEvents.RECORD_WARD, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register("music_disc_11", new MusicDiscItem(11, SoundEvents.RECORD_11, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register("music_disc_wait", new MusicDiscItem(12, SoundEvents.RECORD_WAIT, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
+        register("trident", new TridentItem(new Item.Properties().maxDamageUnstackable(250).creativeModeTab(CreativeModeTab.COMBAT)));
     }
 
     private static void register(Block block) {

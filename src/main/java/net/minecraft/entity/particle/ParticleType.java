@@ -58,11 +58,15 @@ public class ParticleType<T extends ParticleOptions> {
         register("rain", false);
         register("smoke", false);
         register("spit", true);
+        register("squid_ink", true);
         register("sweep_attack", true);
         register("totem_of_undying", false);
         register("underwater", false);
         register("splash", false);
         register("witch", false);
+        register("bubble_pop", false);
+        register("current_down", false);
+        register("bubble_column_up", false);
     }
 
     public Identifier getKey() {

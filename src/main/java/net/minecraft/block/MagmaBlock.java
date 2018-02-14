@@ -15,6 +15,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockLightView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class MagmaBlock extends Block {
     public MagmaBlock(Block.Properties properties) {
@@ -38,23 +39,44 @@ public class MagmaBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        BlockPos blockPos2 = blockPos.up();
-        BlockState blockState2 = world.getBlockState(blockPos2);
-        if (blockState2.getBlock() == Blocks.WATER || blockState2.getBlock() == Blocks.FLOWING_WATER) {
-            world.removeBlock(blockPos2);
-            world.playSound(
-                null,
-                blockPos,
-                SoundEvents.BLOCK_FIRE_EXTINGUISH,
-                SoundCategory.BLOCKS,
-                0.5F,
-                2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
-            );
-            if (world instanceof ServerWorld) {
-                ((ServerWorld)world)
-                    .addParticle(ParticleTypes.LARGE_SMOKE, blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, 8, 0.5, 0.25, 0.5, 0.0);
+        this.m_2745789(world, blockPos);
+    }
+
+    @Override
+    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
+        Blocks.BUBBLE_COLUMN.growColumn(world, blockPos);
+    }
+
+    private void m_2745789(World world, BlockPos blockPos) {
+        if (!Blocks.BUBBLE_COLUMN.growColumn(world, blockPos)) {
+            BlockPos blockPos2 = blockPos.up();
+            BlockState blockState = world.getBlockState(blockPos2);
+            if (blockState.getBlock() == Blocks.WATER || blockState.getBlock() == Blocks.FLOWING_WATER) {
+                world.removeBlock(blockPos2);
+                world.playSound(
+                    null,
+                    blockPos,
+                    SoundEvents.BLOCK_FIRE_EXTINGUISH,
+                    SoundCategory.BLOCKS,
+                    0.5F,
+                    2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
+                );
+                if (world instanceof ServerWorld) {
+                    ((ServerWorld)world)
+                        .addParticle(ParticleTypes.LARGE_SMOKE, blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, 8, 0.5, 0.25, 0.5, 0.0);
+                }
             }
         }
+    }
+
+    @Override
+    public int getTickRate(WorldAccess worldAccess) {
+        return 20;
+    }
+
+    @Override
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        world.scheduleTick(blockPos, this, this.getTickRate(world));
     }
 
     @Override

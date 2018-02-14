@@ -1,0 +1,94 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.IntegerProperty;
+import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
+
+public class KelpBlock extends Block {
+    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 35);
+
+    protected KelpBlock(Block.Properties properties) {
+        super(properties);
+        this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
+    }
+
+    @Override
+    public boolean isCube(BlockState blockState) {
+        return false;
+    }
+
+    private static int m_1686746(Random random) {
+        return random.nextInt(8);
+    }
+
+    public static BlockState m_7228119(Random random) {
+        return Blocks.KELP_PLANT.defaultState().set(AGE, m_1686746(random));
+    }
+
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
+    @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        if (!blockState.canSurvive(world, blockPos)) {
+            world.breakBlock(blockPos, true);
+        } else {
+            Block block = world.getBlockState(blockPos.up()).getBlock();
+            Block block2 = world.getBlockState(blockPos.up().up()).getBlock();
+            if (block == Blocks.WATER && (block2 == Blocks.WATER || block2 == Blocks.FLOWING_WATER)) {
+                int i = blockState.get(AGE);
+                if (i < 25 && random.nextDouble() < 0.14) {
+                    world.setBlockState(blockPos.up(), this.defaultState().set(AGE, i + 1));
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.down());
+        Block block = blockState2.getBlock();
+        Block block2 = worldView.getBlockState(blockPos.up()).getBlock();
+        return (block == this || block == Blocks.KELP || blockState2.getMaterial().isSolid())
+            && (block2 == Blocks.WATER || block2 == Blocks.FLOWING_WATER || block2 == this);
+    }
+
+    @Override
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        if (!blockState.canSurvive(worldAccess, blockPos)) {
+            if (direction == Direction.DOWN) {
+                return Blocks.AIR.defaultState();
+            }
+
+            worldAccess.scheduleTick(blockPos, this, 1);
+        }
+
+        if (blockState2.getBlock() == Blocks.KELP_PLANT && direction == Direction.UP) {
+            worldAccess.setBlockState(blockPos, Blocks.KELP.defaultState(), 2);
+        }
+
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, AGE);
+    }
+}
+

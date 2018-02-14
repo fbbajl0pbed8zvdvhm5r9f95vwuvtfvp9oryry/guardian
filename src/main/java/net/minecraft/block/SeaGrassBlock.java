@@ -1,0 +1,68 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemLike;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.stat.Stats;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+public class SeaGrassBlock extends PlantBlock implements Fertilizable {
+    protected SeaGrassBlock(Block.Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.isSolid();
+    }
+
+    @Override
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        Block block = worldView.getBlockState(blockPos.up()).getBlock();
+        BlockPos blockPos2 = blockPos.down();
+        return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2) && (block == Blocks.WATER || block == Blocks.FLOWING_WATER);
+    }
+
+    @Override
+    public void afterMinedByPlayer(
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack
+    ) {
+        if (!world.isClient && itemStack.getItem() == Items.SHEARS) {
+            playerEntity.incrementStat(Stats.MINED.get(this));
+            dropItem(world, blockPos, new ItemStack(this));
+        } else {
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
+        }
+    }
+
+    @Override
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return Items.AIR;
+    }
+
+    @Override
+    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+        return true;
+    }
+
+    @Override
+    public boolean canBeFertilized(World world, Random random, BlockPos blockPos, BlockState blockState) {
+        return true;
+    }
+
+    @Override
+    public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
+        BushBlock bushBlock = (BushBlock)Blocks.TALL_SEAGRASS;
+        if (bushBlock.defaultState().canSurvive(world, blockPos)) {
+            bushBlock.place(world, blockPos, 2);
+        }
+    }
+}
+

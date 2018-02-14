@@ -215,6 +215,18 @@ public class EnchantmentHelper {
         return getLevel(Enchantments.VANISHING_CURSE, itemStack) > 0;
     }
 
+    public static int getLoyaltyLevel(ItemStack itemStack) {
+        return getLevel(Enchantments.LOYALTY, itemStack);
+    }
+
+    public static int getRiptideLevel(ItemStack itemStack) {
+        return getLevel(Enchantments.RIPTIDE, itemStack);
+    }
+
+    public static boolean getChannelingLevel(ItemStack itemStack) {
+        return getLevel(Enchantments.CHANNELING, itemStack) > 0;
+    }
+
     public static ItemStack getEquipmentWithEnchantment(Enchantment enchantment, LivingEntity livingEntity) {
         List<ItemStack> list = enchantment.getEquipment(livingEntity);
         if (list.isEmpty()) {

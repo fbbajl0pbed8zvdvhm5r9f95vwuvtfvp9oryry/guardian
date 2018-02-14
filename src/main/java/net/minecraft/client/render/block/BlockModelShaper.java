@@ -17,6 +17,7 @@ import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.FireBlock;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.block.JukeboxBlock;
+import net.minecraft.block.KelpBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.NoteBlock;
 import net.minecraft.block.RedstoneWireBlock;
@@ -286,6 +287,7 @@ public class BlockModelShaper {
         );
         this.register(Blocks.CACTUS, new VariantBlockModelProvider.Builder().setUnusedProperties(CactusBlock.AGE).build());
         this.register(Blocks.REEDS, new VariantBlockModelProvider.Builder().setUnusedProperties(SugarCaneBlock.AGE).build());
+        this.register(Blocks.KELP_PLANT, new VariantBlockModelProvider.Builder().setUnusedProperties(KelpBlock.AGE).build());
         this.register(Blocks.JUKEBOX, new VariantBlockModelProvider.Builder().setUnusedProperties(JukeboxBlock.HAS_RECORD).build());
         this.register(Blocks.FENCE_GATE, new VariantBlockModelProvider.Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
         this.register(Blocks.SPRUCE_FENCE_GATE, new VariantBlockModelProvider.Builder().setUnusedProperties(FenceGateBlock.POWERED).build());

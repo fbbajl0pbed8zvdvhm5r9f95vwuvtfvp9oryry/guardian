@@ -20,7 +20,7 @@ public class WaterAvoidingWanderAroundGoal extends WanderAroundGoal {
     @Nullable
     @Override
     protected Vec3d getTarget() {
-        if (this.entity.isInWater()) {
+        if (this.entity.isInWaterOrInBubbleColumn()) {
             Vec3d vec3d = TargetFinder.getTargetOnLand(this.entity, 15, 7);
             return vec3d == null ? super.getTarget() : vec3d;
         } else {
