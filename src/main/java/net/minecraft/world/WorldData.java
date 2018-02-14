@@ -29,8 +29,7 @@ public class WorldData {
     public static final Difficulty DEFAULT_DIFFICULTY = Difficulty.NORMAL;
     private long seed;
     private WorldGeneratorType generatorType = WorldGeneratorType.DEFAULT;
-    @Nullable
-    private String generatorOptions;
+    private String generatorOptions = "";
     private int spawnX;
     private int spawnY;
     private int spawnZ;
@@ -304,11 +303,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "18w06a");
-        nbtCompound3.putInt("Id", 1466);
+        nbtCompound3.putString("Name", "18w07a");
+        nbtCompound3.putInt("Id", 1467);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1466);
+        nbtCompound.putInt("DataVersion", 1467);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -540,7 +539,7 @@ public class WorldData {
     }
 
     public String getGeneratorOptions() {
-        return this.generatorOptions == null ? "" : this.generatorOptions;
+        return this.generatorOptions;
     }
 
     public void setGeneratorOptions(String string) {

@@ -360,13 +360,36 @@ public class ItemInHandRenderer {
                         GlStateManager.translatef(l * 0.0F, l * 0.0F, l * 0.04F);
                         GlStateManager.scalef(1.0F, 1.0F, 1.0F + l * 0.2F);
                         GlStateManager.rotatef(j * 45.0F, 0.0F, -1.0F, 0.0F);
+                        break;
+                    case SPEAR:
+                        this.setupArmState(arm, i);
+                        GlStateManager.translatef(j * -0.5F, 0.7F, 0.1F);
+                        GlStateManager.rotatef(-55.0F, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotatef(j * 35.3F, 0.0F, 1.0F, 0.0F);
+                        GlStateManager.rotatef(j * -9.785F, 0.0F, 0.0F, 1.0F);
+                        float p = itemStack.getUseDuration() - (this.minecraft.player.getItemInUseDuration() - f + 1.0F);
+                        float q = p / 10.0F;
+                        if (q > 1.0F) {
+                            q = 1.0F;
+                        }
+
+                        if (q > 0.1F) {
+                            float r = MathHelper.sin((p - 0.1F) * 1.3F);
+                            float s = q - 0.1F;
+                            float t = r * s;
+                            GlStateManager.translatef(t * 0.0F, t * 0.004F, t * 0.0F);
+                        }
+
+                        GlStateManager.translatef(0.0F, 0.0F, q * 0.2F);
+                        GlStateManager.scalef(1.0F, 1.0F, 1.0F + q * 0.2F);
+                        GlStateManager.rotatef(j * 45.0F, 0.0F, -1.0F, 0.0F);
                 }
             } else {
-                float p = -0.4F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
-                float q = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) (Math.PI * 2));
-                float r = -0.2F * MathHelper.sin(h * (float) Math.PI);
-                int s = bl2 ? 1 : -1;
-                GlStateManager.translatef(s * p, q, r);
+                float u = -0.4F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
+                float v = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) (Math.PI * 2));
+                float w = -0.2F * MathHelper.sin(h * (float) Math.PI);
+                int x = bl2 ? 1 : -1;
+                GlStateManager.translatef(x * u, v, w);
                 this.setupArmState(arm, i);
                 this.applyFirstPersonTransform(arm, h);
             }
@@ -402,7 +425,7 @@ public class ItemInHandRenderer {
         }
 
         if (!this.minecraft.player.isSpectator()) {
-            if (this.minecraft.player.isSubmergedIn(Material.WATER)) {
+            if (this.minecraft.player.isSubmergedIn(Material.WATER) || this.minecraft.player.isSubmergedIn(Material.BUBBLE_COLUMN)) {
                 this.renderInWaterEffect(f);
             }
 
@@ -445,7 +468,7 @@ public class ItemInHandRenderer {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         float g = this.minecraft.player.getBrightness();
-        GlStateManager.color4f(g, g, g, 0.5F);
+        GlStateManager.color4f(g, g, g, 0.1F);
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,

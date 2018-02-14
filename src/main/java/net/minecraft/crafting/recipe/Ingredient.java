@@ -32,7 +32,7 @@ public class Ingredient implements Predicate<ItemStack> {
     public static final Ingredient EMPTY = new Ingredient() {
         @Override
         public boolean test(@Nullable ItemStack itemStack) {
-            return itemStack.isEmpty();
+            return itemStack != null && itemStack.isEmpty();
         }
     };
     private final Ingredient.Value[] values;
@@ -115,6 +115,10 @@ public class Ingredient implements Predicate<ItemStack> {
         return jsonArray;
     }
 
+    public boolean isEmpty() {
+        return this.values.length == 0 && (this.items == null || this.items.length == 0) && (this.ids == null || this.ids.isEmpty());
+    }
+
     public static Ingredient of(ItemLike... itemLikes) {
         Ingredient.Value[] values = new Ingredient.Value[itemLikes.length];
 
@@ -123,6 +127,10 @@ public class Ingredient implements Predicate<ItemStack> {
         }
 
         return new Ingredient(values);
+    }
+
+    public static Ingredient of(Tag<Item> tag) {
+        return new Ingredient(new Ingredient.TagValue(tag));
     }
 
     @Environment(EnvType.CLIENT)
@@ -137,10 +145,6 @@ public class Ingredient implements Predicate<ItemStack> {
         }
 
         return list.isEmpty() ? EMPTY : new Ingredient(list.toArray(new Ingredient.Value[list.size()]));
-    }
-
-    public static Ingredient of(Tag<Item> tag) {
-        return new Ingredient(new Ingredient.TagValue(tag));
     }
 
     public static Ingredient deserialize(PacketByteBuf packetByteBuf) {

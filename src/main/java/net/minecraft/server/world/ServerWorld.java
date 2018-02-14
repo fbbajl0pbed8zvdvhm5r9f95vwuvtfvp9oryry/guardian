@@ -177,6 +177,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.profiler.push("mobSpawner");
         if (this.getGameRules().getBoolean("doMobSpawning") && this.data.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             this.naturalSpawner.tick(this, this.spawnAnimals, this.spawnMonsters, this.data.getTime() % 400L == 0L);
+            this.getChunkSource().tickSpawners(this, this.spawnAnimals, this.spawnMonsters);
         }
 
         this.profiler.swap("chunkSource");
@@ -209,7 +210,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Nullable
     public Biome.SpawnEntry pickSpawnEntry(MobCategory mobCategory, BlockPos blockPos) {
         List<Biome.SpawnEntry> list = this.getChunkSource().getSpawnEntries(mobCategory, blockPos);
-        return list != null && !list.isEmpty() ? WeightedPicker.pick(this.random, list) : null;
+        return list.isEmpty() ? null : WeightedPicker.pick(this.random, list);
     }
 
     public boolean isValidSpawnEntry(MobCategory mobCategory, Biome.SpawnEntry spawnEntry, BlockPos blockPos) {

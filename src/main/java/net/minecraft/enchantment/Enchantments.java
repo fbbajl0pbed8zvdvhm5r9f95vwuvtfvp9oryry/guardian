@@ -33,6 +33,10 @@ public class Enchantments {
     public static final Enchantment INFINITY = getOrThrow("infinity");
     public static final Enchantment LUCK_OF_THE_SEA = getOrThrow("luck_of_the_sea");
     public static final Enchantment LURE = getOrThrow("lure");
+    public static final Enchantment LOYALTY = getOrThrow("loyalty");
+    public static final Enchantment IMPALING = getOrThrow("impaling");
+    public static final Enchantment RIPTIDE = getOrThrow("riptide");
+    public static final Enchantment CHANNELING = getOrThrow("channeling");
     public static final Enchantment MENDING = getOrThrow("mending");
     public static final Enchantment VANISHING_CURSE = getOrThrow("vanishing_curse");
 

@@ -13,6 +13,10 @@ public class LocalDifficulty {
         this.difficulty = this.calculate(difficulty, l, m, f);
     }
 
+    public Difficulty getBase() {
+        return this.base;
+    }
+
     public float get() {
         return this.difficulty;
     }

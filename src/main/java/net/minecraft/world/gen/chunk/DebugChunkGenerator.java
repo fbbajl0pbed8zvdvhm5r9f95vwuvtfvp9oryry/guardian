@@ -42,20 +42,6 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
         int j = chunkPos.z;
         Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
         chunkAccess.setBiomes(biomes);
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-
-        for (int k = 0; k < 16; k++) {
-            for (int l = 0; l < 16; l++) {
-                int m = i * 16 + k;
-                int n = j * 16 + l;
-                chunkAccess.setBlockState(mutable.set(k, 60, l), BARRIER);
-                BlockState blockState = getBlockState(m, n);
-                if (blockState != null) {
-                    chunkAccess.setBlockState(mutable.set(k, 70, l), blockState);
-                }
-            }
-        }
-
         chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
         chunkAccess.setStatus(ChunkStatus.BASE);
     }
@@ -70,6 +56,21 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
 
     @Override
     public void decorate(WorldGenRegion worldGenRegion) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        int i = worldGenRegion.getChunkX();
+        int j = worldGenRegion.getChunkZ();
+
+        for (int k = 0; k < 16; k++) {
+            for (int l = 0; l < 16; l++) {
+                int m = (i << 4) + k;
+                int n = (j << 4) + l;
+                worldGenRegion.setBlockState(mutable.set(m, 60, n), BARRIER, 2);
+                BlockState blockState = getBlockState(m, n);
+                if (blockState != null) {
+                    worldGenRegion.setBlockState(mutable.set(m, 70, n), blockState, 2);
+                }
+            }
+        }
     }
 
     @Override
@@ -96,6 +97,11 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
     public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
         Biome biome = this.world.getBiome(blockPos);
         return biome.getSpawnEntries(mobCategory);
+    }
+
+    @Override
+    public int tickSpawners(World world, boolean bl, boolean bl2) {
+        return 0;
     }
 }
 

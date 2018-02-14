@@ -1,0 +1,74 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.item.ItemLike;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
+
+public class KelpPlantBlock extends Block {
+    protected KelpPlantBlock(Block.Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public boolean isCube(BlockState blockState) {
+        return false;
+    }
+
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
+    @Override
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        if (!blockState.canSurvive(worldAccess, blockPos)) {
+            return Blocks.AIR.defaultState();
+        }
+
+        Block block = worldAccess.getBlockState(blockPos.up()).getBlock();
+        if (block != Blocks.KELP_PLANT && block != Blocks.KELP) {
+            worldAccess.scheduleTick(blockPos, this, 1);
+        }
+
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+    }
+
+    @Override
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.down());
+        Block block = blockState2.getBlock();
+        return block == this || blockState2.getMaterial().isSolid();
+    }
+
+    @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        Block block = world.getBlockState(blockPos.up()).getBlock();
+        if (block != Blocks.KELP_PLANT && block != Blocks.KELP) {
+            world.setBlockState(blockPos, KelpBlock.m_71271314(world.random), 2);
+        }
+    }
+
+    @Override
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return Blocks.KELP_PLANT;
+    }
+
+    @Override
+    public int getBaseDropCount(BlockState blockState, Random random) {
+        return super.getBaseDropCount(blockState, random);
+    }
+}
+

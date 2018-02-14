@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
@@ -55,6 +56,10 @@ public class ShapelessRecipe implements Recipe {
 
     @Override
     public boolean matches(Inventory inventory, World world) {
+        if (!(inventory instanceof CraftingInventory)) {
+            return false;
+        }
+
         StackedContents stackedContents = new StackedContents();
         int i = 0;
 
@@ -103,7 +108,7 @@ public class ShapelessRecipe implements Recipe {
 
             for (int i = 0; i < jsonArray.size(); i++) {
                 Ingredient ingredient = Ingredient.fromJson(jsonArray.get(i));
-                if (ingredient != Ingredient.EMPTY) {
+                if (!ingredient.isEmpty()) {
                     defaultedList.add(ingredient);
                 }
             }

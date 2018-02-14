@@ -20,6 +20,7 @@ import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
 import net.minecraft.world.gen.noise.PerlinNoise;
+import net.minecraft.world.gen.spawner.PhantomSpawner;
 
 public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGeneratorSettings> {
     protected static final BlockState END_STONE = Blocks.END_STONE.defaultState();
@@ -31,6 +32,7 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
     private final PerlinNoise depthNoise;
     private final BlockPos spawnPoint;
     private final TheEndGeneratorSettings settings;
+    private final PhantomSpawner f_14654752 = new PhantomSpawner();
 
     public TheEndChunkGenerator(World world, BiomeSource biomeSource, TheEndGeneratorSettings theEndGeneratorSettings, BlockPos blockPos) {
         super(world, biomeSource);
@@ -206,6 +208,12 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
 
     public BlockPos getSpawnPoint() {
         return this.spawnPoint;
+    }
+
+    @Override
+    public int tickSpawners(World world, boolean bl, boolean bl2) {
+        int i = 0;
+        return i + this.f_14654752.tick(world, bl, bl2);
     }
 
     public TheEndGeneratorSettings getSettings() {

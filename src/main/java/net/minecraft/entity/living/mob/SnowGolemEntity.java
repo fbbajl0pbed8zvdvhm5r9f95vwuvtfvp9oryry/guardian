@@ -87,7 +87,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
             int i = MathHelper.floor(this.x);
             int j = MathHelper.floor(this.y);
             int k = MathHelper.floor(this.z);
-            if (this.isInWaterOrRain()) {
+            if (this.isWetOrInBubbleColumn()) {
                 this.takeDamage(DamageSource.DROWN, 1.0F);
             }
 

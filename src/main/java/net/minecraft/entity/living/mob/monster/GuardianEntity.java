@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.MobType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MovementControl;
@@ -105,6 +106,16 @@ public class GuardianEntity extends MonsterEntity {
         this.syncedData.register(BEAM_TARGET_ID, 0);
     }
 
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.WATER;
+    }
+
     public boolean isMoving() {
         return this.syncedData.get(SPIKES_RETRACTED);
     }
@@ -164,17 +175,17 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_AMBIENT : SoundEvents.ENTITY_GUARDIAN_AMBIENT_LAND;
+        return this.isInWaterOrInBubbleColumn() ? SoundEvents.ENTITY_GUARDIAN_AMBIENT : SoundEvents.ENTITY_GUARDIAN_AMBIENT_LAND;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_HURT : SoundEvents.ENTITY_GUARDIAN_HURT_LAND;
+        return this.isInWaterOrInBubbleColumn() ? SoundEvents.ENTITY_GUARDIAN_HURT : SoundEvents.ENTITY_GUARDIAN_HURT_LAND;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_DEATH : SoundEvents.ENTITY_GUARDIAN_DEATH_LAND;
+        return this.isInWaterOrInBubbleColumn() ? SoundEvents.ENTITY_GUARDIAN_DEATH : SoundEvents.ENTITY_GUARDIAN_DEATH_LAND;
     }
 
     @Override
@@ -217,7 +228,7 @@ public class GuardianEntity extends MonsterEntity {
 
             this.tailAngle = this.tailAngle + this.spikesExtensionRate;
             this.prevSpikesExtension = this.spikesExtension;
-            if (!this.isInWater()) {
+            if (!this.isInWaterOrInBubbleColumn()) {
                 this.spikesExtension = this.random.nextFloat();
             } else if (this.isMoving()) {
                 this.spikesExtension = this.spikesExtension + (0.0F - this.spikesExtension) * 0.25F;
@@ -269,7 +280,7 @@ public class GuardianEntity extends MonsterEntity {
             }
         }
 
-        if (this.inWater) {
+        if (this.isInWaterOrInBubbleColumn()) {
             this.setBreath(300);
         } else if (this.onGround) {
             this.velocityY += 0.5;

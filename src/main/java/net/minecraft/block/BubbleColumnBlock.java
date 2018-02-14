@@ -1,0 +1,215 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.block.RenderType;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.item.ItemLike;
+import net.minecraft.item.Items;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockLightView;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
+
+public class BubbleColumnBlock extends Block {
+    public static final BooleanProperty DRAG = BooleanProperty.of("drag");
+
+    public BubbleColumnBlock(Block.Properties properties) {
+        super(properties);
+        this.setDefaultState(this.stateDefinition.any().set(DRAG, true));
+    }
+
+    @Override
+    public boolean isCube(BlockState blockState) {
+        return false;
+    }
+
+    @Override
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
+        entity.onBubbleColumnCollision(blockState.get(DRAG));
+    }
+
+    @Override
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        blockState.set(DRAG, this.getDrag(world, blockPos.down()));
+        this.growColumn(world, blockPos);
+    }
+
+    @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        this.growColumn(world, blockPos);
+    }
+
+    public boolean growColumn(World world, BlockPos blockPos) {
+        BlockPos blockPos2 = blockPos.up();
+        BlockState blockState = world.getBlockState(blockPos2);
+        BlockPos blockPos3 = blockPos2.up();
+        BlockState blockState2 = world.getBlockState(blockPos3);
+        if ((blockState.getBlock() == Blocks.WATER || blockState.getBlock() == Blocks.FLOWING_WATER)
+            && (blockState2.getBlock() == Blocks.WATER || blockState2.getBlock() == Blocks.FLOWING_WATER)
+            && this.m_27125595(world, blockPos2)) {
+            world.setBlockState(blockPos2, Blocks.BUBBLE_COLUMN.defaultState().set(DRAG, this.getDrag(world, blockPos)), 2);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private boolean getDrag(World world, BlockPos blockPos) {
+        boolean bl = true;
+        Block block = world.getBlockState(blockPos).getBlock();
+        if (block == Blocks.MAGMA) {
+            bl = true;
+        } else if (block == Blocks.SOUL_SAND) {
+            bl = false;
+        } else if (block == Blocks.BUBBLE_COLUMN) {
+            bl = world.getBlockState(blockPos).get(DRAG);
+        }
+
+        return bl;
+    }
+
+    @Override
+    public int getTickRate(WorldAccess worldAccess) {
+        return 5;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        double d = blockPos.getX();
+        double e = blockPos.getY();
+        double f = blockPos.getZ();
+        if (blockState.get(DRAG)) {
+            world.addGlobalParticle(ParticleTypes.CURRENT_DOWN, d + 0.3, e + 0.8, f + 0.3, 0.0, 0.0, 0.0);
+            if (random.nextInt(200) == 0) {
+                world.playSound(
+                    d,
+                    e,
+                    f,
+                    SoundEvents.BLOCK_BUBBLE_COLUMN_WHIRLPOOL_AMBIENT,
+                    SoundCategory.BLOCKS,
+                    0.2F + random.nextFloat() * 0.2F,
+                    0.9F + random.nextFloat() * 0.15F,
+                    false
+                );
+            }
+        } else {
+            world.addGlobalParticle(ParticleTypes.BUBBLE_COLUMN_UP, d + 0.5, e, f + 0.5, 0.0, 0.04, 0.0);
+            world.addGlobalParticle(ParticleTypes.BUBBLE_COLUMN_UP, d + random.nextFloat(), e + random.nextFloat(), f + random.nextFloat(), 0.0, 0.04, 0.0);
+            if (random.nextInt(200) == 0) {
+                world.playSound(
+                    d,
+                    e,
+                    f,
+                    SoundEvents.BLOCK_BUBBLE_COLUMN_UPWARDS_AMBIENT,
+                    SoundCategory.BLOCKS,
+                    0.2F + random.nextFloat() * 0.2F,
+                    0.9F + random.nextFloat() * 0.15F,
+                    false
+                );
+            }
+        }
+    }
+
+    @Override
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        if (!blockState.canSurvive(worldAccess, blockPos)) {
+            return Blocks.WATER.defaultState();
+        }
+
+        Block block = worldAccess.getBlockState(blockPos.up()).getBlock();
+        if (block != Blocks.BUBBLE_COLUMN) {
+            worldAccess.scheduleTick(blockPos, this, this.getTickRate(worldAccess));
+        }
+
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+    }
+
+    @Override
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        BlockPos blockPos2 = blockPos.down();
+        Block block = worldView.getBlockState(blockPos2).getBlock();
+        return (block == Blocks.BUBBLE_COLUMN || block == Blocks.MAGMA || block == Blocks.SOUL_SAND) && this.m_27125595(worldView, blockPos);
+    }
+
+    private boolean m_27125595(WorldView worldView, BlockPos blockPos) {
+        BlockPos blockPos2 = blockPos.north();
+        BlockPos blockPos3 = blockPos.south();
+        BlockPos blockPos4 = blockPos.west();
+        BlockPos blockPos5 = blockPos.east();
+        BlockPos blockPos6 = blockPos2.east();
+        BlockPos blockPos7 = blockPos5.south();
+        BlockPos blockPos8 = blockPos3.west();
+        BlockPos blockPos9 = blockPos4.north();
+        BlockPos[] blockPoss = new BlockPos[]{blockPos2, blockPos3, blockPos4, blockPos5, blockPos6, blockPos7, blockPos8, blockPos9};
+
+        for (BlockPos blockPos10 : blockPoss) {
+            Block block = worldView.getBlockState(blockPos10).getBlock();
+            if (block == Blocks.AIR) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    @Override
+    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+        return true;
+    }
+
+    @Override
+    public boolean canRayTrace() {
+        return false;
+    }
+
+    @Override
+    public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
+        return Items.AIR;
+    }
+
+    @Override
+    public int getBaseDropCount(BlockState blockState, Random random) {
+        return 0;
+    }
+
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.TRANSLUCENT;
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
+    }
+
+    @Override
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.INVISIBLE;
+    }
+
+    @Override
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this, DRAG);
+    }
+
+    @Override
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return super.getPlacementState(blockPlaceContext);
+    }
+}
+

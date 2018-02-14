@@ -14,6 +14,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.BubbleColumnBlock;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -37,6 +39,7 @@ import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
@@ -124,6 +127,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public float sleepingCameraOffsetY;
     public float sleepingCameraOffsetZ;
+    private boolean f_48541506;
     private BlockPos spawnPoint;
     private boolean respawnForced;
     public PlayerAbilities abilities = new PlayerAbilities();
@@ -134,9 +138,9 @@ public abstract class PlayerEntity extends LivingEntity {
     protected float flyingSpeed = 0.02F;
     private int lastXpSoundTime;
     private final GameProfile profile;
-    private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     @Environment(EnvType.CLIENT)
     private boolean reducedDebugInfo;
+    private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     private final ItemCooldownManager itemCooldownManager = this.createCooldownManager();
     @Nullable
     public FishingBobberEntity fishingBobber;
@@ -203,6 +207,7 @@ public abstract class PlayerEntity extends LivingEntity {
             }
         }
 
+        this.m_89205834();
         super.tick();
         if (!this.world.isClient && this.menu != null && !this.menu.isValid(this)) {
             this.closeMenu();
@@ -224,6 +229,10 @@ public abstract class PlayerEntity extends LivingEntity {
             if (this.isSneaking()) {
                 this.incrementStat(Stats.SNEAK_TIME);
             }
+
+            if (!this.isSleeping()) {
+                this.incrementStat(Stats.TIME_SINCE_REST);
+            }
         }
 
         int i = 29999999;
@@ -243,12 +252,38 @@ public abstract class PlayerEntity extends LivingEntity {
             this.lastItemInMainHand = itemStack.isEmpty() ? ItemStack.EMPTY : itemStack.copy();
         }
 
+        this.updateTurtleHelmet();
         this.itemCooldownManager.update();
         this.updatePlayerPose();
     }
 
+    private void updateTurtleHelmet() {
+        ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
+        if (itemStack.getItem() == Items.TURTLE_HELMET && !this.isInWater()) {
+            this.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 200));
+        }
+    }
+
     protected ItemCooldownManager createCooldownManager() {
         return new ItemCooldownManager();
+    }
+
+    private void m_89205834() {
+        BlockState blockState = this.world.containsBlock(this.getShape().grown(0.0, -0.4F, 0.0).contract(0.001), Blocks.BUBBLE_COLUMN);
+        if (blockState != null) {
+            if (!this.f_48541506 && !this.firstTick && blockState.getBlock() == Blocks.BUBBLE_COLUMN) {
+                boolean bl = blockState.get(BubbleColumnBlock.DRAG);
+                if (bl) {
+                    this.world.playSound(this.x, this.y, this.z, SoundEvents.BLOCK_BUBBLE_COLUMN_WHIRLPOOL_INSIDE, this.getSoundCategory(), 1.0F, 1.0F, false);
+                } else {
+                    this.world.playSound(this.x, this.y, this.z, SoundEvents.BLOCK_BUBBLE_COLUMN_UPWARDS_INSIDE, this.getSoundCategory(), 1.0F, 1.0F, false);
+                }
+            }
+
+            this.f_48541506 = true;
+        } else {
+            this.f_48541506 = false;
+        }
     }
 
     private void updateCapeAngles() {
@@ -303,6 +338,9 @@ public abstract class PlayerEntity extends LivingEntity {
         } else if (this.isSleeping()) {
             f = 0.2F;
             g = 0.2F;
+        } else if (this.isSwimming()) {
+            f = 0.6F;
+            g = 0.6F;
         } else if (this.isSneaking()) {
             f = 0.6F;
             g = 1.65F;
@@ -539,6 +577,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.incrementStat(Stats.DEATHS);
         this.clearStat(Stats.CUSTOM.get(Stats.TIME_SINCE_DEATH));
+        this.clearStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         this.extinguish();
         this.setFlag(0, false);
     }
@@ -743,7 +782,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1466);
+        nbtCompound.putInt("DataVersion", 1467);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1293,6 +1332,10 @@ public abstract class PlayerEntity extends LivingEntity {
         if (bl3) {
             this.setSpawnPoint(this.sleepingPos, false);
         }
+
+        if (!bl) {
+            this.clearStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
+        }
     }
 
     private boolean checkSleepingPosition() {
@@ -1414,13 +1457,23 @@ public abstract class PlayerEntity extends LivingEntity {
         double d = this.x;
         double e = this.y;
         double i = this.z;
+        if (this.isSwimming() && !this.isRiding()) {
+            double j = this.getLookVector().y;
+            double k = j < -0.2 ? 0.085 : 0.06;
+            if (this.abilities.flying) {
+                k = 1.3;
+            }
+
+            this.velocityY = this.velocityY + (j - this.velocityY) * k;
+        }
+
         if (this.abilities.flying && !this.isRiding()) {
-            double j = this.velocityY;
-            float k = this.flyingSpeed;
+            double l = this.velocityY;
+            float m = this.flyingSpeed;
             this.flyingSpeed = this.abilities.getFlySpeed() * (this.isSprinting() ? 2 : 1);
             super.moveRelative(f, g, h);
-            this.velocityY = j * 0.6;
-            this.flyingSpeed = k;
+            this.velocityY = l * 0.6;
+            this.flyingSpeed = m;
             this.fallDistance = 0.0F;
             this.setFlag(7, false);
         } else {
@@ -1782,6 +1835,8 @@ public abstract class PlayerEntity extends LivingEntity {
         float f = 1.62F;
         if (this.isSleeping()) {
             f = 0.2F;
+        } else if (this.isSwimming()) {
+            f = 0.4F;
         } else if (this.isSneaking() || this.height == 1.65F) {
             f -= 0.08F;
         } else if (this.isFallFlying() || this.height == 0.6F) {

@@ -74,7 +74,7 @@ public class C_17844470 extends RecipeBookGui {
             }
 
             Ingredient ingredient = iterator.next();
-            if (ingredient != Ingredient.EMPTY) {
+            if (!ingredient.isEmpty()) {
                 InventorySlot inventorySlot = list.get(i);
                 this.ghostRecipe.addIngredient(ingredient, inventorySlot.x, inventorySlot.y);
             }

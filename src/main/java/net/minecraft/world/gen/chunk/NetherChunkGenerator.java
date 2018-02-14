@@ -303,6 +303,11 @@ public class NetherChunkGenerator extends AbstractChunkGenerator<NetherGenerator
         return biome.getSpawnEntries(mobCategory);
     }
 
+    @Override
+    public int tickSpawners(World world, boolean bl, boolean bl2) {
+        return 0;
+    }
+
     public NetherGeneratorSettings getSettings() {
         return this.settings;
     }

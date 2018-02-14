@@ -103,12 +103,12 @@ public class VeinFeature extends Feature<VeinConfiguration> {
                 double eb = ds[cb * 4 + 0];
                 double fb = ds[cb * 4 + 1];
                 double gb = ds[cb * 4 + 2];
-                int hb = MathHelper.floor(eb - db);
-                int ib = MathHelper.floor(fb - db);
-                int jb = MathHelper.floor(gb - db);
-                int kb = MathHelper.floor(eb + db);
-                int lb = MathHelper.floor(fb + db);
-                int mb = MathHelper.floor(gb + db);
+                int hb = Math.max(MathHelper.floor(eb - db), j);
+                int ib = Math.max(MathHelper.floor(fb - db), k);
+                int jb = Math.max(MathHelper.floor(gb - db), l);
+                int kb = Math.max(MathHelper.floor(eb + db), hb);
+                int lb = Math.max(MathHelper.floor(fb + db), ib);
+                int mb = Math.max(MathHelper.floor(gb + db), jb);
 
                 for (int nb = hb; nb <= kb; nb++) {
                     double ob = (nb + 0.5 - eb) / db;

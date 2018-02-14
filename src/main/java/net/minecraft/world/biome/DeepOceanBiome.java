@@ -13,6 +13,7 @@ import net.minecraft.world.gen.feature.GrassConfiguration;
 import net.minecraft.world.gen.feature.LakeConfiguration;
 import net.minecraft.world.gen.feature.LiquidFallConfiguration;
 import net.minecraft.world.gen.feature.RandomSelectorConfiguration;
+import net.minecraft.world.gen.feature.SeaGrassConfiguration;
 import net.minecraft.world.gen.feature.VeinConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.CountDecoratorConfiguration;
@@ -280,6 +281,10 @@ public final class DeepOceanBiome extends Biome {
                 COUNT_VERY_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(20, 8, 16, 256)
             )
+        );
+        this.addFeature(
+            GenerationStep.VEGETAL_DECORATION,
+            configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(40, 0.8), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.TOP_LAYER_MODIFICATION, configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_08660455, DecoratorConfiguration.NONE)

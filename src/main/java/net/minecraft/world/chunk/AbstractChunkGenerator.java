@@ -1,7 +1,13 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.BitSet;
+import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.util.Long2ObjectCache;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -12,11 +18,14 @@ import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.carver.AbstractWorldCarver;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.structure.StructureFeature;
+import net.minecraft.world.gen.structure.StructureStart;
 
 public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> implements ChunkGenerator<C> {
     protected final World world;
     protected final long seed;
     protected final BiomeSource biomeSource;
+    protected final Map<StructureFeature<? extends Configuration>, Long2ObjectMap<StructureStart>> structures = Maps.newHashMap();
+    protected final Map<StructureFeature<? extends Configuration>, Long2ObjectMap<LongSet>> structureReferences = Maps.newHashMap();
 
     public AbstractChunkGenerator(World world, BiomeSource biomeSource) {
         this.world = world;
@@ -74,6 +83,17 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
     @Override
     public long getSeed() {
         return this.seed;
+    }
+
+    @Override
+    public Long2ObjectMap<StructureStart> getStructureStarts(StructureFeature<? extends Configuration> structureFeature) {
+        return this.structures.computeIfAbsent(structureFeature, structureFeaturex -> Long2ObjectMaps.synchronize(new Long2ObjectCache<>(8192, 10000)));
+    }
+
+    @Override
+    public Long2ObjectMap<LongSet> getStructureReferences(StructureFeature<? extends Configuration> structureFeature) {
+        return this.structureReferences
+            .computeIfAbsent(structureFeature, structureFeaturex -> Long2ObjectMaps.synchronize(new Long2ObjectCache<>(8192, 10000)));
     }
 }
 

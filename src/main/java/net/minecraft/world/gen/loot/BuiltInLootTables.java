@@ -41,6 +41,7 @@ public class BuiltInLootTables {
     public static final Identifier SNOWMAN = register("entities/snowman");
     public static final Identifier RABBIT = register("entities/rabbit");
     public static final Identifier CHICKEN = register("entities/chicken");
+    public static final Identifier PHANTOM = register("entities/phantom");
     public static final Identifier PIG = register("entities/pig");
     public static final Identifier POLAR_BEAR = register("entities/polar_bear");
     public static final Identifier HORSE = register("entities/horse");
@@ -89,6 +90,7 @@ public class BuiltInLootTables {
     public static final Identifier PARROT = register("entities/parrot");
     public static final Identifier VEX = register("entities/vex");
     public static final Identifier ENDER_DRAGON = register("entities/ender_dragon");
+    public static final Identifier TURTLE = register("entities/turtle");
     public static final Identifier FISHING_GAMEPLAY = register("gameplay/fishing");
     public static final Identifier FISHING_JUNK_GAMEPLAY = register("gameplay/fishing/junk");
     public static final Identifier FISHING_TREASURE_GAMEPLAY = register("gameplay/fishing/treasure");

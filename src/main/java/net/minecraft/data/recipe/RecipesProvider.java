@@ -143,9 +143,9 @@ public class RecipesProvider implements DataProvider {
             .m_16651950("has_planks", this.m_04657628(Blocks.ACACIA_PLANKS))
             .m_41812560(consumer);
         C_23676216.m_31130411(Blocks.ACACIA_PLANKS, 4)
-            .m_79935164(Blocks.ACACIA_LOG)
+            .m_43504281(ItemTags.ACACIA_LOGS)
             .m_44859339("planks")
-            .m_88974789("has_log2", this.m_04657628(Blocks.ACACIA_LOG))
+            .m_88974789("has_logs", this.m_53363402(ItemTags.ACACIA_LOGS))
             .m_42333484(consumer);
         C_16925493.m_82278975(Blocks.ACACIA_PRESSURE_PLATE)
             .m_43077635('#', Blocks.ACACIA_PLANKS)
@@ -275,9 +275,9 @@ public class RecipesProvider implements DataProvider {
             .m_16651950("has_planks", this.m_04657628(Blocks.BIRCH_PLANKS))
             .m_41812560(consumer);
         C_23676216.m_31130411(Blocks.BIRCH_PLANKS, 4)
-            .m_79935164(Blocks.BIRCH_LOG)
+            .m_43504281(ItemTags.BIRCH_LOGS)
             .m_44859339("planks")
-            .m_88974789("has_log", this.m_04657628(Blocks.BIRCH_LOG))
+            .m_88974789("has_log", this.m_53363402(ItemTags.BIRCH_LOGS))
             .m_42333484(consumer);
         C_16925493.m_82278975(Blocks.BIRCH_PRESSURE_PLATE)
             .m_43077635('#', Blocks.BIRCH_PLANKS)
@@ -861,9 +861,9 @@ public class RecipesProvider implements DataProvider {
             .m_16651950("has_planks", this.m_04657628(Blocks.DARK_OAK_PLANKS))
             .m_41812560(consumer);
         C_23676216.m_31130411(Blocks.DARK_OAK_PLANKS, 4)
-            .m_79935164(Blocks.DARK_OAK_LOG)
+            .m_43504281(ItemTags.DARK_OAK_LOGS)
             .m_44859339("planks")
-            .m_88974789("has_log2", this.m_04657628(Blocks.DARK_OAK_LOG))
+            .m_88974789("has_logs", this.m_53363402(ItemTags.DARK_OAK_LOGS))
             .m_42333484(consumer);
         C_16925493.m_82278975(Blocks.DARK_OAK_PRESSURE_PLATE)
             .m_43077635('#', Blocks.DARK_OAK_PLANKS)
@@ -899,6 +899,27 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("SIS")
             .m_40798787("SSS")
             .m_16651950("has_prismarine_shard", this.m_04657628(Items.PRISMARINE_SHARD))
+            .m_41812560(consumer);
+        C_16925493.m_28651643(Blocks.PRISMARINE_STAIRS, 4)
+            .m_43077635('#', Blocks.PRISMARINE)
+            .m_40798787("#  ")
+            .m_40798787("## ")
+            .m_40798787("###")
+            .m_16651950("has_prismarine", this.m_04657628(Blocks.PRISMARINE))
+            .m_41812560(consumer);
+        C_16925493.m_28651643(Blocks.PRISMARINE_BRICK_STAIRS, 4)
+            .m_43077635('#', Blocks.PRISMARINE_BRICKS)
+            .m_40798787("#  ")
+            .m_40798787("## ")
+            .m_40798787("###")
+            .m_16651950("has_prismarine_bricks", this.m_04657628(Blocks.PRISMARINE_BRICKS))
+            .m_41812560(consumer);
+        C_16925493.m_28651643(Blocks.DARK_PRISMARINE_STAIRS, 4)
+            .m_43077635('#', Blocks.DARK_PRISMARINE)
+            .m_40798787("#  ")
+            .m_40798787("## ")
+            .m_40798787("###")
+            .m_16651950("has_dark_prismarine", this.m_04657628(Blocks.DARK_PRISMARINE))
             .m_41812560(consumer);
         C_16925493.m_82278975(Blocks.DAYLIGHT_DETECTOR)
             .m_43077635('Q', Items.QUARTZ)
@@ -1618,9 +1639,9 @@ public class RecipesProvider implements DataProvider {
             .m_16651950("has_planks", this.m_04657628(Blocks.JUNGLE_PLANKS))
             .m_41812560(consumer);
         C_23676216.m_31130411(Blocks.JUNGLE_PLANKS, 4)
-            .m_79935164(Blocks.JUNGLE_LOG)
+            .m_43504281(ItemTags.JUNGLE_LOGS)
             .m_44859339("planks")
-            .m_88974789("has_log", this.m_04657628(Blocks.JUNGLE_LOG))
+            .m_88974789("has_log", this.m_53363402(ItemTags.JUNGLE_LOGS))
             .m_42333484(consumer);
         C_16925493.m_82278975(Blocks.JUNGLE_PRESSURE_PLATE)
             .m_43077635('#', Blocks.JUNGLE_PLANKS)
@@ -2188,9 +2209,9 @@ public class RecipesProvider implements DataProvider {
             .m_88974789("has_planks", this.m_04657628(Blocks.OAK_PLANKS))
             .m_42333484(consumer);
         C_23676216.m_31130411(Blocks.OAK_PLANKS, 4)
-            .m_79935164(Blocks.OAK_LOG)
+            .m_43504281(ItemTags.OAK_LOGS)
             .m_44859339("planks")
-            .m_88974789("has_log", this.m_04657628(Blocks.OAK_LOG))
+            .m_88974789("has_log", this.m_53363402(ItemTags.OAK_LOGS))
             .m_42333484(consumer);
         C_16925493.m_82278975(Blocks.OAK_PRESSURE_PLATE)
             .m_43077635('#', Blocks.OAK_PLANKS)
@@ -2454,6 +2475,21 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("SSS")
             .m_40798787("SSS")
             .m_16651950("has_prismarine_shard", this.m_04657628(Items.PRISMARINE_SHARD))
+            .m_41812560(consumer);
+        C_16925493.m_28651643(Blocks.PRISMARINE_SLAB, 6)
+            .m_43077635('#', Blocks.PRISMARINE)
+            .m_40798787("###")
+            .m_16651950("has_prismarine", this.m_04657628(Blocks.PRISMARINE))
+            .m_41812560(consumer);
+        C_16925493.m_28651643(Blocks.PRISMARINE_BRICK_SLAB, 6)
+            .m_43077635('#', Blocks.PRISMARINE_BRICKS)
+            .m_40798787("###")
+            .m_16651950("has_prismarine_bricks", this.m_04657628(Blocks.PRISMARINE_BRICKS))
+            .m_41812560(consumer);
+        C_16925493.m_28651643(Blocks.DARK_PRISMARINE_SLAB, 6)
+            .m_43077635('#', Blocks.DARK_PRISMARINE)
+            .m_40798787("###")
+            .m_16651950("has_dark_prismarine", this.m_04657628(Blocks.DARK_PRISMARINE))
             .m_41812560(consumer);
         C_23676216.m_70851175(Items.PUMPKIN_PIE)
             .m_79935164(Blocks.PUMPKIN)
@@ -2925,9 +2961,9 @@ public class RecipesProvider implements DataProvider {
             .m_16651950("has_planks", this.m_04657628(Blocks.SPRUCE_PLANKS))
             .m_41812560(consumer);
         C_23676216.m_31130411(Blocks.SPRUCE_PLANKS, 4)
-            .m_79935164(Blocks.SPRUCE_LOG)
+            .m_43504281(ItemTags.SPRUCE_LOGS)
             .m_44859339("planks")
-            .m_88974789("has_log", this.m_04657628(Blocks.SPRUCE_LOG))
+            .m_88974789("has_log", this.m_53363402(ItemTags.SPRUCE_LOGS))
             .m_42333484(consumer);
         C_16925493.m_82278975(Blocks.SPRUCE_PRESSURE_PLATE)
             .m_43077635('#', Blocks.SPRUCE_PLANKS)
@@ -3087,6 +3123,12 @@ public class RecipesProvider implements DataProvider {
             .m_40798787("S")
             .m_40798787("#")
             .m_16651950("has_string", this.m_04657628(Items.STRING))
+            .m_41812560(consumer);
+        C_16925493.m_82278975(Items.TURTLE_HELMET)
+            .m_43077635('X', Items.SCUTE)
+            .m_40798787("XXX")
+            .m_40798787("X X")
+            .m_16651950("has_turtle_shell_piece", this.m_04657628(Items.SCUTE))
             .m_41812560(consumer);
         C_23676216.m_31130411(Items.WHEAT, 9)
             .m_79935164(Blocks.HAY)
@@ -3316,6 +3358,9 @@ public class RecipesProvider implements DataProvider {
             .m_39716207("has_chicken", this.m_04657628(Items.CHICKEN))
             .m_10647447(consumer);
         C_23548635.m_99865122(Ingredient.of(Items.COD), Items.COOKED_COD, 0.35F, 200).m_39716207("has_cod", this.m_04657628(Items.COD)).m_10647447(consumer);
+        C_23548635.m_99865122(Ingredient.of(Blocks.KELP_PLANT), Items.DRIED_KELP, 0.1F, 200)
+            .m_39716207("has_kelp", this.m_04657628(Blocks.KELP_PLANT))
+            .m_10647447(consumer);
         C_23548635.m_99865122(Ingredient.of(Items.SALMON), Items.COOKED_SALMON, 0.35F, 200)
             .m_39716207("has_salmon", this.m_04657628(Items.SALMON))
             .m_10647447(consumer);

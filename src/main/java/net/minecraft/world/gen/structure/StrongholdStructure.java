@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.util.math.BlockPos;
@@ -117,8 +118,9 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
         int k = chunkGenerator.getSettings().getStrongholdsSpread();
         this.positions = new ChunkPos[j];
         int l = 0;
-        synchronized (this.structures) {
-            for (StructureStart structureStart : this.structures.values()) {
+        Long2ObjectMap<StructureStart> long2ObjectMap = chunkGenerator.getStructureStarts(this);
+        synchronized (long2ObjectMap) {
+            for (StructureStart structureStart : long2ObjectMap.values()) {
                 if (l < this.positions.length) {
                     this.positions[l++] = new ChunkPos(structureStart.getChunkX(), structureStart.getChunkZ());
                 }
@@ -128,7 +130,7 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
         Random random = new Random();
         random.setSeed(chunkGenerator.getSeed());
         double d = random.nextDouble() * Math.PI * 2.0;
-        int m = this.structures.size();
+        int m = long2ObjectMap.size();
         if (m < this.positions.length) {
             int n = 0;
             int o = 0;

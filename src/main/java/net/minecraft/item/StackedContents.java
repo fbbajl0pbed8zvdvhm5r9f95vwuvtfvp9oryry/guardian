@@ -89,7 +89,7 @@ public class StackedContents {
         public Matcher(Recipe recipe) {
             this.recipe = recipe;
             this.ingredients.addAll(recipe.getIngredients());
-            this.ingredients.removeIf(ingredient -> ingredient == Ingredient.EMPTY);
+            this.ingredients.removeIf(Ingredient::isEmpty);
             this.totalIngredients = this.ingredients.size();
             this.requiredItems = this.createItemRequirementList();
             this.totalRequiredItems = this.requiredItems.length;
@@ -138,7 +138,7 @@ public class StackedContents {
             List<Ingredient> list = this.recipe.getIngredients();
 
             for (int n = 0; n < list.size(); n++) {
-                if (bl2 && list.get(n) == Ingredient.EMPTY) {
+                if (bl2 && list.get(n).isEmpty()) {
                     intList.add(0);
                 } else {
                     for (int o = 0; o < this.totalRequiredItems; o++) {

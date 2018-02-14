@@ -21,6 +21,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.BannerTextures;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.SkullRenderer;
+import net.minecraft.client.render.model.entity.ThrownTridentModel;
 import net.minecraft.client.render.model.entity.TridentModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.item.BannerItem;
@@ -48,6 +49,7 @@ public class BlockEntityItemRenderer {
     private final BedBlockEntity bed = new BedBlockEntity();
     private final SkullBlockEntity skull = new SkullBlockEntity();
     private final TridentModel tridentModel = new TridentModel();
+    private final ThrownTridentModel thrownTridentModel = new ThrownTridentModel();
 
     public void render(ItemStack itemStack) {
         Item item = itemStack.getItem();
@@ -92,6 +94,12 @@ public class BlockEntityItemRenderer {
                 GlStateManager.enableCull();
                 GlStateManager.popMatrix();
             }
+        } else if (item == Items.TRIDENT) {
+            Minecraft.getInstance().getTextureManager().bind(ThrownTridentModel.TEXTURE_LOCATION);
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(1.0F, -1.0F, -1.0F);
+            this.thrownTridentModel.renderPole();
+            GlStateManager.popMatrix();
         } else if (item == Blocks.ENDER_CHEST.asItem()) {
             BlockEntityRenderDispatcher.INSTANCE.render(this.enderChest, 0.0, 0.0, 0.0, 0.0F);
         } else if (item == Blocks.TRAPPED_CHEST.asItem()) {

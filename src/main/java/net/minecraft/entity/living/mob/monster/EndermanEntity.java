@@ -205,7 +205,7 @@ public class EndermanEntity extends MonsterEntity {
 
     @Override
     protected void mobAiTick() {
-        if (this.isInWaterOrRain()) {
+        if (this.isWetOrInBubbleColumn()) {
             this.takeDamage(DamageSource.DROWN, 1.0F);
         }
 

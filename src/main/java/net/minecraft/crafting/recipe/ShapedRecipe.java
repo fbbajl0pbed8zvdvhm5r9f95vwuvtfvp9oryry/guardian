@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -73,6 +74,10 @@ public class ShapedRecipe implements Recipe {
 
     @Override
     public boolean matches(Inventory inventory, World world) {
+        if (!(inventory instanceof CraftingInventory)) {
+            return false;
+        }
+
         for (int i = 0; i <= 3 - this.width; i++) {
             for (int j = 0; j <= 3 - this.height; j++) {
                 if (this.matches(inventory, i, j, true)) {

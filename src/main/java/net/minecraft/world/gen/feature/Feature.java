@@ -2,13 +2,13 @@ package net.minecraft.world.gen.feature;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.unmapped.C_16046960;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -41,7 +41,7 @@ import net.minecraft.world.gen.structure.WitchHutConfiguration;
 import net.minecraft.world.gen.structure.WithHutStructure;
 
 public abstract class Feature<C extends Configuration> {
-    public static final ArrayList<Biome.SpawnEntry> DEFAULT_SPAWN_ENTRIES = Lists.newArrayList();
+    public static final List<Biome.SpawnEntry> DEFAULT_SPAWN_ENTRIES = Lists.newArrayList();
     public static final StructureFeature<VillageConfiguration> VILLAGE = new VillageStructure();
     public static final StructureFeature<MineshaftConfiguration> MINESHAFT = new MineshaftStructure();
     public static final StructureFeature<WitchHutConfiguration> MANSION = new MansionStructure();
@@ -114,6 +114,8 @@ public abstract class Feature<C extends Configuration> {
     public static final Feature<FeatureConfiguration> END_ISLAND = new EndIslandFeature();
     public static final Feature<FeatureConfiguration> CHORUS_PLANT = new ChorusPlantFeature();
     public static final Feature<FeatureConfiguration> END_GATEWAY = new EndGatewayFeature();
+    public static final Feature<SeaGrassConfiguration> SEA_GRASS = new SeaGrassFeature();
+    public static final Feature<C_16046960> KELP = new KelpFeature();
     public static final Map<String, StructureFeature> STRUCTURES = Maps.newHashMap();
     private final boolean notifyNeighbors;
 

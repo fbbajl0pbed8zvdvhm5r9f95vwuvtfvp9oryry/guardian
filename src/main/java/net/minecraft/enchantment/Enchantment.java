@@ -173,6 +173,10 @@ public abstract class Enchantment {
             61, new Identifier("luck_of_the_sea"), new BetterLootEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.FISHING_ROD, EquipmentSlot.MAIN_HAND)
         );
         REGISTRY.register(62, new Identifier("lure"), new LureEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.FISHING_ROD, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(65, new Identifier("loyalty"), new LoyaltyEnchantment(Enchantment.Rarity.COMMON, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(66, new Identifier("impaling"), new ImpalingEnchantment(Enchantment.Rarity.UNCOMMON, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(67, new Identifier("riptide"), new RiptideEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(68, new Identifier("channeling"), new ChannelingEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.MAIN_HAND));
         REGISTRY.register(70, new Identifier("mending"), new MendingEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.values()));
         REGISTRY.register(71, new Identifier("vanishing_curse"), new VanishingCurseEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.values()));
     }

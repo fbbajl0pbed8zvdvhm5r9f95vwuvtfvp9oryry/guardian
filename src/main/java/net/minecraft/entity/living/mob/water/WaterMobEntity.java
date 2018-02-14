@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.water;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.MobType;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -15,6 +16,11 @@ public abstract class WaterMobEntity extends MobEntity implements SpawnableEntit
     @Override
     public boolean canBreatheUnderwater() {
         return true;
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.WATER;
     }
 
     @Override
@@ -46,7 +52,7 @@ public abstract class WaterMobEntity extends MobEntity implements SpawnableEntit
     public void baseTick() {
         int i = this.getBreath();
         super.baseTick();
-        if (this.isAlive() && !this.isInWater()) {
+        if (this.isAlive() && !this.isInWaterOrInBubbleColumn()) {
             this.setBreath(--i);
             if (this.getBreath() == -20) {
                 this.setBreath(0);

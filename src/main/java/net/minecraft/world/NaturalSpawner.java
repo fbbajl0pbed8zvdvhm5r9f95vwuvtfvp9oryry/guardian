@@ -212,8 +212,8 @@ public final class NaturalSpawner {
                             }
 
                             mobEntity.setPositionAndAngles(n + 0.5F, blockPos.getY(), o + 0.5F, random.nextFloat() * 360.0F, 0.0F);
-                            worldAccess.addEntity(mobEntity);
                             entityData = mobEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(mobEntity)), entityData);
+                            worldAccess.addEntity(mobEntity);
                             bl = true;
                         }
 

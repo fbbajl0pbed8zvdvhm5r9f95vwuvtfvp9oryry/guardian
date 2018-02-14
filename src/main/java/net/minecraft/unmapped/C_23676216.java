@@ -15,6 +15,7 @@ import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.Tag;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -37,6 +38,10 @@ public class C_23676216 {
 
     public static C_23676216 m_31130411(ItemLike itemLike, int i) {
         return new C_23676216(itemLike, i);
+    }
+
+    public C_23676216 m_43504281(Tag<Item> tag) {
+        return this.m_82052981(Ingredient.of(tag));
     }
 
     public C_23676216 m_79935164(ItemLike itemLike) {

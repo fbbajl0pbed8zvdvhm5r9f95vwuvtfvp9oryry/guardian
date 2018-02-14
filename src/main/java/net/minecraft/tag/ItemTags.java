@@ -20,6 +20,12 @@ public class ItemTags {
     public static final Tag<Item> DOORS = register("doors");
     public static final Tag<Item> SAPLINGS = register("saplings");
     public static final Tag<Item> LOGS = register("logs");
+    public static final Tag<Item> DARK_OAK_LOGS = register("dark_oak_logs");
+    public static final Tag<Item> OAK_LOGS = register("oak_logs");
+    public static final Tag<Item> BIRCH_LOGS = register("birch_logs");
+    public static final Tag<Item> ACACIA_LOGS = register("acacia_logs");
+    public static final Tag<Item> JUNGLE_LOGS = register("jungle_logs");
+    public static final Tag<Item> SPRUCE_LOGS = register("spruce_logs");
     public static final Tag<Item> BANNERS = register("banners");
     public static final Tag<Item> BOATS = register("boats");
 

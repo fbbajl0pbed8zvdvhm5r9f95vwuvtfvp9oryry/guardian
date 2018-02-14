@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.RayTraceFluidContext;
@@ -28,23 +29,61 @@ public class WaterPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected void updatePath() {
-        Vec3d vec3d = this.getTempPos();
-        float f = this.mob.width * this.mob.width;
-        int i = 6;
-        if (vec3d.squaredDistanceTo(this.path.getPos(this.mob, this.path.getCurrentIndex())) < f) {
-            this.path.advance();
+    public void tick() {
+        this.ticks++;
+        if (this.delayedRecomputation) {
+            this.recomputePath();
         }
 
-        for (int j = Math.min(this.path.getCurrentIndex() + 6, this.path.length() - 1); j > this.path.getCurrentIndex(); j--) {
-            Vec3d vec3d2 = this.path.getPos(this.mob, j);
-            if (!(vec3d2.squaredDistanceTo(vec3d) > 36.0) && this.canMoveDirectly(vec3d, vec3d2, 0, 0, 0)) {
-                this.path.setCurrentIndex(j);
-                break;
+        if (!this.isDone()) {
+            if (this.canUpdatePath()) {
+                this.updatePath();
+            } else if (this.path != null && this.path.getCurrentIndex() < this.path.length()) {
+                Vec3d vec3d = this.path.getPos(this.mob, this.path.getCurrentIndex());
+                if (MathHelper.floor(this.mob.x) == MathHelper.floor(vec3d.x)
+                    && MathHelper.floor(this.mob.y) == MathHelper.floor(vec3d.y)
+                    && MathHelper.floor(this.mob.z) == MathHelper.floor(vec3d.z)) {
+                    this.path.setCurrentIndex(this.path.getCurrentIndex() + 1);
+                }
+            }
+
+            if (!this.isDone()) {
+                Vec3d vec3d2 = this.path.getCurrentPos(this.mob);
+                this.mob.getMovementControl().update(vec3d2.x, vec3d2.y, vec3d2.z, this.speed);
             }
         }
+    }
 
-        this.doStuckCheck(vec3d);
+    @Override
+    protected void updatePath() {
+        if (this.path != null) {
+            Vec3d vec3d = this.getTempPos();
+            float f = this.mob.width > 0.75F ? this.mob.width / 2.0F : 0.75F - this.mob.width / 2.0F;
+            if (MathHelper.abs((float)this.mob.velocityX) > 0.2 || MathHelper.abs((float)this.mob.velocityZ) > 0.2) {
+                f *= MathHelper.sqrt(
+                        this.mob.velocityX * this.mob.velocityX + this.mob.velocityY * this.mob.velocityY + this.mob.velocityZ * this.mob.velocityZ
+                    )
+                    * 6.0F;
+            }
+
+            int i = 6;
+            Vec3d vec3d2 = this.path.getCurrentPos();
+            if (MathHelper.abs((float)(this.mob.x - (vec3d2.x + 0.5))) < f
+                && MathHelper.abs((float)(this.mob.z - (vec3d2.z + 0.5))) < f
+                && Math.abs(this.mob.y - vec3d2.y) < f) {
+                this.path.advance();
+            }
+
+            for (int j = Math.min(this.path.getCurrentIndex() + 6, this.path.length() - 1); j > this.path.getCurrentIndex(); j--) {
+                vec3d2 = this.path.getPos(this.mob, j);
+                if (!(vec3d2.squaredDistanceTo(vec3d) > 36.0) && this.canMoveDirectly(vec3d, vec3d2, 0, 0, 0)) {
+                    this.path.setCurrentIndex(j);
+                    break;
+                }
+            }
+
+            this.doStuckCheck(vec3d);
+        }
     }
 
     @Override

@@ -26,6 +26,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -45,27 +46,33 @@ public class BoatEntity extends Entity {
     private static final DataAttribute<Integer> DAMAGE_WOBBLE_SIDE = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Float> DAMAGE_WOBBLE_STRENGTH = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.FLOAT);
     private static final DataAttribute<Integer> BOAT_TYPE = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.INTEGER);
-    private static final DataAttribute<Boolean> RIGHT_PADDLE_MOVING = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> LEFT_PADDLE_MOVING = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Boolean> RIGHT_PADDLE_MOVING = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Integer> BUBBLE_WOBBLE_TICKS = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.INTEGER);
     private final float[] paddlePhases = new float[2];
     private float velocityDecay;
     private float ticksUnderwater;
     private float yawVelocity;
     private int lerpSteps;
+    private double lerpPitch;
     private double lerpX;
+    private double lerpYaw;
     private double lerpY;
     private double lerpZ;
-    private double lerpYaw;
-    private double lerpPitch;
-    private boolean inputLeft;
+    private boolean inputDown;
     private boolean inputRight;
     private boolean inputUp;
-    private boolean inputDown;
+    private boolean inputLeft;
     private double waterLevel;
     private float nearbySlipperiness;
     private BoatEntity.Status location;
     private BoatEntity.Status lastLocation;
     private double fallVelocity;
+    private boolean onBubbleColumnSurface;
+    private boolean bubbleColumnIsDrag;
+    private float bubbleWobbleStrength;
+    private float bubbleWobble;
+    private float lastBubbleWobble;
 
     public BoatEntity(World world) {
         super(EntityType.BOAT, world);
@@ -95,8 +102,9 @@ public class BoatEntity extends Entity {
         this.syncedData.register(DAMAGE_WOBBLE_SIDE, 1);
         this.syncedData.register(DAMAGE_WOBBLE_STRENGTH, 0.0F);
         this.syncedData.register(BOAT_TYPE, BoatEntity.Type.OAK.ordinal());
-        this.syncedData.register(RIGHT_PADDLE_MOVING, false);
         this.syncedData.register(LEFT_PADDLE_MOVING, false);
+        this.syncedData.register(RIGHT_PADDLE_MOVING, false);
+        this.syncedData.register(BUBBLE_WOBBLE_TICKS, 0);
     }
 
     @Nullable
@@ -152,6 +160,22 @@ public class BoatEntity extends Entity {
     }
 
     @Override
+    public void onBubbleColumnSurfaceCollision(boolean bl) {
+        if (!this.world.isClient) {
+            this.onBubbleColumnSurface = true;
+            this.bubbleColumnIsDrag = bl;
+            if (this.getBubbleWobbleTicks() == 0) {
+                this.setBubbleWobbleTicks(60);
+            }
+        }
+
+        this.world.addParticle(ParticleTypes.SPLASH, this.x + this.random.nextFloat(), this.y + 0.7, this.z + this.random.nextFloat(), 0.0, 0.0, 0.0);
+        if (this.random.nextInt(20) == 0) {
+            this.world.playSound(this.x, this.y, this.z, this.getSplashSound(), this.getSoundCategory(), 1.0F, 0.8F + 0.4F * this.random.nextFloat(), false);
+        }
+    }
+
+    @Override
     public void push(Entity entity) {
         if (entity instanceof BoatEntity) {
             if (entity.getShape().minY < this.getShape().maxY) {
@@ -201,11 +225,11 @@ public class BoatEntity extends Entity {
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
-        this.lerpX = d;
-        this.lerpY = e;
-        this.lerpZ = f;
-        this.lerpYaw = g;
-        this.lerpPitch = h;
+        this.lerpPitch = d;
+        this.lerpX = e;
+        this.lerpYaw = f;
+        this.lerpY = g;
+        this.lerpZ = h;
         this.lerpSteps = 10;
     }
 
@@ -254,6 +278,8 @@ public class BoatEntity extends Entity {
             this.velocityZ = 0.0;
         }
 
+        this.handleBubbleColumn();
+
         for (int i = 0; i <= 1; i++) {
             if (this.getPaddleState(i)) {
                 if (!this.isSilent()
@@ -299,6 +325,41 @@ public class BoatEntity extends Entity {
         }
     }
 
+    private void handleBubbleColumn() {
+        if (this.world.isClient) {
+            int i = this.getBubbleWobbleTicks();
+            if (i > 0) {
+                this.bubbleWobbleStrength += 0.05F;
+            } else {
+                this.bubbleWobbleStrength -= 0.1F;
+            }
+
+            this.bubbleWobbleStrength = MathHelper.clamp(this.bubbleWobbleStrength, 0.0F, 1.0F);
+            this.lastBubbleWobble = this.bubbleWobble;
+            this.bubbleWobble = 10.0F * (float)Math.sin(0.5F * (float)this.world.getTime()) * this.bubbleWobbleStrength;
+        } else {
+            if (!this.onBubbleColumnSurface) {
+                this.setBubbleWobbleTicks(0);
+            }
+
+            int j = this.getBubbleWobbleTicks();
+            if (j > 0) {
+                this.setBubbleWobbleTicks(--j);
+                int k = 60 - j - 1;
+                if (k > 0 && j == 0) {
+                    this.setBubbleWobbleTicks(0);
+                    if (this.bubbleColumnIsDrag) {
+                        this.velocityY -= 0.7;
+                    } else {
+                        this.velocityY += 1.7;
+                    }
+                }
+
+                this.onBubbleColumnSurface = false;
+            }
+        }
+    }
+
     @Nullable
     protected SoundEvent getPaddleSoundEvent() {
         switch (this.checkLocation()) {
@@ -316,12 +377,12 @@ public class BoatEntity extends Entity {
 
     private void updatePositionAndRotation() {
         if (this.lerpSteps > 0 && !this.isLogicalSideForUpdatingMovement()) {
-            double d = this.x + (this.lerpX - this.x) / this.lerpSteps;
-            double e = this.y + (this.lerpY - this.y) / this.lerpSteps;
-            double f = this.z + (this.lerpZ - this.z) / this.lerpSteps;
-            double g = MathHelper.wrapDegrees(this.lerpYaw - this.yaw);
+            double d = this.x + (this.lerpPitch - this.x) / this.lerpSteps;
+            double e = this.y + (this.lerpX - this.y) / this.lerpSteps;
+            double f = this.z + (this.lerpYaw - this.z) / this.lerpSteps;
+            double g = MathHelper.wrapDegrees(this.lerpY - this.yaw);
             this.yaw = (float)(this.yaw + g / this.lerpSteps);
-            this.pitch = (float)(this.pitch + (this.lerpPitch - this.pitch) / this.lerpSteps);
+            this.pitch = (float)(this.pitch + (this.lerpZ - this.pitch) / this.lerpSteps);
             this.lerpSteps--;
             this.setPosition(d, e, f);
             this.setRotation(this.yaw, this.pitch);
@@ -329,13 +390,8 @@ public class BoatEntity extends Entity {
     }
 
     public void setPaddleMovings(boolean bl, boolean bl2) {
-        this.syncedData.set(RIGHT_PADDLE_MOVING, bl);
-        this.syncedData.set(LEFT_PADDLE_MOVING, bl2);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float interpolatePaddlePhase(int i, float f) {
-        return this.getPaddleState(i) ? (float)MathHelper.clampedLerp(this.paddlePhases[i] - (float) (Math.PI / 8), this.paddlePhases[i], f) : 0.0F;
+        this.syncedData.set(LEFT_PADDLE_MOVING, bl);
+        this.syncedData.set(RIGHT_PADDLE_MOVING, bl2);
     }
 
     private BoatEntity.Status checkLocation() {
@@ -354,6 +410,11 @@ public class BoatEntity extends Entity {
                 return BoatEntity.Status.IN_AIR;
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float interpolatePaddlePhase(int i, float f) {
+        return this.getPaddleState(i) ? (float)MathHelper.clampedLerp(this.paddlePhases[i] - (float) (Math.PI / 8), this.paddlePhases[i], f) : 0.0F;
     }
 
     public float getWaterHeightBelow() {
@@ -551,7 +612,7 @@ public class BoatEntity extends Entity {
     private void updatePaddles() {
         if (this.hasPassengers()) {
             float f = 0.0F;
-            if (this.inputLeft) {
+            if (this.inputDown) {
                 this.yawVelocity += -1.0F;
             }
 
@@ -559,7 +620,7 @@ public class BoatEntity extends Entity {
                 this.yawVelocity++;
             }
 
-            if (this.inputRight != this.inputLeft && !this.inputUp && !this.inputDown) {
+            if (this.inputRight != this.inputDown && !this.inputUp && !this.inputLeft) {
                 f += 0.005F;
             }
 
@@ -568,13 +629,13 @@ public class BoatEntity extends Entity {
                 f += 0.04F;
             }
 
-            if (this.inputDown) {
+            if (this.inputLeft) {
                 f -= 0.005F;
             }
 
             this.velocityX = this.velocityX + MathHelper.sin(-this.yaw * (float) (Math.PI / 180.0)) * f;
             this.velocityZ = this.velocityZ + MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * f;
-            this.setPaddleMovings(this.inputRight && !this.inputLeft || this.inputUp, this.inputLeft && !this.inputRight || this.inputUp);
+            this.setPaddleMovings(this.inputRight && !this.inputDown || this.inputUp, this.inputDown && !this.inputRight || this.inputUp);
         }
     }
 
@@ -618,15 +679,15 @@ public class BoatEntity extends Entity {
         entity.setHeadYaw(entity.yaw);
     }
 
-    @Override
-    protected void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putString("Type", this.getType().getKey());
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void onPassengerLookAround(Entity entity) {
         this.copyEntityData(entity);
+    }
+
+    @Override
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putString("Type", this.getType().getKey());
     }
 
     @Override
@@ -683,7 +744,7 @@ public class BoatEntity extends Entity {
     }
 
     public boolean getPaddleState(int i) {
-        return this.syncedData.get(i == 0 ? RIGHT_PADDLE_MOVING : LEFT_PADDLE_MOVING) && this.getControllingPassenger() != null;
+        return this.syncedData.get(i == 0 ? LEFT_PADDLE_MOVING : RIGHT_PADDLE_MOVING) && this.getControllingPassenger() != null;
     }
 
     public void setDamage(float f) {
@@ -702,8 +763,21 @@ public class BoatEntity extends Entity {
         return this.syncedData.get(DAMAGE_WOBBLE_TICKS);
     }
 
+    private void setBubbleWobbleTicks(int i) {
+        this.syncedData.set(BUBBLE_WOBBLE_TICKS, i);
+    }
+
+    private int getBubbleWobbleTicks() {
+        return this.syncedData.get(BUBBLE_WOBBLE_TICKS);
+    }
+
     public void setDamagedSwingDirection(int i) {
         this.syncedData.set(DAMAGE_WOBBLE_SIDE, i);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float interpolateBubbleWobble(float f) {
+        return this.lastBubbleWobble + (this.bubbleWobble - this.lastBubbleWobble) * f;
     }
 
     public int getDamagedSwingDirection() {
@@ -732,10 +806,10 @@ public class BoatEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     public void setInput(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
-        this.inputLeft = bl;
+        this.inputDown = bl;
         this.inputRight = bl2;
         this.inputUp = bl3;
-        this.inputDown = bl4;
+        this.inputLeft = bl4;
     }
 
     public enum Status {

@@ -41,6 +41,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.AxeItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.Item;
@@ -71,7 +72,7 @@ public abstract class MobEntity extends LivingEntity {
     private static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(MobEntity.class, DataSerializers.BYTE);
     public int ambientSoundDelay;
     protected int xpDrop;
-    private final LookControl lookControl;
+    protected LookControl lookControl;
     protected MovementControl movementControl;
     protected JumpControl jumpControl;
     private final BodyControl bodyControl;
@@ -1133,6 +1134,48 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     public Arm getMainArm() {
         return this.isLeftHanded() ? Arm.LEFT : Arm.RIGHT;
+    }
+
+    @Override
+    public boolean tryDamage(Entity entity) {
+        float f = (float)this.getAttribute(EntityAttributes.ATTACK_DAMAGE).get();
+        int i = 0;
+        if (entity instanceof LivingEntity) {
+            f += EnchantmentHelper.modifyDamage(this.getItemInMainHand(), ((LivingEntity)entity).getMobType());
+            i += EnchantmentHelper.getKnockbackLevel(this);
+        }
+
+        boolean bl = entity.takeDamage(DamageSource.mob(this), f);
+        if (bl) {
+            if (i > 0 && entity instanceof LivingEntity) {
+                ((LivingEntity)entity)
+                    .applyKnockback(this, i * 0.5F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)));
+                this.velocityX *= 0.6;
+                this.velocityZ *= 0.6;
+            }
+
+            int j = EnchantmentHelper.getFireAspectLevel(this);
+            if (j > 0) {
+                entity.setOnFireFor(j * 4);
+            }
+
+            if (entity instanceof PlayerEntity) {
+                PlayerEntity playerEntity = (PlayerEntity)entity;
+                ItemStack itemStack = this.getItemInMainHand();
+                ItemStack itemStack2 = playerEntity.isUsingItem() ? playerEntity.getItemInUse() : ItemStack.EMPTY;
+                if (!itemStack.isEmpty() && !itemStack2.isEmpty() && itemStack.getItem() instanceof AxeItem && itemStack2.getItem() == Items.SHIELD) {
+                    float g = 0.25F + EnchantmentHelper.getEfficiencyLevel(this) * 0.05F;
+                    if (this.random.nextFloat() < g) {
+                        playerEntity.getItemCooldownManager().set(Items.SHIELD, 100);
+                        this.world.doEntityEvent(playerEntity, (byte)30);
+                    }
+                }
+            }
+
+            this.damageEntity(this, entity);
+        }
+
+        return bl;
     }
 
     public enum SpawnEnvironment {

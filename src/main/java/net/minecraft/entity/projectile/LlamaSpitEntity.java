@@ -107,7 +107,7 @@ public class LlamaSpitEntity extends Entity implements Dispensable {
         float h = 0.06F;
         if (!this.world.containsMaterial(this.getShape(), Material.AIR)) {
             this.remove();
-        } else if (this.isInWater()) {
+        } else if (this.isInWaterOrInBubbleColumn()) {
             this.remove();
         } else {
             this.velocityX *= 0.99F;

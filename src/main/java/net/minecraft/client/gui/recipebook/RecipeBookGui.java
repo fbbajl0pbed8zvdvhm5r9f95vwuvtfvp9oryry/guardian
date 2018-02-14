@@ -425,7 +425,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     @Override
     public void m_77335540(Iterator<Ingredient> iterator, int i, int j, int k, int l) {
         Ingredient ingredient = iterator.next();
-        if (ingredient != Ingredient.EMPTY) {
+        if (!ingredient.isEmpty()) {
             InventorySlot inventorySlot = this.menu.slots.get(i);
             this.ghostRecipe.addIngredient(ingredient, inventorySlot.x, inventorySlot.y);
         }

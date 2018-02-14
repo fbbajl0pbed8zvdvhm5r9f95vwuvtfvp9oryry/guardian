@@ -61,6 +61,7 @@ public class C_11045438 extends DataFix {
         f_52148011.put("minecraft:spider", "spider_spawn_egg");
         f_52148011.put("minecraft:squid", "squid_spawn_egg");
         f_52148011.put("minecraft:stray", "stray_spawn_egg");
+        f_52148011.put("minecraft:turtle", "turtle_spawn_egg");
         f_52148011.put("minecraft:vex", "vex_spawn_egg");
         f_52148011.put("minecraft:villager", "villager_spawn_egg");
         f_52148011.put("minecraft:vindication_illager", "vindication_illager_spawn_egg");

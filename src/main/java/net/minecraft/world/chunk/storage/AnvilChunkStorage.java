@@ -172,7 +172,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1466);
+            nbtCompound.putInt("DataVersion", 1467);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {
@@ -400,9 +400,15 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         nbtCompound.put("Entities", nbtList2);
         NbtList nbtList3 = new NbtList();
 
-        for (BlockEntity blockEntity : worldChunk.getBlockEntities().values()) {
-            NbtCompound nbtCompound3 = blockEntity.writeNbt(new NbtCompound());
-            nbtList3.addElement(nbtCompound3);
+        for (BlockPos blockPos : worldChunk.getBlockEntityPositions()) {
+            BlockEntity blockEntity = worldChunk.getBlockEntity(blockPos);
+            if (blockEntity != null) {
+                NbtCompound nbtCompound3 = new NbtCompound();
+                blockEntity.writeNbt(nbtCompound3);
+                nbtList3.addElement(nbtCompound3);
+            } else {
+                nbtList3.addElement(worldChunk.getPendingBlockEntity(blockPos));
+            }
         }
 
         nbtCompound.put("TileEntities", nbtList3);

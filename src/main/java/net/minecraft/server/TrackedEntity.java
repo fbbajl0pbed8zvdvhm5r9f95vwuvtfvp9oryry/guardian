@@ -42,6 +42,7 @@ import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.SpectralArrowEntity;
+import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -461,6 +462,11 @@ public class TrackedEntity {
 
         if (this.entity instanceof SnowballEntity) {
             return new AddEntityS2CPacket(this.entity, 61);
+        }
+
+        if (this.entity instanceof TridentEntity) {
+            Entity entity4 = ((AbstractArrowEntity)this.entity).shooter;
+            return new AddEntityS2CPacket(this.entity, 94, 1 + (entity4 == null ? this.entity.getNetworkId() : entity4.getNetworkId()));
         }
 
         if (this.entity instanceof LlamaSpitEntity) {

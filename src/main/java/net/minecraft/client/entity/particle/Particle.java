@@ -148,10 +148,10 @@ public class Particle {
     }
 
     public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
-        float l = this.spriteRow / 16.0F;
-        float m = l + 0.0624375F;
-        float n = this.spriteColumn / 16.0F;
-        float o = n + 0.0624375F;
+        float l = this.spriteRow / 32.0F;
+        float m = l + 0.03121875F;
+        float n = this.spriteColumn / 32.0F;
+        float o = n + 0.03121875F;
         float p = 0.1F * this.size;
         if (this.sprite != null) {
             l = this.sprite.getUMin();

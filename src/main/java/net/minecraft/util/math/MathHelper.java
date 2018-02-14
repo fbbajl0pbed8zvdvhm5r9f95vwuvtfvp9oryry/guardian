@@ -203,8 +203,9 @@ public class MathHelper {
         return d;
     }
 
-    public static int parseInt(String string, int i) {
-        return NumberUtils.toInt(string, i);
+    public static float subtractAngles(float f, float g) {
+        float h = wrapDegrees(f - g);
+        return h < 180.0F ? h : h - 360.0F;
     }
 
     @Environment(EnvType.CLIENT)
@@ -219,6 +220,25 @@ public class MathHelper {
         }
 
         return i;
+    }
+
+    public static float angleBetween(float f, float g) {
+        float h = wrapDegrees(f - g);
+        return h < 180.0F ? abs(h) : abs(h - 360.0F);
+    }
+
+    public static float stepTowards(float f, float g, float h) {
+        h = abs(h);
+        return f < g ? clamp(f + h, f, g) : clamp(f - h, g, f);
+    }
+
+    public static float stepUnwrappedAngleTowards(float f, float g, float h) {
+        float i = subtractAngles(g, f);
+        return stepTowards(f, f + i, h);
+    }
+
+    public static int parseInt(String string, int i) {
+        return NumberUtils.toInt(string, i);
     }
 
     public static int parseInt(String string, int i, int j) {

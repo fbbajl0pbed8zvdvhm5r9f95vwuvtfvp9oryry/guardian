@@ -25,6 +25,7 @@ import net.minecraft.world.gen.carver.AbstractWorldCarver;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.spawner.PhantomSpawner;
 import net.minecraft.world.gen.structure.StructureFeature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -33,6 +34,7 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     private static final Logger LOGGER = LogManager.getLogger();
     private final FlatChunkGeneratorSettings settings;
     private final Biome biome;
+    private final PhantomSpawner phantomSpawner = new PhantomSpawner();
 
     public FlatChunkGenerator(World world, BiomeSource biomeSource, FlatChunkGeneratorSettings flatChunkGeneratorSettings) {
         super(world, biomeSource);
@@ -66,6 +68,8 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
         if (bl) {
             List<GenerationStep> list = Lists.newArrayList();
             list.add(GenerationStep.UNDERGROUND_ORES);
+            list.add(GenerationStep.UNDERGROUND_STRUCTURES);
+            list.add(GenerationStep.SURFACE_STRUCTURES);
 
             for (GenerationStep generationStep : GenerationStep.values()) {
                 if (!list.contains(generationStep)) {
@@ -154,6 +158,12 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
         Biome biome = this.world.getBiome(blockPos);
         return biome.getSpawnEntries(mobCategory);
+    }
+
+    @Override
+    public int tickSpawners(World world, boolean bl, boolean bl2) {
+        int i = 0;
+        return i + this.phantomSpawner.tick(world, bl, bl2);
     }
 
     @Override

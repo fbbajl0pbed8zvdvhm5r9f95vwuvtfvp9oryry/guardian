@@ -1,5 +1,7 @@
 package net.minecraft.world.chunk;
 
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -11,6 +13,7 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.structure.StructureFeature;
+import net.minecraft.world.gen.structure.StructureStart;
 
 public interface ChunkGenerator<C extends ChunkGeneratorSettings> {
     void generate(ChunkAccess chunkAccess);
@@ -28,10 +31,16 @@ public interface ChunkGenerator<C extends ChunkGeneratorSettings> {
 
     C getSettings();
 
+    int tickSpawners(World world, boolean bl, boolean bl2);
+
     boolean canGenerateStructure(Biome biome, StructureFeature<? extends Configuration> structureFeature);
 
     @Nullable
     Configuration getStructureConfiguration(Biome biome, StructureFeature<? extends Configuration> structureFeature);
+
+    Long2ObjectMap<StructureStart> getStructureStarts(StructureFeature<? extends Configuration> structureFeature);
+
+    Long2ObjectMap<LongSet> getStructureReferences(StructureFeature<? extends Configuration> structureFeature);
 
     BiomeSource getBiomeSource();
 

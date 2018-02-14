@@ -209,6 +209,7 @@ public class ChorusFlowerBlock extends Block {
             }
 
             worldAccess.setBlockState(blockPos3, ((ChorusPlantBlock)Blocks.CHORUS_PLANT).getPlacementState(worldAccess, blockPos3), 2);
+            worldAccess.setBlockState(blockPos3.down(), ((ChorusPlantBlock)Blocks.CHORUS_PLANT).getPlacementState(worldAccess, blockPos3.down()), 2);
         }
 
         boolean bl = false;
@@ -228,6 +229,11 @@ public class ChorusFlowerBlock extends Block {
                     && hasNoNeighbors(worldAccess, blockPos4, direction.getOpposite())) {
                     bl = true;
                     worldAccess.setBlockState(blockPos4, ((ChorusPlantBlock)Blocks.CHORUS_PLANT).getPlacementState(worldAccess, blockPos4), 2);
+                    worldAccess.setBlockState(
+                        blockPos4.offset(direction.getOpposite()),
+                        ((ChorusPlantBlock)Blocks.CHORUS_PLANT).getPlacementState(worldAccess, blockPos4.offset(direction.getOpposite())),
+                        2
+                    );
                     grow(worldAccess, blockPos4, random, blockPos2, i, j + 1);
                 }
             }

@@ -26,6 +26,10 @@ public class Potions {
     public static final Potion STRONG_SWIFTNESS;
     public static final Potion SLOWNESS;
     public static final Potion LONG_SLOWNESS;
+    public static final Potion STRONG_SLOWNESS;
+    public static final Potion TURTLE_MASTER;
+    public static final Potion LONG_TURTLE_MASTER;
+    public static final Potion STRONG_TURTLE_MASTER;
     public static final Potion WATER_BREATHING;
     public static final Potion LONG_WATER_BREATHING;
     public static final Potion HEALING;
@@ -78,6 +82,10 @@ public class Potions {
         STRONG_SWIFTNESS = getOrThrow("strong_swiftness");
         SLOWNESS = getOrThrow("slowness");
         LONG_SLOWNESS = getOrThrow("long_slowness");
+        STRONG_SLOWNESS = getOrThrow("strong_slowness");
+        TURTLE_MASTER = getOrThrow("turtle_master");
+        LONG_TURTLE_MASTER = getOrThrow("long_turtle_master");
+        STRONG_TURTLE_MASTER = getOrThrow("strong_turtle_master");
         WATER_BREATHING = getOrThrow("water_breathing");
         LONG_WATER_BREATHING = getOrThrow("long_water_breathing");
         HEALING = getOrThrow("healing");

@@ -293,6 +293,10 @@ public class ServerChunkCache implements ChunkSource {
         return this.generator.getSpawnEntries(mobCategory, blockPos);
     }
 
+    public int tickSpawners(World world, boolean bl, boolean bl2) {
+        return this.generator.tickSpawners(world, bl, bl2);
+    }
+
     @Nullable
     public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl) {
         return this.generator.findNearestStructure(world, string, blockPos, bl);

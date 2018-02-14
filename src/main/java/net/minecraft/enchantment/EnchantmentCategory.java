@@ -11,6 +11,7 @@ import net.minecraft.item.FishingRodItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.MinerItem;
 import net.minecraft.item.SwordItem;
+import net.minecraft.item.TridentItem;
 
 public enum EnchantmentCategory {
     ALL {
@@ -71,6 +72,12 @@ public enum EnchantmentCategory {
         @Override
         public boolean canEnchant(Item item) {
             return item instanceof FishingRodItem;
+        }
+    },
+    TRIDENT {
+        @Override
+        public boolean canEnchant(Item item) {
+            return item instanceof TridentItem;
         }
     },
     BREAKABLE {

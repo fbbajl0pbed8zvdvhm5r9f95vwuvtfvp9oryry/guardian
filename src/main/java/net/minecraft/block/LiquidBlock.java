@@ -15,6 +15,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -187,6 +188,43 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
+    public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
+        BlockState blockState2 = world.getBlockState(blockPos.down());
+        if (blockState2.getBlock() == Blocks.BUBBLE_COLUMN) {
+            boolean bl = blockState2.get(BubbleColumnBlock.DRAG);
+            entity.onBubbleColumnSurfaceCollision(bl);
+            if (!world.isClient) {
+                ServerWorld serverWorld = (ServerWorld)world;
+
+                for (int i = 0; i < 2; i++) {
+                    serverWorld.addParticle(
+                        ParticleTypes.SPLASH,
+                        blockPos.getX() + world.random.nextFloat(),
+                        blockPos.getY() + 1,
+                        blockPos.getZ() + world.random.nextFloat(),
+                        1,
+                        0.0,
+                        0.0,
+                        0.0,
+                        1.0
+                    );
+                    serverWorld.addParticle(
+                        ParticleTypes.BUBBLE,
+                        blockPos.getX() + world.random.nextFloat(),
+                        blockPos.getY() + 1,
+                        blockPos.getZ() + world.random.nextFloat(),
+                        1,
+                        0.0,
+                        0.01,
+                        0.0,
+                        0.2
+                    );
+                }
+            }
+        }
+    }
+
+    @Override
     public int getTickRate(WorldAccess worldAccess) {
         if (this.material == Material.WATER) {
             return 5;
@@ -195,6 +233,11 @@ public abstract class LiquidBlock extends Block {
         } else {
             return 0;
         }
+    }
+
+    @Override
+    public BlockLayer getRenderLayer() {
+        return this.material == Material.WATER ? BlockLayer.TRANSLUCENT : BlockLayer.SOLID;
     }
 
     @Environment(EnvType.CLIENT)
@@ -207,18 +250,6 @@ public abstract class LiquidBlock extends Block {
         int m = i >> 16 & 0xFF;
         int n = j >> 16 & 0xFF;
         return (k > l ? k : l) | (m > n ? m : n) << 16;
-    }
-
-    @Override
-    public BlockLayer getRenderLayer() {
-        return this.material == Material.WATER ? BlockLayer.TRANSLUCENT : BlockLayer.SOLID;
-    }
-
-    @Override
-    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        if (blockState2.getBlock() != blockState.getBlock()) {
-            this.checkSpreadCollisions(world, blockPos, blockState);
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -245,18 +276,41 @@ public abstract class LiquidBlock extends Block {
             } else if (random.nextInt(10) == 0) {
                 world.addParticle(ParticleTypes.SUSPENDED, d + random.nextFloat(), e + random.nextFloat(), f + random.nextFloat(), 0.0, 0.0, 0.0);
             }
+
+            BlockState blockState2 = world.getBlockState(blockPos.down());
+            if (blockState2.getBlock() == Blocks.BUBBLE_COLUMN) {
+                boolean bl = blockState2.get(BubbleColumnBlock.DRAG);
+                if (bl) {
+                    world.addGlobalParticle(ParticleTypes.CURRENT_DOWN, blockPos.getX() + 0.3, blockPos.getY() + 0.8, blockPos.getZ() + 0.3, 0.0, 0.0, 0.0);
+                } else {
+                    double g = d + random.nextFloat();
+                    double h = e + 1.05;
+                    double j = f + random.nextFloat();
+                    world.addGlobalParticle(ParticleTypes.BUBBLE_POP, g, h, j, 0.0, 0.0, 0.0);
+                    world.playSound(
+                        g,
+                        h,
+                        j,
+                        SoundEvents.BLOCK_BUBBLE_COLUMN_BUBBLE_POP,
+                        SoundCategory.BLOCKS,
+                        0.2F + random.nextFloat() * 0.2F,
+                        0.9F + random.nextFloat() * 0.15F,
+                        false
+                    );
+                }
+            }
         }
 
         if (this.material == Material.LAVA) {
             BlockPos blockPos2 = blockPos.up();
             if (world.getBlockState(blockPos2).isAir() && !world.getBlockState(blockPos2).isSolidRender(world, blockPos2)) {
                 if (random.nextInt(100) == 0) {
-                    double g = d + random.nextFloat();
-                    double h = e + 1.0;
-                    double j = f + random.nextFloat();
-                    world.addParticle(ParticleTypes.LAVA, g, h, j, 0.0, 0.0, 0.0);
+                    double k = d + random.nextFloat();
+                    double l = e + 1.0;
+                    double m = f + random.nextFloat();
+                    world.addParticle(ParticleTypes.LAVA, k, l, m, 0.0, 0.0, 0.0);
                     world.playSound(
-                        g, h, j, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
+                        k, l, m, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
                     );
                 }
 
@@ -278,13 +332,13 @@ public abstract class LiquidBlock extends Block {
         if (random.nextInt(10) == 0 && world.getBlockState(blockPos.down()).isFullBlock()) {
             Material material = world.getBlockState(blockPos.down(2)).getMaterial();
             if (!material.blocksMovement() && !material.isLiquid()) {
-                double k = d + random.nextFloat();
-                double l = e - 1.05;
-                double m = f + random.nextFloat();
+                double n = d + random.nextFloat();
+                double o = e - 1.05;
+                double p = f + random.nextFloat();
                 if (this.material == Material.WATER) {
-                    world.addParticle(ParticleTypes.DRIPPING_WATER, k, l, m, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.DRIPPING_WATER, n, o, p, 0.0, 0.0, 0.0);
                 } else {
-                    world.addParticle(ParticleTypes.DRIPPING_LAVA, k, l, m, 0.0, 0.0, 0.0);
+                    world.addParticle(ParticleTypes.DRIPPING_LAVA, n, o, p, 0.0, 0.0, 0.0);
                 }
             }
         }
@@ -294,6 +348,13 @@ public abstract class LiquidBlock extends Block {
     public static float getFlowAngle(BlockLightView blockLightView, BlockPos blockPos, Material material, BlockState blockState) {
         Vec3d vec3d = getFlowing(material).getFlow(blockLightView, blockPos, blockState);
         return vec3d.x == 0.0 && vec3d.z == 0.0 ? -1000.0F : (float)MathHelper.fastAtan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
+    }
+
+    @Override
+    public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
+        if (blockState2.getBlock() != blockState.getBlock()) {
+            this.checkSpreadCollisions(world, blockPos, blockState);
+        }
     }
 
     @Override

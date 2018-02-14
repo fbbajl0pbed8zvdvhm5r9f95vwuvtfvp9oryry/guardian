@@ -218,11 +218,13 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FeatureConfiguratio
         }
 
         int j = this.tryBranch(worldAccess, blockPos, blockPos.up(i - 1));
-        if (j != -1 && j < 6) {
-            return false;
+        if (j != -1) {
+            i = j;
+            if (j < 6) {
+                return false;
+            }
         }
 
-        i = j;
         int k = (int)(i * 0.618);
         if (k >= i) {
             k = i - 1;

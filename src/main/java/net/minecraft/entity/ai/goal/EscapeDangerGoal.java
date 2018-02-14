@@ -65,7 +65,7 @@ public class EscapeDangerGoal extends Goal {
     }
 
     @Nullable
-    private BlockPos locateNearestWater(World world, Entity entity, int i, int j) {
+    protected BlockPos locateNearestWater(World world, Entity entity, int i, int j) {
         BlockPos blockPos = new BlockPos(entity);
         int k = blockPos.getX();
         int l = blockPos.getY();

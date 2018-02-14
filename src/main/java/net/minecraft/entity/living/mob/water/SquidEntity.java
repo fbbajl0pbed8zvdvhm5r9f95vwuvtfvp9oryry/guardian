@@ -3,18 +3,24 @@ package net.minecraft.entity.living.mob.water;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
@@ -48,6 +54,7 @@ public class SquidEntity extends WaterMobEntity {
     @Override
     protected void initGoals() {
         this.goalSelector.addGoal(0, new SquidEntity.SwimAroundGoal(this));
+        this.goalSelector.addGoal(1, new SquidEntity.C_21723302());
     }
 
     @Override
@@ -113,7 +120,7 @@ public class SquidEntity extends WaterMobEntity {
             }
         }
 
-        if (this.inWater) {
+        if (this.isInWaterOrInBubbleColumn()) {
             if (this.tentacleMovement < (float) Math.PI) {
                 float f = this.tentacleMovement / (float) Math.PI;
                 this.tentacleRotation = MathHelper.sin(f * f * (float) Math.PI) * (float) Math.PI * 0.25F;
@@ -159,6 +166,26 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
+    public boolean takeDamage(DamageSource damageSource, float f) {
+        if (super.takeDamage(damageSource, f) && this.getAttacker() != null) {
+            this.m_46694919();
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private void m_46694919() {
+        for (int i = 0; i < 30; i++) {
+            Vec3d vec3d = this.getRotationVec(0.0F);
+            vec3d.add(this.random.nextFloat() * this.x * 2.0 - this.x, 0.5F * this.random.nextFloat() * this.y, this.random.nextFloat() * this.x * 2.0 - this.x);
+            vec3d.normalize();
+            vec3d.scale(0.1);
+            ((ServerWorld)this.world).addParticle(ParticleTypes.SQUID_INK, this.x, this.y + 0.5, this.z, 1, vec3d.x, vec3d.y, vec3d.z, 0.01F);
+        }
+    }
+
+    @Override
     public void moveRelative(float f, float g, float h) {
         this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
     }
@@ -188,7 +215,61 @@ public class SquidEntity extends WaterMobEntity {
         return this.targetX != 0.0F || this.targetY != 0.0F || this.targetZ != 0.0F;
     }
 
-    static class SwimAroundGoal extends Goal {
+    class C_21723302 extends Goal {
+        private int f_84331811;
+
+        private C_21723302() {
+        }
+
+        @Override
+        public boolean canStart() {
+            LivingEntity livingEntity = SquidEntity.this.getAttacker();
+            return SquidEntity.this.isInWater() && livingEntity != null ? SquidEntity.this.squaredDistanceTo(livingEntity) < 100.0 : false;
+        }
+
+        @Override
+        public void start() {
+            this.f_84331811 = 0;
+        }
+
+        @Override
+        public void tick() {
+            this.f_84331811++;
+            LivingEntity livingEntity = SquidEntity.this.getAttacker();
+            if (livingEntity != null) {
+                Vec3d vec3d = new Vec3d(SquidEntity.this.x - livingEntity.x, SquidEntity.this.y - livingEntity.y, SquidEntity.this.z - livingEntity.z);
+                Material material = SquidEntity.this.world
+                    .getBlockState(new BlockPos(SquidEntity.this.x + vec3d.x, SquidEntity.this.y + vec3d.y, SquidEntity.this.z + vec3d.z))
+                    .getMaterial();
+                if (material == Material.WATER || material == Material.AIR) {
+                    double d = vec3d.length();
+                    if (d > 0.0) {
+                        vec3d.normalize();
+                        float f = 3.0F;
+                        if (d > 5.0) {
+                            f = (float)(f - (d - 5.0) / 5.0);
+                        }
+
+                        if (f > 0.0F) {
+                            vec3d = vec3d.scale(f);
+                        }
+                    }
+
+                    if (material == Material.AIR) {
+                        vec3d = vec3d.subtract(0.0, vec3d.y, 0.0);
+                    }
+
+                    SquidEntity.this.setTarget((float)vec3d.x / 20.0F, (float)vec3d.y / 20.0F, (float)vec3d.z / 20.0F);
+                }
+
+                if (this.f_84331811 % 10 == 5) {
+                    SquidEntity.this.world.addParticle(ParticleTypes.BUBBLE, SquidEntity.this.x, SquidEntity.this.y, SquidEntity.this.z, 0.0, 0.0, 0.0);
+                }
+            }
+        }
+    }
+
+    class SwimAroundGoal extends Goal {
         private final SquidEntity squid;
 
         public SwimAroundGoal(SquidEntity squidEntity) {
