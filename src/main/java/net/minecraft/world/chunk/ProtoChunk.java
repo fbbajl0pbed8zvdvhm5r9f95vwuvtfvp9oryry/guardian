@@ -99,8 +99,8 @@ public class ProtoChunk implements ChunkAccess {
             }
 
             if (this.sections[j >> 4] == WorldChunk.EMPTY) {
-                if (blockState == Blocks.AIR.defaultState()) {
-                    return Blocks.AIR.defaultState();
+                if (blockState.getBlock() == Blocks.AIR) {
+                    return blockState;
                 }
 
                 this.sections[j >> 4] = new WorldChunkSection(j >> 4 << 4, this.hasSkyLight());
@@ -355,20 +355,23 @@ public class ProtoChunk implements ChunkAccess {
         int j = blockPos.getX() & 15;
         int k = blockPos.getY();
         int l = blockPos.getZ() & 15;
-        if (this.sections[k >> 4] == WorldChunk.EMPTY) {
-            if (i == lightType.defaultValue) {
-                return;
+        int m = k >> 4;
+        if (m < 16 && m >= 0) {
+            if (this.sections[m] == WorldChunk.EMPTY) {
+                if (i == lightType.defaultValue) {
+                    return;
+                }
+
+                this.sections[m] = new WorldChunkSection(m << 4, this.hasSkyLight());
             }
 
-            this.sections[k >> 4] = new WorldChunkSection(k >> 4 << 4, this.hasSkyLight());
-        }
-
-        if (lightType == LightType.SKY) {
-            if (bl) {
-                this.sections[k >> 4].setSkyLight(j, k & 15, l, i);
+            if (lightType == LightType.SKY) {
+                if (bl) {
+                    this.sections[m].setSkyLight(j, k & 15, l, i);
+                }
+            } else if (lightType == LightType.BLOCK) {
+                this.sections[m].setBlockLight(j, k & 15, l, i);
             }
-        } else if (lightType == LightType.BLOCK) {
-            this.sections[k >> 4].setBlockLight(j, k & 15, l, i);
         }
     }
 

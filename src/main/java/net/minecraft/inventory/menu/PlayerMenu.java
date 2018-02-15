@@ -44,7 +44,7 @@ public class PlayerMenu extends AbstractRecipeMenu {
         for (int k = 0; k < 4; k++) {
             final EquipmentSlot equipmentSlot = EQUIPMENT_SLOTS[k];
             this.addSlot(
-                new InventorySlot(playerInventory, 36 + (3 - k), 8, 8 + k * 18) {
+                new InventorySlot(playerInventory, 39 - k, 8, 8 + k * 18) {
                     @Override
                     public int getMaxStackSize() {
                         return 1;

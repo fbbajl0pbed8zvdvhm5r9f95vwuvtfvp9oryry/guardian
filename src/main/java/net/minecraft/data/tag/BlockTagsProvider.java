@@ -223,10 +223,10 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.PRISMARINE_BRICK_SLAB,
                 Blocks.DARK_PRISMARINE_SLAB
             );
-        this.getBuilder(BlockTags.WATER_HACKED)
-            .add(BlockTags.STAIRS)
-            .add(BlockTags.SLABS)
-            .add(Blocks.BUBBLE_COLUMN, Blocks.KELP, Blocks.KELP_PLANT, Blocks.SEA_GRASS, Blocks.TALL_SEAGRASS);
+        this.getBuilder(BlockTags.WATERLOGGED).add(Blocks.BUBBLE_COLUMN, Blocks.KELP, Blocks.KELP_PLANT, Blocks.SEA_GRASS, Blocks.TALL_SEAGRASS);
+        this.getBuilder(BlockTags.WATER_HACKED).add(BlockTags.STAIRS).add(BlockTags.WATERLOGGED).add(BlockTags.SLABS);
+        this.getBuilder(BlockTags.SAND).add(Blocks.SAND, Blocks.RED_SAND);
+        this.getBuilder(BlockTags.RAILS).add(Blocks.RAIL, Blocks.POWERED_RAIL, Blocks.DETECTOR_RAIL, Blocks.ACTIVATOR_RAIL);
     }
 
     @Override

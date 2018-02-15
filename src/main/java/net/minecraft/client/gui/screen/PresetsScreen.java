@@ -126,7 +126,7 @@ public class PresetsScreen extends Screen {
     static {
         m_14317498(
             I18n.translate("createWorld.customize.preset.classic_flat"),
-            Item.byBlock(Blocks.GRASS_BLOCK),
+            Blocks.GRASS_BLOCK,
             Biomes.PLAINS,
             Arrays.asList("village"),
             new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
@@ -135,7 +135,7 @@ public class PresetsScreen extends Screen {
         );
         m_14317498(
             I18n.translate("createWorld.customize.preset.tunnelers_dream"),
-            Item.byBlock(Blocks.STONE),
+            Blocks.STONE,
             Biomes.EXTREME_HILLS,
             Arrays.asList("biome_1", "dungeon", "decoration", "stronghold", "mineshaft"),
             new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
@@ -156,7 +156,7 @@ public class PresetsScreen extends Screen {
         );
         m_14317498(
             I18n.translate("createWorld.customize.preset.overworld"),
-            Item.byBlock(Blocks.GRASS),
+            Blocks.GRASS,
             Biomes.PLAINS,
             Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon", "lake", "lava_lake"),
             new FlatWorldLayer(1, Blocks.GRASS_BLOCK),
@@ -166,7 +166,7 @@ public class PresetsScreen extends Screen {
         );
         m_14317498(
             I18n.translate("createWorld.customize.preset.snowy_kingdom"),
-            Item.byBlock(Blocks.SNOW_LAYER),
+            Blocks.SNOW_LAYER,
             Biomes.ICE_FLATS,
             Arrays.asList("village", "biome_1"),
             new FlatWorldLayer(1, Blocks.SNOW_LAYER),
@@ -186,7 +186,7 @@ public class PresetsScreen extends Screen {
         );
         m_14317498(
             I18n.translate("createWorld.customize.preset.desert"),
-            Item.byBlock(Blocks.SAND),
+            Blocks.SAND,
             Biomes.DESERT,
             Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon"),
             new FlatWorldLayer(8, Blocks.SAND),
@@ -205,7 +205,7 @@ public class PresetsScreen extends Screen {
         );
         m_14317498(
             I18n.translate("createWorld.customize.preset.the_void"),
-            Item.byBlock(Blocks.BARRIER),
+            Blocks.BARRIER,
             Biomes.VOID,
             Arrays.asList("decoration"),
             new FlatWorldLayer(1, Blocks.AIR)

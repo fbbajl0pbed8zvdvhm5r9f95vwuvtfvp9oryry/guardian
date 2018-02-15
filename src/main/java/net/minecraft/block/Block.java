@@ -43,6 +43,7 @@ import net.minecraft.item.Items;
 import net.minecraft.item.TooltipFlag;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
+import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
@@ -70,15 +71,13 @@ public class Block implements ItemLike {
     private static final Identifier AIR_KEY = new Identifier("air");
     public static final DefaultedIdRegistry<Identifier, Block> REGISTRY = new DefaultedIdRegistry<>(AIR_KEY);
     public static final Id2ObjectBiMap<BlockState> STATE_REGISTRY = new Id2ObjectBiMap<>();
-    private static final Map<Direction, VoxelShape> f_00356802 = Utils.make(() -> {
-        Map<Direction, VoxelShape> map = Maps.newEnumMap(Direction.class);
-        map.put(Direction.DOWN, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0E-5, 1.0));
-        map.put(Direction.UP, VoxelShapes.block(0.0, 0.99999, 0.0, 1.0, 1.0, 1.0));
-        map.put(Direction.NORTH, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 1.0E-5));
-        map.put(Direction.SOUTH, VoxelShapes.block(0.0, 0.0, 0.99999, 1.0, 1.0, 1.0));
-        map.put(Direction.WEST, VoxelShapes.block(0.0, 0.0, 0.0, 1.0E-5, 1.0, 1.0));
-        map.put(Direction.EAST, VoxelShapes.block(0.99999, 0.0, 0.0, 1.0, 1.0, 1.0));
-        return map;
+    private static final Map<Direction, VoxelShape> f_00356802 = Utils.make(Maps.newEnumMap(Direction.class), enumMap -> {
+        enumMap.put(Direction.DOWN, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0E-5, 1.0));
+        enumMap.put(Direction.UP, VoxelShapes.block(0.0, 0.99999, 0.0, 1.0, 1.0, 1.0));
+        enumMap.put(Direction.NORTH, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 1.0E-5));
+        enumMap.put(Direction.SOUTH, VoxelShapes.block(0.0, 0.0, 0.99999, 1.0, 1.0, 1.0));
+        enumMap.put(Direction.WEST, VoxelShapes.block(0.0, 0.0, 0.0, 1.0E-5, 1.0, 1.0));
+        enumMap.put(Direction.EAST, VoxelShapes.block(0.99999, 0.0, 0.0, 1.0, 1.0, 1.0));
     });
     protected final int light;
     protected final float miningTime;
@@ -184,6 +183,10 @@ public class Block implements ItemLike {
         } finally {
             pooledMutable.release();
         }
+    }
+
+    public boolean is(Tag<Block> tag) {
+        return tag.contains(this);
     }
 
     public static BlockState updateFromNeighborShapes(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos) {

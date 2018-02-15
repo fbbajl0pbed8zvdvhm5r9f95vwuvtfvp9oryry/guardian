@@ -88,9 +88,7 @@ public class AnvilMenu extends InventoryMenu {
                     AnvilMenu.this.repairCost = 0;
                     BlockState blockState = world.getBlockState(blockPos);
                     if (!world.isClient) {
-                        if (!playerEntity.abilities.creativeMode
-                            && BlockTags.ANVIL.contains(blockState.getBlock())
-                            && playerEntity.getRandom().nextFloat() < 0.12F) {
+                        if (!playerEntity.abilities.creativeMode && blockState.is(BlockTags.ANVIL) && playerEntity.getRandom().nextFloat() < 0.12F) {
                             BlockState blockState2 = AnvilBlock.damage(blockState);
                             if (blockState2 == null) {
                                 world.removeBlock(blockPos);
@@ -318,7 +316,7 @@ public class AnvilMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity playerEntity) {
-        return !BlockTags.ANVIL.contains(this.world.getBlockState(this.pos).getBlock())
+        return !this.world.getBlockState(this.pos).is(BlockTags.ANVIL)
             ? false
             : playerEntity.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) <= 64.0;
     }

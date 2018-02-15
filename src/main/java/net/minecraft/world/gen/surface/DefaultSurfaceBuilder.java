@@ -2,7 +2,6 @@ package net.minecraft.world.gen.surface;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
@@ -34,7 +33,7 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder {
         for (int r = k; r >= 0; r--) {
             mutable.set(o, r, p);
             BlockState blockState5 = chunkAccess.getBlockState(mutable);
-            if (blockState5.getMaterial() == Material.AIR) {
+            if (blockState5.isAir()) {
                 m = -1;
             } else if (blockState5.getBlock() == Blocks.STONE) {
                 if (m == -1) {
@@ -46,7 +45,7 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder {
                         blockState4 = blockState2;
                     }
 
-                    if (r < l && (blockState3 == null || blockState3.getMaterial() == Material.AIR)) {
+                    if (r < l && (blockState3 == null || blockState3.isAir())) {
                         if (biome.getTemperature(mutable.set(i, r, j)) < 0.15F) {
                             blockState3 = Blocks.ICE.defaultState();
                         } else {

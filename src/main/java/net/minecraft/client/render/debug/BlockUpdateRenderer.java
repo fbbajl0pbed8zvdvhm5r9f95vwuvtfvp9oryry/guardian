@@ -15,7 +15,6 @@ import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BlockUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -48,7 +47,6 @@ public class BlockUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
         double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
         double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
         double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
-        World world = this.minecraft.player.world;
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,

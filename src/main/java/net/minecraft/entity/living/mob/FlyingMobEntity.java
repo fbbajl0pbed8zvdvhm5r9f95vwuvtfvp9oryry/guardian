@@ -44,7 +44,7 @@ public abstract class FlyingMobEntity extends MobEntity {
                     * 0.91F;
             }
 
-            float j = 0.16277136F / (i * i * i);
+            float j = 0.16277137F / (i * i * i);
             this.updateVelocity(f, g, h, this.onGround ? 0.1F * j : 0.02F);
             i = 0.91F;
             if (this.onGround) {

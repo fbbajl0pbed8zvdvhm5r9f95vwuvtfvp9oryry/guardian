@@ -64,6 +64,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -471,8 +472,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public boolean canMove(double d, double e, double f) {
-        Box box = this.getShape().moved(d, e, f);
-        return this.doesNotCollide(box);
+        return this.doesNotCollide(this.getShape().moved(d, e, f));
     }
 
     private boolean doesNotCollide(Box box) {
@@ -1037,22 +1037,20 @@ public abstract class Entity implements Nameable, CommandSource {
     public boolean isSubmergedIn(Material material) {
         if (this.getMount() instanceof BoatEntity) {
             return false;
-        } else {
-            double d = this.y + this.getEyeHeight();
-            BlockPos blockPos = new BlockPos(this.x, d, this.z);
-            BlockState blockState = this.world.getBlockState(blockPos);
-            Material material2 = blockState.getMaterial();
-            if (material == Material.BUBBLE_COLUMN && material2 == material) {
+        }
+
+        double d = this.y + this.getEyeHeight();
+        BlockPos blockPos = new BlockPos(this.x, d, this.z);
+        BlockState blockState = this.world.getBlockState(blockPos);
+        if (blockState.getMaterial() == material) {
+            float f = LiquidBlock.getHeightLoss(blockState) - 0.11111111F;
+            float g = blockPos.getY() + 1 - f;
+            if (d < g) {
                 return true;
-            } else if (material2 == material && material2 != Material.BUBBLE_COLUMN) {
-                float f = LiquidBlock.getHeightLoss(blockState) - 0.11111111F;
-                float g = blockPos.getY() + 1 - f;
-                boolean bl = d < g;
-                return !bl && this instanceof PlayerEntity ? false : bl;
-            } else {
-                return false;
             }
         }
+
+        return blockState.is(BlockTags.WATERLOGGED) && material == Material.WATER;
     }
 
     public boolean isInLava() {

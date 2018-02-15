@@ -2,7 +2,6 @@ package net.minecraft.network.packet.s2c.play;
 
 import com.google.common.collect.Lists;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -20,7 +19,7 @@ public class RecipesS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     public RecipesS2CPacket(Collection<Recipe> collection) {
-        this.recipes = new ArrayList<>(collection);
+        this.recipes = Lists.newArrayList(collection);
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {

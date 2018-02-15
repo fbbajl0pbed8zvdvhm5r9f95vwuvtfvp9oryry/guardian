@@ -18,7 +18,6 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 
 public class SignBlockEntity extends BlockEntity implements CommandSource {
     public final Text[] lines = new Text[]{new LiteralText(""), new LiteralText(""), new LiteralText(""), new LiteralText("")};
@@ -40,11 +39,6 @@ public class SignBlockEntity extends BlockEntity implements CommandSource {
         }
 
         return nbtCompound;
-    }
-
-    @Override
-    protected void load(World world) {
-        this.setWorld(world);
     }
 
     @Override

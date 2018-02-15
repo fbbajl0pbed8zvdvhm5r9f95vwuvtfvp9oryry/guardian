@@ -2,7 +2,6 @@ package net.minecraft.entity.vehicle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -13,6 +12,7 @@ import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -154,14 +154,14 @@ public class TntMinecartEntity extends MinecartEntity {
 
     @Override
     public float getBlastResistance(Explosion explosion, World world, BlockPos blockPos, BlockState blockState) {
-        return !this.isPrimed() || !AbstractRailBlock.isRail(blockState) && !AbstractRailBlock.isRail(world, blockPos.up())
+        return !this.isPrimed() || !blockState.is(BlockTags.RAILS) && !world.getBlockState(blockPos.up()).is(BlockTags.RAILS)
             ? super.getBlastResistance(explosion, world, blockPos, blockState)
             : 0.0F;
     }
 
     @Override
     public boolean canExplodeBlock(Explosion explosion, World world, BlockPos blockPos, BlockState blockState, float f) {
-        return !this.isPrimed() || !AbstractRailBlock.isRail(blockState) && !AbstractRailBlock.isRail(world, blockPos.up())
+        return !this.isPrimed() || !blockState.is(BlockTags.RAILS) && !world.getBlockState(blockPos.up()).is(BlockTags.RAILS)
             ? super.canExplodeBlock(explosion, world, blockPos, blockState, f)
             : false;
     }

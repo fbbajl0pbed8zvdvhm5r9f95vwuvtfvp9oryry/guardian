@@ -195,7 +195,7 @@ public class FallingBlockEntity extends Entity {
             int i = MathHelper.ceil(f - 1.0F);
             if (i > 0) {
                 List<Entity> list = Lists.newArrayList(this.world.getEntities(this, this.getShape()));
-                boolean bl = BlockTags.ANVIL.contains(this.state.getBlock());
+                boolean bl = this.state.is(BlockTags.ANVIL);
                 DamageSource damageSource = bl ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
 
                 for (Entity entity : list) {
@@ -239,7 +239,7 @@ public class FallingBlockEntity extends Entity {
             this.hurtingEntities = nbtCompound.getBoolean("HurtEntities");
             this.fallHurtAmount = nbtCompound.getFloat("FallHurtAmount");
             this.maxFallHurt = nbtCompound.getInt("FallHurtMax");
-        } else if (BlockTags.ANVIL.contains(this.state.getBlock())) {
+        } else if (this.state.is(BlockTags.ANVIL)) {
             this.hurtingEntities = true;
         }
 

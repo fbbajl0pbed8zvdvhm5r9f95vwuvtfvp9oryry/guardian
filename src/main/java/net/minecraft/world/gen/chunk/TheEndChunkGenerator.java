@@ -117,12 +117,8 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
         Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
         chunkAccess.setBiomes(biomes);
         this.buildTerrain(i, j, chunkAccess);
-        this.buildSurfaces(chunkAccess, biomes);
         chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
         chunkAccess.setStatus(ChunkStatus.BASE);
-    }
-
-    private void buildSurfaces(ChunkAccess chunkAccess, Biome[] biomes) {
     }
 
     private double[] generateHeightMap(int i, int j, int k, int l, int m, int n) {
@@ -160,13 +156,13 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
                     if (t > m / 2 - y) {
                         double z = (t - (m / 2 - y)) / 64.0F;
                         z = MathHelper.clamp(z, 0.0, 1.0);
-                        v = v * (1.0 - z) + -3000.0 * z;
+                        v = v * (1.0 - z) - 3000.0 * z;
                     }
 
                     int var36 = 8;
                     if (t < var36) {
                         double ab = (var36 - t) / (var36 - 1.0F);
-                        v = v * (1.0 - ab) + -30.0 * ab;
+                        v = v * (1.0 - ab) - 30.0 * ab;
                     }
 
                     ds[q] = v;

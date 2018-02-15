@@ -35,7 +35,7 @@ public class Blocks {
     public static final Block BEDROCK;
     public static final Block FLOWING_WATER;
     public static final Block WATER;
-    public static final BubbleColumnBlock BUBBLE_COLUMN;
+    public static final Block BUBBLE_COLUMN;
     public static final Block FLOWING_LAVA;
     public static final Block LAVA;
     public static final Block SAND;
@@ -601,7 +601,7 @@ public class Blocks {
         BEDROCK = getOrThrow("bedrock");
         FLOWING_WATER = getOrThrow("flowing_water");
         WATER = getOrThrow("water");
-        BUBBLE_COLUMN = (BubbleColumnBlock)getOrThrow("bubble_column");
+        BUBBLE_COLUMN = getOrThrow("bubble_column");
         FLOWING_LAVA = getOrThrow("flowing_lava");
         LAVA = getOrThrow("lava");
         SAND = getOrThrow("sand");

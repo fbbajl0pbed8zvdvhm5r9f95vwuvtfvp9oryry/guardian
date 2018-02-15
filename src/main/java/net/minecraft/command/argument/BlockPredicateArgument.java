@@ -28,7 +28,7 @@ import net.minecraft.tag.Tag;
 
 public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "#stone", "#stone[foo=bar]{baz=nbt}");
-    private final ParameterizedCommandExceptionType UNKNOWN_TAG_EXCEPTION = new ParameterizedCommandExceptionType(
+    private static final ParameterizedCommandExceptionType UNKNOWN_TAG_EXCEPTION = new ParameterizedCommandExceptionType(
         "arguments.block.tag.unknown", "Unknown block tag '${tag}'", "tag"
     );
 
@@ -36,7 +36,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
         return new BlockPredicateArgument();
     }
 
-    public <S> BlockPredicateArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
+    public BlockPredicateArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
         BlockStateParser blockStateParser = new BlockStateParser(stringReader, true).parse(true);
         if (blockStateParser.getState() != null) {
             BlockPredicateArgument.BlockPredicate blockPredicate = new BlockPredicateArgument.BlockPredicate(
@@ -48,7 +48,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
             return commandContext -> {
                 Tag<Block> tag = commandContext.getSource().getServer().getTags().getBlockTags().get(identifier);
                 if (tag == null) {
-                    throw this.UNKNOWN_TAG_EXCEPTION.create(identifier.toString());
+                    throw UNKNOWN_TAG_EXCEPTION.create(identifier.toString());
                 } else {
                     return new BlockPredicateArgument.TagPredicate(tag, blockStateParser.getVagueProperties(), blockStateParser.getNbt());
                 }
@@ -130,7 +130,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
 
         public boolean test(BlockPointer blockPointer) {
             BlockState blockState = blockPointer.getState();
-            if (!this.tag.contains(blockState.getBlock())) {
+            if (!blockState.is(this.tag)) {
                 return false;
             }
 

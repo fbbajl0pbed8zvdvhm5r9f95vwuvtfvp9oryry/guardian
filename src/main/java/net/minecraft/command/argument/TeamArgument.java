@@ -36,7 +36,7 @@ public class TeamArgument implements ArgumentType<String> {
         }
     }
 
-    public <S> String parse(StringReader stringReader) throws CommandSyntaxException {
+    public String parse(StringReader stringReader) throws CommandSyntaxException {
         return stringReader.readUnquotedString();
     }
 

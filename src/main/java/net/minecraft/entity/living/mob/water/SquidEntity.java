@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.goal.Goal;
@@ -238,10 +239,9 @@ public class SquidEntity extends WaterMobEntity {
             LivingEntity livingEntity = SquidEntity.this.getAttacker();
             if (livingEntity != null) {
                 Vec3d vec3d = new Vec3d(SquidEntity.this.x - livingEntity.x, SquidEntity.this.y - livingEntity.y, SquidEntity.this.z - livingEntity.z);
-                Material material = SquidEntity.this.world
-                    .getBlockState(new BlockPos(SquidEntity.this.x + vec3d.x, SquidEntity.this.y + vec3d.y, SquidEntity.this.z + vec3d.z))
-                    .getMaterial();
-                if (material == Material.WATER || material == Material.AIR) {
+                BlockState blockState = SquidEntity.this.world
+                    .getBlockState(new BlockPos(SquidEntity.this.x + vec3d.x, SquidEntity.this.y + vec3d.y, SquidEntity.this.z + vec3d.z));
+                if (blockState.getMaterial() == Material.WATER || blockState.isAir()) {
                     double d = vec3d.length();
                     if (d > 0.0) {
                         vec3d.normalize();
@@ -255,7 +255,7 @@ public class SquidEntity extends WaterMobEntity {
                         }
                     }
 
-                    if (material == Material.AIR) {
+                    if (blockState.isAir()) {
                         vec3d = vec3d.subtract(0.0, vec3d.y, 0.0);
                     }
 

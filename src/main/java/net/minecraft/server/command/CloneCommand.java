@@ -11,7 +11,6 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.BlockPosArgument;
@@ -34,7 +33,7 @@ public class CloneCommand {
         "commands.clone.toobig", "Too many blocks in the specified area (maximum ${max}, specified ${count})", "max", "count"
     );
     private static final SimpleCommandExceptionType CLONE_FAILED_EXCEPTION = new SimpleCommandExceptionType("commands.clone.failed", "No blocks were cloned");
-    public static final Predicate<BlockPointer> AIR_FILTER = blockPointer -> blockPointer.getState().getMaterial() != Material.AIR;
+    public static final Predicate<BlockPointer> AIR_FILTER = blockPointer -> !blockPointer.getState().isAir();
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(

@@ -21,15 +21,6 @@ public abstract class AbstractRailBlock extends Block {
     protected static final VoxelShape ASCENDING_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
     protected final boolean alwaysStraight;
 
-    public static boolean isRail(WorldAccess worldAccess, BlockPos blockPos) {
-        return isRail(worldAccess.getBlockState(blockPos));
-    }
-
-    public static boolean isRail(BlockState blockState) {
-        Block block = blockState.getBlock();
-        return block == Blocks.RAIL || block == Blocks.POWERED_RAIL || block == Blocks.DETECTOR_RAIL || block == Blocks.ACTIVATOR_RAIL;
-    }
-
     protected AbstractRailBlock(boolean bl, Block.Properties properties) {
         super(properties);
         this.alwaysStraight = bl;

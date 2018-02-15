@@ -75,13 +75,13 @@ public class LiquidRenderer {
         double r = blockPos.getZ();
         float s = 0.001F;
         if (bl2) {
-            if (BlockTags.WATER_HACKED.contains(blockLightView.getBlockState(blockPos.up()).getBlock())) {
+            if (blockLightView.getBlockState(blockPos.up()).is(BlockTags.WATER_HACKED)) {
                 return false;
             }
 
             bl4 = true;
             float t = LiquidBlock.getFlowAngle(blockLightView, blockPos, material, blockState);
-            TextureAtlasSprite textureAtlasSprite = t > -999.0F ? textureAtlasSprites[1] : textureAtlasSprites[0];
+            TextureAtlasSprite textureAtlasSprite = textureAtlasSprites[t > -999.0F ? 1 : 0];
             n -= 0.001F;
             o -= 0.001F;
             p -= 0.001F;
@@ -136,7 +136,7 @@ public class LiquidRenderer {
         }
 
         if (bl3) {
-            if (BlockTags.WATER_HACKED.contains(blockLightView.getBlockState(blockPos.down()).getBlock())) {
+            if (blockLightView.getBlockState(blockPos.down()).is(BlockTags.WATER_HACKED)) {
                 return false;
             }
 
@@ -181,7 +181,7 @@ public class LiquidRenderer {
                     textureAtlasSprite2 = this.waterOverlay;
                 }
 
-                if (BlockTags.WATER_HACKED.contains(block)) {
+                if (block.is(BlockTags.WATER_HACKED)) {
                     return false;
                 }
             }

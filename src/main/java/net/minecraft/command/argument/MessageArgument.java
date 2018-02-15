@@ -25,7 +25,7 @@ public class MessageArgument implements ArgumentType<MessageArgument.Message> {
             .toText(commandContext.getSource(), commandContext.getSource().hasPermissions(2));
     }
 
-    public <S> MessageArgument.Message parse(StringReader stringReader) throws CommandSyntaxException {
+    public MessageArgument.Message parse(StringReader stringReader) throws CommandSyntaxException {
         return MessageArgument.Message.parseText(stringReader, true);
     }
 

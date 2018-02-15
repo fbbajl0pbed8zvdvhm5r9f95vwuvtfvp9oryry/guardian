@@ -541,7 +541,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                     for (Entity entity4 : typeInstanceMultiMap) {
                         boolean bl = this.entityRenderDispatcher.shouldRender(entity4, culler, d, e, g) || entity4.isPassenger(this.minecraft.player);
                         if (bl) {
-                            boolean bl2 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
+                            boolean bl2 = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
                             if ((entity4 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl2)
                                 && (!(entity4.y >= 0.0) || !(entity4.y < 256.0) || this.world.isChunkLoaded(pooledMutable.set(entity4)))) {
                                 this.renderedEntityCount++;
@@ -1177,32 +1177,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 }
 
                 GlStateManager.popMatrix();
-                float bb = 1.0F;
-                float cb = -((float)(d + 65.0));
-                float db = -1.0F;
-                w = cb;
-                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-                bufferBuilder.vertex(-1.0, w, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(1.0, w, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(-1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(-1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(1.0, w, -1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(-1.0, w, -1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(1.0, w, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(1.0, w, -1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(-1.0, w, -1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(-1.0, w, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(-1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(-1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(-1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(-1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(1.0, -1.0, 1.0).color(0, 0, 0, 255).nextVertex();
-                bufferBuilder.vertex(1.0, -1.0, -1.0).color(0, 0, 0, 255).nextVertex();
-                tesselator.end();
             }
 
             if (this.world.dimension.hasGround()) {

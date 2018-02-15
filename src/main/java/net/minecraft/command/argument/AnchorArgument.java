@@ -33,7 +33,7 @@ public class AnchorArgument implements ArgumentType<AnchorArgument.Anchor> {
         return new AnchorArgument();
     }
 
-    public <S> AnchorArgument.Anchor parse(StringReader stringReader) throws CommandSyntaxException {
+    public AnchorArgument.Anchor parse(StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
         String string = stringReader.readUnquotedString();
         AnchorArgument.Anchor anchor = AnchorArgument.Anchor.byName(string);

@@ -19,7 +19,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.StringSerializable;
@@ -375,7 +374,6 @@ public class StructureBlockEntity extends BlockEntity {
         if (this.mode == StructureBlockEntity.Mode.SAVE && !this.world.isClient && !StringUtils.isStringEmpty(this.structureName)) {
             BlockPos blockPos = this.getPos().add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;
-            MinecraftServer minecraftServer = this.world.getServer();
             StructureManager structureManager = serverWorld.getStructureManager();
             StructureTemplate structureTemplate = structureManager.getOrCreate(new Identifier(this.structureName));
             structureTemplate.fill(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
@@ -395,7 +393,6 @@ public class StructureBlockEntity extends BlockEntity {
             BlockPos blockPos = this.getPos();
             BlockPos blockPos2 = blockPos.add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;
-            MinecraftServer minecraftServer = this.world.getServer();
             StructureManager structureManager = serverWorld.getStructureManager();
             StructureTemplate structureTemplate = structureManager.getStructure(new Identifier(this.structureName));
             if (structureTemplate == null) {
@@ -446,7 +443,6 @@ public class StructureBlockEntity extends BlockEntity {
     public boolean isStructureAvailable() {
         if (this.mode == StructureBlockEntity.Mode.LOAD && !this.world.isClient) {
             ServerWorld serverWorld = (ServerWorld)this.world;
-            MinecraftServer minecraftServer = this.world.getServer();
             StructureManager structureManager = serverWorld.getStructureManager();
             return structureManager.getStructure(new Identifier(this.structureName)) != null;
         } else {

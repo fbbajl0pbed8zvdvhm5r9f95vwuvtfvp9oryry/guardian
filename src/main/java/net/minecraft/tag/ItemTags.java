@@ -27,6 +27,11 @@ public class ItemTags {
     public static final Tag<Item> JUNGLE_LOGS = register("jungle_logs");
     public static final Tag<Item> SPRUCE_LOGS = register("spruce_logs");
     public static final Tag<Item> BANNERS = register("banners");
+    public static final Tag<Item> SAND = register("sand");
+    public static final Tag<Item> STAIRS = register("stairs");
+    public static final Tag<Item> SLABS = register("slabs");
+    public static final Tag<Item> ANVIL = register("anvil");
+    public static final Tag<Item> RAILS = register("rails");
     public static final Tag<Item> BOATS = register("boats");
 
     public static void reset(TagCollection<Item> tagCollection) {

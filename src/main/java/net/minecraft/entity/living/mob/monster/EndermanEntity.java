@@ -426,7 +426,7 @@ public class EndermanEntity extends MonsterEntity {
                 false
             );
             boolean bl = hitResult != null && hitResult.getPos().equals(blockPos);
-            if (BlockTags.ENDERMAN_HOLDABLE.contains(block) && bl) {
+            if (block.is(BlockTags.ENDERMAN_HOLDABLE) && bl) {
                 this.enderman.setCarriedBlock(blockState);
                 world.removeBlock(blockPos);
             }

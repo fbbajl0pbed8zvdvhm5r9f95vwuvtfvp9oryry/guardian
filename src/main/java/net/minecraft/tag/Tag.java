@@ -69,7 +69,7 @@ public class Tag<T> {
 
     public static class Builder<T> {
         private final Set<Tag.Entry<T>> values = Sets.newLinkedHashSet();
-        private boolean ordered = false;
+        private boolean ordered;
 
         public static <T> Tag.Builder<T> create() {
             return new Tag.Builder<>();

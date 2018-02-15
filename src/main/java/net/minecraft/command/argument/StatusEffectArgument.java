@@ -29,7 +29,7 @@ public class StatusEffectArgument implements ArgumentType<StatusEffect> {
         return commandContext.getArgument(string, StatusEffect.class);
     }
 
-    public <S> StatusEffect parse(StringReader stringReader) throws CommandSyntaxException {
+    public StatusEffect parse(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.parse(stringReader);
         StatusEffect statusEffect = StatusEffect.REGISTRY.get(identifier);
         if (statusEffect == null) {

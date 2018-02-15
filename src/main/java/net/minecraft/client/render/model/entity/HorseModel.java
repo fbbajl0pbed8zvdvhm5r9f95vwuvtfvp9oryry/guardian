@@ -174,12 +174,12 @@ public class HorseModel extends Model {
         float v = (float) (Math.PI / 12) * o;
         float w = MathHelper.cos(r * 0.6F + (float) Math.PI);
         this.leftHindLeg.y = 2.0F * o + 14.0F * p;
-        this.leftHindLeg.z = -6.0F * o + -10.0F * p;
+        this.leftHindLeg.z = -6.0F * o - 10.0F * p;
         this.rightHindLeg.y = this.leftHindLeg.y;
         this.rightHindLeg.z = this.leftHindLeg.z;
         float x = ((float) (-Math.PI / 3) + w) * o + t * p;
-        float y = ((float) (-Math.PI / 3) - w) * o + -t * p;
-        this.leftFrontLeg.rotationX = v + -s * 0.5F * g * p;
+        float y = ((float) (-Math.PI / 3) - w) * o - t * p;
+        this.leftFrontLeg.rotationX = v - s * 0.5F * g * p;
         this.rightFrontLeg.rotationX = v + s * 0.5F * g * p;
         this.leftHindLeg.rotationX = x;
         this.rightHindLeg.rotationX = y;

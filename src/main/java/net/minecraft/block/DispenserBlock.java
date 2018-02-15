@@ -35,7 +35,6 @@ public class DispenserBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = FacingBlock.FACING;
     public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
     private static final DefaultedRegistry<Item, DispenseBehavior> BEHAVIORS = new DefaultedRegistry<>(new DispenseItemBehavior());
-    protected Random random = new Random();
 
     public static void registerDispenseBehavior(ItemLike itemLike, DispenseBehavior dispenseBehavior) {
         BEHAVIORS.put(itemLike.asItem(), dispenseBehavior);

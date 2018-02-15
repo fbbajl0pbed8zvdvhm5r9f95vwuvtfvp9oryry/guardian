@@ -16,12 +16,10 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class HotbarManager {
     private static final Logger LOGGER = LogManager.getLogger();
-    protected Minecraft minecraft;
     private final File file;
     private final Hotbar[] hotbars = new Hotbar[9];
 
     public HotbarManager(Minecraft minecraft, File file) {
-        this.minecraft = minecraft;
         this.file = new File(file, "hotbar.nbt");
 
         for (int i = 0; i < 9; i++) {
@@ -55,7 +53,7 @@ public class HotbarManager {
     public void save() {
         try {
             NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1467);
+            nbtCompound.putInt("DataVersion", 1468);
 
             for (int i = 0; i < 9; i++) {
                 nbtCompound.put(String.valueOf(i), this.hotbars[i].toNbt());

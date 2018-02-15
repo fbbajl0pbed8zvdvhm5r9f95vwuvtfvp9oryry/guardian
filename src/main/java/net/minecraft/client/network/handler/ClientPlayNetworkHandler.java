@@ -282,8 +282,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private ClientWorld world;
     private boolean started;
     private final Map<UUID, PlayerInfo> onlinePlayers = Maps.newHashMap();
-    public int maxPlayerCount = 20;
-    private boolean hasAchievements;
     private final ClientAdvancements advancements;
     private final ClientSuggestionProvider suggestionProvider = new ClientSuggestionProvider(this);
     private TagManager tags = new TagManager();
@@ -327,7 +325,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         this.minecraft.player.dimension = loginS2CPacket.getDimension();
         this.minecraft.openScreen(new DownloadingTerrainScreen());
         this.minecraft.player.setNetworkId(loginS2CPacket.getEntityId());
-        this.maxPlayerCount = loginS2CPacket.getMaxPlayerCount();
         this.minecraft.player.setReducedDebugInfo(loginS2CPacket.getReducedDebugInfo());
         this.minecraft.interactionManager.setGameMode(loginS2CPacket.getGameMode());
         this.minecraft.options.syncClientSettings();
@@ -1385,7 +1382,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.minecraft.player.getStats().set(this.minecraft.player, stat, i);
         }
 
-        this.hasAchievements = true;
         if (this.minecraft.screen instanceof StatsListener) {
             ((StatsListener)this.minecraft.screen).createGui();
         }

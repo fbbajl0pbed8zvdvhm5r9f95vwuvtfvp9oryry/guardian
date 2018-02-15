@@ -4,7 +4,6 @@ import com.google.common.base.Functions;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -45,7 +44,7 @@ public class PackRepository<T extends UnopenedPack> {
     }
 
     private void sortAvailable() {
-        List<Entry<String, T>> list = new ArrayList<>(this.available.entrySet());
+        List<Entry<String, T>> list = Lists.newArrayList(this.available.entrySet());
         this.available.clear();
         list.stream().sorted(Entry.comparingByKey()).forEachOrdered(entry -> {
             UnopenedPack var10000 = this.available.put(entry.getKey(), entry.getValue());

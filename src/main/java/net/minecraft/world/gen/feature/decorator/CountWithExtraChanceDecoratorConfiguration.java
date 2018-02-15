@@ -8,7 +8,7 @@ public class CountWithExtraChanceDecoratorConfiguration implements DecoratorConf
     public CountWithExtraChanceDecoratorConfiguration(int i, float f, int j) {
         this.count = i;
         this.extraChance = f;
-        this.extraCount = 1;
+        this.extraCount = j;
     }
 }
 

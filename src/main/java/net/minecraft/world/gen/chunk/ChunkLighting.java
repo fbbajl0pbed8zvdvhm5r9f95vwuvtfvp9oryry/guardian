@@ -11,12 +11,9 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.Marker;
-import org.apache.logging.log4j.MarkerManager;
 
 public abstract class ChunkLighting implements Lighting {
     private static final Logger LOGGER = LogManager.getLogger();
-    protected static final Marker f_51174621 = MarkerManager.getMarker("LIGHTING");
     private final IntPriorityQueue queue = new IntArrayFIFOQueue(786);
     private static final Direction[] DIRECTIONS = Direction.values();
 

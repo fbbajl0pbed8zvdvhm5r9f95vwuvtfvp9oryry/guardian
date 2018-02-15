@@ -28,7 +28,7 @@ public class ShearsItem extends Item {
                 && block != Blocks.DEADBUSH
                 && block != Blocks.VINE
                 && block != Blocks.TRIPWIRE
-                && !BlockTags.WOOL.contains(block)
+                && !block.is(BlockTags.WOOL)
             ? super.mineBlock(itemStack, world, blockState, blockPos, livingEntity)
             : true;
     }
@@ -45,7 +45,7 @@ public class ShearsItem extends Item {
         if (block == Blocks.WEB || blockState.getMaterial() == Material.LEAVES) {
             return 15.0F;
         } else {
-            return BlockTags.WOOL.contains(block) ? 5.0F : super.getMiningSpeed(itemStack, blockState);
+            return block.is(BlockTags.WOOL) ? 5.0F : super.getMiningSpeed(itemStack, blockState);
         }
     }
 }

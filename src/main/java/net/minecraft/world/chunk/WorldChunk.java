@@ -74,7 +74,7 @@ public class WorldChunk implements ChunkAccess {
     private final ConcurrentLinkedQueue<BlockPos> blockEntitiesToCreate = Queues.newConcurrentLinkedQueue();
     public boolean removed;
     private ChunkStatus status = ChunkStatus.EMPTY;
-    private int neighbors = 0;
+    private int neighbors;
 
     @Environment(EnvType.CLIENT)
     public WorldChunk(World world, int i, int j, Biome[] biomes) {
@@ -1035,7 +1035,7 @@ public class WorldChunk implements ChunkAccess {
 
                         blockEntity = ((BlockEntityProvider)block).createBlockEntity(this.world);
                     } else {
-                        blockEntity = BlockEntity.fromNbt(this.world, nbtCompound);
+                        blockEntity = BlockEntity.fromNbt(nbtCompound);
                     }
 
                     if (blockEntity == null) {

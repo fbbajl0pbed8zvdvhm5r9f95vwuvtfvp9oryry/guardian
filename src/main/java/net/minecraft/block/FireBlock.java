@@ -485,6 +485,7 @@ public class FireBlock extends Block {
         fireBlock.setFlammable(Blocks.GREEN_CARPET, 60, 20);
         fireBlock.setFlammable(Blocks.RED_CARPET, 60, 20);
         fireBlock.setFlammable(Blocks.BLACK_CARPET, 60, 20);
+        fireBlock.setFlammable(Blocks.DRIED_KELP_BLOCK, 30, 60);
     }
 }
 

@@ -1,8 +1,8 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -325,7 +325,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     private static SoundEvent pickAmbientSound(Random random) {
         if (random.nextInt(1000) == 0) {
-            List<EntityType<?>> list = new ArrayList<>(SOUND_EVENTS.keySet());
+            List<EntityType<?>> list = Lists.newArrayList(SOUND_EVENTS.keySet());
             return getImitationSound(list.get(random.nextInt(list.size())));
         } else {
             return SoundEvents.ENTITY_PARROT_AMBIENT;

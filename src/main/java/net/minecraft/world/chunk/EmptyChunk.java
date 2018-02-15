@@ -11,6 +11,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.LightType;
@@ -20,7 +21,7 @@ import net.minecraft.world.biome.Biomes;
 
 @Environment(EnvType.CLIENT)
 public class EmptyChunk extends WorldChunk {
-    private static final Biome[] BIOMES = new Biome[256];
+    private static final Biome[] BIOMES = Utils.make(new Biome[256], biomes -> Arrays.fill(biomes, Biomes.PLAINS));
 
     public EmptyChunk(World world, int i, int j) {
         super(world, i, j, BIOMES);
@@ -143,10 +144,6 @@ public class EmptyChunk extends WorldChunk {
     @Override
     public boolean isEmpty(int i, int j) {
         return true;
-    }
-
-    static {
-        Arrays.fill(BIOMES, Biomes.PLAINS);
     }
 }
 

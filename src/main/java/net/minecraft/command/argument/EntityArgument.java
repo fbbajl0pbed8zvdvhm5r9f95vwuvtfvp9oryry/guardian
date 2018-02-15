@@ -94,7 +94,7 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         }
     }
 
-    public <S> EntitySelector parse(StringReader stringReader) throws CommandSyntaxException {
+    public EntitySelector parse(StringReader stringReader) throws CommandSyntaxException {
         int i = 0;
         EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
         EntitySelector entitySelector = entitySelectorParser.parse();

@@ -246,13 +246,13 @@ public class NetherChunkGenerator extends AbstractChunkGenerator<NetherGenerator
                     w -= h;
                     if (s > m - 4) {
                         double z = (s - (m - 4)) / 3.0F;
-                        w = w * (1.0 - z) + -10.0 * z;
+                        w = w * (1.0 - z) - 10.0 * z;
                     }
 
                     if (s < 0.0) {
                         double ab = (0.0 - s) / 4.0;
                         ab = MathHelper.clamp(ab, 0.0, 1.0);
-                        w = w * (1.0 - ab) + -10.0 * ab;
+                        w = w * (1.0 - ab) - 10.0 * ab;
                     }
 
                     ds[p] = w;

@@ -37,7 +37,6 @@ public class Effect implements AutoCloseable {
     private static final DummyUniform DUMMY_UNIFORM = new DummyUniform();
     private static Effect lastAppliedEffect;
     private static int lastProgramId = -1;
-    private static boolean cullEnabled = true;
     private final Map<String, Object> samplerMap = Maps.newHashMap();
     private final List<String> samplerNames = Lists.newArrayList();
     private final List<Integer> samplerLocations = Lists.newArrayList();
@@ -158,7 +157,6 @@ public class Effect implements AutoCloseable {
         GLX.useProgram(0);
         lastProgramId = -1;
         lastAppliedEffect = null;
-        cullEnabled = true;
 
         for (int i = 0; i < this.samplerLocations.size(); i++) {
             if (this.samplerMap.get(this.samplerNames.get(i)) != null) {

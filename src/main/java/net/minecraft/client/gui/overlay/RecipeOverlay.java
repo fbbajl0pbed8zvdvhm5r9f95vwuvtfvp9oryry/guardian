@@ -15,6 +15,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -32,7 +33,7 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
     private RecipeCollection recipes;
     private Recipe lastClickedRecipe;
     private float time;
-    private boolean f_50738294 = false;
+    private boolean f_50738294;
 
     public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l, float f) {
         this.minecraft = minecraft;
@@ -41,7 +42,7 @@ public class RecipeOverlay extends GuiElement implements GuiEventListener {
             this.f_50738294 = true;
         }
 
-        boolean bl = minecraft.player.getRecipeBook().isFilteringCraftable();
+        boolean bl = minecraft.player.getRecipeBook().isFilteringCraftable((AbstractRecipeMenu)minecraft.player.menu);
         List<Recipe> list = recipeCollection.getDisplayRecipes(true);
         List<Recipe> list2 = bl ? Collections.emptyList() : recipeCollection.getDisplayRecipes(false);
         int m = list.size();

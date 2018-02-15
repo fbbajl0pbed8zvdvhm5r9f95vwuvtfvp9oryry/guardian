@@ -109,7 +109,7 @@ public class InputConstants {
         SCANCODE("scancode"),
         MOUSE("key.mouse");
 
-        private final String[] MOUSE_BUTTON_NAMES = new String[]{"left", "middle", "right"};
+        private static final String[] MOUSE_BUTTON_NAMES = new String[]{"left", "middle", "right"};
         private final Int2ObjectHashMap<InputConstants.Key> map = new Int2ObjectHashMap<>();
         private final String defaultPrefix;
 
@@ -130,7 +130,7 @@ public class InputConstants {
             String string;
             if (this == MOUSE) {
                 if (i <= 2) {
-                    string = "." + this.MOUSE_BUTTON_NAMES[i];
+                    string = "." + MOUSE_BUTTON_NAMES[i];
                 } else {
                     string = "." + (i + 1);
                 }

@@ -6,6 +6,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.inventory.menu.AbstractRecipeMenu;
+import net.minecraft.inventory.menu.FurnaceMenu;
 
 public class RecipeBook {
     protected final Set<Recipe> recipes = new HashSet<>();
@@ -61,6 +63,11 @@ public class RecipeBook {
 
     public void setFilteringCraftable(boolean bl) {
         this.filteringCraftable = bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isFilteringCraftable(AbstractRecipeMenu abstractRecipeMenu) {
+        return abstractRecipeMenu instanceof FurnaceMenu ? this.furnaceFilteringCraftable : this.filteringCraftable;
     }
 
     @Environment(EnvType.CLIENT)

@@ -32,7 +32,7 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
         return new GameProfileArgument();
     }
 
-    public <S> GameProfileArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
+    public GameProfileArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
         if (stringReader.canRead() && stringReader.peek() == '@') {
             EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
             EntitySelector entitySelector = entitySelectorParser.parse();

@@ -10,14 +10,10 @@ import org.apache.commons.lang3.math.NumberUtils;
 
 public class MathHelper {
     public static final float SQRT_TWO = sqrt(2.0F);
-    private static final float[] SINE_TABLE = Utils.make(() -> {
-        float[] fs = new float[65536];
-
-        for (int ix = 0; ix < 65536; ix++) {
+    private static final float[] SINE_TABLE = Utils.make(new float[65536], fs -> {
+        for (int ix = 0; ix < fs.length; ix++) {
             fs[ix] = (float)Math.sin(ix * Math.PI * 2.0 / 65536.0);
         }
-
-        return fs;
     });
     private static final Random RANDOM = new Random();
     private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{

@@ -30,16 +30,12 @@ public class SoulSandBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        this.m_04974213(world, blockPos);
+        BubbleColumnBlock.growColumn(world, blockPos);
     }
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         world.scheduleTick(blockPos, this, this.getTickRate(world));
-    }
-
-    private void m_04974213(World world, BlockPos blockPos) {
-        Blocks.BUBBLE_COLUMN.growColumn(world, blockPos);
     }
 
     @Override

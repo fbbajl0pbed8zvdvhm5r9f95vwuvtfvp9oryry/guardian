@@ -8,7 +8,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.JsonUtils;
 
 public class DamagePredicate {
-    public static DamagePredicate ANY = new DamagePredicate();
+    public static final DamagePredicate ANY = new DamagePredicate();
     private final NumberPredicate dealt;
     private final NumberPredicate taken;
     private final EntityPredicate entity;

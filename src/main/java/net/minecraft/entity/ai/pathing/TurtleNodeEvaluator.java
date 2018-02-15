@@ -52,12 +52,12 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
         int j = 1;
         BlockPos blockPos = new BlockPos(pathNode.x, pathNode.y, pathNode.z);
         double d = this.m_59979147(blockPos);
-        PathNode pathNode3 = this.m_72192747(pathNode.x, pathNode.y, pathNode.z + 1, j, d);
-        PathNode pathNode4 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z, j, d);
-        PathNode pathNode5 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z, j, d);
-        PathNode pathNode6 = this.m_72192747(pathNode.x, pathNode.y, pathNode.z - 1, j, d);
+        PathNode pathNode3 = this.m_72192747(pathNode.x, pathNode.y, pathNode.z + 1, 1, d);
+        PathNode pathNode4 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z, 1, d);
+        PathNode pathNode5 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z, 1, d);
+        PathNode pathNode6 = this.m_72192747(pathNode.x, pathNode.y, pathNode.z - 1, 1, d);
         PathNode pathNode7 = this.m_72192747(pathNode.x, pathNode.y + 1, pathNode.z, 0, d);
-        PathNode pathNode8 = this.m_72192747(pathNode.x, pathNode.y - 1, pathNode.z, j, d);
+        PathNode pathNode8 = this.m_72192747(pathNode.x, pathNode.y - 1, pathNode.z, 1, d);
         if (pathNode3 != null && !pathNode3.visited && pathNode3.distanceTo(pathNode2) < f) {
             pathNodes[i++] = pathNode3;
         }
@@ -87,28 +87,28 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
         boolean bl3 = pathNode5 == null || pathNode5.type == PathBlockingType.OPEN || pathNode5.f_34525936 != 0.0F;
         boolean bl4 = pathNode4 == null || pathNode4.type == PathBlockingType.OPEN || pathNode4.f_34525936 != 0.0F;
         if (bl && bl4) {
-            PathNode pathNode9 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z - 1, j, d);
+            PathNode pathNode9 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z - 1, 1, d);
             if (pathNode9 != null && !pathNode9.visited && pathNode9.distanceTo(pathNode2) < f) {
                 pathNodes[i++] = pathNode9;
             }
         }
 
         if (bl && bl3) {
-            PathNode pathNode10 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z - 1, j, d);
+            PathNode pathNode10 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z - 1, 1, d);
             if (pathNode10 != null && !pathNode10.visited && pathNode10.distanceTo(pathNode2) < f) {
                 pathNodes[i++] = pathNode10;
             }
         }
 
         if (bl2 && bl4) {
-            PathNode pathNode11 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z + 1, j, d);
+            PathNode pathNode11 = this.m_72192747(pathNode.x - 1, pathNode.y, pathNode.z + 1, 1, d);
             if (pathNode11 != null && !pathNode11.visited && pathNode11.distanceTo(pathNode2) < f) {
                 pathNodes[i++] = pathNode11;
             }
         }
 
         if (bl2 && bl3) {
-            PathNode pathNode12 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z + 1, j, d);
+            PathNode pathNode12 = this.m_72192747(pathNode.x + 1, pathNode.y, pathNode.z + 1, 1, d);
             if (pathNode12 != null && !pathNode12.visited && pathNode12.distanceTo(pathNode2) < f) {
                 pathNodes[i++] = pathNode12;
             }
@@ -272,11 +272,12 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
             if (pathBlockingType == PathBlockingType.OPEN && j >= 1) {
                 Block block = blockLightView.getBlockState(new BlockPos(i, j - 1, k)).getBlock();
                 PathBlockingType pathBlockingType3 = this.getPathBlockingType(blockLightView, i, j - 1, k);
-                pathBlockingType = pathBlockingType3 != PathBlockingType.WALKABLE
-                        && pathBlockingType3 != PathBlockingType.OPEN
-                        && pathBlockingType3 != PathBlockingType.LAVA
-                    ? PathBlockingType.WALKABLE
-                    : PathBlockingType.OPEN;
+                if (pathBlockingType3 != PathBlockingType.WALKABLE && pathBlockingType3 != PathBlockingType.OPEN && pathBlockingType3 != PathBlockingType.LAVA) {
+                    pathBlockingType = PathBlockingType.WALKABLE;
+                } else {
+                    pathBlockingType = PathBlockingType.OPEN;
+                }
+
                 if (pathBlockingType3 == PathBlockingType.DAMAGE_FIRE || block == Blocks.MAGMA) {
                     pathBlockingType = PathBlockingType.DAMAGE_FIRE;
                 }

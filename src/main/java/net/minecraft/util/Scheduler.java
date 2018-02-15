@@ -1,9 +1,9 @@
 package net.minecraft.util;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Streams;
 import com.google.common.util.concurrent.MoreExecutors;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -25,7 +25,7 @@ public abstract class Scheduler<K, T extends Task<K, T>, R> {
     protected final ExecutorService scheduler;
     private final ExecutorService worker;
     private final AtomicInteger workerId = new AtomicInteger(1);
-    private final List<CompletableFuture<R>> currentBatch = new ArrayList<>();
+    private final List<CompletableFuture<R>> currentBatch = Lists.newArrayList();
     private CompletableFuture<R> prevBatch = CompletableFuture.completedFuture(null);
     private CompletableFuture<R> lastBatch = CompletableFuture.completedFuture(null);
     private final Supplier<Map<T, CompletableFuture<R>>> futuresMaps;

@@ -2,7 +2,6 @@ package net.minecraft.world.gen.surface;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
@@ -18,7 +17,7 @@ public class SwampSurfaceBuilder implements SurfaceBuilder {
 
             for (int p = k; p >= 0; p--) {
                 mutable.set(n, p, o);
-                if (chunkAccess.getBlockState(mutable).getMaterial() != Material.AIR) {
+                if (!chunkAccess.getBlockState(mutable).isAir()) {
                     if (p == 62 && chunkAccess.getBlockState(mutable).getBlock() != Blocks.WATER) {
                         chunkAccess.setBlockState(mutable, Blocks.WATER.defaultState());
                         if (e < 0.12) {

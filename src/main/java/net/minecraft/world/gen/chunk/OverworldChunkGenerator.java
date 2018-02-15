@@ -264,7 +264,7 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
                     double eb = MathHelper.clampedLerp(bb, cb, db) - ab;
                     if (z > 29) {
                         double fb = (z - 29) / 3.0F;
-                        eb = eb * (1.0 - fb) + -10.0 * fb;
+                        eb = eb * (1.0 - fb) - 10.0 * fb;
                     }
 
                     ds[l] = eb;

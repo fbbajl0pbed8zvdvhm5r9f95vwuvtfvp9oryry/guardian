@@ -92,8 +92,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
     private boolean newCamPitch = true;
     private boolean renderBlockOutline = true;
     private long f_39012282;
-    private long lastActiveTime = Minecraft.getTime();
-    private long lastWorldRenderTime;
+    private long lastWorldRenderTime = Minecraft.getTime();
     private final DynamicTexture lightmapTexture;
     private final NativeImage lightMapPixels;
     private final Identifier lightMapTextureLocation;
@@ -606,7 +605,6 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         if (!this.debugCamera) {
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
-            float g = 0.07F;
             GlStateManager.multMatrix(
                 Matrix4f.m_73986996(
                     this.getFov(f, false), (float)this.minecraft.window.getWidth() / this.minecraft.window.getHeight(), 0.05F, this.renderDistance * 2.0F
@@ -800,11 +798,11 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         if (!this.minecraft.isFullscreen()
             && this.minecraft.options.pauseOnUnfocus
             && (!this.minecraft.options.touchscreen || !this.minecraft.mouseHandler.isRightPressed())) {
-            if (Minecraft.getTime() - this.lastActiveTime > 500L) {
+            if (Minecraft.getTime() - this.lastWorldRenderTime > 500L) {
                 this.minecraft.pauseGame();
             }
         } else {
-            this.lastActiveTime = Minecraft.getTime();
+            this.lastWorldRenderTime = Minecraft.getTime();
         }
 
         if (!this.minecraft.skipGameRender) {
@@ -838,7 +836,6 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     this.minecraft.getRenderTarget().bindWrite(true);
                 }
 
-                this.lastWorldRenderTime = System.nanoTime();
                 this.minecraft.profiler.swap("gui");
                 if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {
                     GlStateManager.alphaFunc(516, 0.1F);
@@ -855,7 +852,6 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 GlStateManager.matrixMode(5888);
                 GlStateManager.loadIdentity();
                 this.minecraft.window.setupGuiState();
-                this.lastWorldRenderTime = System.nanoTime();
             }
 
             if (this.minecraft.screen != null) {
@@ -1674,7 +1670,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             float g = (k + f) / 40.0F;
             float h = g * g;
             float l = g * h;
-            float m = 10.25F * l * h + -24.95F * h * h + 25.5F * l + -13.8F * h + 4.0F * g;
+            float m = 10.25F * l * h - 24.95F * h * h + 25.5F * l - 13.8F * h + 4.0F * g;
             float n = m * (float) Math.PI;
             float o = this.f_99409787 * (i / 4);
             float p = this.f_94132695 * (j / 4);

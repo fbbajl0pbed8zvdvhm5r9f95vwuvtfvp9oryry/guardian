@@ -22,7 +22,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class SavedDataStorage {
-    private final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogManager.getLogger();
     private final WorldStorage storage;
     protected Map<String, SavedData> savedDataById = Maps.newHashMap();
     private final List<SavedData> savedData = Lists.newArrayList();
@@ -52,7 +52,7 @@ public class SavedDataStorage {
                     this.savedData.add(savedData);
                 }
             } catch (Exception exception) {
-                this.LOGGER.error("Error loading saved data: {}", string, exception);
+                LOGGER.error("Error loading saved data: {}", string, exception);
             }
         }
 

@@ -68,11 +68,11 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
         BlockPos blockPos = new BlockPos(this.f_14720197);
         BlockPos blockPos2 = this.m_93806559(blockPos, world);
         Random random = this.f_14720197.getRandom();
-        double d = 0.08;
         if (this.hasReachedTarget() && blockPos2 != null) {
             if (this.f_47044819 > 0) {
                 this.f_14720197.velocityY = 0.3;
                 if (!world.isClient) {
+                    double d = 0.08;
                     ((ServerWorld)world)
                         .addParticle(
                             new ItemParticleOptions(ParticleTypes.ITEM, new ItemStack(Items.EGG)),

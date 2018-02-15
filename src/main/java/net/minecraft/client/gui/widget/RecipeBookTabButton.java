@@ -12,6 +12,7 @@ import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
@@ -28,9 +29,9 @@ public class RecipeBookTabButton extends ToggleButton {
     public void startAnimation(Minecraft minecraft) {
         ClientRecipeBook clientRecipeBook = minecraft.player.getRecipeBook();
         List<RecipeCollection> list = clientRecipeBook.getResultsForGroup(this.tab);
-        if (list != null) {
+        if (minecraft.player.menu instanceof AbstractRecipeMenu) {
             for (RecipeCollection recipeCollection : list) {
-                for (Recipe recipe : recipeCollection.getRecipes(clientRecipeBook.isFilteringCraftable())) {
+                for (Recipe recipe : recipeCollection.getRecipes(clientRecipeBook.isFilteringCraftable((AbstractRecipeMenu)minecraft.player.menu))) {
                     if (clientRecipeBook.willHighlight(recipe)) {
                         this.animationTime = 15.0F;
                         return;

@@ -8,7 +8,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.JsonUtils;
 
 public class DamageSourcePredicate {
-    public static DamageSourcePredicate ANY = new DamageSourcePredicate();
+    public static final DamageSourcePredicate ANY = new DamageSourcePredicate();
     private final Boolean projectile;
     private final Boolean explosion;
     private final Boolean bypassesArmor;

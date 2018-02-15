@@ -618,7 +618,7 @@ public class Items {
         SHULKER_SHELL = getOrThrow("shulker_shell");
         IRON_NUGGET = getOrThrow("iron_nugget");
         KNOWLEDGE_BOOK = getOrThrow("knowledge_book");
-        SCUTE = getOrThrow("turtle_shell_piece");
+        SCUTE = getOrThrow("scute");
         DEBUG_STICK = getOrThrow("debug_stick");
         TRIDENT = getOrThrow("trident");
     }

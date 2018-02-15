@@ -14,10 +14,6 @@ public class SimplexNoise {
     private static final double SKEW_FACTOR_2D = 0.5 * (SQRT_THREE - 1.0);
     private static final double UNSKEW_FACTOR_2D = (3.0 - SQRT_THREE) / 6.0;
 
-    public SimplexNoise() {
-        this(new Random());
-    }
-
     public SimplexNoise(Random random) {
         this.offsetX = random.nextDouble() * 256.0;
         this.offsetY = random.nextDouble() * 256.0;

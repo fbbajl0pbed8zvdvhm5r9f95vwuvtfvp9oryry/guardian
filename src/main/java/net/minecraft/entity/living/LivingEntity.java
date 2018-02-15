@@ -249,9 +249,8 @@ public abstract class LivingEntity extends Entity {
 
         boolean bl2 = bl && ((PlayerEntity)this).abilities.invulnerable;
         if (this.isAlive()) {
-            if (!this.isSubmergedIn(Material.WATER)) {
-                this.setBreath(300);
-            } else {
+            if (this.isSubmergedIn(Material.WATER)
+                && this.world.getBlockState(new BlockPos(this.x, this.y + this.getEyeHeight(), this.z)).getBlock() != Blocks.BUBBLE_COLUMN) {
                 if (!this.canBreatheUnderwater() && !this.hasStatusEffect(StatusEffects.WATER_BREATHING) && !bl2) {
                     this.setBreath(this.updateBreathUnderwater(this.getBreath()));
                     if (this.getBreath() == -20) {
@@ -271,6 +270,8 @@ public abstract class LivingEntity extends Entity {
                 if (!this.world.isClient && this.isRiding() && this.getMount() instanceof LivingEntity) {
                     this.stopRiding();
                 }
+            } else if (this.getBreath() < 300) {
+                this.setBreath(this.getBreath() + 4);
             }
 
             if (!this.world.isClient) {
@@ -716,7 +717,7 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    public final float getHealth() {
+    public float getHealth() {
         return this.syncedData.get(HEALTH);
     }
 
@@ -1502,7 +1503,7 @@ public abstract class LivingEntity extends Entity {
                             v = this.world.getBlockState(pooledMutable).getBlock().slipperiness * 0.91F;
                         }
 
-                        float w = 0.16277136F / (v * v * v);
+                        float w = 0.16277137F / (v * v * v);
                         float x;
                         if (this.onGround) {
                             x = this.getSpeed() * w;

@@ -47,7 +47,7 @@ import net.minecraft.world.World;
 
 public class Item implements ItemLike {
     public static final IdRegistry<Identifier, Item> REGISTRY = new IdRegistry<>();
-    private static final Map<Block, Item> BLOCK_ITEMS = Maps.newHashMap();
+    public static final Map<Block, Item> BLOCK_ITEMS = Maps.newHashMap();
     private static final ItemProperty DAMAGED = new ItemProperty() {
         @Environment(EnvType.CLIENT)
         @Override
@@ -743,7 +743,7 @@ public class Item implements ItemLike {
         register(Blocks.COMPARATOR, CreativeModeTab.REDSTONE);
         register(new ShulkerBoxItem(Blocks.STRUCTURE_BLOCK, new Item.Properties()));
         register("turtle_helmet", new ArmorItem(BuiltInArmorTiers.TURTLE, EquipmentSlot.HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT)));
-        register("turtle_shell_piece", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
+        register("scute", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("iron_shovel", new ShovelItem(BuiltInTiers.IRON, 1.5F, -3.0F, new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS)));
         register("iron_pickaxe", new PickaxeItem(BuiltInTiers.IRON, 1, -2.8F, new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS)));
         register("iron_axe", new AxeItem(BuiltInTiers.IRON, 6.0F, -3.1F, new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS)));

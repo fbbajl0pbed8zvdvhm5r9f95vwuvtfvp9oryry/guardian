@@ -2,7 +2,6 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -42,9 +41,9 @@ public class SquidInkParticle extends AnimatedParticle {
             this.setAlpha(1.0F - ((float)this.age - this.lifetime / 2) / this.lifetime);
         }
 
-        this.setTextureCoordinates(this.velocityX + (this.velocityY - 1 - this.age * this.velocityY / this.lifetime));
+        this.setTextureCoordinates(this.velocityX + this.velocityY - 1 - this.age * this.velocityY / this.lifetime);
         this.move(this.velocityX, this.velocityY, this.velocityZ);
-        if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getMaterial() == Material.AIR) {
+        if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).isAir()) {
             this.velocityY -= 0.008F;
         }
 

@@ -3,7 +3,6 @@ package net.minecraft.world.gen;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
@@ -15,10 +14,6 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultState();
     private static final BlockState ORANGE_TERRACOTTA = Blocks.ORANGE_TERRACOTTA.defaultState();
     private static final BlockState HARDENED_CLAY = Blocks.HARDENED_CLAY.defaultState();
-    private static final BlockState f_97531559 = Blocks.YELLOW_TERRACOTTA.defaultState();
-    private static final BlockState f_81008324 = Blocks.BROWN_TERRACOTTA.defaultState();
-    private static final BlockState f_97966977 = Blocks.RED_TERRACOTTA.defaultState();
-    private static final BlockState f_52804482 = Blocks.LIGHT_GRAY_TERRACOTTA.defaultState();
 
     @Override
     public void build(Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, int l, long m) {
@@ -67,12 +62,12 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
 
         for (int v = Math.max(k, (int)e + 1); v >= 0; v--) {
             mutable.set(q, v, r);
-            if (chunkAccess.getBlockState(mutable).getMaterial() == Material.AIR && v < (int)e) {
+            if (chunkAccess.getBlockState(mutable).isAir() && v < (int)e) {
                 chunkAccess.setBlockState(mutable, Blocks.STONE.defaultState());
             }
 
             BlockState blockState3 = chunkAccess.getBlockState(mutable);
-            if (blockState3.getMaterial() == Material.AIR) {
+            if (blockState3.isAir()) {
                 t = -1;
             } else if (blockState3.getBlock() == Blocks.STONE) {
                 if (t == -1) {
@@ -85,7 +80,7 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                         blockState2 = biome.getSubsurfaceBlock();
                     }
 
-                    if (v < l && (blockState == null || blockState.getMaterial() == Material.AIR)) {
+                    if (v < l && (blockState == null || blockState.isAir())) {
                         blockState = Blocks.WATER.defaultState();
                     }
 

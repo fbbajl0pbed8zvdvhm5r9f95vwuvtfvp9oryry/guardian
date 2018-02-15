@@ -44,11 +44,11 @@ public class MagmaBlock extends Block {
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        Blocks.BUBBLE_COLUMN.growColumn(world, blockPos);
+        BubbleColumnBlock.growColumn(world, blockPos);
     }
 
     private void m_65769969(World world, BlockPos blockPos) {
-        if (!Blocks.BUBBLE_COLUMN.growColumn(world, blockPos)) {
+        if (!BubbleColumnBlock.growColumn(world, blockPos)) {
             BlockPos blockPos2 = blockPos.up();
             BlockState blockState = world.getBlockState(blockPos2);
             if (blockState.getBlock() == Blocks.WATER || blockState.getBlock() == Blocks.FLOWING_WATER) {

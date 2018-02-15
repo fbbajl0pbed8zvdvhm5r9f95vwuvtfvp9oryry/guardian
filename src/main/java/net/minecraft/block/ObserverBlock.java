@@ -55,13 +55,13 @@ public class ObserverBlock extends FacingBlock {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (blockState.get(FACING) == direction && !blockState.get(POWERED)) {
-            this.update(blockState, worldAccess, blockPos);
+            this.update(worldAccess, blockPos);
         }
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
-    private void update(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos) {
+    private void update(WorldAccess worldAccess, BlockPos blockPos) {
         if (!worldAccess.hasScheduledTick(blockPos, this)) {
             worldAccess.scheduleTick(blockPos, this, 2);
         }
@@ -93,7 +93,7 @@ public class ObserverBlock extends FacingBlock {
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         if (blockState2.getBlock() != blockState.getBlock()) {
             if (!world.isClient) {
-                this.update(blockState, world, blockPos);
+                this.update(world, blockPos);
             }
         }
     }

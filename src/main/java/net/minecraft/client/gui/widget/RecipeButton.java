@@ -12,6 +12,7 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.crafting.RecipeBook;
 import net.minecraft.crafting.recipe.Recipe;
+import net.minecraft.inventory.menu.AbstractRecipeMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -19,6 +20,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class RecipeButton extends ButtonWidget {
     private static final Identifier RECIPE_BOOK_LOCATION = new Identifier("textures/gui/recipe_book.png");
+    private AbstractRecipeMenu f_57759434;
     private RecipeBook recipeBook;
     private RecipeCollection recipes;
     private float time;
@@ -29,13 +31,14 @@ public class RecipeButton extends ButtonWidget {
         super(0, 0, 0, 25, 25, "");
     }
 
-    public void init(RecipeCollection recipeCollection, RecipeBookPage recipeBookPage, RecipeBook recipeBook) {
+    public void init(RecipeCollection recipeCollection, RecipeBookPage recipeBookPage) {
         this.recipes = recipeCollection;
-        this.recipeBook = recipeBook;
-        List<Recipe> list = recipeCollection.getRecipes(recipeBook.isFilteringCraftable());
+        this.f_57759434 = (AbstractRecipeMenu)recipeBookPage.m_92210204().player.menu;
+        this.recipeBook = recipeBookPage.m_27158314();
+        List<Recipe> list = recipeCollection.getRecipes(this.recipeBook.isFilteringCraftable(this.f_57759434));
 
         for (Recipe recipe : list) {
-            if (recipeBook.willHighlight(recipe)) {
+            if (this.recipeBook.willHighlight(recipe)) {
                 recipeBookPage.recipesShown(list);
                 this.animationTime = 15.0F;
                 break;
@@ -70,7 +73,7 @@ public class RecipeButton extends ButtonWidget {
             }
 
             int l = 206;
-            if (this.recipes.getRecipes(this.recipeBook.isFilteringCraftable()).size() > 1) {
+            if (this.recipes.getRecipes(this.recipeBook.isFilteringCraftable(this.f_57759434)).size() > 1) {
                 l += 25;
             }
 
@@ -106,7 +109,7 @@ public class RecipeButton extends ButtonWidget {
 
     private List<Recipe> getOrderedRecipes() {
         List<Recipe> list = this.recipes.getDisplayRecipes(true);
-        if (!this.recipeBook.isFilteringCraftable()) {
+        if (!this.recipeBook.isFilteringCraftable(this.f_57759434)) {
             list.addAll(this.recipes.getDisplayRecipes(false));
         }
 
@@ -125,7 +128,7 @@ public class RecipeButton extends ButtonWidget {
     public List<String> getTooltip(Screen screen) {
         ItemStack itemStack = this.getOrderedRecipes().get(this.current).getResult();
         List<String> list = screen.getTooltip(itemStack);
-        if (this.recipes.getRecipes(this.recipeBook.isFilteringCraftable()).size() > 1) {
+        if (this.recipes.getRecipes(this.recipeBook.isFilteringCraftable(this.f_57759434)).size() > 1) {
             list.add(I18n.translate("gui.recipebook.moreRecipes"));
         }
 

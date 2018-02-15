@@ -3128,7 +3128,7 @@ public class RecipesProvider implements DataProvider {
             .m_43077635('X', Items.SCUTE)
             .m_40798787("XXX")
             .m_40798787("X X")
-            .m_16651950("has_turtle_shell_piece", this.m_04657628(Items.SCUTE))
+            .m_16651950("has_scute", this.m_04657628(Items.SCUTE))
             .m_41812560(consumer);
         C_23676216.m_31130411(Items.WHEAT, 9)
             .m_79935164(Blocks.HAY)
@@ -3382,8 +3382,8 @@ public class RecipesProvider implements DataProvider {
         C_23548635.m_99865122(Ingredient.of(Blocks.EMERALD_ORE.asItem()), Items.EMERALD, 1.0F, 200)
             .m_39716207("has_emerald_ore", this.m_04657628(Blocks.EMERALD_ORE))
             .m_46466647(consumer, "emerald_from_smelting");
-        C_23548635.m_99865122(Ingredient.of(Blocks.SAND), Blocks.GLASS.asItem(), 0.1F, 200)
-            .m_39716207("has_sand", this.m_04657628(Blocks.SAND))
+        C_23548635.m_99865122(Ingredient.of(ItemTags.SAND), Blocks.GLASS.asItem(), 0.1F, 200)
+            .m_39716207("has_sand", this.m_53363402(ItemTags.SAND))
             .m_10647447(consumer);
         C_23548635.m_99865122(Ingredient.of(Blocks.GOLD_ORE.asItem()), Items.GOLD_INGOT, 1.0F, 200)
             .m_39716207("has_gold_ore", this.m_04657628(Blocks.GOLD_ORE))

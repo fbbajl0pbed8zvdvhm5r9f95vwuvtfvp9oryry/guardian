@@ -84,22 +84,20 @@ public class ProtectionEnchantment extends Enchantment {
     }
 
     public enum Type {
-        ALL("all", 1, 11, 20),
-        FIRE("fire", 10, 8, 12),
-        FALL("fall", 5, 6, 10),
-        EXPLOSION("explosion", 5, 8, 12),
-        PROJECTILE("projectile", 3, 6, 15);
+        ALL("all", 1, 11),
+        FIRE("fire", 10, 8),
+        FALL("fall", 5, 6),
+        EXPLOSION("explosion", 5, 8),
+        PROJECTILE("projectile", 3, 6);
 
         private final String key;
         private final int minXpRequirement;
         private final int xpRequirementPerLevel;
-        private final int maxXpRequirement;
 
-        Type(String string, int i, int j, int k) {
+        Type(String string, int i, int j) {
             this.key = string;
             this.minXpRequirement = i;
             this.xpRequirementPerLevel = j;
-            this.maxXpRequirement = k;
         }
 
         public String getKey() {

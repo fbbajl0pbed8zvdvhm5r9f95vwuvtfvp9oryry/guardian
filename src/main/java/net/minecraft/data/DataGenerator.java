@@ -1,9 +1,9 @@
 package net.minecraft.data;
 
 import com.google.common.base.Stopwatch;
+import com.google.common.collect.Lists;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -15,7 +15,7 @@ public class DataGenerator {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Collection<Path> inputs;
     private final Path output;
-    private final List<DataProvider> providers = new ArrayList<>();
+    private final List<DataProvider> providers = Lists.newArrayList();
 
     public DataGenerator(Path path, Collection<Path> collection) {
         this.output = path;

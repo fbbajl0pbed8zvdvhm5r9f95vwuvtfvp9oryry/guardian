@@ -6,6 +6,7 @@ import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.IBlockSource;
@@ -29,14 +30,14 @@ public class MinecartItem extends Item {
                 ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())
                 : AbstractRailBlock.Shape.NORTH_SOUTH;
             double g;
-            if (AbstractRailBlock.isRail(blockState)) {
+            if (blockState.is(BlockTags.RAILS)) {
                 if (shape.isAscending()) {
                     g = 0.6;
                 } else {
                     g = 0.1;
                 }
             } else {
-                if (!blockState.isAir() || !AbstractRailBlock.isRail(world.getBlockState(blockPos.down()))) {
+                if (!blockState.isAir() || !world.getBlockState(blockPos.down()).is(BlockTags.RAILS)) {
                     return this.fallback.dispense(iBlockSource, itemStack);
                 }
 
@@ -79,7 +80,7 @@ public class MinecartItem extends Item {
         World world = itemUseContext.getWorld();
         BlockPos blockPos = itemUseContext.getPos();
         BlockState blockState = world.getBlockState(blockPos);
-        if (!AbstractRailBlock.isRail(blockState)) {
+        if (!blockState.is(BlockTags.RAILS)) {
             return InteractionResult.FAIL;
         }
 

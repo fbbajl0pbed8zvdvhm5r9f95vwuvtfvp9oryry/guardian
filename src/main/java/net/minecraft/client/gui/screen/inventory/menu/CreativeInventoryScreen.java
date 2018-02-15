@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -558,7 +557,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             List<Text> list = itemStack.getTooltip(
                 this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL
             );
-            List<String> list2 = new ArrayList<>(list.size());
+            List<String> list2 = Lists.newArrayListWithCapacity(list.size());
 
             for (Text text : list) {
                 list2.add(text.getFormattedString());

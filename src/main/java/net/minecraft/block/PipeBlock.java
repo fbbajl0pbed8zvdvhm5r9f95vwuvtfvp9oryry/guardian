@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Maps;
-import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -20,15 +19,13 @@ public class PipeBlock extends Block {
     public static final BooleanProperty WEST = BooleanProperty.of("west");
     public static final BooleanProperty UP = BooleanProperty.of("up");
     public static final BooleanProperty DOWN = BooleanProperty.of("down");
-    public static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = Utils.make(() -> {
-        EnumMap<Direction, BooleanProperty> enumMap = Maps.newEnumMap(Direction.class);
+    public static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = Utils.make(Maps.newEnumMap(Direction.class), enumMap -> {
         enumMap.put(Direction.NORTH, NORTH);
         enumMap.put(Direction.EAST, EAST);
         enumMap.put(Direction.SOUTH, SOUTH);
         enumMap.put(Direction.WEST, WEST);
         enumMap.put(Direction.UP, UP);
         enumMap.put(Direction.DOWN, DOWN);
-        return enumMap;
     });
     protected final VoxelShape[] shapes;
 

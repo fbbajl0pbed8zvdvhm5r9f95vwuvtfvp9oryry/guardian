@@ -31,7 +31,7 @@ public class Vec2fArgument implements ArgumentType<Coordinates> {
         return new Vec2f((float)vec3d.x, (float)vec3d.z);
     }
 
-    public <S> Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
+    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
         if (!stringReader.canRead()) {
             throw INCOMPLETE_EXCEPTION.createWithContext(stringReader);

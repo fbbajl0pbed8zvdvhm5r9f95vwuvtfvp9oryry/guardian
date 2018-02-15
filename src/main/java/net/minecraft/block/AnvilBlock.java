@@ -24,6 +24,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class AnvilBlock extends FallingBlock {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     private static final VoxelShape BASE_SHAPE = VoxelShapes.block(0.125, 0.0, 0.125, 0.875, 0.25, 0.875);
     private static final VoxelShape LEG_1_SHAPE_X = VoxelShapes.block(0.1875, 0.25, 0.25, 0.8125, 0.3125, 0.75);
@@ -32,9 +33,8 @@ public class AnvilBlock extends FallingBlock {
     private static final VoxelShape LEG_1_SHAPE_Z = VoxelShapes.block(0.25, 0.25, 0.1875, 0.75, 0.3125, 0.8125);
     private static final VoxelShape LEG_2_SHAPE_Z = VoxelShapes.block(0.375, 0.3125, 0.25, 0.625, 0.625, 0.75);
     private static final VoxelShape TOP_SHAPE_Z = VoxelShapes.block(0.1875, 0.625, 0.0, 0.8125, 1.0, 1.0);
-    private static final VoxelShape SHAPE_X = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_X, VoxelShapes.or(LEG_2_SHAPE_X, TOP_SHAPE_X)));
-    private static final VoxelShape SHAPE_Z = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_Z, VoxelShapes.or(LEG_2_SHAPE_Z, TOP_SHAPE_Z)));
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final VoxelShape SHAPE_Z = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_X, VoxelShapes.or(LEG_2_SHAPE_X, TOP_SHAPE_X)));
+    private static final VoxelShape SHAPE_X = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_Z, VoxelShapes.or(LEG_2_SHAPE_Z, TOP_SHAPE_Z)));
 
     public AnvilBlock(Block.Properties properties) {
         super(properties);
@@ -78,7 +78,7 @@ public class AnvilBlock extends FallingBlock {
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
-        return direction.getAxis() == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
+        return direction.getAxis() == Direction.Axis.X ? SHAPE_Z : SHAPE_X;
     }
 
     @Override

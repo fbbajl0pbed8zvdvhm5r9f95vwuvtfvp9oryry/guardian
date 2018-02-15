@@ -41,7 +41,7 @@ public class HttpTexture extends SimpleTexture {
     }
 
     private void uploadImage(NativeImage nativeImage) {
-        TextureUtil.prepare(super.getGlId(), nativeImage.getWidth(), nativeImage.getHeight());
+        TextureUtil.prepare(this.getGlId(), nativeImage.getWidth(), nativeImage.getHeight());
         nativeImage.upload(0, 0, 0, false);
     }
 

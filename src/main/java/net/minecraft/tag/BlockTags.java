@@ -26,13 +26,16 @@ public class BlockTags {
     public static final Tag<Block> ACACIA_LOGS = register("acacia_logs");
     public static final Tag<Block> JUNGLE_LOGS = register("jungle_logs");
     public static final Tag<Block> SPRUCE_LOGS = register("spruce_logs");
-    public static final Tag<Block> ANVIL = register("anvil");
-    public static final Tag<Block> ENDERMAN_HOLDABLE = register("enderman_holdable");
     public static final Tag<Block> BANNERS = register("banners");
+    public static final Tag<Block> SAND = register("sand");
     public static final Tag<Block> STAIRS = register("stairs");
     public static final Tag<Block> SLABS = register("slabs");
-    public static final Tag<Block> WATER_HACKED = register("water_hacked");
+    public static final Tag<Block> ANVIL = register("anvil");
+    public static final Tag<Block> RAILS = register("rails");
     public static final Tag<Block> FLOWER_POTS = register("flower_pots");
+    public static final Tag<Block> WATER_HACKED = register("water_hacked");
+    public static final Tag<Block> ENDERMAN_HOLDABLE = register("enderman_holdable");
+    public static final Tag<Block> WATERLOGGED = register("waterlogged");
 
     public static void reset(TagCollection<Block> tagCollection) {
         all = tagCollection;

@@ -4,7 +4,6 @@ import java.util.Random;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.resource.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
@@ -45,7 +44,6 @@ public class FossilFeature extends Feature<FeatureConfiguration> {
         FeatureConfiguration featureConfiguration
     ) {
         Random random2 = worldAccess.getRandom();
-        MinecraftServer minecraftServer = worldAccess.getServer();
         BlockRotation[] blockRotations = BlockRotation.values();
         BlockRotation blockRotation = blockRotations[random2.nextInt(blockRotations.length)];
         int i = random2.nextInt(FOSSILS.length);

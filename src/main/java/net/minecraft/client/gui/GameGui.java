@@ -382,7 +382,7 @@ public class GameGui extends GuiElement {
                     boolean bl = false;
                     if (this.minecraft.targetEntity != null && this.minecraft.targetEntity instanceof LivingEntity && g >= 1.0F) {
                         bl = this.minecraft.player.getAttackSpeed() > 5.0F;
-                        bl &= ((LivingEntity)this.minecraft.targetEntity).isAlive();
+                        bl &= this.minecraft.targetEntity.isAlive();
                     }
 
                     int j = this.f_74935603 / 2 - 7 + 16;
@@ -819,8 +819,8 @@ public class GameGui extends GuiElement {
             }
 
             this.minecraft.profiler.swap("air");
-            if (playerEntity.isSubmergedIn(Material.WATER)) {
-                int kb = this.minecraft.player.getBreath();
+            int kb = this.minecraft.player.getBreath();
+            if (playerEntity.isSubmergedIn(Material.WATER) || kb < 300) {
                 int lb = MathHelper.ceil((kb - 2) * 10.0 / 300.0);
                 int mb = MathHelper.ceil(kb * 10.0 / 300.0) - lb;
 

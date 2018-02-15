@@ -43,7 +43,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             float t = 255.0F;
             float u = (experienceOrbEntity.renderTicks + h) / 2.0F;
-            s = (int)((MathHelper.sin(u + 0.0F) + 1.0F) * 0.5F * 255.0F);
+            int v = (int)((MathHelper.sin(u + 0.0F) + 1.0F) * 0.5F * 255.0F);
             int w = 255;
             int x = (int)((MathHelper.sin(u + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
             GlStateManager.translatef(0.0F, 0.1F, 0.0F);
@@ -54,10 +54,10 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-            bufferBuilder.vertex(-0.5, -0.25, 0.0).texture(j, m).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(0.5, -0.25, 0.0).texture(k, m).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(0.5, 0.75, 0.0).texture(k, l).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(-0.5, 0.75, 0.0).texture(j, l).color(s, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(-0.5, -0.25, 0.0).texture(j, m).color(v, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(0.5, -0.25, 0.0).texture(k, m).color(v, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(0.5, 0.75, 0.0).texture(k, l).color(v, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(-0.5, 0.75, 0.0).texture(j, l).color(v, 255, x, 128).normal(0.0F, 1.0F, 0.0F).nextVertex();
             tesselator.end();
             GlStateManager.disableBlend();
             GlStateManager.disableRescaleNormal();

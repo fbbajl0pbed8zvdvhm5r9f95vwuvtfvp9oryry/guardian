@@ -13,7 +13,7 @@ import net.minecraft.world.Predicate;
 import net.minecraft.world.Predicates;
 
 public class HeightMap {
-    private BitStorage data = new BitStorage(9, 256);
+    private final BitStorage data = new BitStorage(9, 256);
     private final Predicate<BlockState> isOpaque;
     private final ChunkAccess chunk;
 

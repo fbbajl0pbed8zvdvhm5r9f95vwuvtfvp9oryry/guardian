@@ -66,7 +66,7 @@ public class IdentifierArgument implements ArgumentType<Identifier> {
         return commandContext.getArgument(string, Identifier.class);
     }
 
-    public <S> Identifier parse(StringReader stringReader) throws CommandSyntaxException {
+    public Identifier parse(StringReader stringReader) throws CommandSyntaxException {
         return Identifier.parse(stringReader);
     }
 

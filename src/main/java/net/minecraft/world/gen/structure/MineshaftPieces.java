@@ -117,7 +117,7 @@ public class MineshaftPieces {
         }
 
         public static StructureBox findSize(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
-            StructureBox structureBox = new StructureBox(i, j, k, i, j + 2, k);
+            StructureBox structureBox = new StructureBox(i, j, k, i, j + 3 - 1, k);
 
             int l;
             for (l = random.nextInt(3) + 2; l > 0; l--) {
@@ -125,20 +125,20 @@ public class MineshaftPieces {
                 switch (direction) {
                     case NORTH:
                     default:
-                        structureBox.maxX = i + 2;
+                        structureBox.maxX = i + 3 - 1;
                         structureBox.minZ = k - (m - 1);
                         break;
                     case SOUTH:
-                        structureBox.maxX = i + 2;
-                        structureBox.maxZ = k + (m - 1);
+                        structureBox.maxX = i + 3 - 1;
+                        structureBox.maxZ = k + m - 1;
                         break;
                     case WEST:
                         structureBox.minX = i - (m - 1);
-                        structureBox.maxZ = k + 2;
+                        structureBox.maxZ = k + 3 - 1;
                         break;
                     case EAST:
-                        structureBox.maxX = i + (m - 1);
-                        structureBox.maxZ = k + 2;
+                        structureBox.maxX = i + m - 1;
+                        structureBox.maxZ = k + 3 - 1;
                 }
 
                 if (StructurePiece.getIntersectingPiece(list, structureBox) == null) {
@@ -455,7 +455,7 @@ public class MineshaftPieces {
         }
 
         public static StructureBox findSize(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
-            StructureBox structureBox = new StructureBox(i, j, k, i, j + 2, k);
+            StructureBox structureBox = new StructureBox(i, j, k, i, j + 3 - 1, k);
             if (random.nextInt(4) == 0) {
                 structureBox.maxY += 4;
             }
@@ -963,24 +963,24 @@ public class MineshaftPieces {
         }
 
         public static StructureBox findSize(List<StructurePiece> list, Random random, int i, int j, int k, Direction direction) {
-            StructureBox structureBox = new StructureBox(i, j - 5, k, i, j + 2, k);
+            StructureBox structureBox = new StructureBox(i, j - 5, k, i, j + 3 - 1, k);
             switch (direction) {
                 case NORTH:
                 default:
-                    structureBox.maxX = i + 2;
+                    structureBox.maxX = i + 3 - 1;
                     structureBox.minZ = k - 8;
                     break;
                 case SOUTH:
-                    structureBox.maxX = i + 2;
+                    structureBox.maxX = i + 3 - 1;
                     structureBox.maxZ = k + 8;
                     break;
                 case WEST:
                     structureBox.minX = i - 8;
-                    structureBox.maxZ = k + 2;
+                    structureBox.maxZ = k + 3 - 1;
                     break;
                 case EAST:
                     structureBox.maxX = i + 8;
-                    structureBox.maxZ = k + 2;
+                    structureBox.maxZ = k + 3 - 1;
             }
 
             return StructurePiece.getIntersectingPiece(list, structureBox) != null ? null : structureBox;

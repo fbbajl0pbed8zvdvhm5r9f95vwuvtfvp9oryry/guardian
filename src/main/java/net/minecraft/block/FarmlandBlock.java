@@ -13,7 +13,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemLike;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -23,7 +22,6 @@ import net.minecraft.world.WorldView;
 public class FarmlandBlock extends Block {
     public static final IntegerProperty MOISTURE = IntegerProperty.of("moisture", 0, 7);
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.9375, 1.0);
-    protected static final Box SHAPE_ABOVE = new Box(0.0, 0.9375, 0.0, 1.0, 1.0, 1.0);
 
     protected FarmlandBlock(Block.Properties properties) {
         super(properties);

@@ -79,7 +79,7 @@ public class EvokerFangsEntity extends Entity {
                 if (this.despawnTicks == 14) {
                     for (int i = 0; i < 12; i++) {
                         double d = this.x + (this.random.nextDouble() * 2.0 - 1.0) * this.width * 0.5;
-                        double e = this.y + 0.05 + this.random.nextDouble() * 1.0;
+                        double e = this.y + 0.05 + this.random.nextDouble();
                         double f = this.z + (this.random.nextDouble() * 2.0 - 1.0) * this.width * 0.5;
                         double g = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
                         double h = 0.3 + this.random.nextDouble() * 0.3;

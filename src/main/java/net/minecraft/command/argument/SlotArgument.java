@@ -31,7 +31,7 @@ public class SlotArgument implements ArgumentType<Integer> {
         return commandContext.getArgument(string, Integer.class);
     }
 
-    public <S> Integer parse(StringReader stringReader) throws CommandSyntaxException {
+    public Integer parse(StringReader stringReader) throws CommandSyntaxException {
         String string = stringReader.readUnquotedString();
         if (!SLOTS.containsKey(string)) {
             throw UNKNOWN_SLOT_EXCEPTION.create(string);

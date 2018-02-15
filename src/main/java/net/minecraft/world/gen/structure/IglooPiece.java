@@ -8,7 +8,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.resource.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -41,7 +40,6 @@ public class IglooPiece extends TemplePiece {
         StructureBox structureBox2 = this.getBounds();
         BlockPos blockPos = new BlockPos(structureBox2.minX, structureBox2.minY, structureBox2.minZ);
         BlockRotation[] blockRotations = BlockRotation.values();
-        MinecraftServer minecraftServer = worldAccess.getServer();
         StructureManager structureManager = worldAccess.getStorage().getStructureManager();
         StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
             .setRotation(blockRotations[random.nextInt(blockRotations.length)])

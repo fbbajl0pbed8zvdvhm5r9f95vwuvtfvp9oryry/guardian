@@ -144,7 +144,7 @@ public class NoteBlock extends Block {
                 return FLUTE;
             } else if (block == Blocks.GOLD_BLOCK) {
                 return BELL;
-            } else if (BlockTags.WOOL.contains(block)) {
+            } else if (block.is(BlockTags.WOOL)) {
                 return GUITAR;
             } else if (block == Blocks.PACKED_ICE) {
                 return CHIME;
