@@ -23,6 +23,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class TurtleEggBlock extends Block {
     private static final VoxelShape ONE_SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 0.4375, 0.75);
@@ -170,6 +171,11 @@ public class TurtleEggBlock extends Block {
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return ONE_SHAPE;
+    }
+
+    @Override
+    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
     }
 
     @Override

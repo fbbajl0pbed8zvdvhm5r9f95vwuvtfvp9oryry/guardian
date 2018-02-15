@@ -14,7 +14,7 @@ import net.minecraft.world.BlockSource;
 import net.minecraft.world.World;
 
 public class DropperBlock extends DispenserBlock {
-    private final DispenseBehavior dispenseBehavior = new DispenseItemBehavior();
+    private static final DispenseBehavior dispenseBehavior = new DispenseItemBehavior();
 
     public DropperBlock(Block.Properties properties) {
         super(properties);
@@ -22,7 +22,7 @@ public class DropperBlock extends DispenserBlock {
 
     @Override
     protected DispenseBehavior getDispenseBehavior(ItemStack itemStack) {
-        return this.dispenseBehavior;
+        return dispenseBehavior;
     }
 
     @Override
@@ -44,7 +44,7 @@ public class DropperBlock extends DispenserBlock {
                 Inventory inventory = HopperBlockEntity.getInventory(world, blockPos.offset(direction));
                 ItemStack itemStack2;
                 if (inventory == null) {
-                    itemStack2 = this.dispenseBehavior.dispense(blockSource, itemStack);
+                    itemStack2 = dispenseBehavior.dispense(blockSource, itemStack);
                 } else {
                     itemStack2 = HopperBlockEntity.pushItem(dispenserBlockEntity, inventory, itemStack.copy().split(1), direction.getOpposite());
                     if (itemStack2.isEmpty()) {

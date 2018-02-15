@@ -30,7 +30,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
         return commandContext.getArgument(string, ParticleOptions.class);
     }
 
-    public <S> ParticleOptions parse(StringReader stringReader) throws CommandSyntaxException {
+    public ParticleOptions parse(StringReader stringReader) throws CommandSyntaxException {
         return parseParticle(stringReader);
     }
 

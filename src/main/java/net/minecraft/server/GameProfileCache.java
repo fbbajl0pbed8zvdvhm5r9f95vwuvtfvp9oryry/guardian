@@ -118,7 +118,6 @@ public class GameProfileCache {
             date = calendar.getTime();
         }
 
-        String string = gameProfile.getName().toLowerCase(Locale.ROOT);
         GameProfileCache.Entry entry = new GameProfileCache.Entry(gameProfile, date);
         if (this.profilesByUuid.containsKey(uUID)) {
             GameProfileCache.Entry entry2 = this.profilesByUuid.get(uUID);

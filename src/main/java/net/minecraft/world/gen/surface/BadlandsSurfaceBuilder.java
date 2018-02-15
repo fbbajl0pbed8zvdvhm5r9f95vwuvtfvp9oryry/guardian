@@ -4,7 +4,6 @@ import java.util.Arrays;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
@@ -59,7 +58,7 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder {
             if (r < 15) {
                 mutable.set(n, t, o);
                 BlockState blockState3 = chunkAccess.getBlockState(mutable);
-                if (blockState3.getMaterial() == Material.AIR) {
+                if (blockState3.isAir()) {
                     q = -1;
                 } else if (blockState3.getBlock() == Blocks.STONE) {
                     if (q == -1) {
@@ -72,7 +71,7 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder {
                             blockState2 = biome.getSubsurfaceBlock();
                         }
 
-                        if (t < l && (blockState == null || blockState.getMaterial() == Material.AIR)) {
+                        if (t < l && (blockState == null || blockState.isAir())) {
                             blockState = Blocks.WATER.defaultState();
                         }
 

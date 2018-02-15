@@ -1,10 +1,12 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -12,7 +14,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class KelpBlock extends Block {
-    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 35);
+    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 25);
 
     protected KelpBlock(Block.Properties properties) {
         super(properties);
@@ -25,11 +27,17 @@ public class KelpBlock extends Block {
     }
 
     private static int m_1686746(Random random) {
-        return random.nextInt(8);
+        return random.nextInt(22);
     }
 
     public static BlockState m_7228119(Random random) {
         return Blocks.KELP_PLANT.defaultState().set(AGE, m_1686746(random));
+    }
+
+    @Nullable
+    @Override
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return m_7228119(blockPlaceContext.getWorld().random);
     }
 
     @Override

@@ -16,7 +16,6 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.world.Nameable;
-import net.minecraft.world.World;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
     private Text customName;
@@ -135,24 +134,6 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return this.texture;
     }
 
-    @Override
-    protected void load(World world) {
-        this.setWorld(world);
-    }
-
-    public static void removeLastPattern(ItemStack itemStack) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
-        if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
-            NbtList nbtList = nbtCompound.getList("Patterns", 10);
-            if (!nbtList.isEmpty()) {
-                nbtList.removeElement(nbtList.size() - 1);
-                if (nbtList.isEmpty()) {
-                    itemStack.removeNbt("BlockEntityTag");
-                }
-            }
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     private void setPatterns() {
         if (this.patterns == null || this.colors == null || this.texture == null) {
@@ -179,6 +160,19 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    public static void removeLastPattern(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
+        if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
+            NbtList nbtList = nbtCompound.getList("Patterns", 10);
+            if (!nbtList.isEmpty()) {
+                nbtList.removeElement(nbtList.size() - 1);
+                if (nbtList.isEmpty()) {
+                    itemStack.removeNbt("BlockEntityTag");
                 }
             }
         }

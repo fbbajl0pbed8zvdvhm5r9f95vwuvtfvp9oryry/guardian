@@ -1,7 +1,7 @@
 package net.minecraft.world;
 
 import com.google.common.base.Preconditions;
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -21,13 +21,13 @@ public final class Predicates {
     }
 
     private static <T> List<T> asList(Iterable<T> iterable) {
-        ArrayList<T> arrayList = new ArrayList<>();
+        List<T> list = Lists.newArrayList();
 
         for (T object : iterable) {
-            arrayList.add(Preconditions.checkNotNull(object));
+            list.add(Preconditions.checkNotNull(object));
         }
 
-        return arrayList;
+        return list;
     }
 
     static class Not<T> implements Predicate<T> {

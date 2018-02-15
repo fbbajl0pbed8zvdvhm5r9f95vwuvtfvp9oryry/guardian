@@ -78,8 +78,8 @@ public class ShapedRecipe implements Recipe {
             return false;
         }
 
-        for (int i = 0; i <= 3 - this.width; i++) {
-            for (int j = 0; j <= 3 - this.height; j++) {
+        for (int i = 0; i <= inventory.getWidth() - this.width; i++) {
+            for (int j = 0; j <= inventory.getHeight() - this.height; j++) {
                 if (this.matches(inventory, i, j, true)) {
                     return true;
                 }
@@ -94,8 +94,8 @@ public class ShapedRecipe implements Recipe {
     }
 
     private boolean matches(Inventory inventory, int i, int j, boolean bl) {
-        for (int k = 0; k < 3; k++) {
-            for (int l = 0; l < 3; l++) {
+        for (int k = 0; k < inventory.getWidth(); k++) {
+            for (int l = 0; l < inventory.getHeight(); l++) {
                 int m = k - i;
                 int n = l - j;
                 Ingredient ingredient = Ingredient.EMPTY;

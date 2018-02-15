@@ -7,7 +7,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
@@ -38,8 +37,6 @@ public interface WorldAccess extends WorldView, ModifiableWorld {
     <T extends SavedData> T loadSavedData(Function<String, T> function, String string);
 
     void setSavedData(String string, SavedData savedData);
-
-    MinecraftServer getServer();
 
     ChunkSource getChunkSource();
 

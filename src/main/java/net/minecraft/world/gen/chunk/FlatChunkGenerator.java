@@ -44,7 +44,7 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
 
     private Biome configureBiome() {
         Biome biome = Biome.get(this.settings.getBiome());
-        FlatChunkGenerator.FlatBiome flatBiome = new FlatChunkGenerator.FlatBiome(biome);
+        FlatChunkGenerator.FlatBiome flatBiome = new FlatChunkGenerator.FlatBiome();
         Map<String, Map<String, String>> map = this.settings.getFeatures();
 
         for (String string : map.keySet()) {
@@ -105,7 +105,7 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
 
         for (int l = j - 8; l <= j + 8; l++) {
             for (int m = k - 8; m <= k + 8; m++) {
-                for (AbstractWorldCarver abstractWorldCarver : this.biome.getCarvers()) {
+                for (AbstractWorldCarver<?> abstractWorldCarver : this.biome.getCarvers()) {
                     worldGenRandom.setLargeFeatureSeed(worldGenRegion.getWorld().getSeed(), l, m);
                     if (abstractWorldCarver.m_6083678(worldGenRegion, worldGenRandom, l, m)) {
                         abstractWorldCarver.m_8454429(worldGenRegion, worldGenRandom, l, m, j, k, bitSet);
@@ -178,8 +178,6 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     }
 
     class FlatBiome extends Biome {
-        public FlatBiome(Biome biome) {
-        }
     }
 }
 

@@ -27,15 +27,12 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
-    private final boolean thinArms;
-
     public PlayerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         this(entityRenderDispatcher, false);
     }
 
     public PlayerRenderer(EntityRenderDispatcher entityRenderDispatcher, boolean bl) {
         super(entityRenderDispatcher, new PlayerModel(0.0F, bl), 0.5F);
-        this.thinArms = bl;
         this.addLayer(new ArmorLayer(this));
         this.addLayer(new ItemInHandLayer(this));
         this.addLayer(new StuckArrowLayer(this));

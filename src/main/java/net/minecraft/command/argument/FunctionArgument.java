@@ -29,7 +29,7 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
         return new FunctionArgument();
     }
 
-    public <S> FunctionArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
+    public FunctionArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
         if (stringReader.canRead() && stringReader.peek() == '#') {
             stringReader.skip();
             Identifier identifier = Identifier.parse(stringReader);

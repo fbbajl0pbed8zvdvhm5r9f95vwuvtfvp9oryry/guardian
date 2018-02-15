@@ -8,7 +8,7 @@ import org.apache.logging.log4j.Logger;
 public class TaskManager<K, T extends Task<K, T>, R> {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Scheduler<K, T, R> scheduler;
-    private boolean started = false;
+    private boolean started;
     private int remaining = 1000;
 
     public TaskManager(Scheduler<K, T, R> scheduler) {

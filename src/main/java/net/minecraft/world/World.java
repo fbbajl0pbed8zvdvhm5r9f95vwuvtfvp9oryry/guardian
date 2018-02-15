@@ -40,6 +40,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ScheduledTick;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
@@ -158,7 +159,6 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     }
 
     @Nullable
-    @Override
     public MinecraftServer getServer() {
         return null;
     }
@@ -1688,6 +1688,8 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                             bl = true;
                             vec3d = block.applyMaterialDrag(this, pooledMutable, entity, vec3d);
                         }
+                    } else if (material == Material.WATER && block.is(BlockTags.f_2809884)) {
+                        bl = true;
                     }
                 }
             }

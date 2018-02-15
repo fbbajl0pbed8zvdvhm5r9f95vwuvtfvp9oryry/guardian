@@ -31,7 +31,7 @@ public class ColorArgument implements ArgumentType<Formatting> {
         return commandContext.getArgument(string, Formatting.class);
     }
 
-    public <S> Formatting parse(StringReader stringReader) throws CommandSyntaxException {
+    public Formatting parse(StringReader stringReader) throws CommandSyntaxException {
         String string = stringReader.readUnquotedString();
         Formatting formatting = Formatting.byName(string);
         if (formatting != null && !formatting.isModifier()) {

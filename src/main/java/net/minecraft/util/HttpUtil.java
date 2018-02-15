@@ -21,7 +21,6 @@ import java.net.URLEncoder;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -42,7 +41,6 @@ public class HttpUtil {
                 .build()
         )
     );
-    private static final AtomicInteger downloadThreadCounter = new AtomicInteger(0);
 
     public static String buildString(Map<String, Object> map) {
         StringBuilder stringBuilder = new StringBuilder();

@@ -14,7 +14,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class FoodItem extends Item {
-    public final int eatingTime = 32;
     private final int hungerPoints;
     private final float saturation;
     private final boolean canBeCooked;

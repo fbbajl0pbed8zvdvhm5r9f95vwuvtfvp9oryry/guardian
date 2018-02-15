@@ -28,7 +28,7 @@ public class C_3652263 implements ArgumentType<NumberPredicate> {
         return commandContext.getArgument(string, NumberPredicate.class);
     }
 
-    public <S> NumberPredicate parse(StringReader stringReader) throws CommandSyntaxException {
+    public NumberPredicate parse(StringReader stringReader) throws CommandSyntaxException {
         return NumberPredicate.fromString(stringReader, this.f_5101072);
     }
 

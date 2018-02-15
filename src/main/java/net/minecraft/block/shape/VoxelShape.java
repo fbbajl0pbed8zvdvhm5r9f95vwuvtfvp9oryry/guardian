@@ -1,7 +1,7 @@
 package net.minecraft.block.shape;
 
+import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -107,7 +107,7 @@ public abstract class VoxelShape {
     }
 
     public List<Box> getBoundingBoxes() {
-        List<Box> list = new ArrayList<>();
+        List<Box> list = Lists.newArrayList();
         this.forEachBox((d, e, f, g, h, i) -> list.add(new Box(d, e, f, g, h, i)));
         return list;
     }

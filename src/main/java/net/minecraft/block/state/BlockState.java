@@ -18,6 +18,7 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.tag.Tag;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -264,6 +265,10 @@ public interface BlockState {
 
     default boolean needsPostProcessing(WorldView worldView, BlockPos blockPos) {
         return this.getBlock().needsPostProcessing(this, worldView, blockPos);
+    }
+
+    default boolean is(Tag<Block> tag) {
+        return this.getBlock().is(tag);
     }
 }
 

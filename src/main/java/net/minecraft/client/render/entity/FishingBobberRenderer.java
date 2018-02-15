@@ -36,10 +36,10 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             int i = 1;
             int j = 2;
-            float k = 0.0625F;
-            float l = 0.125F;
-            float m = 0.125F;
-            float n = 0.1875F;
+            float k = 0.03125F;
+            float l = 0.0625F;
+            float m = 0.0625F;
+            float n = 0.09375F;
             float o = 1.0F;
             float p = 0.5F;
             float q = 0.5F;
@@ -51,10 +51,10 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
             }
 
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
-            bufferBuilder.vertex(-0.5, -0.5, 0.0).texture(0.0625, 0.1875).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(0.5, -0.5, 0.0).texture(0.125, 0.1875).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(0.5, 0.5, 0.0).texture(0.125, 0.125).normal(0.0F, 1.0F, 0.0F).nextVertex();
-            bufferBuilder.vertex(-0.5, 0.5, 0.0).texture(0.0625, 0.125).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(-0.5, -0.5, 0.0).texture(0.03125, 0.09375).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(0.5, -0.5, 0.0).texture(0.0625, 0.09375).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(0.5, 0.5, 0.0).texture(0.0625, 0.0625).normal(0.0F, 1.0F, 0.0F).nextVertex();
+            bufferBuilder.vertex(-0.5, 0.5, 0.0).texture(0.03125, 0.0625).normal(0.0F, 1.0F, 0.0F).nextVertex();
             tesselator.end();
             if (this.solidRender) {
                 GlStateManager.tearDownSolidRenderingTextureCombine();

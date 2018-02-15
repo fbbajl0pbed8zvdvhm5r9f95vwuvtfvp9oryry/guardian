@@ -24,7 +24,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature<FeatureConfiguratio
         FeatureConfiguration featureConfiguration
     ) {
         int i = this.getRandomHeight(random);
-        if (!this.canGrow(worldAccess, random, blockPos, i)) {
+        if (!this.canGrowAt(worldAccess, blockPos, i)) {
             return false;
         }
 

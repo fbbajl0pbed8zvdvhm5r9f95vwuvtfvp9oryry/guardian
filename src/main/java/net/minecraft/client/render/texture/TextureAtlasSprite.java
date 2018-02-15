@@ -41,14 +41,10 @@ public class TextureAtlasSprite {
     protected int activeFrame;
     protected int frameTicks;
     private static final int[] f_4530924 = new int[4];
-    private static final float[] f_8945572 = Utils.make(() -> {
-        float[] fs = new float[256];
-
+    private static final float[] f_8945572 = Utils.make(new float[256], fs -> {
         for (int i = 0; i < fs.length; i++) {
             fs[i] = (float)Math.pow(i / 255.0F, 2.2);
         }
-
-        return fs;
     });
 
     protected TextureAtlasSprite(Identifier identifier, int i, int j) {

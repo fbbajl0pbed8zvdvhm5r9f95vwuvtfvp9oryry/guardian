@@ -31,7 +31,7 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
         return commandContext.getArgument(string, OperationArgument.Operation.class);
     }
 
-    public <S> OperationArgument.Operation parse(StringReader stringReader) throws CommandSyntaxException {
+    public OperationArgument.Operation parse(StringReader stringReader) throws CommandSyntaxException {
         if (!stringReader.canRead()) {
             throw INVALID_OPERATION_EXCEPTION.create();
         }

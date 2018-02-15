@@ -18,7 +18,7 @@ public class BlockArgument implements ArgumentType<BlockInput> {
         return new BlockArgument();
     }
 
-    public <S> BlockInput parse(StringReader stringReader) throws CommandSyntaxException {
+    public BlockInput parse(StringReader stringReader) throws CommandSyntaxException {
         BlockStateParser blockStateParser = new BlockStateParser(stringReader, false).parse(true);
         return new BlockInput(blockStateParser.getState(), blockStateParser.getProperties().keySet(), blockStateParser.getNbt());
     }

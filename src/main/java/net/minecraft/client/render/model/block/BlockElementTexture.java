@@ -28,7 +28,7 @@ public class BlockElementTexture {
         }
 
         int j = this.index(i);
-        return j != 0 && j != 1 ? this.coordinates[2] : this.coordinates[0];
+        return this.coordinates[j != 0 && j != 1 ? 2 : 0];
     }
 
     public float getV(int i) {
@@ -37,7 +37,7 @@ public class BlockElementTexture {
         }
 
         int j = this.index(i);
-        return j != 0 && j != 3 ? this.coordinates[3] : this.coordinates[1];
+        return this.coordinates[j != 0 && j != 3 ? 3 : 1];
     }
 
     private int index(int i) {
@@ -45,7 +45,7 @@ public class BlockElementTexture {
     }
 
     public int reverseIndex(int i) {
-        return (i + (4 - this.rotation / 90)) % 4;
+        return (i + 4 - this.rotation / 90) % 4;
     }
 
     public void setCoordinates(float[] fs) {

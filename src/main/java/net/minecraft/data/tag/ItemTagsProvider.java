@@ -12,8 +12,12 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.tag.TagCollection;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ItemTagsProvider extends TagsProvider<Item> {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     public ItemTagsProvider(DataGenerator dataGenerator) {
         super(dataGenerator, Item.REGISTRY);
     }
@@ -39,6 +43,11 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.SPRUCE_LOGS, ItemTags.SPRUCE_LOGS);
         this.copy(BlockTags.JUNGLE_LOGS, ItemTags.JUNGLE_LOGS);
         this.copy(BlockTags.LOGS, ItemTags.LOGS);
+        this.copy(BlockTags.SAND, ItemTags.SAND);
+        this.copy(BlockTags.SLABS, ItemTags.SLABS);
+        this.copy(BlockTags.STAIRS, ItemTags.STAIRS);
+        this.copy(BlockTags.ANVIL, ItemTags.ANVIL);
+        this.copy(BlockTags.RAILS, ItemTags.RAILS);
         this.getBuilder(ItemTags.BANNERS)
             .add(
                 Items.WHITE_BANNER,
@@ -75,17 +84,22 @@ public class ItemTagsProvider extends TagsProvider<Item> {
             return new Tag.TagEntry<>(((Tag.TagEntry)entry).getId());
         }
 
-        if (!(entry instanceof Tag.ValuesEntry)) {
+        if (entry instanceof Tag.ValuesEntry) {
+            List<Item> list = Lists.newArrayList();
+
+            for (Block block : ((Tag.ValuesEntry)entry).values()) {
+                Item item = block.asItem();
+                if (item == Items.AIR) {
+                    LOGGER.warn("Itemless block copied to item tag: " + Block.REGISTRY.getKey(block));
+                } else {
+                    list.add(item);
+                }
+            }
+
+            return new Tag.ValuesEntry<>(list);
+        } else {
             throw new UnsupportedOperationException("Unknown tag entry " + entry);
         }
-
-        List<Item> list = Lists.newArrayList();
-
-        for (Block block : ((Tag.ValuesEntry)entry).values()) {
-            list.add(block.asItem());
-        }
-
-        return new Tag.ValuesEntry<>(list);
     }
 
     @Override

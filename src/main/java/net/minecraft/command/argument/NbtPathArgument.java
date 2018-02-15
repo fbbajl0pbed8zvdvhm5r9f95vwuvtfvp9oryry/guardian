@@ -37,7 +37,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         return commandContext.getArgument(string, NbtPathArgument.NbtPath.class);
     }
 
-    public <S> NbtPathArgument.NbtPath parse(StringReader stringReader) throws CommandSyntaxException {
+    public NbtPathArgument.NbtPath parse(StringReader stringReader) throws CommandSyntaxException {
         List<NbtPathArgument.Node> list = Lists.newArrayList();
         int i = stringReader.getCursor();
 

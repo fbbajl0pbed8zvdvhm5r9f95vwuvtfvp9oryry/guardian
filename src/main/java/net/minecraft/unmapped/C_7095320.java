@@ -3,6 +3,7 @@ package net.minecraft.unmapped;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.FurnaceBlockEntity;
@@ -28,14 +29,9 @@ public class C_7095320 extends RecipeBookGui {
 
     @Override
     protected boolean m_0537214() {
-        boolean bl = !this.isFilteringCraftable();
+        boolean bl = !this.recipeBook.isFurnaceFilteringCraftable();
         this.recipeBook.setFurnaceFilteringCraftable(bl);
         return bl;
-    }
-
-    @Override
-    protected boolean isFilteringCraftable() {
-        return this.recipeBook.isFurnaceFilteringCraftable();
     }
 
     @Override
@@ -51,6 +47,12 @@ public class C_7095320 extends RecipeBookGui {
         }
 
         this.sendUpdate();
+    }
+
+    @Override
+    public void clickSlot(@Nullable InventorySlot inventorySlot) {
+        super.clickSlot(inventorySlot);
+        this.f_2998145 = null;
     }
 
     @Override

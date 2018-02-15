@@ -25,7 +25,7 @@ public class AxesArgument implements ArgumentType<EnumSet<Direction.Axis>> {
         return commandContext.getArgument(string, EnumSet.class);
     }
 
-    public <S> EnumSet<Direction.Axis> parse(StringReader stringReader) throws CommandSyntaxException {
+    public EnumSet<Direction.Axis> parse(StringReader stringReader) throws CommandSyntaxException {
         EnumSet<Direction.Axis> enumSet = EnumSet.noneOf(Direction.Axis.class);
 
         while (stringReader.canRead() && stringReader.peek() != ' ') {

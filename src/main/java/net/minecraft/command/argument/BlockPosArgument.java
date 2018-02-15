@@ -44,7 +44,7 @@ public class BlockPosArgument implements ArgumentType<Coordinates> {
         return commandContext.getArgument(string, Coordinates.class).getBlockPos(commandContext.getSource());
     }
 
-    public <S> Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
+    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
         return stringReader.canRead() && stringReader.peek() == '^' ? LocalCoordinates.parse(stringReader) : GlobalCoordinates.parseInt(stringReader);
     }
 

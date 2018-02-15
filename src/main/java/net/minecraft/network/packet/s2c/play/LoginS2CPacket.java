@@ -98,11 +98,6 @@ public class LoginS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getMaxPlayerCount() {
-        return this.maxPlayerCount;
-    }
-
-    @Environment(EnvType.CLIENT)
     public WorldGeneratorType getGeneratorType() {
         return this.generatorType;
     }

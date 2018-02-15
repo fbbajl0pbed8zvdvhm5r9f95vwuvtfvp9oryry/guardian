@@ -984,7 +984,7 @@ public class OceanMonumentPieces {
                 }
 
                 for (int p = 0; p < 4; p++) {
-                    int q = bl ? i + (24 - (17 - p * 3)) : i + 17 - p * 3;
+                    int q = bl ? i + 24 - (17 - p * 3) : i + 17 - p * 3;
                     this.setBlockState(worldAccess, BASE_DECO, q, 5, 5, structureBox);
                 }
 

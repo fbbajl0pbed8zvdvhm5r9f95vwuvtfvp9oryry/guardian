@@ -98,13 +98,13 @@ public class TurtleModel extends QuadrupedModel {
             float l = turtleEntity.isDiggingSand() ? 4.0F : 1.0F;
             float m = turtleEntity.isDiggingSand() ? 2.0F : 1.0F;
             float n = 5.0F;
-            this.frontRightLeg.rotationY = MathHelper.cos(l * f * n + (float) Math.PI) * 8.0F * g * m;
+            this.frontRightLeg.rotationY = MathHelper.cos(l * f * 5.0F + (float) Math.PI) * 8.0F * g * m;
             this.frontRightLeg.rotationZ = 0.0F;
-            this.frontLeftLeg.rotationY = MathHelper.cos(l * f * n) * 8.0F * g * m;
+            this.frontLeftLeg.rotationY = MathHelper.cos(l * f * 5.0F) * 8.0F * g * m;
             this.frontLeftLeg.rotationZ = 0.0F;
-            this.backRightLeg.rotationY = MathHelper.cos(f * n + (float) Math.PI) * 3.0F * g;
+            this.backRightLeg.rotationY = MathHelper.cos(f * 5.0F + (float) Math.PI) * 3.0F * g;
             this.backRightLeg.rotationX = 0.0F;
-            this.backLeftLeg.rotationY = MathHelper.cos(f * n) * 3.0F * g;
+            this.backLeftLeg.rotationY = MathHelper.cos(f * 5.0F) * 3.0F * g;
             this.backLeftLeg.rotationX = 0.0F;
         }
     }

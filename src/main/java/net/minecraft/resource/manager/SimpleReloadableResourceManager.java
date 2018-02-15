@@ -1,6 +1,5 @@
 package net.minecraft.resource.manager;
 
-import com.google.common.base.Joiner;
 import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -26,7 +25,6 @@ import org.apache.logging.log4j.Logger;
 
 public class SimpleReloadableResourceManager implements ReloadableResourceManager {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Joiner JOINER = Joiner.on(", ");
     private final Map<String, FallbackResourceManager> packs = Maps.newHashMap();
     private final List<ResourceReloadListener> listeners = Lists.newArrayList();
     private final Set<String> namespaces = Sets.newLinkedHashSet();

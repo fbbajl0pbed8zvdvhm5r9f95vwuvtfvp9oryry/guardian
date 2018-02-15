@@ -608,7 +608,6 @@ public class BlockModelRenderer {
         );
 
         private final Direction[] corners;
-        private final float weight;
         private final boolean nonCubicWeight;
         private final BlockModelRenderer.SizeData[] vertex1Weights;
         private final BlockModelRenderer.SizeData[] vertex2Weights;
@@ -626,7 +625,6 @@ public class BlockModelRenderer {
             BlockModelRenderer.SizeData[] sizeDatas4
         ) {
             this.corners = directions;
-            this.weight = f;
             this.nonCubicWeight = bl;
             this.vertex1Weights = sizeDatas;
             this.vertex2Weights = sizeDatas2;

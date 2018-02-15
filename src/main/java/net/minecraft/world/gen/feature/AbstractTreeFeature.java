@@ -1,6 +1,5 @@
 package net.minecraft.world.gen.feature;
 
-import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -22,12 +21,9 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
             || material == Material.LEAVES
             || block == Blocks.GRASS_BLOCK
             || Block.isDirt(block)
-            || BlockTags.LOGS.contains(block)
-            || BlockTags.SAPLINGS.contains(block)
+            || block.is(BlockTags.LOGS)
+            || block.is(BlockTags.SAPLINGS)
             || block == Blocks.VINE;
-    }
-
-    public void placeSoil(WorldAccess worldAccess, Random random, BlockPos blockPos) {
     }
 
     protected void placeDirt(WorldAccess worldAccess, BlockPos blockPos) {

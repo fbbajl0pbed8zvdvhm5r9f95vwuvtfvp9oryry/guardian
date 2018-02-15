@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
@@ -85,28 +86,28 @@ public class RailNode {
     }
 
     private boolean shouldConnectTo(BlockPos blockPos) {
-        return AbstractRailBlock.isRail(this.world, blockPos)
-            || AbstractRailBlock.isRail(this.world, blockPos.up())
-            || AbstractRailBlock.isRail(this.world, blockPos.down());
+        return this.world.getBlockState(blockPos).is(BlockTags.RAILS)
+            || this.world.getBlockState(blockPos.up()).is(BlockTags.RAILS)
+            || this.world.getBlockState(blockPos.down()).is(BlockTags.RAILS);
     }
 
     @Nullable
     public RailNode getNeighborRail(BlockPos blockPos) {
         BlockPos blockPos2 = blockPos;
         BlockState blockState = this.world.getBlockState(blockPos2);
-        if (AbstractRailBlock.isRail(blockState)) {
+        if (blockState.is(BlockTags.RAILS)) {
             return new RailNode(this.world, blockPos2, blockState);
         }
 
         blockPos2 = blockPos.up();
         blockState = this.world.getBlockState(blockPos2);
-        if (AbstractRailBlock.isRail(blockState)) {
+        if (blockState.is(BlockTags.RAILS)) {
             return new RailNode(this.world, blockPos2, blockState);
         }
 
         blockPos2 = blockPos.down();
         blockState = this.world.getBlockState(blockPos2);
-        return AbstractRailBlock.isRail(blockState) ? new RailNode(this.world, blockPos2, blockState) : null;
+        return blockState.is(BlockTags.RAILS) ? new RailNode(this.world, blockPos2, blockState) : null;
     }
 
     private boolean isConnected(RailNode railNode) {
@@ -168,19 +169,19 @@ public class RailNode {
         BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, BlockPos blockPos4, @Nullable AbstractRailBlock.Shape shape
     ) {
         if (shape == AbstractRailBlock.Shape.NORTH_SOUTH) {
-            if (AbstractRailBlock.isRail(this.world, blockPos2.up())) {
+            if (this.world.getBlockState(blockPos2.up()).is(BlockTags.RAILS)) {
                 return AbstractRailBlock.Shape.ASCENDING_SOUTH;
             }
 
-            if (AbstractRailBlock.isRail(this.world, blockPos.up())) {
+            if (this.world.getBlockState(blockPos.up()).is(BlockTags.RAILS)) {
                 return AbstractRailBlock.Shape.ASCENDING_NORTH;
             }
         } else if (shape == AbstractRailBlock.Shape.EAST_WEST) {
-            if (AbstractRailBlock.isRail(this.world, blockPos3.up())) {
+            if (this.world.getBlockState(blockPos3.up()).is(BlockTags.RAILS)) {
                 return AbstractRailBlock.Shape.ASCENDING_WEST;
             }
 
-            if (AbstractRailBlock.isRail(this.world, blockPos4.up())) {
+            if (this.world.getBlockState(blockPos4.up()).is(BlockTags.RAILS)) {
                 return AbstractRailBlock.Shape.ASCENDING_EAST;
             }
         }

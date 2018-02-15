@@ -13,7 +13,7 @@ public class WaterSplashParticle extends RainSplashParticle {
         this.setTextureCoordinates(20 + this.random.nextInt(3));
         if (h == 0.0 && (g != 0.0 || i != 0.0)) {
             this.velocityX = g;
-            this.velocityY = h + 0.1;
+            this.velocityY = 0.1;
             this.velocityZ = i;
         }
     }

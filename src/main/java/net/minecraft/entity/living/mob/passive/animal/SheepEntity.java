@@ -60,25 +60,23 @@ public class SheepEntity extends AnimalEntity {
             return false;
         }
     }, 2, 1);
-    private static final Map<DyeColor, ItemLike> DROPS = Utils.make(() -> {
-        Map<DyeColor, ItemLike> map = Maps.newEnumMap(DyeColor.class);
-        map.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
-        map.put(DyeColor.ORANGE, Blocks.ORANGE_WOOL);
-        map.put(DyeColor.MAGENTA, Blocks.MAGENTA_WOOL);
-        map.put(DyeColor.LIGHT_BLUE, Blocks.LIGHT_BLUE_WOOL);
-        map.put(DyeColor.YELLOW, Blocks.YELLOW_WOOL);
-        map.put(DyeColor.LIME, Blocks.LIME_WOOL);
-        map.put(DyeColor.PINK, Blocks.PINK_WOOL);
-        map.put(DyeColor.GRAY, Blocks.GRAY_WOOL);
-        map.put(DyeColor.SILVER, Blocks.LIGHT_GRAY_WOOL);
-        map.put(DyeColor.CYAN, Blocks.CYAN_WOOL);
-        map.put(DyeColor.PURPLE, Blocks.PURPLE_WOOL);
-        map.put(DyeColor.BLUE, Blocks.BLUE_WOOL);
-        map.put(DyeColor.BROWN, Blocks.BROWN_WOOL);
-        map.put(DyeColor.GREEN, Blocks.GREEN_WOOL);
-        map.put(DyeColor.RED, Blocks.RED_WOOL);
-        map.put(DyeColor.BLACK, Blocks.BLACK_WOOL);
-        return map;
+    private static final Map<DyeColor, ItemLike> DROPS = Utils.make(Maps.newEnumMap(DyeColor.class), enumMap -> {
+        enumMap.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
+        enumMap.put(DyeColor.ORANGE, Blocks.ORANGE_WOOL);
+        enumMap.put(DyeColor.MAGENTA, Blocks.MAGENTA_WOOL);
+        enumMap.put(DyeColor.LIGHT_BLUE, Blocks.LIGHT_BLUE_WOOL);
+        enumMap.put(DyeColor.YELLOW, Blocks.YELLOW_WOOL);
+        enumMap.put(DyeColor.LIME, Blocks.LIME_WOOL);
+        enumMap.put(DyeColor.PINK, Blocks.PINK_WOOL);
+        enumMap.put(DyeColor.GRAY, Blocks.GRAY_WOOL);
+        enumMap.put(DyeColor.SILVER, Blocks.LIGHT_GRAY_WOOL);
+        enumMap.put(DyeColor.CYAN, Blocks.CYAN_WOOL);
+        enumMap.put(DyeColor.PURPLE, Blocks.PURPLE_WOOL);
+        enumMap.put(DyeColor.BLUE, Blocks.BLUE_WOOL);
+        enumMap.put(DyeColor.BROWN, Blocks.BROWN_WOOL);
+        enumMap.put(DyeColor.GREEN, Blocks.GREEN_WOOL);
+        enumMap.put(DyeColor.RED, Blocks.RED_WOOL);
+        enumMap.put(DyeColor.BLACK, Blocks.BLACK_WOOL);
     });
     private static final Map<DyeColor, float[]> DYE_COLOR_TO_RGB = Maps.newEnumMap(
         Arrays.stream(DyeColor.values()).collect(Collectors.toMap(dyeColor -> (DyeColor)dyeColor, SheepEntity::getDyedColor))

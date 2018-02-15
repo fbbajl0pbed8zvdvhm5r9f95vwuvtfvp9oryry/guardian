@@ -10,8 +10,6 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class JungleGrassFeature extends Feature<FeatureConfiguration> {
-    public static final BlockState state = Blocks.GRASS.defaultState();
-
     public BlockState pickPlant(Random random) {
         return random.nextInt(4) == 0 ? Blocks.FERN.defaultState() : Blocks.GRASS.defaultState();
     }
@@ -26,7 +24,7 @@ public class JungleGrassFeature extends Feature<FeatureConfiguration> {
         BlockState blockState = this.pickPlant(random);
 
         for (BlockState blockState2 = worldAccess.getBlockState(blockPos);
-            (blockState2.getMaterial() == Material.AIR || blockState2.getMaterial() == Material.LEAVES) && blockPos.getY() > 0;
+            (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES) && blockPos.getY() > 0;
             blockState2 = worldAccess.getBlockState(blockPos)
         ) {
             blockPos = blockPos.down();

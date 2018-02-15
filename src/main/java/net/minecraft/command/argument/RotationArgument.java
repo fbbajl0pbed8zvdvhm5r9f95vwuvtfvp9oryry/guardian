@@ -23,7 +23,7 @@ public class RotationArgument implements ArgumentType<Coordinates> {
         return commandContext.getArgument(string, Coordinates.class);
     }
 
-    public <S> Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
+    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
         if (!stringReader.canRead()) {
             throw INCOMPLETE_EXCEPTION.createWithContext(stringReader);

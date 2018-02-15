@@ -174,7 +174,7 @@ public abstract class Biome {
     protected static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(1234L), 1);
     public static final PerlinSimplexNoise FOLIAGE_NOISE = new PerlinSimplexNoise(new Random(2345L), 1);
     public static final IdRegistry<Identifier, Biome> REGISTRY = new IdRegistry<>();
-    protected final List<AbstractWorldCarver> carvers = Lists.newArrayList();
+    protected final List<AbstractWorldCarver<?>> carvers = Lists.newArrayList();
     protected final Map<GenerationStep, List<ConfiguredFeature<?, ?>>> features = Maps.newHashMap();
     protected final List<FlowerConfiguration<?>> flowers = Lists.newArrayList();
     protected final Map<StructureFeature<?>, Configuration> structureConfigs = Maps.newHashMap();
@@ -191,8 +191,8 @@ public abstract class Biome {
     protected BlockState subsurfaceBlock = Blocks.DIRT.defaultState();
     protected Biome.BiomeCategory biomeCategory;
     protected Biome.Precipitation precipitation = Biome.Precipitation.RAIN;
-    protected boolean snowy = false;
-    private Map<MobCategory, List<Biome.SpawnEntry>> spawnEntries = Maps.newHashMap();
+    protected boolean snowy;
+    private final Map<MobCategory, List<Biome.SpawnEntry>> spawnEntries = Maps.newHashMap();
 
     public static int getId(Biome biome) {
         return REGISTRY.getId(biome);
@@ -323,11 +323,11 @@ public abstract class Biome {
         this.features.get(generationStep).add(configuredFeature);
     }
 
-    public void addCarver(AbstractWorldCarver abstractWorldCarver) {
+    public void addCarver(AbstractWorldCarver<?> abstractWorldCarver) {
         this.carvers.add(abstractWorldCarver);
     }
 
-    public List<AbstractWorldCarver> getCarvers() {
+    public List<AbstractWorldCarver<?>> getCarvers() {
         return this.carvers;
     }
 

@@ -42,7 +42,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     private int width;
     private int height;
     protected final GhostRecipe ghostRecipe = new GhostRecipe();
-    private List<RecipeBookTabButton> tabButtons = Lists.newArrayList();
+    private final List<RecipeBookTabButton> tabButtons = Lists.newArrayList();
     private RecipeBookTabButton selectedTabButton;
     private ToggleButton filterButton;
     protected AbstractRecipeMenu menu;
@@ -59,7 +59,6 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.minecraft = minecraft;
         this.width = i;
         this.height = j;
-        this.menu = abstractRecipeMenu;
         this.menu = abstractRecipeMenu;
         this.recipeBook = minecraft.player.getRecipeBook();
         this.inventoryChangedCount = minecraft.player.inventory.getChangedCount();
@@ -84,7 +83,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.searchField.setEditableColor(16777215);
         this.page.init(this.minecraft, i, j);
         this.page.addListener(this);
-        this.filterButton = new ToggleButton(0, i + 110, j + 12, 26, 16, this.isFilteringCraftable());
+        this.filterButton = new ToggleButton(0, i + 110, j + 12, 26, 16, this.recipeBook.isFilteringCraftable(this.menu));
         this.filterButton.setTexture(152, 41, 28, 18, RECIPE_BOOK_LOCATION);
         this.tabButtons.clear();
 
@@ -96,10 +95,6 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.selectedTabButton.setToggled(true);
         this.updateCollections(false);
         this.updateTabs();
-    }
-
-    protected boolean isFilteringCraftable() {
-        return this.recipeBook.isFilteringCraftable();
     }
 
     public void removed() {
@@ -161,7 +156,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
             list2.removeIf(recipeCollection -> !objectSet.contains(recipeCollection));
         }
 
-        if (this.isFilteringCraftable()) {
+        if (this.recipeBook.isFilteringCraftable(this.menu)) {
             list2.removeIf(recipeCollection -> !recipeCollection.hasCraftableRecipes());
         }
 
@@ -273,7 +268,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
                     }
 
                     this.ghostRecipe.clear();
-                    this.minecraft.interactionManager.placeRecipe(this.minecraft.player.menu.networkId, recipe, Screen.isShiftDown(), this.minecraft.player);
+                    this.minecraft.interactionManager.placeRecipe(this.minecraft.player.menu.networkId, recipe, Screen.isShiftDown());
                     if (!this.isOffset()) {
                         this.setGuiOpen(false);
                     }
@@ -314,7 +309,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     }
 
     protected boolean m_0537214() {
-        boolean bl = !this.isFilteringCraftable();
+        boolean bl = !this.recipeBook.isFilteringCraftable();
         this.recipeBook.setFilteringCraftable(bl);
         return bl;
     }

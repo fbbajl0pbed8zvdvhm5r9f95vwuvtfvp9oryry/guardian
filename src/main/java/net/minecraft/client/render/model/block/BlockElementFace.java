@@ -14,7 +14,6 @@ import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class BlockElementFace {
-    public static final Direction UNCULLED = null;
     public final Direction cullFace;
     public final int tintIndex;
     public final String texture;

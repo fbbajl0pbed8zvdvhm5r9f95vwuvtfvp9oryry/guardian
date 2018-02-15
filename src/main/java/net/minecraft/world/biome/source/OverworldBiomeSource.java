@@ -16,13 +16,11 @@ import net.minecraft.world.biome.layer.Layers;
 import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 
 public class OverworldBiomeSource extends BiomeSource {
-    private final OverworldGeneratorSettings settings;
     private final BiomeCache cache = new BiomeCache(this);
     private final Layer noiseBiomes;
     private final Layer biomes;
 
     public OverworldBiomeSource(WorldData worldData, OverworldGeneratorSettings overworldGeneratorSettings) {
-        this.settings = overworldGeneratorSettings;
         Layer[] layers = Layers.init(worldData.getSeed(), worldData.getGeneratorType(), overworldGeneratorSettings);
         this.noiseBiomes = layers[0];
         this.biomes = layers[1];

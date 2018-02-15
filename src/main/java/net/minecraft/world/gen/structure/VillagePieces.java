@@ -1879,11 +1879,11 @@ public class VillagePieces {
         protected BlockState getBlockForVariant(BlockState blockState) {
             Block block = blockState.getBlock();
             if (this.variant == VillagePieces.Variant.SANDSTONE) {
-                if (BlockTags.LOGS.contains(block) || block == Blocks.COBBLESTONE) {
+                if (block.is(BlockTags.LOGS) || block == Blocks.COBBLESTONE) {
                     return Blocks.SANDSTONE.defaultState();
                 }
 
-                if (BlockTags.PLANKS.contains(block)) {
+                if (block.is(BlockTags.PLANKS)) {
                     return Blocks.CUT_SANDSTONE.defaultState();
                 }
 
@@ -1903,11 +1903,11 @@ public class VillagePieces {
                     return Blocks.BIRCH_PRESSURE_PLATE.defaultState();
                 }
             } else if (this.variant == VillagePieces.Variant.SPRUCE) {
-                if (BlockTags.LOGS.contains(block)) {
+                if (block.is(BlockTags.LOGS)) {
                     return Blocks.SPRUCE_LOG.defaultState().set(AbstractLogBlock.AXIS, blockState.get(AbstractLogBlock.AXIS));
                 }
 
-                if (BlockTags.PLANKS.contains(block)) {
+                if (block.is(BlockTags.PLANKS)) {
                     return Blocks.SPRUCE_PLANKS.defaultState();
                 }
 
@@ -1923,11 +1923,11 @@ public class VillagePieces {
                     return Blocks.SPRUCE_PRESSURE_PLATE.defaultState();
                 }
             } else if (this.variant == VillagePieces.Variant.ACACIA) {
-                if (BlockTags.LOGS.contains(block)) {
+                if (block.is(BlockTags.LOGS)) {
                     return Blocks.ACACIA_LOG.defaultState().set(AbstractLogBlock.AXIS, blockState.get(AbstractLogBlock.AXIS));
                 }
 
-                if (BlockTags.PLANKS.contains(block)) {
+                if (block.is(BlockTags.PLANKS)) {
                     return Blocks.ACACIA_PLANKS.defaultState();
                 }
 

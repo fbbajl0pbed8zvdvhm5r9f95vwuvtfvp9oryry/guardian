@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -57,8 +58,9 @@ public class CaveRenderer implements DebugRenderer.SimpleDebugRenderer {
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
-        for (BlockPos blockPos2 : this.tunnels.keySet()) {
-            BlockPos blockPos3 = this.tunnels.get(blockPos2);
+        for (Entry<BlockPos, BlockPos> entry : this.tunnels.entrySet()) {
+            BlockPos blockPos2 = entry.getKey();
+            BlockPos blockPos3 = entry.getValue();
             float h = blockPos3.getX() * 128 % 256 / 256.0F;
             float i = blockPos3.getY() * 128 % 256 / 256.0F;
             float j = blockPos3.getZ() * 128 % 256 / 256.0F;

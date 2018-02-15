@@ -27,6 +27,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.unmapped.C_9103438;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
@@ -273,13 +274,13 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             int l = MathHelper.floor(this.x);
             int m = MathHelper.floor(this.y);
             int n = MathHelper.floor(this.z);
-            if (AbstractRailBlock.isRail(this.world, new BlockPos(l, m - 1, n))) {
+            if (this.world.getBlockState(new BlockPos(l, m - 1, n)).is(BlockTags.RAILS)) {
                 m--;
             }
 
             BlockPos blockPos = new BlockPos(l, m, n);
             BlockState blockState = this.world.getBlockState(blockPos);
-            if (AbstractRailBlock.isRail(blockState)) {
+            if (blockState.is(BlockTags.RAILS)) {
                 this.moveOnRail(blockPos, blockState);
                 if (blockState.getBlock() == Blocks.ACTIVATOR_RAIL) {
                     this.onActivatorRail(l, m, n, blockState.get(PoweredRailBlock.POWERED));
@@ -545,12 +546,12 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         int i = MathHelper.floor(d);
         int j = MathHelper.floor(e);
         int k = MathHelper.floor(f);
-        if (AbstractRailBlock.isRail(this.world, new BlockPos(i, j - 1, k))) {
+        if (this.world.getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
             j--;
         }
 
         BlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
-        if (AbstractRailBlock.isRail(blockState)) {
+        if (blockState.is(BlockTags.RAILS)) {
             AbstractRailBlock.Shape shape = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
             int[][] is = ADJACENT_RAIL_POSITIONS_BY_SHAPE[shape.getId()];
             double g = i + 0.5 + is[0][0] * 0.5;
@@ -596,12 +597,12 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         int i = MathHelper.floor(d);
         int j = MathHelper.floor(e);
         int k = MathHelper.floor(f);
-        if (AbstractRailBlock.isRail(this.world, new BlockPos(i, j - 1, k))) {
+        if (this.world.getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
             j--;
         }
 
         BlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
-        if (AbstractRailBlock.isRail(blockState)) {
+        if (blockState.is(BlockTags.RAILS)) {
             AbstractRailBlock.Shape shape = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
             e = j;
             if (shape.isAscending()) {

@@ -2,7 +2,6 @@ package net.minecraft.item;
 
 import java.util.List;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -68,35 +67,29 @@ public class BoatItem extends Item {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        if (hitResult.type != HitResult.Type.BLOCK) {
+        if (hitResult.type == HitResult.Type.BLOCK) {
+            BlockPos blockPos = hitResult.getPos();
+            Block block = world.getBlockState(blockPos).getBlock();
+            BoatEntity boatEntity = new BoatEntity(world, hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
+            boatEntity.setType(this.type);
+            boatEntity.yaw = playerEntity.yaw;
+            if (!world.getCollisions(boatEntity, boatEntity.getShape().expand(-0.1))) {
+                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+            }
+
+            if (!world.isClient) {
+                world.addEntity(boatEntity);
+            }
+
+            if (!playerEntity.abilities.creativeMode) {
+                itemStack.decrease(1);
+            }
+
+            playerEntity.incrementStat(Stats.USED.get(this));
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+        } else {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
-
-        BlockPos blockPos = hitResult.getPos();
-        Block block = world.getBlockState(blockPos).getBlock();
-        if (block != Blocks.WATER && block != Blocks.FLOWING_WATER) {
-            boolean bl2 = false;
-        } else {
-            boolean bl2 = true;
-        }
-
-        BoatEntity boatEntity = new BoatEntity(world, hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
-        boatEntity.setType(this.type);
-        boatEntity.yaw = playerEntity.yaw;
-        if (!world.getCollisions(boatEntity, boatEntity.getShape().expand(-0.1))) {
-            return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-        }
-
-        if (!world.isClient) {
-            world.addEntity(boatEntity);
-        }
-
-        if (!playerEntity.abilities.creativeMode) {
-            itemStack.decrease(1);
-        }
-
-        playerEntity.incrementStat(Stats.USED.get(this));
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }
 

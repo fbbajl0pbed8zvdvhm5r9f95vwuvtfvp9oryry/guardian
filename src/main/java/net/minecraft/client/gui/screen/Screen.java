@@ -6,7 +6,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -46,7 +45,7 @@ import org.apache.logging.log4j.Logger;
 public abstract class Screen extends AbstractContainerEventHandler implements ConfirmationListener {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Set<String> HYPERTEXT_TRANSFER_PROTOCOLS = Sets.newHashSet("http", "https");
-    protected final List<GuiEventListener> children = new ArrayList<>();
+    protected final List<GuiEventListener> children = Lists.newArrayList();
     protected Minecraft minecraft;
     protected ItemRenderer itemRenderer;
     public int width;

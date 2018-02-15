@@ -28,7 +28,7 @@ public class TextArgument implements ArgumentType<Text> {
         return new TextArgument();
     }
 
-    public <S> Text parse(StringReader stringReader) throws CommandSyntaxException {
+    public Text parse(StringReader stringReader) throws CommandSyntaxException {
         try {
             Text text = Text.Serializer.fromJson(stringReader);
             if (text == null) {

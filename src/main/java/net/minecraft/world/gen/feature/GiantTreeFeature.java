@@ -74,7 +74,7 @@ public abstract class GiantTreeFeature<T extends Configuration> extends Abstract
         }
     }
 
-    protected boolean canGrow(WorldAccess worldAccess, Random random, BlockPos blockPos, int i) {
+    protected boolean canGrowAt(WorldAccess worldAccess, BlockPos blockPos, int i) {
         return this.canGrow(worldAccess, blockPos, i) && this.checkAndPlaceDirtUnderneath(worldAccess, blockPos);
     }
 

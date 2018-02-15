@@ -31,7 +31,7 @@ public class ScoreboardDisplaySlotArgument implements ArgumentType<Integer> {
         return commandContext.getArgument(string, Integer.class);
     }
 
-    public <S> Integer parse(StringReader stringReader) throws CommandSyntaxException {
+    public Integer parse(StringReader stringReader) throws CommandSyntaxException {
         String string = stringReader.readUnquotedString();
         int i = Scoreboard.getDisplaySlot(string);
         if (i == -1) {

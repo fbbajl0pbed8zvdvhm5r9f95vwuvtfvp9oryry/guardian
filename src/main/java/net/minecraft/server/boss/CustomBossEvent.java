@@ -20,7 +20,7 @@ import net.minecraft.world.BossEvent;
 public class CustomBossEvent extends ServerBossEvent {
     private final Identifier key;
     private final Set<UUID> players = Sets.newHashSet();
-    private int value = 0;
+    private int value;
     private int maxValue = 100;
 
     public CustomBossEvent(Identifier identifier, Text text) {

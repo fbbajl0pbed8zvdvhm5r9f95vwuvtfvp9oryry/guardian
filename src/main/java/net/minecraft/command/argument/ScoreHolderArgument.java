@@ -69,7 +69,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         return new ScoreHolderArgument(true);
     }
 
-    public <S> ScoreHolderArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
+    public ScoreHolderArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
         if (stringReader.canRead() && stringReader.peek() == '@') {
             EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
             EntitySelector entitySelector = entitySelectorParser.parse();

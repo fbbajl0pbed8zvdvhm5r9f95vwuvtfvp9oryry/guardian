@@ -72,7 +72,7 @@ public class RecipeBookPage {
             RecipeButton recipeButton = this.buttons.get(j);
             if (i + j < this.recipeCollections.size()) {
                 RecipeCollection recipeCollection = this.recipeCollections.get(i + j);
-                recipeButton.init(recipeCollection, this, this.recipeBook);
+                recipeButton.init(recipeCollection, this);
                 recipeButton.visible = true;
             } else {
                 recipeButton.visible = false;
@@ -176,6 +176,14 @@ public class RecipeBookPage {
         for (RecipeShownListener recipeShownListener : this.listeners) {
             recipeShownListener.recipesShown(list);
         }
+    }
+
+    public Minecraft m_4668828() {
+        return this.minecraft;
+    }
+
+    public RecipeBook m_6648953() {
+        return this.recipeBook;
     }
 }
 

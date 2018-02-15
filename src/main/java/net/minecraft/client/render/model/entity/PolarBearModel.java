@@ -89,14 +89,14 @@ public class PolarBearModel extends QuadrupedModel {
         float n = 1.0F - m;
         this.body.rotationX = (float) (Math.PI / 2) - m * (float) Math.PI * 0.35F;
         this.body.y = 9.0F * n + 11.0F * m;
-        this.frontRightLeg.y = 14.0F * n + -6.0F * m;
-        this.frontRightLeg.z = -8.0F * n + -4.0F * m;
+        this.frontRightLeg.y = 14.0F * n - 6.0F * m;
+        this.frontRightLeg.z = -8.0F * n - 4.0F * m;
         this.frontRightLeg.rotationX -= m * (float) Math.PI * 0.45F;
         this.frontLeftLeg.y = this.frontRightLeg.y;
         this.frontLeftLeg.z = this.frontRightLeg.z;
         this.frontLeftLeg.rotationX -= m * (float) Math.PI * 0.45F;
-        this.head.y = 10.0F * n + -12.0F * m;
-        this.head.z = -16.0F * n + -3.0F * m;
+        this.head.y = 10.0F * n - 12.0F * m;
+        this.head.z = -16.0F * n - 3.0F * m;
         this.head.rotationX += m * (float) Math.PI * 0.15F;
     }
 }

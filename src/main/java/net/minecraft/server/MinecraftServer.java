@@ -23,7 +23,6 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
@@ -345,7 +344,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
         LOGGER.info("Preparing start region for level 0");
         ServerWorld serverWorld = this.worlds[0];
         BlockPos blockPos = serverWorld.getSpawnPoint();
-        List<ChunkPos> list = new ArrayList<>();
+        List<ChunkPos> list = Lists.newArrayList();
 
         for (int o = -192; o <= 192 && this.isRunning(); o += 16) {
             for (int p = -192; p <= 192 && this.isRunning(); p += 16) {
@@ -478,7 +477,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w07a", 358));
+                this.status.setVersion(new ServerStatus.Version("18w07b", 359));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -846,7 +845,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
     }
 
     public String getGameVersion() {
-        return "18w07a";
+        return "18w07b";
     }
 
     public int getPlayerCount() {

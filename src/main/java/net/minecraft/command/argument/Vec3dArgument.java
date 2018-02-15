@@ -44,7 +44,7 @@ public class Vec3dArgument implements ArgumentType<Coordinates> {
         return commandContext.getArgument(string, Coordinates.class);
     }
 
-    public <S> Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
+    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
         return stringReader.canRead() && stringReader.peek() == '^'
             ? LocalCoordinates.parse(stringReader)
             : GlobalCoordinates.parseDouble(stringReader, this.centered);

@@ -29,7 +29,7 @@ public class EnchantmentArgument implements ArgumentType<Enchantment> {
         return commandContext.getArgument(string, Enchantment.class);
     }
 
-    public <S> Enchantment parse(StringReader stringReader) throws CommandSyntaxException {
+    public Enchantment parse(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.parse(stringReader);
         Enchantment enchantment = Enchantment.REGISTRY.get(identifier);
         if (enchantment == null) {

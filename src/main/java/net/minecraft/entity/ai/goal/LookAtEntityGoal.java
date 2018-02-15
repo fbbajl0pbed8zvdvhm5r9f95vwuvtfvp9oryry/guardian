@@ -14,11 +14,7 @@ public class LookAtEntityGoal extends Goal {
     protected Class<? extends Entity> tagetType;
 
     public LookAtEntityGoal(MobEntity mobEntity, Class<? extends Entity> class_, float f) {
-        this.mob = mobEntity;
-        this.tagetType = class_;
-        this.range = f;
-        this.chance = 0.02F;
-        this.setControls(2);
+        this(mobEntity, class_, f, 0.02F);
     }
 
     public LookAtEntityGoal(MobEntity mobEntity, Class<? extends Entity> class_, float f, float g) {

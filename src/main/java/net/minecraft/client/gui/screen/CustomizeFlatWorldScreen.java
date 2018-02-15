@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -75,11 +76,10 @@ public class CustomizeFlatWorldScreen extends Screen {
                 @Override
                 public void click(double d, double e) {
                     if (CustomizeFlatWorldScreen.this.isActive()) {
-                        int i = CustomizeFlatWorldScreen.this.generator.getLayers().size() - CustomizeFlatWorldScreen.this.layers.focusedEntry - 1;
-                        CustomizeFlatWorldScreen.this.generator.getLayers().remove(i);
-                        CustomizeFlatWorldScreen.this.layers.focusedEntry = Math.min(
-                            CustomizeFlatWorldScreen.this.layers.focusedEntry, CustomizeFlatWorldScreen.this.generator.getLayers().size() - 1
-                        );
+                        List<FlatWorldLayer> list = CustomizeFlatWorldScreen.this.generator.getLayers();
+                        int i = list.size() - CustomizeFlatWorldScreen.this.layers.focusedEntry - 1;
+                        list.remove(i);
+                        CustomizeFlatWorldScreen.this.layers.focusedEntry = Math.min(CustomizeFlatWorldScreen.this.layers.focusedEntry, list.size() - 1);
                         CustomizeFlatWorldScreen.this.generator.processLayers();
                         CustomizeFlatWorldScreen.this.setActive();
                     }

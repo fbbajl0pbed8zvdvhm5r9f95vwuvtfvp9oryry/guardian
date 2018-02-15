@@ -31,7 +31,7 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature<FeatureConfiguratio
         FeatureConfiguration featureConfiguration
     ) {
         int i = this.getRandomHeight(random);
-        if (!this.canGrow(worldAccess, random, blockPos, i)) {
+        if (!this.canGrowAt(worldAccess, blockPos, i)) {
             return false;
         }
 
@@ -77,7 +77,6 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature<FeatureConfiguratio
         }
     }
 
-    @Override
     public void placeSoil(WorldAccess worldAccess, Random random, BlockPos blockPos) {
         this.placePodzolPatch(worldAccess, blockPos.west().north());
         this.placePodzolPatch(worldAccess, blockPos.east(2).north());

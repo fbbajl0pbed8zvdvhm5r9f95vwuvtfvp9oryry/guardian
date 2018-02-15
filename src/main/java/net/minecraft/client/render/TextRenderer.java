@@ -11,7 +11,6 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.NativeImage;
 import net.minecraft.client.render.texture.TextureManager;
@@ -53,7 +52,7 @@ public class TextRenderer implements ResourceReloadListener {
     private boolean underlined;
     private boolean strikethrough;
 
-    public TextRenderer(GameOptions gameOptions, Identifier identifier, TextureManager textureManager, boolean bl) {
+    public TextRenderer(Identifier identifier, TextureManager textureManager, boolean bl) {
         this.fontLocation = identifier;
         this.textureManager = textureManager;
         this.unicode = bl;

@@ -1,10 +1,10 @@
 package net.minecraft.network.packet.s2c.play;
 
+import com.google.common.collect.Lists;
 import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -33,7 +33,7 @@ public class CommandSuggestionsS2CPacket implements Packet<ClientPlayPacketHandl
         int j = packetByteBuf.readVarInt();
         StringRange stringRange = StringRange.between(i, i + j);
         int k = packetByteBuf.readVarInt();
-        List<Suggestion> list = new ArrayList<>(k);
+        List<Suggestion> list = Lists.newArrayListWithCapacity(k);
 
         for (int l = 0; l < k; l++) {
             String string = packetByteBuf.readString(32767);

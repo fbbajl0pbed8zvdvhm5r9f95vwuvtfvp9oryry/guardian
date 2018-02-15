@@ -2,7 +2,6 @@ package net.minecraft.world.gen.surface;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
@@ -13,10 +12,6 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultState();
     private static final BlockState ORANGE_TERRACOTTA = Blocks.ORANGE_TERRACOTTA.defaultState();
     private static final BlockState HARDENED_CLAY = Blocks.HARDENED_CLAY.defaultState();
-    private static final BlockState f_0057456 = Blocks.YELLOW_TERRACOTTA.defaultState();
-    private static final BlockState f_7803779 = Blocks.BROWN_TERRACOTTA.defaultState();
-    private static final BlockState f_8080450 = Blocks.RED_TERRACOTTA.defaultState();
-    private static final BlockState f_2998385 = Blocks.LIGHT_GRAY_TERRACOTTA.defaultState();
 
     @Override
     public void build(Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, int l, long m) {
@@ -52,7 +47,7 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
             if (r < 15) {
                 mutable.set(n, t, o);
                 BlockState blockState3 = chunkAccess.getBlockState(mutable);
-                if (blockState3.getMaterial() == Material.AIR) {
+                if (blockState3.isAir()) {
                     q = -1;
                 } else if (blockState3.getBlock() == Blocks.STONE) {
                     if (q == -1) {
@@ -65,7 +60,7 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                             blockState2 = biome.getSubsurfaceBlock();
                         }
 
-                        if (t < l && (blockState == null || blockState.getMaterial() == Material.AIR)) {
+                        if (t < l && (blockState == null || blockState.isAir())) {
                             blockState = Blocks.WATER.defaultState();
                         }
 

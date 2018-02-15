@@ -22,7 +22,7 @@ import net.minecraft.tag.Tag;
 
 public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stick", "minecraft:stick", "#stick", "#stick{foo=bar}");
-    private final ParameterizedCommandExceptionType UNKNOWN_TAG_EXCEPTION = new ParameterizedCommandExceptionType(
+    private static final ParameterizedCommandExceptionType UNKNOWN_TAG_EXCEPTION = new ParameterizedCommandExceptionType(
         "arguments.item.tag.unknown", "Unknown item tag '${tag}'", "tag"
     );
 
@@ -30,7 +30,7 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
         return new ItemPredicateArgument();
     }
 
-    public <S> ItemPredicateArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
+    public ItemPredicateArgument.Result parse(StringReader stringReader) throws CommandSyntaxException {
         ItemParser itemParser = new ItemParser(stringReader, true).parse();
         if (itemParser.getItem() != null) {
             ItemPredicateArgument.ItemPredicate itemPredicate = new ItemPredicateArgument.ItemPredicate(itemParser.getItem(), itemParser.getNbt());
@@ -40,7 +40,7 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
             return commandContext -> {
                 Tag<Item> tag = commandContext.getSource().getServer().getTags().getItemTags().get(identifier);
                 if (tag == null) {
-                    throw this.UNKNOWN_TAG_EXCEPTION.create(identifier.toString());
+                    throw UNKNOWN_TAG_EXCEPTION.create(identifier.toString());
                 } else {
                     return new ItemPredicateArgument.TagPredicate(tag, itemParser.getNbt());
                 }

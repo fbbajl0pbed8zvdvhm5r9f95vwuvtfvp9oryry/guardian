@@ -144,7 +144,7 @@ public class NoteBlock extends Block {
                 return f_1021902;
             } else if (block == Blocks.GOLD_BLOCK) {
                 return f_7982031;
-            } else if (BlockTags.WOOL.contains(block)) {
+            } else if (block.is(BlockTags.WOOL)) {
                 return f_8180269;
             } else if (block == Blocks.PACKED_ICE) {
                 return f_6978133;

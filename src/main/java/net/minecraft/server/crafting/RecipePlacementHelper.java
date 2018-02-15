@@ -19,7 +19,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class RecipePlacementHelper implements C_1765696<Integer> {
-    protected final Logger logger = LogManager.getLogger();
+    protected static final Logger logger = LogManager.getLogger();
     protected final StackedContents contents = new StackedContents();
     protected PlayerInventory inventory;
     protected AbstractRecipeMenu recipeMenu;
@@ -67,7 +67,7 @@ public class RecipePlacementHelper implements C_1765696<Integer> {
                 ItemStack itemStack2 = itemStack.copy();
                 itemStack2.setSize(1);
                 if (!this.inventory.addItem(j, itemStack2)) {
-                    this.logger.error("Can't find any space for item in the inventory");
+                    logger.error("Can't find any space for item in the inventory");
                 }
             }
         }

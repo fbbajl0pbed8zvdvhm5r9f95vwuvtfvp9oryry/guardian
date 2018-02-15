@@ -60,7 +60,7 @@ public class AnimatedParticle extends Particle {
             }
         }
 
-        this.setTextureCoordinates(this.velocityX + (this.velocityY - 1 - this.age * this.velocityY / this.lifetime));
+        this.setTextureCoordinates(this.velocityX + this.velocityY - 1 - this.age * this.velocityY / this.lifetime);
         this.velocityY = this.velocityY + this.velocityZ;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         this.velocityX = this.velocityX * this.friction;

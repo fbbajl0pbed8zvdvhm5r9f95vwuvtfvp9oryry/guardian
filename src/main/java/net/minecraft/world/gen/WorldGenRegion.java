@@ -8,13 +8,11 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
@@ -105,7 +103,7 @@ public class WorldGenRegion implements WorldAccess {
 
     @Override
     public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getMaterial() == Material.AIR;
+        return this.getBlockState(blockPos).isAir();
     }
 
     @Override
@@ -146,9 +144,9 @@ public class WorldGenRegion implements WorldAccess {
         NbtCompound nbtCompound = chunkAccess.getPendingBlockEntity(blockPos);
         if (nbtCompound != null) {
             if ("DUMMY".equals(nbtCompound.getString("id"))) {
-                blockEntity = ((BlockEntityProvider)this.getBlockState(blockPos).getBlock()).createBlockEntity(this.getWorld());
+                blockEntity = ((BlockEntityProvider)this.getBlockState(blockPos).getBlock()).createBlockEntity(this.world);
             } else {
-                blockEntity = BlockEntity.fromNbt(this.getWorld(), nbtCompound);
+                blockEntity = BlockEntity.fromNbt(nbtCompound);
             }
 
             if (blockEntity != null) {
@@ -227,7 +225,7 @@ public class WorldGenRegion implements WorldAccess {
 
     @Override
     public WorldBorder getWorldBorder() {
-        return this.getWorld().getWorldBorder();
+        return this.world.getWorldBorder();
     }
 
     @Override
@@ -261,35 +259,29 @@ public class WorldGenRegion implements WorldAccess {
         if (!this.hasChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
             throw new RuntimeException("We are asking a region for a chunk out of bound");
         } else {
-            return new LocalDifficulty(this.getWorld().getDifficulty(), this.getWorld().getTimeOfDay(), 0L, this.getWorld().getMoonSize());
+            return new LocalDifficulty(this.world.getDifficulty(), this.world.getTimeOfDay(), 0L, this.world.getMoonSize());
         }
     }
 
     @Nullable
     @Override
     public <T extends SavedData> T loadSavedData(Function<String, T> function, String string) {
-        return this.getWorld().loadSavedData(function, string);
+        return this.world.loadSavedData(function, string);
     }
 
     @Override
     public void setSavedData(String string, SavedData savedData) {
-        this.getWorld().setSavedData(string, savedData);
-    }
-
-    @Nullable
-    @Override
-    public MinecraftServer getServer() {
-        return this.getWorld().getServer();
+        this.world.setSavedData(string, savedData);
     }
 
     @Override
     public ChunkSource getChunkSource() {
-        return this.getWorld().getChunkSource();
+        return this.world.getChunkSource();
     }
 
     @Override
     public WorldStorage getStorage() {
-        return this.getWorld().getStorage();
+        return this.world.getStorage();
     }
 
     @Override
@@ -346,7 +338,7 @@ public class WorldGenRegion implements WorldAccess {
 
     @Override
     public BlockPos getSpawnPoint() {
-        return this.getWorld().getSpawnPoint();
+        return this.world.getSpawnPoint();
     }
 
     @Override

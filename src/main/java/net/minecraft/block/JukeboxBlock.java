@@ -37,7 +37,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         float h
     ) {
         if (blockState.get(HAS_RECORD)) {
-            this.removeRecord(world, blockPos, blockState);
+            this.removeRecord(world, blockPos);
             blockState = blockState.set(HAS_RECORD, false);
             world.setBlockState(blockPos, blockState, 2);
             return true;
@@ -54,7 +54,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         }
     }
 
-    private void removeRecord(World world, BlockPos blockPos, BlockState blockState) {
+    private void removeRecord(World world, BlockPos blockPos) {
         if (!world.isClient) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof JukeboxBlockEntity) {
@@ -80,7 +80,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     @Override
     public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         if (blockState.getBlock() != blockState2.getBlock()) {
-            this.removeRecord(world, blockPos, blockState);
+            this.removeRecord(world, blockPos);
             super.onRemoved(blockState, world, blockPos, blockState2);
         }
     }

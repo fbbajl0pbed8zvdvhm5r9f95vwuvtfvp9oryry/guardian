@@ -130,7 +130,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
         for (BlockPos blockPos4 : BlockPos.iterateRegion(blockPos3, blockPos3.add(structureBlockEntity.getSize()).add(-1, -1, -1))) {
             BlockState blockState = world.getBlockState(blockPos4);
             boolean bl2 = blockState.isAir();
-            boolean bl3 = blockState == Blocks.STRUCTURE_VOID.defaultState();
+            boolean bl3 = blockState.getBlock() == Blocks.STRUCTURE_VOID;
             if (bl2 || bl3) {
                 float g = bl2 ? 0.05F : 0.0F;
                 double h = blockPos4.getX() - blockPos2.getX() + 0.45F + d - g;

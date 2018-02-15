@@ -17,7 +17,7 @@ public class ItemArgument implements ArgumentType<ItemInput> {
         return new ItemArgument();
     }
 
-    public <S> ItemInput parse(StringReader stringReader) throws CommandSyntaxException {
+    public ItemInput parse(StringReader stringReader) throws CommandSyntaxException {
         ItemParser itemParser = new ItemParser(stringReader, false).parse();
         return new ItemInput(itemParser.getItem(), itemParser.getNbt());
     }

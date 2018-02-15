@@ -27,7 +27,7 @@ public class NbtCompoundArgument implements ArgumentType<NbtCompound> {
         return commandContext.getArgument(string, NbtCompound.class);
     }
 
-    public <S> NbtCompound parse(StringReader stringReader) throws CommandSyntaxException {
+    public NbtCompound parse(StringReader stringReader) throws CommandSyntaxException {
         return new SnbtParser(stringReader).readCompound();
     }
 

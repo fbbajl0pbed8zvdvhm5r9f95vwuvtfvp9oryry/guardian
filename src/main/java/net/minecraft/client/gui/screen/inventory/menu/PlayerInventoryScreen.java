@@ -62,16 +62,16 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
                 this.drawTexture(i, j, 0, 166, 140, 32);
                 if (statusEffect.hasIcon()) {
                     int m = statusEffect.getIconIndex();
-                    this.drawTexture(i + 6, j + 7, 0 + m % 8 * 18, 198 + m / 8 * 18, 18, 18);
+                    this.drawTexture(i + 6, j + 7, m % 8 * 18, 198 + m / 8 * 18, 18, 18);
                 }
 
                 String string = I18n.translate(statusEffect.getTranslationKey());
                 if (statusEffectInstance.getAmplifier() == 1) {
-                    string = string + " " + I18n.translate("enchantment.level.2");
+                    string = string + ' ' + I18n.translate("enchantment.level.2");
                 } else if (statusEffectInstance.getAmplifier() == 2) {
-                    string = string + " " + I18n.translate("enchantment.level.3");
+                    string = string + ' ' + I18n.translate("enchantment.level.3");
                 } else if (statusEffectInstance.getAmplifier() == 3) {
-                    string = string + " " + I18n.translate("enchantment.level.4");
+                    string = string + ' ' + I18n.translate("enchantment.level.4");
                 }
 
                 this.textRenderer.drawWithShadow(string, i + 10 + 18, j + 6, 16777215);

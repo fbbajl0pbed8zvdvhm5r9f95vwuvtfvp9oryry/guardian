@@ -13,7 +13,7 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.feature.Feature;
 
 public class LocationPredicate {
-    public static LocationPredicate ANY = new LocationPredicate(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, null, null, null);
+    public static final LocationPredicate ANY = new LocationPredicate(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, null, null, null);
     private final NumberPredicate x;
     private final NumberPredicate y;
     private final NumberPredicate z;

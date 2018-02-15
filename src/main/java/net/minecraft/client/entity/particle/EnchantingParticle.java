@@ -7,7 +7,6 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class EnchantingParticle extends Particle {
-    private final float baseScale;
     private final double startX;
     private final double startY;
     private final double startZ;
@@ -28,7 +27,6 @@ public class EnchantingParticle extends Particle {
         this.z = this.lastZ;
         float j = this.random.nextFloat() * 0.6F + 0.4F;
         this.size = this.random.nextFloat() * 0.5F + 0.2F;
-        this.baseScale = this.size;
         this.red = 0.9F * j;
         this.green = 0.9F * j;
         this.blue = j;

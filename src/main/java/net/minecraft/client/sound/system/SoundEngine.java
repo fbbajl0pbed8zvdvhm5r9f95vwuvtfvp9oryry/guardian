@@ -14,7 +14,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLStreamHandler;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -474,12 +473,12 @@ public class SoundEngine {
                     return false;
                 }
 
-                HashMap<String, Source> hashMap = this.soundLibrary.getSources();
-                if (hashMap == null) {
+                Map<String, Source> map = this.soundLibrary.getSources();
+                if (map == null) {
                     return false;
                 }
 
-                Source source = hashMap.get(string);
+                Source source = map.get(string);
                 return source == null ? false : source.playing() || source.paused() || source.preLoad;
             }
         }

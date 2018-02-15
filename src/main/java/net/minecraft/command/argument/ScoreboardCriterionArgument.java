@@ -36,7 +36,7 @@ public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCrite
         return commandContext.getArgument(string, ScoreboardCriterion.class);
     }
 
-    public <S> ScoreboardCriterion parse(StringReader stringReader) throws CommandSyntaxException {
+    public ScoreboardCriterion parse(StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
 
         while (stringReader.canRead() && stringReader.peek() != ' ') {

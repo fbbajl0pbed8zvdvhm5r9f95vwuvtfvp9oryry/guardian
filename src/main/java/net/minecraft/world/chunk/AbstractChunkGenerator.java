@@ -43,7 +43,7 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
 
         for (int l = j - 8; l <= j + 8; l++) {
             for (int m = k - 8; m <= k + 8; m++) {
-                for (AbstractWorldCarver abstractWorldCarver : worldGenRegion.getChunkSource()
+                for (AbstractWorldCarver<?> abstractWorldCarver : worldGenRegion.getChunkSource()
                     .getGenerator()
                     .getBiomeSource()
                     .getBiome(new BlockPos(l * 16, 0, m * 16), null)

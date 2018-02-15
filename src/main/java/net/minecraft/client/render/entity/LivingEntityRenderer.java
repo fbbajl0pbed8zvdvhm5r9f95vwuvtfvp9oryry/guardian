@@ -27,8 +27,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer<T extends LivingEntity> extends EntityRenderer<T> {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final DynamicTexture WHITE_TEXTURE = Utils.make(() -> {
-        DynamicTexture dynamicTexture = new DynamicTexture(16, 16, false);
+    private static final DynamicTexture WHITE_TEXTURE = Utils.make(new DynamicTexture(16, 16, false), dynamicTexture -> {
         dynamicTexture.getPixels().untrack();
 
         for (int i = 0; i < 16; i++) {
@@ -38,7 +37,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         }
 
         dynamicTexture.upload();
-        return dynamicTexture;
     });
     protected Model model;
     protected FloatBuffer tintBuffer = MemoryTracker.createFloatBuffer(4);

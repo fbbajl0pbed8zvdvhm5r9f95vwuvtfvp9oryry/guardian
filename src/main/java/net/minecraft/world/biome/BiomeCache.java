@@ -41,12 +41,8 @@ public class BiomeCache {
 
     public class Entry {
         private final Biome[] biomes;
-        private final int chunkX;
-        private final int chunkZ;
 
         public Entry(int i, int j) {
-            this.chunkX = i;
-            this.chunkZ = j;
             this.biomes = BiomeCache.this.source.getBiomes(i << 4, j << 4, 16, 16, false);
         }
 

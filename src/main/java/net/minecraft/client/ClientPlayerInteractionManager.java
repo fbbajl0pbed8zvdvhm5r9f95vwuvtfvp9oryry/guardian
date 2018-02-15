@@ -401,7 +401,7 @@ public class ClientPlayerInteractionManager {
         return itemStack;
     }
 
-    public void placeRecipe(int i, Recipe recipe, boolean bl, PlayerEntity playerEntity) {
+    public void placeRecipe(int i, Recipe recipe, boolean bl) {
         this.networkHandler.sendPacket(new PlaceRecipeC2SPacket(i, recipe, bl));
     }
 

@@ -1,9 +1,9 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.Sets;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -63,8 +63,8 @@ public class TurtleEntity extends AnimalEntity {
     private static final DataAttribute<Boolean> LAND_BOUND = SyncedData.registerSerializer(TurtleEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> ACTIVELY_TRAVELING = SyncedData.registerSerializer(TurtleEntity.class, DataSerializers.BOOLEAN);
     private int sandDiggingCounter;
-    public static Predicate<Entity> BABY_TURTLE_ON_LAND_FILTER = new Predicate<Entity>() {
-        public boolean apply(@Nullable Entity entity) {
+    public static final Predicate<Entity> BABY_TURTLE_ON_LAND_FILTER = new Predicate<Entity>() {
+        public boolean test(@Nullable Entity entity) {
             return !(entity instanceof LivingEntity) ? false : ((LivingEntity)entity).isBaby() && !entity.isInWater();
         }
     };
@@ -272,7 +272,7 @@ public class TurtleEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
-        return itemStack.getItem() == Items.COD;
+        return itemStack.getItem() == Blocks.SEA_GRASS.asItem();
     }
 
     @Override
@@ -441,7 +441,7 @@ public class TurtleEntity extends AnimalEntity {
         public void tick() {
             super.tick();
             BlockPos blockPos = new BlockPos(this.turtle);
-            if (this.hasReachedTarget() || this.turtle.world.getBlockState(blockPos.down()).getBlock() == Blocks.SAND) {
+            if (!this.turtle.isInWater() && (this.hasReachedTarget() || this.turtle.world.getBlockState(blockPos.down()).getBlock() == Blocks.SAND)) {
                 if (this.turtle.sandDiggingCounter < 1) {
                     this.turtle.setDiggingSand(true);
                 } else if (this.turtle.sandDiggingCounter > 200) {
@@ -725,7 +725,7 @@ public class TurtleEntity extends AnimalEntity {
                 }
             }
 
-            return this.world.getBlockState(blockPos.down()).getMaterial() != Material.AIR;
+            return !this.world.getBlockState(blockPos.down()).isAir();
         }
     }
 
@@ -770,7 +770,7 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     static class WanderOnLandGoal extends WanderAroundGoal {
-        private TurtleEntity turtle;
+        private final TurtleEntity turtle;
 
         private WanderOnLandGoal(TurtleEntity turtleEntity, double d, int i) {
             super(turtleEntity, d, i);

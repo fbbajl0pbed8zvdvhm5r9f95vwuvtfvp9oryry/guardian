@@ -6,10 +6,8 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.World;
 
 public class MeleeAttackGoal extends Goal {
-    World world;
     protected PathFinderMobEntity entity;
     protected int attackCooldown;
     double speed;
@@ -23,7 +21,6 @@ public class MeleeAttackGoal extends Goal {
 
     public MeleeAttackGoal(PathFinderMobEntity pathFinderMobEntity, double d, boolean bl) {
         this.entity = pathFinderMobEntity;
-        this.world = pathFinderMobEntity.world;
         this.speed = d;
         this.pauseWhenMobIdle = bl;
         this.setControls(3);

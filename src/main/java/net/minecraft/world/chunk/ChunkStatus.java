@@ -47,7 +47,6 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
     private final ChunkTask task;
     private final int range;
     private final ChunkStatus.ChunkType chunkType;
-    private static final int[] f_3242458;
 
     ChunkStatus(String string, ChunkTask chunkTask, int i, @Nullable ChunkStatus.ChunkType chunkType) {
         this.key = string;
@@ -97,8 +96,6 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
         for (ChunkStatus chunkStatus : values()) {
             BY_KEY.put(chunkStatus.getKey(), chunkStatus);
         }
-
-        f_3242458 = new int[]{3, 2, 1, 5, 6, 7, 4, 8, 9};
     }
 
     public enum ChunkType {

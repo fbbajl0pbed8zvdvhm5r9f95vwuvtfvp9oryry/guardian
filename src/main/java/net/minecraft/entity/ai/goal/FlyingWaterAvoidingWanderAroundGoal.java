@@ -47,7 +47,7 @@ public class FlyingWaterAvoidingWanderAroundGoal extends WaterAvoidingWanderArou
         )) {
             if (!blockPos.equals(blockPos2)) {
                 Block block = this.entity.world.getBlockState(mutable2.set(blockPos2).move(Direction.DOWN)).getBlock();
-                boolean bl = block instanceof LeavesBlock || BlockTags.LOGS.contains(block);
+                boolean bl = block instanceof LeavesBlock || block.is(BlockTags.LOGS);
                 if (bl && this.entity.world.isAir(blockPos2) && this.entity.world.isAir(mutable.set(blockPos2).move(Direction.UP))) {
                     return new Vec3d(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
                 }

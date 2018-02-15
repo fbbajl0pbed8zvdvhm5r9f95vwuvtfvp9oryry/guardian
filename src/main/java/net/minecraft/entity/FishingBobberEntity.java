@@ -81,15 +81,15 @@ public class FishingBobberEntity extends Entity {
     }
 
     private void thrown() {
-        float f = this.owner.lastPitch + (this.owner.pitch - this.owner.lastPitch);
-        float g = this.owner.lastYaw + (this.owner.yaw - this.owner.lastYaw);
+        float f = this.owner.pitch;
+        float g = this.owner.yaw;
         float h = MathHelper.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
         float i = MathHelper.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
         float j = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
         float k = MathHelper.sin(-f * (float) (Math.PI / 180.0));
-        double d = this.owner.lastX + (this.owner.x - this.owner.lastX) - i * 0.3;
-        double e = this.owner.lastY + (this.owner.y - this.owner.lastY) + this.owner.getEyeHeight();
-        double l = this.owner.lastZ + (this.owner.z - this.owner.lastZ) - h * 0.3;
+        double d = this.owner.x - i * 0.3;
+        double e = this.owner.y + this.owner.getEyeHeight();
+        double l = this.owner.z - h * 0.3;
         this.setPositionAndAngles(d, e, l, g, f);
         this.velocityX = -i;
         this.velocityY = MathHelper.clamp(-(k / j), -5.0F, 5.0F);

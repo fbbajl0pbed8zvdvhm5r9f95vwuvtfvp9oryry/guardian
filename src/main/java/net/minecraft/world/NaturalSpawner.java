@@ -4,7 +4,6 @@ import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -16,6 +15,7 @@ import net.minecraft.entity.living.mob.SpawnPlacement;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.ChunkHolder;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -156,8 +156,10 @@ public final class NaturalSpawner {
             return false;
         } else if (blockState.isSignalSource()) {
             return false;
+        } else if (blockState.getMaterial().isLiquid()) {
+            return false;
         } else {
-            return blockState.getMaterial().isLiquid() ? false : !AbstractRailBlock.isRail(blockState);
+            return blockState.is(BlockTags.RAILS) ? false : !blockState.is(BlockTags.f_5394487);
         }
     }
 
@@ -175,10 +177,11 @@ public final class NaturalSpawner {
             case ON_GROUND:
             default:
                 BlockPos blockPos2 = blockPos.down();
-                if (!worldAccess.getBlockState(blockPos2).isFullBlock()) {
+                BlockState blockState2 = worldAccess.getBlockState(blockPos2);
+                if (!blockState2.isFullBlock()) {
                     return false;
                 } else {
-                    Block block = worldAccess.getBlockState(blockPos2).getBlock();
+                    Block block = blockState2.getBlock();
                     boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
                     return bl && canSpawnInside(blockState) && canSpawnInside(worldAccess.getBlockState(blockPos.up()));
                 }

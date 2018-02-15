@@ -51,7 +51,7 @@ public class ObjectiveArgument implements ArgumentType<String> {
         }
     }
 
-    public <S> String parse(StringReader stringReader) throws CommandSyntaxException {
+    public String parse(StringReader stringReader) throws CommandSyntaxException {
         String string = stringReader.readUnquotedString();
         if (string.length() > 16) {
             throw NAME_TOO_LONG_EXCEPTION.create(16);

@@ -59,9 +59,13 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
-        BushBlock bushBlock = (BushBlock)Blocks.TALL_SEAGRASS;
-        if (bushBlock.defaultState().canSurvive(world, blockPos)) {
-            bushBlock.place(world, blockPos, 2);
+        BlockState blockState2 = Blocks.TALL_SEAGRASS.defaultState();
+        BlockState blockState3 = blockState2.set(BushBlock.HALF, BushBlock.Half.UPPER);
+        BlockPos blockPos2 = blockPos.up();
+        Block block = world.getBlockState(blockPos2.up()).getBlock();
+        if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER && (block == Blocks.WATER || block == Blocks.FLOWING_WATER)) {
+            world.setBlockState(blockPos, blockState2, 2);
+            world.setBlockState(blockPos2, blockState3, 2);
         }
     }
 }

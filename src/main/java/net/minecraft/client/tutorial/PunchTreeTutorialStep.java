@@ -65,7 +65,7 @@ public class PunchTreeTutorialStep implements TutorialStep {
 
     @Override
     public void onMineBlock(ClientWorld clientWorld, BlockPos blockPos, BlockState blockState, float f) {
-        boolean bl = BlockTags.LOGS.contains(blockState.getBlock());
+        boolean bl = blockState.is(BlockTags.LOGS);
         if (bl && f > 0.0F) {
             if (this.toast != null) {
                 this.toast.setProgress(f);

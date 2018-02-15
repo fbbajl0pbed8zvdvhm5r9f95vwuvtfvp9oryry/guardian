@@ -65,7 +65,6 @@ import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.ItemInHandRenderer;
-import net.minecraft.client.render.ProgressRenderError;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
@@ -188,7 +187,6 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
     private final File resourcePacksDir;
-    private final PropertyMap userProperties;
     private final PropertyMap profileProperties;
     private final RunArgs.Display display;
     private ServerListEntry currentServerEntry;
@@ -279,7 +277,6 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
     boolean focussed;
     private Identifier f_2881510;
     private DynamicTexture f_0678280;
-    long timeAfterLastTick = -1L;
     private String openProfilerSection = "root";
 
     public Minecraft(RunArgs runArgs) {
@@ -290,7 +287,6 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
         this.resourcePacksDir = runArgs.location.resourcePacksDir;
         this.gameVersion = runArgs.game.version;
         this.versionType = runArgs.game.versionType;
-        this.userProperties = runArgs.user.userProperties;
         this.profileProperties = runArgs.user.profileProperties;
         this.resourcePacks = new ResourcePacks(new File(this.gameDir, "server-resource-packs"), runArgs.location.getAssetIndex());
         this.packRepository = new PackRepository<>(UnopenedResourcePack::new);
@@ -352,7 +348,6 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
                 }
 
                 return;
-            } catch (ProgressRenderError var12) {
             } catch (CrashException crashException) {
                 this.populateCrashReport(crashException.getReport());
                 this.cleanHeap();
@@ -406,13 +401,13 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
         this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.addListener(this.soundManager);
         this.musicManager = new MusicManager(this);
-        this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
+        this.textRenderer = new TextRenderer(new Identifier("textures/font/ascii.png"), this.textureManager, false);
         if (this.options.language != null) {
             this.textRenderer.setUnicode(this.isUnicode());
             this.textRenderer.setBidirectional(this.languageManager.isBidirectional());
         }
 
-        this.enchantingPhraseRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
+        this.enchantingPhraseRenderer = new TextRenderer(new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
         this.resourceManager.addListener(this.textRenderer);
         this.resourceManager.addListener(this.enchantingPhraseRenderer);
         this.resourceManager.addListener(new GrassColorReloader());
@@ -742,10 +737,9 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
         this.profiler.pop();
         if (this.options.debugEnabled && this.options.debugProfilerEnabled && !this.options.hideGui) {
             this.profiler.reset(this.timer.ticksThisFrame);
-            this.renderProfilerChart(n);
+            this.renderProfilerChart();
         } else {
             this.profiler.stop();
-            this.timeAfterLastTick = System.nanoTime();
         }
 
         this.renderTarget.unbindWrite();
@@ -838,7 +832,7 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
         }
     }
 
-    private void renderProfilerChart(long l) {
+    private void renderProfilerChart() {
         if (this.profiler.isProfiling()) {
             List<Profiler.Result> list = this.profiler.getResults(this.openProfilerSection);
             Profiler.Result result = list.remove(0);
@@ -867,32 +861,32 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
             GlStateManager.disableBlend();
             double d = 0.0;
 
-            for (int m = 0; m < list.size(); m++) {
-                Profiler.Result result2 = list.get(m);
-                int n = MathHelper.floor(result2.percentageOfParent / 4.0) + 1;
+            for (int l = 0; l < list.size(); l++) {
+                Profiler.Result result2 = list.get(l);
+                int m = MathHelper.floor(result2.percentageOfParent / 4.0) + 1;
                 bufferBuilder.begin(6, DefaultVertexFormat.POSITION_COLOR);
-                int o = result2.getColor();
-                int p = o >> 16 & 0xFF;
-                int q = o >> 8 & 0xFF;
-                int r = o & 0xFF;
-                bufferBuilder.vertex(j, k, 0.0).color(p, q, r, 255).nextVertex();
+                int n = result2.getColor();
+                int o = n >> 16 & 0xFF;
+                int p = n >> 8 & 0xFF;
+                int q = n & 0xFF;
+                bufferBuilder.vertex(j, k, 0.0).color(o, p, q, 255).nextVertex();
 
-                for (int s = n; s >= 0; s--) {
-                    float f = (float)((d + result2.percentageOfParent * s / n) * (float) (Math.PI * 2) / 100.0);
+                for (int r = m; r >= 0; r--) {
+                    float f = (float)((d + result2.percentageOfParent * r / m) * (float) (Math.PI * 2) / 100.0);
                     float g = MathHelper.sin(f) * 160.0F;
                     float h = MathHelper.cos(f) * 160.0F * 0.5F;
-                    bufferBuilder.vertex(j + g, k - h, 0.0).color(p, q, r, 255).nextVertex();
+                    bufferBuilder.vertex(j + g, k - h, 0.0).color(o, p, q, 255).nextVertex();
                 }
 
                 tesselator.end();
                 bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
-                for (int t = n; t >= 0; t--) {
-                    float u = (float)((d + result2.percentageOfParent * t / n) * (float) (Math.PI * 2) / 100.0);
-                    float v = MathHelper.sin(u) * 160.0F;
-                    float w = MathHelper.cos(u) * 160.0F * 0.5F;
-                    bufferBuilder.vertex(j + v, k - w, 0.0).color(p >> 1, q >> 1, r >> 1, 255).nextVertex();
-                    bufferBuilder.vertex(j + v, k - w + 10.0F, 0.0).color(p >> 1, q >> 1, r >> 1, 255).nextVertex();
+                for (int s = m; s >= 0; s--) {
+                    float t = (float)((d + result2.percentageOfParent * s / m) * (float) (Math.PI * 2) / 100.0);
+                    float u = MathHelper.sin(t) * 160.0F;
+                    float v = MathHelper.cos(t) * 160.0F * 0.5F;
+                    bufferBuilder.vertex(j + u, k - v, 0.0).color(o >> 1, p >> 1, q >> 1, 255).nextVertex();
+                    bufferBuilder.vertex(j + u, k - v + 10.0F, 0.0).color(o >> 1, p >> 1, q >> 1, 255).nextVertex();
                 }
 
                 tesselator.end();
@@ -912,26 +906,26 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
                 string = string + result.location + ' ';
             }
 
-            int x = 16777215;
+            int w = 16777215;
             this.textRenderer.drawWithShadow(string, j - 160, k - 80 - 16, 16777215);
             string = decimalFormat.format(result.percentageOfTotal) + "%";
             this.textRenderer.drawWithShadow(string, j + 160 - this.textRenderer.getWidth(string), k - 80 - 16, 16777215);
 
-            for (int y = 0; y < list.size(); y++) {
-                Profiler.Result result3 = list.get(y);
+            for (int x = 0; x < list.size(); x++) {
+                Profiler.Result result3 = list.get(x);
                 StringBuilder stringBuilder = new StringBuilder();
                 if ("unspecified".equals(result3.location)) {
                     stringBuilder.append("[?] ");
                 } else {
-                    stringBuilder.append("[").append(y + 1).append("] ");
+                    stringBuilder.append("[").append(x + 1).append("] ");
                 }
 
                 String string2 = stringBuilder.append(result3.location).toString();
-                this.textRenderer.drawWithShadow(string2, j - 160, k + 80 + y * 8 + 20, result3.getColor());
+                this.textRenderer.drawWithShadow(string2, j - 160, k + 80 + x * 8 + 20, result3.getColor());
                 string2 = decimalFormat.format(result3.percentageOfParent) + "%";
-                this.textRenderer.drawWithShadow(string2, j + 160 - 50 - this.textRenderer.getWidth(string2), k + 80 + y * 8 + 20, result3.getColor());
+                this.textRenderer.drawWithShadow(string2, j + 160 - 50 - this.textRenderer.getWidth(string2), k + 80 + x * 8 + 20, result3.getColor());
                 string2 = decimalFormat.format(result3.percentageOfTotal) + "%";
-                this.textRenderer.drawWithShadow(string2, j + 160 - this.textRenderer.getWidth(string2), k + 80 + y * 8 + 20, result3.getColor());
+                this.textRenderer.drawWithShadow(string2, j + 160 - this.textRenderer.getWidth(string2), k + 80 + x * 8 + 20, result3.getColor());
             }
         }
     }

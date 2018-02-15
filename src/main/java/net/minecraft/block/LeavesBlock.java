@@ -86,7 +86,7 @@ public class LeavesBlock extends Block {
                             for (int s = -4; s <= 4; s++) {
                                 BlockState blockState2 = world.getBlockState(mutable.set(k + q, l + r, m + s));
                                 Block block = blockState2.getBlock();
-                                if (BlockTags.LOGS.contains(block)) {
+                                if (block.is(BlockTags.LOGS)) {
                                     this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = 0;
                                 } else if (blockState2.getMaterial() == Material.LEAVES) {
                                     this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = -2;
@@ -118,8 +118,8 @@ public class LeavesBlock extends Block {
                                             this.decayRegion[(u + 16) * 1024 + (v + 16 + 1) * 32 + w + 16] = t;
                                         }
 
-                                        if (this.decayRegion[(u + 16) * 1024 + (v + 16) * 32 + (w + 16 - 1)] == -2) {
-                                            this.decayRegion[(u + 16) * 1024 + (v + 16) * 32 + (w + 16 - 1)] = t;
+                                        if (this.decayRegion[(u + 16) * 1024 + (v + 16) * 32 + w + 16 - 1] == -2) {
+                                            this.decayRegion[(u + 16) * 1024 + (v + 16) * 32 + w + 16 - 1] = t;
                                         }
 
                                         if (this.decayRegion[(u + 16) * 1024 + (v + 16) * 32 + w + 16 + 1] == -2) {

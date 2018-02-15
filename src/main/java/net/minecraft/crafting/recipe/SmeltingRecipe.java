@@ -14,12 +14,12 @@ import net.minecraft.util.JsonUtils;
 import net.minecraft.world.World;
 
 public class SmeltingRecipe implements Recipe {
-    private Identifier location;
-    private String group;
-    private Ingredient ingredient;
-    private ItemStack result;
-    private float xp;
-    private int time;
+    private final Identifier location;
+    private final String group;
+    private final Ingredient ingredient;
+    private final ItemStack result;
+    private final float xp;
+    private final int time;
 
     public SmeltingRecipe(Identifier identifier, String string, Ingredient ingredient, ItemStack itemStack, float f, int i) {
         this.location = identifier;

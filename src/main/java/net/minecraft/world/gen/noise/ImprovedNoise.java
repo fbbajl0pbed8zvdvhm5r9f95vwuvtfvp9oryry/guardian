@@ -13,10 +13,6 @@ public class ImprovedNoise extends Noise {
     private static final double[] SEED_POOL_3 = new double[]{1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 1.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};
     private static final double[] SEED_POOL_4 = new double[]{0.0, 0.0, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0, 1.0, 1.0, -1.0, -1.0, 0.0, 1.0, 0.0, -1.0};
 
-    public ImprovedNoise() {
-        this(new Random());
-    }
-
     public ImprovedNoise(Random random) {
         this.offsetX = random.nextDouble() * 256.0;
         this.offsetY = random.nextDouble() * 256.0;
