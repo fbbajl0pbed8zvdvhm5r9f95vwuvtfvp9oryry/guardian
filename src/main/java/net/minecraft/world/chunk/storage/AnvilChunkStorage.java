@@ -172,7 +172,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1468);
+            nbtCompound.putInt("DataVersion", 1469);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {
@@ -355,7 +355,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         NbtCompound nbtCompound4 = new NbtCompound();
 
         for (HeightMap.Type type : protoChunk.getHeightMapTypes()) {
-            nbtCompound4.put(type.toString(), new NbtLongArray(protoChunk.getHeightMap(type).getRawData()));
+            nbtCompound4.put(type.getId(), new NbtLongArray(protoChunk.getHeightMap(type).getRawData()));
         }
 
         nbtCompound.put("Heightmaps", nbtCompound4);
@@ -437,7 +437,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         NbtCompound nbtCompound5 = new NbtCompound();
 
         for (HeightMap.Type type : worldChunk.getHeightMapTypes()) {
-            nbtCompound5.put(type.toString(), new NbtLongArray(worldChunk.getHeightMap(type).getRawData()));
+            nbtCompound5.put(type.getId(), new NbtLongArray(worldChunk.getHeightMap(type).getRawData()));
         }
 
         nbtCompound.put("Heightmaps", nbtCompound5);
@@ -469,7 +469,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Heightmaps");
 
         for (String string : nbtCompound2.getKeys()) {
-            worldChunk.setHeightMap(HeightMap.Type.valueOf(string), nbtCompound2.getLongArray(string));
+            worldChunk.setHeightMap(HeightMap.Type.byId(string), nbtCompound2.getLongArray(string));
         }
 
         NbtCompound nbtCompound3 = nbtCompound.getCompound("Structures");
@@ -598,7 +598,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         NbtCompound nbtCompound3 = nbtCompound.getCompound("Heightmaps");
 
         for (String string : nbtCompound3.getKeys()) {
-            protoChunk.setHeightMap(HeightMap.Type.valueOf(string), nbtCompound3.getLongArray(string));
+            protoChunk.setHeightMap(HeightMap.Type.byId(string), nbtCompound3.getLongArray(string));
         }
 
         NbtCompound nbtCompound4 = nbtCompound.getCompound("Structures");

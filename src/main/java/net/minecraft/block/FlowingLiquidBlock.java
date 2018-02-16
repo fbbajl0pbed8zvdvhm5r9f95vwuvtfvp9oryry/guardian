@@ -97,7 +97,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
 
         if (this.material == Material.WATER && k >= 2) {
             BlockState blockState = worldAccess.getBlockState(blockPos.down());
-            if (blockState.getMaterial().isSolid() || blockState.getMaterial() == this.material && blockState.get(LEVEL) == 0) {
+            if (blockState.getMaterial().isSolid() || blockState.getMaterial() == this.material) {
                 m = 0;
             }
         }

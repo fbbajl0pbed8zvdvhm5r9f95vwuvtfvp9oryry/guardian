@@ -143,19 +143,20 @@ public class BubbleColumnBlock extends Block {
         BlockPos blockPos3 = blockPos.south();
         BlockPos blockPos4 = blockPos.west();
         BlockPos blockPos5 = blockPos.east();
-        BlockPos blockPos6 = blockPos2.east();
-        BlockPos blockPos7 = blockPos5.south();
-        BlockPos blockPos8 = blockPos3.west();
-        BlockPos blockPos9 = blockPos4.north();
-        BlockPos[] blockPoss = new BlockPos[]{blockPos2, blockPos3, blockPos4, blockPos5, blockPos6, blockPos7, blockPos8, blockPos9};
+        BlockPos[] blockPoss = new BlockPos[]{blockPos2, blockPos3, blockPos4, blockPos5};
+        boolean bl = false;
 
-        for (BlockPos blockPos10 : blockPoss) {
-            if (worldView.getBlockState(blockPos10).isAir()) {
+        for (BlockPos blockPos6 : blockPoss) {
+            if (worldView.getBlockState(blockPos6).isAir()) {
                 return false;
+            }
+
+            if (worldView.getBlockState(blockPos6).getBlock() == Blocks.WATER) {
+                bl = true;
             }
         }
 
-        return true;
+        return bl;
     }
 
     @Override

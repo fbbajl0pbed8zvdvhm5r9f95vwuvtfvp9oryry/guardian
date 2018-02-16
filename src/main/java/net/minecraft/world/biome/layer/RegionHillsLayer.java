@@ -50,7 +50,7 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
         }
 
         int m = (l - 2) % 29;
-        if (k != 0 && l >= 2 && m == 1) {
+        if (k != OCEAN && l >= 2 && m == 1) {
             Biome biome = Biome.get(k);
             if (biome == null || !biome.isMutated()) {
                 Biome biome2 = Biome.getMutatedVariant(biome);
