@@ -59,7 +59,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Block block = worldView.getBlockState(blockPos.offset(blockState.get(FACING))).getBlock();
-        return block == Blocks.JUNGLE_LOG || block == Blocks.JUNGLE_WOOD;
+        return block == Blocks.JUNGLE_LOG || block == Blocks.JUNGLE_WOOD || block == Blocks.STRIPPED_JUNGLE_LOG;
     }
 
     @Override

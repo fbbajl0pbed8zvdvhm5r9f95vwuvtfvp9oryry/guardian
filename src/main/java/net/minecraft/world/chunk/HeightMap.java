@@ -1,5 +1,7 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -81,19 +83,36 @@ public class HeightMap {
     }
 
     public enum Type {
-        LIQUID(BlockPredicate.of(Blocks.AIR)),
-        SOLID(BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance()),
-        LIGHT(BlockPredicate.of(Blocks.AIR), NotOpaquePredicate.getInstance()),
-        RAIN(BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance());
+        LIQUID("LIQUID", BlockPredicate.of(Blocks.AIR)),
+        SOLID("SOLID", BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance()),
+        LIGHT("LIGHT", BlockPredicate.of(Blocks.AIR), NotOpaquePredicate.getInstance()),
+        RAIN("RAIN", BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance());
 
         private final Predicate<BlockState>[] isOpaque;
+        private final String id;
+        private static final Map<String, HeightMap.Type> BY_ID = Maps.newHashMap();
 
-        Type(Predicate<BlockState>... predicates) {
+        Type(String string, Predicate<BlockState>... predicates) {
+            this.id = string;
             this.isOpaque = predicates;
         }
 
         public Predicate<BlockState>[] isOpaque() {
             return this.isOpaque;
+        }
+
+        public String getId() {
+            return this.id;
+        }
+
+        public static HeightMap.Type byId(String string) {
+            return BY_ID.get(string);
+        }
+
+        static {
+            for (HeightMap.Type type : values()) {
+                BY_ID.put(type.id, type);
+            }
         }
     }
 }

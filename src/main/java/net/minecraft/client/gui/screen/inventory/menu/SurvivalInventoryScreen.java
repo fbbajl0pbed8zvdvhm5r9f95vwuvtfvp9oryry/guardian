@@ -38,37 +38,36 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
     public void tick() {
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             this.minecraft.openScreen(new CreativeInventoryScreen(this.minecraft.player));
+        } else {
+            this.recipeBookGui.tick();
         }
-
-        this.recipeBookGui.tick();
     }
 
     @Override
     protected void init() {
-        this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, (AbstractRecipeMenu)this.menu);
         if (this.minecraft.interactionManager.hasCreativeInventory()) {
             this.minecraft.openScreen(new CreativeInventoryScreen(this.minecraft.player));
         } else {
+            this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, (AbstractRecipeMenu)this.menu);
             super.init();
-        }
-
-        this.slim = this.width < 379;
-        this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, (AbstractRecipeMenu)this.menu);
-        this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
-        this.children.add(this.recipeBookGui);
-        this.addButton(
-            new TexturedButtonWidget(10, this.x + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION) {
-                @Override
-                public void click(double d, double e) {
-                    SurvivalInventoryScreen.this.recipeBookGui.initGui(SurvivalInventoryScreen.this.slim);
-                    SurvivalInventoryScreen.this.recipeBookGui.toggleGuiOpen();
-                    SurvivalInventoryScreen.this.x = SurvivalInventoryScreen.this.recipeBookGui
-                        .updatePosition(SurvivalInventoryScreen.this.slim, SurvivalInventoryScreen.this.width, SurvivalInventoryScreen.this.backgroundWidth);
-                    this.setPos(SurvivalInventoryScreen.this.x + 104, SurvivalInventoryScreen.this.height / 2 - 22);
-                    SurvivalInventoryScreen.this.skipNextMouseRelease = true;
+            this.slim = this.width < 379;
+            this.recipeBookGui.init(this.width, this.height, this.minecraft, this.slim, (AbstractRecipeMenu)this.menu);
+            this.x = this.recipeBookGui.updatePosition(this.slim, this.width, this.backgroundWidth);
+            this.children.add(this.recipeBookGui);
+            this.addButton(
+                new TexturedButtonWidget(10, this.x + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION) {
+                    @Override
+                    public void click(double d, double e) {
+                        SurvivalInventoryScreen.this.recipeBookGui.initGui(SurvivalInventoryScreen.this.slim);
+                        SurvivalInventoryScreen.this.recipeBookGui.toggleGuiOpen();
+                        SurvivalInventoryScreen.this.x = SurvivalInventoryScreen.this.recipeBookGui
+                            .updatePosition(SurvivalInventoryScreen.this.slim, SurvivalInventoryScreen.this.width, SurvivalInventoryScreen.this.backgroundWidth);
+                        this.setPos(SurvivalInventoryScreen.this.x + 104, SurvivalInventoryScreen.this.height / 2 - 22);
+                        SurvivalInventoryScreen.this.skipNextMouseRelease = true;
+                    }
                 }
-            }
-        );
+            );
+        }
     }
 
     @Nullable
@@ -193,7 +192,10 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen implements Re
 
     @Override
     public void removed() {
-        this.recipeBookGui.removed();
+        if (!this.minecraft.interactionManager.hasCreativeInventory()) {
+            this.recipeBookGui.removed();
+        }
+
         super.removed();
     }
 
