@@ -15,6 +15,7 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.GrassConfiguration;
 import net.minecraft.world.gen.feature.LakeConfiguration;
 import net.minecraft.world.gen.feature.LiquidFallConfiguration;
+import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 import net.minecraft.world.gen.feature.VeinConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.CountDecoratorConfiguration;
@@ -23,17 +24,9 @@ import net.minecraft.world.gen.feature.decorator.CountRangeDecoratorConfiguratio
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
-import net.minecraft.world.gen.structure.DesertTempleConfiguration;
-import net.minecraft.world.gen.structure.IglooConfiguration;
-import net.minecraft.world.gen.structure.JungleTempleConfiguration;
-import net.minecraft.world.gen.structure.MansionConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
-import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
-import net.minecraft.world.gen.structure.VillageConfiguration;
-import net.minecraft.world.gen.structure.VillagePieces;
-import net.minecraft.world.gen.structure.WitchHutConfiguration;
 
 public final class MesaBiome extends Biome {
     public MesaBiome() {
@@ -50,57 +43,23 @@ public final class MesaBiome extends Biome {
         this.waterFogColor = 16777215;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.MESA));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
-        this.addCarver(CAVE);
-        this.addCarver(RAVINE);
+        this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));
+        this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
+        this.addDefaultFeatures();
         this.addFeature(
-            GenerationStep.UNDERGROUND_STRUCTURES,
-            configureFeature(
-                Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL), NOPE_DECORATOR, DecoratorConfiguration.NONE
-            )
-        );
-        this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES,
-            configureFeature(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK), NOPE_DECORATOR, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.UNDERGROUND_STRUCTURES,
-            configureFeature(Feature.STRONGHOLD, new StrongholdConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.WITCH_HUT, new MansionConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES,
-            configureFeature(Feature.DESERT_TEMPLE, new DesertTempleConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES,
-            configureFeature(Feature.JUNGLE_TEMPLE, new JungleTempleConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.IGLOO, new IglooConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES,
-            configureFeature(Feature.OCEAN_MONUMENT, new OceanMonumentConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.MANSION, new WitchHutConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.LOCAL_MODIFICATIONS,
+            GenerationStep.Decoration.LOCAL_MODIFICATIONS,
             configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.WATER), WATER_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(4))
         );
         this.addFeature(
-            GenerationStep.LOCAL_MODIFICATIONS,
+            GenerationStep.Decoration.LOCAL_MODIFICATIONS,
             configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.LAVA), LAVA_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(80))
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_STRUCTURES,
+            GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
             configureFeature(Feature.DUNGEON, Configuration.NONE, DUNGEONS_DECORATOR, new DungeonsDecoratorConfiguration(8))
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIRT.defaultState(), 33),
@@ -109,7 +68,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GRAVEL.defaultState(), 33),
@@ -118,7 +77,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GRANITE.defaultState(), 33),
@@ -127,7 +86,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIORITE.defaultState(), 33),
@@ -136,7 +95,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.ANDESITE.defaultState(), 33),
@@ -145,7 +104,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.COAL_ORE.defaultState(), 17),
@@ -154,7 +113,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.IRON_ORE.defaultState(), 9),
@@ -163,7 +122,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GOLD_ORE.defaultState(), 9),
@@ -172,7 +131,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.REDSTONE_ORE.defaultState(), 8),
@@ -181,7 +140,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.DIAMOND_ORE.defaultState(), 8),
@@ -190,7 +149,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.LAPIS_ORE.defaultState(), 7),
@@ -199,7 +158,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.ORE_VEIN,
                 new VeinConfiguration(VeinConfiguration.DEFAULT_REPLACE_PREDICATE, Blocks.GOLD_ORE.defaultState(), 9),
@@ -208,7 +167,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.DISK,
                 new DiskConfiguration(Blocks.SAND, 7, 2, Lists.newArrayList(Blocks.DIRT, Blocks.GRASS_BLOCK)),
@@ -217,7 +176,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.DISK,
                 new DiskConfiguration(Blocks.CLAY, 4, 1, Lists.newArrayList(Blocks.DIRT, Blocks.CLAY)),
@@ -226,7 +185,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.UNDERGROUND_ORES,
+            GenerationStep.Decoration.UNDERGROUND_ORES,
             configureFeature(
                 Feature.DISK,
                 new DiskConfiguration(Blocks.GRAVEL, 6, 2, Lists.newArrayList(Blocks.DIRT, Blocks.GRASS_BLOCK)),
@@ -235,39 +194,39 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.VEGETAL_DECORATION,
+            GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.GRASS, new GrassConfiguration(Blocks.GRASS.defaultState()), COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(1)
             )
         );
         this.addFeature(
-            GenerationStep.VEGETAL_DECORATION,
+            GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(Feature.DEAD_BUSH, Configuration.NONE, COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(20))
         );
         this.addFeature(
-            GenerationStep.VEGETAL_DECORATION,
+            GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.BUSH, new BushConfiguration(Blocks.BROWN_MUSHROOM), CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(4)
             )
         );
         this.addFeature(
-            GenerationStep.VEGETAL_DECORATION,
+            GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(Feature.BUSH, new BushConfiguration(Blocks.RED_MUSHROOM), CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(8))
         );
         this.addFeature(
-            GenerationStep.VEGETAL_DECORATION,
+            GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(Feature.SUGAR_CANE, Configuration.NONE, COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(13))
         );
         this.addFeature(
-            GenerationStep.VEGETAL_DECORATION,
+            GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(Feature.PUMPKIN_PATCH, Configuration.NONE, CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR, new ChanceDecoratorConfiguration(32))
         );
         this.addFeature(
-            GenerationStep.VEGETAL_DECORATION,
+            GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(Feature.CACTUS, Configuration.NONE, COUNT_HEIGHT_MAP_DOUBLE_DECORATOR, new CountDecoratorConfiguration(5))
         );
         this.addFeature(
-            GenerationStep.VEGETAL_DECORATION,
+            GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
                 new LiquidFallConfiguration(Blocks.FLOWING_WATER),
@@ -276,7 +235,7 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.VEGETAL_DECORATION,
+            GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
                 new LiquidFallConfiguration(Blocks.FLOWING_LAVA),
@@ -285,7 +244,8 @@ public final class MesaBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.TOP_LAYER_MODIFICATION, configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_7396959, DecoratorConfiguration.NONE)
+            GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
+            configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_7396959, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
         this.addSpawnEntry(MobCategory.AMBIENT, new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));

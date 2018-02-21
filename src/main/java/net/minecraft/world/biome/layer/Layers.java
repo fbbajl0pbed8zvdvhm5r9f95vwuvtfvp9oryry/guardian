@@ -2,6 +2,7 @@ package net.minecraft.world.biome.layer;
 
 import com.google.common.collect.ImmutableList;
 import java.util.function.LongFunction;
+import net.minecraft.unmapped.C_5114521;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.area.Area;
@@ -14,9 +15,16 @@ import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 
 public class Layers {
-    private static final int DEEP_OCEAN = Biome.getId(Biomes.DEEP_OCEAN);
-    private static final int FROZEN_OCEAN = Biome.getId(Biomes.FROZEN_OCEAN);
-    private static final int OCEAN = Biome.getId(Biomes.OCEAN);
+    protected static final int WARM_OCEAN = Biome.getId(Biomes.WARM_OCEAN);
+    protected static final int LUKEWARM_OCEAN = Biome.getId(Biomes.LUKEWARM_OCEAN);
+    protected static final int OCEAN = Biome.getId(Biomes.OCEAN);
+    protected static final int COLD_OCEAN = Biome.getId(Biomes.COLD_OCEAN);
+    protected static final int FROZEN_OCEAN = Biome.getId(Biomes.FROZEN_OCEAN);
+    protected static final int DEEP_WARM_OCEAN = Biome.getId(Biomes.DEEP_WARM_OCEAN);
+    protected static final int DEEP_LUKEWARM_OCEAN = Biome.getId(Biomes.DEEP_LUKEWARM_OCEAN);
+    protected static final int DEEP_OCEAN = Biome.getId(Biomes.DEEP_OCEAN);
+    protected static final int DEEP_COLD_OCEAN = Biome.getId(Biomes.DEEP_COLD_OCEAN);
+    protected static final int DEEP_FROZEN_OCEAN = Biome.getId(Biomes.DEEP_FROZEN_OCEAN);
 
     private static <T extends Area, C extends BigContext<T>> AreaFactory<T> zoom(
         long l, AreaTransformer1 areaTransformer1, AreaFactory<T> areaFactory, int i, LongFunction<C> longFunction
@@ -41,6 +49,10 @@ public class Layers {
         areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(50L), areaFactory);
         areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(70L), areaFactory);
         areaFactory = RemoveTooMuchOceanLayer.INSTANCE.run(longFunction.apply(2L), areaFactory);
+        AreaFactory<T> areaFactory2 = areaFactory;
+        areaFactory2 = OceanLayer.INSTANCE.run(longFunction.apply(2L), areaFactory2);
+        areaFactory2 = C_5114521.f_8304536.run(longFunction.apply(2L), areaFactory2);
+        areaFactory2 = zoom(2001L, ZoomLayer.NORMAL, areaFactory2, 6, longFunction);
         areaFactory = AddSnowLayer.INSTANCE.run(longFunction.apply(2L), areaFactory);
         areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(3L), areaFactory);
         areaFactory = AddEdgeLayer.CoolWarm.INSTANCE.run(longFunction.apply(2L), areaFactory);
@@ -63,38 +75,39 @@ public class Layers {
             i = 6;
         }
 
-        AreaFactory<T> areaFactory2 = areaFactory;
-        areaFactory2 = zoom(1000L, ZoomLayer.NORMAL, areaFactory2, 0, longFunction);
-        areaFactory2 = RiverInitLayer.INSTANCE.run(longFunction.apply(100L), areaFactory2);
         AreaFactory<T> areaFactory3 = areaFactory;
-        areaFactory3 = new BiomeInitLayer(worldGeneratorType, overworldGeneratorSettings).run(longFunction.apply(200L), areaFactory3);
-        areaFactory3 = zoom(1000L, ZoomLayer.NORMAL, areaFactory3, 2, longFunction);
-        areaFactory3 = BiomeEdgeLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory3);
-        AreaFactory<T> areaFactory4 = areaFactory2;
+        areaFactory3 = zoom(1000L, ZoomLayer.NORMAL, areaFactory3, 0, longFunction);
+        areaFactory3 = RiverInitLayer.INSTANCE.run(longFunction.apply(100L), areaFactory3);
+        AreaFactory<T> areaFactory4 = areaFactory;
+        areaFactory4 = new BiomeInitLayer(worldGeneratorType, overworldGeneratorSettings).run(longFunction.apply(200L), areaFactory4);
         areaFactory4 = zoom(1000L, ZoomLayer.NORMAL, areaFactory4, 2, longFunction);
-        areaFactory3 = RegionHillsLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory3, areaFactory4);
-        areaFactory2 = zoom(1000L, ZoomLayer.NORMAL, areaFactory2, 2, longFunction);
-        areaFactory2 = zoom(1000L, ZoomLayer.NORMAL, areaFactory2, j, longFunction);
-        areaFactory2 = RiverLayer.INSTANCE.run(longFunction.apply(1L), areaFactory2);
-        areaFactory2 = SmoothLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory2);
-        areaFactory3 = AddSunflowerPlainsLayer.INSTANCE.run(longFunction.apply(1001L), areaFactory3);
+        areaFactory4 = BiomeEdgeLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory4);
+        AreaFactory<T> areaFactory5 = areaFactory3;
+        areaFactory5 = zoom(1000L, ZoomLayer.NORMAL, areaFactory5, 2, longFunction);
+        areaFactory4 = RegionHillsLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory4, areaFactory5);
+        areaFactory3 = zoom(1000L, ZoomLayer.NORMAL, areaFactory3, 2, longFunction);
+        areaFactory3 = zoom(1000L, ZoomLayer.NORMAL, areaFactory3, j, longFunction);
+        areaFactory3 = RiverLayer.INSTANCE.run(longFunction.apply(1L), areaFactory3);
+        areaFactory3 = SmoothLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory3);
+        areaFactory4 = AddSunflowerPlainsLayer.INSTANCE.run(longFunction.apply(1001L), areaFactory4);
 
         for (int k = 0; k < i; k++) {
-            areaFactory3 = ZoomLayer.NORMAL.run(longFunction.apply(1000 + k), areaFactory3);
+            areaFactory4 = ZoomLayer.NORMAL.run(longFunction.apply(1000 + k), areaFactory4);
             if (k == 0) {
-                areaFactory3 = AddIslandLayer.INSTANCE.run(longFunction.apply(3L), areaFactory3);
+                areaFactory4 = AddIslandLayer.INSTANCE.run(longFunction.apply(3L), areaFactory4);
             }
 
             if (k == 1 || i == 1) {
-                areaFactory3 = ShoreLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory3);
+                areaFactory4 = ShoreLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory4);
             }
         }
 
-        areaFactory3 = SmoothLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory3);
-        areaFactory3 = OceanRiverMixerLayer.INSTANCE.run(longFunction.apply(100L), areaFactory3, areaFactory2);
-        AreaFactory<T> areaFactory5 = areaFactory3;
-        AreaFactory<T> areaFactory6 = VoronoiZoomLayer.INSTANCE.run(longFunction.apply(10L), areaFactory3);
-        return ImmutableList.of(areaFactory3, areaFactory6, areaFactory5);
+        areaFactory4 = SmoothLayer.INSTANCE.run(longFunction.apply(1000L), areaFactory4);
+        areaFactory4 = RiverMixerLayer.INSTANCE.run(longFunction.apply(100L), areaFactory4, areaFactory3);
+        areaFactory4 = OceanMixerLayer.INSTANCE.run(longFunction.apply(100L), areaFactory4, areaFactory2);
+        AreaFactory<T> areaFactory6 = areaFactory4;
+        AreaFactory<T> areaFactory7 = VoronoiZoomLayer.INSTANCE.run(longFunction.apply(10L), areaFactory4);
+        return ImmutableList.of(areaFactory4, areaFactory7, areaFactory6);
     }
 
     public static Layer[] init(long l, WorldGeneratorType worldGeneratorType, OverworldGeneratorSettings overworldGeneratorSettings) {
@@ -131,7 +144,20 @@ public class Layers {
     }
 
     protected static boolean isOcean(int i) {
-        return i == OCEAN || i == DEEP_OCEAN || i == FROZEN_OCEAN;
+        return i == WARM_OCEAN
+            || i == LUKEWARM_OCEAN
+            || i == OCEAN
+            || i == COLD_OCEAN
+            || i == FROZEN_OCEAN
+            || i == DEEP_WARM_OCEAN
+            || i == DEEP_LUKEWARM_OCEAN
+            || i == DEEP_OCEAN
+            || i == DEEP_COLD_OCEAN
+            || i == DEEP_FROZEN_OCEAN;
+    }
+
+    protected static boolean isShallowOcean(int i) {
+        return i == WARM_OCEAN || i == LUKEWARM_OCEAN || i == OCEAN || i == COLD_OCEAN || i == FROZEN_OCEAN;
     }
 }
 

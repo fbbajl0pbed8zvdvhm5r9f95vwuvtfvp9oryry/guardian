@@ -23,13 +23,16 @@ public class EndHighlandsBiome extends Biome {
         this.waterFogColor = 16777215;
         this.addStructure(Feature.END_CITY, new EndCityConfiguration());
         this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.END_GATEWAY, Configuration.NONE, END_GATEWAY_DECORATOR, DecoratorConfiguration.NONE)
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.END_GATEWAY, Configuration.NONE, END_GATEWAY_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.END_CITY, new EndCityConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.END_CITY, new EndCityConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addFeature(
-            GenerationStep.VEGETAL_DECORATION, configureFeature(Feature.CHORUS_PLANT, Configuration.NONE, CHORUS_PLANT_DECORATOR, DecoratorConfiguration.NONE)
+            GenerationStep.Decoration.VEGETAL_DECORATION,
+            configureFeature(Feature.CHORUS_PLANT, Configuration.NONE, CHORUS_PLANT_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 4, 4));
     }

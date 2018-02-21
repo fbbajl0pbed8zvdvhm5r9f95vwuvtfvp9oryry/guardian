@@ -12,6 +12,7 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
     EMPTY("empty", null, -1, ChunkStatus.ChunkType.PROTO_CHUNK),
     BASE("base", new BaseChunkTask(), 0, ChunkStatus.ChunkType.PROTO_CHUNK),
     CARVED("carved", new CarveChunkTask(), 0, ChunkStatus.ChunkType.PROTO_CHUNK),
+    LIQUID_CARVED("liquid_carved", new CarveLiquidChunkTask(), 1, ChunkStatus.ChunkType.PROTO_CHUNK),
     DECORATED("decorated", new DecorateChunkTask(), 1, ChunkStatus.ChunkType.PROTO_CHUNK) {
         @Override
         public void prepare(ChunkPos chunkPos, BiConsumer<ChunkPos, ChunkStatus> biConsumer) {

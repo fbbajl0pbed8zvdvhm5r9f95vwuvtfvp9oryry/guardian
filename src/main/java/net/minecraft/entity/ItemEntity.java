@@ -308,7 +308,7 @@ public class ItemEntity extends Entity {
             Item item = itemStack.getItem();
             int i = itemStack.getSize();
             if (this.pickUpDelay == 0
-                && (this.owner == null || 6000 - this.age <= 200 || this.owner.equals(playerEntity.getName()))
+                && (this.owner == null || 6000 - this.age <= 200 || this.owner.equals(playerEntity.getUuid()))
                 && playerEntity.inventory.addItem(itemStack)) {
                 playerEntity.sendPickup(this, i);
                 if (itemStack.isEmpty()) {

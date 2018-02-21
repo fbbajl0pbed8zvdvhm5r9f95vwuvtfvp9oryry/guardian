@@ -3,7 +3,6 @@ package net.minecraft.world.gen.carver;
 import com.google.common.collect.Sets;
 import java.util.BitSet;
 import java.util.Collections;
-import java.util.Random;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -13,7 +12,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.Configuration;
 
-public abstract class AbstractWorldCarver<C extends Configuration> {
+public abstract class AbstractWorldCarver<C extends Configuration> implements WorldCarver<C> {
     protected static final BlockState AIR = Blocks.AIR.defaultState();
     protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultState();
     protected static final BlockState WATER = Blocks.WATER.defaultState();
@@ -62,15 +61,7 @@ public abstract class AbstractWorldCarver<C extends Configuration> {
         return 4;
     }
 
-    public boolean m_6083678(WorldAccess worldAccess, Random random, int i, int j) {
-        return random.nextFloat() <= this.m_2738541();
-    }
-
-    protected abstract float m_2738541();
-
-    protected abstract boolean carve(WorldAccess worldAccess, int i, int j, double d, double e, double f, double g, double h, BitSet bitSet);
-
-    public abstract boolean m_8454429(WorldAccess worldAccess, Random random, int i, int j, int k, int l, BitSet bitSet);
+    protected abstract boolean carve(WorldAccess worldAccess, long l, int i, int j, double d, double e, double f, double g, double h, BitSet bitSet);
 
     protected boolean m_9732169(BlockState blockState) {
         return this.liquids.contains(blockState.getBlock());

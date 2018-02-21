@@ -40,7 +40,7 @@ import net.minecraft.world.gen.structure.WitchHutConfiguration;
 
 public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     public static final Map<String, ConfiguredFeature<?, ?>[]> STRUCTURES = Maps.newHashMap();
-    public static final Map<ConfiguredFeature<?, ?>, GenerationStep> STRUCTURES_GENERATION_STEP = Maps.newHashMap();
+    public static final Map<ConfiguredFeature<?, ?>, GenerationStep.Decoration> STRUCTURES_GENERATION_STEP = Maps.newHashMap();
     public static final Map<ConfiguredFeature<?, ?>, Configuration> STRUCTURE_CONFIGURATIONS = Maps.newHashMap();
     private static final ConfiguredFeature<MineshaftConfiguration, NoneDecoratorConfiguration> MINESHAFT = Biome.configureFeature(
         Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
@@ -51,8 +51,8 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     private static final ConfiguredFeature<StrongholdConfiguration, NoneDecoratorConfiguration> STRONGHOLD = Biome.configureFeature(
         Feature.STRONGHOLD, new StrongholdConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<MansionConfiguration, NoneDecoratorConfiguration> WITH_HUT = Biome.configureFeature(
-        Feature.WITCH_HUT, new MansionConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final ConfiguredFeature<WitchHutConfiguration, NoneDecoratorConfiguration> WITH_HUT = Biome.configureFeature(
+        Feature.WITCH_HUT, new WitchHutConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
     );
     private static final ConfiguredFeature<DesertTempleConfiguration, NoneDecoratorConfiguration> DESERT_TEMPLE = Biome.configureFeature(
         Feature.DESERT_TEMPLE, new DesertTempleConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
@@ -75,8 +75,8 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     private static final ConfiguredFeature<EndCityConfiguration, NoneDecoratorConfiguration> END_CITY = Biome.configureFeature(
         Feature.END_CITY, new EndCityConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
     );
-    private static final ConfiguredFeature<WitchHutConfiguration, NoneDecoratorConfiguration> MANSION = Biome.configureFeature(
-        Feature.MANSION, new WitchHutConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    private static final ConfiguredFeature<MansionConfiguration, NoneDecoratorConfiguration> MANSION = Biome.configureFeature(
+        Feature.MANSION, new MansionConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
     );
     private static final ConfiguredFeature<FortressConfiguration, NoneDecoratorConfiguration> FORTRESS = Biome.configureFeature(
         Feature.FORTRESS, new FortressConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
@@ -330,18 +330,18 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     }
 
     static {
-        STRUCTURES_GENERATION_STEP.put(MINESHAFT, GenerationStep.UNDERGROUND_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(VILLAGE, GenerationStep.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(STRONGHOLD, GenerationStep.UNDERGROUND_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(WITH_HUT, GenerationStep.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(DESERT_TEMPLE, GenerationStep.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(JUNGLE_TEMPLE, GenerationStep.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(IGLOO, GenerationStep.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(WATER_LAKE, GenerationStep.LOCAL_MODIFICATIONS);
-        STRUCTURES_GENERATION_STEP.put(LAVA_LAKE, GenerationStep.LOCAL_MODIFICATIONS);
-        STRUCTURES_GENERATION_STEP.put(END_CITY, GenerationStep.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(MANSION, GenerationStep.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(FORTRESS, GenerationStep.UNDERGROUND_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(MINESHAFT, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(VILLAGE, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(STRONGHOLD, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(WITH_HUT, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(DESERT_TEMPLE, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(JUNGLE_TEMPLE, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(IGLOO, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(WATER_LAKE, GenerationStep.Decoration.LOCAL_MODIFICATIONS);
+        STRUCTURES_GENERATION_STEP.put(LAVA_LAKE, GenerationStep.Decoration.LOCAL_MODIFICATIONS);
+        STRUCTURES_GENERATION_STEP.put(END_CITY, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(MANSION, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(FORTRESS, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
         STRUCTURES.put("mineshaft", new ConfiguredFeature[]{MINESHAFT});
         STRUCTURES.put("village", new ConfiguredFeature[]{VILLAGE});
         STRUCTURES.put("stronghold", new ConfiguredFeature[]{STRONGHOLD});
@@ -355,13 +355,13 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         STRUCTURE_CONFIGURATIONS.put(MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         STRUCTURE_CONFIGURATIONS.put(VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK));
         STRUCTURE_CONFIGURATIONS.put(STRONGHOLD, new StrongholdConfiguration());
-        STRUCTURE_CONFIGURATIONS.put(WITH_HUT, new MansionConfiguration());
+        STRUCTURE_CONFIGURATIONS.put(WITH_HUT, new WitchHutConfiguration());
         STRUCTURE_CONFIGURATIONS.put(DESERT_TEMPLE, new DesertTempleConfiguration());
         STRUCTURE_CONFIGURATIONS.put(JUNGLE_TEMPLE, new JungleTempleConfiguration());
         STRUCTURE_CONFIGURATIONS.put(IGLOO, new IglooConfiguration());
         STRUCTURE_CONFIGURATIONS.put(OCEAN_MONUMENT, new OceanMonumentConfiguration());
         STRUCTURE_CONFIGURATIONS.put(END_CITY, new EndCityConfiguration());
-        STRUCTURE_CONFIGURATIONS.put(MANSION, new WitchHutConfiguration());
+        STRUCTURE_CONFIGURATIONS.put(MANSION, new MansionConfiguration());
         STRUCTURE_CONFIGURATIONS.put(FORTRESS, new FortressConfiguration());
     }
 }

@@ -17,6 +17,7 @@ import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.chunk.settings.DebugGeneratorSettings;
 
@@ -47,7 +48,7 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
     }
 
     @Override
-    public void carve(WorldGenRegion worldGenRegion) {
+    public void carve(WorldGenRegion worldGenRegion, GenerationStep.Carving carving) {
     }
 
     public DebugGeneratorSettings getSettings() {

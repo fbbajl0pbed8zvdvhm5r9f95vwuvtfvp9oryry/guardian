@@ -301,7 +301,7 @@ public class WorldGenRegion implements WorldAccess {
 
     @Override
     public void scheduleTick(BlockPos blockPos, Block block, int i) {
-        throw new RuntimeException("Not yet implemented");
+        this.getChunk(blockPos).markToBeTicked(blockPos);
     }
 
     @Override

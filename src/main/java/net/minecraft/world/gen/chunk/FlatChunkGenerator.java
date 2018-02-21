@@ -21,7 +21,7 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.WorldGenRegion;
-import net.minecraft.world.gen.carver.AbstractWorldCarver;
+import net.minecraft.world.gen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.Feature;
@@ -66,15 +66,15 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
 
         boolean bl = (!this.settings.hasVoidPlatform() || biome == Biomes.VOID) && map.containsKey("decoration");
         if (bl) {
-            List<GenerationStep> list = Lists.newArrayList();
-            list.add(GenerationStep.UNDERGROUND_ORES);
-            list.add(GenerationStep.UNDERGROUND_STRUCTURES);
-            list.add(GenerationStep.SURFACE_STRUCTURES);
+            List<GenerationStep.Decoration> list = Lists.newArrayList();
+            list.add(GenerationStep.Decoration.UNDERGROUND_ORES);
+            list.add(GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
+            list.add(GenerationStep.Decoration.SURFACE_STRUCTURES);
 
-            for (GenerationStep generationStep : GenerationStep.values()) {
-                if (!list.contains(generationStep)) {
-                    for (ConfiguredFeature<?, ?> configuredFeature2 : biome.getFeatures(generationStep)) {
-                        flatBiome.addFeature(generationStep, configuredFeature2);
+            for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
+                if (!list.contains(decoration)) {
+                    for (ConfiguredFeature<?, ?> configuredFeature2 : biome.getFeatures(decoration)) {
+                        flatBiome.addFeature(decoration, configuredFeature2);
                     }
                 }
             }
@@ -96,7 +96,7 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     }
 
     @Override
-    public void carve(WorldGenRegion worldGenRegion) {
+    public void carve(WorldGenRegion worldGenRegion, GenerationStep.Carving carving) {
         int i = 8;
         int j = worldGenRegion.getChunkX();
         int k = worldGenRegion.getChunkZ();
@@ -105,10 +105,10 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
 
         for (int l = j - 8; l <= j + 8; l++) {
             for (int m = k - 8; m <= k + 8; m++) {
-                for (AbstractWorldCarver<?> abstractWorldCarver : this.biome.getCarvers()) {
+                for (ConfiguredWorldCarver<?> configuredWorldCarver : this.biome.getCarvers(GenerationStep.Carving.AIR)) {
                     worldGenRandom.setLargeFeatureSeed(worldGenRegion.getWorld().getSeed(), l, m);
-                    if (abstractWorldCarver.m_6083678(worldGenRegion, worldGenRandom, l, m)) {
-                        abstractWorldCarver.m_8454429(worldGenRegion, worldGenRandom, l, m, j, k, bitSet);
+                    if (configuredWorldCarver.isStartChunk(worldGenRegion, worldGenRandom, l, m, Configuration.NONE)) {
+                        configuredWorldCarver.carve(worldGenRegion, worldGenRandom, l, m, j, k, bitSet, Configuration.NONE);
                     }
                 }
             }
@@ -129,8 +129,8 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
         WorldGenRandom worldGenRandom = new WorldGenRandom();
         long m = worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
 
-        for (GenerationStep generationStep : GenerationStep.values()) {
-            this.biome.placeFeatures(generationStep, this, worldGenRegion, m, worldGenRandom, blockPos);
+        for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
+            this.biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
         }
     }
 

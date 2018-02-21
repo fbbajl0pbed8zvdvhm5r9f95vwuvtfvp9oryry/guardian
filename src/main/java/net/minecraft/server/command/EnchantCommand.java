@@ -37,6 +37,7 @@ public class EnchantCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             CommandManager.literal("enchant")
+                .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(
                     CommandManager.argument("targets", EntityArgument.entities())
                         .then(

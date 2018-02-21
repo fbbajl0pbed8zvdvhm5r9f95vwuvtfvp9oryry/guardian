@@ -28,7 +28,7 @@ public class AddEdgeLayer {
 
         @Override
         public int run(Context context, int i) {
-            if (i != 0 && context.nextInt(13) == 0) {
+            if (!Layers.isShallowOcean(i) && context.nextInt(13) == 0) {
                 i |= 1 + context.nextInt(15) << 8 & 3840;
             }
 

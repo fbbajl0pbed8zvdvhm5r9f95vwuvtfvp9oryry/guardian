@@ -468,6 +468,7 @@ public class SoundEvent {
         register("entity.squid.ambient");
         register("entity.squid.death");
         register("entity.squid.hurt");
+        register("entity.squid.squirt");
         register("entity.stray.ambient");
         register("entity.stray.death");
         register("entity.stray.hurt");

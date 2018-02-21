@@ -17,7 +17,7 @@ public enum IslandLayer implements AreaTransformer0 {
             && parentArea.getZ() <= 0) {
             return 1;
         } else {
-            return context.nextInt(10) == 0 ? 1 : 0;
+            return context.nextInt(10) == 0 ? 1 : Layers.OCEAN;
         }
     }
 }

@@ -49,6 +49,13 @@ public abstract class Biomes {
     public static final Biome SKY_ISLAND_MEDIUM;
     public static final Biome SKY_ISLAND_HIGH;
     public static final Biome SKY_ISLAND_BARREN;
+    public static final Biome WARM_OCEAN;
+    public static final Biome LUKEWARM_OCEAN;
+    public static final Biome COLD_OCEAN;
+    public static final Biome DEEP_WARM_OCEAN;
+    public static final Biome DEEP_LUKEWARM_OCEAN;
+    public static final Biome DEEP_COLD_OCEAN;
+    public static final Biome DEEP_FROZEN_OCEAN;
     public static final Biome VOID;
     public static final Biome MUTATED_PLAINS;
     public static final Biome MUTATED_DESERT;
@@ -131,6 +138,13 @@ public abstract class Biomes {
         SKY_ISLAND_MEDIUM = getOrThrow("sky_island_medium");
         SKY_ISLAND_HIGH = getOrThrow("sky_island_high");
         SKY_ISLAND_BARREN = getOrThrow("sky_island_barren");
+        WARM_OCEAN = getOrThrow("warm_ocean");
+        LUKEWARM_OCEAN = getOrThrow("lukewarm_ocean");
+        COLD_OCEAN = getOrThrow("cold_ocean");
+        DEEP_WARM_OCEAN = getOrThrow("warm_deep_ocean");
+        DEEP_LUKEWARM_OCEAN = getOrThrow("lukewarm_deep_ocean");
+        DEEP_COLD_OCEAN = getOrThrow("cold_deep_ocean");
+        DEEP_FROZEN_OCEAN = getOrThrow("frozen_deep_ocean");
         VOID = getOrThrow("void");
         MUTATED_PLAINS = getOrThrow("mutated_plains");
         MUTATED_DESERT = getOrThrow("mutated_desert");

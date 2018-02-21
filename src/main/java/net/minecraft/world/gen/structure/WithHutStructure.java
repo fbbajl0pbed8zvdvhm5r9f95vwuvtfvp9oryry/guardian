@@ -10,7 +10,7 @@ import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.WorldGenRandom;
 
-public class WithHutStructure extends TempleFeature<MansionConfiguration> {
+public class WithHutStructure extends TempleFeature<WitchHutConfiguration> {
     private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.WITCH, 1, 1, 1));
 
     @Override

@@ -55,10 +55,10 @@ public class BlockEntityItemRenderer {
         Item item = itemStack.getItem();
         if (item instanceof BannerItem) {
             this.banner.set(itemStack, ((BannerItem)item).getBaseColor());
-            BlockEntityRenderDispatcher.INSTANCE.render(this.banner, 0.0, 0.0, 0.0, 0.0F);
+            BlockEntityRenderDispatcher.INSTANCE.render(this.banner);
         } else if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof BedBlock) {
             this.bed.setColor(((BedBlock)((BlockItem)item).getBlock()).getColor());
-            BlockEntityRenderDispatcher.INSTANCE.render(this.bed, 0.0, 0.0, 0.0, 0.0F);
+            BlockEntityRenderDispatcher.INSTANCE.render(this.bed);
         } else if (item == Items.SHIELD) {
             if (itemStack.getNbt("BlockEntityTag") != null) {
                 this.banner.set(itemStack, ShieldItem.getBaseColor(itemStack));
@@ -101,13 +101,13 @@ public class BlockEntityItemRenderer {
             this.thrownTridentModel.renderPole();
             GlStateManager.popMatrix();
         } else if (item == Blocks.ENDER_CHEST.asItem()) {
-            BlockEntityRenderDispatcher.INSTANCE.render(this.enderChest, 0.0, 0.0, 0.0, 0.0F);
+            BlockEntityRenderDispatcher.INSTANCE.render(this.enderChest);
         } else if (item == Blocks.TRAPPED_CHEST.asItem()) {
-            BlockEntityRenderDispatcher.INSTANCE.render(this.trappedChest, 0.0, 0.0, 0.0, 0.0F);
+            BlockEntityRenderDispatcher.INSTANCE.render(this.trappedChest);
         } else if (Block.byItem(item) instanceof ShulkerBoxBlock) {
-            BlockEntityRenderDispatcher.INSTANCE.render(SHULKER_BOXES[ShulkerBoxBlock.getColor(item).getId()], 0.0, 0.0, 0.0, 0.0F);
+            BlockEntityRenderDispatcher.INSTANCE.render(SHULKER_BOXES[ShulkerBoxBlock.getColor(item).getId()]);
         } else {
-            BlockEntityRenderDispatcher.INSTANCE.render(this.chest, 0.0, 0.0, 0.0, 0.0F);
+            BlockEntityRenderDispatcher.INSTANCE.render(this.chest);
         }
     }
 }

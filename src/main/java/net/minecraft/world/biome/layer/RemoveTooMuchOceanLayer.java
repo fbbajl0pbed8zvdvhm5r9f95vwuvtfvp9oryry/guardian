@@ -8,7 +8,14 @@ public enum RemoveTooMuchOceanLayer implements CastleTransformer {
 
     @Override
     public int apply(Context context, int i, int j, int k, int l, int m) {
-        return m == 0 && i == 0 && j == 0 && l == 0 && k == 0 && context.nextInt(2) == 0 ? 1 : m;
+        return Layers.isShallowOcean(m)
+                && Layers.isShallowOcean(i)
+                && Layers.isShallowOcean(j)
+                && Layers.isShallowOcean(l)
+                && Layers.isShallowOcean(k)
+                && context.nextInt(2) == 0
+            ? 1
+            : m;
     }
 }
 

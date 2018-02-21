@@ -1,14 +1,20 @@
 package net.minecraft.world.gen;
 
-public enum GenerationStep {
-    RAW_GENERATION,
-    LOCAL_MODIFICATIONS,
-    UNDERGROUND_STRUCTURES,
-    SURFACE_STRUCTURES,
-    UNDERGROUND_ORES,
-    UNDERGROUND_DECORATION,
-    VEGETAL_DECORATION,
-    TOP_LAYER_MODIFICATION,
-    RELIGHT_CHUNK;
+public class GenerationStep {
+    public enum Carving {
+        AIR,
+        LIQUID;
+    }
+
+    public enum Decoration {
+        RAW_GENERATION,
+        LOCAL_MODIFICATIONS,
+        UNDERGROUND_STRUCTURES,
+        SURFACE_STRUCTURES,
+        UNDERGROUND_ORES,
+        UNDERGROUND_DECORATION,
+        VEGETAL_DECORATION,
+        TOP_LAYER_MODIFICATION;
+    }
 }
 

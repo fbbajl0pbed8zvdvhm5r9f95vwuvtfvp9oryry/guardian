@@ -5,6 +5,11 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.HoverEvent;
+import net.minecraft.text.Text;
+import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -39,7 +44,12 @@ public class LocateCommand {
         }
 
         int i = MathHelper.floor(blockPos.distanceTo(new BlockPos(commandSourceStack.getPos())));
-        commandSourceStack.sendSuccess(new TranslatableText("commands.locate.success", string, blockPos.getX(), blockPos.getY(), blockPos.getZ(), i), false);
+        Text text = TextUtils.wrapInSquareBrackets(new TranslatableText("chat.coordinates", blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+        text.getStyle()
+            .setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ()));
+        text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableText("chat.coordinates.tooltip")));
+        text.getStyle().setColor(Formatting.GREEN);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.locate.success", string, text, i), false);
         return i;
     }
 }

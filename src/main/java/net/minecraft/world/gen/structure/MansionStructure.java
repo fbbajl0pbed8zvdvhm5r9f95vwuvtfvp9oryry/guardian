@@ -16,7 +16,7 @@ import net.minecraft.world.chunk.UpgradeData;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
-public class MansionStructure extends StructureFeature<WitchHutConfiguration> {
+public class MansionStructure extends StructureFeature<MansionConfiguration> {
     private final int f_1555538 = 20;
 
     @Override

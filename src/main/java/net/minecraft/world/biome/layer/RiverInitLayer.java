@@ -8,7 +8,7 @@ public enum RiverInitLayer implements C0Transformer {
 
     @Override
     public int run(Context context, int i) {
-        return i > 0 ? context.nextInt(299999) + 2 : 0;
+        return Layers.isShallowOcean(i) ? i : context.nextInt(299999) + 2;
     }
 }
 

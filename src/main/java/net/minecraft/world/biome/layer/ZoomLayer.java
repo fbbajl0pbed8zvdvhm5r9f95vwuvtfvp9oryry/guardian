@@ -7,7 +7,15 @@ import net.minecraft.world.biome.layer.traits.AreaTransformer1;
 
 public enum ZoomLayer implements AreaTransformer1 {
     NORMAL,
-    FUZZY;
+    FUZZY {
+        @Override
+        protected int getModeOrRandom(BigContext<?> bigContext, int i, int j, int k, int l) {
+            return bigContext.pickInt(i, j, k, l);
+        }
+    };
+
+    ZoomLayer() {
+    }
 
     @Override
     public ParentArea transformParentArea(ParentArea parentArea) {
@@ -52,50 +60,28 @@ public enum ZoomLayer implements AreaTransformer1 {
         return this.getModeOrRandom(bigContext, s, x, v, z);
     }
 
-    private int getModeOrRandom(BigContext<?> bigContext, int i, int j, int k, int l) {
-        if (this == NORMAL) {
-            if (j == k && k == l) {
-                return j;
-            }
-
-            if (i == j && i == k) {
-                return i;
-            }
-
-            if (i == j && i == l) {
-                return i;
-            }
-
-            if (i == k && i == l) {
-                return i;
-            }
-
-            if (i == j && k != l) {
-                return i;
-            }
-
-            if (i == k && j != l) {
-                return i;
-            }
-
-            if (i == l && j != k) {
-                return i;
-            }
-
-            if (j == k && i != l) {
-                return j;
-            }
-
-            if (j == l && i != k) {
-                return j;
-            }
-
-            if (k == l && i != j) {
-                return k;
-            }
+    protected int getModeOrRandom(BigContext<?> bigContext, int i, int j, int k, int l) {
+        if (j == k && k == l) {
+            return j;
+        } else if (i == j && i == k) {
+            return i;
+        } else if (i == j && i == l) {
+            return i;
+        } else if (i == k && i == l) {
+            return i;
+        } else if (i == j && k != l) {
+            return i;
+        } else if (i == k && j != l) {
+            return i;
+        } else if (i == l && j != k) {
+            return i;
+        } else if (j == k && i != l) {
+            return j;
+        } else if (j == l && i != k) {
+            return j;
+        } else {
+            return k == l && i != j ? k : bigContext.pickInt(i, j, k, l);
         }
-
-        return bigContext.pickInt(i, j, k, l);
     }
 }
 

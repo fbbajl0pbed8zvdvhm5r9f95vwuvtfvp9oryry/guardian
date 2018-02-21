@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.structure.StructureFeature;
@@ -18,7 +19,7 @@ import net.minecraft.world.gen.structure.StructureStart;
 public interface ChunkGenerator<C extends ChunkGeneratorSettings> {
     void generate(ChunkAccess chunkAccess);
 
-    void carve(WorldGenRegion worldGenRegion);
+    void carve(WorldGenRegion worldGenRegion, GenerationStep.Carving carving);
 
     void decorate(WorldGenRegion worldGenRegion);
 
