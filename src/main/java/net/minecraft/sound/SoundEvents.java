@@ -465,6 +465,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_SQUID_AMBIENT;
     public static final SoundEvent ENTITY_SQUID_DEATH;
     public static final SoundEvent ENTITY_SQUID_HURT;
+    public static final SoundEvent ENTITY_SQUID_SQUIRT;
     public static final SoundEvent BLOCK_STONE_BREAK;
     public static final SoundEvent BLOCK_STONE_BUTTON_CLICK_OFF;
     public static final SoundEvent BLOCK_STONE_BUTTON_CLICK_ON;
@@ -1063,6 +1064,7 @@ public class SoundEvents {
         ENTITY_SQUID_AMBIENT = getOrThrow("entity.squid.ambient");
         ENTITY_SQUID_DEATH = getOrThrow("entity.squid.death");
         ENTITY_SQUID_HURT = getOrThrow("entity.squid.hurt");
+        ENTITY_SQUID_SQUIRT = getOrThrow("entity.squid.squirt");
         BLOCK_STONE_BREAK = getOrThrow("block.stone.break");
         BLOCK_STONE_BUTTON_CLICK_OFF = getOrThrow("block.stone_button.click_off");
         BLOCK_STONE_BUTTON_CLICK_ON = getOrThrow("block.stone_button.click_on");

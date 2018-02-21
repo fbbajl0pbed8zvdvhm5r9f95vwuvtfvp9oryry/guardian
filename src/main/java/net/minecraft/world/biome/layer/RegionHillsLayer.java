@@ -16,10 +16,9 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
     private static final Logger LOGGER = LogManager.getLogger();
     private static final int BIRCH_FOREST = Biome.getId(Biomes.BIRCH_FOREST);
     private static final int BIRCH_FOREST_HILLS = Biome.getId(Biomes.BIRCH_FOREST_HILLS);
-    private static final int DEEP_OCEAN = Biome.getId(Biomes.DEEP_OCEAN);
-    private static final int DESERT = Biome.getId(Biomes.DESERT);
-    private static final int DESERT_HILLS = Biome.getId(Biomes.DESERT_HILLS);
-    private static final int EXTREME_HILLS = Biome.getId(Biomes.EXTREME_HILLS);
+    private static final int DEEP_OCEAN = Biome.getId(Biomes.DESERT);
+    private static final int DESERT = Biome.getId(Biomes.DESERT_HILLS);
+    private static final int DESERT_HILLS = Biome.getId(Biomes.EXTREME_HILLS);
     private static final int EXTREME_HILLS_WITH_TREES = Biome.getId(Biomes.EXTREME_HILLS_WITH_TREES);
     private static final int FOREST = Biome.getId(Biomes.FOREST);
     private static final int FOREST_HILLS = Biome.getId(Biomes.FOREST_HILLS);
@@ -29,11 +28,10 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
     private static final int JUNGLE_HILLS = Biome.getId(Biomes.JUNGLE_HILLS);
     private static final int MESA = Biome.getId(Biomes.MESA);
     private static final int MESA_ROCK = Biome.getId(Biomes.MESA_ROCK);
-    private static final int OCEAN = Biome.getId(Biomes.OCEAN);
-    private static final int PLAINS = Biome.getId(Biomes.PLAINS);
-    private static final int REDWOOD_TAIGA = Biome.getId(Biomes.REDWOOD_TAIGA);
-    private static final int REDWOOD_TAIGA_HILLS = Biome.getId(Biomes.REDWOOD_TAIGA_HILLS);
-    private static final int ROOFED_FOREST = Biome.getId(Biomes.ROOFED_FOREST);
+    private static final int OCEAN = Biome.getId(Biomes.PLAINS);
+    private static final int PLAINS = Biome.getId(Biomes.REDWOOD_TAIGA);
+    private static final int REDWOOD_TAIGA = Biome.getId(Biomes.REDWOOD_TAIGA_HILLS);
+    private static final int REDWOOD_TAIGA_HILLS = Biome.getId(Biomes.ROOFED_FOREST);
     private static final int SAVANNA = Biome.getId(Biomes.SAVANNA);
     private static final int SAVANNA_ROCK = Biome.getId(Biomes.SAVANNA_ROCK);
     private static final int TAIGA = Biome.getId(Biomes.TAIGA);
@@ -50,7 +48,7 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
         }
 
         int m = (l - 2) % 29;
-        if (k != OCEAN && l >= 2 && m == 1) {
+        if (!Layers.isShallowOcean(k) && l >= 2 && m == 1) {
             Biome biome = Biome.get(k);
             if (biome == null || !biome.isMutated()) {
                 Biome biome2 = Biome.getMutatedVariant(biome);
@@ -60,36 +58,43 @@ public enum RegionHillsLayer implements AreaTransformer2, DimensionOffset1Transf
 
         if (context.nextInt(3) == 0 || m == 0) {
             int n = k;
-            if (k == DESERT) {
-                n = DESERT_HILLS;
+            if (k == DEEP_OCEAN) {
+                n = DESERT;
             } else if (k == FOREST) {
                 n = FOREST_HILLS;
             } else if (k == BIRCH_FOREST) {
                 n = BIRCH_FOREST_HILLS;
-            } else if (k == ROOFED_FOREST) {
-                n = PLAINS;
+            } else if (k == REDWOOD_TAIGA_HILLS) {
+                n = OCEAN;
             } else if (k == TAIGA) {
                 n = TAIGA_HILLS;
-            } else if (k == REDWOOD_TAIGA) {
-                n = REDWOOD_TAIGA_HILLS;
+            } else if (k == PLAINS) {
+                n = REDWOOD_TAIGA;
             } else if (k == TAIGA_COLD) {
                 n = TAIGA_COLD_HILLS;
-            } else if (k == PLAINS) {
+            } else if (k == OCEAN) {
                 n = context.nextInt(3) == 0 ? FOREST_HILLS : FOREST;
             } else if (k == ICE_FLATS) {
                 n = ICE_MOUNTAINS;
             } else if (k == JUNGLE) {
                 n = JUNGLE_HILLS;
-            } else if (k == OCEAN) {
-                n = DEEP_OCEAN;
-            } else if (k == EXTREME_HILLS) {
+            } else if (k == Layers.OCEAN) {
+                n = Layers.DEEP_OCEAN;
+            } else if (k == Layers.LUKEWARM_OCEAN) {
+                n = Layers.DEEP_LUKEWARM_OCEAN;
+            } else if (k == Layers.COLD_OCEAN) {
+                n = Layers.DEEP_COLD_OCEAN;
+            } else if (k == Layers.FROZEN_OCEAN) {
+                n = Layers.DEEP_FROZEN_OCEAN;
+            } else if (k == DESERT_HILLS) {
                 n = EXTREME_HILLS_WITH_TREES;
             } else if (k == SAVANNA) {
                 n = SAVANNA_ROCK;
             } else if (Layers.isSame(k, MESA_ROCK)) {
                 n = MESA;
-            } else if (k == DEEP_OCEAN && context.nextInt(3) == 0) {
-                n = context.nextInt(2) == 0 ? PLAINS : FOREST;
+            } else if ((k == Layers.DEEP_OCEAN || k == Layers.DEEP_LUKEWARM_OCEAN || k == Layers.DEEP_COLD_OCEAN || k == Layers.DEEP_FROZEN_OCEAN)
+                && context.nextInt(3) == 0) {
+                n = context.nextInt(2) == 0 ? OCEAN : FOREST;
             }
 
             if (m == 0 && n != k) {

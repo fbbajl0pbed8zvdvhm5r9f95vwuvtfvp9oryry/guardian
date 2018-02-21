@@ -8,35 +8,51 @@ public enum AddIslandLayer implements BishopTransformer {
 
     @Override
     public int apply(Context context, int i, int j, int k, int l, int m) {
-        if (m != 0 || l == 0 && k == 0 && i == 0 && j == 0) {
-            if (m > 0 && (l == 0 || i == 0 || k == 0 || j == 0) && context.nextInt(5) == 0) {
-                return m == 4 ? 4 : 0;
-            } else {
-                return m;
+        if (!Layers.isShallowOcean(m) || Layers.isShallowOcean(l) && Layers.isShallowOcean(k) && Layers.isShallowOcean(i) && Layers.isShallowOcean(j)) {
+            if (!Layers.isShallowOcean(m)
+                && (Layers.isShallowOcean(l) || Layers.isShallowOcean(i) || Layers.isShallowOcean(k) || Layers.isShallowOcean(j))
+                && context.nextInt(5) == 0) {
+                if (Layers.isShallowOcean(l)) {
+                    return m == 4 ? 4 : l;
+                }
+
+                if (Layers.isShallowOcean(i)) {
+                    return m == 4 ? 4 : i;
+                }
+
+                if (Layers.isShallowOcean(k)) {
+                    return m == 4 ? 4 : k;
+                }
+
+                if (Layers.isShallowOcean(j)) {
+                    return m == 4 ? 4 : j;
+                }
             }
+
+            return m;
         } else {
             int n = 1;
             int o = 1;
-            if (l != 0 && context.nextInt(n++) == 0) {
+            if (!Layers.isShallowOcean(l) && context.nextInt(n++) == 0) {
                 o = l;
             }
 
-            if (k != 0 && context.nextInt(n++) == 0) {
+            if (!Layers.isShallowOcean(k) && context.nextInt(n++) == 0) {
                 o = k;
             }
 
-            if (i != 0 && context.nextInt(n++) == 0) {
+            if (!Layers.isShallowOcean(i) && context.nextInt(n++) == 0) {
                 o = i;
             }
 
-            if (j != 0 && context.nextInt(n++) == 0) {
+            if (!Layers.isShallowOcean(j) && context.nextInt(n++) == 0) {
                 o = j;
             }
 
             if (context.nextInt(3) == 0) {
                 return o;
             } else {
-                return o == 4 ? 4 : 0;
+                return o == 4 ? 4 : m;
             }
         }
     }

@@ -9,20 +9,20 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.feature.FeatureConfiguration;
+import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
-public class CaveWorldCarver extends AbstractWorldCarver<FeatureConfiguration> {
+public class CaveWorldCarver extends AbstractWorldCarver<ProbabilityFeatureConfiguration> {
     public CaveWorldCarver() {
         this.liquids = Sets.newHashSet(Blocks.FLOWING_WATER, Blocks.WATER);
     }
 
-    @Override
-    protected float m_64395731() {
-        return 0.14285715F;
+    public boolean isStartChunk(WorldAccess worldAccess, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
+        return random.nextFloat() <= probabilityFeatureConfiguration.probability;
     }
 
-    @Override
-    public boolean m_51978137(WorldAccess worldAccess, Random random, int i, int j, int k, int l, BitSet bitSet) {
+    public boolean carve(
+        WorldAccess worldAccess, Random random, int i, int j, int k, int l, BitSet bitSet, ProbabilityFeatureConfiguration probabilityFeatureConfiguration
+    ) {
         int m = (this.getRange() * 2 - 1) * 16;
         int n = random.nextInt(random.nextInt(random.nextInt(15) + 1) + 1);
 
@@ -34,7 +34,7 @@ public class CaveWorldCarver extends AbstractWorldCarver<FeatureConfiguration> {
             if (random.nextInt(4) == 0) {
                 double g = 0.5;
                 float h = 1.0F + random.nextFloat() * 6.0F;
-                this.carveRoom(worldAccess, k, l, d, e, f, h, 0.5, bitSet);
+                this.carveRoom(worldAccess, random.nextLong(), k, l, d, e, f, h, 0.5, bitSet);
                 p += random.nextInt(4);
             }
 
@@ -56,10 +56,10 @@ public class CaveWorldCarver extends AbstractWorldCarver<FeatureConfiguration> {
         return true;
     }
 
-    protected void carveRoom(WorldAccess worldAccess, int i, int j, double d, double e, double f, float g, double h, BitSet bitSet) {
+    protected void carveRoom(WorldAccess worldAccess, long l, int i, int j, double d, double e, double f, float g, double h, BitSet bitSet) {
         double k = 1.5 + MathHelper.sin((float) (Math.PI / 2)) * g;
-        double l = k * h;
-        this.carve(worldAccess, i, j, d + 1.0, e, f, k, l, bitSet);
+        double m = k * h;
+        this.carve(worldAccess, l, i, j, d + 1.0, e, f, k, m, bitSet);
     }
 
     protected void carveTunnel(
@@ -100,23 +100,23 @@ public class CaveWorldCarver extends AbstractWorldCarver<FeatureConfiguration> {
                     return;
                 }
 
-                this.carve(worldAccess, i, j, d, e, f, t, u, bitSet);
+                this.carve(worldAccess, l, i, j, d, e, f, t, u, bitSet);
             }
         }
     }
 
     @Override
-    protected boolean carve(WorldAccess worldAccess, int i, int j, double d, double e, double f, double g, double h, BitSet bitSet) {
+    protected boolean carve(WorldAccess worldAccess, long l, int i, int j, double d, double e, double f, double g, double h, BitSet bitSet) {
         double k = i * 16 + 8;
-        double l = j * 16 + 8;
-        if (!(d < k - 16.0 - g * 2.0) && !(f < l - 16.0 - g * 2.0) && !(d > k + 16.0 + g * 2.0) && !(f > l + 16.0 + g * 2.0)) {
-            int m = Math.max(MathHelper.floor(d - g) - i * 16 - 1, 0);
-            int n = Math.min(MathHelper.floor(d + g) - i * 16 + 1, 16);
-            int o = Math.max(MathHelper.floor(e - h) - 1, 1);
-            int p = Math.min(MathHelper.floor(e + h) + 1, 248);
-            int q = Math.max(MathHelper.floor(f - g) - j * 16 - 1, 0);
-            int r = Math.min(MathHelper.floor(f + g) - j * 16 + 1, 16);
-            if (this.hasLiquid(worldAccess, i, j, m, n, o, p, q, r)) {
+        double m = j * 16 + 8;
+        if (!(d < k - 16.0 - g * 2.0) && !(f < m - 16.0 - g * 2.0) && !(d > k + 16.0 + g * 2.0) && !(f > m + 16.0 + g * 2.0)) {
+            int n = Math.max(MathHelper.floor(d - g) - i * 16 - 1, 0);
+            int o = Math.min(MathHelper.floor(d + g) - i * 16 + 1, 16);
+            int p = Math.max(MathHelper.floor(e - h) - 1, 1);
+            int q = Math.min(MathHelper.floor(e + h) + 1, 248);
+            int r = Math.max(MathHelper.floor(f - g) - j * 16 - 1, 0);
+            int s = Math.min(MathHelper.floor(f + g) - j * 16 + 1, 16);
+            if (this.hasLiquid(worldAccess, i, j, n, o, p, q, r, s)) {
                 return false;
             }
 
@@ -125,23 +125,23 @@ public class CaveWorldCarver extends AbstractWorldCarver<FeatureConfiguration> {
             BlockPos.Mutable mutable2 = new BlockPos.Mutable();
             BlockPos.Mutable mutable3 = new BlockPos.Mutable();
 
-            for (int s = m; s < n; s++) {
-                int t = s + i * 16;
-                double u = (t + 0.5 - d) / g;
+            for (int t = n; t < o; t++) {
+                int u = t + i * 16;
+                double v = (u + 0.5 - d) / g;
 
-                for (int v = q; v < r; v++) {
-                    int w = v + j * 16;
-                    double x = (w + 0.5 - f) / g;
-                    if (!(u * u + x * x >= 1.0)) {
+                for (int w = r; w < s; w++) {
+                    int x = w + j * 16;
+                    double y = (x + 0.5 - f) / g;
+                    if (!(v * v + y * y >= 1.0)) {
                         boolean bl2 = false;
 
-                        for (int y = p; y > o; y--) {
-                            double z = (y - 0.5 - e) / h;
-                            if (!(z <= -0.7) && !(u * u + z * z + x * x >= 1.0)) {
-                                int ab = s | v << 4 | y << 8;
-                                if (!bitSet.get(ab)) {
-                                    bitSet.set(ab);
-                                    mutable.set(t, y, w);
+                        for (int z = q; z > p; z--) {
+                            double ab = (z - 0.5 - e) / h;
+                            if (!(ab <= -0.7) && !(v * v + ab * ab + y * y >= 1.0)) {
+                                int bb = t | w << 4 | z << 8;
+                                if (!bitSet.get(bb)) {
+                                    bitSet.set(bb);
+                                    mutable.set(u, z, x);
                                     BlockState blockState = worldAccess.getBlockState(mutable);
                                     BlockState blockState2 = worldAccess.getBlockState(mutable2.set(mutable).move(Direction.UP));
                                     if (blockState.getBlock() == Blocks.GRASS_BLOCK || blockState.getBlock() == Blocks.MYCELIUM) {
@@ -149,7 +149,7 @@ public class CaveWorldCarver extends AbstractWorldCarver<FeatureConfiguration> {
                                     }
 
                                     if (this.canReplace(blockState, blockState2)) {
-                                        if (y < 11) {
+                                        if (z < 11) {
                                             worldAccess.setBlockState(mutable, LAVA, 2);
                                         } else {
                                             worldAccess.setBlockState(mutable, CAVE_AIR, 2);

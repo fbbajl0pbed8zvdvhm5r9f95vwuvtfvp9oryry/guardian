@@ -22,7 +22,8 @@ public class EndMidlandsBiome extends Biome {
         this.waterFogColor = 16777215;
         this.addStructure(Feature.END_CITY, new EndCityConfiguration());
         this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.END_CITY, new EndCityConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.END_CITY, new EndCityConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 4, 4));
     }

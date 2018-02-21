@@ -8,8 +8,8 @@ public enum AddSnowLayer implements C1Transformer {
 
     @Override
     public int run(Context context, int i) {
-        if (i == 0) {
-            return 0;
+        if (Layers.isShallowOcean(i)) {
+            return i;
         } else {
             int j = context.nextInt(6);
             if (j == 0) {

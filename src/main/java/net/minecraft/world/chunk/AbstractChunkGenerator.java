@@ -13,9 +13,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.WorldGenRegion;
-import net.minecraft.world.gen.carver.AbstractWorldCarver;
+import net.minecraft.world.gen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.structure.StructureFeature;
 import net.minecraft.world.gen.structure.StructureStart;
@@ -34,7 +35,7 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
     }
 
     @Override
-    public void carve(WorldGenRegion worldGenRegion) {
+    public void carve(WorldGenRegion worldGenRegion, GenerationStep.Carving carving) {
         WorldGenRandom worldGenRandom = new WorldGenRandom(this.seed);
         int i = 8;
         int j = worldGenRegion.getChunkX();
@@ -43,14 +44,14 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
 
         for (int l = j - 8; l <= j + 8; l++) {
             for (int m = k - 8; m <= k + 8; m++) {
-                for (AbstractWorldCarver<?> abstractWorldCarver : worldGenRegion.getChunkSource()
+                for (ConfiguredWorldCarver<?> configuredWorldCarver : worldGenRegion.getChunkSource()
                     .getGenerator()
                     .getBiomeSource()
                     .getBiome(new BlockPos(l * 16, 0, m * 16), null)
-                    .getCarvers()) {
+                    .getCarvers(carving)) {
                     worldGenRandom.setLargeFeatureSeed(worldGenRegion.getWorld().getSeed(), l, m);
-                    if (abstractWorldCarver.m_50809553(worldGenRegion, worldGenRandom, l, m)) {
-                        abstractWorldCarver.m_51978137(worldGenRegion, worldGenRandom, l, m, j, k, bitSet);
+                    if (configuredWorldCarver.isStartChunk(worldGenRegion, worldGenRandom, l, m, Configuration.NONE)) {
+                        configuredWorldCarver.carve(worldGenRegion, worldGenRandom, l, m, j, k, bitSet, Configuration.NONE);
                     }
                 }
             }

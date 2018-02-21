@@ -38,15 +38,19 @@ import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.carver.AbstractWorldCarver;
 import net.minecraft.world.gen.carver.CaveWorldCarver;
+import net.minecraft.world.gen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.gen.carver.NetherCaveWorldCarver;
 import net.minecraft.world.gen.carver.RavineWorldCarver;
+import net.minecraft.world.gen.carver.UnderwaterCaveWorldCarver;
+import net.minecraft.world.gen.carver.UnderwaterRavineWorldCarver;
+import net.minecraft.world.gen.carver.WorldCarver;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.EmeraldOreDecorator;
 import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.FeatureConfiguration;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
 import net.minecraft.world.gen.feature.FlowerFeature;
+import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceHeightMapDecorator;
 import net.minecraft.world.gen.feature.decorator.ChanceHeightMapDoubleDecorator;
@@ -93,7 +97,18 @@ import net.minecraft.world.gen.feature.decorator.SmallEndIslandDecorator;
 import net.minecraft.world.gen.feature.decorator.TopSolidHeightMapDecorator;
 import net.minecraft.world.gen.feature.decorator.WaterLakeDecorator;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
+import net.minecraft.world.gen.structure.DesertTempleConfiguration;
+import net.minecraft.world.gen.structure.IglooConfiguration;
+import net.minecraft.world.gen.structure.JungleTempleConfiguration;
+import net.minecraft.world.gen.structure.MansionConfiguration;
+import net.minecraft.world.gen.structure.MineshaftConfiguration;
+import net.minecraft.world.gen.structure.MineshaftStructure;
+import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
+import net.minecraft.world.gen.structure.StrongholdConfiguration;
 import net.minecraft.world.gen.structure.StructureFeature;
+import net.minecraft.world.gen.structure.VillageConfiguration;
+import net.minecraft.world.gen.structure.VillagePieces;
+import net.minecraft.world.gen.structure.WitchHutConfiguration;
 import net.minecraft.world.gen.surface.BadlandsSurfaceBuilder;
 import net.minecraft.world.gen.surface.DefaultSurfaceBuilder;
 import net.minecraft.world.gen.surface.GiantTreeTaigaSurfaceBuilder;
@@ -110,9 +125,11 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class Biome {
     public static final Logger LOGGER = LogManager.getLogger();
-    public static final AbstractWorldCarver<FeatureConfiguration> CAVE = new CaveWorldCarver();
-    public static final AbstractWorldCarver<FeatureConfiguration> NETHER_CAVE = new NetherCaveWorldCarver();
-    public static final AbstractWorldCarver<FeatureConfiguration> RAVINE = new RavineWorldCarver();
+    public static final AbstractWorldCarver<ProbabilityFeatureConfiguration> CAVE = new CaveWorldCarver();
+    public static final AbstractWorldCarver<ProbabilityFeatureConfiguration> NETHER_CAVE = new NetherCaveWorldCarver();
+    public static final AbstractWorldCarver<ProbabilityFeatureConfiguration> RAVINE = new RavineWorldCarver();
+    public static final AbstractWorldCarver<ProbabilityFeatureConfiguration> UNDERWATER_RAVINE = new UnderwaterRavineWorldCarver();
+    public static final AbstractWorldCarver<ProbabilityFeatureConfiguration> UNDERWATER_CAVE = new UnderwaterCaveWorldCarver();
     public static final FeatureDecorator<CountDecoratorConfiguration> COUNT_HEIGHT_MAP_DECORATOR = new CountHeightMapDecorator();
     public static final FeatureDecorator<CountDecoratorConfiguration> COUNT_TOP_SOLID_DECORATOR = new CountTopSolidDecorator();
     public static final FeatureDecorator<CountDecoratorConfiguration> COUNT_HEIGHT_MAP_32_DECORATOR = new CountHeightMap32Decorator();
@@ -174,8 +191,8 @@ public abstract class Biome {
     protected static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(1234L), 1);
     public static final PerlinSimplexNoise FOLIAGE_NOISE = new PerlinSimplexNoise(new Random(2345L), 1);
     public static final IdRegistry<Identifier, Biome> REGISTRY = new IdRegistry<>();
-    protected final List<AbstractWorldCarver<?>> carvers = Lists.newArrayList();
-    protected final Map<GenerationStep, List<ConfiguredFeature<?, ?>>> features = Maps.newHashMap();
+    protected final Map<GenerationStep.Carving, List<ConfiguredWorldCarver<?>>> carvers = Maps.newHashMap();
+    protected final Map<GenerationStep.Decoration, List<ConfiguredFeature<?, ?>>> features = Maps.newHashMap();
     protected final List<FlowerConfiguration<?>> flowers = Lists.newArrayList();
     protected final Map<StructureFeature<?>, Configuration> structureConfigs = Maps.newHashMap();
     protected String name;
@@ -208,6 +225,10 @@ public abstract class Biome {
         return MUTATED_BIOMES.get(getId(biome));
     }
 
+    public static <C extends Configuration> ConfiguredWorldCarver<C> configureCarver(WorldCarver<C> worldCarver, C configuration) {
+        return new ConfiguredWorldCarver<>(worldCarver, configuration);
+    }
+
     public static <F extends Configuration, D extends DecoratorConfiguration> ConfiguredFeature<F, D> configureFeature(
         Feature<F> feature, F configuration, FeatureDecorator<D> featureDecorator, D decoratorConfiguration
     ) {
@@ -221,13 +242,54 @@ public abstract class Biome {
     }
 
     protected Biome() {
-        for (GenerationStep generationStep : GenerationStep.values()) {
-            this.features.put(generationStep, Lists.newArrayList());
+        for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
+            this.features.put(decoration, Lists.newArrayList());
         }
 
         for (MobCategory mobCategory : MobCategory.values()) {
             this.spawnEntries.put(mobCategory, Lists.newArrayList());
         }
+    }
+
+    protected void addDefaultFeatures() {
+        this.addFeature(
+            GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
+            configureFeature(
+                Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL), NOPE_DECORATOR, DecoratorConfiguration.NONE
+            )
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
+            configureFeature(Feature.STRONGHOLD, new StrongholdConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.WITCH_HUT, new WitchHutConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.DESERT_TEMPLE, new DesertTempleConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.JUNGLE_TEMPLE, new JungleTempleConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.IGLOO, new IglooConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.OCEAN_MONUMENT, new OceanMonumentConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.MANSION, new MansionConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
     }
 
     public boolean isMutated() {
@@ -315,20 +377,20 @@ public abstract class Biome {
         return false;
     }
 
-    public void addFeature(GenerationStep generationStep, ConfiguredFeature<?, ?> configuredFeature) {
+    public void addFeature(GenerationStep.Decoration decoration, ConfiguredFeature<?, ?> configuredFeature) {
         if (configuredFeature instanceof FlowerConfiguration) {
             this.flowers.add((FlowerConfiguration<?>)configuredFeature);
         }
 
-        this.features.get(generationStep).add(configuredFeature);
+        this.features.get(decoration).add(configuredFeature);
     }
 
-    public void addCarver(AbstractWorldCarver<?> abstractWorldCarver) {
-        this.carvers.add(abstractWorldCarver);
+    public <C extends Configuration> void addCarver(GenerationStep.Carving carving, ConfiguredWorldCarver<C> configuredWorldCarver) {
+        this.carvers.computeIfAbsent(carving, carvingx -> Lists.newArrayList()).add(configuredWorldCarver);
     }
 
-    public List<AbstractWorldCarver<?>> getCarvers() {
-        return this.carvers;
+    public List<ConfiguredWorldCarver<?>> getCarvers(GenerationStep.Carving carving) {
+        return this.carvers.computeIfAbsent(carving, carvingx -> Lists.newArrayList());
     }
 
     public <C extends Configuration> void addStructure(StructureFeature<C> structureFeature, C configuration) {
@@ -352,12 +414,12 @@ public abstract class Biome {
         return this.flowers;
     }
 
-    public List<ConfiguredFeature<?, ?>> getFeatures(GenerationStep generationStep) {
-        return this.features.get(generationStep);
+    public List<ConfiguredFeature<?, ?>> getFeatures(GenerationStep.Decoration decoration) {
+        return this.features.get(decoration);
     }
 
     public void placeFeatures(
-        GenerationStep generationStep,
+        GenerationStep.Decoration decoration,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
         WorldAccess worldAccess,
         long l,
@@ -366,8 +428,8 @@ public abstract class Biome {
     ) {
         int i = 0;
 
-        for (ConfiguredFeature<?, ?> configuredFeature : this.features.get(generationStep)) {
-            worldGenRandom.setFeatureSeed(l, i, generationStep.ordinal());
+        for (ConfiguredFeature<?, ?> configuredFeature : this.features.get(decoration)) {
+            worldGenRandom.setFeatureSeed(l, i, decoration.ordinal());
             configuredFeature.place(worldAccess, chunkGenerator, worldGenRandom, blockPos, Configuration.NONE);
             i++;
         }
@@ -498,6 +560,13 @@ public abstract class Biome {
         register(41, "sky_island_medium", new EndMidlandsBiome());
         register(42, "sky_island_high", new EndHighlandsBiome());
         register(43, "sky_island_barren", new EndBarrensBiome());
+        register(44, "warm_ocean", new WarmOceanBiome());
+        register(45, "lukewarm_ocean", new LukewarmOceanBiome());
+        register(46, "cold_ocean", new ColdOceanBiome());
+        register(47, "warm_deep_ocean", new DeepWarmOceanBiome());
+        register(48, "lukewarm_deep_ocean", new DeepLukewarmOceanBiome());
+        register(49, "cold_deep_ocean", new DeepColdOceanBiome());
+        register(50, "frozen_deep_ocean", new DeepFrozenOceanBiome());
         register(127, "void", new VoidBiome());
         register(129, "mutated_plains", new SunflowerPlainsBiome());
         register(130, "mutated_desert", new DesertLakesBiome());

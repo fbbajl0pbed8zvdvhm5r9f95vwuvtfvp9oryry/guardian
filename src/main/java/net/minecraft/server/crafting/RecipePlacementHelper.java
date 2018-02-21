@@ -1,8 +1,10 @@
 package net.minecraft.server.crafting;
 
+import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Iterator;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -171,16 +173,33 @@ public class RecipePlacementHelper implements C_60019681<Integer> {
     }
 
     private boolean canTakeBackIngredients() {
-        for (int i = 0; i < this.recipeMenu.getCraftingWidth() * this.recipeMenu.getCraftingHeight() + 1; i++) {
-            if (i != this.recipeMenu.getCraftingResultSlotIndex()) {
-                ItemStack itemStack = this.recipeMenu.getSlot(i).getItem();
-                if (!itemStack.isEmpty()) {
-                    int j = this.inventory.getSlotWithSpace(itemStack);
-                    if (j == -1) {
-                        j = this.inventory.getEmptySlot();
-                    }
+        List<ItemStack> list = Lists.newArrayList();
+        int i = this.m_64430662();
 
-                    if (j == -1) {
+        for (int j = 0; j < this.recipeMenu.getCraftingWidth() * this.recipeMenu.getCraftingHeight() + 1; j++) {
+            if (j != this.recipeMenu.getCraftingResultSlotIndex()) {
+                ItemStack itemStack = this.recipeMenu.getSlot(j).getItem().copy();
+                if (!itemStack.isEmpty()) {
+                    int k = this.inventory.getSlotWithSpace(itemStack);
+                    if (k == -1 && list.size() <= i) {
+                        for (ItemStack itemStack2 : list) {
+                            if (itemStack2.matchesItem(itemStack)
+                                && itemStack2.getSize() != itemStack2.getMaxSize()
+                                && itemStack2.getSize() + itemStack.getSize() <= itemStack2.getMaxSize()) {
+                                itemStack2.increase(itemStack.getSize());
+                                itemStack.setSize(0);
+                                break;
+                            }
+                        }
+
+                        if (!itemStack.isEmpty()) {
+                            if (list.size() >= i) {
+                                return false;
+                            }
+
+                            list.add(itemStack);
+                        }
+                    } else if (k == -1) {
                         return false;
                     }
                 }
@@ -188,6 +207,18 @@ public class RecipePlacementHelper implements C_60019681<Integer> {
         }
 
         return true;
+    }
+
+    private int m_64430662() {
+        int i = 0;
+
+        for (ItemStack itemStack : this.inventory.items) {
+            if (itemStack.isEmpty()) {
+                i++;
+            }
+        }
+
+        return i;
     }
 }
 

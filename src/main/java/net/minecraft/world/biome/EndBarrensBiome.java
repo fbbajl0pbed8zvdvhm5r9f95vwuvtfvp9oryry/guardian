@@ -21,7 +21,8 @@ public class EndBarrensBiome extends Biome {
         this.downfall = 0.5F;
         this.waterFogColor = 16777215;
         this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.END_CITY, new EndCityConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.END_CITY, new EndCityConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 4, 4));
     }

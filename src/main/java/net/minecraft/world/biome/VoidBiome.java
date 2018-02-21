@@ -15,7 +15,8 @@ public final class VoidBiome extends Biome {
         this.downfall = 0.5F;
         this.waterFogColor = 16777215;
         this.addFeature(
-            GenerationStep.SURFACE_STRUCTURES, configureFeature(Feature.VOID_START_PLATFORM, Configuration.NONE, NOPE_DECORATOR, DecoratorConfiguration.NONE)
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.VOID_START_PLATFORM, Configuration.NONE, NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
     }
 

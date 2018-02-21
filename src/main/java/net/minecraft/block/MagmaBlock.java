@@ -16,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockLightView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class MagmaBlock extends Block {
     public MagmaBlock(Block.Properties properties) {
@@ -82,6 +83,11 @@ public class MagmaBlock extends Block {
     @Override
     public boolean canSpawn(BlockState blockState, Entity entity) {
         return entity.isImmuneToFire();
+    }
+
+    @Override
+    public boolean needsPostProcessing(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return true;
     }
 }
 

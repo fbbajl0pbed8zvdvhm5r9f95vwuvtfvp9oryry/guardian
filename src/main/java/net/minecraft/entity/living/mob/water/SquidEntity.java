@@ -177,6 +177,8 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     private void m_46694919() {
+        this.playSound(SoundEvents.ENTITY_SQUID_SQUIRT, this.getSoundVolume(), this.getSoundPitch());
+
         for (int i = 0; i < 30; i++) {
             Vec3d vec3d = this.getRotationVec(0.0F);
             vec3d.add(this.random.nextFloat() * this.x * 2.0 - this.x, 0.5F * this.random.nextFloat() * this.y, this.random.nextFloat() * this.x * 2.0 - this.x);

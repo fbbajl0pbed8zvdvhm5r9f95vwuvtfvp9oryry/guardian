@@ -276,8 +276,8 @@ public class NetherChunkGenerator extends AbstractChunkGenerator<NetherGenerator
         WorldGenRandom worldGenRandom = new WorldGenRandom();
         long m = worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
 
-        for (GenerationStep generationStep : GenerationStep.values()) {
-            biome.placeFeatures(generationStep, this, worldGenRegion, m, worldGenRandom, blockPos);
+        for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
+            biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
         }
 
         FallingBlock.fallImmediately = false;

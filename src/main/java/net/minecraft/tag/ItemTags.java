@@ -5,7 +5,7 @@ import net.minecraft.item.Item;
 import net.minecraft.resource.Identifier;
 
 public class ItemTags {
-    private static TagCollection<Item> all;
+    private static TagCollection<Item> all = new TagCollection<>(identifier -> false, identifier -> null, "", false, "");
     private static int resetCount;
     public static final Tag<Item> WOOL = register("wool");
     public static final Tag<Item> PLANKS = register("planks");

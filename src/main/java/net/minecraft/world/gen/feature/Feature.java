@@ -44,11 +44,11 @@ public abstract class Feature<C extends Configuration> {
     public static final List<Biome.SpawnEntry> DEFAULT_SPAWN_ENTRIES = Lists.newArrayList();
     public static final StructureFeature<VillageConfiguration> VILLAGE = new VillageStructure();
     public static final StructureFeature<MineshaftConfiguration> MINESHAFT = new MineshaftStructure();
-    public static final StructureFeature<WitchHutConfiguration> MANSION = new MansionStructure();
+    public static final StructureFeature<MansionConfiguration> MANSION = new MansionStructure();
     public static final StructureFeature<JungleTempleConfiguration> JUNGLE_TEMPLE = new JungleTempleStructure();
     public static final StructureFeature<DesertTempleConfiguration> DESERT_TEMPLE = new DesertTempleStructure();
     public static final StructureFeature<IglooConfiguration> IGLOO = new IglooStructure();
-    public static final StructureFeature<MansionConfiguration> WITCH_HUT = new WithHutStructure();
+    public static final StructureFeature<WitchHutConfiguration> WITCH_HUT = new WithHutStructure();
     public static final StructureFeature<StrongholdConfiguration> STRONGHOLD = new StrongholdStructure();
     public static final StructureFeature<OceanMonumentConfiguration> OCEAN_MONUMENT = new OceanMonumentStructure();
     public static final StructureFeature<FortressConfiguration> FORTRESS = new FortressStructure();
