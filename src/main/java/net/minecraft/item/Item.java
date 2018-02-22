@@ -855,6 +855,17 @@ public class Item implements ItemLike {
         register("oak_boat", new BoatItem(BoatEntity.Type.OAK, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.TRANSPORTATION)));
         register("leather", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("milk_bucket", new MilkBucketItem(new Item.Properties().recipeRemainder(item).maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
+        register(
+            "pufferfish_bucket",
+            new FishBucketItem(EntityType.PUFFERFISH, Blocks.FLOWING_WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+        );
+        register(
+            "salmon_bucket",
+            new FishBucketItem(EntityType.SALMON, Blocks.FLOWING_WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+        );
+        register(
+            "cod_bucket", new FishBucketItem(EntityType.COD, Blocks.FLOWING_WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+        );
         register("brick", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("clay_ball", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register(Blocks.REEDS, CreativeModeTab.MISC);
@@ -1031,6 +1042,11 @@ public class Item implements ItemLike {
             "zombie_villager_spawn_egg",
             new SpawnEggItem(EntityType.ZOMBIE_VILLAGER, 5651507, 7969893, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
         );
+        register(
+            "puffer_fish_spawn_egg", new SpawnEggItem(EntityType.PUFFERFISH, 16167425, 3654642, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
+        );
+        register("salmon_mob_spawn_egg", new SpawnEggItem(EntityType.SALMON, 10489616, 951412, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
+        register("cod_mob_spawn_egg", new SpawnEggItem(EntityType.COD, 12691306, 15058059, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("experience_bottle", new ExperienceBottleItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("fire_charge", new FireChargeItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("writable_book", new BookAndQuillItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));

@@ -5,8 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RecipeInputProvider;
-import net.minecraft.crafting.recipe.RecipeUnlocker;
-import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -15,13 +13,11 @@ import net.minecraft.inventory.slot.FurnaceResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.StackedContents;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.world.World;
 
 public class FurnaceMenu extends AbstractRecipeMenu {
     private final Inventory inventory;
     private final World world;
-    private final PlayerEntity player;
     private int cookTime;
     private int totalCookTime;
     private int fuelTime;
@@ -30,7 +26,6 @@ public class FurnaceMenu extends AbstractRecipeMenu {
     public FurnaceMenu(PlayerInventory playerInventory, Inventory inventory) {
         this.inventory = inventory;
         this.world = playerInventory.player.world;
-        this.player = playerInventory.player;
         this.addSlot(new InventorySlot(inventory, 0, 56, 17));
         this.addSlot(new FurnaceFuelSlot(inventory, 1, 56, 53));
         this.addSlot(new FurnaceResultSlot(playerInventory.player, inventory, 2, 116, 35));
@@ -84,6 +79,12 @@ public class FurnaceMenu extends AbstractRecipeMenu {
         return 1;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getCraftingSlotCount() {
+        return 3;
+    }
+
     @Override
     public void updateListeners() {
         super.updateListeners();
@@ -110,21 +111,17 @@ public class FurnaceMenu extends AbstractRecipeMenu {
         this.fuelTime = this.inventory.getData(0);
         this.totalFuelTime = this.inventory.getData(1);
         this.totalCookTime = this.inventory.getData(3);
-        if (!this.world.isClient) {
-            SmeltingRecipe smeltingRecipe = (SmeltingRecipe)this.world.getCraftingManager().findRecipe(this.inventory, this.world);
-            ((RecipeUnlocker)this.inventory).shouldCraftRecipe(this.world, (ServerPlayerEntity)this.player, smeltingRecipe);
-        }
+    }
+
+    @Override
+    public boolean isValid(PlayerEntity playerEntity) {
+        return this.inventory.isValid(playerEntity);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void setData(int i, int j) {
         this.inventory.setData(i, j);
-    }
-
-    @Override
-    public boolean isValid(PlayerEntity playerEntity) {
-        return this.inventory.isValid(playerEntity);
     }
 
     @Override

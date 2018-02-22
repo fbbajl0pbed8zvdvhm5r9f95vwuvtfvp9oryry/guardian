@@ -26,20 +26,34 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
     private final PathNavigation navigation;
     private final Class<T> targetType;
     private final Predicate<? super Entity> targetFilter;
+    private final Predicate<? super Entity> f_2138174;
 
     public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, float f, double d, double e) {
-        this(pathFinderMobEntity, class_, entity -> true, f, d, e);
+        this(pathFinderMobEntity, class_, entity -> true, f, d, e, EntityFilter.NOT_SPECTATOR_NOT_CREATIVE);
     }
 
-    public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, Predicate<? super Entity> predicate, float f, double d, double e) {
+    public FleeEntityGoal(
+        PathFinderMobEntity pathFinderMobEntity,
+        Class<T> class_,
+        Predicate<? super Entity> predicate,
+        float f,
+        double d,
+        double e,
+        Predicate<Entity> predicate2
+    ) {
         this.mob = pathFinderMobEntity;
         this.targetType = class_;
         this.targetFilter = predicate;
         this.range = f;
         this.speedWhenFar = d;
         this.speedWhenClose = e;
+        this.f_2138174 = predicate2;
         this.navigation = pathFinderMobEntity.getNavigation();
         this.setControls(1);
+    }
+
+    public FleeEntityGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, float f, double d, double e, Predicate<Entity> predicate) {
+        this(pathFinderMobEntity, class_, entity -> true, f, d, e, predicate);
     }
 
     @Override
@@ -49,7 +63,7 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
             .getEntitiesOfType(
                 this.targetType,
                 this.mob.getShape().grown(this.range, 3.0, this.range),
-                EntityFilter.NOT_SPECTATOR_NOT_CREATIVE.and(this.entityFilter).and(this.targetFilter)
+                entity -> this.f_2138174.test(entity) && this.entityFilter.test(entity) && this.targetFilter.test(entity)
             );
         if (list.isEmpty()) {
             return false;

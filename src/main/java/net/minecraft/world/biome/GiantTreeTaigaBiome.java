@@ -33,6 +33,7 @@ public final class GiantTreeTaigaBiome extends Biome {
     public GiantTreeTaigaBiome() {
         this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.f_1427991 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = GIANT_TREE_TAIGA_SURFACE_BUILDER;
         this.biomeCategory = Biome.BiomeCategory.TAIGA;
         this.name = "Mega Taiga";

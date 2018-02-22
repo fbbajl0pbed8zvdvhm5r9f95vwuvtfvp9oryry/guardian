@@ -16,6 +16,7 @@ public class SpawnPlacement {
         ENVIRONMENTS.put(EntityType.BLAZE, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.CAVE_SPIDER, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.CHICKEN, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(EntityType.COD, MobEntity.SpawnEnvironment.IN_WATER);
         ENVIRONMENTS.put(EntityType.COW, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.CREEPER, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.DONKEY, MobEntity.SpawnEnvironment.ON_GROUND);
@@ -35,7 +36,9 @@ public class SpawnPlacement {
         ENVIRONMENTS.put(EntityType.PARROT, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.PIG, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.POLAR_BEAR, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(EntityType.PUFFERFISH, MobEntity.SpawnEnvironment.IN_WATER);
         ENVIRONMENTS.put(EntityType.RABBIT, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(EntityType.SALMON, MobEntity.SpawnEnvironment.IN_WATER);
         ENVIRONMENTS.put(EntityType.SHEEP, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.SILVERFISH, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.SKELETON_HORSE, MobEntity.SpawnEnvironment.ON_GROUND);

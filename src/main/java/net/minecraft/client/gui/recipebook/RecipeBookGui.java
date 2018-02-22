@@ -130,7 +130,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     }
 
     public void clickSlot(@Nullable InventorySlot inventorySlot) {
-        if (inventorySlot != null && inventorySlot.index <= 9) {
+        if (inventorySlot != null && inventorySlot.index < this.menu.getCraftingSlotCount()) {
             this.ghostRecipe.clear();
             if (this.isGuiOpen()) {
                 this.updateContents();

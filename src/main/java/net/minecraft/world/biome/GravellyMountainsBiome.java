@@ -33,6 +33,7 @@ public final class GravellyMountainsBiome extends Biome {
     protected GravellyMountainsBiome() {
         this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.f_1427991 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = GRAVELLY_MOUNTAIN_SURFACE_BUILDER;
         this.biomeCategory = Biome.BiomeCategory.MOUNTAINS;
         this.name = "Extreme Hills M";

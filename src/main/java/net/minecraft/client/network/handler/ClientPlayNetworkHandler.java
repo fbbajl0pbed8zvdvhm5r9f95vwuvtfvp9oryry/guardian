@@ -1268,6 +1268,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.setRain(f);
         } else if (i == 8) {
             this.world.setThunder(f);
+        } else if (i == 9) {
+            this.world
+                .playSound(
+                    playerEntity, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_PUFFER_FISH_STING, SoundCategory.ANIMALS, 1.0F, 1.0F
+                );
         } else if (i == 10) {
             this.world.addParticle(ParticleTypes.ELDER_GUARDIAN, playerEntity.x, playerEntity.y, playerEntity.z, 0.0, 0.0, 0.0);
             this.world

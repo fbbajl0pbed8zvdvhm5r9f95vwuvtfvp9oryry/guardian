@@ -30,6 +30,7 @@ public final class StoneBeachBiome extends Biome {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
         this.surfaceBlock = Blocks.STONE.defaultState();
         this.subsurfaceBlock = Blocks.STONE.defaultState();
+        this.f_1427991 = Blocks.GRAVEL.defaultState();
         this.name = "Stone Beach";
         this.depth = 0.1F;
         this.scale = 0.8F;

@@ -33,6 +33,7 @@ public final class TaigaMountainsBiome extends Biome {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
         this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.f_1427991 = Blocks.GRAVEL.defaultState();
         this.biomeCategory = Biome.BiomeCategory.TAIGA;
         this.name = "Taiga M";
         this.depth = 0.3F;

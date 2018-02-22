@@ -71,15 +71,17 @@ public class BucketItem extends Item {
                     return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
                 }
 
+                if (!this.afterPlacement(world, itemStack, blockPos2)) {
+                    return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
+                }
+
                 if (this.place(playerEntity, world, blockPos2)) {
                     if (playerEntity instanceof ServerPlayerEntity) {
                         CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
                     }
 
                     playerEntity.incrementStat(Stats.USED.get(this));
-                    return !playerEntity.abilities.creativeMode
-                        ? new InteractionResultHolder<>(InteractionResult.SUCCESS, new ItemStack(Items.BUCKET))
-                        : new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.getItemAfterPlacement(itemStack, playerEntity));
                 } else {
                     return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
                 }
@@ -87,6 +89,14 @@ public class BucketItem extends Item {
         } else {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
+    }
+
+    protected ItemStack getItemAfterPlacement(ItemStack itemStack, PlayerEntity playerEntity) {
+        return !playerEntity.abilities.creativeMode ? new ItemStack(Items.BUCKET) : itemStack;
+    }
+
+    protected boolean afterPlacement(World world, ItemStack itemStack, BlockPos blockPos) {
+        return true;
     }
 
     private ItemStack fill(ItemStack itemStack, PlayerEntity playerEntity, Item item) {
@@ -140,12 +150,16 @@ public class BucketItem extends Item {
                 world.breakBlock(blockPos, true);
             }
 
-            SoundEvent soundEvent = this.liquid == Blocks.FLOWING_LAVA ? SoundEvents.ITEM_BUCKET_EMPTY_LAVA : SoundEvents.ITEM_BUCKET_EMPTY;
-            world.playSound(playerEntity, blockPos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            this.playEmptySound(playerEntity, world, blockPos);
             world.setBlockState(blockPos, this.liquid.defaultState(), 11);
         }
 
         return true;
+    }
+
+    protected void playEmptySound(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos) {
+        SoundEvent soundEvent = this.liquid == Blocks.FLOWING_LAVA ? SoundEvents.ITEM_BUCKET_EMPTY_LAVA : SoundEvents.ITEM_BUCKET_EMPTY;
+        world.playSound(playerEntity, blockPos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 
     static class C_7355612 extends BlockPlaceContext {
