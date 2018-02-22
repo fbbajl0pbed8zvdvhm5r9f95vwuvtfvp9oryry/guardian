@@ -19,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.model.block.ModelTransformations;
@@ -34,7 +35,6 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -709,8 +709,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                             u = 0.25F + r * 0.75F;
                         }
 
-                        if (this.minecraft.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-                            float w = this.getNightVisionScale(this.minecraft.player, f);
+                        if (this.minecraft.player.isInWater()) {
+                            float w = this.minecraft.player.getUnderwaterVisibility();
                             float x = 1.0F / s;
                             if (x > 1.0F / t) {
                                 x = 1.0F / t;
@@ -723,6 +723,20 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                             s = s * (1.0F - w) + s * x * w;
                             t = t * (1.0F - w) + t * x * w;
                             u = u * (1.0F - w) + u * x * w;
+                        } else if (this.minecraft.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
+                            float y = this.getNightVisionScale(this.minecraft.player, f);
+                            float z = 1.0F / s;
+                            if (z > 1.0F / t) {
+                                z = 1.0F / t;
+                            }
+
+                            if (z > 1.0F / u) {
+                                z = 1.0F / u;
+                            }
+
+                            s = s * (1.0F - y) + s * z * y;
+                            t = t * (1.0F - y) + t * z * y;
+                            u = u * (1.0F - y) + u * z * y;
                         }
 
                         if (s > 1.0F) {
@@ -737,16 +751,16 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                             u = 1.0F;
                         }
 
-                        float y = (float)this.minecraft.options.gamma;
-                        float z = 1.0F - s;
-                        float ab = 1.0F - t;
-                        float bb = 1.0F - u;
-                        z = 1.0F - z * z * z * z;
-                        ab = 1.0F - ab * ab * ab * ab;
+                        float ab = (float)this.minecraft.options.gamma;
+                        float bb = 1.0F - s;
+                        float cb = 1.0F - t;
+                        float db = 1.0F - u;
                         bb = 1.0F - bb * bb * bb * bb;
-                        s = s * (1.0F - y) + z * y;
-                        t = t * (1.0F - y) + ab * y;
-                        u = u * (1.0F - y) + bb * y;
+                        cb = 1.0F - cb * cb * cb * cb;
+                        db = 1.0F - db * db * db * db;
+                        s = s * (1.0F - ab) + bb * ab;
+                        t = t * (1.0F - ab) + cb * ab;
+                        u = u * (1.0F - ab) + db * ab;
                         s = s * 0.96F + 0.03F;
                         t = t * 0.96F + 0.03F;
                         u = u * 0.96F + 0.03F;
@@ -774,11 +788,11 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                             u = 0.0F;
                         }
 
-                        int cb = 255;
-                        int db = (int)(s * 255.0F);
-                        int eb = (int)(t * 255.0F);
-                        int fb = (int)(u * 255.0F);
-                        this.lightMapPixels.setPixelRGBA(j, i, 0xFF000000 | fb << 16 | eb << 8 | db);
+                        int eb = 255;
+                        int fb = (int)(s * 255.0F);
+                        int gb = (int)(t * 255.0F);
+                        int hb = (int)(u * 255.0F);
+                        this.lightMapPixels.setPixelRGBA(j, i, 0xFF000000 | hb << 16 | gb << 8 | fb);
                     }
                 }
 
@@ -1453,32 +1467,24 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             this.fogGreen = (float)vec3d4.y;
             this.fogBlue = (float)vec3d4.z;
         } else if (blockState.getMaterial().m_01921109()) {
-            float q = 0.0F;
-            if (entity instanceof LivingEntity) {
-                q = EnchantmentHelper.getRespirationLevel((LivingEntity)entity) * 0.2F;
-                if (((LivingEntity)entity).hasStatusEffect(StatusEffects.WATER_BREATHING)) {
-                    q = q * 0.3F + 0.6F;
-                }
-            }
-
-            this.fogRed = 0.02F + q;
-            this.fogGreen = 0.02F + q;
-            this.fogBlue = 0.2F + q;
+            this.fogRed = 0.02F;
+            this.fogGreen = 0.02F;
+            this.fogBlue = 0.2F;
         } else if (blockState.getMaterial() == Material.LAVA) {
             this.fogRed = 0.6F;
             this.fogGreen = 0.1F;
             this.fogBlue = 0.0F;
         }
 
-        float r = this.lastFogBrightness + (this.fogBrightness - this.lastFogBrightness) * f;
-        this.fogRed *= r;
-        this.fogGreen *= r;
-        this.fogBlue *= r;
+        float q = this.lastFogBrightness + (this.fogBrightness - this.lastFogBrightness) * f;
+        this.fogRed *= q;
+        this.fogGreen *= q;
+        this.fogBlue *= q;
         double e = (entity.prevY + (entity.y - entity.prevY) * f) * world.dimension.getFogSize();
         if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
-            int s = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
-            if (s < 20) {
-                e *= 1.0F - s / 20.0F;
+            int r = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
+            if (r < 20) {
+                e *= 1.0F - r / 20.0F;
             } else {
                 e = 0.0;
             }
@@ -1496,26 +1502,45 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         }
 
         if (this.skyDarkness > 0.0F) {
-            float t = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * f;
-            this.fogRed = this.fogRed * (1.0F - t) + this.fogRed * 0.7F * t;
-            this.fogGreen = this.fogGreen * (1.0F - t) + this.fogGreen * 0.6F * t;
-            this.fogBlue = this.fogBlue * (1.0F - t) + this.fogBlue * 0.6F * t;
+            float s = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * f;
+            this.fogRed = this.fogRed * (1.0F - s) + this.fogRed * 0.7F * s;
+            this.fogGreen = this.fogGreen * (1.0F - s) + this.fogGreen * 0.6F * s;
+            this.fogBlue = this.fogBlue * (1.0F - s) + this.fogBlue * 0.6F * s;
         }
 
-        if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-            float u = this.getNightVisionScale((LivingEntity)entity, f);
-            float v = 1.0F / this.fogRed;
-            if (v > 1.0F / this.fogGreen) {
-                v = 1.0F / this.fogGreen;
+        if (blockState.getMaterial().m_01921109()) {
+            float t = 0.0F;
+            if (entity instanceof LocalClientPlayerEntity) {
+                LocalClientPlayerEntity localClientPlayerEntity = (LocalClientPlayerEntity)entity;
+                t = localClientPlayerEntity.getUnderwaterVisibility();
             }
 
-            if (v > 1.0F / this.fogBlue) {
-                v = 1.0F / this.fogBlue;
+            float u = 1.0F / this.fogRed;
+            if (u > 1.0F / this.fogGreen) {
+                u = 1.0F / this.fogGreen;
             }
 
-            this.fogRed = this.fogRed * (1.0F - u) + this.fogRed * v * u;
-            this.fogGreen = this.fogGreen * (1.0F - u) + this.fogGreen * v * u;
-            this.fogBlue = this.fogBlue * (1.0F - u) + this.fogBlue * v * u;
+            if (u > 1.0F / this.fogBlue) {
+                u = 1.0F / this.fogBlue;
+            }
+
+            this.fogRed = this.fogRed * (1.0F - t) + this.fogRed * u * t;
+            this.fogGreen = this.fogGreen * (1.0F - t) + this.fogGreen * u * t;
+            this.fogBlue = this.fogBlue * (1.0F - t) + this.fogBlue * u * t;
+        } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.NIGHT_VISION)) {
+            float v = this.getNightVisionScale((LivingEntity)entity, f);
+            float w = 1.0F / this.fogRed;
+            if (w > 1.0F / this.fogGreen) {
+                w = 1.0F / this.fogGreen;
+            }
+
+            if (w > 1.0F / this.fogBlue) {
+                w = 1.0F / this.fogBlue;
+            }
+
+            this.fogRed = this.fogRed * (1.0F - v) + this.fogRed * w * v;
+            this.fogGreen = this.fogGreen * (1.0F - v) + this.fogGreen * w * v;
+            this.fogBlue = this.fogBlue * (1.0F - v) + this.fogBlue * w * v;
         }
 
         GlStateManager.clearColor(this.fogRed, this.fogGreen, this.fogBlue, 0.0F);
@@ -1552,10 +1577,13 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         } else if (blockState.getMaterial().m_01921109()) {
             GlStateManager.fogMode(GlStateManager.FogMode.EXP2);
             if (entity instanceof LivingEntity) {
-                if (((LivingEntity)entity).hasStatusEffect(StatusEffects.WATER_BREATHING)) {
-                    GlStateManager.fogDensity(0.01F);
+                if (entity instanceof LocalClientPlayerEntity) {
+                    LocalClientPlayerEntity localClientPlayerEntity = (LocalClientPlayerEntity)entity;
+                    GlStateManager.fogDensity(
+                        0.05F - localClientPlayerEntity.getUnderwaterVisibility() * localClientPlayerEntity.getUnderwaterVisibility() * 0.03F
+                    );
                 } else {
-                    GlStateManager.fogDensity(0.05F - EnchantmentHelper.getRespirationLevel((LivingEntity)entity) / 75);
+                    GlStateManager.fogDensity(0.05F);
                 }
             } else {
                 GlStateManager.fogDensity(0.1F);

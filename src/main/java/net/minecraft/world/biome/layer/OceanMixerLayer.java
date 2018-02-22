@@ -15,10 +15,6 @@ public enum OceanMixerLayer implements AreaTransformer2, DimensionOffset0Transfo
         int l = area2.get(i, j);
         if (Layers.isOcean(k) && Layers.isOcean(l)) {
             if (k == Layers.DEEP_OCEAN) {
-                if (l == Layers.WARM_OCEAN) {
-                    return Layers.DEEP_WARM_OCEAN;
-                }
-
                 if (l == Layers.LUKEWARM_OCEAN) {
                     return Layers.DEEP_LUKEWARM_OCEAN;
                 }

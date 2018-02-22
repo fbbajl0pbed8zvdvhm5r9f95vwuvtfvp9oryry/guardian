@@ -35,6 +35,7 @@ public final class SavannaBiome extends Biome {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
         this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.precipitation = Biome.Precipitation.NONE;
         this.biomeCategory = Biome.BiomeCategory.SAVANNA;
         this.name = "Savanna";

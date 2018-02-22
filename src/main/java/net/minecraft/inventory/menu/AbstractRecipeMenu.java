@@ -1,5 +1,7 @@
 package net.minecraft.inventory.menu;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.item.StackedContents;
 
@@ -15,5 +17,8 @@ public abstract class AbstractRecipeMenu extends InventoryMenu {
     public abstract int getCraftingWidth();
 
     public abstract int getCraftingHeight();
+
+    @Environment(EnvType.CLIENT)
+    public abstract int getCraftingSlotCount();
 }
 

@@ -114,6 +114,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private boolean autoJumpEnabled = true;
     private int ticksToNextAutojump;
     private boolean falling;
+    private int underwaterVisibilityTicks = 0;
 
     public LocalClientPlayerEntity(
         Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats, ClientRecipeBook clientRecipeBook
@@ -777,6 +778,12 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.knockDownwards();
         }
 
+        if (this.isInWater()) {
+            this.underwaterVisibilityTicks = MathHelper.clamp(this.underwaterVisibilityTicks + 1, 0, 600);
+        } else if (this.underwaterVisibilityTicks > 0) {
+            this.underwaterVisibilityTicks = MathHelper.clamp(this.underwaterVisibilityTicks - 10, 0, 600);
+        }
+
         if (this.abilities.flying && this.isCamera()) {
             if (this.input.sneaking) {
                 this.input.movementSideways = (float)(this.input.movementSideways / 0.3);
@@ -959,6 +966,18 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                 }
             }
         }
+    }
+
+    public float getUnderwaterVisibility() {
+        float f = 600.0F;
+        float g = 100.0F;
+        if (this.underwaterVisibilityTicks >= 600.0F) {
+            return 1.0F;
+        }
+
+        float h = MathHelper.clamp(this.underwaterVisibilityTicks / 100.0F, 0.0F, 1.0F);
+        float i = this.underwaterVisibilityTicks < 100.0F ? 0.0F : MathHelper.clamp((this.underwaterVisibilityTicks - 100.0F) / 500.0F, 0.0F, 1.0F);
+        return h * 0.6F + i * 0.39999998F;
     }
 }
 

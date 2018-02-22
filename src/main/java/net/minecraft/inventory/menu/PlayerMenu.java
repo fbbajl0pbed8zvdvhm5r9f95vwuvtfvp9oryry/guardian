@@ -209,5 +209,11 @@ public class PlayerMenu extends AbstractRecipeMenu {
     public int getCraftingHeight() {
         return this.craftingInventory.getHeight();
     }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getCraftingSlotCount() {
+        return 5;
+    }
 }
 

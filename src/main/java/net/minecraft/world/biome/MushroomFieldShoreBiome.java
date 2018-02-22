@@ -31,6 +31,7 @@ public final class MushroomFieldShoreBiome extends Biome {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
         this.surfaceBlock = Blocks.MYCELIUM.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.biomeCategory = Biome.BiomeCategory.MUSHROOM;
         this.name = "MushroomIslandShore";
         this.depth = 0.0F;

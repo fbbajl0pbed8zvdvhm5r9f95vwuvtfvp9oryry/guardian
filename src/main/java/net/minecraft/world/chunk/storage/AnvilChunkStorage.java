@@ -172,7 +172,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1470);
+            nbtCompound.putInt("DataVersion", 1471);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {

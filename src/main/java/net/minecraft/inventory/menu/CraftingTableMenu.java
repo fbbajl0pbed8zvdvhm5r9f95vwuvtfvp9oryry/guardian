@@ -1,5 +1,7 @@
 package net.minecraft.inventory.menu;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -143,6 +145,12 @@ public class CraftingTableMenu extends AbstractRecipeMenu {
     @Override
     public int getCraftingHeight() {
         return this.inventory.getHeight();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getCraftingSlotCount() {
+        return 10;
     }
 }
 

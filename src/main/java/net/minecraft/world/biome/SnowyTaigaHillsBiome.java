@@ -33,6 +33,7 @@ public final class SnowyTaigaHillsBiome extends Biome {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
         this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.precipitation = Biome.Precipitation.SNOW;
         this.biomeCategory = Biome.BiomeCategory.TAIGA;
         this.name = "Cold Taiga Hills";

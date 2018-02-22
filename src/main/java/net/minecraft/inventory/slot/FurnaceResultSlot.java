@@ -49,7 +49,7 @@ public class FurnaceResultSlot extends InventorySlot {
         itemStack.onResult(this.player.world, this.player, this.removeAmount);
         if (!this.player.world.isClient) {
             int i = this.removeAmount;
-            SmeltingRecipe smeltingRecipe = (SmeltingRecipe)this.player.world.getCraftingManager().findRecipe(this.inventory, this.player.world);
+            SmeltingRecipe smeltingRecipe = (SmeltingRecipe)((RecipeUnlocker)this.inventory).getRecipe();
             float f;
             if (smeltingRecipe != null) {
                 f = smeltingRecipe.getXp();

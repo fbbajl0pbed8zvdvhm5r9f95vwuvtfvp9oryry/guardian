@@ -25,6 +25,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.StackedContents;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
@@ -36,6 +37,7 @@ import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 
 public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInventory, RecipeUnlocker, RecipeInputProvider, Tickable {
     private static final int[] INVENTORY_SLOTS_TOP = new int[]{0};
@@ -338,6 +340,10 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
                 itemStack3.increase(1);
             }
 
+            if (!this.world.isClient) {
+                this.shouldCraftRecipe(this.world, null, recipe);
+            }
+
             if (itemStack.getItem() == Blocks.WET_SPONGE.asItem() && !this.inventory.get(1).isEmpty() && this.inventory.get(1).getItem() == Items.BUCKET) {
                 this.inventory.set(1, new ItemStack(Items.WATER_BUCKET));
             }
@@ -472,6 +478,16 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         for (ItemStack itemStack : this.inventory) {
             stackedContents.addInput(itemStack);
         }
+    }
+
+    @Override
+    public boolean shouldCraftRecipe(World world, ServerPlayerEntity serverPlayerEntity, @Nullable Recipe recipe) {
+        if (recipe == null || !recipe.isSpecial() && world.getGameRules().getBoolean("doLimitedCrafting")) {
+            return false;
+        }
+
+        this.setRecipe(recipe);
+        return true;
     }
 }
 

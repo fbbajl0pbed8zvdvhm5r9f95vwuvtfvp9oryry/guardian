@@ -10,14 +10,24 @@ import net.minecraft.world.chunk.ChunkAccess;
 public class DefaultSurfaceBuilder implements SurfaceBuilder {
     @Override
     public void build(Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, int l, long m) {
-        this.build(random, chunkAccess, biome, i, j, k, d, biome.getSurfaceBlock(), biome.getSubsurfaceBlock(), l);
+        this.build(random, chunkAccess, biome, i, j, k, d, biome.getSurfaceBlock(), biome.getSubsurfaceBlock(), biome.m_28164773(), l);
     }
 
     protected void build(
-        Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l
+        Random random,
+        ChunkAccess chunkAccess,
+        Biome biome,
+        int i,
+        int j,
+        int k,
+        double d,
+        BlockState blockState,
+        BlockState blockState2,
+        BlockState blockState3,
+        int l
     ) {
-        BlockState blockState3 = blockState;
-        BlockState blockState4 = blockState2;
+        BlockState blockState4 = blockState;
+        BlockState blockState5 = blockState2;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         int m = -1;
         int n = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
@@ -32,24 +42,24 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder {
 
         for (int r = k; r >= 0; r--) {
             mutable.set(o, r, p);
-            BlockState blockState5 = chunkAccess.getBlockState(mutable);
-            if (blockState5.isAir()) {
+            BlockState blockState6 = chunkAccess.getBlockState(mutable);
+            if (blockState6.isAir()) {
                 m = -1;
-            } else if (blockState5.getBlock() == Blocks.STONE) {
+            } else if (blockState6.getBlock() == Blocks.STONE) {
                 if (m == -1) {
                     if (n <= 0) {
-                        blockState3 = Blocks.AIR.defaultState();
-                        blockState4 = Blocks.STONE.defaultState();
+                        blockState4 = Blocks.AIR.defaultState();
+                        blockState5 = Blocks.STONE.defaultState();
                     } else if (r >= l - 4 && r <= l + 1) {
-                        blockState3 = blockState;
-                        blockState4 = blockState2;
+                        blockState4 = blockState;
+                        blockState5 = blockState2;
                     }
 
-                    if (r < l && (blockState3 == null || blockState3.isAir())) {
+                    if (r < l && (blockState4 == null || blockState4.isAir())) {
                         if (biome.getTemperature(mutable.set(i, r, j)) < 0.15F) {
-                            blockState3 = Blocks.ICE.defaultState();
+                            blockState4 = Blocks.ICE.defaultState();
                         } else {
-                            blockState3 = Blocks.WATER.defaultState();
+                            blockState4 = Blocks.WATER.defaultState();
                         }
 
                         mutable.set(o, r, p);
@@ -57,20 +67,20 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder {
 
                     m = n;
                     if (r >= l - 1) {
-                        chunkAccess.setBlockState(mutable, blockState3);
-                    } else if (r < l - 7 - n) {
-                        blockState3 = Blocks.AIR.defaultState();
-                        blockState4 = Blocks.STONE.defaultState();
-                        chunkAccess.setBlockState(mutable, Blocks.GRAVEL.defaultState());
-                    } else {
                         chunkAccess.setBlockState(mutable, blockState4);
+                    } else if (r < l - 7 - n) {
+                        blockState4 = Blocks.AIR.defaultState();
+                        blockState5 = Blocks.STONE.defaultState();
+                        chunkAccess.setBlockState(mutable, blockState3);
+                    } else {
+                        chunkAccess.setBlockState(mutable, blockState5);
                     }
                 } else if (m > 0) {
                     m--;
-                    chunkAccess.setBlockState(mutable, blockState4);
-                    if (m == 0 && blockState4.getBlock() == Blocks.SAND && n > 1) {
+                    chunkAccess.setBlockState(mutable, blockState5);
+                    if (m == 0 && blockState5.getBlock() == Blocks.SAND && n > 1) {
                         m = random.nextInt(4) + Math.max(0, r - 63);
-                        blockState4 = blockState4.getBlock() == Blocks.RED_SAND ? Blocks.RED_SANDSTONE.defaultState() : Blocks.SANDSTONE.defaultState();
+                        blockState5 = blockState5.getBlock() == Blocks.RED_SAND ? Blocks.RED_SANDSTONE.defaultState() : Blocks.SANDSTONE.defaultState();
                     }
                 }
             }

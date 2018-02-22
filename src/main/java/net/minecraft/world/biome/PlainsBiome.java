@@ -36,6 +36,7 @@ public final class PlainsBiome extends Biome {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
         this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.biomeCategory = Biome.BiomeCategory.PLAINS;
         this.name = "Plains";
         this.depth = 0.125F;

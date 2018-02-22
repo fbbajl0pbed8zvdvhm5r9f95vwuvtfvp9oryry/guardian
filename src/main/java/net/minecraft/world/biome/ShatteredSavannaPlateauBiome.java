@@ -31,6 +31,7 @@ public final class ShatteredSavannaPlateauBiome extends Biome {
     public ShatteredSavannaPlateauBiome() {
         this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = SHATTERED_SAVANNA_SURFACE_BUILDER;
         this.precipitation = Biome.Precipitation.NONE;
         this.biomeCategory = Biome.BiomeCategory.SAVANNA;

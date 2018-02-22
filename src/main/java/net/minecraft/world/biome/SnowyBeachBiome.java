@@ -29,6 +29,7 @@ public final class SnowyBeachBiome extends Biome {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
         this.surfaceBlock = Blocks.SAND.defaultState();
         this.subsurfaceBlock = Blocks.SAND.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.precipitation = Biome.Precipitation.SNOW;
         this.biomeCategory = Biome.BiomeCategory.BEACH;
         this.name = "Cold Beach";

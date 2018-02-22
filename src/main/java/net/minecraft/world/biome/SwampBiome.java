@@ -34,6 +34,7 @@ public final class SwampBiome extends Biome {
     protected SwampBiome() {
         this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = SWAMP_SURFACE_BUILDER;
         this.biomeCategory = Biome.BiomeCategory.SWAMP;
         this.name = "Swampland";

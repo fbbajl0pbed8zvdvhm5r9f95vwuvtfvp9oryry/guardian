@@ -30,6 +30,7 @@ public final class DesertLakesBiome extends Biome {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
         this.surfaceBlock = Blocks.SAND.defaultState();
         this.subsurfaceBlock = Blocks.SAND.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.precipitation = Biome.Precipitation.NONE;
         this.biomeCategory = Biome.BiomeCategory.DESERT;
         this.name = "Desert M";

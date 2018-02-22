@@ -6,7 +6,7 @@ import net.minecraft.resource.Identifier;
 
 public class BlockTags {
     private static TagCollection<Block> all = new TagCollection<>(identifier -> false, identifier -> null, "", false, "");
-    private static int resetCount;
+    private static int resetCount = -1;
     public static final Tag<Block> WOOL = register("wool");
     public static final Tag<Block> PLANKS = register("planks");
     public static final Tag<Block> STONE_BRICKS = register("stone_bricks");

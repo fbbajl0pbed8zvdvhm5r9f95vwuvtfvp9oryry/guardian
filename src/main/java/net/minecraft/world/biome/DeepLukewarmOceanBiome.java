@@ -31,8 +31,9 @@ import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
 public class DeepLukewarmOceanBiome extends Biome {
     public DeepLukewarmOceanBiome() {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
-        this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.surfaceBlock = Blocks.SAND.defaultState();
+        this.subsurfaceBlock = Blocks.SAND.defaultState();
+        this.f_21034626 = Blocks.SAND.defaultState();
         this.snowy = true;
         this.biomeCategory = Biome.BiomeCategory.OCEAN;
         this.name = "Deep Lukewarm Ocean";
@@ -252,6 +253,8 @@ public class DeepLukewarmOceanBiome extends Biome {
             configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_08660455, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
+        this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.COD, 8, 3, 6));
+        this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.PUFFERFISH, 5, 1, 3));
         this.addSpawnEntry(MobCategory.AMBIENT, new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SPIDER, 100, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE, 95, 4, 4));

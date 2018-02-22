@@ -164,19 +164,19 @@ public abstract class Biome {
     public static final FeatureDecorator<NoneDecoratorConfiguration> SMALL_END_ISLAND_DECORATOR = new SmallEndIslandDecorator();
     public static final FeatureDecorator<NoneDecoratorConfiguration> CHORUS_PLANT_DECORATOR = new ChorusPlantDecorator();
     public static final FeatureDecorator<NoneDecoratorConfiguration> END_GATEWAY_DECORATOR = new EndGatewayDecorator();
+    private static final BlockState DIRT = Blocks.DIRT.defaultState();
+    private static final BlockState GRASS_BLOCK = Blocks.GRASS_BLOCK.defaultState();
+    private static final BlockState PODZOL = Blocks.PODZOL.defaultState();
+    private static final BlockState GRAVEL = Blocks.GRAVEL.defaultState();
+    private static final BlockState STONE = Blocks.STONE.defaultState();
+    private static final BlockState COARSE_DIRT = Blocks.COARSE_DIRT.defaultState();
     public static final SurfaceBuilder DEFAULT_SURFACE_BUILDER = new DefaultSurfaceBuilder();
-    public static final SurfaceBuilder DIRT_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(Blocks.DIRT.defaultState(), Blocks.DIRT.defaultState());
-    public static final SurfaceBuilder GRASS_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(
-        Blocks.GRASS_BLOCK.defaultState(), Blocks.DIRT.defaultState()
-    );
-    public static final SurfaceBuilder STONE_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(Blocks.STONE.defaultState(), Blocks.STONE.defaultState());
-    public static final SurfaceBuilder GRAVEL_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(
-        Blocks.GRAVEL.defaultState(), Blocks.GRAVEL.defaultState()
-    );
-    public static final SurfaceBuilder COARSE_DIRT_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(
-        Blocks.COARSE_DIRT.defaultState(), Blocks.DIRT.defaultState()
-    );
-    public static final SurfaceBuilder PODZOL_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(Blocks.PODZOL.defaultState(), Blocks.DIRT.defaultState());
+    public static final SurfaceBuilder DIRT_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(DIRT, DIRT, GRAVEL);
+    public static final SurfaceBuilder GRASS_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(GRASS_BLOCK, DIRT, GRAVEL);
+    public static final SurfaceBuilder STONE_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(STONE, STONE, GRAVEL);
+    public static final SurfaceBuilder GRAVEL_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(GRAVEL, GRAVEL, GRAVEL);
+    public static final SurfaceBuilder COARSE_DIRT_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(COARSE_DIRT, DIRT, GRAVEL);
+    public static final SurfaceBuilder PODZOL_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(PODZOL, DIRT, GRAVEL);
     public static final SurfaceBuilder MOUNTAIN_SURFACE_BUILDER = new MountainSurfaceBuilder();
     public static final SurfaceBuilder SHATTERED_SAVANNA_SURFACE_BUILDER = new ShatteredSavannaSurfaceBuilder();
     public static final SurfaceBuilder GRAVELLY_MOUNTAIN_SURFACE_BUILDER = new GravellyMountainSurfaceBuilder();
@@ -206,6 +206,7 @@ public abstract class Biome {
     protected SurfaceBuilder surfaceBuilder = DEFAULT_SURFACE_BUILDER;
     protected BlockState surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
     protected BlockState subsurfaceBlock = Blocks.DIRT.defaultState();
+    protected BlockState f_21034626 = Blocks.GRAVEL.defaultState();
     protected Biome.BiomeCategory biomeCategory;
     protected Biome.Precipitation precipitation = Biome.Precipitation.RAIN;
     protected boolean snowy;
@@ -509,6 +510,10 @@ public abstract class Biome {
 
     public final BlockState getSubsurfaceBlock() {
         return this.subsurfaceBlock;
+    }
+
+    public final BlockState m_28164773() {
+        return this.f_21034626;
     }
 
     public final Biome.BiomeCategory getBiomeCategory() {

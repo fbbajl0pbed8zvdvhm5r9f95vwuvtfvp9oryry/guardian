@@ -32,6 +32,7 @@ public final class ErodedBadlandsBiome extends Biome {
     public ErodedBadlandsBiome() {
         this.surfaceBlock = Blocks.RED_SAND.defaultState();
         this.subsurfaceBlock = Blocks.WHITE_TERRACOTTA.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = ERODED_BADLANDS_SURFACE_BUILDER;
         this.precipitation = Biome.Precipitation.NONE;
         this.biomeCategory = Biome.BiomeCategory.BADLANDS;

@@ -33,6 +33,7 @@ public final class ExtremeHillsBiome extends Biome {
     protected ExtremeHillsBiome() {
         this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = MOUNTAIN_SURFACE_BUILDER;
         this.biomeCategory = Biome.BiomeCategory.MOUNTAINS;
         this.name = "Extreme Hills";

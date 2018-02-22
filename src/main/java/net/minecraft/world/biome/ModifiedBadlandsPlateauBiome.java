@@ -32,6 +32,7 @@ public final class ModifiedBadlandsPlateauBiome extends Biome {
     public ModifiedBadlandsPlateauBiome() {
         this.surfaceBlock = Blocks.RED_SAND.defaultState();
         this.subsurfaceBlock = Blocks.WHITE_TERRACOTTA.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = BADLANDS_SURFACE_BUILDER;
         this.precipitation = Biome.Precipitation.NONE;
         this.biomeCategory = Biome.BiomeCategory.BADLANDS;

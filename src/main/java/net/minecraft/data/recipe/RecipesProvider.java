@@ -3323,6 +3323,16 @@ public class RecipesProvider implements DataProvider {
             .m_44859339("wool")
             .m_88974789("has_white_wool", this.m_04657628(Blocks.WHITE_WOOL))
             .m_42333484(consumer);
+        C_23676216.m_31130411(Items.DRIED_KELP, 9)
+            .m_79935164(Blocks.DRIED_KELP_BLOCK)
+            .m_88974789("has_at_least_9_dried_kelp", this.m_87855158(NumberPredicate.min(9.0F), Items.DRIED_KELP))
+            .m_88974789("has_dried_kelp_block", this.m_04657628(Blocks.DRIED_KELP_BLOCK))
+            .m_42333484(consumer);
+        C_23676216.m_70851175(Blocks.DRIED_KELP_BLOCK)
+            .m_84936714(Items.DRIED_KELP, 9)
+            .m_88974789("has_at_least_9_dried_kelp", this.m_87855158(NumberPredicate.min(9.0F), Items.DRIED_KELP))
+            .m_88974789("has_dried_kelp_block", this.m_04657628(Blocks.DRIED_KELP_BLOCK))
+            .m_42333484(consumer);
         C_24015032.m_58159006(RecipeSerializers.DYE_ARMOR).m_49424474(consumer, "armor_dye");
         C_24015032.m_58159006(RecipeSerializers.BANNER_ADD_PATTERN).m_49424474(consumer, "banner_add_pattern");
         C_24015032.m_58159006(RecipeSerializers.BANNER_DUPLICATE).m_49424474(consumer, "banner_duplicate");
@@ -3360,7 +3370,7 @@ public class RecipesProvider implements DataProvider {
         C_23548635.m_99865122(Ingredient.of(Items.COD), Items.COOKED_COD, 0.35F, 200).m_39716207("has_cod", this.m_04657628(Items.COD)).m_10647447(consumer);
         C_23548635.m_99865122(Ingredient.of(Blocks.KELP_PLANT), Items.DRIED_KELP, 0.1F, 200)
             .m_39716207("has_kelp", this.m_04657628(Blocks.KELP_PLANT))
-            .m_10647447(consumer);
+            .m_46466647(consumer, "dried_kelp_from_smelting");
         C_23548635.m_99865122(Ingredient.of(Items.SALMON), Items.COOKED_SALMON, 0.35F, 200)
             .m_39716207("has_salmon", this.m_04657628(Items.SALMON))
             .m_10647447(consumer);

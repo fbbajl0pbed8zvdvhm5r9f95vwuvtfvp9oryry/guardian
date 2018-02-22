@@ -60,6 +60,9 @@ import net.minecraft.entity.living.mob.passive.animal.ZombieHorseEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.entity.living.mob.water.CodEntity;
+import net.minecraft.entity.living.mob.water.PufferfishEntity;
+import net.minecraft.entity.living.mob.water.SalmonEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -104,6 +107,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<BoatEntity> BOAT = register("boat", EntityType.Builder.of(BoatEntity.class, BoatEntity::new));
     public static final EntityType<CaveSpiderEntity> CAVE_SPIDER = register("cave_spider", EntityType.Builder.of(CaveSpiderEntity.class, CaveSpiderEntity::new));
     public static final EntityType<ChickenEntity> CHICKEN = register("chicken", EntityType.Builder.of(ChickenEntity.class, ChickenEntity::new));
+    public static final EntityType<CodEntity> COD = register("cod_mob", EntityType.Builder.of(CodEntity.class, CodEntity::new));
     public static final EntityType<CowEntity> COW = register("cow", EntityType.Builder.of(CowEntity.class, CowEntity::new));
     public static final EntityType<CreeperEntity> CREEPER = register("creeper", EntityType.Builder.of(CreeperEntity.class, CreeperEntity::new));
     public static final EntityType<DonkeyEntity> DONKEY = register("donkey", EntityType.Builder.of(DonkeyEntity.class, DonkeyEntity::new));
@@ -179,12 +183,14 @@ public class EntityType<T extends Entity> {
     public static final EntityType<PaintingEntity> PAINTING = register("painting", EntityType.Builder.of(PaintingEntity.class, PaintingEntity::new));
     public static final EntityType<ParrotEntity> PARROT = register("parrot", EntityType.Builder.of(ParrotEntity.class, ParrotEntity::new));
     public static final EntityType<PigEntity> PIG = register("pig", EntityType.Builder.of(PigEntity.class, PigEntity::new));
+    public static final EntityType<PufferfishEntity> PUFFERFISH = register("puffer_fish", EntityType.Builder.of(PufferfishEntity.class, PufferfishEntity::new));
     public static final EntityType<ZombiePigmanEntity> ZOMBIE_PIGMAN = register(
         "zombie_pigman", EntityType.Builder.of(ZombiePigmanEntity.class, ZombiePigmanEntity::new)
     );
     public static final EntityType<PolarBearEntity> POLAR_BEAR = register("polar_bear", EntityType.Builder.of(PolarBearEntity.class, PolarBearEntity::new));
     public static final EntityType<PrimedTntEntity> TNT = register("tnt", EntityType.Builder.of(PrimedTntEntity.class, PrimedTntEntity::new));
     public static final EntityType<RabbitEntity> RABBIT = register("rabbit", EntityType.Builder.of(RabbitEntity.class, RabbitEntity::new));
+    public static final EntityType<SalmonEntity> SALMON = register("salmon_mob", EntityType.Builder.of(SalmonEntity.class, SalmonEntity::new));
     public static final EntityType<SheepEntity> SHEEP = register("sheep", EntityType.Builder.of(SheepEntity.class, SheepEntity::new));
     public static final EntityType<ShulkerEntity> SHULKER = register("shulker", EntityType.Builder.of(ShulkerEntity.class, ShulkerEntity::new));
     public static final EntityType<ShulkerBulletEntity> SHULKER_BULLET = register(

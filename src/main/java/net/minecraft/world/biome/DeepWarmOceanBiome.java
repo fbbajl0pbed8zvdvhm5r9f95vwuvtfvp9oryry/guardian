@@ -31,8 +31,9 @@ import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
 public class DeepWarmOceanBiome extends Biome {
     public DeepWarmOceanBiome() {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
-        this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.surfaceBlock = Blocks.SAND.defaultState();
+        this.subsurfaceBlock = Blocks.SAND.defaultState();
+        this.f_21034626 = Blocks.SAND.defaultState();
         this.snowy = true;
         this.biomeCategory = Biome.BiomeCategory.OCEAN;
         this.name = "Warm Deep Ocean";

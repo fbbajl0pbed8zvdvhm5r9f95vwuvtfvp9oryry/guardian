@@ -93,6 +93,9 @@ public class Items {
     public static final Item DARK_OAK_BOAT;
     public static final Item LEATHER;
     public static final Item MILK_BUCKET;
+    public static final Item PUFFERFISH_BUCKET;
+    public static final Item SALMON_BUCKET;
+    public static final Item COD_BUCKET;
     public static final Item BRICK;
     public static final Item CLAY_BALL;
     public static final Item PAPER;
@@ -184,6 +187,7 @@ public class Items {
     public static final Item BLAZE_SPAWN_EGG;
     public static final Item CAVE_SPIDER_SPAWN_EGG;
     public static final Item CHICKEN_SPAWN_EGG;
+    public static final Item COD_SPAWN_EGG;
     public static final Item COW_SPAWN_EGG;
     public static final Item CREEPER_SPAWN_EGG;
     public static final Item DONKEY_SPAWN_EGG;
@@ -204,7 +208,9 @@ public class Items {
     public static final Item PIG_SPAWN_EGG;
     public static final Item PHANTOM_SPAWN_EGG;
     public static final Item POLAR_BEAR_SPAWN_EGG;
+    public static final Item PUFFERFISH_SPAWN_EGG;
     public static final Item RABBIT_SPAWN_EGG;
+    public static final Item SALMON_SPAWN_EGG;
     public static final Item SHEEP_SPAWN_EGG;
     public static final Item SHULKER_SPAWN_EGG;
     public static final Item SILVERFISH_SPAWN_EGG;
@@ -409,6 +415,9 @@ public class Items {
         DARK_OAK_BOAT = getOrThrow("dark_oak_boat");
         LEATHER = getOrThrow("leather");
         MILK_BUCKET = getOrThrow("milk_bucket");
+        PUFFERFISH_BUCKET = getOrThrow("pufferfish_bucket");
+        SALMON_BUCKET = getOrThrow("salmon_bucket");
+        COD_BUCKET = getOrThrow("cod_bucket");
         BRICK = getOrThrow("brick");
         CLAY_BALL = getOrThrow("clay_ball");
         PAPER = getOrThrow("paper");
@@ -500,6 +509,7 @@ public class Items {
         BLAZE_SPAWN_EGG = getOrThrow("blaze_spawn_egg");
         CAVE_SPIDER_SPAWN_EGG = getOrThrow("cave_spider_spawn_egg");
         CHICKEN_SPAWN_EGG = getOrThrow("chicken_spawn_egg");
+        COD_SPAWN_EGG = getOrThrow("cod_mob_spawn_egg");
         COW_SPAWN_EGG = getOrThrow("cow_spawn_egg");
         CREEPER_SPAWN_EGG = getOrThrow("creeper_spawn_egg");
         DONKEY_SPAWN_EGG = getOrThrow("donkey_spawn_egg");
@@ -520,7 +530,9 @@ public class Items {
         PIG_SPAWN_EGG = getOrThrow("pig_spawn_egg");
         PHANTOM_SPAWN_EGG = getOrThrow("phantom_spawn_egg");
         POLAR_BEAR_SPAWN_EGG = getOrThrow("polar_bear_spawn_egg");
+        PUFFERFISH_SPAWN_EGG = getOrThrow("puffer_fish_spawn_egg");
         RABBIT_SPAWN_EGG = getOrThrow("rabbit_spawn_egg");
+        SALMON_SPAWN_EGG = getOrThrow("salmon_mob_spawn_egg");
         SHEEP_SPAWN_EGG = getOrThrow("sheep_spawn_egg");
         SHULKER_SPAWN_EGG = getOrThrow("shulker_spawn_egg");
         SILVERFISH_SPAWN_EGG = getOrThrow("silverfish_spawn_egg");

@@ -48,6 +48,7 @@ public class C_11045438 extends DataFix {
         f_52148011.put("minecraft:mooshroom", "mooshroom_spawn_egg");
         f_52148011.put("minecraft:mule", "mule_spawn_egg");
         f_52148011.put("minecraft:ocelot", "ocelot_spawn_egg");
+        f_52148011.put("minecraft:puffer_fish", "puffer_fish_spawn_egg");
         f_52148011.put("minecraft:parrot", "parrot_spawn_egg");
         f_52148011.put("minecraft:pig", "pig_spawn_egg");
         f_52148011.put("minecraft:polar_bear", "polar_bear_spawn_egg");

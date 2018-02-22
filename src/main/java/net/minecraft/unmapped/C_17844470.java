@@ -52,7 +52,9 @@ public class C_17844470 extends RecipeBookGui {
     @Override
     public void clickSlot(@Nullable InventorySlot inventorySlot) {
         super.clickSlot(inventorySlot);
-        this.f_21494517 = null;
+        if (inventorySlot != null && inventorySlot.index < this.menu.getCraftingSlotCount()) {
+            this.f_21494517 = null;
+        }
     }
 
     @Override

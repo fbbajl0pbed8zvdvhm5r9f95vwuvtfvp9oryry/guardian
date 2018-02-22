@@ -37,6 +37,7 @@ public final class DarkForestBiome extends Biome {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
         this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
         this.subsurfaceBlock = Blocks.DIRT.defaultState();
+        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.biomeCategory = Biome.BiomeCategory.FOREST;
         this.name = "Roofed Forest";
         this.depth = 0.1F;
