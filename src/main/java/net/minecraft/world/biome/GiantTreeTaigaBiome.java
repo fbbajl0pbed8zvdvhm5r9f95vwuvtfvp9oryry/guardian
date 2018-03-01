@@ -31,10 +31,8 @@ import net.minecraft.world.gen.structure.StrongholdConfiguration;
 
 public final class GiantTreeTaigaBiome extends Biome {
     public GiantTreeTaigaBiome() {
-        this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
-        this.subsurfaceBlock = Blocks.DIRT.defaultState();
-        this.f_1427991 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = GIANT_TREE_TAIGA_SURFACE_BUILDER;
+        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
         this.biomeCategory = Biome.BiomeCategory.TAIGA;
         this.name = "Mega Taiga";
         this.depth = 0.2F;

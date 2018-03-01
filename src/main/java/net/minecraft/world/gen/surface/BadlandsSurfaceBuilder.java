@@ -10,7 +10,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 
-public class BadlandsSurfaceBuilder implements SurfaceBuilder {
+public class BadlandsSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfiguration> {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultState();
     private static final BlockState ORANGE_TERRACOTTA = Blocks.ORANGE_TERRACOTTA.defaultState();
     private static final BlockState HARDENED_CLAY = Blocks.HARDENED_CLAY.defaultState();
@@ -25,7 +25,18 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder {
     protected PerlinSimplexNoise clayBandsOffsetNoise;
 
     @Override
-    public void build(Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, int l, long m) {
+    public void build(
+        Random random,
+        ChunkAccess chunkAccess,
+        Biome biome,
+        int i,
+        int j,
+        int k,
+        double d,
+        int l,
+        long m,
+        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+    ) {
         if (this.clayBands == null || this.seed != m) {
             this.generateBands(m);
         }
@@ -40,23 +51,18 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder {
         int n = i & 15;
         int o = j & 15;
         BlockState blockState = WHITE_TERRACOTTA;
-        BlockState blockState2 = biome.getSubsurfaceBlock();
+        BlockState blockState2 = biome.getSurfaceBuilderConfig().getUnderMaterial();
         int p = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
         int q = -1;
         boolean bl2 = false;
         int r = 0;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
+        this.placeBedrock(random, chunkAccess, mutable, n, o);
 
-        for (int s = 5; s >= 0; s--) {
-            if (s <= random.nextInt(5)) {
-                chunkAccess.setBlockState(mutable.set(n, s, o), Blocks.BEDROCK.defaultState());
-            }
-        }
-
-        for (int t = k; t >= 0; t--) {
+        for (int s = k; s >= 0; s--) {
             if (r < 15) {
-                mutable.set(n, t, o);
+                mutable.set(n, s, o);
                 BlockState blockState3 = chunkAccess.getBlockState(mutable);
                 if (blockState3.isAir()) {
                     q = -1;
@@ -66,28 +72,28 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder {
                         if (p <= 0) {
                             blockState = Blocks.AIR.defaultState();
                             blockState2 = Blocks.STONE.defaultState();
-                        } else if (t >= l - 4 && t <= l + 1) {
+                        } else if (s >= l - 4 && s <= l + 1) {
                             blockState = WHITE_TERRACOTTA;
-                            blockState2 = biome.getSubsurfaceBlock();
+                            blockState2 = biome.getSurfaceBuilderConfig().getUnderMaterial();
                         }
 
-                        if (t < l && (blockState == null || blockState.isAir())) {
+                        if (s < l && (blockState == null || blockState.isAir())) {
                             blockState = Blocks.WATER.defaultState();
                         }
 
-                        q = p + Math.max(0, t - l);
-                        if (t >= l - 1) {
-                            if (t <= l + 3 + p) {
-                                chunkAccess.setBlockState(mutable, biome.getSurfaceBlock());
+                        q = p + Math.max(0, s - l);
+                        if (s >= l - 1) {
+                            if (s <= l + 3 + p) {
+                                chunkAccess.setBlockState(mutable, biome.getSurfaceBuilderConfig().getTopMaterial());
                                 bl2 = true;
                             } else {
                                 BlockState blockState4;
-                                if (t < 64 || t > 127) {
+                                if (s < 64 || s > 127) {
                                     blockState4 = ORANGE_TERRACOTTA;
                                 } else if (bl) {
                                     blockState4 = HARDENED_CLAY;
                                 } else {
-                                    blockState4 = this.getBand(i, t, j);
+                                    blockState4 = this.getBand(i, s, j);
                                 }
 
                                 chunkAccess.setBlockState(mutable, blockState4);
@@ -119,7 +125,7 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder {
                         if (bl2) {
                             chunkAccess.setBlockState(mutable, ORANGE_TERRACOTTA);
                         } else {
-                            chunkAccess.setBlockState(mutable, this.getBand(i, t, j));
+                            chunkAccess.setBlockState(mutable, this.getBand(i, s, j));
                         }
                     }
 

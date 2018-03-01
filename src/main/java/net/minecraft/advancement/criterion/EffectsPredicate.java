@@ -2,6 +2,7 @@ package net.minecraft.advancement.criterion;
 
 import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import java.util.Collections;
@@ -21,6 +22,15 @@ public class EffectsPredicate {
 
     public EffectsPredicate(Map<StatusEffect, EffectsPredicate.EffectPredicate> map) {
         this.effects = map;
+    }
+
+    public static EffectsPredicate effects() {
+        return new EffectsPredicate(Maps.newHashMap());
+    }
+
+    public EffectsPredicate and(StatusEffect statusEffect) {
+        this.effects.put(statusEffect, new EffectsPredicate.EffectPredicate());
+        return this;
     }
 
     public boolean matches(Entity entity) {
@@ -74,6 +84,20 @@ public class EffectsPredicate {
         }
     }
 
+    public JsonElement toJson() {
+        if (this == ANY) {
+            return JsonNull.INSTANCE;
+        }
+
+        JsonObject jsonObject = new JsonObject();
+
+        for (Entry<StatusEffect, EffectsPredicate.EffectPredicate> entry : this.effects.entrySet()) {
+            jsonObject.add(StatusEffect.REGISTRY.getKey(entry.getKey()).toString(), entry.getValue().toJson());
+        }
+
+        return jsonObject;
+    }
+
     public static class EffectPredicate {
         private final NumberPredicate amplifier;
         private final NumberPredicate duration;
@@ -89,6 +113,10 @@ public class EffectsPredicate {
             this.visible = boolean_2;
         }
 
+        public EffectPredicate() {
+            this(NumberPredicate.ANY, NumberPredicate.ANY, null, null);
+        }
+
         public boolean matches(@Nullable StatusEffectInstance statusEffectInstance) {
             if (statusEffectInstance == null) {
                 return false;
@@ -101,6 +129,15 @@ public class EffectsPredicate {
                     ? false
                     : this.visible == null || this.visible == statusEffectInstance.hasParticles();
             }
+        }
+
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("amplifier", this.amplifier.toJson());
+            jsonObject.add("duration", this.duration.toJson());
+            jsonObject.addProperty("ambient", this.ambient);
+            jsonObject.addProperty("visible", this.visible);
+            return jsonObject;
         }
 
         public static EffectsPredicate.EffectPredicate fromJson(JsonObject jsonObject) {

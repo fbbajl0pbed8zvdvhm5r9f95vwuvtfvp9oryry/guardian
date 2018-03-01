@@ -14,14 +14,16 @@ final class SimpleIndexMerger extends AbstractDoubleList implements IndexMerger 
         int i = 0;
         int j = 0;
         double d = Double.NaN;
-        int k = doubleList.size() + doubleList2.size();
-        this.valueIndices = new DoubleArrayList(k);
-        this.minValues = new IntArrayList(k);
-        this.maxValues = new IntArrayList(k);
+        int k = doubleList.size();
+        int l = doubleList2.size();
+        int m = k + l;
+        this.valueIndices = new DoubleArrayList(m);
+        this.minValues = new IntArrayList(m);
+        this.maxValues = new IntArrayList(m);
 
         while (true) {
-            boolean bl3 = i < doubleList.size();
-            boolean bl4 = j < doubleList2.size();
+            boolean bl3 = i < k;
+            boolean bl4 = j < l;
             if (!bl3 && !bl4) {
                 return;
             }

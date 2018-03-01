@@ -29,10 +29,8 @@ import net.minecraft.world.gen.structure.StrongholdConfiguration;
 
 public final class ShatteredSavannaPlateauBiome extends Biome {
     public ShatteredSavannaPlateauBiome() {
-        this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
-        this.subsurfaceBlock = Blocks.DIRT.defaultState();
-        this.f_1427991 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = SHATTERED_SAVANNA_SURFACE_BUILDER;
+        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
         this.precipitation = Biome.Precipitation.NONE;
         this.biomeCategory = Biome.BiomeCategory.SAVANNA;
         this.name = "Savanna Plateau M";

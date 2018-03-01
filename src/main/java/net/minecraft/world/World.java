@@ -976,17 +976,25 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                                 }
 
                                 if (!voxelShape7.isEmpty()) {
-                                    VoxelShape voxelShape8 = voxelShape7.move(o, q, p);
-                                    if (VoxelShapes.overlap(voxelShape, voxelShape8, BooleanOp.AND)
-                                        && !VoxelShapes.overlap(voxelShape2, voxelShape8, BooleanOp.AND)) {
+                                    if (voxelShape7 == VoxelShapes.block()) {
                                         if (bl) {
-                                            return VoxelShapes.block();
-                                        }
-
-                                        if (voxelShape7 == VoxelShapes.block()) {
-                                            voxelSet.set(o - i, q - k, p - m, true, true);
+                                            VoxelShape voxelShape8 = voxelShape7.move(o, q, p);
+                                            if (!VoxelShapes.overlap(voxelShape2, voxelShape8, BooleanOp.AND)
+                                                && VoxelShapes.overlap(voxelShape, voxelShape8, BooleanOp.AND)) {
+                                                return VoxelShapes.block();
+                                            }
                                         } else {
-                                            voxelShape5 = VoxelShapes.joinUnoptimized(voxelShape5, voxelShape8, BooleanOp.OR);
+                                            voxelSet.set(o - i, q - k, p - m, true, true);
+                                        }
+                                    } else {
+                                        VoxelShape voxelShape9 = voxelShape7.move(o, q, p);
+                                        if (!VoxelShapes.overlap(voxelShape2, voxelShape9, BooleanOp.AND)
+                                            && VoxelShapes.overlap(voxelShape, voxelShape9, BooleanOp.AND)) {
+                                            if (bl) {
+                                                return VoxelShapes.block();
+                                            }
+
+                                            voxelShape5 = VoxelShapes.joinUnoptimized(voxelShape5, voxelShape9, BooleanOp.OR);
                                         }
                                     }
                                 }
@@ -1008,8 +1016,8 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         }
 
         voxelShape3 = voxelShape3.optimize();
-        VoxelShape voxelShape9 = new IntVoxelShape(voxelSet, i, k, m);
-        return VoxelShapes.joinUnoptimized(voxelShape3, voxelShape9, BooleanOp.OR);
+        VoxelShape voxelShape10 = new IntVoxelShape(voxelSet, i, k, m);
+        return VoxelShapes.joinUnoptimized(voxelShape3, voxelShape10, BooleanOp.OR);
     }
 
     public VoxelShape m_4715811(@Nullable Entity entity, Box box, double d, double e, double f) {

@@ -35,13 +35,13 @@ public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfig
         o += (random.nextInt(k - l) + random.nextInt(k - l)) / 2;
         p += (random.nextInt(k - l) + random.nextInt(k - l)) / 2;
         if (i == o && j == p) {
-            for (Biome biome : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 8, j * 16 + 8, 16)) {
+            for (Biome biome : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, j * 16 + 9, 16)) {
                 if (!chunkGenerator.canGenerateStructure(biome, Feature.OCEAN_MONUMENT)) {
                     return false;
                 }
             }
 
-            for (Biome biome2 : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 8, j * 16 + 8, 29)) {
+            for (Biome biome2 : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, j * 16 + 9, 29)) {
                 if (!biome2.isCold()) {
                     return false;
                 }

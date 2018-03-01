@@ -32,6 +32,8 @@ import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
 import net.minecraft.world.gen.structure.OceanMonumentStructure;
+import net.minecraft.world.gen.structure.OceanRuinConfiguration;
+import net.minecraft.world.gen.structure.OceanRuinStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
 import net.minecraft.world.gen.structure.StrongholdStructure;
 import net.minecraft.world.gen.structure.StructureFeature;
@@ -51,6 +53,7 @@ public abstract class Feature<C extends Configuration> {
     public static final StructureFeature<WitchHutConfiguration> WITCH_HUT = new WithHutStructure();
     public static final StructureFeature<StrongholdConfiguration> STRONGHOLD = new StrongholdStructure();
     public static final StructureFeature<OceanMonumentConfiguration> OCEAN_MONUMENT = new OceanMonumentStructure();
+    public static final StructureFeature<OceanRuinConfiguration> OCEAN_RUIN = new OceanRuinStructure();
     public static final StructureFeature<FortressConfiguration> FORTRESS = new FortressStructure();
     public static final StructureFeature<EndCityConfiguration> END_CITY = new EndCityStructure();
     public static final AbstractTreeFeature<FeatureConfiguration> LARGE_OAK_TREE = new LargeOakTreeFeature(false);
@@ -162,6 +165,7 @@ public abstract class Feature<C extends Configuration> {
         STRUCTURES.put("Swamp_Hut", WITCH_HUT);
         STRUCTURES.put("Stronghold", STRONGHOLD);
         STRUCTURES.put("Monument", OCEAN_MONUMENT);
+        STRUCTURES.put("Ocean_Ruin", OCEAN_RUIN);
         STRUCTURES.put("Fortress", FORTRESS);
         STRUCTURES.put("EndCity", END_CITY);
     }

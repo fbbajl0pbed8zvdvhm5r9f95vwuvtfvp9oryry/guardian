@@ -13,7 +13,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.MathHelper;
 
-public class EnchantingTableBlockEntity extends BlockEntity implements Tickable, MenuProvider {
+public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvider, Tickable {
     public int ticks;
     public float pageAngle;
     public float lastPageAngle;

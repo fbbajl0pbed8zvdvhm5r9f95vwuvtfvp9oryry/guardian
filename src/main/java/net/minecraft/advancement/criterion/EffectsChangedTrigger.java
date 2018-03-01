@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -68,8 +69,19 @@ public class EffectsChangedTrigger implements CriterionTrigger<EffectsChangedTri
             this.effects = effectsPredicate;
         }
 
+        public static EffectsChangedTrigger.Instance hasEffects(EffectsPredicate effectsPredicate) {
+            return new EffectsChangedTrigger.Instance(effectsPredicate);
+        }
+
         public boolean run(ServerPlayerEntity serverPlayerEntity) {
             return this.effects.matches(serverPlayerEntity);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("effects", this.effects.toJson());
+            return jsonObject;
         }
     }
 

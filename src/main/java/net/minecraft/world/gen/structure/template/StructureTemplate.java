@@ -273,7 +273,7 @@ public class StructureTemplate {
         }
     }
 
-    private static BlockPos transform(BlockPos blockPos, BlockMirror blockMirror, BlockRotation blockRotation) {
+    public static BlockPos transform(BlockPos blockPos, BlockMirror blockMirror, BlockRotation blockRotation) {
         int i = blockPos.getX();
         int j = blockPos.getY();
         int k = blockPos.getZ();
@@ -434,7 +434,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList2);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1471);
+        nbtCompound.putInt("DataVersion", 1472);
         return nbtCompound;
     }
 

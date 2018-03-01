@@ -88,6 +88,7 @@ public class StructureRegistry {
         registerStart(FortressStructure.Start.class, "Fortress");
         registerStart(StrongholdStructure.Start.class, "Stronghold");
         registerStart(JungleTempleStructure.Start.class, "Jungle_Pyramid");
+        registerStart(OceanRuinStructure.Start.class, "Ocean_Ruin");
         registerStart(DesertTempleStructure.Start.class, "Desert_Pyramid");
         registerStart(IglooStructure.Start.class, "Igloo");
         registerStart(WithHutStructure.Start.class, "Swamp_Hut");
@@ -99,6 +100,7 @@ public class StructureRegistry {
         FortressPieces.register();
         StrongholdPieces.register();
         JungleTemplePiece.register();
+        OceanRuinPieces.register();
         IglooPiece.register();
         SwapHutPiece.register();
         DesertTemplePiece.register();

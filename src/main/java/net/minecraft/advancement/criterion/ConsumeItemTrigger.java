@@ -4,11 +4,13 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.advancement.PlayerAdvancements;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -68,8 +70,25 @@ public class ConsumeItemTrigger implements CriterionTrigger<ConsumeItemTrigger.I
             this.item = itemPredicate;
         }
 
+        public static ConsumeItemTrigger.Instance usedItem() {
+            return new ConsumeItemTrigger.Instance(ItemPredicate.ANY);
+        }
+
+        public static ConsumeItemTrigger.Instance usedItem(ItemLike itemLike) {
+            return new ConsumeItemTrigger.Instance(
+                new ItemPredicate(null, itemLike.asItem(), NumberPredicate.ANY, NumberPredicate.ANY, new EnchantmentPredicate[0], null, NbtPredicate.ANY)
+            );
+        }
+
         public boolean run(ItemStack itemStack) {
             return this.item.matches(itemStack);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("item", this.item.toJson());
+            return jsonObject;
         }
     }
 

@@ -104,6 +104,8 @@ import net.minecraft.world.gen.structure.MansionConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
+import net.minecraft.world.gen.structure.OceanRuinConfiguration;
+import net.minecraft.world.gen.structure.OceanRuinStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
 import net.minecraft.world.gen.structure.StructureFeature;
 import net.minecraft.world.gen.structure.VillageConfiguration;
@@ -164,37 +166,42 @@ public abstract class Biome {
     public static final FeatureDecorator<NoneDecoratorConfiguration> SMALL_END_ISLAND_DECORATOR = new SmallEndIslandDecorator();
     public static final FeatureDecorator<NoneDecoratorConfiguration> CHORUS_PLANT_DECORATOR = new ChorusPlantDecorator();
     public static final FeatureDecorator<NoneDecoratorConfiguration> END_GATEWAY_DECORATOR = new EndGatewayDecorator();
-    private static final BlockState DIRT = Blocks.DIRT.defaultState();
-    private static final BlockState GRASS_BLOCK = Blocks.GRASS_BLOCK.defaultState();
-    private static final BlockState PODZOL = Blocks.PODZOL.defaultState();
-    private static final BlockState GRAVEL = Blocks.GRAVEL.defaultState();
-    private static final BlockState STONE = Blocks.STONE.defaultState();
-    private static final BlockState COARSE_DIRT = Blocks.COARSE_DIRT.defaultState();
-    public static final SurfaceBuilder DEFAULT_SURFACE_BUILDER = new DefaultSurfaceBuilder();
-    public static final SurfaceBuilder DIRT_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(DIRT, DIRT, GRAVEL);
-    public static final SurfaceBuilder GRASS_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(GRASS_BLOCK, DIRT, GRAVEL);
-    public static final SurfaceBuilder STONE_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(STONE, STONE, GRAVEL);
-    public static final SurfaceBuilder GRAVEL_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(GRAVEL, GRAVEL, GRAVEL);
-    public static final SurfaceBuilder COARSE_DIRT_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(COARSE_DIRT, DIRT, GRAVEL);
-    public static final SurfaceBuilder PODZOL_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(PODZOL, DIRT, GRAVEL);
-    public static final SurfaceBuilder MOUNTAIN_SURFACE_BUILDER = new MountainSurfaceBuilder();
-    public static final SurfaceBuilder SHATTERED_SAVANNA_SURFACE_BUILDER = new ShatteredSavannaSurfaceBuilder();
-    public static final SurfaceBuilder GRAVELLY_MOUNTAIN_SURFACE_BUILDER = new GravellyMountainSurfaceBuilder();
-    public static final SurfaceBuilder GIANT_TREE_TAIGA_SURFACE_BUILDER = new GiantTreeTaigaSurfaceBuilder();
-    public static final SurfaceBuilder SWAMP_SURFACE_BUILDER = new SwampSurfaceBuilder();
-    public static final SurfaceBuilder BADLANDS_SURFACE_BUILDER = new BadlandsSurfaceBuilder();
-    public static final SurfaceBuilder WOODED_BADLANDS_SURFACE_BUILDER = new WoodedBadlandsSurfaceBuilder();
-    public static final SurfaceBuilder ERODED_BADLANDS_SURFACE_BUILDER = new ErodedBadlandsSurfaceBuilder();
-    public static final SurfaceBuilder NOPE_SURFACE_BUILDER = new NopeSurfaceBuilder();
+    protected static final BlockState DIRT = Blocks.DIRT.defaultState();
+    protected static final BlockState GRASS_BLOCK = Blocks.GRASS_BLOCK.defaultState();
+    protected static final BlockState PODZOL = Blocks.PODZOL.defaultState();
+    protected static final BlockState GRAVEL = Blocks.GRAVEL.defaultState();
+    protected static final BlockState STONE = Blocks.STONE.defaultState();
+    protected static final BlockState COARSE_DIRT = Blocks.COARSE_DIRT.defaultState();
+    protected static final BlockState SAND = Blocks.SAND.defaultState();
+    protected static final BlockState RED_SAND = Blocks.RED_SAND.defaultState();
+    protected static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultState();
+    protected static final BlockState MYCELIUM = Blocks.MYCELIUM.defaultState();
+    public static final SurfaceBuilderConfiguration DIRT_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(DIRT, DIRT, GRAVEL);
+    public static final SurfaceBuilderConfiguration GRASS_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(GRASS_BLOCK, DIRT, GRAVEL);
+    public static final SurfaceBuilderConfiguration STONE_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(STONE, STONE, GRAVEL);
+    public static final SurfaceBuilderConfiguration GRAVEL_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(GRAVEL, GRAVEL, GRAVEL);
+    public static final SurfaceBuilderConfiguration COARSE_DIRT_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(COARSE_DIRT, DIRT, GRAVEL);
+    public static final SurfaceBuilderConfiguration PODZOL_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(PODZOL, DIRT, GRAVEL);
+    public static final SurfaceBuilderConfiguration SAND_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(SAND, SAND, SAND);
+    public static final SurfaceBuilderConfiguration OCEAN_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(GRASS_BLOCK, DIRT, SAND);
+    public static final SurfaceBuilderConfiguration DESERT_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(SAND, SAND, GRAVEL);
+    public static final SurfaceBuilderConfiguration BADLANDS_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(RED_SAND, WHITE_TERRACOTTA, GRAVEL);
+    public static final SurfaceBuilderConfiguration MYCELIUM_SURFACE_BUILDER_CONFIG = new SurfaceBuilderConfiguration(MYCELIUM, DIRT, GRAVEL);
+    public static final SurfaceBuilder<SurfaceBuilderConfiguration> DEFAULT_SURFACE_BUILDER = new DefaultSurfaceBuilder();
+    public static final SurfaceBuilder<SurfaceBuilderConfiguration> MOUNTAIN_SURFACE_BUILDER = new MountainSurfaceBuilder();
+    public static final SurfaceBuilder<SurfaceBuilderConfiguration> SHATTERED_SAVANNA_SURFACE_BUILDER = new ShatteredSavannaSurfaceBuilder();
+    public static final SurfaceBuilder<SurfaceBuilderConfiguration> GRAVELLY_MOUNTAIN_SURFACE_BUILDER = new GravellyMountainSurfaceBuilder();
+    public static final SurfaceBuilder<SurfaceBuilderConfiguration> GIANT_TREE_TAIGA_SURFACE_BUILDER = new GiantTreeTaigaSurfaceBuilder();
+    public static final SurfaceBuilder<SurfaceBuilderConfiguration> SWAMP_SURFACE_BUILDER = new SwampSurfaceBuilder();
+    public static final SurfaceBuilder<SurfaceBuilderConfiguration> BADLANDS_SURFACE_BUILDER = new BadlandsSurfaceBuilder();
+    public static final SurfaceBuilder<SurfaceBuilderConfiguration> WOODED_BADLANDS_SURFACE_BUILDER = new WoodedBadlandsSurfaceBuilder();
+    public static final SurfaceBuilder<SurfaceBuilderConfiguration> ERODED_BADLANDS_SURFACE_BUILDER = new ErodedBadlandsSurfaceBuilder();
+    public static final SurfaceBuilder<SurfaceBuilderConfiguration> NOPE_SURFACE_BUILDER = new NopeSurfaceBuilder();
     public static final Set<Biome> EXPLORABLE = Sets.newHashSet();
     public static final Id2ObjectBiMap<Biome> MUTATED_BIOMES = new Id2ObjectBiMap<>();
     protected static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(1234L), 1);
     public static final PerlinSimplexNoise FOLIAGE_NOISE = new PerlinSimplexNoise(new Random(2345L), 1);
     public static final IdRegistry<Identifier, Biome> REGISTRY = new IdRegistry<>();
-    protected final Map<GenerationStep.Carving, List<ConfiguredWorldCarver<?>>> carvers = Maps.newHashMap();
-    protected final Map<GenerationStep.Decoration, List<ConfiguredFeature<?, ?>>> features = Maps.newHashMap();
-    protected final List<FlowerConfiguration<?>> flowers = Lists.newArrayList();
-    protected final Map<StructureFeature<?>, Configuration> structureConfigs = Maps.newHashMap();
     protected String name;
     protected float depth;
     protected float scale;
@@ -204,12 +211,14 @@ public abstract class Biome {
     @Nullable
     protected String parent;
     protected SurfaceBuilder surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-    protected BlockState surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
-    protected BlockState subsurfaceBlock = Blocks.DIRT.defaultState();
-    protected BlockState f_1427991 = Blocks.GRAVEL.defaultState();
+    protected SurfaceBuilderConfiguration surfaceBuilderConfig = DIRT_SURFACE_BUILDER_CONFIG;
     protected Biome.BiomeCategory biomeCategory;
     protected Biome.Precipitation precipitation = Biome.Precipitation.RAIN;
     protected boolean snowy;
+    protected final Map<GenerationStep.Carving, List<ConfiguredWorldCarver<?>>> carvers = Maps.newHashMap();
+    protected final Map<GenerationStep.Decoration, List<ConfiguredFeature<?, ?>>> features = Maps.newHashMap();
+    protected final List<FlowerConfiguration<?>> flowers = Lists.newArrayList();
+    protected final Map<StructureFeature<?>, Configuration> structureConfigs = Maps.newHashMap();
     private final Map<MobCategory, List<Biome.SpawnEntry>> spawnEntries = Maps.newHashMap();
 
     public static int getId(Biome biome) {
@@ -290,6 +299,12 @@ public abstract class Biome {
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
             configureFeature(Feature.MANSION, new MansionConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(
+                Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F), NOPE_DECORATOR, DecoratorConfiguration.NONE
+            )
         );
     }
 
@@ -437,7 +452,7 @@ public abstract class Biome {
     }
 
     public void buildSurfaces(Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, int l, long m) {
-        this.surfaceBuilder.build(random, chunkAccess, this, i, j, k, d, l, m);
+        this.surfaceBuilder.build(random, chunkAccess, this, i, j, k, d, l, m, this.surfaceBuilderConfig);
     }
 
     @Environment(EnvType.CLIENT)
@@ -504,20 +519,12 @@ public abstract class Biome {
         return this.waterFogColor;
     }
 
-    public final BlockState getSurfaceBlock() {
-        return this.surfaceBlock;
-    }
-
-    public final BlockState getSubsurfaceBlock() {
-        return this.subsurfaceBlock;
-    }
-
-    public final BlockState m_5936381() {
-        return this.f_1427991;
-    }
-
     public final Biome.BiomeCategory getBiomeCategory() {
         return this.biomeCategory;
+    }
+
+    public final SurfaceBuilderConfiguration getSurfaceBuilderConfig() {
+        return this.surfaceBuilderConfig;
     }
 
     public static void init() {

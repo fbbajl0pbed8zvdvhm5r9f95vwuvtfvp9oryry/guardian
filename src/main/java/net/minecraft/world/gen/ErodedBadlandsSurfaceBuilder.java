@@ -9,6 +9,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 import net.minecraft.world.gen.surface.BadlandsSurfaceBuilder;
+import net.minecraft.world.gen.surface.SurfaceBuilderConfiguration;
 
 public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultState();
@@ -16,7 +17,18 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     private static final BlockState HARDENED_CLAY = Blocks.HARDENED_CLAY.defaultState();
 
     @Override
-    public void build(Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, int l, long m) {
+    public void build(
+        Random random,
+        ChunkAccess chunkAccess,
+        Biome biome,
+        int i,
+        int j,
+        int k,
+        double d,
+        int l,
+        long m,
+        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+    ) {
         if (this.clayBands == null || this.seed != m) {
             this.generateBands(m);
         }
@@ -47,22 +59,17 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         int q = i & 15;
         int r = j & 15;
         BlockState blockState = WHITE_TERRACOTTA;
-        BlockState blockState2 = biome.getSubsurfaceBlock();
+        BlockState blockState2 = biome.getSurfaceBuilderConfig().getUnderMaterial();
         int s = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
         int t = -1;
         boolean bl2 = false;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
+        this.placeBedrock(random, chunkAccess, mutable, q, r);
 
-        for (int u = 5; u >= 0; u--) {
-            if (u <= random.nextInt(5)) {
-                chunkAccess.setBlockState(mutable.set(q, u, r), Blocks.BEDROCK.defaultState());
-            }
-        }
-
-        for (int v = Math.max(k, (int)e + 1); v >= 0; v--) {
-            mutable.set(q, v, r);
-            if (chunkAccess.getBlockState(mutable).isAir() && v < (int)e) {
+        for (int u = Math.max(k, (int)e + 1); u >= 0; u--) {
+            mutable.set(q, u, r);
+            if (chunkAccess.getBlockState(mutable).isAir() && u < (int)e) {
                 chunkAccess.setBlockState(mutable, Blocks.STONE.defaultState());
             }
 
@@ -75,30 +82,30 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                     if (s <= 0) {
                         blockState = Blocks.AIR.defaultState();
                         blockState2 = Blocks.STONE.defaultState();
-                    } else if (v >= l - 4 && v <= l + 1) {
+                    } else if (u >= l - 4 && u <= l + 1) {
                         blockState = WHITE_TERRACOTTA;
-                        blockState2 = biome.getSubsurfaceBlock();
+                        blockState2 = biome.getSurfaceBuilderConfig().getUnderMaterial();
                     }
 
-                    if (v < l && (blockState == null || blockState.isAir())) {
+                    if (u < l && (blockState == null || blockState.isAir())) {
                         blockState = Blocks.WATER.defaultState();
                     }
 
-                    t = s + Math.max(0, v - l);
-                    if (v >= l - 1) {
-                        if (v > l + 3 + s) {
+                    t = s + Math.max(0, u - l);
+                    if (u >= l - 1) {
+                        if (u > l + 3 + s) {
                             BlockState blockState4;
-                            if (v < 64 || v > 127) {
+                            if (u < 64 || u > 127) {
                                 blockState4 = ORANGE_TERRACOTTA;
                             } else if (bl) {
                                 blockState4 = HARDENED_CLAY;
                             } else {
-                                blockState4 = this.getBand(i, v, j);
+                                blockState4 = this.getBand(i, u, j);
                             }
 
                             chunkAccess.setBlockState(mutable, blockState4);
                         } else {
-                            chunkAccess.setBlockState(mutable, biome.getSurfaceBlock());
+                            chunkAccess.setBlockState(mutable, biome.getSurfaceBuilderConfig().getTopMaterial());
                             bl2 = true;
                         }
                     } else {
@@ -128,7 +135,7 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
                     if (bl2) {
                         chunkAccess.setBlockState(mutable, ORANGE_TERRACOTTA);
                     } else {
-                        chunkAccess.setBlockState(mutable, this.getBand(i, v, j));
+                        chunkAccess.setBlockState(mutable, this.getBand(i, u, j));
                     }
                 }
             }

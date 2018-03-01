@@ -495,9 +495,9 @@ public class RecipesProvider implements DataProvider {
             .m_9416427(" # ")
             .m_9422627("has_brown_mushroom", this.m_6256906(Blocks.BROWN_MUSHROOM))
             .m_9422627("has_red_mushroom", this.m_6256906(Blocks.RED_MUSHROOM))
+            .m_9422627("has_mushroom_stew", this.m_6256906(Items.MUSHROOM_STEW))
             .m_5257642(consumer);
-        Item item2 = Items.WHEAT;
-        C_3944992.m_5320595(Items.BREAD).m_4915488('#', Items.WHEAT).m_9416427("###").m_9422627("has_wheat", this.m_6256906(item2)).m_5257642(consumer);
+        C_3944992.m_5320595(Items.BREAD).m_4915488('#', Items.WHEAT).m_9416427("###").m_9422627("has_wheat", this.m_6256906(Items.WHEAT)).m_5257642(consumer);
         C_3944992.m_5320595(Blocks.BREWING_STAND)
             .m_4915488('B', Items.BLAZE_ROD)
             .m_4915488('#', Blocks.COBBLESTONE)
@@ -2043,8 +2043,8 @@ public class RecipesProvider implements DataProvider {
             .m_6921980(Items.BONE_MEAL)
             .m_9804888("magenta_dye")
             .m_6387205("has_lapis", this.m_6256906(Items.LAPIS_LAZULI))
+            .m_6387205("has_rose_red", this.m_6256906(Items.ROSE_RED))
             .m_6387205("has_bonemeal", this.m_6256906(Items.BONE_MEAL))
-            .m_6387205("has_black_dye", this.m_6256906(Items.INK_SAC))
             .m_7023631(consumer, "magenta_dye_from_lapis_ink_bonemeal");
         C_7652794.m_3561562(Items.MAGENTA_DYE, 3)
             .m_6921980(Items.LAPIS_LAZULI)
@@ -2151,7 +2151,10 @@ public class RecipesProvider implements DataProvider {
             .m_6921980(Blocks.BROWN_MUSHROOM)
             .m_6921980(Blocks.RED_MUSHROOM)
             .m_6921980(Items.BOWL)
+            .m_6387205("has_mushroom_stew", this.m_6256906(Items.MUSHROOM_STEW))
             .m_6387205("has_bowl", this.m_6256906(Items.BOWL))
+            .m_6387205("has_brown_mushroom", this.m_6256906(Blocks.BROWN_MUSHROOM))
+            .m_6387205("has_red_mushroom", this.m_6256906(Blocks.RED_MUSHROOM))
             .m_8609558(consumer);
         C_3944992.m_5320595(Blocks.NETHER_BRICKS)
             .m_4915488('N', Items.NETHER_BRICK)

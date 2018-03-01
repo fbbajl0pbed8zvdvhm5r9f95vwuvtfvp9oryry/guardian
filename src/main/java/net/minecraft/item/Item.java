@@ -732,6 +732,12 @@ public class Item implements ItemLike {
         register(Blocks.RED_CONCRETE_POWDER, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.BLACK_CONCRETE_POWDER, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.TURTLE_EGG, CreativeModeTab.MISC);
+        register(Blocks.f_5821773, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.TUBE_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.BRAIN_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.BUBBLE_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.FIRE_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.HORN_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
         register(new DoubleBlockItem(Blocks.IRON_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.WOODEN_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.SPRUCE_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));

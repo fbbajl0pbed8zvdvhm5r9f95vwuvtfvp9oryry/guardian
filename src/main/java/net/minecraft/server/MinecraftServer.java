@@ -477,7 +477,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w08b", 362));
+                this.status.setVersion(new ServerStatus.Version("18w09a", 363));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -845,7 +845,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
     }
 
     public String getGameVersion() {
-        return "18w08b";
+        return "18w09a";
     }
 
     public int getPlayerCount() {

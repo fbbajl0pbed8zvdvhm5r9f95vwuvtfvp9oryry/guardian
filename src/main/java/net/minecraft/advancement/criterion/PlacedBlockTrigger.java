@@ -23,6 +23,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 
 public class PlacedBlockTrigger implements CriterionTrigger<PlacedBlockTrigger.Instance> {
@@ -129,6 +130,10 @@ public class PlacedBlockTrigger implements CriterionTrigger<PlacedBlockTrigger.I
             this.item = itemPredicate;
         }
 
+        public static PlacedBlockTrigger.Instance placedBlock(Block block) {
+            return new PlacedBlockTrigger.Instance(block, null, LocationPredicate.ANY, ItemPredicate.ANY);
+        }
+
         public boolean run(BlockState blockState, BlockPos blockPos, ServerWorld serverWorld, ItemStack itemStack) {
             if (this.block != null && blockState.getBlock() != this.block) {
                 return false;
@@ -143,6 +148,28 @@ public class PlacedBlockTrigger implements CriterionTrigger<PlacedBlockTrigger.I
             }
 
             return !this.location.matches(serverWorld, blockPos.getX(), blockPos.getY(), blockPos.getZ()) ? false : this.item.matches(itemStack);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            if (this.block != null) {
+                jsonObject.addProperty("block", Block.REGISTRY.getKey(this.block).toString());
+            }
+
+            if (this.properties != null) {
+                JsonObject jsonObject2 = new JsonObject();
+
+                for (Entry<Property<?>, Object> entry : this.properties.entrySet()) {
+                    jsonObject2.addProperty(entry.getKey().getName(), Utils.getValueName(entry.getKey(), entry.getValue()));
+                }
+
+                jsonObject.add("state", jsonObject2);
+            }
+
+            jsonObject.add("location", this.location.toJson());
+            jsonObject.add("item", this.item.toJson());
+            return jsonObject;
         }
     }
 

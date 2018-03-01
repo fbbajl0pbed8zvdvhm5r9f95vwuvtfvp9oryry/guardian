@@ -1742,6 +1742,12 @@ public class Block implements ItemLike {
         register(
             "turtle_egg", new TurtleEggBlock(Block.Properties.of(Material.EGG, MapColor.LIGHT_GRAY).strength(0.5F).sounds(BlockSounds.METAL).ticksRandomly())
         );
+        register("dead_coral", new Block(Block.Properties.of(Material.STONE, MapColor.GRAY).strength(1.5F, 6.0F)));
+        register("blue_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.BLUE).strength(1.5F, 6.0F)));
+        register("pink_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.PINK).strength(1.5F, 6.0F)));
+        register("purple_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.PURPLE).strength(1.5F, 6.0F)));
+        register("red_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.RED).strength(1.5F, 6.0F)));
+        register("yellow_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.YELLOW).strength(1.5F, 6.0F)));
         register("void_air", new AirBlock(Block.Properties.of(Material.AIR).noCollision()));
         register("cave_air", new AirBlock(Block.Properties.of(Material.AIR).noCollision()));
         register("bubble_column", new BubbleColumnBlock(Block.Properties.of(Material.BUBBLE_COLUMN).noCollision()));

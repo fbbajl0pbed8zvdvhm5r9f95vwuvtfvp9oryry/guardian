@@ -1,7 +1,10 @@
 package net.minecraft.block.entity;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,6 +28,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.StackedContents;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
@@ -49,7 +53,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
     private int cookTime;
     private int totalCookTime;
     private Text customName;
-    private Recipe recipe;
+    private Map<Identifier, Integer> usedRecipes = Maps.newHashMap();
 
     private static void setFuelTime(Map<Item, Integer> map, Tag<Item> tag, int i) {
         for (Item item : tag.values()) {
@@ -122,17 +126,6 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
 
     public FurnaceBlockEntity() {
         super(BlockEntityType.FURNACE);
-    }
-
-    @Override
-    public void setRecipe(@Nullable Recipe recipe) {
-        this.recipe = recipe;
-    }
-
-    @Nullable
-    @Override
-    public Recipe getRecipe() {
-        return this.recipe;
     }
 
     @Override
@@ -215,6 +208,14 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         this.cookTime = nbtCompound.getShort("CookTime");
         this.totalCookTime = nbtCompound.getShort("CookTimeTotal");
         this.totalFuelTime = getFuelTime(this.inventory.get(1));
+        int i = nbtCompound.getShort("RecipesUsedSize");
+
+        for (int j = 0; j < i; j++) {
+            Identifier identifier = new Identifier(nbtCompound.getString("RecipeLocation" + j));
+            int k = nbtCompound.getInt("RecipeAmount" + j);
+            this.usedRecipes.put(identifier, k);
+        }
+
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
@@ -227,6 +228,15 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
         nbtCompound.putShort("CookTime", (short)this.cookTime);
         nbtCompound.putShort("CookTimeTotal", (short)this.totalCookTime);
         InventoryHelper.toNbt(nbtCompound, this.inventory);
+        nbtCompound.putShort("RecipesUsedSize", (short)this.usedRecipes.size());
+        int i = 0;
+
+        for (Entry<Identifier, Integer> entry : this.usedRecipes.entrySet()) {
+            nbtCompound.putString("RecipeLocation" + i, entry.getKey().toString());
+            nbtCompound.putInt("RecipeAmount" + i, entry.getValue());
+            i++;
+        }
+
         if (this.customName != null) {
             nbtCompound.putString("CustomName", Text.Serializer.toJson(this.customName));
         }
@@ -481,13 +491,50 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
     }
 
     @Override
+    public void setRecipe(Recipe recipe) {
+        if (this.usedRecipes.containsKey(recipe.getId())) {
+            this.usedRecipes.put(recipe.getId(), this.usedRecipes.get(recipe.getId()) + 1);
+        } else {
+            this.usedRecipes.put(recipe.getId(), 1);
+        }
+    }
+
+    @Nullable
+    @Override
+    public Recipe getRecipe() {
+        return null;
+    }
+
+    public Map<Identifier, Integer> getUsedRecipes() {
+        return this.usedRecipes;
+    }
+
+    @Override
     public boolean shouldCraftRecipe(World world, ServerPlayerEntity serverPlayerEntity, @Nullable Recipe recipe) {
-        if (recipe == null || !recipe.isSpecial() && world.getGameRules().getBoolean("doLimitedCrafting")) {
+        if (recipe != null) {
+            this.setRecipe(recipe);
+            return true;
+        } else {
             return false;
         }
+    }
 
-        this.setRecipe(recipe);
-        return true;
+    @Override
+    public void unlockLastRecipe(PlayerEntity playerEntity) {
+        if (!this.world.getGameRules().getBoolean("doLimitedCrafting")) {
+            List<Recipe> list = Lists.newArrayList();
+
+            for (Identifier identifier : this.usedRecipes.keySet()) {
+                Recipe recipe = playerEntity.world.getCraftingManager().getRecipe(identifier);
+                if (recipe != null) {
+                    list.add(recipe);
+                }
+            }
+
+            playerEntity.unlockRecipes(list);
+        }
+
+        this.usedRecipes.clear();
     }
 }
 

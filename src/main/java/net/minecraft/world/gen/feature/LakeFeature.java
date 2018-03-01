@@ -99,7 +99,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
                         BlockPos blockPos2 = blockPos.add(y, ab - 1, z);
                         if (Block.isDirt(worldAccess.getBlockState(blockPos2).getBlock()) && worldAccess.getLight(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
                             Biome biome = worldAccess.getBiome(blockPos2);
-                            if (biome.getSurfaceBlock().getBlock() == Blocks.MYCELIUM) {
+                            if (biome.getSurfaceBuilderConfig().getTopMaterial().getBlock() == Blocks.MYCELIUM) {
                                 worldAccess.setBlockState(blockPos2, Blocks.MYCELIUM.defaultState(), 2);
                             } else {
                                 worldAccess.setBlockState(blockPos2, Blocks.GRASS_BLOCK.defaultState(), 2);

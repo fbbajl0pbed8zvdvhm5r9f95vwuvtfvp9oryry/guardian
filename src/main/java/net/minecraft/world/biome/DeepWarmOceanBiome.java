@@ -27,13 +27,13 @@ import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguratio
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
+import net.minecraft.world.gen.structure.OceanRuinConfiguration;
+import net.minecraft.world.gen.structure.OceanRuinStructure;
 
 public class DeepWarmOceanBiome extends Biome {
     public DeepWarmOceanBiome() {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBlock = Blocks.SAND.defaultState();
-        this.subsurfaceBlock = Blocks.SAND.defaultState();
-        this.f_1427991 = Blocks.SAND.defaultState();
+        this.surfaceBuilderConfig = SAND_SURFACE_BUILDER_CONFIG;
         this.snowy = true;
         this.biomeCategory = Biome.BiomeCategory.OCEAN;
         this.name = "Warm Deep Ocean";
@@ -42,6 +42,7 @@ public class DeepWarmOceanBiome extends Biome {
         this.temperature = 0.5F;
         this.downfall = 0.5F;
         this.waterFogColor = 16777215;
+        this.addStructure(Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.WARM, 0.3F, 0.9F));
         this.addStructure(Feature.OCEAN_MONUMENT, new OceanMonumentConfiguration());
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.06666667F)));

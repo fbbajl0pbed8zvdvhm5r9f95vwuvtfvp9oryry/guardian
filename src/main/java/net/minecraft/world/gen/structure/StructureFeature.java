@@ -46,8 +46,8 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         int i = this.getLookupRange();
         int j = blockPos.getX() >> 4;
         int k = blockPos.getZ() >> 4;
-        int l = (j << 4) + 8;
-        int m = (k << 4) + 8;
+        int l = j << 4;
+        int m = k << 4;
         long n = ChunkPos.toLong(j, k);
         boolean bl = false;
 
@@ -121,7 +121,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
                             long q = ChunkPos.toLong(o, p);
                             StructureStart structureStart = this.getStructureFromReference(world, chunkGenerator, worldGenRandom, q);
                             if (structureStart != INVALID) {
-                                return new BlockPos((structureStart.getChunkX() << 4) + 8, 0, (structureStart.getChunkZ() << 4) + 8);
+                                return new BlockPos(structureStart.getChunkX() << 4, 0, structureStart.getChunkZ() << 4);
                             }
 
                             if (k == 0) {

@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -15,6 +16,7 @@ public class WaterCurrentDownParticle extends Particle {
         super(world, d, e, f, 0.0, 0.0, 0.0);
         this.setTextureCoordinates(32);
         this.lifetime = (int)(Math.random() * 60.0) + 30;
+        this.hasPhysics = false;
         this.velocityX = 0.0;
         this.velocityY = -0.05;
         this.velocityZ = 0.0;
@@ -34,6 +36,10 @@ public class WaterCurrentDownParticle extends Particle {
         this.velocityX *= 0.07;
         this.velocityZ *= 0.07;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
+        if (!this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getMaterial().m_2730625()) {
+            this.remove();
+        }
+
         if (this.age++ >= this.lifetime || this.onGround) {
             this.remove();
         }

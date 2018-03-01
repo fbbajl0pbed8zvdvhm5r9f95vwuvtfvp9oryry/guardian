@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -73,8 +74,20 @@ public class VillagerTradeTrigger implements CriterionTrigger<VillagerTradeTrigg
             this.result = itemPredicate;
         }
 
+        public static VillagerTradeTrigger.Instance tradedWithVillager() {
+            return new VillagerTradeTrigger.Instance(EntityPredicate.ANY, ItemPredicate.ANY);
+        }
+
         public boolean run(ServerPlayerEntity serverPlayerEntity, VillagerEntity villagerEntity, ItemStack itemStack) {
             return !this.villager.matches(serverPlayerEntity, villagerEntity) ? false : this.result.matches(itemStack);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("item", this.result.toJson());
+            jsonObject.add("villager", this.villager.toJson());
+            return jsonObject;
         }
     }
 

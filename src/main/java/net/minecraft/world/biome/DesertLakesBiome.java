@@ -28,9 +28,7 @@ import net.minecraft.world.gen.structure.StrongholdConfiguration;
 public final class DesertLakesBiome extends Biome {
     public DesertLakesBiome() {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBlock = Blocks.SAND.defaultState();
-        this.subsurfaceBlock = Blocks.SAND.defaultState();
-        this.f_1427991 = Blocks.GRAVEL.defaultState();
+        this.surfaceBuilderConfig = DESERT_SURFACE_BUILDER_CONFIG;
         this.precipitation = Biome.Precipitation.NONE;
         this.biomeCategory = Biome.BiomeCategory.DESERT;
         this.name = "Desert M";

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -76,12 +77,25 @@ public class NetherTravelTrigger implements CriterionTrigger<NetherTravelTrigger
             this.distance = distancePredicate;
         }
 
+        public static NetherTravelTrigger.Instance travelledThroughNether(DistancePredicate distancePredicate) {
+            return new NetherTravelTrigger.Instance(LocationPredicate.ANY, LocationPredicate.ANY, distancePredicate);
+        }
+
         public boolean run(ServerWorld serverWorld, Vec3d vec3d, double d, double e, double f) {
             if (!this.start.matches(serverWorld, vec3d.x, vec3d.y, vec3d.z)) {
                 return false;
             } else {
                 return !this.end.matches(serverWorld, d, e, f) ? false : this.distance.matches(vec3d.x, vec3d.y, vec3d.z, d, e, f);
             }
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("entered", this.start.toJson());
+            jsonObject.add("exited", this.end.toJson());
+            jsonObject.add("distance", this.distance.toJson());
+            return jsonObject;
         }
     }
 

@@ -27,9 +27,7 @@ import net.minecraft.world.gen.structure.MineshaftStructure;
 public final class BeachBiome extends Biome {
     public BeachBiome() {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBlock = Blocks.SAND.defaultState();
-        this.subsurfaceBlock = Blocks.SAND.defaultState();
-        this.f_1427991 = Blocks.GRAVEL.defaultState();
+        this.surfaceBuilderConfig = DESERT_SURFACE_BUILDER_CONFIG;
         this.biomeCategory = Biome.BiomeCategory.BEACH;
         this.name = "Beach";
         this.depth = 0.0F;

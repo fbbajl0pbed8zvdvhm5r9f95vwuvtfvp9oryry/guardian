@@ -1,6 +1,7 @@
 package net.minecraft.advancement.criterion;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import javax.annotation.Nullable;
 import net.minecraft.entity.damage.DamageSource;
@@ -8,7 +9,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.JsonUtils;
 
 public class DamageSourcePredicate {
-    public static final DamageSourcePredicate ANY = new DamageSourcePredicate();
+    public static final DamageSourcePredicate ANY = DamageSourcePredicate.Instance.damageType().build();
     private final Boolean projectile;
     private final Boolean explosion;
     private final Boolean bypassesArmor;
@@ -18,18 +19,6 @@ public class DamageSourcePredicate {
     private final Boolean magic;
     private final EntityPredicate direct;
     private final EntityPredicate source;
-
-    public DamageSourcePredicate() {
-        this.projectile = null;
-        this.explosion = null;
-        this.bypassesArmor = null;
-        this.bypassesInvulnerability = null;
-        this.bypassesMagic = null;
-        this.fire = null;
-        this.magic = null;
-        this.direct = EntityPredicate.ANY;
-        this.source = EntityPredicate.ANY;
-    }
 
     public DamageSourcePredicate(
         @Nullable Boolean boolean_,
@@ -98,6 +87,70 @@ public class DamageSourcePredicate {
     @Nullable
     private static Boolean parseOption(JsonObject jsonObject, String string) {
         return jsonObject.has(string) ? JsonUtils.getBoolean(jsonObject, string) : null;
+    }
+
+    public JsonElement toJson() {
+        if (this == ANY) {
+            return JsonNull.INSTANCE;
+        }
+
+        JsonObject jsonObject = new JsonObject();
+        this.addOption(jsonObject, "is_projectile", this.projectile);
+        this.addOption(jsonObject, "is_explosion", this.explosion);
+        this.addOption(jsonObject, "bypasses_armor", this.bypassesArmor);
+        this.addOption(jsonObject, "bypasses_invulnerability", this.bypassesInvulnerability);
+        this.addOption(jsonObject, "bypasses_magic", this.bypassesMagic);
+        this.addOption(jsonObject, "is_fire", this.fire);
+        this.addOption(jsonObject, "is_magic", this.magic);
+        jsonObject.add("direct_entity", this.direct.toJson());
+        jsonObject.add("source_entity", this.source.toJson());
+        return jsonObject;
+    }
+
+    private void addOption(JsonObject jsonObject, String string, @Nullable Boolean boolean_) {
+        if (boolean_ != null) {
+            jsonObject.addProperty(string, boolean_);
+        }
+    }
+
+    public static class Instance {
+        private Boolean projectile;
+        private Boolean explosion;
+        private Boolean bypassesArmor;
+        private Boolean bypassesInvulnerability;
+        private Boolean bypassesMagic;
+        private Boolean fire;
+        private Boolean magic;
+        private EntityPredicate directEntity = EntityPredicate.ANY;
+        private EntityPredicate sourceEntity = EntityPredicate.ANY;
+
+        public static DamageSourcePredicate.Instance damageType() {
+            return new DamageSourcePredicate.Instance();
+        }
+
+        public DamageSourcePredicate.Instance projectile(Boolean boolean_) {
+            this.projectile = boolean_;
+            return this;
+        }
+
+        public DamageSourcePredicate.Instance direct(EntityPredicate.Builder builder) {
+            this.directEntity = builder.build();
+            return this;
+        }
+
+        public DamageSourcePredicate build() {
+            return new DamageSourcePredicate(
+                this.projectile,
+                this.explosion,
+                this.bypassesArmor,
+                this.bypassesInvulnerability,
+                this.bypassesMagic,
+                this.fire,
+                this.magic,
+                this.directEntity,
+                this.sourceEntity
+            );
+        }
     }
 }
 

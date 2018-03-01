@@ -1,6 +1,7 @@
 package net.minecraft.advancement.criterion;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import javax.annotation.Nullable;
 import net.minecraft.util.JsonUtils;
@@ -30,6 +31,14 @@ public class DistancePredicate {
         this.absolute = numberPredicate5;
     }
 
+    public static DistancePredicate horizontal(NumberPredicate numberPredicate) {
+        return new DistancePredicate(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, numberPredicate, NumberPredicate.ANY);
+    }
+
+    public static DistancePredicate vertical(NumberPredicate numberPredicate) {
+        return new DistancePredicate(NumberPredicate.ANY, numberPredicate, NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY);
+    }
+
     public boolean matches(double d, double e, double f, double g, double h, double i) {
         float j = (float)(d - g);
         float k = (float)(e - h);
@@ -53,6 +62,20 @@ public class DistancePredicate {
         } else {
             return ANY;
         }
+    }
+
+    public JsonElement toJson() {
+        if (this == ANY) {
+            return JsonNull.INSTANCE;
+        }
+
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.add("x", this.x.toJson());
+        jsonObject.add("y", this.y.toJson());
+        jsonObject.add("z", this.z.toJson());
+        jsonObject.add("horizontal", this.horizontal.toJson());
+        jsonObject.add("absolute", this.absolute.toJson());
+        return jsonObject;
     }
 }
 

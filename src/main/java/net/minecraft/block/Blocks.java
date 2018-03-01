@@ -556,6 +556,12 @@ public class Blocks {
     public static final Block TURTLE_EGG;
     public static final Block VOID_AIR;
     public static final Block CAVE_AIR;
+    public static final Block f_5821773;
+    public static final Block TUBE_CORAL_BLOCK;
+    public static final Block BRAIN_CORAL_BLOCK;
+    public static final Block BUBBLE_CORAL_BLOCK;
+    public static final Block FIRE_CORAL_BLOCK;
+    public static final Block HORN_CORAL_BLOCK;
     public static final Block STRUCTURE_BLOCK;
 
     private static Block getOrThrow(String string) {
@@ -1122,6 +1128,12 @@ public class Blocks {
         TURTLE_EGG = getOrThrow("turtle_egg");
         VOID_AIR = getOrThrow("void_air");
         CAVE_AIR = getOrThrow("cave_air");
+        f_5821773 = getOrThrow("dead_coral");
+        TUBE_CORAL_BLOCK = getOrThrow("blue_coral");
+        BRAIN_CORAL_BLOCK = getOrThrow("pink_coral");
+        BUBBLE_CORAL_BLOCK = getOrThrow("purple_coral");
+        FIRE_CORAL_BLOCK = getOrThrow("red_coral");
+        HORN_CORAL_BLOCK = getOrThrow("yellow_coral");
         STRUCTURE_BLOCK = getOrThrow("structure_block");
         ALL.clear();
     }

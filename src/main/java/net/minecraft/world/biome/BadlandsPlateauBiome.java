@@ -30,10 +30,8 @@ import net.minecraft.world.gen.structure.StrongholdConfiguration;
 
 public final class BadlandsPlateauBiome extends Biome {
     public BadlandsPlateauBiome() {
-        this.surfaceBlock = Blocks.RED_SAND.defaultState();
-        this.subsurfaceBlock = Blocks.WHITE_TERRACOTTA.defaultState();
-        this.f_1427991 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = BADLANDS_SURFACE_BUILDER;
+        this.surfaceBuilderConfig = BADLANDS_SURFACE_BUILDER_CONFIG;
         this.precipitation = Biome.Precipitation.NONE;
         this.biomeCategory = Biome.BiomeCategory.BADLANDS;
         this.name = "Mesa Plateau";

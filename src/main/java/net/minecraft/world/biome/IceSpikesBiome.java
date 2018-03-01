@@ -26,13 +26,12 @@ import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguratio
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
+import net.minecraft.world.gen.surface.SurfaceBuilderConfiguration;
 
 public final class IceSpikesBiome extends Biome {
     public IceSpikesBiome() {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBlock = Blocks.SNOW.defaultState();
-        this.subsurfaceBlock = Blocks.DIRT.defaultState();
-        this.f_1427991 = Blocks.GRAVEL.defaultState();
+        this.surfaceBuilderConfig = new SurfaceBuilderConfiguration(Blocks.SNOW.defaultState(), Blocks.DIRT.defaultState(), Blocks.GRAVEL.defaultState());
         this.precipitation = Biome.Precipitation.SNOW;
         this.biomeCategory = Biome.BiomeCategory.ICY;
         this.name = "Ice Plains Spikes";

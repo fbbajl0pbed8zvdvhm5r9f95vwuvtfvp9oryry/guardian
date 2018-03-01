@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -75,12 +76,25 @@ public class ItemDurabilityChangedTrigger implements CriterionTrigger<ItemDurabi
             this.delta = numberPredicate2;
         }
 
+        public static ItemDurabilityChangedTrigger.Instance changedDurability(ItemPredicate itemPredicate, NumberPredicate numberPredicate) {
+            return new ItemDurabilityChangedTrigger.Instance(itemPredicate, numberPredicate, NumberPredicate.ANY);
+        }
+
         public boolean run(ItemStack itemStack, int i) {
             if (!this.item.matches(itemStack)) {
                 return false;
             } else {
                 return !this.durability.matches(itemStack.getMaxDamage() - i) ? false : this.delta.matches(itemStack.getDamage() - i);
             }
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("item", this.item.toJson());
+            jsonObject.add("durability", this.durability.toJson());
+            jsonObject.add("delta", this.delta.toJson());
+            return jsonObject;
         }
     }
 

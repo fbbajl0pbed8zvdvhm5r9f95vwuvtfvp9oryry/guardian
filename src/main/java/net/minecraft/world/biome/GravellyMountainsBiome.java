@@ -31,10 +31,8 @@ import net.minecraft.world.gen.structure.StrongholdConfiguration;
 
 public final class GravellyMountainsBiome extends Biome {
     protected GravellyMountainsBiome() {
-        this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
-        this.subsurfaceBlock = Blocks.DIRT.defaultState();
-        this.f_1427991 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = GRAVELLY_MOUNTAIN_SURFACE_BUILDER;
+        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
         this.biomeCategory = Biome.BiomeCategory.MOUNTAINS;
         this.name = "Extreme Hills M";
         this.depth = 1.0F;

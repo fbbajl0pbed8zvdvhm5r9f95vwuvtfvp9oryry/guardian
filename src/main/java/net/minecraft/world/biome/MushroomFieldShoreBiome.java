@@ -29,9 +29,7 @@ import net.minecraft.world.gen.structure.StrongholdConfiguration;
 public final class MushroomFieldShoreBiome extends Biome {
     public MushroomFieldShoreBiome() {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBlock = Blocks.MYCELIUM.defaultState();
-        this.subsurfaceBlock = Blocks.DIRT.defaultState();
-        this.f_1427991 = Blocks.GRAVEL.defaultState();
+        this.surfaceBuilderConfig = MYCELIUM_SURFACE_BUILDER_CONFIG;
         this.biomeCategory = Biome.BiomeCategory.MUSHROOM;
         this.name = "MushroomIslandShore";
         this.depth = 0.0F;
