@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -72,10 +73,22 @@ public class LevitationTrigger implements CriterionTrigger<LevitationTrigger.Ins
             this.duration = numberPredicate;
         }
 
+        public static LevitationTrigger.Instance levitated(DistancePredicate distancePredicate) {
+            return new LevitationTrigger.Instance(distancePredicate, NumberPredicate.ANY);
+        }
+
         public boolean run(ServerPlayerEntity serverPlayerEntity, Vec3d vec3d, int i) {
             return !this.distance.matches(vec3d.x, vec3d.y, vec3d.z, serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z)
                 ? false
                 : this.duration.matches(i);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("distance", this.distance.toJson());
+            jsonObject.add("duration", this.duration.toJson());
+            return jsonObject;
         }
     }
 

@@ -27,13 +27,13 @@ import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
+import net.minecraft.world.gen.structure.OceanRuinConfiguration;
+import net.minecraft.world.gen.structure.OceanRuinStructure;
 
 public class ColdOceanBiome extends Biome {
     public ColdOceanBiome() {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
-        this.subsurfaceBlock = Blocks.DIRT.defaultState();
-        this.f_21034626 = Blocks.GRAVEL.defaultState();
+        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
         this.snowy = true;
         this.biomeCategory = Biome.BiomeCategory.OCEAN;
         this.name = "Cold Ocean";
@@ -43,6 +43,7 @@ public class ColdOceanBiome extends Biome {
         this.downfall = 0.5F;
         this.waterFogColor = 16777215;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
+        this.addStructure(Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
         this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(UNDERWATER_RAVINE, new ProbabilityFeatureConfiguration(0.02F)));

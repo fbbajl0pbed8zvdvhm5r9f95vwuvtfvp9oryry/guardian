@@ -31,10 +31,8 @@ import net.minecraft.world.gen.structure.StrongholdConfiguration;
 
 public final class WoodedMountainsBiome extends Biome {
     protected WoodedMountainsBiome() {
-        this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
-        this.subsurfaceBlock = Blocks.DIRT.defaultState();
-        this.f_21034626 = Blocks.GRAVEL.defaultState();
-        this.surfaceBuilder = GRASS_SURFACE_BUILDER_CONFIG;
+        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
+        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
         this.biomeCategory = Biome.BiomeCategory.MOUNTAINS;
         this.name = "Extreme Hills+";
         this.depth = 1.0F;

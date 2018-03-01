@@ -32,7 +32,7 @@ public class MansionStructure extends StructureFeature<MansionConfiguration> {
         n += (random.nextInt(k - 20) + random.nextInt(k - 20)) / 2;
         o += (random.nextInt(k - 20) + random.nextInt(k - 20)) / 2;
         if (i == n && j == o) {
-            for (Biome biome : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 8, j * 16 + 8, 32)) {
+            for (Biome biome : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, j * 16 + 9, 32)) {
                 if (!chunkGenerator.canGenerateStructure(biome, Feature.MANSION)) {
                     return false;
                 }

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -77,8 +78,32 @@ public class KilledTrigger implements CriterionTrigger<KilledTrigger.Instance> {
             this.killingBlow = damageSourcePredicate;
         }
 
+        public static KilledTrigger.Instance playerKilledEntity(EntityPredicate.Builder builder) {
+            return new KilledTrigger.Instance(CriterionTriggers.PLAYER_KILLED_ENTITY.id, builder.build(), DamageSourcePredicate.ANY);
+        }
+
+        public static KilledTrigger.Instance playerKilledEntity() {
+            return new KilledTrigger.Instance(CriterionTriggers.PLAYER_KILLED_ENTITY.id, EntityPredicate.ANY, DamageSourcePredicate.ANY);
+        }
+
+        public static KilledTrigger.Instance playerKilledEntity(EntityPredicate.Builder builder, DamageSourcePredicate.Instance instance) {
+            return new KilledTrigger.Instance(CriterionTriggers.PLAYER_KILLED_ENTITY.id, builder.build(), instance.build());
+        }
+
+        public static KilledTrigger.Instance entityKilledPlayer() {
+            return new KilledTrigger.Instance(CriterionTriggers.ENTITY_KILLED_PLAYER.id, EntityPredicate.ANY, DamageSourcePredicate.ANY);
+        }
+
         public boolean run(ServerPlayerEntity serverPlayerEntity, Entity entity, DamageSource damageSource) {
             return !this.killingBlow.matches(serverPlayerEntity, damageSource) ? false : this.predicate.matches(serverPlayerEntity, entity);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("entity", this.predicate.toJson());
+            jsonObject.add("killing_blow", this.killingBlow.toJson());
+            return jsonObject;
         }
     }
 

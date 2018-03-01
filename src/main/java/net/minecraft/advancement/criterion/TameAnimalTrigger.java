@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -69,8 +70,19 @@ public class TameAnimalTrigger implements CriterionTrigger<TameAnimalTrigger.Ins
             this.animal = entityPredicate;
         }
 
+        public static TameAnimalTrigger.Instance tamedAnimal() {
+            return new TameAnimalTrigger.Instance(EntityPredicate.ANY);
+        }
+
         public boolean run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity) {
             return this.animal.matches(serverPlayerEntity, animalEntity);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("entity", this.animal.toJson());
+            return jsonObject;
         }
     }
 

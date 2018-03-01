@@ -120,6 +120,10 @@ public class EnterBlockTrigger implements CriterionTrigger<EnterBlockTrigger.Ins
             this.properties = map;
         }
 
+        public static EnterBlockTrigger.Instance enteredBlock(Block block) {
+            return new EnterBlockTrigger.Instance(block, null);
+        }
+
         @Override
         public JsonElement toJson() {
             JsonObject jsonObject = new JsonObject();

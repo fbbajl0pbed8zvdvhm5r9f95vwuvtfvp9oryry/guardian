@@ -499,9 +499,13 @@ public class RecipesProvider implements DataProvider {
             .m_40798787(" # ")
             .m_16651950("has_brown_mushroom", this.m_04657628(Blocks.BROWN_MUSHROOM))
             .m_16651950("has_red_mushroom", this.m_04657628(Blocks.RED_MUSHROOM))
+            .m_16651950("has_mushroom_stew", this.m_04657628(Items.MUSHROOM_STEW))
             .m_41812560(consumer);
-        Item item2 = Items.WHEAT;
-        C_16925493.m_82278975(Items.BREAD).m_43077635('#', Items.WHEAT).m_40798787("###").m_16651950("has_wheat", this.m_04657628(item2)).m_41812560(consumer);
+        C_16925493.m_82278975(Items.BREAD)
+            .m_43077635('#', Items.WHEAT)
+            .m_40798787("###")
+            .m_16651950("has_wheat", this.m_04657628(Items.WHEAT))
+            .m_41812560(consumer);
         C_16925493.m_82278975(Blocks.BREWING_STAND)
             .m_43077635('B', Items.BLAZE_ROD)
             .m_43077635('#', Blocks.COBBLESTONE)
@@ -2047,8 +2051,8 @@ public class RecipesProvider implements DataProvider {
             .m_79935164(Items.BONE_MEAL)
             .m_44859339("magenta_dye")
             .m_88974789("has_lapis", this.m_04657628(Items.LAPIS_LAZULI))
+            .m_88974789("has_rose_red", this.m_04657628(Items.ROSE_RED))
             .m_88974789("has_bonemeal", this.m_04657628(Items.BONE_MEAL))
-            .m_88974789("has_black_dye", this.m_04657628(Items.INK_SAC))
             .m_55464935(consumer, "magenta_dye_from_lapis_ink_bonemeal");
         C_23676216.m_31130411(Items.MAGENTA_DYE, 3)
             .m_79935164(Items.LAPIS_LAZULI)
@@ -2155,7 +2159,10 @@ public class RecipesProvider implements DataProvider {
             .m_79935164(Blocks.BROWN_MUSHROOM)
             .m_79935164(Blocks.RED_MUSHROOM)
             .m_79935164(Items.BOWL)
+            .m_88974789("has_mushroom_stew", this.m_04657628(Items.MUSHROOM_STEW))
             .m_88974789("has_bowl", this.m_04657628(Items.BOWL))
+            .m_88974789("has_brown_mushroom", this.m_04657628(Blocks.BROWN_MUSHROOM))
+            .m_88974789("has_red_mushroom", this.m_04657628(Blocks.RED_MUSHROOM))
             .m_42333484(consumer);
         C_16925493.m_82278975(Blocks.NETHER_BRICKS)
             .m_43077635('N', Items.NETHER_BRICK)

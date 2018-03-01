@@ -184,6 +184,14 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
         return true;
     }
 
+    @Override
+    protected void checkDespawn() {
+        super.checkDespawn();
+        if (this.world.isSunny() && this.movementType == PhantomEntity.PhantomMovementType.CIRCLE && this.random.nextInt(800) == 0) {
+            this.remove();
+        }
+    }
+
     class CircleMovementGoal extends PhantomEntity.MovementGoal {
         private float angle;
         private float radius;

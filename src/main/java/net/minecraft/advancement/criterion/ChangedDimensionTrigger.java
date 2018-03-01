@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -76,8 +77,26 @@ public class ChangedDimensionTrigger implements CriterionTrigger<ChangedDimensio
             this.to = dimensionType2;
         }
 
+        public static ChangedDimensionTrigger.Instance changedDimension(DimensionType dimensionType) {
+            return new ChangedDimensionTrigger.Instance(null, dimensionType);
+        }
+
         public boolean run(DimensionType dimensionType, DimensionType dimensionType2) {
             return this.from != null && this.from != dimensionType ? false : this.to == null || this.to == dimensionType2;
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            if (this.from != null) {
+                jsonObject.addProperty("from", this.from.getKey());
+            }
+
+            if (this.to != null) {
+                jsonObject.addProperty("to", this.to.getKey());
+            }
+
+            return jsonObject;
         }
     }
 

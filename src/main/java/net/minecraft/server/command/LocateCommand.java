@@ -34,6 +34,7 @@ public class LocateCommand {
                 .then(CommandManager.literal("Monument").executes(commandContext -> locate(commandContext.getSource(), "Monument")))
                 .then(CommandManager.literal("Fortress").executes(commandContext -> locate(commandContext.getSource(), "Fortress")))
                 .then(CommandManager.literal("EndCity").executes(commandContext -> locate(commandContext.getSource(), "EndCity")))
+                .then(CommandManager.literal("Ocean_Ruin").executes(commandContext -> locate(commandContext.getSource(), "Ocean_Ruin")))
         );
     }
 

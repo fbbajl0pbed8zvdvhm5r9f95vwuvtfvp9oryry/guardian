@@ -11,12 +11,15 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.Criterion;
 import net.minecraft.advancement.criterion.CriterionTriggerInstance;
+import net.minecraft.item.ItemLike;
+import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.HoverEvent;
@@ -184,8 +187,24 @@ public class Advancement {
             return new Advancement.Builder();
         }
 
+        public Advancement.Builder parent(Advancement advancement) {
+            this.parent = advancement;
+            return this;
+        }
+
         public Advancement.Builder parentId(Identifier identifier) {
             this.parentId = identifier;
+            return this;
+        }
+
+        public Advancement.Builder info(
+            ItemLike itemLike, Text text, Text text2, @Nullable Identifier identifier, FrameType frameType, boolean bl, boolean bl2, boolean bl3
+        ) {
+            return this.info(new AdvancementInfo(new ItemStack(itemLike.asItem()), text, text2, identifier, frameType, bl, bl2, bl3));
+        }
+
+        public Advancement.Builder info(AdvancementInfo advancementInfo) {
+            this.info = advancementInfo;
             return this;
         }
 
@@ -238,6 +257,12 @@ public class Advancement {
             }
 
             return new Advancement(identifier, this.parent, this.info, this.rewards, this.criteria, this.requirements);
+        }
+
+        public Advancement build(Consumer<Advancement> consumer, String string) {
+            Advancement advancement = this.build(new Identifier(string));
+            consumer.accept(advancement);
+            return advancement;
         }
 
         public JsonObject toJson() {

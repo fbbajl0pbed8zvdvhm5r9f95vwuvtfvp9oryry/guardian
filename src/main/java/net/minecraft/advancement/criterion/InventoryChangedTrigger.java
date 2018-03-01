@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -82,6 +83,22 @@ public class InventoryChangedTrigger implements CriterionTrigger<InventoryChange
             this.full = numberPredicate2;
             this.empty = numberPredicate3;
             this.items = itemPredicates;
+        }
+
+        public static InventoryChangedTrigger.Instance hasItem(ItemPredicate... itemPredicates) {
+            return new InventoryChangedTrigger.Instance(NumberPredicate.ANY, NumberPredicate.ANY, NumberPredicate.ANY, itemPredicates);
+        }
+
+        public static InventoryChangedTrigger.Instance hasItem(ItemLike... itemLikes) {
+            ItemPredicate[] itemPredicates = new ItemPredicate[itemLikes.length];
+
+            for (int i = 0; i < itemLikes.length; i++) {
+                itemPredicates[i] = new ItemPredicate(
+                    null, itemLikes[i].asItem(), NumberPredicate.ANY, NumberPredicate.ANY, new EnchantmentPredicate[0], null, NbtPredicate.ANY
+                );
+            }
+
+            return hasItem(itemPredicates);
         }
 
         @Override

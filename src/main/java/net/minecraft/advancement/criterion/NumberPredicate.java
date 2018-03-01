@@ -28,6 +28,10 @@ public class NumberPredicate {
         this.max = float_2;
     }
 
+    public static NumberPredicate m_68246994(float f) {
+        return new NumberPredicate(f, f);
+    }
+
     public static NumberPredicate min(float f) {
         return new NumberPredicate(f, null);
     }

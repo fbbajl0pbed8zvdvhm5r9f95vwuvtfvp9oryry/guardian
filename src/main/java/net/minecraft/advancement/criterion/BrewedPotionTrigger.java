@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import java.util.List;
@@ -81,8 +82,22 @@ public class BrewedPotionTrigger implements CriterionTrigger<BrewedPotionTrigger
             this.potion = potion;
         }
 
+        public static BrewedPotionTrigger.Instance brewedPotion() {
+            return new BrewedPotionTrigger.Instance(null);
+        }
+
         public boolean run(Potion potion) {
             return this.potion == null || this.potion == potion;
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            if (this.potion != null) {
+                jsonObject.addProperty("potion", Potion.REGISTRY.getKey(this.potion).toString());
+            }
+
+            return jsonObject;
         }
     }
 

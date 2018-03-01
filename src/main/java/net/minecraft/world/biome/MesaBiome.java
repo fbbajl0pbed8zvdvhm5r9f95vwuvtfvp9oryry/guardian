@@ -30,10 +30,8 @@ import net.minecraft.world.gen.structure.StrongholdConfiguration;
 
 public final class MesaBiome extends Biome {
     public MesaBiome() {
-        this.surfaceBlock = Blocks.RED_SAND.defaultState();
-        this.subsurfaceBlock = Blocks.WHITE_TERRACOTTA.defaultState();
-        this.f_21034626 = Blocks.GRAVEL.defaultState();
         this.surfaceBuilder = BADLANDS_SURFACE_BUILDER;
+        this.surfaceBuilderConfig = BADLANDS_SURFACE_BUILDER_CONFIG;
         this.precipitation = Biome.Precipitation.NONE;
         this.biomeCategory = Biome.BiomeCategory.BADLANDS;
         this.name = "Mesa";

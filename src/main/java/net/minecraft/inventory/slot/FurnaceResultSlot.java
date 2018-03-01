@@ -1,11 +1,14 @@
 package net.minecraft.inventory.slot;
 
+import java.util.Map.Entry;
+import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.crafting.recipe.RecipeUnlocker;
 import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 public class FurnaceResultSlot extends InventorySlot {
@@ -48,30 +51,32 @@ public class FurnaceResultSlot extends InventorySlot {
     protected void checkAchievements(ItemStack itemStack) {
         itemStack.onResult(this.player.world, this.player, this.removeAmount);
         if (!this.player.world.isClient) {
-            int i = this.removeAmount;
-            SmeltingRecipe smeltingRecipe = (SmeltingRecipe)((RecipeUnlocker)this.inventory).getRecipe();
-            float f;
-            if (smeltingRecipe != null) {
-                f = smeltingRecipe.getXp();
-            } else {
-                f = 0.0F;
-            }
-
-            if (f == 0.0F) {
-                i = 0;
-            } else if (f < 1.0F) {
-                int j = MathHelper.floor(i * f);
-                if (j < MathHelper.ceil(i * f) && Math.random() < i * f - j) {
-                    j++;
+            for (Entry<Identifier, Integer> entry : ((FurnaceBlockEntity)this.inventory).getUsedRecipes().entrySet()) {
+                SmeltingRecipe smeltingRecipe = (SmeltingRecipe)this.player.world.getCraftingManager().getRecipe(entry.getKey());
+                float f;
+                if (smeltingRecipe != null) {
+                    f = smeltingRecipe.getXp();
+                } else {
+                    f = 0.0F;
                 }
 
-                i = j;
-            }
+                int i = entry.getValue();
+                if (f == 0.0F) {
+                    i = 0;
+                } else if (f < 1.0F) {
+                    int j = MathHelper.floor(i * f);
+                    if (j < MathHelper.ceil(i * f) && Math.random() < i * f - j) {
+                        j++;
+                    }
 
-            while (i > 0) {
-                int k = ExperienceOrbEntity.roundSize(i);
-                i -= k;
-                this.player.world.addEntity(new ExperienceOrbEntity(this.player.world, this.player.x, this.player.y + 0.5, this.player.z + 0.5, k));
+                    i = j;
+                }
+
+                while (i > 0) {
+                    int k = ExperienceOrbEntity.roundSize(i);
+                    i -= k;
+                    this.player.world.addEntity(new ExperienceOrbEntity(this.player.world, this.player.x, this.player.y + 0.5, this.player.z + 0.5, k));
+                }
             }
 
             ((RecipeUnlocker)this.inventory).unlockLastRecipe(this.player);

@@ -13,7 +13,7 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
 
     @Override
     protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
-        int k = chunkGenerator.getSettings().getTemplesSpacing();
+        int k = this.getSpacing(chunkGenerator);
         int l = i < 0 ? i - k - 1 : i;
         int m = j < 0 ? j - k - 1 : j;
         int n = l / k;
@@ -24,13 +24,17 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
         n += random.nextInt(k - 8);
         o += random.nextInt(k - 8);
         if (i == n && j == o) {
-            Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos(i * 16 + 8, 0, j * 16 + 8), null);
+            Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos(i * 16 + 9, 0, j * 16 + 9), null);
             if (chunkGenerator.canGenerateStructure(biome, this)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    protected int getSpacing(ChunkGenerator chunkGenerator) {
+        return chunkGenerator.getSettings().getTemplesSpacing();
     }
 
     @Override

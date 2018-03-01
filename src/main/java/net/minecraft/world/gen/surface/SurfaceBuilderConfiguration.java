@@ -1,11 +1,8 @@
 package net.minecraft.world.gen.surface;
 
-import java.util.Random;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.ChunkAccess;
 
-public class SurfaceBuilderConfiguration extends DefaultSurfaceBuilder {
+public class SurfaceBuilderConfiguration {
     private final BlockState topMaterial;
     private final BlockState underMaterial;
     private final BlockState underwaterMaterial;
@@ -16,9 +13,16 @@ public class SurfaceBuilderConfiguration extends DefaultSurfaceBuilder {
         this.underwaterMaterial = blockState3;
     }
 
-    @Override
-    public void build(Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, int l, long m) {
-        this.build(random, chunkAccess, biome, i, j, k, d, this.topMaterial, this.underMaterial, this.underwaterMaterial, l);
+    public BlockState getTopMaterial() {
+        return this.topMaterial;
+    }
+
+    public BlockState getUnderMaterial() {
+        return this.underMaterial;
+    }
+
+    public BlockState getUnderwaterMaterial() {
+        return this.underwaterMaterial;
     }
 }
 

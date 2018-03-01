@@ -163,9 +163,9 @@ public class AdvancementInfo {
 
     public JsonElement toJson() {
         JsonObject jsonObject = new JsonObject();
+        jsonObject.add("icon", this.iconToJson());
         jsonObject.add("title", Text.Serializer.toJsonTree(this.title));
         jsonObject.add("description", Text.Serializer.toJsonTree(this.description));
-        jsonObject.add("icon", this.iconToJson());
         jsonObject.addProperty("frame", this.frameType.getKey());
         jsonObject.addProperty("show_toast", this.toast);
         jsonObject.addProperty("announce_to_chat", this.chat);

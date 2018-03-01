@@ -15,6 +15,8 @@ public interface ChunkGeneratorSettings {
 
     int getTemplesSpacing();
 
+    int getOceanRuinSpacing();
+
     int getEndCitySpacing();
 
     int getWoodlandMansionSpacing();

@@ -32,9 +32,7 @@ import net.minecraft.world.gen.structure.StrongholdConfiguration;
 public final class ForestBiome extends Biome {
     public ForestBiome() {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
-        this.subsurfaceBlock = Blocks.DIRT.defaultState();
-        this.f_21034626 = Blocks.GRAVEL.defaultState();
+        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
         this.biomeCategory = Biome.BiomeCategory.FOREST;
         this.name = "Forest";
         this.depth = 0.1F;

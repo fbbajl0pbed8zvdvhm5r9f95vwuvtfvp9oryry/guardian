@@ -10,6 +10,7 @@ import joptsimple.ArgumentAcceptingOptionSpec;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpecBuilder;
+import net.minecraft.data.advancement.AdvancementsProvider;
 import net.minecraft.data.recipe.RecipesProvider;
 import net.minecraft.data.report.BlockListReport;
 import net.minecraft.data.report.CommandSyntaxReport;
@@ -60,6 +61,7 @@ public class Main {
             dataGenerator.addProvider(new BlockTagsProvider(dataGenerator));
             dataGenerator.addProvider(new ItemTagsProvider(dataGenerator));
             dataGenerator.addProvider(new RecipesProvider(dataGenerator));
+            dataGenerator.addProvider(new AdvancementsProvider(dataGenerator));
         }
 
         if (bl3) {

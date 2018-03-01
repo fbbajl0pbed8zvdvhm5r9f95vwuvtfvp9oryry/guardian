@@ -30,9 +30,7 @@ import net.minecraft.world.gen.structure.StrongholdConfiguration;
 public final class IceBiome extends Biome {
     public IceBiome() {
         this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBlock = Blocks.GRASS_BLOCK.defaultState();
-        this.subsurfaceBlock = Blocks.DIRT.defaultState();
-        this.f_21034626 = Blocks.GRAVEL.defaultState();
+        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
         this.precipitation = Biome.Precipitation.SNOW;
         this.biomeCategory = Biome.BiomeCategory.ICY;
         this.name = "Ice Plains";

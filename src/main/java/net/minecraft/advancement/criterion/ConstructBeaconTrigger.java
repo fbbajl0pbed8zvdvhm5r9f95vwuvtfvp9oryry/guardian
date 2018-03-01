@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -69,8 +70,19 @@ public class ConstructBeaconTrigger implements CriterionTrigger<ConstructBeaconT
             this.level = numberPredicate;
         }
 
+        public static ConstructBeaconTrigger.Instance constructedBeacon(NumberPredicate numberPredicate) {
+            return new ConstructBeaconTrigger.Instance(numberPredicate);
+        }
+
         public boolean run(BeaconBlockEntity beaconBlockEntity) {
             return this.level.matches(beaconBlockEntity.getLevel());
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("level", this.level.toJson());
+            return jsonObject;
         }
     }
 

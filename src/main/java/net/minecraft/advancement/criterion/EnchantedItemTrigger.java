@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -72,8 +73,20 @@ public class EnchantedItemTrigger implements CriterionTrigger<EnchantedItemTrigg
             this.levels = numberPredicate;
         }
 
+        public static EnchantedItemTrigger.Instance enchantedItem() {
+            return new EnchantedItemTrigger.Instance(ItemPredicate.ANY, NumberPredicate.ANY);
+        }
+
         public boolean run(ItemStack itemStack, int i) {
             return !this.item.matches(itemStack) ? false : this.levels.matches(i);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("item", this.item.toJson());
+            jsonObject.add("levels", this.levels.toJson());
+            return jsonObject;
         }
     }
 

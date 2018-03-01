@@ -156,7 +156,7 @@ public class CaveWorldCarver extends AbstractWorldCarver<ProbabilityFeatureConfi
                                             if (bl2) {
                                                 mutable3.set(mutable).move(Direction.DOWN);
                                                 if (worldAccess.getBlockState(mutable3).getBlock() == Blocks.DIRT) {
-                                                    BlockState blockState3 = worldAccess.getBiome(mutable).getSurfaceBlock();
+                                                    BlockState blockState3 = worldAccess.getBiome(mutable).getSurfaceBuilderConfig().getTopMaterial();
                                                     worldAccess.setBlockState(mutable3, blockState3, 2);
                                                 }
                                             }

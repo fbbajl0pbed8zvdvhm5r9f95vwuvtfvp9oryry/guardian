@@ -265,7 +265,9 @@ public class Particle {
             this.shapeWidth = f;
             this.shapeHeight = g;
             Box box = this.getShape();
-            this.setShape(new Box(box.minX, box.minY, box.minZ, box.minX + this.shapeWidth, box.minY + this.shapeHeight, box.minZ + this.shapeWidth));
+            double d = (box.minX + box.maxX - f) / 2.0;
+            double e = (box.minZ + box.maxZ - f) / 2.0;
+            this.setShape(new Box(d, box.minY, e, d + this.shapeWidth, box.minY + this.shapeHeight, e + this.shapeWidth));
         }
     }
 
@@ -282,16 +284,21 @@ public class Particle {
         double g = d;
         double h = e;
         double i = f;
-        if (!this.hasPhysics || d == 0.0 && e == 0.0 && f == 0.0) {
-            this.setShape(this.getShape().moved(d, e, f));
-        } else {
+        if (this.hasPhysics && (d != 0.0 || e != 0.0 || f != 0.0)) {
             VoxelShape voxelShape = this.world.m_27291545(null, this.getShape(), d, e, f);
             e = VoxelShapes.m_84966497(Direction.Axis.Y, this.getShape(), voxelShape, e);
             this.setShape(this.getShape().moved(0.0, e, 0.0));
             d = VoxelShapes.m_84966497(Direction.Axis.X, this.getShape(), voxelShape, d);
-            this.setShape(this.getShape().moved(d, 0.0, 0.0));
+            if (d != 0.0) {
+                this.setShape(this.getShape().moved(d, 0.0, 0.0));
+            }
+
             f = VoxelShapes.m_84966497(Direction.Axis.Z, this.getShape(), voxelShape, f);
-            this.setShape(this.getShape().moved(0.0, 0.0, f));
+            if (f != 0.0) {
+                this.setShape(this.getShape().moved(0.0, 0.0, f));
+            }
+        } else {
+            this.setShape(this.getShape().moved(d, e, f));
         }
 
         this.setPosFromShape();

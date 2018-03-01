@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -73,8 +74,20 @@ public class CuredZombieVillagerTrigger implements CriterionTrigger<CuredZombieV
             this.villager = entityPredicate2;
         }
 
+        public static CuredZombieVillagerTrigger.Instance curedZombieVillager() {
+            return new CuredZombieVillagerTrigger.Instance(EntityPredicate.ANY, EntityPredicate.ANY);
+        }
+
         public boolean run(ServerPlayerEntity serverPlayerEntity, ZombieEntity zombieEntity, VillagerEntity villagerEntity) {
             return !this.zombie.matches(serverPlayerEntity, zombieEntity) ? false : this.villager.matches(serverPlayerEntity, villagerEntity);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("zombie", this.zombie.toJson());
+            jsonObject.add("villager", this.villager.toJson());
+            return jsonObject;
         }
     }
 

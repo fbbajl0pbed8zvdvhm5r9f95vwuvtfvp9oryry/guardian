@@ -26,6 +26,8 @@ public class BuiltInLootTables {
     public static final Identifier JUNGLE_TEMPLE_DISPENSER = register("chests/jungle_temple_dispenser");
     public static final Identifier IGLOO = register("chests/igloo_chest");
     public static final Identifier WOODLAND_MANSION = register("chests/woodland_mansion");
+    public static final Identifier UNDERWATER_RUIN_SMALL = register("chests/underwater_ruin_small");
+    public static final Identifier UNDERWATER_RUIN_BIG = register("chests/underwater_ruin_big");
     public static final Identifier WITCH = register("entities/witch");
     public static final Identifier BLAZE = register("entities/blaze");
     public static final Identifier CREEPER = register("entities/creeper");

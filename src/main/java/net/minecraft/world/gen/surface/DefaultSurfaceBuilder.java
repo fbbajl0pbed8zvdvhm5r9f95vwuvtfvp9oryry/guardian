@@ -7,10 +7,33 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
 
-public class DefaultSurfaceBuilder implements SurfaceBuilder {
+public class DefaultSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfiguration> {
     @Override
-    public void build(Random random, ChunkAccess chunkAccess, Biome biome, int i, int j, int k, double d, int l, long m) {
-        this.build(random, chunkAccess, biome, i, j, k, d, biome.getSurfaceBlock(), biome.getSubsurfaceBlock(), biome.m_28164773(), l);
+    public void build(
+        Random random,
+        ChunkAccess chunkAccess,
+        Biome biome,
+        int i,
+        int j,
+        int k,
+        double d,
+        int l,
+        long m,
+        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+    ) {
+        this.build(
+            random,
+            chunkAccess,
+            biome,
+            i,
+            j,
+            k,
+            d,
+            surfaceBuilderConfiguration.getTopMaterial(),
+            surfaceBuilderConfiguration.getUnderMaterial(),
+            surfaceBuilderConfiguration.getUnderwaterMaterial(),
+            l
+        );
     }
 
     protected void build(
@@ -33,15 +56,10 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder {
         int n = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         int o = i & 15;
         int p = j & 15;
+        this.placeBedrock(random, chunkAccess, mutable, o, p);
 
-        for (int q = 5; q >= 0; q--) {
-            if (q <= random.nextInt(5)) {
-                chunkAccess.setBlockState(mutable.set(o, q, p), Blocks.BEDROCK.defaultState());
-            }
-        }
-
-        for (int r = k; r >= 0; r--) {
-            mutable.set(o, r, p);
+        for (int q = k; q >= 0; q--) {
+            mutable.set(o, q, p);
             BlockState blockState6 = chunkAccess.getBlockState(mutable);
             if (blockState6.isAir()) {
                 m = -1;
@@ -50,25 +68,25 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder {
                     if (n <= 0) {
                         blockState4 = Blocks.AIR.defaultState();
                         blockState5 = Blocks.STONE.defaultState();
-                    } else if (r >= l - 4 && r <= l + 1) {
+                    } else if (q >= l - 4 && q <= l + 1) {
                         blockState4 = blockState;
                         blockState5 = blockState2;
                     }
 
-                    if (r < l && (blockState4 == null || blockState4.isAir())) {
-                        if (biome.getTemperature(mutable.set(i, r, j)) < 0.15F) {
+                    if (q < l && (blockState4 == null || blockState4.isAir())) {
+                        if (biome.getTemperature(mutable.set(i, q, j)) < 0.15F) {
                             blockState4 = Blocks.ICE.defaultState();
                         } else {
                             blockState4 = Blocks.WATER.defaultState();
                         }
 
-                        mutable.set(o, r, p);
+                        mutable.set(o, q, p);
                     }
 
                     m = n;
-                    if (r >= l - 1) {
+                    if (q >= l - 1) {
                         chunkAccess.setBlockState(mutable, blockState4);
-                    } else if (r < l - 7 - n) {
+                    } else if (q < l - 7 - n) {
                         blockState4 = Blocks.AIR.defaultState();
                         blockState5 = Blocks.STONE.defaultState();
                         chunkAccess.setBlockState(mutable, blockState3);
@@ -79,7 +97,7 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder {
                     m--;
                     chunkAccess.setBlockState(mutable, blockState5);
                     if (m == 0 && blockState5.getBlock() == Blocks.SAND && n > 1) {
-                        m = random.nextInt(4) + Math.max(0, r - 63);
+                        m = random.nextInt(4) + Math.max(0, q - 63);
                         blockState5 = blockState5.getBlock() == Blocks.RED_SAND ? Blocks.RED_SANDSTONE.defaultState() : Blocks.SANDSTONE.defaultState();
                     }
                 }

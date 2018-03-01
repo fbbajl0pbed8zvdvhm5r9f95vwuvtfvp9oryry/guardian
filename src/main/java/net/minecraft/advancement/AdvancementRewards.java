@@ -139,6 +139,15 @@ public class AdvancementRewards {
         @Nullable
         private Identifier function;
 
+        public static AdvancementRewards.Builder xp(int i) {
+            return new AdvancementRewards.Builder().addXp(i);
+        }
+
+        public AdvancementRewards.Builder addXp(int i) {
+            this.xp += i;
+            return this;
+        }
+
         public static AdvancementRewards.Builder recipe(Identifier identifier) {
             return new AdvancementRewards.Builder().addRecipe(identifier);
         }

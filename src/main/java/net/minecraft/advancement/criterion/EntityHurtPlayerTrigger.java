@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -69,8 +70,19 @@ public class EntityHurtPlayerTrigger implements CriterionTrigger<EntityHurtPlaye
             this.damage = damagePredicate;
         }
 
+        public static EntityHurtPlayerTrigger.Instance entityHurtPlayer(DamagePredicate.Instance instance) {
+            return new EntityHurtPlayerTrigger.Instance(instance.build());
+        }
+
         public boolean run(ServerPlayerEntity serverPlayerEntity, DamageSource damageSource, float f, float g, boolean bl) {
             return this.damage.matches(serverPlayerEntity, damageSource, f, g, bl);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("damage", this.damage.toJson());
+            return jsonObject;
         }
     }
 

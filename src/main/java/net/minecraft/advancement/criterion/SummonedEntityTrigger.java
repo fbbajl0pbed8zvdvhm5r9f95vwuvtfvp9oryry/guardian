@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -69,8 +70,19 @@ public class SummonedEntityTrigger implements CriterionTrigger<SummonedEntityTri
             this.entity = entityPredicate;
         }
 
+        public static SummonedEntityTrigger.Instance summonedEntity(EntityPredicate.Builder builder) {
+            return new SummonedEntityTrigger.Instance(builder.build());
+        }
+
         public boolean run(ServerPlayerEntity serverPlayerEntity, Entity entity) {
             return this.entity.matches(serverPlayerEntity, entity);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("entity", this.entity.toJson());
+            return jsonObject;
         }
     }
 

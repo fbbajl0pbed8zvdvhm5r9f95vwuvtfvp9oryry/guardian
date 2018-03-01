@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -73,8 +74,21 @@ public class LocationTrigger implements CriterionTrigger<LocationTrigger.Instanc
             this.location = locationPredicate;
         }
 
+        public static LocationTrigger.Instance located(LocationPredicate locationPredicate) {
+            return new LocationTrigger.Instance(CriterionTriggers.LOCATION.id, locationPredicate);
+        }
+
+        public static LocationTrigger.Instance sleptInBed() {
+            return new LocationTrigger.Instance(CriterionTriggers.SLEPT_IN_BED.id, LocationPredicate.ANY);
+        }
+
         public boolean run(ServerWorld serverWorld, double d, double e, double f) {
             return this.location.matches(serverWorld, d, e, f);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            return this.location.toJson();
         }
     }
 

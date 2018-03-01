@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
@@ -76,11 +77,28 @@ public class BredAnimalsTrigger implements CriterionTrigger<BredAnimalsTrigger.I
             this.child = entityPredicate3;
         }
 
+        public static BredAnimalsTrigger.Instance bredAnimals() {
+            return new BredAnimalsTrigger.Instance(EntityPredicate.ANY, EntityPredicate.ANY, EntityPredicate.ANY);
+        }
+
+        public static BredAnimalsTrigger.Instance bredAnimals(EntityPredicate.Builder builder) {
+            return new BredAnimalsTrigger.Instance(builder.build(), EntityPredicate.ANY, EntityPredicate.ANY);
+        }
+
         public boolean run(ServerPlayerEntity serverPlayerEntity, AnimalEntity animalEntity, AnimalEntity animalEntity2, PassiveEntity passiveEntity) {
             return !this.child.matches(serverPlayerEntity, passiveEntity)
                 ? false
                 : this.parent.matches(serverPlayerEntity, animalEntity) && this.partner.matches(serverPlayerEntity, animalEntity2)
                     || this.parent.matches(serverPlayerEntity, animalEntity2) && this.partner.matches(serverPlayerEntity, animalEntity);
+        }
+
+        @Override
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.add("parent", this.parent.toJson());
+            jsonObject.add("partner", this.partner.toJson());
+            jsonObject.add("child", this.child.toJson());
+            return jsonObject;
         }
     }
 

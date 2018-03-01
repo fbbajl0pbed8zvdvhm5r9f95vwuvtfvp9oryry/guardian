@@ -135,7 +135,9 @@ public class RavineWorldCarver extends AbstractWorldCarver<ProbabilityFeatureCon
                                             } else {
                                                 worldAccess.setBlockState(mutable, CAVE_AIR, 2);
                                                 if (bl2 && worldAccess.getBlockState(mutable3).getBlock() == Blocks.DIRT) {
-                                                    worldAccess.setBlockState(mutable3, worldAccess.getBiome(mutable).getSurfaceBlock(), 2);
+                                                    worldAccess.setBlockState(
+                                                        mutable3, worldAccess.getBiome(mutable).getSurfaceBuilderConfig().getTopMaterial(), 2
+                                                    );
                                                 }
                                             }
 
