@@ -11,6 +11,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 
 public class LootContext {
     private final float luck;
@@ -22,6 +23,8 @@ public class LootContext {
     private final PlayerEntity killerPlayer;
     @Nullable
     private final DamageSource damageSource;
+    @Nullable
+    private final BlockPos pos;
     private final Set<LootTable> visitedLootTables = Sets.newLinkedHashSet();
 
     public LootContext(
@@ -30,7 +33,8 @@ public class LootContext {
         LootTables lootTables,
         @Nullable Entity entity,
         @Nullable PlayerEntity playerEntity,
-        @Nullable DamageSource damageSource
+        @Nullable DamageSource damageSource,
+        @Nullable BlockPos blockPos
     ) {
         this.luck = f;
         this.world = serverWorld;
@@ -38,6 +42,7 @@ public class LootContext {
         this.thisEntity = entity;
         this.killerPlayer = playerEntity;
         this.damageSource = damageSource;
+        this.pos = blockPos;
     }
 
     @Nullable
@@ -53,6 +58,11 @@ public class LootContext {
     @Nullable
     public Entity getKiller() {
         return this.damageSource == null ? null : this.damageSource.getAttacker();
+    }
+
+    @Nullable
+    public BlockPos getPosition() {
+        return this.pos;
     }
 
     public boolean addVisitedLootTable(LootTable lootTable) {
@@ -95,6 +105,7 @@ public class LootContext {
         private Entity thisEntity;
         private PlayerEntity killerPlayer;
         private DamageSource damageSource;
+        private BlockPos pos;
 
         public Builder(ServerWorld serverWorld) {
             this.world = serverWorld;
@@ -120,8 +131,15 @@ public class LootContext {
             return this;
         }
 
+        public LootContext.Builder setPos(BlockPos blockPos) {
+            this.pos = blockPos;
+            return this;
+        }
+
         public LootContext build() {
-            return new LootContext(this.luck, this.world, this.world.getServer().getLootTables(), this.thisEntity, this.killerPlayer, this.damageSource);
+            return new LootContext(
+                this.luck, this.world, this.world.getServer().getLootTables(), this.thisEntity, this.killerPlayer, this.damageSource, this.pos
+            );
         }
     }
 

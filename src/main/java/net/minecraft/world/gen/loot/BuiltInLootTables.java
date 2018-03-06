@@ -28,6 +28,7 @@ public class BuiltInLootTables {
     public static final Identifier WOODLAND_MANSION = register("chests/woodland_mansion");
     public static final Identifier UNDERWATER_RUIN_SMALL = register("chests/underwater_ruin_small");
     public static final Identifier UNDERWATER_RUIN_BIG = register("chests/underwater_ruin_big");
+    public static final Identifier BURIED_TREASURE = register("chests/buried_treasure");
     public static final Identifier WITCH = register("entities/witch");
     public static final Identifier BLAZE = register("entities/blaze");
     public static final Identifier CREEPER = register("entities/creeper");
@@ -96,6 +97,7 @@ public class BuiltInLootTables {
     public static final Identifier TURTLE = register("entities/turtle");
     public static final Identifier SALMON = register("entities/salmon_mob");
     public static final Identifier COD = register("entities/cod_mob");
+    public static final Identifier TROPICAL_FISH = register("entities/tropical_fish");
     public static final Identifier FISHING_GAMEPLAY = register("gameplay/fishing");
     public static final Identifier FISHING_JUNK_GAMEPLAY = register("gameplay/fishing/junk");
     public static final Identifier FISHING_TREASURE_GAMEPLAY = register("gameplay/fishing/treasure");

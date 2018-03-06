@@ -13,6 +13,7 @@ import java.lang.reflect.Type;
 import java.util.Map;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_3669803;
+import net.minecraft.unmapped.C_4454841;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 
@@ -63,6 +64,7 @@ public class LootItemFunctions {
         registerSerializer(new SetDamageFunction.Serializer());
         registerSerializer(new SetAttributesFunction.Serializer());
         registerSerializer(new C_3669803.C_7279058());
+        registerSerializer(new C_4454841.C_4383716());
     }
 
     public static class Serializer implements JsonDeserializer<LootItemFunction>, JsonSerializer<LootItemFunction> {

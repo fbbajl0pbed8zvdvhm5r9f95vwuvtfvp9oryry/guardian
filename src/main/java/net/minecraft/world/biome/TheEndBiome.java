@@ -19,7 +19,8 @@ public final class TheEndBiome extends Biome {
         this.scale = 0.2F;
         this.temperature = 0.5F;
         this.downfall = 0.5F;
-        this.waterFogColor = 16777215;
+        this.waterColor = 16777215;
+        this.waterFogColor = 329011;
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
             configureFeature(Feature.END_PILLAR, Configuration.NONE, END_ISLAND_DECORATOR, DecoratorConfiguration.NONE)

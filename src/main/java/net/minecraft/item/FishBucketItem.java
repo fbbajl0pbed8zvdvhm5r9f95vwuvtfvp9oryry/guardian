@@ -43,6 +43,8 @@ public class FishBucketItem extends BucketItem {
             entity = ((SpawnEggItem)Items.SALMON_SPAWN_EGG).spawnEntity(world, itemStack, null, blockPos, true, false);
         } else if (this.type == EntityType.COD) {
             entity = ((SpawnEggItem)Items.COD_SPAWN_EGG).spawnEntity(world, itemStack, null, blockPos, true, false);
+        } else if (this.type == EntityType.TROPICAL_FISH) {
+            entity = ((SpawnEggItem)Items.TROPICAL_FISH_SPAWN_EGG).spawnEntity(world, itemStack, null, blockPos, true, false);
         }
 
         if (entity != null) {

@@ -74,7 +74,7 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
     }
 
     @Override
-    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, boolean bl) {
+    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, boolean bl, int i) {
         if (this.currentSeed != world.getSeed()) {
             this.reset();
         }

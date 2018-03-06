@@ -1,0 +1,35 @@
+package net.minecraft.client.sound;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.sound.system.SoundManager;
+import net.minecraft.sound.SoundEvents;
+
+@Environment(EnvType.CLIENT)
+public class AmbientUnderwaterSoundHandler implements AmbientSoundHandler {
+    private final LocalClientPlayerEntity player;
+    private final SoundManager soundManager;
+    private int ticksUntilPlay = 0;
+
+    public AmbientUnderwaterSoundHandler(LocalClientPlayerEntity localClientPlayerEntity, SoundManager soundManager) {
+        this.player = localClientPlayerEntity;
+        this.soundManager = soundManager;
+    }
+
+    @Override
+    public void tick() {
+        this.ticksUntilPlay--;
+        if (this.ticksUntilPlay <= 0 && this.player.m_6971272()) {
+            float f = this.player.world.random.nextFloat();
+            if (f < 0.001F) {
+                this.ticksUntilPlay = 0;
+                this.soundManager.play(new AmbientSoundLoops.MusicLoop(this.player, SoundEvents.AMBIANT_UNDERWATER_LOOP_ADDITIONS_RARE));
+            } else if (f < 0.01F) {
+                this.ticksUntilPlay = 0;
+                this.soundManager.play(new AmbientSoundLoops.MusicLoop(this.player, SoundEvents.AMBIANT_UNDERWATER_LOOP_ADDITIONS));
+            }
+        }
+    }
+}
+

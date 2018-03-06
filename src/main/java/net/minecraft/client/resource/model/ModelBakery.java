@@ -357,6 +357,7 @@ public class ModelBakery {
 
     private void registerItemVariants() {
         this.itemVariants.put(Items.AIR, Collections.emptyList());
+        this.itemVariants.put(Items.TRIDENT, Lists.asList(Item.REGISTRY.getKey(Items.TRIDENT).toString(), new String[]{"minecraft:trident_in_hand"}));
     }
 
     private List<String> getItemVariants(Item item) {

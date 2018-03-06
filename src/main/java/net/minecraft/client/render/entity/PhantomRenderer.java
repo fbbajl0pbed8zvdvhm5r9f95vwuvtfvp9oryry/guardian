@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.PhantomEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_2384242;
 import net.minecraft.unmapped.C_3470630;
 
 @Environment(EnvType.CLIENT)
@@ -14,6 +15,7 @@ public class PhantomRenderer extends MobRenderer<PhantomEntity> {
 
     public PhantomRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new C_3470630(), 0.75F);
+        this.addLayer(new C_2384242(this));
     }
 
     public void render(PhantomEntity phantomEntity, double d, double e, double f, float g, float h) {
@@ -33,7 +35,7 @@ public class PhantomRenderer extends MobRenderer<PhantomEntity> {
         int i = phantomEntity.getPhantomSize();
         float g = 1.0F + 0.15F * i;
         GlStateManager.scalef(g, g, g);
-        GlStateManager.translatef(0.0F, 1.3125F, 0.0F);
+        GlStateManager.translatef(0.0F, 1.3125F, 0.1875F);
     }
 
     protected void applyRotation(PhantomEntity phantomEntity, float f, float g, float h) {

@@ -10,7 +10,7 @@ public enum MobCategory {
     MONSTER(Monster.class, 70, false, false),
     CREATURE(AnimalEntity.class, 10, true, true),
     AMBIENT(AmbientMobEntity.class, 15, true, false),
-    WATER_CREATURE(WaterMobEntity.class, 5, true, false);
+    WATER_CREATURE(WaterMobEntity.class, 15, true, false);
 
     private final Class<? extends SpawnableEntity> type;
     private final int cap;

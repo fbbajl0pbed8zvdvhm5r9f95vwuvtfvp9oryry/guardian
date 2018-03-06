@@ -1,11 +1,14 @@
 package net.minecraft.client.entity.living.player;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -29,6 +32,9 @@ import net.minecraft.client.gui.screen.inventory.menu.ShulkerInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
+import net.minecraft.client.sound.AmbientSoundHandler;
+import net.minecraft.client.sound.AmbientSoundLoops;
+import net.minecraft.client.sound.AmbientUnderwaterSoundHandler;
 import net.minecraft.client.sound.instance.ElytraOnPlayerSoundInstance;
 import net.minecraft.client.sound.instance.MinecartWithPlayerSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -65,6 +71,7 @@ import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.RecipeBookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.PlayerStats;
@@ -84,6 +91,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public final ClientPlayNetworkHandler networkHandler;
     private final PlayerStats stats;
     private final ClientRecipeBook recipeBook;
+    private final List<AmbientSoundHandler> ambientSoundHandlers = Lists.newArrayList();
     private int clientPermissionLevel = 0;
     private double sentX;
     private double sentY;
@@ -125,6 +133,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         this.recipeBook = clientRecipeBook;
         this.minecraft = minecraft;
         this.dimension = 0;
+        this.ambientSoundHandlers.add(new AmbientUnderwaterSoundHandler(this, minecraft.getSoundManager()));
     }
 
     @Override
@@ -184,6 +193,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                 }
             } else {
                 this.sendMovementToServer();
+            }
+
+            for (AmbientSoundHandler ambientSoundHandler : this.ambientSoundHandlers) {
+                ambientSoundHandler.tick();
             }
         }
     }
@@ -778,8 +791,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.knockDownwards();
         }
 
-        if (this.isInWater()) {
-            this.underwaterVisibilityTicks = MathHelper.clamp(this.underwaterVisibilityTicks + 1, 0, 600);
+        if (this.isSubmergedIn(Material.WATER)) {
+            int i = this.isSpectator() ? 10 : 1;
+            this.underwaterVisibilityTicks = MathHelper.clamp(this.underwaterVisibilityTicks + i, 0, 600);
         } else if (this.underwaterVisibilityTicks > 0) {
             this.underwaterVisibilityTicks = MathHelper.clamp(this.underwaterVisibilityTicks - 10, 0, 600);
         }
@@ -969,6 +983,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     public float getUnderwaterVisibility() {
+        if (!this.isSubmergedIn(Material.WATER)) {
+            return 0.0F;
+        }
+
         float f = 600.0F;
         float g = 100.0F;
         if (this.underwaterVisibilityTicks >= 600.0F) {
@@ -978,6 +996,26 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         float h = MathHelper.clamp(this.underwaterVisibilityTicks / 100.0F, 0.0F, 1.0F);
         float i = this.underwaterVisibilityTicks < 100.0F ? 0.0F : MathHelper.clamp((this.underwaterVisibilityTicks - 100.0F) / 500.0F, 0.0F, 1.0F);
         return h * 0.6F + i * 0.39999998F;
+    }
+
+    public boolean m_6971272() {
+        return this.isSubmergedInWater;
+    }
+
+    @Override
+    protected boolean updateWaterSubmersion() {
+        boolean bl = this.isSubmergedInWater;
+        boolean bl2 = super.updateWaterSubmersion();
+        if (!bl && bl2) {
+            this.world.playSound(this.x, this.y, this.z, SoundEvents.AMBIANT_UNDERWATER_ENTER, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
+            this.minecraft.getSoundManager().play(new AmbientSoundLoops.Underwater(this));
+        }
+
+        if (bl && !bl2) {
+            this.world.playSound(this.x, this.y, this.z, SoundEvents.AMBIANT_UNDERWATER_EXIT, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
+        }
+
+        return this.isSubmergedInWater;
     }
 }
 

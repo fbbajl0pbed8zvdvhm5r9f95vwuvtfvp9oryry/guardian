@@ -20,6 +20,11 @@ public class SoundEvent {
 
     public static void init() {
         register("ambient.cave");
+        register("ambient.underwater.loop");
+        register("ambient.underwater.loop.additions");
+        register("ambient.underwater.loop.additions.rare");
+        register("ambient.underwater.enter");
+        register("ambient.underwater.exit");
         register("block.anvil.break");
         register("block.anvil.destroy");
         register("block.anvil.fall");
@@ -408,6 +413,7 @@ public class SoundEvent {
         register("entity.player.levelup");
         register("entity.player.small_fall");
         register("entity.player.splash");
+        register("entity.player.splash.highspeed");
         register("entity.player.swim");
         register("entity.polar_bear.ambient");
         register("entity.polar_bear.baby_ambient");

@@ -60,7 +60,7 @@ public class BlockColors {
         blockColors.register(new BlockColor() {
             @Override
             public int getColor(BlockState blockState, @Nullable BlockLightView blockLightView, @Nullable BlockPos blockPos, int i) {
-                return blockLightView != null && blockPos != null ? BiomeColors.getWaterFogColor(blockLightView, blockPos) : -1;
+                return blockLightView != null && blockPos != null ? BiomeColors.getWaterColor(blockLightView, blockPos) : -1;
             }
         }, Blocks.WATER, Blocks.FLOWING_WATER);
         blockColors.register(new BlockColor() {

@@ -25,6 +25,7 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     protected boolean looping;
     protected int period;
     protected SoundInstance.Attenuation attenuation = SoundInstance.Attenuation.LINEAR;
+    protected boolean relative;
 
     protected AbstractSoundInstance(SoundEvent soundEvent, SoundCategory soundCategory) {
         this(soundEvent.getLocation(), soundCategory);
@@ -100,6 +101,11 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     @Override
     public SoundInstance.Attenuation getAttenuationType() {
         return this.attenuation;
+    }
+
+    @Override
+    public boolean isRelative() {
+        return this.relative;
     }
 }
 

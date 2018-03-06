@@ -101,42 +101,40 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         return this.findStructure(world, blockPos).isValid();
     }
 
-    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, boolean bl) {
-        int i = blockPos.getX() >> 4;
-        int j = blockPos.getZ() >> 4;
-        int k = 0;
-        int l = 100;
+    public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, boolean bl, int i) {
+        int j = blockPos.getX() >> 4;
+        int k = blockPos.getZ() >> 4;
+        int l = 0;
         WorldGenRandom worldGenRandom = new WorldGenRandom();
 
-        while (k <= 100) {
-            for (int m = -k; m <= k; m++) {
-                boolean bl2 = m == -k || m == k;
+        while (l <= i) {
+            for (int m = -l; m <= l; m++) {
+                boolean bl2 = m == -l || m == l;
 
-                for (int n = -k; n <= k; n++) {
-                    boolean bl3 = n == -k || n == k;
+                for (int n = -l; n <= l; n++) {
+                    boolean bl3 = n == -l || n == l;
                     if (bl2 || bl3) {
-                        int o = i + m;
-                        int p = j + n;
+                        int o = j + m;
+                        int p = k + n;
                         if (!bl || !world.doesChunkExist(o, p)) {
-                            long q = ChunkPos.toLong(o, p);
-                            StructureStart structureStart = this.getStructureFromReference(world, chunkGenerator, worldGenRandom, q);
+                            StructureStart structureStart = this.getStructureFromReference(world, chunkGenerator, worldGenRandom, ChunkPos.toLong(o, p));
                             if (structureStart != INVALID) {
-                                return new BlockPos(structureStart.getChunkX() << 4, 0, structureStart.getChunkZ() << 4);
+                                return structureStart.getLocatePos();
                             }
 
-                            if (k == 0) {
+                            if (l == 0) {
                                 break;
                             }
                         }
                     }
                 }
 
-                if (k == 0) {
+                if (l == 0) {
                     break;
                 }
             }
 
-            k++;
+            l++;
         }
 
         return null;

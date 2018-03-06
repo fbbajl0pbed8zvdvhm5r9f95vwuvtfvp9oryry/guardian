@@ -1748,6 +1748,26 @@ public class Block implements ItemLike {
         register("purple_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.PURPLE).strength(1.5F, 6.0F)));
         register("red_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.RED).strength(1.5F, 6.0F)));
         register("yellow_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.YELLOW).strength(1.5F, 6.0F)));
+        register(
+            "blue_coral_plant",
+            new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.BLUE).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        );
+        register(
+            "pink_coral_plant",
+            new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PINK).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        );
+        register(
+            "purple_coral_plant",
+            new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PURPLE).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        );
+        register(
+            "red_coral_plant",
+            new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.RED).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        );
+        register(
+            "yellow_coral_plant",
+            new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.YELLOW).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        );
         register("void_air", new AirBlock(Block.Properties.of(Material.AIR).noCollision()));
         register("cave_air", new AirBlock(Block.Properties.of(Material.AIR).noCollision()));
         register("bubble_column", new BubbleColumnBlock(Block.Properties.of(Material.BUBBLE_COLUMN).noCollision()));

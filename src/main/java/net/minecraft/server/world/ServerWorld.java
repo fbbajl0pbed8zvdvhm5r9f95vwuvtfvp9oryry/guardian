@@ -1082,8 +1082,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Nullable
     @Override
-    public BlockPos findNearestStructure(String string, BlockPos blockPos, boolean bl) {
-        return this.getChunkSource().findNearestStructure(this, string, blockPos, bl);
+    public BlockPos findNearestStructure(String string, BlockPos blockPos, boolean bl, int i) {
+        return this.getChunkSource().findNearestStructure(this, string, blockPos, bl, i);
     }
 
     @Override

@@ -35,6 +35,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.world.color.BiomeColors;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -65,6 +66,7 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL;
@@ -675,124 +677,119 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             if (world != null) {
                 float g = world.calculateAmbientLight(1.0F);
                 float h = g * 0.95F + 0.05F;
+                BlockState blockState = Camera.getBlockInside(this.minecraft.world, this.minecraft.getCamera(), f);
+                float i = blockState.getMaterial().m_2730625() ? this.minecraft.player.getUnderwaterVisibility() : 0.0F;
+                float j;
+                if (i > 0.0F) {
+                    j = i;
+                } else if (this.minecraft.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
+                    j = this.getNightVisionScale(this.minecraft.player, f);
+                } else {
+                    j = 0.0F;
+                }
 
-                for (int i = 0; i < 16; i++) {
-                    for (int j = 0; j < 16; j++) {
-                        float k = world.dimension.getBrightnessTable()[i] * h;
-                        float l = world.dimension.getBrightnessTable()[j] * (this.lightMapFlicker * 0.1F + 1.5F);
+                for (int m = 0; m < 16; m++) {
+                    for (int n = 0; n < 16; n++) {
+                        float o = world.dimension.getBrightnessTable()[m] * h;
+                        float p = world.dimension.getBrightnessTable()[n] * (this.lightMapFlicker * 0.1F + 1.5F);
                         if (world.getLightningCooldown() > 0) {
-                            k = world.dimension.getBrightnessTable()[i];
+                            o = world.dimension.getBrightnessTable()[m];
                         }
 
-                        float m = k * (g * 0.65F + 0.35F);
-                        float n = k * (g * 0.65F + 0.35F);
-                        float o = k;
-                        float p = l;
-                        float q = l * ((l * 0.6F + 0.4F) * 0.6F + 0.4F);
-                        float r = l * (l * l * 0.6F + 0.4F);
-                        float s = m + p;
-                        float t = n + q;
-                        float u = o + r;
-                        s = s * 0.96F + 0.03F;
-                        t = t * 0.96F + 0.03F;
-                        u = u * 0.96F + 0.03F;
+                        float q = o * (g * 0.65F + 0.35F);
+                        float r = o * (g * 0.65F + 0.35F);
+                        float s = o;
+                        float t = p;
+                        float u = p * ((p * 0.6F + 0.4F) * 0.6F + 0.4F);
+                        float v = p * (p * p * 0.6F + 0.4F);
+                        float w = q + t;
+                        float x = r + u;
+                        float y = s + v;
+                        w = w * 0.96F + 0.03F;
+                        x = x * 0.96F + 0.03F;
+                        y = y * 0.96F + 0.03F;
                         if (this.skyDarkness > 0.0F) {
-                            float v = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * f;
-                            s = s * (1.0F - v) + s * 0.7F * v;
-                            t = t * (1.0F - v) + t * 0.6F * v;
-                            u = u * (1.0F - v) + u * 0.6F * v;
+                            float z = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * f;
+                            w = w * (1.0F - z) + w * 0.7F * z;
+                            x = x * (1.0F - z) + x * 0.6F * z;
+                            y = y * (1.0F - z) + y * 0.6F * z;
                         }
 
                         if (world.dimension.getType().getId() == 1) {
-                            s = 0.22F + p * 0.75F;
-                            t = 0.28F + q * 0.75F;
-                            u = 0.25F + r * 0.75F;
+                            w = 0.22F + t * 0.75F;
+                            x = 0.28F + u * 0.75F;
+                            y = 0.25F + v * 0.75F;
                         }
 
-                        if (this.minecraft.player.isInWater()) {
-                            float w = this.minecraft.player.getUnderwaterVisibility();
-                            float x = 1.0F / s;
-                            if (x > 1.0F / t) {
-                                x = 1.0F / t;
+                        if (j > 0.0F) {
+                            float ab = 1.0F / w;
+                            if (ab > 1.0F / x) {
+                                ab = 1.0F / x;
                             }
 
-                            if (x > 1.0F / u) {
-                                x = 1.0F / u;
+                            if (ab > 1.0F / y) {
+                                ab = 1.0F / y;
                             }
 
-                            s = s * (1.0F - w) + s * x * w;
-                            t = t * (1.0F - w) + t * x * w;
-                            u = u * (1.0F - w) + u * x * w;
-                        } else if (this.minecraft.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-                            float y = this.getNightVisionScale(this.minecraft.player, f);
-                            float z = 1.0F / s;
-                            if (z > 1.0F / t) {
-                                z = 1.0F / t;
-                            }
-
-                            if (z > 1.0F / u) {
-                                z = 1.0F / u;
-                            }
-
-                            s = s * (1.0F - y) + s * z * y;
-                            t = t * (1.0F - y) + t * z * y;
-                            u = u * (1.0F - y) + u * z * y;
+                            w = w * (1.0F - j) + w * ab * j;
+                            x = x * (1.0F - j) + x * ab * j;
+                            y = y * (1.0F - j) + y * ab * j;
                         }
 
-                        if (s > 1.0F) {
-                            s = 1.0F;
+                        if (w > 1.0F) {
+                            w = 1.0F;
                         }
 
-                        if (t > 1.0F) {
-                            t = 1.0F;
+                        if (x > 1.0F) {
+                            x = 1.0F;
                         }
 
-                        if (u > 1.0F) {
-                            u = 1.0F;
+                        if (y > 1.0F) {
+                            y = 1.0F;
                         }
 
-                        float ab = (float)this.minecraft.options.gamma;
-                        float bb = 1.0F - s;
-                        float cb = 1.0F - t;
-                        float db = 1.0F - u;
-                        bb = 1.0F - bb * bb * bb * bb;
+                        float bb = (float)this.minecraft.options.gamma;
+                        float cb = 1.0F - w;
+                        float db = 1.0F - x;
+                        float eb = 1.0F - y;
                         cb = 1.0F - cb * cb * cb * cb;
                         db = 1.0F - db * db * db * db;
-                        s = s * (1.0F - ab) + bb * ab;
-                        t = t * (1.0F - ab) + cb * ab;
-                        u = u * (1.0F - ab) + db * ab;
-                        s = s * 0.96F + 0.03F;
-                        t = t * 0.96F + 0.03F;
-                        u = u * 0.96F + 0.03F;
-                        if (s > 1.0F) {
-                            s = 1.0F;
+                        eb = 1.0F - eb * eb * eb * eb;
+                        w = w * (1.0F - bb) + cb * bb;
+                        x = x * (1.0F - bb) + db * bb;
+                        y = y * (1.0F - bb) + eb * bb;
+                        w = w * 0.96F + 0.03F;
+                        x = x * 0.96F + 0.03F;
+                        y = y * 0.96F + 0.03F;
+                        if (w > 1.0F) {
+                            w = 1.0F;
                         }
 
-                        if (t > 1.0F) {
-                            t = 1.0F;
+                        if (x > 1.0F) {
+                            x = 1.0F;
                         }
 
-                        if (u > 1.0F) {
-                            u = 1.0F;
+                        if (y > 1.0F) {
+                            y = 1.0F;
                         }
 
-                        if (s < 0.0F) {
-                            s = 0.0F;
+                        if (w < 0.0F) {
+                            w = 0.0F;
                         }
 
-                        if (t < 0.0F) {
-                            t = 0.0F;
+                        if (x < 0.0F) {
+                            x = 0.0F;
                         }
 
-                        if (u < 0.0F) {
-                            u = 0.0F;
+                        if (y < 0.0F) {
+                            y = 0.0F;
                         }
 
-                        int eb = 255;
-                        int fb = (int)(s * 255.0F);
-                        int gb = (int)(t * 255.0F);
-                        int hb = (int)(u * 255.0F);
-                        this.lightMapPixels.setPixelRGBA(j, i, 0xFF000000 | hb << 16 | gb << 8 | fb);
+                        int fb = 255;
+                        int gb = (int)(w * 255.0F);
+                        int hb = (int)(x * 255.0F);
+                        int ib = (int)(y * 255.0F);
+                        this.lightMapPixels.setPixelRGBA(n, m, 0xFF000000 | ib << 16 | hb << 8 | gb);
                     }
                 }
 
@@ -1467,24 +1464,25 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             this.fogGreen = (float)vec3d4.y;
             this.fogBlue = (float)vec3d4.z;
         } else if (blockState.getMaterial().m_2730625()) {
-            this.fogRed = 0.02F;
-            this.fogGreen = 0.02F;
-            this.fogBlue = 0.2F;
+            int q = BiomeColors.getWaterFogColor(world, new BlockPos(Camera.getPos(entity, f)));
+            this.fogRed = (q >> 16 & 0xFF) / 255.0F;
+            this.fogGreen = (q >> 8 & 0xFF) / 255.0F;
+            this.fogBlue = (q & 0xFF) / 255.0F;
         } else if (blockState.getMaterial() == Material.LAVA) {
             this.fogRed = 0.6F;
             this.fogGreen = 0.1F;
             this.fogBlue = 0.0F;
         }
 
-        float q = this.lastFogBrightness + (this.fogBrightness - this.lastFogBrightness) * f;
-        this.fogRed *= q;
-        this.fogGreen *= q;
-        this.fogBlue *= q;
+        float r = this.lastFogBrightness + (this.fogBrightness - this.lastFogBrightness) * f;
+        this.fogRed *= r;
+        this.fogGreen *= r;
+        this.fogBlue *= r;
         double e = (entity.prevY + (entity.y - entity.prevY) * f) * world.dimension.getFogSize();
         if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
-            int r = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
-            if (r < 20) {
-                e *= 1.0F - r / 20.0F;
+            int s = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
+            if (s < 20) {
+                e *= 1.0F - s / 20.0F;
             } else {
                 e = 0.0;
             }
@@ -1502,45 +1500,45 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         }
 
         if (this.skyDarkness > 0.0F) {
-            float s = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * f;
-            this.fogRed = this.fogRed * (1.0F - s) + this.fogRed * 0.7F * s;
-            this.fogGreen = this.fogGreen * (1.0F - s) + this.fogGreen * 0.6F * s;
-            this.fogBlue = this.fogBlue * (1.0F - s) + this.fogBlue * 0.6F * s;
+            float t = this.lastSkyDarkness + (this.skyDarkness - this.lastSkyDarkness) * f;
+            this.fogRed = this.fogRed * (1.0F - t) + this.fogRed * 0.7F * t;
+            this.fogGreen = this.fogGreen * (1.0F - t) + this.fogGreen * 0.6F * t;
+            this.fogBlue = this.fogBlue * (1.0F - t) + this.fogBlue * 0.6F * t;
         }
 
         if (blockState.getMaterial().m_2730625()) {
-            float t = 0.0F;
+            float u = 0.0F;
             if (entity instanceof LocalClientPlayerEntity) {
                 LocalClientPlayerEntity localClientPlayerEntity = (LocalClientPlayerEntity)entity;
-                t = localClientPlayerEntity.getUnderwaterVisibility();
+                u = localClientPlayerEntity.getUnderwaterVisibility();
             }
 
-            float u = 1.0F / this.fogRed;
-            if (u > 1.0F / this.fogGreen) {
-                u = 1.0F / this.fogGreen;
+            float v = 1.0F / this.fogRed;
+            if (v > 1.0F / this.fogGreen) {
+                v = 1.0F / this.fogGreen;
             }
 
-            if (u > 1.0F / this.fogBlue) {
-                u = 1.0F / this.fogBlue;
+            if (v > 1.0F / this.fogBlue) {
+                v = 1.0F / this.fogBlue;
             }
 
-            this.fogRed = this.fogRed * (1.0F - t) + this.fogRed * u * t;
-            this.fogGreen = this.fogGreen * (1.0F - t) + this.fogGreen * u * t;
-            this.fogBlue = this.fogBlue * (1.0F - t) + this.fogBlue * u * t;
+            this.fogRed = this.fogRed * (1.0F - u) + this.fogRed * v * u;
+            this.fogGreen = this.fogGreen * (1.0F - u) + this.fogGreen * v * u;
+            this.fogBlue = this.fogBlue * (1.0F - u) + this.fogBlue * v * u;
         } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-            float v = this.getNightVisionScale((LivingEntity)entity, f);
-            float w = 1.0F / this.fogRed;
-            if (w > 1.0F / this.fogGreen) {
-                w = 1.0F / this.fogGreen;
+            float w = this.getNightVisionScale((LivingEntity)entity, f);
+            float x = 1.0F / this.fogRed;
+            if (x > 1.0F / this.fogGreen) {
+                x = 1.0F / this.fogGreen;
             }
 
-            if (w > 1.0F / this.fogBlue) {
-                w = 1.0F / this.fogBlue;
+            if (x > 1.0F / this.fogBlue) {
+                x = 1.0F / this.fogBlue;
             }
 
-            this.fogRed = this.fogRed * (1.0F - v) + this.fogRed * w * v;
-            this.fogGreen = this.fogGreen * (1.0F - v) + this.fogGreen * w * v;
-            this.fogBlue = this.fogBlue * (1.0F - v) + this.fogBlue * w * v;
+            this.fogRed = this.fogRed * (1.0F - w) + this.fogRed * x * w;
+            this.fogGreen = this.fogGreen * (1.0F - w) + this.fogGreen * x * w;
+            this.fogBlue = this.fogBlue * (1.0F - w) + this.fogBlue * x * w;
         }
 
         GlStateManager.clearColor(this.fogRed, this.fogGreen, this.fogBlue, 0.0F);
@@ -1579,9 +1577,13 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             if (entity instanceof LivingEntity) {
                 if (entity instanceof LocalClientPlayerEntity) {
                     LocalClientPlayerEntity localClientPlayerEntity = (LocalClientPlayerEntity)entity;
-                    GlStateManager.fogDensity(
-                        0.05F - localClientPlayerEntity.getUnderwaterVisibility() * localClientPlayerEntity.getUnderwaterVisibility() * 0.03F
-                    );
+                    float h = 0.05F - localClientPlayerEntity.getUnderwaterVisibility() * localClientPlayerEntity.getUnderwaterVisibility() * 0.03F;
+                    Biome biome = localClientPlayerEntity.world.getBiome(new BlockPos(localClientPlayerEntity));
+                    if (biome == Biomes.SWAMPLAND || biome == Biomes.MUTATED_SWAMPLAND) {
+                        h += 0.005F;
+                    }
+
+                    GlStateManager.fogDensity(h);
                 } else {
                     GlStateManager.fogDensity(0.05F);
                 }
@@ -1592,14 +1594,14 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             GlStateManager.fogMode(GlStateManager.FogMode.EXP);
             GlStateManager.fogDensity(2.0F);
         } else {
-            float h = this.renderDistance;
+            float k = this.renderDistance;
             GlStateManager.fogMode(GlStateManager.FogMode.LINEAR);
             if (i == -1) {
                 GlStateManager.fogStart(0.0F);
-                GlStateManager.fogEnd(h);
+                GlStateManager.fogEnd(k);
             } else {
-                GlStateManager.fogStart(h * 0.75F);
-                GlStateManager.fogEnd(h);
+                GlStateManager.fogStart(k * 0.75F);
+                GlStateManager.fogEnd(k);
             }
 
             if (GL.getCapabilities().GL_NV_fog_distance) {
@@ -1607,8 +1609,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             }
 
             if (this.minecraft.world.dimension.isFogThick((int)entity.x, (int)entity.z) || this.minecraft.gui.getBossEventOverlay().hasFog()) {
-                GlStateManager.fogStart(h * 0.05F);
-                GlStateManager.fogEnd(Math.min(h, 192.0F) * 0.5F);
+                GlStateManager.fogStart(k * 0.05F);
+                GlStateManager.fogEnd(Math.min(k, 192.0F) * 0.5F);
             }
         }
 

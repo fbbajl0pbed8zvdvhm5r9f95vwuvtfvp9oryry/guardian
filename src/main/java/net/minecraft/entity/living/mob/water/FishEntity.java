@@ -47,6 +47,12 @@ public abstract class FishEntity extends PathFinderMobEntity implements Spawnabl
     }
 
     @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(3.0);
+    }
+
+    @Override
     public boolean canSpawn() {
         BlockPos blockPos = new BlockPos(this);
         return this.world.getBlockState(blockPos).getBlock() == Blocks.WATER && this.world.getBlockState(blockPos.up()).getBlock() == Blocks.WATER
@@ -65,6 +71,11 @@ public abstract class FishEntity extends PathFinderMobEntity implements Spawnabl
 
     protected int m_3619232() {
         return 8;
+    }
+
+    @Override
+    public int getLimitPerChunk() {
+        return this.m_3619232();
     }
 
     public void m_9112987(boolean bl) {
@@ -198,10 +209,7 @@ public abstract class FishEntity extends PathFinderMobEntity implements Spawnabl
             this.playSound(SoundEvents.ITEM_BUCKET_FILL_FISH, 1.0F, 1.0F);
             itemStack.decrease(1);
             ItemStack itemStack2 = this.getBucketItem();
-            if (this.hasCustomName()) {
-                itemStack2.setHoverName(this.getCustomName());
-            }
-
+            this.m_1493218(itemStack2);
             if (itemStack.isEmpty()) {
                 playerEntity.setItemInHand(interactionHand, itemStack2);
             } else if (!playerEntity.inventory.addItem(itemStack2)) {
@@ -212,6 +220,12 @@ public abstract class FishEntity extends PathFinderMobEntity implements Spawnabl
             return true;
         } else {
             return super.interactMob(playerEntity, interactionHand);
+        }
+    }
+
+    protected void m_1493218(ItemStack itemStack) {
+        if (this.hasCustomName()) {
+            itemStack.setHoverName(this.getCustomName());
         }
     }
 

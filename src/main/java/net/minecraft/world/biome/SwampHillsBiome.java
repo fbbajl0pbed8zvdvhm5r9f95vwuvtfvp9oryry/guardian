@@ -40,7 +40,8 @@ public final class SwampHillsBiome extends Biome {
         this.temperature = 0.8F;
         this.downfall = 0.9F;
         this.parent = "swampland";
-        this.waterFogColor = 14745518;
+        this.waterColor = 14745518;
+        this.waterFogColor = 2302743;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));

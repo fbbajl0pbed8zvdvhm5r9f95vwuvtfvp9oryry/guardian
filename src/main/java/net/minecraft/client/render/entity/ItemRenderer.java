@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -173,7 +174,7 @@ public class ItemRenderer implements ResourceReloadListener {
 
     public void renderItemInHand(ItemStack itemStack, ModelTransformations.Type type) {
         if (!itemStack.isEmpty()) {
-            BakedModel bakedModel = this.getModel(itemStack, null, null);
+            BakedModel bakedModel = this.getModel(itemStack);
             this.renderItemInHand(itemStack, bakedModel, type, false);
         }
     }
@@ -181,17 +182,33 @@ public class ItemRenderer implements ResourceReloadListener {
     public BakedModel getModel(ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
         BakedModel bakedModel = this.modelShaper.getModel(itemStack);
         Item item = itemStack.getItem();
-        if (!item.hasProperties()) {
-            return bakedModel;
+        return !item.hasProperties() ? bakedModel : this.resolveOverrides(bakedModel, itemStack, world, livingEntity);
+    }
+
+    public BakedModel getInHandModel(ItemStack itemStack, @Nonnull World world, @Nonnull LivingEntity livingEntity) {
+        Item item = itemStack.getItem();
+        BakedModel bakedModel;
+        if (item == Items.TRIDENT) {
+            bakedModel = this.modelShaper.getManager().getModel(new ModelIdentifier("minecraft:trident_in_hand#inventory"));
+        } else {
+            bakedModel = this.modelShaper.getModel(itemStack);
         }
 
+        return !item.hasProperties() ? bakedModel : this.resolveOverrides(bakedModel, itemStack, world, livingEntity);
+    }
+
+    public BakedModel getModel(ItemStack itemStack) {
+        return this.getModel(itemStack, null, null);
+    }
+
+    private BakedModel resolveOverrides(BakedModel bakedModel, ItemStack itemStack, @Nullable World world, @Nullable LivingEntity livingEntity) {
         Identifier identifier = bakedModel.getItemOverrides().resolve(itemStack, world, livingEntity);
         return identifier == null ? bakedModel : this.modelShaper.getManager().getModel(new ModelIdentifier(identifier, "inventory"));
     }
 
     public void renderItemInHand(ItemStack itemStack, LivingEntity livingEntity, ModelTransformations.Type type, boolean bl) {
         if (!itemStack.isEmpty() && livingEntity != null) {
-            BakedModel bakedModel = this.getModel(itemStack, livingEntity.world, livingEntity);
+            BakedModel bakedModel = this.getInHandModel(itemStack, livingEntity.world, livingEntity);
             this.renderItemInHand(itemStack, bakedModel, type, bl);
         }
     }
@@ -232,7 +249,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderGuiItemModel(ItemStack itemStack, int i, int j) {
-        this.renderGuiItemModel(itemStack, i, j, this.getModel(itemStack, null, null));
+        this.renderGuiItemModel(itemStack, i, j, this.getModel(itemStack));
     }
 
     protected void renderGuiItemModel(ItemStack itemStack, int i, int j, BakedModel bakedModel) {

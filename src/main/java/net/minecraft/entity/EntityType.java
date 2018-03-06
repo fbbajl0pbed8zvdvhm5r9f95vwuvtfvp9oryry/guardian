@@ -64,6 +64,7 @@ import net.minecraft.entity.living.mob.water.CodEntity;
 import net.minecraft.entity.living.mob.water.PufferfishEntity;
 import net.minecraft.entity.living.mob.water.SalmonEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
+import net.minecraft.entity.living.mob.water.TropicalFishEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.DragonFireballEntity;
@@ -213,6 +214,9 @@ public class EntityType<T extends Entity> {
     public static final EntityType<SpiderEntity> SPIDER = register("spider", EntityType.Builder.of(SpiderEntity.class, SpiderEntity::new));
     public static final EntityType<SquidEntity> SQUID = register("squid", EntityType.Builder.of(SquidEntity.class, SquidEntity::new));
     public static final EntityType<StrayEntity> STRAY = register("stray", EntityType.Builder.of(StrayEntity.class, StrayEntity::new));
+    public static final EntityType<TropicalFishEntity> TROPICAL_FISH = register(
+        "tropical_fish", EntityType.Builder.of(TropicalFishEntity.class, TropicalFishEntity::new)
+    );
     public static final EntityType<TurtleEntity> TURTLE = register("turtle", EntityType.Builder.of(TurtleEntity.class, TurtleEntity::new));
     public static final EntityType<EggEntity> EGG = register("egg", EntityType.Builder.of(EggEntity.class, EggEntity::new));
     public static final EntityType<EnderPearlEntity> ENDER_PEARL = register("ender_pearl", EntityType.Builder.of(EnderPearlEntity.class, EnderPearlEntity::new));

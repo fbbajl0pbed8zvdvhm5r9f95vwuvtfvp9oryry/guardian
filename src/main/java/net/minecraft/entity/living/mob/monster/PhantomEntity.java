@@ -92,6 +92,11 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
+    public float getEyeHeight() {
+        return this.height * 0.35F;
+    }
+
+    @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         if (SIZE.equals(dataAttribute)) {
             this.onSizeChanged();
@@ -104,10 +109,13 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     public void tick() {
         super.tick();
         if (this.world.isClient) {
-            float f = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * 0.9F;
-            float g = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * 0.9F;
-            this.world.addParticle(ParticleTypes.MYCELIUM, this.x + f, this.y + 0.1, this.z + g, 0.0, 0.0, 0.0);
-            this.world.addParticle(ParticleTypes.MYCELIUM, this.x - f, this.y + 0.1, this.z - g, 0.0, 0.0, 0.0);
+            float f = MathHelper.cos(this.ticks * 0.13F + (float) Math.PI);
+            int i = this.getPhantomSize();
+            float g = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
+            float h = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
+            float j = (0.3F + f * 0.45F) * (i * 0.2F + 1.0F);
+            this.world.addParticle(ParticleTypes.MYCELIUM, this.x + g, this.y + j, this.z + h, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.MYCELIUM, this.x - g, this.y + j, this.z - h, 0.0, 0.0, 0.0);
         }
     }
 
@@ -118,7 +126,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
 
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        this.circlingCenter = new BlockPos(this);
+        this.circlingCenter = new BlockPos(this).up(5);
         this.setPhantomSize(0);
         return super.initialize(localDifficulty, entityData);
     }
@@ -187,7 +195,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     @Override
     protected void checkDespawn() {
         super.checkDespawn();
-        if (this.world.isSunny() && this.movementType == PhantomEntity.PhantomMovementType.CIRCLE && this.random.nextInt(800) == 0) {
+        if (!this.isPersistent() && this.world.isSunny() && this.movementType == PhantomEntity.PhantomMovementType.CIRCLE && this.random.nextInt(800) == 0) {
             this.remove();
         }
     }
@@ -237,13 +245,22 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
                 this.adjustDirection();
             }
 
+            if (PhantomEntity.this.targetPosition.y < PhantomEntity.this.y && !PhantomEntity.this.world.isAir(new BlockPos(PhantomEntity.this).down(1))) {
+                this.yOffset = Math.max(1.0F, this.yOffset);
+                this.adjustDirection();
+            }
+
             if (PhantomEntity.this.targetPosition.y > PhantomEntity.this.y && !PhantomEntity.this.world.isAir(new BlockPos(PhantomEntity.this).up(1))) {
-                PhantomEntity.this.circlingCenter = new BlockPos(PhantomEntity.this).down(1 + PhantomEntity.this.random.nextInt(3));
+                this.yOffset = Math.min(-1.0F, this.yOffset);
                 this.adjustDirection();
             }
         }
 
         private void adjustDirection() {
+            if (BlockPos.ORIGIN.equals(PhantomEntity.this.circlingCenter)) {
+                PhantomEntity.this.circlingCenter = new BlockPos(PhantomEntity.this);
+            }
+
             this.angle = this.angle + this.circlingDirection * 15.0F * (float) (Math.PI / 180.0);
             PhantomEntity.this.targetPosition = new Vec3d(PhantomEntity.this.circlingCenter)
                 .add(this.radius * MathHelper.cos(this.angle), -4.0F + this.yOffset, this.radius * MathHelper.sin(this.angle));
@@ -410,6 +427,11 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
 
         private void startSwoop() {
             PhantomEntity.this.circlingCenter = new BlockPos(PhantomEntity.this.getAttackTarget()).up(20 + PhantomEntity.this.random.nextInt(20));
+            if (PhantomEntity.this.circlingCenter.getY() < PhantomEntity.this.world.getSeaLevel()) {
+                PhantomEntity.this.circlingCenter = new BlockPos(
+                    PhantomEntity.this.circlingCenter.getX(), PhantomEntity.this.world.getSeaLevel() + 1, PhantomEntity.this.circlingCenter.getZ()
+                );
+            }
         }
     }
 

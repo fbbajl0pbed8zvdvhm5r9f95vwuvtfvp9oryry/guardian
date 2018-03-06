@@ -5,6 +5,11 @@ import net.minecraft.resource.Identifier;
 
 public class SoundEvents {
     public static final SoundEvent AMBIENT_CAVE;
+    public static final SoundEvent AMBIANT_UNDERWATER_LOOP;
+    public static final SoundEvent AMBIANT_UNDERWATER_LOOP_ADDITIONS;
+    public static final SoundEvent AMBIANT_UNDERWATER_LOOP_ADDITIONS_RARE;
+    public static final SoundEvent AMBIANT_UNDERWATER_ENTER;
+    public static final SoundEvent AMBIANT_UNDERWATER_EXIT;
     public static final SoundEvent BLOCK_ANVIL_BREAK;
     public static final SoundEvent BLOCK_ANVIL_DESTROY;
     public static final SoundEvent BLOCK_ANVIL_FALL;
@@ -370,6 +375,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_PLAYER_LEVELUP;
     public static final SoundEvent ENTITY_PLAYER_SMALL_FALL;
     public static final SoundEvent ENTITY_PLAYER_SPLASH;
+    public static final SoundEvent ENTITY_PLAYER_SPLASH_HIGH_SPEED;
     public static final SoundEvent ENTITY_PLAYER_SWIM;
     public static final SoundEvent ENTITY_POLAR_BEAR_AMBIENT;
     public static final SoundEvent ENTITY_POLAR_BEAR_BABY_AMBIENT;
@@ -622,6 +628,11 @@ public class SoundEvents {
         }
 
         AMBIENT_CAVE = getOrThrow("ambient.cave");
+        AMBIANT_UNDERWATER_LOOP = getOrThrow("ambient.underwater.loop");
+        AMBIANT_UNDERWATER_LOOP_ADDITIONS = getOrThrow("ambient.underwater.loop.additions");
+        AMBIANT_UNDERWATER_LOOP_ADDITIONS_RARE = getOrThrow("ambient.underwater.loop.additions.rare");
+        AMBIANT_UNDERWATER_ENTER = getOrThrow("ambient.underwater.enter");
+        AMBIANT_UNDERWATER_EXIT = getOrThrow("ambient.underwater.exit");
         BLOCK_ANVIL_BREAK = getOrThrow("block.anvil.break");
         BLOCK_ANVIL_DESTROY = getOrThrow("block.anvil.destroy");
         BLOCK_ANVIL_FALL = getOrThrow("block.anvil.fall");
@@ -987,6 +998,7 @@ public class SoundEvents {
         ENTITY_PLAYER_LEVELUP = getOrThrow("entity.player.levelup");
         ENTITY_PLAYER_SMALL_FALL = getOrThrow("entity.player.small_fall");
         ENTITY_PLAYER_SPLASH = getOrThrow("entity.player.splash");
+        ENTITY_PLAYER_SPLASH_HIGH_SPEED = getOrThrow("entity.player.splash.highspeed");
         ENTITY_PLAYER_SWIM = getOrThrow("entity.player.swim");
         ENTITY_POLAR_BEAR_AMBIENT = getOrThrow("entity.polar_bear.ambient");
         ENTITY_POLAR_BEAR_BABY_AMBIENT = getOrThrow("entity.polar_bear.baby_ambient");

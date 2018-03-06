@@ -37,6 +37,7 @@ public class SpawnPlacement {
         ENVIRONMENTS.put(EntityType.PIG, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.POLAR_BEAR, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.PUFFERFISH, MobEntity.SpawnEnvironment.IN_WATER);
+        ENVIRONMENTS.put(EntityType.TROPICAL_FISH, MobEntity.SpawnEnvironment.IN_WATER);
         ENVIRONMENTS.put(EntityType.RABBIT, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.SALMON, MobEntity.SpawnEnvironment.IN_WATER);
         ENVIRONMENTS.put(EntityType.SHEEP, MobEntity.SpawnEnvironment.ON_GROUND);

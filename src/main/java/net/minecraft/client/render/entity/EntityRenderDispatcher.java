@@ -91,6 +91,7 @@ import net.minecraft.entity.living.mob.water.CodEntity;
 import net.minecraft.entity.living.mob.water.PufferfishEntity;
 import net.minecraft.entity.living.mob.water.SalmonEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
+import net.minecraft.entity.living.mob.water.TropicalFishEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.entity.projectile.EggEntity;
@@ -189,6 +190,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(PufferfishEntity.class, new PufferfishRenderer(this));
         this.renderers.put(SalmonEntity.class, new SalmonRenderer(this));
         this.renderers.put(CodEntity.class, new CodRenderer(this));
+        this.renderers.put(TropicalFishEntity.class, new TropicalFishRenderer(this));
         this.renderers.put(EnderDragonEntity.class, new EnderDragonRenderer(this));
         this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer(this));
         this.renderers.put(WitherEntity.class, new WitherRenderer(this));
