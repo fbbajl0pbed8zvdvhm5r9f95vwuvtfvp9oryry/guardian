@@ -40,7 +40,8 @@ public final class TallBirchForestBiome extends Biome {
         this.temperature = 0.6F;
         this.downfall = 0.6F;
         this.parent = "birch_forest";
-        this.waterFogColor = 16777215;
+        this.waterColor = 16777215;
+        this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

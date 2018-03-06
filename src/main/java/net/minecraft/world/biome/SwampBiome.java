@@ -40,7 +40,8 @@ public final class SwampBiome extends Biome {
         this.scale = 0.1F;
         this.temperature = 0.8F;
         this.downfall = 0.9F;
-        this.waterFogColor = 14745518;
+        this.waterColor = 14745518;
+        this.waterFogColor = 2302743;
         this.addStructure(Feature.WITCH_HUT, new WitchHutConfiguration());
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

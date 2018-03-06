@@ -69,7 +69,7 @@ public final class NaturalSpawner {
                 if (p <= q) {
                     BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                    label134:
+                    label140:
                     for (ChunkPos chunkPos2 : this.mobSpawningChunks) {
                         BlockPos blockPos2 = getRandomPosInChunk(serverWorld, chunkPos2.x, chunkPos2.z);
                         int r = blockPos2.getX();
@@ -87,8 +87,9 @@ public final class NaturalSpawner {
                                 Biome.SpawnEntry spawnEntry = null;
                                 EntityData entityData = null;
                                 int ab = MathHelper.ceil(Math.random() * 4.0);
+                                int bb = 0;
 
-                                for (int bb = 0; bb < ab; bb++) {
+                                for (int cb = 0; cb < ab; cb++) {
                                     w += serverWorld.random.nextInt(6) - serverWorld.random.nextInt(6);
                                     x += serverWorld.random.nextInt(1) - serverWorld.random.nextInt(1);
                                     y += serverWorld.random.nextInt(6) - serverWorld.random.nextInt(6);
@@ -101,6 +102,8 @@ public final class NaturalSpawner {
                                             if (spawnEntry == null) {
                                                 break;
                                             }
+
+                                            ab = spawnEntry.minGroupSize + serverWorld.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
                                         }
 
                                         if (serverWorld.isValidSpawnEntry(mobCategory, spawnEntry, mutable)
@@ -118,13 +121,18 @@ public final class NaturalSpawner {
                                                 entityData = mobEntity.initialize(serverWorld.getLocalDifficulty(new BlockPos(mobEntity)), entityData);
                                                 if (mobEntity.isUnobstructed()) {
                                                     u++;
+                                                    bb++;
                                                     serverWorld.addEntity(mobEntity);
                                                 } else {
                                                     mobEntity.remove();
                                                 }
 
                                                 if (u >= mobEntity.getLimitPerChunk()) {
-                                                    continue label134;
+                                                    continue label140;
+                                                }
+
+                                                if (mobEntity.m_47978575(bb)) {
+                                                    break;
                                                 }
                                             }
 

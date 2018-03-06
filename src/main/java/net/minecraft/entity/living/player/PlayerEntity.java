@@ -128,6 +128,7 @@ public abstract class PlayerEntity extends LivingEntity {
     public float sleepingCameraOffsetY;
     public float sleepingCameraOffsetZ;
     private boolean f_48541506;
+    protected boolean isSubmergedInWater;
     private BlockPos spawnPoint;
     private boolean respawnForced;
     public PlayerAbilities abilities = new PlayerAbilities();
@@ -138,9 +139,9 @@ public abstract class PlayerEntity extends LivingEntity {
     protected float flyingSpeed = 0.02F;
     private int lastXpSoundTime;
     private final GameProfile profile;
+    private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     @Environment(EnvType.CLIENT)
     private boolean reducedDebugInfo;
-    private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     private final ItemCooldownManager itemCooldownManager = this.createCooldownManager();
     @Nullable
     public FishingBobberEntity fishingBobber;
@@ -208,6 +209,7 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         this.m_89205834();
+        this.updateWaterSubmersion();
         super.tick();
         if (!this.world.isClient && this.menu != null && !this.menu.isValid(this)) {
             this.closeMenu();
@@ -255,6 +257,11 @@ public abstract class PlayerEntity extends LivingEntity {
         this.updateTurtleHelmet();
         this.itemCooldownManager.update();
         this.updatePlayerPose();
+    }
+
+    protected boolean updateWaterSubmersion() {
+        this.isSubmergedInWater = this.isSubmergedIn(Material.WATER);
+        return this.isSubmergedInWater;
     }
 
     private void updateTurtleHelmet() {
@@ -371,6 +378,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     protected SoundEvent getSplashSound() {
         return SoundEvents.ENTITY_PLAYER_SPLASH;
+    }
+
+    @Override
+    protected SoundEvent getHighSpeedSplashSound() {
+        return SoundEvents.ENTITY_PLAYER_SPLASH_HIGH_SPEED;
     }
 
     @Override
@@ -782,7 +794,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1472);
+        nbtCompound.putInt("DataVersion", 1473);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1273,6 +1285,7 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         this.dropShoulderEntities();
+        this.clearStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         this.setSize(0.2F, 0.2F);
         if (this.world.isChunkLoaded(blockPos)) {
             float f = 0.5F + direction.getOffsetX() * 0.4F;
@@ -1331,10 +1344,6 @@ public abstract class PlayerEntity extends LivingEntity {
         this.sleepingTime = bl ? 0 : 100;
         if (bl3) {
             this.setSpawnPoint(this.sleepingPos, false);
-        }
-
-        if (!bl) {
-            this.clearStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         }
     }
 

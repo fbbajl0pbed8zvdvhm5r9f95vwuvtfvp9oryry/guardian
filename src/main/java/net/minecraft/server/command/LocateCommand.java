@@ -35,19 +35,19 @@ public class LocateCommand {
                 .then(CommandManager.literal("Fortress").executes(commandContext -> locate(commandContext.getSource(), "Fortress")))
                 .then(CommandManager.literal("EndCity").executes(commandContext -> locate(commandContext.getSource(), "EndCity")))
                 .then(CommandManager.literal("Ocean_Ruin").executes(commandContext -> locate(commandContext.getSource(), "Ocean_Ruin")))
+                .then(CommandManager.literal("Buried_Treasure").executes(commandContext -> locate(commandContext.getSource(), "Buried_Treasure")))
         );
     }
 
     private static int locate(CommandSourceStack commandSourceStack, String string) throws CommandSyntaxException {
-        BlockPos blockPos = commandSourceStack.getWorld().findNearestStructure(string, new BlockPos(commandSourceStack.getPos()), false);
+        BlockPos blockPos = commandSourceStack.getWorld().findNearestStructure(string, new BlockPos(commandSourceStack.getPos()), false, 100);
         if (blockPos == null) {
             throw UNABLE_TO_LOCATE_EXCEPTION.create();
         }
 
         int i = MathHelper.floor(blockPos.distanceTo(new BlockPos(commandSourceStack.getPos())));
-        Text text = TextUtils.wrapInSquareBrackets(new TranslatableText("chat.coordinates", blockPos.getX(), blockPos.getY(), blockPos.getZ()));
-        text.getStyle()
-            .setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ()));
+        Text text = TextUtils.wrapInSquareBrackets(new TranslatableText("chat.coordinates", blockPos.getX(), "~", blockPos.getZ()));
+        text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos.getX() + " ~ " + blockPos.getZ()));
         text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableText("chat.coordinates.tooltip")));
         text.getStyle().setColor(Formatting.GREEN);
         commandSourceStack.sendSuccess(new TranslatableText("commands.locate.success", string, text, i), false);

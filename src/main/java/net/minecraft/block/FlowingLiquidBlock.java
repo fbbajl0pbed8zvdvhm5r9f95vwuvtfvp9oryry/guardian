@@ -179,17 +179,11 @@ public class FlowingLiquidBlock extends LiquidBlock {
 
     private boolean isLiquidBlocking(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
         Block block = worldAccess.getBlockState(blockPos).getBlock();
-        if (!(block instanceof DoorBlock)
-            && block != Blocks.STANDING_SIGN
-            && block != Blocks.LADDER
-            && block != Blocks.REEDS
-            && block != Blocks.BUBBLE_COLUMN
-            && block != Blocks.KELP
-            && block != Blocks.KELP_PLANT
-            && block != Blocks.SEA_GRASS
-            && block != Blocks.TALL_SEAGRASS) {
+        if (!(block instanceof DoorBlock) && block != Blocks.STANDING_SIGN && block != Blocks.LADDER && block != Blocks.REEDS && block != Blocks.BUBBLE_COLUMN) {
             Material material = blockState.getMaterial();
-            return material != Material.PORTAL && material != Material.STRUCTURE_VOID ? block.material.blocksMovement() : true;
+            return material != Material.PORTAL && material != Material.STRUCTURE_VOID && material != Material.WATER_PLANT
+                ? block.material.blocksMovement()
+                : true;
         } else {
             return true;
         }

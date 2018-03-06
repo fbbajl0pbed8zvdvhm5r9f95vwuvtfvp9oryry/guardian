@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.Blocks;
@@ -16,6 +17,8 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.structure.BuriedTreasureConfiguration;
+import net.minecraft.world.gen.structure.BuriedTreasureStructure;
 import net.minecraft.world.gen.structure.DesertTempleConfiguration;
 import net.minecraft.world.gen.structure.DesertTempleStructure;
 import net.minecraft.world.gen.structure.EndCityConfiguration;
@@ -56,6 +59,7 @@ public abstract class Feature<C extends Configuration> {
     public static final StructureFeature<OceanRuinConfiguration> OCEAN_RUIN = new OceanRuinStructure();
     public static final StructureFeature<FortressConfiguration> FORTRESS = new FortressStructure();
     public static final StructureFeature<EndCityConfiguration> END_CITY = new EndCityStructure();
+    public static final StructureFeature<BuriedTreasureConfiguration> BURIED_TREASURE = new BuriedTreasureStructure();
     public static final AbstractTreeFeature<FeatureConfiguration> LARGE_OAK_TREE = new LargeOakTreeFeature(false);
     public static final AbstractTreeFeature<FeatureConfiguration> BIRCH_TREE = new BirchTreeFeature(false, false);
     public static final AbstractTreeFeature<FeatureConfiguration> SUPER_BIRCH_TREE = new BirchTreeFeature(false, true);
@@ -152,22 +156,23 @@ public abstract class Feature<C extends Configuration> {
     }
 
     public static boolean isStructureValid(World world, String string, BlockPos blockPos) {
-        return STRUCTURES.get(string).isValid(world, blockPos);
+        return STRUCTURES.get(string.toLowerCase(Locale.ROOT)).isValid(world, blockPos);
     }
 
     static {
-        STRUCTURES.put("Village", VILLAGE);
-        STRUCTURES.put("Mineshaft", MINESHAFT);
-        STRUCTURES.put("Mansion", MANSION);
-        STRUCTURES.put("Jungle_Pyramid", JUNGLE_TEMPLE);
-        STRUCTURES.put("Desert_Pyramid", DESERT_TEMPLE);
-        STRUCTURES.put("Igloo", IGLOO);
-        STRUCTURES.put("Swamp_Hut", WITCH_HUT);
-        STRUCTURES.put("Stronghold", STRONGHOLD);
-        STRUCTURES.put("Monument", OCEAN_MONUMENT);
-        STRUCTURES.put("Ocean_Ruin", OCEAN_RUIN);
-        STRUCTURES.put("Fortress", FORTRESS);
-        STRUCTURES.put("EndCity", END_CITY);
+        STRUCTURES.put("Village".toLowerCase(Locale.ROOT), VILLAGE);
+        STRUCTURES.put("Mineshaft".toLowerCase(Locale.ROOT), MINESHAFT);
+        STRUCTURES.put("Mansion".toLowerCase(Locale.ROOT), MANSION);
+        STRUCTURES.put("Jungle_Pyramid".toLowerCase(Locale.ROOT), JUNGLE_TEMPLE);
+        STRUCTURES.put("Desert_Pyramid".toLowerCase(Locale.ROOT), DESERT_TEMPLE);
+        STRUCTURES.put("Igloo".toLowerCase(Locale.ROOT), IGLOO);
+        STRUCTURES.put("Swamp_Hut".toLowerCase(Locale.ROOT), WITCH_HUT);
+        STRUCTURES.put("Stronghold".toLowerCase(Locale.ROOT), STRONGHOLD);
+        STRUCTURES.put("Monument".toLowerCase(Locale.ROOT), OCEAN_MONUMENT);
+        STRUCTURES.put("Ocean_Ruin".toLowerCase(Locale.ROOT), OCEAN_RUIN);
+        STRUCTURES.put("Fortress".toLowerCase(Locale.ROOT), FORTRESS);
+        STRUCTURES.put("EndCity".toLowerCase(Locale.ROOT), END_CITY);
+        STRUCTURES.put("Buried_Treasure".toLowerCase(Locale.ROOT), BURIED_TREASURE);
     }
 }
 

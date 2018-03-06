@@ -37,7 +37,8 @@ public final class SnowyMountainsBiome extends Biome {
         this.scale = 0.3F;
         this.temperature = 0.0F;
         this.downfall = 0.5F;
-        this.waterFogColor = 16777215;
+        this.waterColor = 16777215;
+        this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

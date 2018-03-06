@@ -20,6 +20,12 @@ public class BiomeColors {
             return biome.getFoliageColor(blockPos);
         }
     };
+    private static final BiomeColors.ColorProvider WATER = new BiomeColors.ColorProvider() {
+        @Override
+        public int getColor(Biome biome, BlockPos blockPos) {
+            return biome.getWaterColor();
+        }
+    };
     private static final BiomeColors.ColorProvider WATER_FOG = new BiomeColors.ColorProvider() {
         @Override
         public int getColor(Biome biome, BlockPos blockPos) {
@@ -48,6 +54,10 @@ public class BiomeColors {
 
     public static int getFoliageColor(BlockLightView blockLightView, BlockPos blockPos) {
         return getColor(blockLightView, blockPos, FOLIAGE);
+    }
+
+    public static int getWaterColor(BlockLightView blockLightView, BlockPos blockPos) {
+        return getColor(blockLightView, blockPos, WATER);
     }
 
     public static int getWaterFogColor(BlockLightView blockLightView, BlockPos blockPos) {

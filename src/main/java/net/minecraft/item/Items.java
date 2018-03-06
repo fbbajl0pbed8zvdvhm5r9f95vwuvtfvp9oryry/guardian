@@ -96,6 +96,7 @@ public class Items {
     public static final Item PUFFERFISH_BUCKET;
     public static final Item SALMON_BUCKET;
     public static final Item COD_BUCKET;
+    public static final Item TROPICAL_FISH_BUCKET;
     public static final Item BRICK;
     public static final Item CLAY_BALL;
     public static final Item PAPER;
@@ -220,6 +221,7 @@ public class Items {
     public static final Item SPIDER_SPAWN_EGG;
     public static final Item SQUID_SPAWN_EGG;
     public static final Item STRAY_SPAWN_EGG;
+    public static final Item TROPICAL_FISH_SPAWN_EGG;
     public static final Item TURTLE_SPAWN_EGG;
     public static final Item VEX_SPAWN_EGG;
     public static final Item VILLAGER_SPAWN_EGG;
@@ -418,6 +420,7 @@ public class Items {
         PUFFERFISH_BUCKET = getOrThrow("pufferfish_bucket");
         SALMON_BUCKET = getOrThrow("salmon_bucket");
         COD_BUCKET = getOrThrow("cod_bucket");
+        TROPICAL_FISH_BUCKET = getOrThrow("clownfish_bucket");
         BRICK = getOrThrow("brick");
         CLAY_BALL = getOrThrow("clay_ball");
         PAPER = getOrThrow("paper");
@@ -542,6 +545,7 @@ public class Items {
         SPIDER_SPAWN_EGG = getOrThrow("spider_spawn_egg");
         SQUID_SPAWN_EGG = getOrThrow("squid_spawn_egg");
         STRAY_SPAWN_EGG = getOrThrow("stray_spawn_egg");
+        TROPICAL_FISH_SPAWN_EGG = getOrThrow("tropical_fish_spawn_egg");
         TURTLE_SPAWN_EGG = getOrThrow("turtle_spawn_egg");
         VEX_SPAWN_EGG = getOrThrow("vex_spawn_egg");
         VILLAGER_SPAWN_EGG = getOrThrow("villager_spawn_egg");

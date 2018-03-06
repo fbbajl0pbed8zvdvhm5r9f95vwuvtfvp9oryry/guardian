@@ -322,7 +322,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 double n = i - this.vehicleFirstGoodZ;
                 double o = entity.velocityX * entity.velocityX + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ;
                 double p = l * l + m * m + n * n;
-                if (p - o > 100.0 && (!this.server.isSingleplayer() || !this.server.getUsername().equals(entity.getName()))) {
+                if (p - o > 100.0 && (!this.server.isSingleplayer() || !this.server.getUsername().equals(entity.getName().getString()))) {
                     LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getName().getString(), this.player.getName().getString(), l, m, n);
                     this.connection.send(new VehicleMoveS2CPacket(entity));
                     return;
@@ -502,7 +502,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             if (!this.player.isInTeleportationState()
                                 && (!this.player.getServerWorld().getGameRules().getBoolean("disableElytraMovementCheck") || !this.player.isFallFlying())) {
                                 float s = this.player.isFallFlying() ? 300.0F : 100.0F;
-                                if (q - p > s * r && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getName()))) {
+                                if (q - p > s * r
+                                    && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getGameProfile().getName()))) {
                                     LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getName().getString(), m, n, o);
                                     this.teleport(this.player.x, this.player.y, this.player.z, this.player.yaw, this.player.pitch);
                                     return;

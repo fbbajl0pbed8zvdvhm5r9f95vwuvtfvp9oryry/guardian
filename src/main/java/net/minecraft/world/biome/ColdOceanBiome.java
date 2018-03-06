@@ -41,7 +41,8 @@ public class ColdOceanBiome extends Biome {
         this.scale = 0.1F;
         this.temperature = 0.5F;
         this.downfall = 0.5F;
-        this.waterFogColor = 16777215;
+        this.waterColor = 16777215;
+        this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

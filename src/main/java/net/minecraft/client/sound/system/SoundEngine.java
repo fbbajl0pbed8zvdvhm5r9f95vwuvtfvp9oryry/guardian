@@ -65,6 +65,7 @@ public class SoundEngine {
     private final Map<String, Integer> soundBuffer = Maps.newHashMap();
     private final List<SoundEventListener> listeners = Lists.newArrayList();
     private final List<String> channels = Lists.newArrayList();
+    private final List<Sound> preloadQueue = Lists.newArrayList();
 
     public SoundEngine(SoundManager soundManager, GameOptions gameOptions) {
         this.manager = soundManager;
@@ -127,6 +128,14 @@ public class SoundEngine {
                         SoundEngine.this.system = SoundEngine.this.new System();
                         SoundEngine.this.started = true;
                         SoundEngine.this.system.setMasterVolume(SoundEngine.this.options.getSoundCategoryVolume(SoundCategory.MASTER));
+                        Iterator<Sound> iterator = SoundEngine.this.preloadQueue.iterator();
+
+                        while (iterator.hasNext()) {
+                            Sound sound = iterator.next();
+                            SoundEngine.this.doPreloadSound(sound);
+                            iterator.remove();
+                        }
+
                         SoundEngine.LOGGER.info(SoundEngine.MARKER, "Sound engine started");
                     }
                 }, "Sound Library Loader");
@@ -314,7 +323,7 @@ public class SoundEngine {
                             if (sound.isStream()) {
                                 this.system
                                     .newStreamingSource(
-                                        false,
+                                        soundInstance.isRelative(),
                                         string,
                                         getSoundUrl(identifier2),
                                         identifier2.toString(),
@@ -328,7 +337,7 @@ public class SoundEngine {
                             } else {
                                 this.system
                                     .newSource(
-                                        false,
+                                        soundInstance.isRelative(),
                                         string,
                                         getSoundUrl(identifier2),
                                         identifier2.toString(),
@@ -356,6 +365,16 @@ public class SoundEngine {
                 }
             }
         }
+    }
+
+    public void preloadSound(Sound sound) {
+        this.preloadQueue.add(sound);
+    }
+
+    private void doPreloadSound(Sound sound) {
+        Identifier identifier = sound.getPath();
+        LOGGER.info(MARKER, "Preloading sound {}", identifier);
+        this.system.loadSound(getSoundUrl(identifier), identifier.toString());
     }
 
     private float getPitch(SoundInstance soundInstance) {

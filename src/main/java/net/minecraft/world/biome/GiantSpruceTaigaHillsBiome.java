@@ -40,7 +40,8 @@ public final class GiantSpruceTaigaHillsBiome extends Biome {
         this.temperature = 0.25F;
         this.downfall = 0.8F;
         this.parent = "redwood_taiga_hills";
-        this.waterFogColor = 16777215;
+        this.waterColor = 16777215;
+        this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

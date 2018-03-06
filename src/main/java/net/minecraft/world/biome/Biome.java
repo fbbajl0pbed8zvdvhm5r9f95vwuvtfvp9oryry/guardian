@@ -97,6 +97,7 @@ import net.minecraft.world.gen.feature.decorator.SmallEndIslandDecorator;
 import net.minecraft.world.gen.feature.decorator.TopSolidHeightMapDecorator;
 import net.minecraft.world.gen.feature.decorator.WaterLakeDecorator;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
+import net.minecraft.world.gen.structure.BuriedTreasureConfiguration;
 import net.minecraft.world.gen.structure.DesertTempleConfiguration;
 import net.minecraft.world.gen.structure.IglooConfiguration;
 import net.minecraft.world.gen.structure.JungleTempleConfiguration;
@@ -207,6 +208,7 @@ public abstract class Biome {
     protected float scale;
     protected float temperature;
     protected float downfall;
+    protected int waterColor;
     protected int waterFogColor;
     @Nullable
     protected String parent;
@@ -265,7 +267,7 @@ public abstract class Biome {
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
             configureFeature(
-                Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL), NOPE_DECORATOR, DecoratorConfiguration.NONE
+                Feature.MINESHAFT, new MineshaftConfiguration(0.004F, MineshaftStructure.Variant.NORMAL), NOPE_DECORATOR, DecoratorConfiguration.NONE
             )
         );
         this.addFeature(
@@ -305,6 +307,10 @@ public abstract class Biome {
             configureFeature(
                 Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F), NOPE_DECORATOR, DecoratorConfiguration.NONE
             )
+        );
+        this.addFeature(
+            GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
+            configureFeature(Feature.BURIED_TREASURE, new BuriedTreasureConfiguration(0.01F), NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
     }
 
@@ -512,6 +518,11 @@ public abstract class Biome {
 
     public final float getTemperature() {
         return this.temperature;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public final int getWaterColor() {
+        return this.waterColor;
     }
 
     @Environment(EnvType.CLIENT)

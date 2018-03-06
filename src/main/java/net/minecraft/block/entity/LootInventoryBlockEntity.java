@@ -67,6 +67,7 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
             }
 
             LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
+            builder.setPos(this.pos);
             if (playerEntity != null) {
                 builder.setLuck(playerEntity.getLuck());
             }

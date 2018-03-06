@@ -34,7 +34,7 @@ public class SoundListDeserializer implements JsonDeserializer<FileSoundContaine
                 JsonElement jsonElement = jsonArray.get(i);
                 if (JsonUtils.isString(jsonElement)) {
                     String string = JsonUtils.asString(jsonElement, "sound");
-                    list.add(new Sound(string, 1.0F, 1.0F, 1, Sound.Type.FILE, false));
+                    list.add(new Sound(string, 1.0F, 1.0F, 1, Sound.Type.FILE, false, false));
                 } else {
                     list.add(this.deserializeSound(JsonUtils.asJsonObject(jsonElement, "sound")));
                 }
@@ -53,8 +53,9 @@ public class SoundListDeserializer implements JsonDeserializer<FileSoundContaine
         Validate.isTrue(g > 0.0F, "Invalid pitch");
         int i = JsonUtils.getIntegerOrDefault(jsonObject, "weight", 1);
         Validate.isTrue(i > 0, "Invalid weight");
-        boolean bl = JsonUtils.getBooleanOrDefault(jsonObject, "stream", false);
-        return new Sound(string, f, g, i, type, bl);
+        boolean bl = JsonUtils.getBooleanOrDefault(jsonObject, "preload", false);
+        boolean bl2 = JsonUtils.getBooleanOrDefault(jsonObject, "stream", false);
+        return new Sound(string, f, g, i, type, bl2, bl);
     }
 
     private Sound.Type deserializeSoundType(JsonObject jsonObject, Sound.Type type) {

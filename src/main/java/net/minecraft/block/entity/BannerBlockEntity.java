@@ -191,7 +191,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return itemStack;
     }
 
-    private DyeColor getBaseColor() {
+    public DyeColor getBaseColor() {
         if (this.baseColor == null) {
             this.baseColor = ((BannerBlock)this.getBlockState().getBlock()).getColor();
         }

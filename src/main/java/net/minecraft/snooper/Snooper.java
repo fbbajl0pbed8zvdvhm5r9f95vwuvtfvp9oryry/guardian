@@ -74,7 +74,7 @@ public class Snooper {
         this.putFixed("os_version", System.getProperty("os.version"));
         this.putFixed("os_architecture", System.getProperty("os.arch"));
         this.putFixed("java_version", System.getProperty("java.version"));
-        this.putDynamic("version", "18w09a");
+        this.putDynamic("version", "18w10a");
         this.populator.initSnooper(this);
     }
 

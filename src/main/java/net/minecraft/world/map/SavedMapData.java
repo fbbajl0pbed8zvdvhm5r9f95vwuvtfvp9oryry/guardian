@@ -2,6 +2,7 @@ package net.minecraft.world.map;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -13,6 +14,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -28,6 +30,7 @@ public class SavedMapData extends SavedData {
     public byte[] colors = new byte[16384];
     public List<SavedMapData.Holder> holders = Lists.newArrayList();
     private final Map<PlayerEntity, SavedMapData.Holder> holdersByPlayer = Maps.newHashMap();
+    private final Map<String, MapBanner> banners = Maps.newHashMap();
     public Map<String, MapDecoration> decorations = Maps.newLinkedHashMap();
 
     public SavedMapData(String string) {
@@ -63,6 +66,14 @@ public class SavedMapData extends SavedData {
         if (this.colors.length != 16384) {
             this.colors = new byte[16384];
         }
+
+        NbtList nbtList = nbtCompound.getList("banners", 10);
+
+        for (int i = 0; i < nbtList.size(); i++) {
+            MapBanner mapBanner = MapBanner.fromNbt(nbtList.getCompound(i));
+            this.banners.put(mapBanner.getKey(), mapBanner);
+            this.addDecoration(mapBanner.getType(), null, mapBanner.getKey(), mapBanner.getPos().getX(), mapBanner.getPos().getZ(), 180.0, mapBanner.getName());
+        }
     }
 
     @Override
@@ -74,6 +85,13 @@ public class SavedMapData extends SavedData {
         nbtCompound.putByteArray("colors", this.colors);
         nbtCompound.putBoolean("trackingPosition", this.trackingPosition);
         nbtCompound.putBoolean("unlimitedTracking", this.unlimitedTracking);
+        NbtList nbtList = new NbtList();
+
+        for (MapBanner mapBanner : this.banners.values()) {
+            nbtList.addElement(mapBanner.toNbt());
+        }
+
+        nbtCompound.put("banners", nbtList);
         return nbtCompound;
     }
 
@@ -98,7 +116,8 @@ public class SavedMapData extends SavedData {
                         holder2.player.getName().getString(),
                         holder2.player.x,
                         holder2.player.z,
-                        holder2.player.yaw
+                        holder2.player.yaw,
+                        null
                     );
                 }
             } else {
@@ -116,7 +135,8 @@ public class SavedMapData extends SavedData {
                 "frame-" + itemFrameEntity.getNetworkId(),
                 blockPos.getX(),
                 blockPos.getZ(),
-                itemFrameEntity.dir.getIdHorizontal() * 90
+                itemFrameEntity.dir.getIdHorizontal() * 90,
+                null
             );
         }
 
@@ -133,7 +153,8 @@ public class SavedMapData extends SavedData {
                         nbtCompound2.getString("id"),
                         nbtCompound2.getDouble("x"),
                         nbtCompound2.getDouble("z"),
-                        nbtCompound2.getDouble("rot")
+                        nbtCompound2.getDouble("rot"),
+                        null
                     );
                 }
             }
@@ -162,7 +183,7 @@ public class SavedMapData extends SavedData {
         }
     }
 
-    private void addDecoration(MapDecoration.Type type, World world, String string, double d, double e, double f) {
+    private void addDecoration(MapDecoration.Type type, @Nullable World world, String string, double d, double e, double f, @Nullable Text text) {
         int i = 1 << this.scale;
         float g = (float)(d - this.centerX) / i;
         float h = (float)(e - this.centerZ) / i;
@@ -173,7 +194,7 @@ public class SavedMapData extends SavedData {
         if (g >= -63.0F && h >= -63.0F && g <= 63.0F && h <= 63.0F) {
             f += f < 0.0 ? -8.0 : 8.0;
             k = (byte)(f * 16.0 / 360.0);
-            if (this.dimension < 0) {
+            if (this.dimension < 0 && world != null) {
                 int l = (int)(world.getData().getTimeOfDay() / 10L);
                 k = (byte)(l * l * 34187121 + l * 121 >> 15 & 15);
             }
@@ -213,7 +234,7 @@ public class SavedMapData extends SavedData {
             }
         }
 
-        this.decorations.put(string, new MapDecoration(type, b, c, k));
+        this.decorations.put(string, new MapDecoration(type, b, c, k, text));
     }
 
     @Nullable
@@ -239,6 +260,48 @@ public class SavedMapData extends SavedData {
         }
 
         return holder;
+    }
+
+    public void toggleBanner(World world, BlockPos blockPos) {
+        float f = blockPos.getX() + 0.5F;
+        float g = blockPos.getZ() + 0.5F;
+        int i = 1 << this.scale;
+        float h = (f - this.centerX) / i;
+        float j = (g - this.centerZ) / i;
+        int k = 63;
+        if (h >= -63.0F && j >= -63.0F && h <= 63.0F && j <= 63.0F) {
+            MapBanner mapBanner = MapBanner.fromWorld(world, blockPos);
+            if (mapBanner == null) {
+                return;
+            }
+
+            boolean bl = true;
+            if (this.banners.containsKey(mapBanner.getKey()) && this.banners.get(mapBanner.getKey()).equals(mapBanner)) {
+                this.banners.remove(mapBanner.getKey());
+                this.decorations.remove(mapBanner.getKey());
+                bl = false;
+            }
+
+            if (bl) {
+                this.banners.put(mapBanner.getKey(), mapBanner);
+                this.addDecoration(mapBanner.getType(), world, mapBanner.getKey(), f, g, 180.0, mapBanner.getName());
+            }
+        }
+    }
+
+    public void checkBanners(World world, int i, int j) {
+        Iterator<MapBanner> iterator = this.banners.values().iterator();
+
+        while (iterator.hasNext()) {
+            MapBanner mapBanner = iterator.next();
+            if (mapBanner.getPos().getX() == i && mapBanner.getPos().getZ() == j) {
+                MapBanner mapBanner2 = MapBanner.fromWorld(world, mapBanner.getPos());
+                if (!mapBanner.equals(mapBanner2)) {
+                    iterator.remove();
+                    this.decorations.remove(mapBanner.getKey());
+                }
+            }
+        }
     }
 
     public class Holder {

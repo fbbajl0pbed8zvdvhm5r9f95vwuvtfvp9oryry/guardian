@@ -12,14 +12,16 @@ public class Sound implements SoundContainer<Sound> {
     private final int weight;
     private final Sound.Type type;
     private final boolean stream;
+    private final boolean preload;
 
-    public Sound(String string, float f, float g, int i, Sound.Type type, boolean bl) {
+    public Sound(String string, float f, float g, int i, Sound.Type type, boolean bl, boolean bl2) {
         this.location = new Identifier(string);
         this.volume = f;
         this.pitch = g;
         this.weight = i;
         this.type = type;
         this.stream = bl;
+        this.preload = bl2;
     }
 
     public Identifier getLocation() {
@@ -53,6 +55,10 @@ public class Sound implements SoundContainer<Sound> {
 
     public boolean isStream() {
         return this.stream;
+    }
+
+    public boolean isPreload() {
+        return this.preload;
     }
 
     @Environment(EnvType.CLIENT)

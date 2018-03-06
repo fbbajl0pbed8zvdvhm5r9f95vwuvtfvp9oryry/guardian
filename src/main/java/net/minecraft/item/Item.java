@@ -738,6 +738,11 @@ public class Item implements ItemLike {
         register(Blocks.BUBBLE_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.FIRE_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.HORN_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.TUBE_CORAL, CreativeModeTab.DECORATIONS);
+        register(Blocks.BRAIN_CORAL, CreativeModeTab.DECORATIONS);
+        register(Blocks.BUBBLE_CORAL, CreativeModeTab.DECORATIONS);
+        register(Blocks.FIRE_CORAL, CreativeModeTab.DECORATIONS);
+        register(Blocks.HORN_CORAL, CreativeModeTab.DECORATIONS);
         register(new DoubleBlockItem(Blocks.IRON_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.WOODEN_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.SPRUCE_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
@@ -871,6 +876,10 @@ public class Item implements ItemLike {
         );
         register(
             "cod_bucket", new FishBucketItem(EntityType.COD, Blocks.FLOWING_WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+        );
+        register(
+            "clownfish_bucket",
+            new FishBucketItem(EntityType.TROPICAL_FISH, Blocks.FLOWING_WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
         );
         register("brick", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("clay_ball", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
@@ -1053,6 +1062,10 @@ public class Item implements ItemLike {
         );
         register("salmon_mob_spawn_egg", new SpawnEggItem(EntityType.SALMON, 10489616, 951412, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("cod_mob_spawn_egg", new SpawnEggItem(EntityType.COD, 12691306, 15058059, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
+        register(
+            "tropical_fish_spawn_egg",
+            new SpawnEggItem(EntityType.TROPICAL_FISH, 15690005, 16775663, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
+        );
         register("experience_bottle", new ExperienceBottleItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("fire_charge", new FireChargeItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("writable_book", new BookAndQuillItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));

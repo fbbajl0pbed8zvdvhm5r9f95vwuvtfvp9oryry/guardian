@@ -22,6 +22,8 @@ public interface SoundInstance {
 
     boolean isLooping();
 
+    boolean isRelative();
+
     int getPeriod();
 
     float getVolume();

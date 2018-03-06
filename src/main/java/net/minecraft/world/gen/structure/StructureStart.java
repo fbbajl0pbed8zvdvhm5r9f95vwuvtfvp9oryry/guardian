@@ -17,8 +17,8 @@ import net.minecraft.world.gen.WorldGenRandom;
 public abstract class StructureStart {
     protected final List<StructurePiece> pieces = Lists.newArrayList();
     protected StructureBox bounds;
-    private int chunkX;
-    private int chunkZ;
+    protected int chunkX;
+    protected int chunkZ;
     private Biome biome;
 
     public StructureStart() {
@@ -159,6 +159,10 @@ public abstract class StructureStart {
 
     public int getChunkZ() {
         return this.chunkZ;
+    }
+
+    public BlockPos getLocatePos() {
+        return new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
     }
 }
 

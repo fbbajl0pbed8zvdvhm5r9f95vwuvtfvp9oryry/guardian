@@ -49,6 +49,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.ANVIL, ItemTags.ANVIL);
         this.copy(BlockTags.RAILS, ItemTags.RAILS);
         this.copy(BlockTags.CORAL_BLOCKS, ItemTags.CORAL);
+        this.copy(BlockTags.CORALS, ItemTags.CORAL_PLANTS);
         this.getBuilder(ItemTags.BANNERS)
             .add(
                 Items.WHITE_BANNER,

@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.BitSet;
+import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.util.Long2ObjectCache;
@@ -60,9 +61,9 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
 
     @Nullable
     @Override
-    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl) {
-        StructureFeature structureFeature = StructureFeature.STRUCTURES.get(string);
-        return structureFeature != null ? structureFeature.findNearestPosition(world, this, blockPos, bl) : null;
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl, int i) {
+        StructureFeature structureFeature = StructureFeature.STRUCTURES.get(string.toLowerCase(Locale.ROOT));
+        return structureFeature != null ? structureFeature.findNearestPosition(world, this, blockPos, bl, i) : null;
     }
 
     @Override

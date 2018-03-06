@@ -154,6 +154,22 @@ public class JsonUtils {
         return jsonObject.has(string) ? asInteger(jsonObject.get(string), string) : i;
     }
 
+    public static byte m_59240335(JsonElement jsonElement, String string) {
+        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
+            return jsonElement.getAsByte();
+        } else {
+            throw new JsonSyntaxException("Expected " + string + " to be a Byte, was " + getType(jsonElement));
+        }
+    }
+
+    public static byte m_22820545(JsonObject jsonObject, String string) {
+        if (jsonObject.has(string)) {
+            return m_59240335(jsonObject.get(string), string);
+        } else {
+            throw new JsonSyntaxException("Missing " + string + ", expected to find a Byte");
+        }
+    }
+
     public static JsonObject asJsonObject(JsonElement jsonElement, String string) {
         if (jsonElement.isJsonObject()) {
             return jsonElement.getAsJsonObject();

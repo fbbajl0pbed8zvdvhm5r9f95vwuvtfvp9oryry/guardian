@@ -37,7 +37,8 @@ public final class DesertHillsBiome extends Biome {
         this.scale = 0.3F;
         this.temperature = 2.0F;
         this.downfall = 0.0F;
-        this.waterFogColor = 16777215;
+        this.waterColor = 16777215;
+        this.waterFogColor = 329011;
         this.addStructure(Feature.DESERT_TEMPLE, new DesertTempleConfiguration());
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

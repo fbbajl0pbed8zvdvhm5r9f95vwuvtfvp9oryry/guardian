@@ -15,10 +15,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
@@ -137,6 +139,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                 }
                                             }
 
+                                            savedMapData.checkBanners(world, (worldChunk.chunkX << 4) + y + u, (worldChunk.chunkZ << 4) + z + v);
                                             e += (double)ab / (i * i);
                                             multiset.add(blockState3.getMapColor(world, mutable));
                                         }
@@ -344,6 +347,21 @@ public class FilledMapItem extends NetworkSyncedItem {
             return 0xFF000000 | i & 16777215;
         } else {
             return -12173266;
+        }
+    }
+
+    @Override
+    public InteractionResult useOn(ItemUseContext itemUseContext) {
+        BlockState blockState = itemUseContext.getWorld().getBlockState(itemUseContext.getPos());
+        if (blockState.is(BlockTags.BANNERS)) {
+            if (!itemUseContext.world.isClient) {
+                SavedMapData savedMapData = getSavedMapData(itemUseContext.getItem(), itemUseContext.getWorld());
+                savedMapData.toggleBanner(itemUseContext.getWorld(), itemUseContext.getPos());
+            }
+
+            return InteractionResult.SUCCESS;
+        } else {
+            return super.useOn(itemUseContext);
         }
     }
 }

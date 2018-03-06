@@ -12,6 +12,7 @@ import com.google.gson.JsonSyntaxException;
 import java.lang.reflect.Type;
 import java.util.Map;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_21188872;
 import net.minecraft.unmapped.C_99364016;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
@@ -63,6 +64,7 @@ public class LootItemFunctions {
         registerSerializer(new SetDamageFunction.Serializer());
         registerSerializer(new SetAttributesFunction.Serializer());
         registerSerializer(new C_99364016.C_69617555());
+        registerSerializer(new C_21188872.C_43001445());
     }
 
     public static class Serializer implements JsonDeserializer<LootItemFunction>, JsonSerializer<LootItemFunction> {

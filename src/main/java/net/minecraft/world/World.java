@@ -2843,7 +2843,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     }
 
     @Nullable
-    public BlockPos findNearestStructure(String string, BlockPos blockPos, boolean bl) {
+    public BlockPos findNearestStructure(String string, BlockPos blockPos, boolean bl, int i) {
         return null;
     }
 

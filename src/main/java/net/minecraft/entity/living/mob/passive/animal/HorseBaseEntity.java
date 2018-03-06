@@ -59,7 +59,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
-public abstract class HorseBaseEntity extends AnimalEntity implements JumpingMount, InventoryListener {
+public abstract class HorseBaseEntity extends AnimalEntity implements InventoryListener, JumpingMount {
     private static final Predicate<Entity> BREED_FILTER = entity -> entity instanceof HorseBaseEntity && ((HorseBaseEntity)entity).isBred();
     protected static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute(null, "horse.jumpStrength", 0.7, 0.0, 2.0)
         .setDisplayName("Jump Strength")

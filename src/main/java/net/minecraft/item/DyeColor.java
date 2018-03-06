@@ -86,15 +86,25 @@ public enum DyeColor implements StringSerializable {
         return BY_ID[i];
     }
 
-    @Nullable
-    @Environment(EnvType.CLIENT)
-    public static DyeColor byFireworkColor(int i) {
-        return BY_FIREWORK_COLOR.get(i);
+    public static DyeColor byKey(String string) {
+        for (DyeColor dyeColor : values()) {
+            if (dyeColor.key.equals(string)) {
+                return dyeColor;
+            }
+        }
+
+        return WHITE;
     }
 
     @Override
     public String toString() {
         return this.key;
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static DyeColor byFireworkColor(int i) {
+        return BY_FIREWORK_COLOR.get(i);
     }
 
     @Override
