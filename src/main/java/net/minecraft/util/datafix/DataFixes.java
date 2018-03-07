@@ -196,7 +196,7 @@ public class DataFixes {
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(1473);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(1474);
         WorldData.registerSchema(dataFixerUpper);
         ServerPlayerEntity.registerSchema(dataFixerUpper);
         PlayerEntity.registerSchema(dataFixerUpper);

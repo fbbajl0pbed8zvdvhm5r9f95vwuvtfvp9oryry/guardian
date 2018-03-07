@@ -23,6 +23,7 @@ public class SoundEvent {
         register("ambient.underwater.loop");
         register("ambient.underwater.loop.additions");
         register("ambient.underwater.loop.additions.rare");
+        register("ambient.underwater.loop.additions.ultrarare");
         register("ambient.underwater.enter");
         register("ambient.underwater.exit");
         register("block.anvil.break");
@@ -496,6 +497,10 @@ public class SoundEvent {
         register("entity.stray.hurt");
         register("entity.stray.step");
         register("entity.tnt.primed");
+        register("entity.tropical_fish.ambient");
+        register("entity.tropical_fish.death");
+        register("entity.tropical_fish.flop");
+        register("entity.tropical_fish.hurt");
         register("entity.turtle.ambient_land");
         register("entity.turtle.lay_egg");
         register("entity.turtle.egg_hatch");

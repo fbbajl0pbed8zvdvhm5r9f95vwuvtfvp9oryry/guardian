@@ -10,19 +10,22 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class CoralBlock extends Block {
-    public CoralBlock(Block.Properties properties) {
+    private final Block deadBlock;
+
+    public CoralBlock(Block block, Block.Properties properties) {
         super(properties);
+        this.deadBlock = block;
     }
 
     @Nullable
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        return this.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos()) ? this.defaultState() : Blocks.f_5821773.defaultState();
+        return this.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos()) ? this.defaultState() : this.deadBlock.defaultState();
     }
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        BlockState blockState2 = this.canSurvive(world, blockPos) ? this.defaultState() : Blocks.f_5821773.defaultState();
+        BlockState blockState2 = this.canSurvive(world, blockPos) ? this.defaultState() : this.deadBlock.defaultState();
         if (blockState2 != blockState) {
             world.setBlockState(blockPos, blockState2, 2);
         }

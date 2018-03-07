@@ -55,7 +55,6 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     protected static final DataAttribute<Optional<BlockPos>> POSITION = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.OPTIONAL_BLOCK_POS);
     protected static final DataAttribute<Byte> PEEK_DELAY = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.BYTE);
     protected static final DataAttribute<Byte> SHELL_COLOR = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.BYTE);
-    public static final DyeColor DEFAULT_SHELL_COLOR = DyeColor.PURPLE;
     private float prevOpenProgress;
     private float openProgress;
     private BlockPos prevAttachedBlock;
@@ -132,7 +131,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.syncedData.register(ATTACH_FACE, Direction.DOWN);
         this.syncedData.register(POSITION, Optional.empty());
         this.syncedData.register(PEEK_DELAY, (byte)0);
-        this.syncedData.register(SHELL_COLOR, (byte)DEFAULT_SHELL_COLOR.getId());
+        this.syncedData.register(SHELL_COLOR, (byte)16);
     }
 
     @Override
@@ -531,7 +530,8 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
-        return DyeColor.byId(this.syncedData.get(SHELL_COLOR));
+        Byte byte_ = this.syncedData.get(SHELL_COLOR);
+        return byte_ != 16 && byte_ <= 15 ? DyeColor.byId(byte_) : null;
     }
 
     class PeekGoal extends Goal {

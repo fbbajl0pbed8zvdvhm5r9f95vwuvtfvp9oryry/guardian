@@ -78,6 +78,7 @@ public class ModelBakery {
         new Identifier("items/empty_armor_slot_leggings"),
         new Identifier("items/empty_armor_slot_boots"),
         new Identifier("items/empty_armor_slot_shield"),
+        new Identifier("blocks/shulker_top"),
         new Identifier("blocks/shulker_top_white"),
         new Identifier("blocks/shulker_top_orange"),
         new Identifier("blocks/shulker_top_magenta"),

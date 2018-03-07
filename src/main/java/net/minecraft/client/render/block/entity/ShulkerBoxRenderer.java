@@ -8,6 +8,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.entity.ShulkerRenderer;
 import net.minecraft.client.render.model.entity.ShulkerModel;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.item.DyeColor;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
@@ -39,7 +40,12 @@ public class ShulkerBoxRenderer extends BlockEntityRenderer<ShulkerBoxBlockEntit
             GlStateManager.translatef(0.0625F, 0.0625F, 0.0625F);
             GlStateManager.matrixMode(5888);
         } else {
-            this.bindTexture(ShulkerRenderer.SHULKER_LOCATIONS[shulkerBoxBlockEntity.getColor().getId()]);
+            DyeColor dyeColor = shulkerBoxBlockEntity.getColor();
+            if (dyeColor == null) {
+                this.bindTexture(ShulkerRenderer.DEFAULT_LOCATION);
+            } else {
+                this.bindTexture(ShulkerRenderer.SHULKER_LOCATIONS[dyeColor.getId()]);
+            }
         }
 
         GlStateManager.pushMatrix();

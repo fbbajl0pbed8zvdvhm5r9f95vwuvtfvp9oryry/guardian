@@ -43,6 +43,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
     private float progress;
     private float lastProgress;
     private DyeColor color;
+    private boolean loadColorFromBlock;
     private boolean brokenInCreativeMode;
 
     public ShulkerBoxBlockEntity(@Nullable DyeColor dyeColor) {
@@ -52,6 +53,7 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
 
     public ShulkerBoxBlockEntity() {
         this(null);
+        this.loadColorFromBlock = true;
     }
 
     @Override
@@ -329,8 +331,9 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
 
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
-        if (this.color == null) {
+        if (this.loadColorFromBlock) {
             this.color = ShulkerBoxBlock.getColor(this.getBlockState().getBlock());
+            this.loadColorFromBlock = false;
         }
 
         return this.color;

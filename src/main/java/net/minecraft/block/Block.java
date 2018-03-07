@@ -1614,6 +1614,7 @@ public class Block implements ItemLike {
         register("bone_block", new AxisBlock(Block.Properties.of(Material.STONE, MapColor.SAND).strength(2.0F)));
         register("structure_void", new StructureVoidBlock(Block.Properties.of(Material.STRUCTURE_VOID).noCollision()));
         register("observer", new ObserverBlock(Block.Properties.of(Material.STONE).strength(3.0F)));
+        register("shulker_box", new ShulkerBoxBlock(null, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
         register("white_shulker_box", new ShulkerBoxBlock(DyeColor.WHITE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
         register("orange_shulker_box", new ShulkerBoxBlock(DyeColor.ORANGE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
         register("magenta_shulker_box", new ShulkerBoxBlock(DyeColor.MAGENTA, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
@@ -1742,12 +1743,21 @@ public class Block implements ItemLike {
         register(
             "turtle_egg", new TurtleEggBlock(Block.Properties.of(Material.EGG, MapColor.LIGHT_GRAY).strength(0.5F).sounds(BlockSounds.METAL).ticksRandomly())
         );
-        register("dead_coral", new Block(Block.Properties.of(Material.STONE, MapColor.GRAY).strength(1.5F, 6.0F)));
-        register("blue_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.BLUE).strength(1.5F, 6.0F)));
-        register("pink_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.PINK).strength(1.5F, 6.0F)));
-        register("purple_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.PURPLE).strength(1.5F, 6.0F)));
-        register("red_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.RED).strength(1.5F, 6.0F)));
-        register("yellow_coral", new CoralBlock(Block.Properties.of(Material.STONE, MapColor.YELLOW).strength(1.5F, 6.0F)));
+        Block block66 = new Block(Block.Properties.of(Material.STONE, MapColor.GRAY).strength(1.5F, 6.0F));
+        Block block67 = new Block(Block.Properties.of(Material.STONE, MapColor.GRAY).strength(1.5F, 6.0F));
+        Block block68 = new Block(Block.Properties.of(Material.STONE, MapColor.GRAY).strength(1.5F, 6.0F));
+        Block block69 = new Block(Block.Properties.of(Material.STONE, MapColor.GRAY).strength(1.5F, 6.0F));
+        Block block70 = new Block(Block.Properties.of(Material.STONE, MapColor.GRAY).strength(1.5F, 6.0F));
+        register("blue_dead_coral", block66);
+        register("pink_dead_coral", block67);
+        register("purple_dead_coral", block68);
+        register("red_dead_coral", block69);
+        register("yellow_dead_coral", block70);
+        register("blue_coral", new CoralBlock(block66, Block.Properties.of(Material.STONE, MapColor.BLUE).strength(1.5F, 6.0F)));
+        register("pink_coral", new CoralBlock(block67, Block.Properties.of(Material.STONE, MapColor.PINK).strength(1.5F, 6.0F)));
+        register("purple_coral", new CoralBlock(block68, Block.Properties.of(Material.STONE, MapColor.PURPLE).strength(1.5F, 6.0F)));
+        register("red_coral", new CoralBlock(block69, Block.Properties.of(Material.STONE, MapColor.RED).strength(1.5F, 6.0F)));
+        register("yellow_coral", new CoralBlock(block70, Block.Properties.of(Material.STONE, MapColor.YELLOW).strength(1.5F, 6.0F)));
         register(
             "blue_coral_plant",
             new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.BLUE).noCollision().instabreak().sounds(BlockSounds.GRASS))
@@ -1774,8 +1784,8 @@ public class Block implements ItemLike {
         register("structure_block", new StructureBlock(Block.Properties.of(Material.IRON, MapColor.LIGHT_GRAY).strength(-1.0F, 3600000.0F)));
         REGISTRY.validate();
 
-        for (Block block66 : REGISTRY) {
-            for (BlockState blockState : block66.stateDefinition().all()) {
+        for (Block block71 : REGISTRY) {
+            for (BlockState blockState : block71.stateDefinition().all()) {
                 STATE_REGISTRY.put(blockState);
             }
         }

@@ -667,6 +667,7 @@ public class Item implements ItemLike {
         register(Blocks.BONE_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.STRUCTURE_VOID);
         register(Blocks.OBSERVER, CreativeModeTab.REDSTONE);
+        register(new BlockItem(Blocks.SHULKER_BOX, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.DECORATIONS)));
         register(new BlockItem(Blocks.WHITE_SHULKER_BOX, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.DECORATIONS)));
         register(new BlockItem(Blocks.ORANGE_SHULKER_BOX, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.DECORATIONS)));
         register(new BlockItem(Blocks.MAGENTA_SHULKER_BOX, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.DECORATIONS)));
@@ -732,7 +733,11 @@ public class Item implements ItemLike {
         register(Blocks.RED_CONCRETE_POWDER, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.BLACK_CONCRETE_POWDER, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.TURTLE_EGG, CreativeModeTab.MISC);
-        register(Blocks.f_5821773, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.DEAD_TUBE_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.DEAD_BRAIN_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.DEAD_BUBBLE_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.DEAD_FIRE_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.DEAD_HORN_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.TUBE_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.BRAIN_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.BUBBLE_CORAL_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
