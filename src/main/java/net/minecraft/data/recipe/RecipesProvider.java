@@ -2552,7 +2552,7 @@ public class RecipesProvider implements DataProvider {
             .m_88974789("has_lapis", this.m_04657628(Items.LAPIS_LAZULI))
             .m_88974789("has_red_dye", this.m_04657628(Items.ROSE_RED))
             .m_42333484(consumer);
-        C_16925493.m_82278975(Blocks.PURPLE_SHULKER_BOX)
+        C_16925493.m_82278975(Blocks.SHULKER_BOX)
             .m_43077635('#', Blocks.CHEST)
             .m_43077635('-', Items.SHULKER_SHELL)
             .m_40798787("-")

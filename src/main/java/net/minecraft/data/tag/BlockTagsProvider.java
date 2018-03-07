@@ -232,7 +232,11 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.getBuilder(BlockTags.RAILS).add(Blocks.RAIL, Blocks.POWERED_RAIL, Blocks.DETECTOR_RAIL, Blocks.ACTIVATOR_RAIL);
         this.getBuilder(BlockTags.CORAL_BLOCKS)
             .add(
-                Blocks.DEAD_CORAL,
+                Blocks.DEAD_TUBE_CORAL_BLOCK,
+                Blocks.DEAD_BRAIN_CORAL_BLOCK,
+                Blocks.DEAD_BUBBLE_CORAL_BLOCK,
+                Blocks.DEAD_FIRE_CORAL_BLOCK,
+                Blocks.DEAD_HORN_CORAL_BLOCK,
                 Blocks.TUBE_CORAL_BLOCK,
                 Blocks.BRAIN_CORAL_BLOCK,
                 Blocks.BUBBLE_CORAL_BLOCK,

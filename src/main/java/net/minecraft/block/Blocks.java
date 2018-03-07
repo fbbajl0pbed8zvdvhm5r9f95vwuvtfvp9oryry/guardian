@@ -486,6 +486,7 @@ public class Blocks {
     public static final Block BONE_BLOCK;
     public static final Block STRUCTURE_VOID;
     public static final Block OBSERVER;
+    public static final Block SHULKER_BOX;
     public static final Block WHITE_SHULKER_BOX;
     public static final Block ORANGE_SHULKER_BOX;
     public static final Block MAGENTA_SHULKER_BOX;
@@ -556,7 +557,11 @@ public class Blocks {
     public static final Block TURTLE_EGG;
     public static final Block VOID_AIR;
     public static final Block CAVE_AIR;
-    public static final Block DEAD_CORAL;
+    public static final Block DEAD_TUBE_CORAL_BLOCK;
+    public static final Block DEAD_BRAIN_CORAL_BLOCK;
+    public static final Block DEAD_BUBBLE_CORAL_BLOCK;
+    public static final Block DEAD_FIRE_CORAL_BLOCK;
+    public static final Block DEAD_HORN_CORAL_BLOCK;
     public static final Block TUBE_CORAL_BLOCK;
     public static final Block BRAIN_CORAL_BLOCK;
     public static final Block BUBBLE_CORAL_BLOCK;
@@ -1063,6 +1068,7 @@ public class Blocks {
         BONE_BLOCK = getOrThrow("bone_block");
         STRUCTURE_VOID = getOrThrow("structure_void");
         OBSERVER = getOrThrow("observer");
+        SHULKER_BOX = getOrThrow("shulker_box");
         WHITE_SHULKER_BOX = getOrThrow("white_shulker_box");
         ORANGE_SHULKER_BOX = getOrThrow("orange_shulker_box");
         MAGENTA_SHULKER_BOX = getOrThrow("magenta_shulker_box");
@@ -1133,7 +1139,11 @@ public class Blocks {
         TURTLE_EGG = getOrThrow("turtle_egg");
         VOID_AIR = getOrThrow("void_air");
         CAVE_AIR = getOrThrow("cave_air");
-        DEAD_CORAL = getOrThrow("dead_coral");
+        DEAD_TUBE_CORAL_BLOCK = getOrThrow("blue_dead_coral");
+        DEAD_BRAIN_CORAL_BLOCK = getOrThrow("pink_dead_coral");
+        DEAD_BUBBLE_CORAL_BLOCK = getOrThrow("purple_dead_coral");
+        DEAD_FIRE_CORAL_BLOCK = getOrThrow("red_dead_coral");
+        DEAD_HORN_CORAL_BLOCK = getOrThrow("yellow_dead_coral");
         TUBE_CORAL_BLOCK = getOrThrow("blue_coral");
         BRAIN_CORAL_BLOCK = getOrThrow("pink_coral");
         BUBBLE_CORAL_BLOCK = getOrThrow("purple_coral");

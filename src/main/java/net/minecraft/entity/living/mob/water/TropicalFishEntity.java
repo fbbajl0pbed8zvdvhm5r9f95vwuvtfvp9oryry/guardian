@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.FollowSchoolLeaderGoal;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -132,8 +133,23 @@ public class TropicalFishEntity extends FishEntity {
     }
 
     @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_TROPICAL_FISH_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_TROPICAL_FISH_DEATH;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return SoundEvents.ENTITY_TROPICAL_FISH_HURT;
+    }
+
+    @Override
     protected SoundEvent getFlopSOund() {
-        return SoundEvents.ENTITY_COD_FLOP;
+        return SoundEvents.ENTITY_TROPICAL_FISH_FLOP;
     }
 
     @Environment(EnvType.CLIENT)

@@ -22,7 +22,10 @@ public class AmbientUnderwaterSoundHandler implements AmbientSoundHandler {
         this.ticksUntilPlay--;
         if (this.ticksUntilPlay <= 0 && this.player.m_43503062()) {
             float f = this.player.world.random.nextFloat();
-            if (f < 0.001F) {
+            if (f < 1.0E-4F) {
+                this.ticksUntilPlay = 0;
+                this.soundManager.play(new AmbientSoundLoops.MusicLoop(this.player, SoundEvents.AMBIANT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE));
+            } else if (f < 0.001F) {
                 this.ticksUntilPlay = 0;
                 this.soundManager.play(new AmbientSoundLoops.MusicLoop(this.player, SoundEvents.AMBIANT_UNDERWATER_LOOP_ADDITIONS_RARE));
             } else if (f < 0.01F) {

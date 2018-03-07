@@ -261,10 +261,14 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     public static DyeColor getColor(Block block) {
-        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : DyeColor.PURPLE;
+        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : null;
     }
 
     public static Block byColor(DyeColor dyeColor) {
+        if (dyeColor == null) {
+            return Blocks.SHULKER_BOX;
+        }
+
         switch (dyeColor) {
             case WHITE:
                 return Blocks.WHITE_SHULKER_BOX;

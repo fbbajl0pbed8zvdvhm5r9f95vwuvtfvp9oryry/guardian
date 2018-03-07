@@ -8,6 +8,7 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.entity.ShulkerModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
+import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -15,6 +16,7 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
+    public static final Identifier DEFAULT_LOCATION = new Identifier("textures/entity/shulker/shulker.png");
     public static final Identifier[] SHULKER_LOCATIONS = new Identifier[]{
         new Identifier("textures/entity/shulker/shulker_white.png"),
         new Identifier("textures/entity/shulker/shulker_orange.png"),
@@ -78,7 +80,7 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
     }
 
     protected Identifier getTextureLocation(ShulkerEntity shulkerEntity) {
-        return SHULKER_LOCATIONS[shulkerEntity.getColor().getId()];
+        return shulkerEntity.getColor() == null ? DEFAULT_LOCATION : SHULKER_LOCATIONS[shulkerEntity.getColor().getId()];
     }
 
     protected void applyRotation(ShulkerEntity shulkerEntity, float f, float g, float h) {
@@ -157,7 +159,13 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
             ModelPart modelPart = ShulkerRenderer.this.getModel().head;
             modelPart.rotationY = j * (float) (Math.PI / 180.0);
             modelPart.rotationX = k * (float) (Math.PI / 180.0);
-            ShulkerRenderer.this.bindTexture(ShulkerRenderer.SHULKER_LOCATIONS[shulkerEntity.getColor().getId()]);
+            DyeColor dyeColor = shulkerEntity.getColor();
+            if (dyeColor == null) {
+                ShulkerRenderer.this.bindTexture(ShulkerRenderer.DEFAULT_LOCATION);
+            } else {
+                ShulkerRenderer.this.bindTexture(ShulkerRenderer.SHULKER_LOCATIONS[dyeColor.getId()]);
+            }
+
             modelPart.render(l);
             GlStateManager.popMatrix();
         }

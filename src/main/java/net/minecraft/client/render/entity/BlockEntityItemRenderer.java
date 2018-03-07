@@ -41,6 +41,7 @@ public class BlockEntityItemRenderer {
         .sorted(Comparator.comparingInt(DyeColor::getId))
         .map(ShulkerBoxBlockEntity::new)
         .toArray(ShulkerBoxBlockEntity[]::new);
+    private static final ShulkerBoxBlockEntity DEFAULT_SHULKER_BOX = new ShulkerBoxBlockEntity(null);
     public static BlockEntityItemRenderer INSTANCE = new BlockEntityItemRenderer();
     private final ChestBlockEntity chest = new ChestBlockEntity();
     private final ChestBlockEntity trappedChest = new TrappedChestBlockEntity();
@@ -80,8 +81,8 @@ public class BlockEntityItemRenderer {
                 if (nbtCompound.contains("SkullOwner", 10)) {
                     gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
                 } else if (nbtCompound.contains("SkullOwner", 8) && !StringUtils.isBlank(nbtCompound.getString("SkullOwner"))) {
-                    GameProfile var5 = new GameProfile(null, nbtCompound.getString("SkullOwner"));
-                    gameProfile = SkullBlockEntity.updateProfile(var5);
+                    GameProfile var6 = new GameProfile(null, nbtCompound.getString("SkullOwner"));
+                    gameProfile = SkullBlockEntity.updateProfile(var6);
                     nbtCompound.remove("SkullOwner");
                     nbtCompound.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), gameProfile));
                 }
@@ -105,7 +106,12 @@ public class BlockEntityItemRenderer {
         } else if (item == Blocks.TRAPPED_CHEST.asItem()) {
             BlockEntityRenderDispatcher.INSTANCE.render(this.trappedChest);
         } else if (Block.byItem(item) instanceof ShulkerBoxBlock) {
-            BlockEntityRenderDispatcher.INSTANCE.render(SHULKER_BOXES[ShulkerBoxBlock.getColor(item).getId()]);
+            DyeColor dyeColor = ShulkerBoxBlock.getColor(item);
+            if (dyeColor == null) {
+                BlockEntityRenderDispatcher.INSTANCE.render(DEFAULT_SHULKER_BOX);
+            } else {
+                BlockEntityRenderDispatcher.INSTANCE.render(SHULKER_BOXES[dyeColor.getId()]);
+            }
         } else {
             BlockEntityRenderDispatcher.INSTANCE.render(this.chest);
         }

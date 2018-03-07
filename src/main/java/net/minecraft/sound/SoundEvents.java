@@ -8,6 +8,7 @@ public class SoundEvents {
     public static final SoundEvent AMBIANT_UNDERWATER_LOOP;
     public static final SoundEvent AMBIANT_UNDERWATER_LOOP_ADDITIONS;
     public static final SoundEvent AMBIANT_UNDERWATER_LOOP_ADDITIONS_RARE;
+    public static final SoundEvent AMBIANT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE;
     public static final SoundEvent AMBIANT_UNDERWATER_ENTER;
     public static final SoundEvent AMBIANT_UNDERWATER_EXIT;
     public static final SoundEvent BLOCK_ANVIL_BREAK;
@@ -518,6 +519,10 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_TRIPWIRE_CLICK_OFF;
     public static final SoundEvent BLOCK_TRIPWIRE_CLICK_ON;
     public static final SoundEvent BLOCK_TRIPWIRE_DETACH;
+    public static final SoundEvent ENTITY_TROPICAL_FISH_AMBIENT;
+    public static final SoundEvent ENTITY_TROPICAL_FISH_DEATH;
+    public static final SoundEvent ENTITY_TROPICAL_FISH_FLOP;
+    public static final SoundEvent ENTITY_TROPICAL_FISH_HURT;
     public static final SoundEvent ENTITY_TURTLE_AMBIENT_LAND;
     public static final SoundEvent ENTITY_TURTLE_LAY_EGG;
     public static final SoundEvent ENTITY_TURTLE_EGG_HATCH;
@@ -631,6 +636,7 @@ public class SoundEvents {
         AMBIANT_UNDERWATER_LOOP = getOrThrow("ambient.underwater.loop");
         AMBIANT_UNDERWATER_LOOP_ADDITIONS = getOrThrow("ambient.underwater.loop.additions");
         AMBIANT_UNDERWATER_LOOP_ADDITIONS_RARE = getOrThrow("ambient.underwater.loop.additions.rare");
+        AMBIANT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE = getOrThrow("ambient.underwater.loop.additions.ultrarare");
         AMBIANT_UNDERWATER_ENTER = getOrThrow("ambient.underwater.enter");
         AMBIANT_UNDERWATER_EXIT = getOrThrow("ambient.underwater.exit");
         BLOCK_ANVIL_BREAK = getOrThrow("block.anvil.break");
@@ -1141,6 +1147,10 @@ public class SoundEvents {
         BLOCK_TRIPWIRE_CLICK_OFF = getOrThrow("block.tripwire.click_off");
         BLOCK_TRIPWIRE_CLICK_ON = getOrThrow("block.tripwire.click_on");
         BLOCK_TRIPWIRE_DETACH = getOrThrow("block.tripwire.detach");
+        ENTITY_TROPICAL_FISH_AMBIENT = getOrThrow("entity.tropical_fish.ambient");
+        ENTITY_TROPICAL_FISH_DEATH = getOrThrow("entity.tropical_fish.death");
+        ENTITY_TROPICAL_FISH_FLOP = getOrThrow("entity.tropical_fish.flop");
+        ENTITY_TROPICAL_FISH_HURT = getOrThrow("entity.tropical_fish.hurt");
         ENTITY_TURTLE_AMBIENT_LAND = getOrThrow("entity.turtle.ambient_land");
         ENTITY_TURTLE_LAY_EGG = getOrThrow("entity.turtle.lay_egg");
         ENTITY_TURTLE_EGG_HATCH = getOrThrow("entity.turtle.egg_hatch");
