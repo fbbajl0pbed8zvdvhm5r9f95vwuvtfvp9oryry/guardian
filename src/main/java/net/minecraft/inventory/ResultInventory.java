@@ -9,7 +9,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 
-public class ResultInventory implements RecipeUnlocker, Inventory {
+public class ResultInventory implements Inventory, RecipeUnlocker {
     private final DefaultedList<ItemStack> items = DefaultedList.of(1, ItemStack.EMPTY);
     private Recipe recipe;
 

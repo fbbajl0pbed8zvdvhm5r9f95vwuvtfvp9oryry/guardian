@@ -17,6 +17,7 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.tag.Tag;
 import net.minecraft.util.math.BlockPos;
@@ -269,6 +270,14 @@ public interface BlockState {
 
     default boolean is(Tag<Block> tag) {
         return this.getBlock().is(tag);
+    }
+
+    default FluidState getFluidState() {
+        return this.getBlock().getFluidState(this);
+    }
+
+    default boolean ticksRandomly() {
+        return this.getBlock().ticksRandomly(this);
     }
 }
 

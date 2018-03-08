@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.control.BodyControl;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MovementControl;
@@ -180,6 +181,11 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.PHANTOM;
+    }
+
+    @Override
+    public MobType getMobType() {
+        return MobType.UNDEAD;
     }
 
     @Override

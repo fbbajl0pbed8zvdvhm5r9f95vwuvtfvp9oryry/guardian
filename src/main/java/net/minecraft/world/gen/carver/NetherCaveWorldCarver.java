@@ -22,7 +22,7 @@ public class NetherCaveWorldCarver extends CaveWorldCarver {
             Blocks.GRASS_BLOCK,
             Blocks.NETHERRACK
         );
-        this.liquids = Sets.newHashSet(Blocks.FLOWING_LAVA, Blocks.LAVA);
+        this.liquids = Sets.newHashSet(Blocks.LAVA);
     }
 
     @Override

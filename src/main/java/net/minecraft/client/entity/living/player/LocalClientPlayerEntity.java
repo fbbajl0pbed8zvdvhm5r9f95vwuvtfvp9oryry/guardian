@@ -8,7 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -53,6 +52,7 @@ import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.item.ElytraItem;
@@ -791,10 +791,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.knockDownwards();
         }
 
-        if (this.isSubmergedIn(Material.WATER)) {
+        if (this.isSubmergedIn(Fluids.EMPTY)) {
             int i = this.isSpectator() ? 10 : 1;
             this.underwaterVisibilityTicks = MathHelper.clamp(this.underwaterVisibilityTicks + i, 0, 600);
         } else if (this.underwaterVisibilityTicks > 0) {
+            this.isSubmergedIn(Fluids.EMPTY);
             this.underwaterVisibilityTicks = MathHelper.clamp(this.underwaterVisibilityTicks - 10, 0, 600);
         }
 
@@ -983,7 +984,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     public float getUnderwaterVisibility() {
-        if (!this.isSubmergedIn(Material.WATER)) {
+        if (!this.isSubmergedIn(Fluids.EMPTY)) {
             return 0.0F;
         }
 

@@ -11,15 +11,15 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.resource.Identifier;
 import net.minecraft.unmapped.C_4371572;
 import net.minecraft.util.Id2ObjectBiMap;
@@ -365,8 +365,8 @@ public abstract class Biome {
 
         if (blockPos.getY() >= 0 && blockPos.getY() < 256 && worldView.getLight(LightType.BLOCK, blockPos) < 10) {
             BlockState blockState = worldView.getBlockState(blockPos);
-            Block block = blockState.getBlock();
-            if ((block == Blocks.WATER || block == Blocks.FLOWING_WATER) && blockState.get(LiquidBlock.LEVEL) == 0) {
+            FluidState fluidState = blockState.getFluidState();
+            if (fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling()) {
                 if (!bl) {
                     return true;
                 }

@@ -3,7 +3,6 @@ package net.minecraft.entity.living.mob.water;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
@@ -14,6 +13,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -243,7 +243,7 @@ public class SquidEntity extends WaterMobEntity {
                 Vec3d vec3d = new Vec3d(SquidEntity.this.x - livingEntity.x, SquidEntity.this.y - livingEntity.y, SquidEntity.this.z - livingEntity.z);
                 BlockState blockState = SquidEntity.this.world
                     .getBlockState(new BlockPos(SquidEntity.this.x + vec3d.x, SquidEntity.this.y + vec3d.y, SquidEntity.this.z + vec3d.z));
-                if (blockState.getMaterial() == Material.WATER || blockState.isAir()) {
+                if (blockState.getFluidState().getFluid() == Fluids.EMPTY || blockState.isAir()) {
                     double d = vec3d.length();
                     if (d > 0.0) {
                         vec3d.normalize();

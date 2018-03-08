@@ -8,11 +8,15 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
@@ -21,16 +25,16 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
 
-public class StairsBlock extends Block {
+public class StairsBlock extends Block implements Bucketable, LiquidBlockContainer {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final EnumProperty<StairsBlock.Half> HALF = EnumProperty.of("half", StairsBlock.Half.class);
     public static final EnumProperty<StairsBlock.Shape> SHAPE = EnumProperty.of("shape", StairsBlock.Shape.class);
+    public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
     protected static final VoxelShape TOP_BASE_SHAPE = SlabBlock.TOP_SHAPE;
     protected static final VoxelShape BOTTOM_BASE_SHAPE = SlabBlock.BOTTOM_SHAPE;
     protected static final VoxelShape TOP_NORTH_WEST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.5, 0.5, 0.5);
@@ -82,7 +86,14 @@ public class StairsBlock extends Block {
 
     protected StairsBlock(BlockState blockState, Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(HALF, StairsBlock.Half.BOTTOM).set(SHAPE, StairsBlock.Shape.STRAIGHT));
+        this.setDefaultState(
+            this.stateDefinition
+                .any()
+                .set(FACING, Direction.NORTH)
+                .set(HALF, StairsBlock.Half.BOTTOM)
+                .set(SHAPE, StairsBlock.Shape.STRAIGHT)
+                .set(WATERLOGGED, false)
+        );
         this.baseBlock = blockState.getBlock();
         this.baseState = blockState;
     }
@@ -178,8 +189,8 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public boolean canRayTrace(BlockState blockState, RayTraceFluidContext rayTraceFluidContext) {
-        return this.baseBlock.canRayTrace(blockState, rayTraceFluidContext);
+    public boolean canRayTrace(BlockState blockState) {
+        return this.baseBlock.canRayTrace(blockState);
     }
 
     @Override
@@ -204,6 +215,10 @@ public class StairsBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        if (blockState.get(WATERLOGGED)) {
+            this.getFluidState(blockState).m_3182835(world, blockPos);
+        }
+
         this.baseBlock.tick(blockState, world, blockPos, random);
     }
 
@@ -235,6 +250,7 @@ public class StairsBlock extends Block {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         Direction direction = blockPlaceContext.getFace();
+        FluidState fluidState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos()).getFluidState();
         BlockState blockState = this.defaultState()
             .set(FACING, blockPlaceContext.getFacing())
             .set(
@@ -242,7 +258,8 @@ public class StairsBlock extends Block {
                 direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getFaceY() > 0.5))
                     ? StairsBlock.Half.BOTTOM
                     : StairsBlock.Half.TOP
-            );
+            )
+            .set(WATERLOGGED, fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling());
         return blockState.set(SHAPE, getStairShape(blockState, blockPlaceContext.getWorld(), blockPlaceContext.getPos()));
     }
 
@@ -250,6 +267,10 @@ public class StairsBlock extends Block {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
+        if (blockState.get(WATERLOGGED)) {
+            worldAccess.scheduleTick(blockPos, this, Fluids.EMPTY.getTickRate(worldAccess));
+        }
+
         return direction.getAxis().isHorizontal() ? blockState.set(SHAPE, getStairShape(blockState, worldAccess, blockPos)) : blockState;
     }
 
@@ -340,7 +361,41 @@ public class StairsBlock extends Block {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, HALF, SHAPE);
+        return new StateDefinition(this, FACING, HALF, SHAPE, WATERLOGGED);
+    }
+
+    @Override
+    public Fluid takeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+        if (blockState.get(WATERLOGGED)) {
+            worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, false), 3);
+            return Fluids.EMPTY;
+        } else {
+            return Fluids.LAVA;
+        }
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState blockState) {
+        return blockState.get(WATERLOGGED) ? Fluids.EMPTY.createState(8, false, true) : super.getFluidState(blockState);
+    }
+
+    @Override
+    public boolean canPlaceLiquid(WorldView worldView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+        return !blockState.get(WATERLOGGED) && fluid == Fluids.EMPTY;
+    }
+
+    @Override
+    public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY) {
+            if (!worldAccess.isClient()) {
+                worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, true), 3);
+                worldAccess.scheduleTick(blockPos, this, fluidState.getFluid().getTickRate(worldAccess));
+            }
+
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public enum Half implements StringSerializable {

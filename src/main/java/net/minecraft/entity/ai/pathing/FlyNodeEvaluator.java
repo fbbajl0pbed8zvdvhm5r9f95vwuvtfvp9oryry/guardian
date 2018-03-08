@@ -31,10 +31,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             i = (int)this.mob.getShape().minY;
             BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.mob.x), i, MathHelper.floor(this.mob.z));
 
-            for (Block block = this.world.getBlockState(mutable).getBlock();
-                block == Blocks.FLOWING_WATER || block == Blocks.WATER;
-                block = this.world.getBlockState(mutable).getBlock()
-            ) {
+            for (Block block = this.world.getBlockState(mutable).getBlock(); block == Blocks.WATER; block = this.world.getBlockState(mutable).getBlock()) {
                 mutable.set(MathHelper.floor(this.mob.x), ++i, MathHelper.floor(this.mob.z));
             }
         } else {

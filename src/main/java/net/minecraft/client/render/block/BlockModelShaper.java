@@ -22,6 +22,8 @@ import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.NoteBlock;
 import net.minecraft.block.RedstoneWireBlock;
 import net.minecraft.block.SkullBlock;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.block.SugarCaneBlock;
 import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.block.TripwireBlock;
@@ -63,11 +65,11 @@ public class BlockModelShaper {
             } else if (block == Blocks.ENDER_CHEST) {
                 bakedModel = this.getModel(Blocks.OBSIDIAN.defaultState());
             } else {
-                if (block == Blocks.FLOWING_LAVA || block == Blocks.LAVA) {
+                if (block == Blocks.LAVA) {
                     return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/lava_still");
                 }
 
-                if (block == Blocks.FLOWING_WATER || block == Blocks.WATER) {
+                if (block == Blocks.WATER) {
                     return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/water_still");
                 }
 
@@ -188,9 +190,7 @@ public class BlockModelShaper {
     private void init() {
         this.register(
             Blocks.AIR,
-            Blocks.FLOWING_WATER,
             Blocks.WATER,
-            Blocks.FLOWING_LAVA,
             Blocks.LAVA,
             Blocks.MOVING_BLOCK,
             Blocks.CHEST,
@@ -337,6 +337,43 @@ public class BlockModelShaper {
         this.register(Blocks.ACACIA_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
         this.register(Blocks.DARK_OAK_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
         this.register(Blocks.NOTE_BLOCK, new VariantBlockModelProvider.Builder().setUnusedProperties(NoteBlock.POWERED).build());
+        this.register(Blocks.NOTE_BLOCK, new VariantBlockModelProvider.Builder().setUnusedProperties(NoteBlock.POWERED).build());
+        this.register(Blocks.OAK_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.SPRUCE_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.BIRCH_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.JUNGLE_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.ACACIA_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.DARK_OAK_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.STONE_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.SANDSTONE_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.PETRIFIED_OAK_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.COBBLESTONE_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.BRICK_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.STONE_BRICK_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.NETHER_BRICK_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.QUARTZ_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.RED_SANDSTONE_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.PURPUR_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.PRISMARINE_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.PRISMARINE_BRICK_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.DARK_PRISMARINE_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
+        this.register(Blocks.OAK_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.COBBLESTONE_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.BRICK_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.STONE_BRICK_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.NETHER_BRICK_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.SANDSTONE_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.SPRUCE_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.BIRCH_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.JUNGLE_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.QUARTZ_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.ACACIA_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.DARK_OAK_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.PRISMARINE_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.PRISMARINE_BRICK_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.DARK_PRISMARINE_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.RED_SANDSTONE_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.PURPUR_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
     }
 }
 

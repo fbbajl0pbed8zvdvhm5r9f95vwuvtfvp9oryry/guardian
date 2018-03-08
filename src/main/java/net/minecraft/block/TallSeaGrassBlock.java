@@ -1,6 +1,8 @@
 package net.minecraft.block;
 
 import net.minecraft.block.state.BlockState;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -30,8 +32,13 @@ public class TallSeaGrassBlock extends DoublePlantBlock {
         } else {
             BlockState blockState2 = worldView.getBlockState(blockPos.down());
             Block block = worldView.getBlockState(blockPos.up()).getBlock();
-            return blockState2.getBlock() == this && blockState2.get(HALF) == BushBlock.Half.LOWER && (block == Blocks.WATER || block == Blocks.FLOWING_WATER);
+            return blockState2.getBlock() == this && blockState2.get(HALF) == BushBlock.Half.LOWER && block == Blocks.WATER;
         }
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState blockState) {
+        return Fluids.EMPTY.createState(8, false, true);
     }
 }
 

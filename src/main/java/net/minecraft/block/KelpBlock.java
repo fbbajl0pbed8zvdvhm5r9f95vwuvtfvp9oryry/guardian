@@ -6,6 +6,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -51,13 +53,18 @@ public class KelpBlock extends Block {
     }
 
     @Override
+    public FluidState getFluidState(BlockState blockState) {
+        return Fluids.EMPTY.createState(8, false, true);
+    }
+
+    @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!blockState.canSurvive(world, blockPos)) {
             world.breakBlock(blockPos, true);
         } else {
             Block block = world.getBlockState(blockPos.up()).getBlock();
             Block block2 = world.getBlockState(blockPos.up().up()).getBlock();
-            if (block == Blocks.WATER && (block2 == Blocks.WATER || block2 == Blocks.FLOWING_WATER)) {
+            if (block == Blocks.WATER && block2 == Blocks.WATER) {
                 int i = blockState.get(AGE);
                 if (i < 25 && random.nextDouble() < 0.14) {
                     world.setBlockState(blockPos.up(), this.defaultState().set(AGE, i + 1));
@@ -71,8 +78,7 @@ public class KelpBlock extends Block {
         BlockState blockState2 = worldView.getBlockState(blockPos.down());
         Block block = blockState2.getBlock();
         Block block2 = worldView.getBlockState(blockPos.up()).getBlock();
-        return (block == this || block == Blocks.KELP || blockState2.getMaterial().isSolid())
-            && (block2 == Blocks.WATER || block2 == Blocks.FLOWING_WATER || block2 == this);
+        return (block == this || block == Blocks.KELP || blockState2.getMaterial().isSolid()) && (block2 == Blocks.WATER || block2 == this);
     }
 
     @Override

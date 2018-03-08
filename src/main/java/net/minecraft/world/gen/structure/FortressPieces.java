@@ -511,7 +511,7 @@ public class FortressPieces {
             this.fillWithOutline(worldAccess, structureBox, 5, 5, 5, 7, 5, 7, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 6, 1, 6, 6, 4, 6, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.setBlockState(worldAccess, Blocks.NETHER_BRICKS.defaultState(), 6, 0, 6, structureBox);
-            BlockState blockState3 = Blocks.FLOWING_LAVA.defaultState();
+            BlockState blockState3 = Blocks.LAVA.defaultState();
             this.setBlockState(worldAccess, blockState3, 6, 5, 6, structureBox);
             BlockPos blockPos = new BlockPos(this.transformX(6, 6), this.transformY(5), this.transformZ(6, 6));
             if (structureBox.contains(blockPos)) {

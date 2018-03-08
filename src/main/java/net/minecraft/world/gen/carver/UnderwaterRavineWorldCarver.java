@@ -48,9 +48,7 @@ public class UnderwaterRavineWorldCarver extends RavineWorldCarver {
             Blocks.SAND,
             Blocks.GRAVEL,
             Blocks.WATER,
-            Blocks.FLOWING_WATER,
             Blocks.LAVA,
-            Blocks.FLOWING_LAVA,
             Blocks.OBSIDIAN,
             Blocks.AIR,
             Blocks.CAVE_AIR
@@ -115,8 +113,8 @@ public class UnderwaterRavineWorldCarver extends RavineWorldCarver {
                                                         mutable.set(u + direction.getOffsetX(), z, x + direction.getOffsetZ())
                                                     );
                                                     if (blockState2.isAir()) {
-                                                        worldAccess.setBlockState(mutable, FLOWING_WATER, 2);
-                                                        worldAccess.tickBlock(mutable, FLOWING_WATER);
+                                                        worldAccess.setBlockState(mutable, WATER, 2);
+                                                        worldAccess.tickBlock(mutable, WATER);
                                                         bl = true;
                                                         bl2 = true;
                                                         break;

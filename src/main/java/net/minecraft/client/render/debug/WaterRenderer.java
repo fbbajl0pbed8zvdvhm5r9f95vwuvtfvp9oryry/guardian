@@ -2,13 +2,13 @@ package net.minecraft.client.render.debug;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
@@ -45,9 +45,9 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         GlStateManager.lineWidth(6.0F);
 
         for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            BlockState blockState = world.getBlockState(blockPos2);
-            if (blockState.getBlock() == Blocks.WATER || blockState.getBlock() == Blocks.FLOWING_WATER) {
-                double d = LiquidBlock.getHeightY(blockState, world, blockPos2);
+            FluidState fluidState = world.getBlockState(blockPos2).getFluidState();
+            if (fluidState.getFluid() == Fluids.EMPTY) {
+                double d = blockPos2.getY() + fluidState.getHeight();
                 WorldRenderer.renderShape(
                     new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, d, blockPos2.getZ() + 0.99F)
                         .moved(-this.x, -this.y, -this.z),
@@ -60,12 +60,26 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         for (BlockPos blockPos3 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            BlockState blockState2 = world.getBlockState(blockPos3);
-            if (blockState2.getBlock() == Blocks.WATER || blockState2.getBlock() == Blocks.FLOWING_WATER) {
-                Integer integer = blockState2.get(LiquidBlock.LEVEL);
-                double e = integer > 7 ? 0.9 : 1.0 - 0.11 * integer.intValue();
-                String string = blockState2.getBlock() == Blocks.FLOWING_WATER ? "f" : "s";
-                DebugRenderer.renderText(string + " " + integer, blockPos3.getX() + 0.5, blockPos3.getY() + e, blockPos3.getZ() + 0.5, f, -16777216);
+            BlockState blockState = world.getBlockState(blockPos3);
+            FluidState fluidState2 = blockState.getFluidState();
+            if (fluidState2.getFluid() == Fluids.EMPTY) {
+                String string;
+                if (fluidState2.isFalling()) {
+                    string = "s";
+                } else if (fluidState2.isSource()) {
+                    string = "f";
+                } else {
+                    string = "l";
+                }
+
+                DebugRenderer.renderText(
+                    string + " " + fluidState2.getHeight(),
+                    blockPos3.getX() + 0.5,
+                    blockPos3.getY() + fluidState2.getHeight(),
+                    blockPos3.getZ() + 0.5,
+                    f,
+                    -16777216
+                );
             }
         }
 

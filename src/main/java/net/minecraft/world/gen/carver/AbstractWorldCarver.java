@@ -6,8 +6,8 @@ import java.util.Collections;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.Configuration;
@@ -16,9 +16,7 @@ public abstract class AbstractWorldCarver<C extends Configuration> implements Wo
     protected static final BlockState AIR = Blocks.AIR.defaultState();
     protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultState();
     protected static final BlockState WATER = Blocks.WATER.defaultState();
-    protected static final BlockState FLOWING_WATER = Blocks.FLOWING_WATER.defaultState();
     protected static final BlockState LAVA = Blocks.LAVA.defaultState();
-    protected static final BlockState FLOWING_LAVA = Blocks.FLOWING_LAVA.defaultState();
     protected Set<Block> replaceable = Sets.newIdentityHashSet();
     protected Set<Block> liquids = Sets.newIdentityHashSet();
 
@@ -73,7 +71,7 @@ public abstract class AbstractWorldCarver<C extends Configuration> implements Wo
 
     protected boolean canReplace(BlockState blockState, BlockState blockState2) {
         Block block = blockState.getBlock();
-        return this.canReplace(blockState) || (block == Blocks.SAND || block == Blocks.GRAVEL) && blockState2.getMaterial() != Material.WATER;
+        return this.canReplace(blockState) || (block == Blocks.SAND || block == Blocks.GRAVEL) && blockState2.getFluidState().getFluid() != Fluids.EMPTY;
     }
 
     protected boolean hasLiquid(WorldAccess worldAccess, int i, int j, int k, int l, int m, int n, int o, int p) {

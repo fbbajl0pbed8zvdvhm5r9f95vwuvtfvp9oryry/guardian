@@ -35,9 +35,7 @@ public class BlockTags {
     public static final Tag<Block> CORAL_BLOCKS = register("coral");
     public static final Tag<Block> CORALS = register("coral_plants");
     public static final Tag<Block> FLOWER_POTS = register("flower_pots");
-    public static final Tag<Block> f_5394487 = register("water_hacked");
     public static final Tag<Block> ENDERMAN_HOLDABLE = register("enderman_holdable");
-    public static final Tag<Block> f_2809884 = register("waterlogged");
 
     public static void reset(TagCollection<Block> tagCollection) {
         all = tagCollection;

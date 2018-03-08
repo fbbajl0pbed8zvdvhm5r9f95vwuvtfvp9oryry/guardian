@@ -4,7 +4,6 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
@@ -29,6 +28,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -200,7 +200,7 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos blockPos) {
-        return this.world.getBlockState(blockPos).getMaterial() == Material.WATER
+        return this.world.getBlockState(blockPos).getFluidState().getFluid() == Fluids.EMPTY
             ? 10.0F + this.world.getBrightness(blockPos) - 0.5F
             : super.getPathfindingFavor(blockPos);
     }

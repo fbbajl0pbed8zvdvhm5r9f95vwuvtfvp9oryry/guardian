@@ -1,13 +1,13 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -76,7 +76,7 @@ public class SugarCaneBlock extends Block {
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 BlockState blockState2 = worldView.getBlockState(blockPos2.offset(direction));
-                if (blockState2.getMaterial() == Material.WATER || blockState2.getBlock() == Blocks.FROSTED_ICE) {
+                if (blockState2.getFluidState().getFluid() == Fluids.EMPTY || blockState2.getBlock() == Blocks.FROSTED_ICE) {
                     return true;
                 }
             }

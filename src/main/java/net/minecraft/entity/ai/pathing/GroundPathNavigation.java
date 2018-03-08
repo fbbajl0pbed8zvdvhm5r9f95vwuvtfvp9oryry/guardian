@@ -77,7 +77,7 @@ public class GroundPathNavigation extends PathNavigation {
             Block block = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), i, MathHelper.floor(this.mob.z))).getBlock();
             int j = 0;
 
-            while (block == Blocks.FLOWING_WATER || block == Blocks.WATER) {
+            while (block == Blocks.WATER) {
                 block = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), ++i, MathHelper.floor(this.mob.z))).getBlock();
                 if (++j > 16) {
                     return (int)this.mob.getShape().minY;

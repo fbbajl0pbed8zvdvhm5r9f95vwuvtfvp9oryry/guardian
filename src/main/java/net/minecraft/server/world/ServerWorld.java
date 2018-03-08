@@ -396,7 +396,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                                 int r = o >> 16 & 15;
                                 BlockState blockState = worldChunkSection.getBlockState(p, r, q);
                                 this.profiler.push("randomTick");
-                                if (blockState.getBlock().ticksRandomly()) {
+                                if (blockState.ticksRandomly()) {
                                     blockState.randomTick(this, new BlockPos(p + j, r + worldChunkSection.getOffsetY(), q + k), this.random);
                                 }
 

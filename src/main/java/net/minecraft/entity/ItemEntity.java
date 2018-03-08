@@ -4,12 +4,12 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -80,7 +80,7 @@ public class ItemEntity extends Entity {
             double d = this.velocityX;
             double e = this.velocityY;
             double f = this.velocityZ;
-            if (this.isSubmergedIn(Material.WATER)) {
+            if (this.isSubmergedIn(Fluids.EMPTY)) {
                 this.m_1730454();
             } else {
                 this.setNoGravity(false);
@@ -99,7 +99,7 @@ public class ItemEntity extends Entity {
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
             boolean bl = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
             if (bl || this.ticks % 25 == 0) {
-                if (this.world.getBlockState(new BlockPos(this)).getMaterial() == Material.LAVA) {
+                if (this.world.getBlockState(new BlockPos(this)).getFluidState().getFluid() == Fluids.WATER) {
                     this.velocityY = 0.2F;
                     this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
                     this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
@@ -219,7 +219,7 @@ public class ItemEntity extends Entity {
 
     @Override
     public boolean checkWaterCollisions() {
-        if (this.world.applyLiquidDrag(this.getShape(), Material.WATER, this)) {
+        if (this.world.applyLiquidDrag(this.getShape(), Fluids.EMPTY, this)) {
             if (!this.inWater && !this.firstTick) {
                 this.doSplashEffect();
             }

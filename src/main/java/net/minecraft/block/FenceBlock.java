@@ -4,6 +4,8 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -22,7 +24,7 @@ public class FenceBlock extends PaneBlock {
 
     public FenceBlock(Block.Properties properties) {
         super(0.125F, 0.125F, 1.0F, 1.0F, 1.5F, properties);
-        this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
+        this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(WATERLOGGED, false));
         this.shapes = this.makeShapes(0.125F, 0.0625F, 1.0F, 0.9375F);
     }
 
@@ -47,7 +49,7 @@ public class FenceBlock extends PaneBlock {
         return !shouldConnectTo(block) && faceShape == FaceShape.SOLID || bl;
     }
 
-    protected static boolean shouldConnectTo(Block block) {
+    public static boolean shouldConnectTo(Block block) {
         return Block.isExceptionForAttachment(block)
             || block == Blocks.BARRIER
             || block == Blocks.MELON_BLOCK
@@ -82,6 +84,7 @@ public class FenceBlock extends PaneBlock {
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         World world = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
+        FluidState fluidState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos()).getFluidState();
         BlockPos blockPos2 = blockPos.north();
         BlockPos blockPos3 = blockPos.east();
         BlockPos blockPos4 = blockPos.south();
@@ -94,13 +97,18 @@ public class FenceBlock extends PaneBlock {
             .set(NORTH, this.shouldConnectTo(blockState, blockState.getFaceShape(world, blockPos2, Direction.SOUTH)))
             .set(EAST, this.shouldConnectTo(blockState2, blockState2.getFaceShape(world, blockPos3, Direction.WEST)))
             .set(SOUTH, this.shouldConnectTo(blockState3, blockState3.getFaceShape(world, blockPos4, Direction.NORTH)))
-            .set(WEST, this.shouldConnectTo(blockState4, blockState4.getFaceShape(world, blockPos5, Direction.EAST)));
+            .set(WEST, this.shouldConnectTo(blockState4, blockState4.getFaceShape(world, blockPos5, Direction.EAST)))
+            .set(WATERLOGGED, fluidState.isFalling() && fluidState.getFluid() == Fluids.EMPTY);
     }
 
     @Override
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
+        if (blockState.get(WATERLOGGED)) {
+            worldAccess.scheduleTick(blockPos, this, Fluids.EMPTY.getTickRate(worldAccess));
+        }
+
         return direction.getAxis().getPlane() == Direction.Plane.HORIZONTAL
             ? blockState.set(
                 PROPERTIES_BY_DIRECTION.get(direction),
@@ -146,7 +154,7 @@ public class FenceBlock extends PaneBlock {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH);
+        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH, WATERLOGGED);
     }
 
     @Override

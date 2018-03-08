@@ -6,6 +6,8 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -33,8 +35,8 @@ public class LilyPadBlock extends PlantBlock {
 
     @Override
     protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        Material material = blockState.getMaterial();
-        return material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0 || material == Material.ICE;
+        FluidState fluidState = blockState.getFluidState();
+        return fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling() || blockState.getMaterial() == Material.ICE;
     }
 }
 

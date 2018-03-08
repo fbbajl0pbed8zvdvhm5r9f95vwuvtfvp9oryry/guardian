@@ -10,7 +10,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 
-public class CraftingInventory implements RecipeInputProvider, Inventory {
+public class CraftingInventory implements Inventory, RecipeInputProvider {
     private final DefaultedList<ItemStack> items;
     private final int size;
     private final int height;

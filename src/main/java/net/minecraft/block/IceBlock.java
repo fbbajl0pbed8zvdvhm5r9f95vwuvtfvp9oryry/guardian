@@ -50,7 +50,7 @@ public class IceBlock extends TransparentBlock {
             blockState.dropItems(world, blockPos, i);
             Material material = world.getBlockState(blockPos.down()).getMaterial();
             if (material.blocksMovement() || material.isLiquid()) {
-                world.setBlockState(blockPos, Blocks.FLOWING_WATER.defaultState());
+                world.setBlockState(blockPos, Blocks.WATER.defaultState());
             }
         }
     }

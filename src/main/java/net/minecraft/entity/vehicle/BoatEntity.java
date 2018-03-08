@@ -7,8 +7,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LilyPadBlock;
-import net.minecraft.block.LiquidBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.BooleanOp;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -27,6 +25,8 @@ import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -435,9 +435,9 @@ public class BoatEntity extends Entity {
                 for (int p = i; p < j; p++) {
                     for (int q = m; q < n; q++) {
                         pooledMutable.set(p, o, q);
-                        BlockState blockState = this.world.getBlockState(pooledMutable);
-                        if (blockState.getMaterial() == Material.WATER) {
-                            f = Math.max(f, LiquidBlock.getHeight(blockState, this.world, pooledMutable));
+                        FluidState fluidState = this.world.getBlockState(pooledMutable).getFluidState();
+                        if (fluidState.getFluid() == Fluids.EMPTY) {
+                            f = Math.max(f, fluidState.getHeight());
                         }
 
                         if (f >= 1.0F) {
@@ -514,11 +514,10 @@ public class BoatEntity extends Entity {
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
                         pooledMutable.set(o, p, q);
-                        BlockState blockState = this.world.getBlockState(pooledMutable);
-                        if (blockState.getMaterial() == Material.WATER) {
-                            float f = LiquidBlock.getHeightY(blockState, this.world, pooledMutable);
-                            this.waterLevel = Math.max(f, this.waterLevel);
-                            bl |= box.minY < f;
+                        FluidState fluidState = this.world.getBlockState(pooledMutable).getFluidState();
+                        if (fluidState.getFluid() == Fluids.EMPTY) {
+                            this.waterLevel = Math.max(fluidState.getHeight(), this.waterLevel);
+                            bl |= box.minY < fluidState.getHeight();
                         }
                     }
                 }
@@ -548,9 +547,9 @@ public class BoatEntity extends Entity {
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
                         pooledMutable.set(o, p, q);
-                        BlockState blockState = this.world.getBlockState(pooledMutable);
-                        if (blockState.getMaterial() == Material.WATER && d < LiquidBlock.getHeightY(blockState, this.world, pooledMutable)) {
-                            if (blockState.get(LiquidBlock.LEVEL) != 0) {
+                        FluidState fluidState = this.world.getBlockState(pooledMutable).getFluidState();
+                        if (fluidState.getFluid() == Fluids.EMPTY && d < pooledMutable.getY() + fluidState.getHeight()) {
+                            if (fluidState.isSource()) {
                                 return BoatEntity.Status.UNDER_FLOWING_WATER;
                             }
 
@@ -737,7 +736,7 @@ public class BoatEntity extends Entity {
                 }
 
                 this.fallDistance = 0.0F;
-            } else if (this.world.getBlockState(new BlockPos(this).down()).getMaterial() != Material.WATER && d < 0.0) {
+            } else if (this.world.getBlockState(new BlockPos(this).down()).getFluidState().getFluid() != Fluids.EMPTY && d < 0.0) {
                 this.fallDistance = (float)(this.fallDistance - d);
             }
         }

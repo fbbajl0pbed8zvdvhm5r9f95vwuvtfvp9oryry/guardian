@@ -314,10 +314,10 @@ public class StrongholdPieces {
             this.fill(worldAccess, structureBox, 2, i, 14, 8, i, 14, false, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.fill(worldAccess, structureBox, 1, 1, 1, 2, 1, 4, false, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.fill(worldAccess, structureBox, 8, 1, 1, 9, 1, 4, false, random, StrongholdPieces.STONE_BRICK_PICKER);
-            this.fillWithOutline(worldAccess, structureBox, 1, 1, 1, 1, 1, 3, Blocks.FLOWING_LAVA.defaultState(), Blocks.FLOWING_LAVA.defaultState(), false);
-            this.fillWithOutline(worldAccess, structureBox, 9, 1, 1, 9, 1, 3, Blocks.FLOWING_LAVA.defaultState(), Blocks.FLOWING_LAVA.defaultState(), false);
+            this.fillWithOutline(worldAccess, structureBox, 1, 1, 1, 1, 1, 3, Blocks.LAVA.defaultState(), Blocks.LAVA.defaultState(), false);
+            this.fillWithOutline(worldAccess, structureBox, 9, 1, 1, 9, 1, 3, Blocks.LAVA.defaultState(), Blocks.LAVA.defaultState(), false);
             this.fill(worldAccess, structureBox, 3, 1, 8, 7, 1, 12, false, random, StrongholdPieces.STONE_BRICK_PICKER);
-            this.fillWithOutline(worldAccess, structureBox, 4, 1, 9, 6, 1, 11, Blocks.FLOWING_LAVA.defaultState(), Blocks.FLOWING_LAVA.defaultState(), false);
+            this.fillWithOutline(worldAccess, structureBox, 4, 1, 9, 6, 1, 11, Blocks.LAVA.defaultState(), Blocks.LAVA.defaultState(), false);
             BlockState blockState = Blocks.IRON_BARS.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true);
             BlockState blockState2 = Blocks.IRON_BARS.defaultState().set(IronBarsBlock.WEST, true).set(IronBarsBlock.EAST, true);
 
@@ -1002,7 +1002,7 @@ public class StrongholdPieces {
                     this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 5, 1, 5, structureBox);
                     this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 5, 2, 5, structureBox);
                     this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), 5, 3, 5, structureBox);
-                    this.setBlockState(worldAccess, Blocks.FLOWING_WATER.defaultState(), 5, 4, 5, structureBox);
+                    this.setBlockState(worldAccess, Blocks.WATER.defaultState(), 5, 4, 5, structureBox);
                     break;
                 case 2:
                     for (int j = 1; j <= 9; j++) {

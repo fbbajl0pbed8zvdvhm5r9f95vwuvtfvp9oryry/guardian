@@ -15,7 +15,7 @@ public class RavineWorldCarver extends AbstractWorldCarver<ProbabilityFeatureCon
     private final float[] buffer = new float[1024];
 
     public RavineWorldCarver() {
-        this.liquids = Sets.newHashSet(Blocks.FLOWING_WATER, Blocks.WATER);
+        this.liquids = Sets.newHashSet(Blocks.WATER);
     }
 
     public boolean isStartChunk(WorldAccess worldAccess, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
@@ -131,7 +131,7 @@ public class RavineWorldCarver extends AbstractWorldCarver<ProbabilityFeatureCon
 
                                         if (this.canReplace(blockState, blockState2)) {
                                             if (z - 1 < 10) {
-                                                worldAccess.setBlockState(mutable, FLOWING_LAVA, 2);
+                                                worldAccess.setBlockState(mutable, LAVA, 2);
                                             } else {
                                                 worldAccess.setBlockState(mutable, CAVE_AIR, 2);
                                                 if (bl2 && worldAccess.getBlockState(mutable3).getBlock() == Blocks.DIRT) {

@@ -245,7 +245,7 @@ public final class TallBirchHillsBiome extends Biome {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Blocks.FLOWING_WATER),
+                new LiquidFallConfiguration(Blocks.WATER),
                 COUNT_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(50, 8, 8, 256)
             )
@@ -254,7 +254,7 @@ public final class TallBirchHillsBiome extends Biome {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Blocks.FLOWING_LAVA),
+                new LiquidFallConfiguration(Blocks.LAVA),
                 COUNT_VERY_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(20, 8, 16, 256)
             )

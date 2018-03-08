@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TurtleEggBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -37,6 +36,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -277,7 +277,9 @@ public class TurtleEntity extends AnimalEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos blockPos) {
-        return !this.isLandBound() && this.world.getBlockState(blockPos).getMaterial() == Material.WATER ? 10.0F : super.getPathfindingFavor(blockPos);
+        return !this.isLandBound() && this.world.getBlockState(blockPos).getFluidState().getFluid() == Fluids.EMPTY
+            ? 10.0F
+            : super.getPathfindingFavor(blockPos);
     }
 
     @Override
@@ -765,7 +767,7 @@ public class TurtleEntity extends AnimalEntity {
         @Override
         protected boolean isValidTarget(World world, BlockPos blockPos) {
             Block block = world.getBlockState(blockPos).getBlock();
-            return block == Blocks.WATER || block == Blocks.FLOWING_WATER;
+            return block == Blocks.WATER;
         }
     }
 

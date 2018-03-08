@@ -6,13 +6,13 @@ import java.util.Random;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.SpawnPlacement;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.server.ChunkHolder;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.BlockTags;
@@ -164,10 +164,8 @@ public final class NaturalSpawner {
             return false;
         } else if (blockState.isSignalSource()) {
             return false;
-        } else if (blockState.getMaterial().isLiquid()) {
-            return false;
         } else {
-            return blockState.is(BlockTags.RAILS) ? false : !blockState.is(BlockTags.f_5394487);
+            return !blockState.getFluidState().isEmpty() ? false : !blockState.is(BlockTags.RAILS);
         }
     }
 
@@ -179,8 +177,8 @@ public final class NaturalSpawner {
         BlockState blockState = worldAccess.getBlockState(blockPos);
         switch (spawnEnvironment) {
             case IN_WATER:
-                return blockState.getMaterial() == Material.WATER
-                    && worldAccess.getBlockState(blockPos.down()).getMaterial() == Material.WATER
+                return blockState.getFluidState().getFluid() == Fluids.EMPTY
+                    && worldAccess.getBlockState(blockPos.down()).getFluidState().getFluid() == Fluids.EMPTY
                     && !worldAccess.getBlockState(blockPos.up()).isSolid();
             case ON_GROUND:
             default:

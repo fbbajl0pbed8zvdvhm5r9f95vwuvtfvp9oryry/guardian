@@ -12,7 +12,7 @@ public class StainedGlassPaneBlock extends GlassPaneBlock {
     public StainedGlassPaneBlock(DyeColor dyeColor, Block.Properties properties) {
         super(properties);
         this.color = dyeColor;
-        this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
+        this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(WATERLOGGED, false));
     }
 
     public DyeColor getColor() {

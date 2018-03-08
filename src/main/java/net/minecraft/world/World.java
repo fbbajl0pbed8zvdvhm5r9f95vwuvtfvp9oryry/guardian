@@ -14,7 +14,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.material.Material;
@@ -32,6 +31,8 @@ import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.Scoreboard;
@@ -40,7 +41,6 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ScheduledTick;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
@@ -694,10 +694,21 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
             BlockPos blockPos = new BlockPos(l, m, n);
             BlockState blockState = this.getBlockState(blockPos);
             Block block = blockState.getBlock();
-            if ((!bl || !blockState.getCollisionShape(this, blockPos).isEmpty()) && block.canRayTrace(blockState, rayTraceFluidContext)) {
-                HitResult hitResult = Block.rayTrace(blockState, this, blockPos, vec3d, vec3d2);
-                if (hitResult != null) {
-                    return hitResult;
+            if (!bl || !blockState.getCollisionShape(this, blockPos).isEmpty()) {
+                boolean bl3 = block.canRayTrace(blockState);
+                switch (rayTraceFluidContext) {
+                    case SOURCE_ONLY:
+                        bl3 = bl3 || blockState.getFluidState().isFalling();
+                        break;
+                    case ALWAYS:
+                        bl3 = bl3 || !blockState.getFluidState().isEmpty();
+                }
+
+                if (bl3) {
+                    HitResult hitResult = Block.rayTrace(blockState, this, blockPos, vec3d, vec3d2);
+                    if (hitResult != null) {
+                        return hitResult;
+                    }
                 }
             }
 
@@ -713,9 +724,9 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                     return bl2 ? hitResult2 : null;
                 }
 
-                boolean bl3 = true;
                 boolean bl4 = true;
                 boolean bl5 = true;
+                boolean bl6 = true;
                 double g = 999.0;
                 double h = 999.0;
                 double p = 999.0;
@@ -724,7 +735,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 } else if (i < l) {
                     g = l + 0.0;
                 } else {
-                    bl3 = false;
+                    bl4 = false;
                 }
 
                 if (j > m) {
@@ -732,7 +743,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 } else if (j < m) {
                     h = m + 0.0;
                 } else {
-                    bl4 = false;
+                    bl5 = false;
                 }
 
                 if (k > n) {
@@ -740,7 +751,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 } else if (k < n) {
                     p = n + 0.0;
                 } else {
-                    bl5 = false;
+                    bl6 = false;
                 }
 
                 double q = 999.0;
@@ -749,15 +760,15 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 double t = vec3d2.x - d;
                 double u = vec3d2.y - e;
                 double v = vec3d2.z - f;
-                if (bl3) {
+                if (bl4) {
                     q = (g - d) / t;
                 }
 
-                if (bl4) {
+                if (bl5) {
                     r = (h - e) / u;
                 }
 
-                if (bl5) {
+                if (bl6) {
                     s = (p - f) / v;
                 }
 
@@ -798,7 +809,16 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 BlockState blockState2 = this.getBlockState(blockPos);
                 Block block2 = blockState2.getBlock();
                 if (!bl || blockState2.getMaterial() == Material.PORTAL || !blockState2.getCollisionShape(this, blockPos).isEmpty()) {
-                    if (block2.canRayTrace(blockState2, rayTraceFluidContext)) {
+                    boolean bl7 = block2.canRayTrace(blockState2);
+                    switch (rayTraceFluidContext) {
+                        case SOURCE_ONLY:
+                            bl7 = bl7 || blockState2.getFluidState().isFalling();
+                            break;
+                        case ALWAYS:
+                            bl7 = bl7 || !blockState2.getFluidState().isEmpty();
+                    }
+
+                    if (bl7) {
                         HitResult hitResult3 = Block.rayTrace(blockState2, this, blockPos, vec3d, vec3d2);
                         if (hitResult3 != null) {
                             return hitResult3;
@@ -1625,7 +1645,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
                         Block block = this.getBlockState(pooledMutable.set(o, p, q)).getBlock();
-                        if (block == Blocks.FIRE || block == Blocks.FLOWING_LAVA || block == Blocks.LAVA) {
+                        if (block == Blocks.FIRE || block == Blocks.LAVA) {
                             pooledMutable.release();
                             return true;
                         }
@@ -1669,7 +1689,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         return null;
     }
 
-    public boolean applyLiquidDrag(Box box, Material material, Entity entity) {
+    public boolean applyLiquidDrag(Box box, Fluid fluid, Entity entity) {
         int i = MathHelper.floor(box.minX);
         int j = MathHelper.ceil(box.maxX);
         int k = MathHelper.floor(box.minY);
@@ -1689,15 +1709,14 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
                 for (int q = m; q < n; q++) {
                     pooledMutable.set(o, p, q);
                     BlockState blockState = this.getBlockState(pooledMutable);
+                    FluidState fluidState = blockState.getFluidState();
                     Block block = blockState.getBlock();
-                    if (blockState.getMaterial() == material) {
-                        double d = p + 1 - LiquidBlock.getHeightLoss(blockState);
+                    if (fluidState.getFluid() == fluid) {
+                        double d = p + fluidState.getHeight();
                         if (l >= d) {
                             bl = true;
                             vec3d = block.applyMaterialDrag(this, pooledMutable, entity, vec3d);
                         }
-                    } else if (material == Material.WATER && block.is(BlockTags.f_2809884)) {
-                        bl = true;
                     }
                 }
             }

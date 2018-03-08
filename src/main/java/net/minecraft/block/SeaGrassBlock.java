@@ -5,6 +5,8 @@ import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -27,7 +29,7 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Block block = worldView.getBlockState(blockPos.up()).getBlock();
         BlockPos blockPos2 = blockPos.down();
-        return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2) && (block == Blocks.WATER || block == Blocks.FLOWING_WATER);
+        return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2) && block == Blocks.WATER;
     }
 
     @Override
@@ -58,12 +60,17 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
+    public FluidState getFluidState(BlockState blockState) {
+        return Fluids.EMPTY.createState(8, false, true);
+    }
+
+    @Override
     public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
         BlockState blockState2 = Blocks.TALL_SEAGRASS.defaultState();
         BlockState blockState3 = blockState2.set(BushBlock.HALF, BushBlock.Half.UPPER);
         BlockPos blockPos2 = blockPos.up();
         Block block = world.getBlockState(blockPos2.up()).getBlock();
-        if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER && (block == Blocks.WATER || block == Blocks.FLOWING_WATER)) {
+        if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER && block == Blocks.WATER) {
             world.setBlockState(blockPos, blockState2, 2);
             world.setBlockState(blockPos2, blockState3, 2);
         }

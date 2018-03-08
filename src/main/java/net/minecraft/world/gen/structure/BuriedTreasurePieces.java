@@ -79,10 +79,7 @@ public class BuriedTreasurePieces {
         }
 
         private boolean isLiquid(BlockState blockState) {
-            return blockState == Blocks.WATER.defaultState()
-                || blockState == Blocks.FLOWING_WATER.defaultState()
-                || blockState == Blocks.LAVA.defaultState()
-                || blockState == Blocks.FLOWING_LAVA.defaultState();
+            return blockState == Blocks.WATER.defaultState() || blockState == Blocks.LAVA.defaultState();
         }
     }
 }

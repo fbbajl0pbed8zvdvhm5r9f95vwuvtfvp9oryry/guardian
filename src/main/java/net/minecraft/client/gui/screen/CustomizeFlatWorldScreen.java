@@ -218,9 +218,9 @@ public class CustomizeFlatWorldScreen extends Screen {
             Block block = blockState.getBlock();
             Item item = block.asItem();
             if (item == Items.AIR) {
-                if (block == Blocks.WATER || block == Blocks.FLOWING_WATER) {
+                if (block == Blocks.WATER) {
                     item = Items.WATER_BUCKET;
-                } else if (block == Blocks.LAVA || block == Blocks.FLOWING_LAVA) {
+                } else if (block == Blocks.LAVA) {
                     item = Items.LAVA_BUCKET;
                 }
             }
