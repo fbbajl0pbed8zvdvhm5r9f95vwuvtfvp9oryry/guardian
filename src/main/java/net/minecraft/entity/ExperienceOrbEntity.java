@@ -2,11 +2,11 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvents;
@@ -78,7 +78,7 @@ public class ExperienceOrbEntity extends Entity {
             this.velocityY -= 0.03F;
         }
 
-        if (this.world.getBlockState(new BlockPos(this)).getMaterial() == Material.LAVA) {
+        if (this.world.getBlockState(new BlockPos(this)).getFluidState().getFluid() == Fluids.WATER) {
             this.velocityY = 0.2F;
             this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
             this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
@@ -139,7 +139,7 @@ public class ExperienceOrbEntity extends Entity {
 
     @Override
     public boolean checkWaterCollisions() {
-        return this.world.applyLiquidDrag(this.getShape(), Material.WATER, this);
+        return this.world.applyLiquidDrag(this.getShape(), Fluids.EMPTY, this);
     }
 
     @Override

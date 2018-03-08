@@ -8,6 +8,7 @@ import net.minecraft.block.VineBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -30,7 +31,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
     ) {
         int i = random.nextInt(4) + 5;
 
-        while (worldAccess.getBlockState(blockPos.down()).getMaterial() == Material.WATER) {
+        while (worldAccess.getBlockState(blockPos.down()).getFluidState().getFluid() == Fluids.EMPTY) {
             blockPos = blockPos.down();
         }
 
@@ -54,9 +55,11 @@ public class SwampTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
                             BlockState blockState = worldAccess.getBlockState(mutable.set(l, j, m));
                             Block block = blockState.getBlock();
                             if (!blockState.isAir() && blockState.getMaterial() != Material.LEAVES) {
-                                if (block != Blocks.WATER && block != Blocks.FLOWING_WATER) {
-                                    bl = false;
-                                } else if (j > blockPos.getY()) {
+                                if (block == Blocks.WATER) {
+                                    if (j > blockPos.getY()) {
+                                        bl = false;
+                                    }
+                                } else {
                                     bl = false;
                                 }
                             }
@@ -97,7 +100,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
                 for (int u = 0; u < i; u++) {
                     BlockState blockState2 = worldAccess.getBlockState(blockPos.up(u));
                     Block block3 = blockState2.getBlock();
-                    if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES || block3 == Blocks.FLOWING_WATER || block3 == Blocks.WATER) {
+                    if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES || block3 == Blocks.WATER) {
                         this.setBlockState(worldAccess, blockPos.up(u), LOG);
                     }
                 }

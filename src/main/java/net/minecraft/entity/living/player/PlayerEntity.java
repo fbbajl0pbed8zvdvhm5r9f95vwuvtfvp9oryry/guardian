@@ -20,7 +20,6 @@ import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.crafting.recipe.Recipe;
@@ -52,6 +51,7 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryLock;
@@ -260,7 +260,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     protected boolean updateWaterSubmersion() {
-        this.isSubmergedInWater = this.isSubmergedIn(Material.WATER);
+        this.isSubmergedInWater = this.isSubmergedIn(Fluids.EMPTY);
         return this.isSubmergedInWater;
     }
 
@@ -714,7 +714,7 @@ public abstract class PlayerEntity extends LivingEntity {
             f *= g;
         }
 
-        if (this.isSubmergedIn(Material.WATER) && !EnchantmentHelper.getAquaAffinityLevel(this)) {
+        if (this.isSubmergedIn(Fluids.EMPTY) && !EnchantmentHelper.getAquaAffinityLevel(this)) {
             f /= 5.0F;
         }
 
@@ -794,7 +794,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1474);
+        nbtCompound.putInt("DataVersion", 1476);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1499,7 +1499,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public void tickNonRidingMovementRelatedStats(double d, double e, double f) {
         if (!this.isRiding()) {
-            if (this.isSubmergedIn(Material.WATER)) {
+            if (this.isSubmergedIn(Fluids.EMPTY)) {
                 int i = Math.round(MathHelper.sqrt(d * d + e * e + f * f) * 100.0F);
                 if (i > 0) {
                     this.incrementStat(Stats.CM_DIVEN, i);

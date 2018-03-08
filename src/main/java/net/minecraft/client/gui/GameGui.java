@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.gui.chat.ChatListener;
@@ -48,6 +47,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.HungerManager;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -820,7 +820,7 @@ public class GameGui extends GuiElement {
 
             this.minecraft.profiler.swap("air");
             int kb = this.minecraft.player.getBreath();
-            if (playerEntity.isSubmergedIn(Material.WATER) || kb < 300) {
+            if (playerEntity.isSubmergedIn(Fluids.EMPTY) || kb < 300) {
                 int lb = MathHelper.ceil((kb - 2) * 10.0 / 300.0);
                 int mb = MathHelper.ceil(kb * 10.0 / 300.0) - lb;
 

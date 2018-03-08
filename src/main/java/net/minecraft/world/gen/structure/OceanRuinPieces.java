@@ -8,6 +8,7 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -279,7 +280,10 @@ public class OceanRuinPieces {
                 int n = blockPos3.getZ();
                 int o = blockPos.getY() - 1;
 
-                while ((worldAccess.isAir(new BlockPos(m, o, n)) || worldAccess.getBlockState(new BlockPos(m, o, n)).getMaterial().m_01921109()) && o > 1) {
+                while (
+                    (worldAccess.isAir(new BlockPos(m, o, n)) || worldAccess.getBlockState(new BlockPos(m, o, n)).getFluidState().getFluid() == Fluids.EMPTY)
+                        && o > 1
+                ) {
                     o--;
                 }
 

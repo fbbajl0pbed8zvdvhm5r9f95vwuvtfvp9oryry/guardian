@@ -3,10 +3,10 @@ package net.minecraft.item;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.sound.SoundCategory;
@@ -52,7 +52,7 @@ public class GlassBottleItem extends Item {
                 return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
             }
 
-            if (world.getBlockState(blockPos).getMaterial() == Material.WATER) {
+            if (world.getBlockState(blockPos).getFluidState().getFluid() == Fluids.EMPTY) {
                 world.playSound(playerEntity, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.ANIMALS, 1.0F, 1.0F);
                 return new InteractionResultHolder<>(
                     InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER))

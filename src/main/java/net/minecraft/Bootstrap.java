@@ -6,11 +6,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.Bucketable;
 import net.minecraft.block.CarvedPumpkinBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.FireBlock;
 import net.minecraft.block.FloorSkullBlock;
-import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.TntBlock;
 import net.minecraft.block.WitherFloorSkullBlock;
@@ -20,7 +20,6 @@ import net.minecraft.block.dispenser.DispenseProjectileBehavior;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.EntitySelectorOptions;
 import net.minecraft.command.serdes.ArgumentSerializers;
@@ -41,6 +40,8 @@ import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.SpectralArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.BlockPlaceContext;
@@ -259,29 +260,27 @@ public class Bootstrap {
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
                 BlockState blockState = world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
-                Material material = blockState.getMaterial();
-                Item item;
-                if (material == Material.WATER && block instanceof LiquidBlock && blockState.get(LiquidBlock.LEVEL) == 0) {
-                    item = Items.WATER_BUCKET;
-                } else {
-                    if (material != Material.LAVA || !(block instanceof LiquidBlock) || blockState.get(LiquidBlock.LEVEL) != 0) {
+                if (block instanceof Bucketable) {
+                    Fluid fluid = ((Bucketable)block).takeLiquid(world, blockPos, blockState);
+                    if (fluid == Fluids.LAVA) {
                         return super.dispenseItem(iBlockSource, itemStack);
                     }
 
-                    item = Items.LAVA_BUCKET;
-                }
+                    Item item = fluid.asItem();
+                    world.removeBlock(blockPos);
+                    itemStack.decrease(1);
+                    if (itemStack.isEmpty()) {
+                        return new ItemStack(item);
+                    }
 
-                world.removeBlock(blockPos);
-                itemStack.decrease(1);
-                if (itemStack.isEmpty()) {
-                    return new ItemStack(item);
-                }
+                    if (iBlockSource.<DispenserBlockEntity>getBlockEntity().insertItem(new ItemStack(item)) < 0) {
+                        this.fallback.dispense(iBlockSource, new ItemStack(item));
+                    }
 
-                if (iBlockSource.<DispenserBlockEntity>getBlockEntity().insertItem(new ItemStack(item)) < 0) {
-                    this.fallback.dispense(iBlockSource, new ItemStack(item));
+                    return itemStack;
+                } else {
+                    return super.dispenseItem(iBlockSource, itemStack);
                 }
-
-                return itemStack;
             }
         });
         DispenserBlock.registerDispenseBehavior(Items.FLINT_AND_STEEL, new Bootstrap.OptionalDispenseBehavior() {
@@ -465,10 +464,10 @@ public class Bootstrap {
             BlockPos blockPos = iBlockSource.getPos().offset(direction);
             BlockState blockState = world.getBlockState(blockPos);
             double g;
-            if (blockState.getMaterial() == Material.WATER) {
+            if (blockState.getFluidState().getFluid() == Fluids.EMPTY) {
                 g = 1.0;
             } else {
-                if (!blockState.isAir() || world.getBlockState(blockPos.down()).getMaterial() != Material.WATER) {
+                if (!blockState.isAir() || world.getBlockState(blockPos.down()).getFluidState().getFluid() != Fluids.EMPTY) {
                     return this.fallback.dispense(iBlockSource, itemStack);
                 }
 

@@ -5,14 +5,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LiquidBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -137,8 +137,9 @@ public class FishingBobberEntity extends Entity {
             float f = 0.0F;
             BlockPos blockPos = new BlockPos(this);
             BlockState blockState = this.world.getBlockState(blockPos);
-            if (blockState.getMaterial() == Material.WATER) {
-                f = LiquidBlock.getHeight(blockState, this.world, blockPos);
+            FluidState fluidState = blockState.getFluidState();
+            if (fluidState.getFluid() == Fluids.EMPTY) {
+                f = fluidState.getHeight();
             }
 
             if (this.hookState == FishingBobberEntity.HookState.FLYING) {
@@ -191,7 +192,7 @@ public class FishingBobberEntity extends Entity {
                 if (this.hookState == FishingBobberEntity.HookState.BOBBING) {
                     this.velocityX *= 0.9;
                     this.velocityZ *= 0.9;
-                    double d = this.y + this.velocityY - blockPos.getY() - f;
+                    double d = this.y + this.velocityY - blockPos.getY() - 1.0 + f;
                     if (Math.abs(d) < 0.01) {
                         d += Math.signum(d) * 0.1;
                     }
@@ -203,7 +204,7 @@ public class FishingBobberEntity extends Entity {
                 }
             }
 
-            if (blockState.getMaterial() != Material.WATER) {
+            if (blockState.getFluidState().getFluid() != Fluids.EMPTY) {
                 this.velocityY -= 0.03;
             }
 
@@ -344,7 +345,7 @@ public class FishingBobberEntity extends Entity {
                 double e = MathHelper.floor(this.getShape().minY) + 1.0F;
                 double j = this.z + h * this.fishTravelTimer * 0.1F;
                 Block block = serverWorld.getBlockState(new BlockPos(d, e - 1.0, j)).getBlock();
-                if (block == Blocks.WATER || block == Blocks.FLOWING_WATER) {
+                if (block == Blocks.WATER) {
                     if (this.random.nextFloat() < 0.15F) {
                         serverWorld.addParticle(ParticleTypes.BUBBLE, d, e - 0.1F, j, 1, g, 0.1, h, 0.0);
                     }
@@ -380,7 +381,7 @@ public class FishingBobberEntity extends Entity {
                 double r = MathHelper.floor(this.getShape().minY) + 1.0F;
                 double s = this.z + MathHelper.cos(o) * p * 0.1F;
                 Block block2 = serverWorld.getBlockState(new BlockPos((int)q, (int)r - 1, (int)s)).getBlock();
-                if (block2 == Blocks.WATER || block2 == Blocks.FLOWING_WATER) {
+                if (block2 == Blocks.WATER) {
                     serverWorld.addParticle(ParticleTypes.SPLASH, q, r, s, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
                 }
             }

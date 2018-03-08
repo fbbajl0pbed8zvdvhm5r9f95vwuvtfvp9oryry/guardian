@@ -4,6 +4,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -20,7 +21,9 @@ public class WallBlock extends PaneBlock {
 
     public WallBlock(Block.Properties properties) {
         super(0.0F, 0.1875F, 0.0F, 0.875F, 1.5F, properties);
-        this.setDefaultState(this.stateDefinition.any().set(UP, false).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
+        this.setDefaultState(
+            this.stateDefinition.any().set(UP, false).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(WATERLOGGED, false)
+        );
         this.SHAPES = this.makeShapes(0.25F, 0.1875F, 1.0F, 0.875F);
         this.COLLISION_SHAPES = this.makeShapes(0.25F, 0.1875F, 1.5F, 1.5F);
     }
@@ -51,7 +54,7 @@ public class WallBlock extends PaneBlock {
         return !isExceptionForConnection(block) && faceShape == FaceShape.SOLID || bl;
     }
 
-    protected static boolean isExceptionForConnection(Block block) {
+    public static boolean isExceptionForConnection(Block block) {
         return Block.isExceptionForAttachment(block)
             || block == Blocks.BARRIER
             || block == Blocks.MELON_BLOCK
@@ -86,6 +89,10 @@ public class WallBlock extends PaneBlock {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
+        if (blockState.get(WATERLOGGED)) {
+            worldAccess.scheduleTick(blockPos, this, Fluids.EMPTY.getTickRate(worldAccess));
+        }
+
         if (direction == Direction.DOWN) {
             return blockState;
         }
@@ -108,7 +115,7 @@ public class WallBlock extends PaneBlock {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, UP, NORTH, EAST, WEST, SOUTH);
+        return new StateDefinition(this, UP, NORTH, EAST, WEST, SOUTH, WATERLOGGED);
     }
 
     @Override

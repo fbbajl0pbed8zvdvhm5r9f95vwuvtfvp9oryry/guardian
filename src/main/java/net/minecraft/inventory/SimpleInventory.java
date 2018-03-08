@@ -10,7 +10,7 @@ import net.minecraft.item.StackedContents;
 import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 
-public class SimpleInventory implements RecipeInputProvider, Inventory {
+public class SimpleInventory implements Inventory, RecipeInputProvider {
     private final Text name;
     private final int size;
     private final DefaultedList<ItemStack> items;

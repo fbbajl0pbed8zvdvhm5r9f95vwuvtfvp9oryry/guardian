@@ -1,6 +1,5 @@
 package net.minecraft.world.chunk;
 
-import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 
 public class WorldChunkSection {
@@ -20,7 +19,6 @@ public class WorldChunkSection {
         }
     }
 
-    @Nullable
     public BlockState getBlockState(int i, int j, int k) {
         return this.blockStates.get(i, j, k);
     }
@@ -29,14 +27,14 @@ public class WorldChunkSection {
         BlockState blockState2 = this.getBlockState(i, j, k);
         if (!blockState2.isAir()) {
             this.nonAirBlockCount--;
-            if (blockState2.getBlock().ticksRandomly()) {
+            if (blockState2.ticksRandomly()) {
                 this.randomTickingBlockCount--;
             }
         }
 
         if (!blockState.isAir()) {
             this.nonAirBlockCount++;
-            if (blockState.getBlock().ticksRandomly()) {
+            if (blockState.ticksRandomly()) {
                 this.randomTickingBlockCount++;
             }
         }
@@ -82,7 +80,7 @@ public class WorldChunkSection {
                     BlockState blockState = this.getBlockState(i, j, k);
                     if (!blockState.isAir()) {
                         this.nonAirBlockCount++;
-                        if (blockState.getBlock().ticksRandomly()) {
+                        if (blockState.ticksRandomly()) {
                             this.randomTickingBlockCount++;
                         }
                     }

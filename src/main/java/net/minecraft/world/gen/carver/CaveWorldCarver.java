@@ -13,7 +13,7 @@ import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
 public class CaveWorldCarver extends AbstractWorldCarver<ProbabilityFeatureConfiguration> {
     public CaveWorldCarver() {
-        this.liquids = Sets.newHashSet(Blocks.FLOWING_WATER, Blocks.WATER);
+        this.liquids = Sets.newHashSet(Blocks.WATER);
     }
 
     public boolean isStartChunk(WorldAccess worldAccess, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {

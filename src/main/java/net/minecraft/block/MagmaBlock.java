@@ -52,7 +52,7 @@ public class MagmaBlock extends Block {
         if (!BubbleColumnBlock.growColumn(world, blockPos)) {
             BlockPos blockPos2 = blockPos.up();
             BlockState blockState = world.getBlockState(blockPos2);
-            if (blockState.getBlock() == Blocks.WATER || blockState.getBlock() == Blocks.FLOWING_WATER) {
+            if (blockState.getBlock() == Blocks.WATER) {
                 world.removeBlock(blockPos2);
                 world.playSound(
                     null,

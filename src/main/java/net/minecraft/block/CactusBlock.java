@@ -10,6 +10,7 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -89,8 +90,9 @@ public class CactusBlock extends Block {
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            Material material = worldView.getBlockState(blockPos.offset(direction)).getMaterial();
-            if (material.isSolid() || material == Material.LAVA) {
+            BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
+            Material material = blockState2.getMaterial();
+            if (material.isSolid() || blockState2.getFluidState().getFluid() == Fluids.WATER) {
                 return false;
             }
         }

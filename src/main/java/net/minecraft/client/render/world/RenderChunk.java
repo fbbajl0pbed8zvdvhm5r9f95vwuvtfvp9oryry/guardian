@@ -24,6 +24,7 @@ import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.VertexBuffer;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -148,26 +149,39 @@ public class RenderChunk {
                     }
                 }
 
-                BlockLayer blockLayer = block.getRenderLayer();
-                int j = blockLayer.ordinal();
-                if (block.defaultState().getRenderType() != RenderType.INVISIBLE) {
+                FluidState fluidState = blockState.getFluidState();
+                if (!fluidState.isEmpty()) {
+                    BlockLayer blockLayer = fluidState.getFluid().getRenderLayer();
+                    int j = blockLayer.ordinal();
                     BufferBuilder bufferBuilder = chunkCompileTask.getBuffers().get(j);
                     if (!compiledChunk.hasLayer(blockLayer)) {
                         compiledChunk.setLayer(blockLayer);
                         this.beginLayer(bufferBuilder, blockPos);
                     }
 
-                    bls[j] |= blockRenderDispatcher.render(blockState, mutable, this.region, bufferBuilder, random);
+                    bls[j] |= blockRenderDispatcher.tesselateLiquid(blockState, mutable, this.region, bufferBuilder, fluidState);
+                }
+
+                if (blockState.getRenderType() != RenderType.INVISIBLE) {
+                    BlockLayer blockLayer2 = block.getRenderLayer();
+                    int k = blockLayer2.ordinal();
+                    BufferBuilder bufferBuilder2 = chunkCompileTask.getBuffers().get(k);
+                    if (!compiledChunk.hasLayer(blockLayer2)) {
+                        compiledChunk.setLayer(blockLayer2);
+                        this.beginLayer(bufferBuilder2, blockPos);
+                    }
+
+                    bls[k] |= blockRenderDispatcher.render(blockState, mutable, this.region, bufferBuilder2, random);
                 }
             }
 
-            for (BlockLayer blockLayer2 : BlockLayer.values()) {
-                if (bls[blockLayer2.ordinal()]) {
-                    compiledChunk.setBlock(blockLayer2);
+            for (BlockLayer blockLayer3 : BlockLayer.values()) {
+                if (bls[blockLayer3.ordinal()]) {
+                    compiledChunk.setBlock(blockLayer3);
                 }
 
-                if (compiledChunk.hasLayer(blockLayer2)) {
-                    this.endLayer(blockLayer2, f, g, h, chunkCompileTask.getBuffers().get(blockLayer2), compiledChunk);
+                if (compiledChunk.hasLayer(blockLayer3)) {
+                    this.endLayer(blockLayer3, f, g, h, chunkCompileTask.getBuffers().get(blockLayer3), compiledChunk);
                 }
             }
         }

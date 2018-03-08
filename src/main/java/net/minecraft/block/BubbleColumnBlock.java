@@ -10,6 +10,8 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -48,14 +50,17 @@ public class BubbleColumnBlock extends Block {
         growColumn(world, blockPos);
     }
 
+    @Override
+    public FluidState getFluidState(BlockState blockState) {
+        return Fluids.EMPTY.createState(8, false, true);
+    }
+
     public static boolean growColumn(World world, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
         BlockState blockState = world.getBlockState(blockPos2);
         BlockPos blockPos3 = blockPos2.up();
         BlockState blockState2 = world.getBlockState(blockPos3);
-        if ((blockState.getBlock() == Blocks.WATER || blockState.getBlock() == Blocks.FLOWING_WATER)
-            && (blockState2.getBlock() == Blocks.WATER || blockState2.getBlock() == Blocks.FLOWING_WATER)
-            && m_27125595(world, blockPos2)) {
+        if (blockState.getBlock() == Blocks.WATER && blockState2.getBlock() == Blocks.WATER && m_27125595(world, blockPos2)) {
             world.setBlockState(blockPos2, Blocks.BUBBLE_COLUMN.defaultState().set(DRAG, getDrag(world, blockPos)), 2);
             return true;
         } else {

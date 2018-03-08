@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -36,7 +37,7 @@ public class WaterCurrentDownParticle extends Particle {
         this.velocityX *= 0.07;
         this.velocityZ *= 0.07;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
-        if (!this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getMaterial().m_01921109()) {
+        if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getFluidState().getFluid() != Fluids.EMPTY) {
             this.remove();
         }
 

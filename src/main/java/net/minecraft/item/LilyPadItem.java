@@ -3,10 +3,11 @@ package net.minecraft.item;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -45,7 +46,8 @@ public class LilyPadItem extends BlockItem {
             BlockPos blockPos2 = blockPos.up();
             BlockState blockState = world.getBlockState(blockPos);
             Material material = blockState.getMaterial();
-            if ((material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0 || material == Material.ICE) && world.isAir(blockPos2)) {
+            FluidState fluidState = blockState.getFluidState();
+            if ((fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling() || material == Material.ICE) && world.isAir(blockPos2)) {
                 world.setBlockState(blockPos2, Blocks.LILY_PAD.defaultState(), 11);
                 if (playerEntity instanceof ServerPlayerEntity) {
                     CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);

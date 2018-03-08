@@ -34,7 +34,7 @@ public class SeaGrassFeature extends Feature<SeaGrassConfiguration> {
                         BlockState blockState2 = blockState.set(BushBlock.HALF, BushBlock.Half.UPPER);
                         BlockPos blockPos3 = blockPos2.up();
                         Block block = worldAccess.getBlockState(blockPos3.up()).getBlock();
-                        if (worldAccess.getBlockState(blockPos3).getBlock() == Blocks.WATER && (block == Blocks.WATER || block == Blocks.FLOWING_WATER)) {
+                        if (worldAccess.getBlockState(blockPos3).getBlock() == Blocks.WATER && block == Blocks.WATER) {
                             worldAccess.setBlockState(blockPos2, blockState, 2);
                             worldAccess.setBlockState(blockPos3, blockState2, 2);
                         }

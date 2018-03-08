@@ -32,6 +32,8 @@ import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.CreativeModeTab;
@@ -58,7 +60,6 @@ import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -260,7 +261,7 @@ public class Block implements ItemLike {
             || block == Blocks.SEA_LANTERN;
     }
 
-    protected static boolean isExceptionForAttachment(Block block) {
+    public static boolean isExceptionForAttachment(Block block) {
         return isExceptionForPlacement(block) || block == Blocks.PISTON || block == Blocks.STICKY_PISTON || block == Blocks.PISTON_HEAD;
     }
 
@@ -315,7 +316,7 @@ public class Block implements ItemLike {
         return this.miningTime;
     }
 
-    public boolean ticksRandomly() {
+    public boolean ticksRandomly(BlockState blockState) {
         return this.ticksRandomly;
     }
 
@@ -417,7 +418,7 @@ public class Block implements ItemLike {
         return !blockState.isSolidRender(blockLightView, blockPos) && blockState.getOpacity(blockLightView, blockPos) == blockLightView.getMaxLight();
     }
 
-    public boolean canRayTrace(BlockState blockState, RayTraceFluidContext rayTraceFluidContext) {
+    public boolean canRayTrace(BlockState blockState) {
         return this.canRayTrace();
     }
 
@@ -672,6 +673,10 @@ public class Block implements ItemLike {
         defaultedList.add(new ItemStack(this));
     }
 
+    public FluidState getFluidState(BlockState blockState) {
+        return FluidState.EMPTY;
+    }
+
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         world.doEvent(playerEntity, 2001, blockPos, serialize(blockState));
     }
@@ -742,12 +747,12 @@ public class Block implements ItemLike {
         return "Block{" + REGISTRY.getKey(this) + "}";
     }
 
-    public static boolean isStone(Block block) {
-        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
+    }
+
+    public static boolean isStone(Block block) {
+        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
     }
 
     public static boolean isDirt(Block block) {
@@ -808,10 +813,8 @@ public class Block implements ItemLike {
         register("acacia_sapling", block14);
         register("dark_oak_sapling", block15);
         register("bedrock", new BedrockBlock(Block.Properties.of(Material.STONE).strength(-1.0F, 3600000.0F)));
-        register("flowing_water", new FlowingLiquidBlock(Block.Properties.of(Material.WATER).noCollision().ticksRandomly().strength(100.0F)));
-        register("water", new LiquidSourceBlock(Block.Properties.of(Material.WATER).noCollision().strength(100.0F)));
-        register("flowing_lava", new FlowingLiquidBlock(Block.Properties.of(Material.LAVA).noCollision().ticksRandomly().strength(100.0F).lightLevel(15)));
-        register("lava", new LiquidSourceBlock(Block.Properties.of(Material.LAVA).noCollision().ticksRandomly().strength(100.0F).lightLevel(15)));
+        register("water", new LiquidBlock(Fluids.EMPTY, Block.Properties.of(Material.WATER).noCollision().strength(100.0F)));
+        register("lava", new LiquidBlock(Fluids.WATER, Block.Properties.of(Material.LAVA).noCollision().ticksRandomly().strength(100.0F).lightLevel(15)));
         register("sand", new SandBlock(-2370656, Block.Properties.of(Material.SAND, MapColor.SAND).strength(0.5F).sounds(BlockSounds.SAND)));
         register("red_sand", new SandBlock(-5679071, Block.Properties.of(Material.SAND, MapColor.ORANGE).strength(0.5F).sounds(BlockSounds.SAND)));
         register("gravel", new GravelBlock(Block.Properties.of(Material.SAND, MapColor.STONE).strength(0.6F).sounds(BlockSounds.GRAVEL)));

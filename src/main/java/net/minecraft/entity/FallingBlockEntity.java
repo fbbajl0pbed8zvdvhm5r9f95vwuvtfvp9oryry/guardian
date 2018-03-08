@@ -11,12 +11,12 @@ import net.minecraft.block.ConcretePowderBlock;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtUtils;
@@ -118,12 +118,12 @@ public class FallingBlockEntity extends Entity {
             if (!this.world.isClient) {
                 BlockPos blockPos2 = new BlockPos(this);
                 boolean bl = this.state.getBlock() instanceof ConcretePowderBlock;
-                boolean bl2 = bl && this.world.getBlockState(blockPos2).getMaterial() == Material.WATER;
+                boolean bl2 = bl && this.world.getBlockState(blockPos2).getFluidState().getFluid() == Fluids.EMPTY;
                 double d = this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ;
                 if (bl && d > 1.0) {
                     HitResult hitResult = this.world
                         .rayTrace(new Vec3d(this.lastX, this.lastY, this.lastZ), new Vec3d(this.x, this.y, this.z), RayTraceFluidContext.SOURCE_ONLY);
-                    if (hitResult != null && this.world.getBlockState(hitResult.getPos()).getMaterial() == Material.WATER) {
+                    if (hitResult != null && this.world.getBlockState(hitResult.getPos()).getFluidState().getFluid() == Fluids.EMPTY) {
                         blockPos2 = hitResult.getPos();
                         bl2 = true;
                     }

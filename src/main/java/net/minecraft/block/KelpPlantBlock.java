@@ -3,6 +3,8 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemLike;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -28,6 +30,11 @@ public class KelpPlantBlock extends Block {
     @Override
     public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState blockState) {
+        return Fluids.EMPTY.createState(8, false, true);
     }
 
     @Override

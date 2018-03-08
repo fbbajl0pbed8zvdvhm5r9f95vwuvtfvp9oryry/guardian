@@ -17,7 +17,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LadderBlock;
 import net.minecraft.block.TrapdoorBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.command.argument.AnchorArgument;
@@ -58,6 +57,7 @@ import net.minecraft.entity.particle.ItemParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ElytraItem;
 import net.minecraft.item.Item;
@@ -249,7 +249,7 @@ public abstract class LivingEntity extends Entity {
 
         boolean bl2 = bl && ((PlayerEntity)this).abilities.invulnerable;
         if (this.isAlive()) {
-            if (this.isSubmergedIn(Material.WATER)
+            if (this.isSubmergedIn(Fluids.EMPTY)
                 && this.world.getBlockState(new BlockPos(this.x, this.y + this.getEyeHeight(), this.z)).getBlock() != Blocks.BUBBLE_COLUMN) {
                 if (!this.canBreatheUnderwater() && !this.hasStatusEffect(StatusEffects.WATER_BREATHING) && !bl2) {
                     this.setBreath(this.updateBreathUnderwater(this.getBreath()));
@@ -1362,7 +1362,7 @@ public abstract class LivingEntity extends Entity {
                         }
 
                         BlockPos blockPos = new BlockPos(u, this.y - 1.0, v);
-                        if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getBlockState(blockPos).getMaterial() == Material.WATER) {
+                        if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getBlockState(blockPos).getFluidState().getFluid() == Fluids.EMPTY) {
                             l = u;
                             m = this.y + 1.0;
                             n = v;

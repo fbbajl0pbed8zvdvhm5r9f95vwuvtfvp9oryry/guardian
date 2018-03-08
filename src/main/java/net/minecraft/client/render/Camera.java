@@ -4,13 +4,13 @@ import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.unmapped.C_40247566;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -62,14 +62,10 @@ public class Camera {
         Vec3d vec3d = getPos(entity, f);
         BlockPos blockPos = new BlockPos(vec3d);
         BlockState blockState = world.getBlockState(blockPos);
-        if (blockState.getMaterial().isLiquid()) {
-            float g = 0.0F;
-            if (blockState.getBlock() instanceof LiquidBlock) {
-                g = LiquidBlock.getHeightLoss(blockState) - 0.11111111F;
-            }
-
-            float h = blockPos.getY() + 1 - g;
-            if (vec3d.y >= h) {
+        FluidState fluidState = blockState.getFluidState();
+        if (!fluidState.isEmpty()) {
+            float g = blockPos.getY() + fluidState.getHeight() + 0.11111111F;
+            if (vec3d.y >= g) {
                 blockState = world.getBlockState(blockPos.up());
             }
         }

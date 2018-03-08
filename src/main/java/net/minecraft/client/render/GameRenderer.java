@@ -12,7 +12,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -46,6 +45,8 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -424,7 +425,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         }
 
         BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
-        if (blockState.getMaterial().m_01921109()) {
+        if (!blockState.getFluidState().isEmpty()) {
             d = d * 60.0 / 70.0;
         }
 
@@ -678,7 +679,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 float g = world.calculateAmbientLight(1.0F);
                 float h = g * 0.95F + 0.05F;
                 BlockState blockState = Camera.getBlockInside(this.minecraft.world, this.minecraft.getCamera(), f);
-                float i = blockState.getMaterial().m_01921109() ? this.minecraft.player.getUnderwaterVisibility() : 0.0F;
+                float i = blockState.getFluidState().getFluid() == Fluids.EMPTY ? this.minecraft.player.getUnderwaterVisibility() : 0.0F;
                 float j;
                 if (i > 0.0F) {
                     j = i;
@@ -1068,7 +1069,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
         GlStateManager.matrixMode(5888);
         GlStateManager.popMatrix();
-        if (bl && this.minecraft.crosshairTarget != null && !entity.isSubmergedIn(Material.WATER)) {
+        if (bl && this.minecraft.crosshairTarget != null && !entity.isSubmergedIn(Fluids.EMPTY)) {
             PlayerEntity playerEntity = (PlayerEntity)entity;
             GlStateManager.disableAlphaTest();
             this.minecraft.profiler.swap("outline");
@@ -1209,7 +1210,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     double n = voxelShape.getStartingCoord(Direction.Axis.Y, h, m);
                     double o = voxelShape.getEndingCoord(Direction.Axis.Y, h, m);
                     if (o > Double.MIN_VALUE) {
-                        if (blockState.getMaterial() == Material.LAVA || blockState.getBlock() == Blocks.MAGMA) {
+                        if (blockState.getFluidState().getFluid() == Fluids.WATER || blockState.getBlock() == Blocks.MAGMA) {
                             this.minecraft
                                 .world
                                 .addParticle(ParticleTypes.SMOKE, blockPos2.getX() + h, blockPos2.getY() + 0.1F - n, blockPos2.getZ() + m, 0.0, 0.0, 0.0);
@@ -1458,17 +1459,18 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         }
 
         BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
+        FluidState fluidState = blockState.getFluidState();
         if (this.thiccFog) {
             Vec3d vec3d4 = world.getCloudColor(f);
             this.fogRed = (float)vec3d4.x;
             this.fogGreen = (float)vec3d4.y;
             this.fogBlue = (float)vec3d4.z;
-        } else if (blockState.getMaterial().m_01921109()) {
+        } else if (fluidState.getFluid() == Fluids.EMPTY) {
             int q = BiomeColors.getWaterFogColor(world, new BlockPos(Camera.getPos(entity, f)));
             this.fogRed = (q >> 16 & 0xFF) / 255.0F;
             this.fogGreen = (q >> 8 & 0xFF) / 255.0F;
             this.fogBlue = (q & 0xFF) / 255.0F;
-        } else if (blockState.getMaterial() == Material.LAVA) {
+        } else if (fluidState.getFluid() == Fluids.WATER) {
             this.fogRed = 0.6F;
             this.fogGreen = 0.1F;
             this.fogBlue = 0.0F;
@@ -1506,7 +1508,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             this.fogBlue = this.fogBlue * (1.0F - t) + this.fogBlue * 0.6F * t;
         }
 
-        if (blockState.getMaterial().m_01921109()) {
+        if (blockState.getFluidState().getFluid() == Fluids.EMPTY) {
             float u = 0.0F;
             if (entity instanceof LocalClientPlayerEntity) {
                 LocalClientPlayerEntity localClientPlayerEntity = (LocalClientPlayerEntity)entity;
@@ -1549,7 +1551,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         this.resetFogColor(false);
         GlStateManager.normal3f(0.0F, -1.0F, 0.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
+        FluidState fluidState = Camera.getBlockInside(this.minecraft.world, entity, f).getFluidState();
         if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
             float g = 5.0F;
             int j = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
@@ -1572,7 +1574,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         } else if (this.thiccFog) {
             GlStateManager.fogMode(GlStateManager.FogMode.EXP);
             GlStateManager.fogDensity(0.1F);
-        } else if (blockState.getMaterial().m_01921109()) {
+        } else if (fluidState.getFluid() == Fluids.EMPTY) {
             GlStateManager.fogMode(GlStateManager.FogMode.EXP2);
             if (entity instanceof LivingEntity) {
                 if (entity instanceof LocalClientPlayerEntity) {
@@ -1590,7 +1592,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             } else {
                 GlStateManager.fogDensity(0.1F);
             }
-        } else if (blockState.getMaterial() == Material.LAVA) {
+        } else if (fluidState.getFluid() == Fluids.WATER) {
             GlStateManager.fogMode(GlStateManager.FogMode.EXP);
             GlStateManager.fogDensity(2.0F);
         } else {

@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles;
@@ -20,6 +21,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
@@ -293,6 +295,20 @@ public class ClientWorld extends World {
         mutable.set(m, n, o);
         BlockState blockState = this.getBlockState(mutable);
         blockState.getBlock().randomDisplayTick(blockState, this, mutable, random);
+        FluidState fluidState = blockState.getFluidState();
+        if (!fluidState.isEmpty()) {
+            fluidState.getFluid().randomDisplayTick(this, mutable, fluidState, random);
+            if (fluidState.getFluid().getDripParticle() != null && this.random.nextInt(10) == 0 && this.getBlockState(mutable.down()).isFullBlock()) {
+                Material material = this.getBlockState(mutable.down(2)).getMaterial();
+                if (!material.blocksMovement() && !material.isLiquid()) {
+                    double d = m + this.random.nextFloat();
+                    double e = n - 1.05;
+                    double f = o + this.random.nextFloat();
+                    this.addParticle(fluidState.getFluid().getDripParticle(), d, e, f, 0.0, 0.0, 0.0);
+                }
+            }
+        }
+
         if (bl && blockState.getBlock() == Blocks.BARRIER) {
             this.addParticle(ParticleTypes.BARRIER, m + 0.5F, n + 0.5F, o + 0.5F, 0.0, 0.0, 0.0);
         }

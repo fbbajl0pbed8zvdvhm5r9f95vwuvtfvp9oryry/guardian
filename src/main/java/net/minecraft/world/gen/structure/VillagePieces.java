@@ -271,8 +271,8 @@ public class VillagePieces {
             this.fillWithOutline(worldAccess, structureBox, 5, 1, 0, 5, 3, 0, blockState7, blockState7, false);
             this.fillWithOutline(worldAccess, structureBox, 9, 1, 0, 9, 3, 0, blockState7, blockState7, false);
             this.fillWithOutline(worldAccess, structureBox, 6, 1, 4, 9, 4, 6, blockState, blockState, false);
-            this.setBlockState(worldAccess, Blocks.FLOWING_LAVA.defaultState(), 7, 1, 5, structureBox);
-            this.setBlockState(worldAccess, Blocks.FLOWING_LAVA.defaultState(), 8, 1, 5, structureBox);
+            this.setBlockState(worldAccess, Blocks.LAVA.defaultState(), 7, 1, 5, structureBox);
+            this.setBlockState(worldAccess, Blocks.LAVA.defaultState(), 8, 1, 5, structureBox);
             this.setBlockState(
                 worldAccess, Blocks.IRON_BARS.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true), 9, 2, 5, structureBox
             );
@@ -2074,7 +2074,7 @@ public class VillagePieces {
 
             BlockState blockState = this.getBlockForVariant(Blocks.COBBLESTONE.defaultState());
             BlockState blockState2 = this.getBlockForVariant(Blocks.FENCE.defaultState());
-            this.fillWithOutline(worldAccess, structureBox, 1, 0, 1, 4, 12, 4, blockState, Blocks.FLOWING_WATER.defaultState(), false);
+            this.fillWithOutline(worldAccess, structureBox, 1, 0, 1, 4, 12, 4, blockState, Blocks.WATER.defaultState(), false);
             this.setBlockState(worldAccess, Blocks.AIR.defaultState(), 2, 12, 2, structureBox);
             this.setBlockState(worldAccess, Blocks.AIR.defaultState(), 3, 12, 2, structureBox);
             this.setBlockState(worldAccess, Blocks.AIR.defaultState(), 2, 12, 3, structureBox);

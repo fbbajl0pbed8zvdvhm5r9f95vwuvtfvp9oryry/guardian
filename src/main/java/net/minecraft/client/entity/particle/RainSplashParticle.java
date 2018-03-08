@@ -2,10 +2,10 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.SimpleParticleType;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -53,10 +53,11 @@ public class RainSplashParticle extends Particle {
         BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
         BlockState blockState = this.world.getBlockState(blockPos);
         Material material = blockState.getMaterial();
-        if (material.isLiquid() || material.isSolid()) {
+        FluidState fluidState = blockState.getFluidState();
+        if (!fluidState.isEmpty() || material.isSolid()) {
             double d;
-            if (blockState.getBlock() instanceof LiquidBlock) {
-                d = 1.0F - LiquidBlock.getHeightLoss(blockState);
+            if (fluidState.getHeight() > 0.0F) {
+                d = fluidState.getHeight();
             } else {
                 d = blockState.getCollisionShape(this.world, blockPos)
                     .getEndingCoord(Direction.Axis.Y, this.x - Math.floor(this.x), this.z - Math.floor(this.z));

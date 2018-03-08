@@ -5,7 +5,6 @@ import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
@@ -28,6 +27,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -425,7 +425,7 @@ public class ItemInHandRenderer {
         }
 
         if (!this.minecraft.player.isSpectator()) {
-            if (this.minecraft.player.isSubmergedIn(Material.WATER) || this.minecraft.player.isSubmergedIn(Material.BUBBLE_COLUMN)) {
+            if (this.minecraft.player.isSubmergedIn(Fluids.EMPTY)) {
                 this.renderInWaterEffect(f);
             }
 

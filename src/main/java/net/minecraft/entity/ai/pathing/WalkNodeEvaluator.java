@@ -15,6 +15,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -43,10 +45,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             i = (int)this.mob.getShape().minY;
             BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.mob.x), i, MathHelper.floor(this.mob.z));
 
-            for (Block block = this.world.getBlockState(mutable).getBlock();
-                block == Blocks.FLOWING_WATER || block == Blocks.WATER;
-                block = this.world.getBlockState(mutable).getBlock()
-            ) {
+            for (Block block = this.world.getBlockState(mutable).getBlock(); block == Blocks.WATER; block = this.world.getBlockState(mutable).getBlock()) {
                 mutable.set(MathHelper.floor(this.mob.x), ++i, MathHelper.floor(this.mob.z));
             }
         } else if (this.mob.onGround) {
@@ -405,9 +404,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         if (!(block instanceof FenceBlock) && !(block instanceof WallBlock) && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
-            if (material == Material.WATER) {
+            FluidState fluidState = blockState.getFluidState();
+            if (fluidState.getFluid() == Fluids.EMPTY) {
                 return PathBlockingType.WATER;
-            } else if (material == Material.LAVA) {
+            } else if (fluidState.getFluid() == Fluids.WATER) {
                 return PathBlockingType.LAVA;
             } else {
                 return blockState.canWalkThrough(blockLightView, blockPos) ? PathBlockingType.OPEN : PathBlockingType.BLOCKED;

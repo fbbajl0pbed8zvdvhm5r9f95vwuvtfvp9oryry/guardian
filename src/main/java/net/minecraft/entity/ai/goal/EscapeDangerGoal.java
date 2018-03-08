@@ -1,11 +1,11 @@
 package net.minecraft.entity.ai.goal;
 
 import javax.annotation.Nullable;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -79,7 +79,7 @@ public class EscapeDangerGoal extends Goal {
                 for (int p = m - i; p <= m + i; p++) {
                     mutable.set(n, o, p);
                     BlockState blockState = world.getBlockState(mutable);
-                    if (blockState.getMaterial() == Material.WATER) {
+                    if (blockState.getFluidState().getFluid() == Fluids.EMPTY) {
                         float g = (n - k) * (n - k) + (o - l) * (o - l) + (p - m) * (p - m);
                         if (g < f) {
                             f = g;

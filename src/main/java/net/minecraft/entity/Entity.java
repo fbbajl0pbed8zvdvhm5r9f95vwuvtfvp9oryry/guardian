@@ -21,7 +21,6 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
-import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.PortalBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
@@ -45,6 +44,9 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.BlockParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -64,7 +66,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -963,13 +964,13 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public boolean checkWaterState() {
-        return this.world.applyLiquidDrag(this.getShape().grown(0.0, -20.0, 0.0).contract(0.001), Material.WATER, this);
+        return this.world.applyLiquidDrag(this.getShape().grown(0.0, -20.0, 0.0).contract(0.001), Fluids.EMPTY, this);
     }
 
     public boolean checkWaterCollisions() {
         if (this.getMount() instanceof BoatEntity) {
             this.inWater = false;
-        } else if (this.world.applyLiquidDrag(this.getShape().grown(0.0, -0.4F, 0.0).contract(0.001), Material.WATER, this)) {
+        } else if (this.world.applyLiquidDrag(this.getShape().grown(0.0, -0.4F, 0.0).contract(0.001), Fluids.EMPTY, this)) {
             if (!this.inWater && !this.firstTick) {
                 this.doSplashEffect();
             }
@@ -1043,7 +1044,7 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    public boolean isSubmergedIn(Material material) {
+    public boolean isSubmergedIn(Fluid fluid) {
         if (this.getMount() instanceof BoatEntity) {
             return false;
         }
@@ -1051,15 +1052,8 @@ public abstract class Entity implements Nameable, CommandSource {
         double d = this.y + this.getEyeHeight();
         BlockPos blockPos = new BlockPos(this.x, d, this.z);
         BlockState blockState = this.world.getBlockState(blockPos);
-        if (blockState.getMaterial() == material) {
-            float f = LiquidBlock.getHeightLoss(blockState) - 0.11111111F;
-            float g = blockPos.getY() + 1 - f;
-            if (d < g) {
-                return true;
-            }
-        }
-
-        return blockState.is(BlockTags.WATERLOGGED) && material == Material.WATER;
+        FluidState fluidState = blockState.getFluidState();
+        return fluidState.getFluid() == fluid && d < blockPos.getY() + (fluidState.getHeight() + 0.11111111F);
     }
 
     public boolean isInLava() {

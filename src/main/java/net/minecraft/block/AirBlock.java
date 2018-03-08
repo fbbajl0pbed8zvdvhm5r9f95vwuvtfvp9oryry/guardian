@@ -7,7 +7,6 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -27,7 +26,7 @@ public class AirBlock extends Block {
     }
 
     @Override
-    public boolean canRayTrace(BlockState blockState, RayTraceFluidContext rayTraceFluidContext) {
+    public boolean canRayTrace(BlockState blockState) {
         return false;
     }
 

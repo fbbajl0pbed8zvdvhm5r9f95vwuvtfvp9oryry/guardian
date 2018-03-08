@@ -2,8 +2,9 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import java.util.Queue;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -46,7 +47,11 @@ public class SpongeBlock extends Block {
 
             for (Direction direction : Direction.values()) {
                 BlockPos blockPos3 = blockPos2.offset(direction);
-                if (world.getBlockState(blockPos3).getMaterial() == Material.WATER) {
+                BlockState blockState = world.getBlockState(blockPos3);
+                FluidState fluidState = blockState.getFluidState();
+                if (!fluidState.isEmpty()
+                    && blockState.getBlock() instanceof Bucketable
+                    && ((Bucketable)blockState.getBlock()).takeLiquid(world, blockPos3, blockState) != Fluids.LAVA) {
                     world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 2);
                     i++;
                     if (j < 6) {

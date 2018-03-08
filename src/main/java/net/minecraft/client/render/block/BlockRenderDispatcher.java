@@ -10,6 +10,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BasicBakedModel;
 import net.minecraft.client.world.color.BlockColors;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.util.crash.CrashException;
@@ -30,7 +31,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     public BlockRenderDispatcher(BlockModelShaper blockModelShaper, BlockColors blockColors) {
         this.modelShaper = blockModelShaper;
         this.modelRenderer = new BlockModelRenderer(blockColors);
-        this.liquidRenderer = new LiquidRenderer(blockColors);
+        this.liquidRenderer = new LiquidRenderer();
     }
 
     public BlockModelShaper getModelShaper() {
@@ -59,13 +60,22 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
                         .render(blockLightView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true, random, MathHelper.hashCode(blockPos));
                 case ENTITYBLOCK_ANIMATED:
                     return false;
-                case LIQUID:
-                    return this.liquidRenderer.render(blockLightView, blockState, blockPos, bufferBuilder);
                 default:
                     return false;
             }
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Tesselating block in world");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
+            CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState);
+            throw new CrashException(crashReport);
+        }
+    }
+
+    public boolean tesselateLiquid(BlockState blockState, BlockPos blockPos, BlockLightView blockLightView, BufferBuilder bufferBuilder, FluidState fluidState) {
+        try {
+            return this.liquidRenderer.render(blockLightView, blockState, blockPos, bufferBuilder, fluidState);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.of(throwable, "Tesselating liquid in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
             CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState);
             throw new CrashException(crashReport);
@@ -90,7 +100,6 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
                     break;
                 case ENTITYBLOCK_ANIMATED:
                     this.blockEntityRenderer.render(blockState.getBlock(), f);
-                case LIQUID:
             }
         }
     }

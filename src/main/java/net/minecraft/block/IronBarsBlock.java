@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -15,7 +16,7 @@ import net.minecraft.world.WorldView;
 public class IronBarsBlock extends PaneBlock {
     protected IronBarsBlock(Block.Properties properties) {
         super(0.0625F, 0.0625F, 1.0F, 1.0F, 1.0F, properties);
-        this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false));
+        this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(WATERLOGGED, false));
     }
 
     @Override
@@ -41,6 +42,10 @@ public class IronBarsBlock extends PaneBlock {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
+        if (blockState.get(WATERLOGGED)) {
+            worldAccess.scheduleTick(blockPos, this, Fluids.EMPTY.getTickRate(worldAccess));
+        }
+
         return direction.getAxis().isHorizontal()
             ? blockState.set(
                 PROPERTIES_BY_DIRECTION.get(direction),
@@ -75,7 +80,7 @@ public class IronBarsBlock extends PaneBlock {
         return !isExceptionForConnection(block) && faceShape == FaceShape.SOLID || faceShape == FaceShape.MIDDLE_POLE_THIN;
     }
 
-    protected static boolean isExceptionForConnection(Block block) {
+    public static boolean isExceptionForConnection(Block block) {
         return block instanceof ShulkerBoxBlock
             || block instanceof LeavesBlock
             || block == Blocks.BEACON
@@ -140,7 +145,7 @@ public class IronBarsBlock extends PaneBlock {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH);
+        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH, WATERLOGGED);
     }
 
     @Override

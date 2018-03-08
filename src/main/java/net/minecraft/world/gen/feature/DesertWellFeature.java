@@ -14,7 +14,7 @@ public class DesertWellFeature extends Feature<FeatureConfiguration> {
     private static final BlockStatePredicate REPLACEABLE = BlockStatePredicate.of(Blocks.SAND);
     private final BlockState base = Blocks.SANDSTONE_SLAB.defaultState();
     private final BlockState slab = Blocks.SANDSTONE.defaultState();
-    private final BlockState liquid = Blocks.FLOWING_WATER.defaultState();
+    private final BlockState liquid = Blocks.WATER.defaultState();
 
     public boolean place(
         WorldAccess worldAccess,

@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.List;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,12 +11,16 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryUtils;
@@ -37,9 +42,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class ChestBlock extends BlockWithBlockEntity {
+public class ChestBlock extends BlockWithBlockEntity implements Bucketable, LiquidBlockContainer {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final EnumProperty<ChestBlock.C_25610809> TYPE = EnumProperty.of("type", ChestBlock.C_25610809.class);
+    public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
     protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0, 0.9375, 0.875, 0.9375);
     protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.875, 1.0);
     protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
@@ -48,7 +54,7 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     protected ChestBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, ChestBlock.C_25610809.SINGLE));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, ChestBlock.C_25610809.SINGLE).set(WATERLOGGED, false));
     }
 
     @Override
@@ -71,6 +77,10 @@ public class ChestBlock extends BlockWithBlockEntity {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
+        if (blockState.get(WATERLOGGED)) {
+            worldAccess.scheduleTick(blockPos, this, Fluids.EMPTY.getTickRate(worldAccess));
+        }
+
         if (blockState2.getBlock() == this && direction.getAxis().isHorizontal()) {
             ChestBlock.C_25610809 c_25610809 = blockState2.get(TYPE);
             if (blockState.get(TYPE) == ChestBlock.C_25610809.SINGLE
@@ -114,6 +124,7 @@ public class ChestBlock extends BlockWithBlockEntity {
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         ChestBlock.C_25610809 c_25610809 = ChestBlock.C_25610809.SINGLE;
         Direction direction = blockPlaceContext.getFacing().getOpposite();
+        FluidState fluidState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos()).getFluidState();
         boolean bl = blockPlaceContext.isSneaking();
         Direction direction2 = blockPlaceContext.getFace();
         if (direction2.getAxis().isHorizontal() && bl) {
@@ -132,7 +143,51 @@ public class ChestBlock extends BlockWithBlockEntity {
             }
         }
 
-        return this.defaultState().set(FACING, direction).set(TYPE, c_25610809);
+        return this.defaultState()
+            .set(FACING, direction)
+            .set(TYPE, c_25610809)
+            .set(WATERLOGGED, fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling());
+    }
+
+    @Override
+    public Fluid takeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+        if (blockState.get(WATERLOGGED)) {
+            worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, false), 3);
+            return Fluids.EMPTY;
+        } else {
+            return Fluids.LAVA;
+        }
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState blockState) {
+        return blockState.get(WATERLOGGED) ? Fluids.EMPTY.createState(8, false, true) : super.getFluidState(blockState);
+    }
+
+    @Override
+    public boolean canPlaceLiquid(WorldView worldView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+        return !blockState.get(WATERLOGGED) && fluid == Fluids.EMPTY;
+    }
+
+    @Override
+    public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY) {
+            if (!worldAccess.isClient()) {
+                worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, true), 3);
+                worldAccess.scheduleTick(blockPos, this, fluidState.getFluid().getTickRate(worldAccess));
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        if (blockState.get(WATERLOGGED)) {
+            this.getFluidState(blockState).m_75674090(world, blockPos);
+        }
     }
 
     @Nullable
@@ -285,7 +340,7 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, TYPE);
+        return new StateDefinition(this, FACING, TYPE, WATERLOGGED);
     }
 
     @Override

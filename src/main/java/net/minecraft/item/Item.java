@@ -855,13 +855,9 @@ public class Item implements ItemLike {
         Item item = new BucketItem(Blocks.AIR, new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.MISC));
         register("bucket", item);
         register(
-            "water_bucket",
-            new BucketItem(Blocks.FLOWING_WATER, new Item.Properties().recipeRemainder(item).maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            "water_bucket", new BucketItem(Blocks.WATER, new Item.Properties().recipeRemainder(item).maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
         );
-        register(
-            "lava_bucket",
-            new BucketItem(Blocks.FLOWING_LAVA, new Item.Properties().recipeRemainder(item).maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
-        );
+        register("lava_bucket", new BucketItem(Blocks.LAVA, new Item.Properties().recipeRemainder(item).maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register(
             "minecart", new MinecartItem(MinecartEntity.Type.RIDEABLE, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.TRANSPORTATION))
         );
@@ -873,18 +869,15 @@ public class Item implements ItemLike {
         register("milk_bucket", new MilkBucketItem(new Item.Properties().recipeRemainder(item).maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register(
             "pufferfish_bucket",
-            new FishBucketItem(EntityType.PUFFERFISH, Blocks.FLOWING_WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            new FishBucketItem(EntityType.PUFFERFISH, Blocks.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
         );
         register(
-            "salmon_bucket",
-            new FishBucketItem(EntityType.SALMON, Blocks.FLOWING_WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            "salmon_bucket", new FishBucketItem(EntityType.SALMON, Blocks.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
         );
-        register(
-            "cod_bucket", new FishBucketItem(EntityType.COD, Blocks.FLOWING_WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
-        );
+        register("cod_bucket", new FishBucketItem(EntityType.COD, Blocks.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register(
             "clownfish_bucket",
-            new FishBucketItem(EntityType.TROPICAL_FISH, Blocks.FLOWING_WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            new FishBucketItem(EntityType.TROPICAL_FISH, Blocks.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
         );
         register("brick", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("clay_ball", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
