@@ -5,6 +5,7 @@ import java.util.BitSet;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -13,7 +14,7 @@ import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
 public class CaveWorldCarver extends AbstractWorldCarver<ProbabilityFeatureConfiguration> {
     public CaveWorldCarver() {
-        this.liquids = Sets.newHashSet(Blocks.WATER);
+        this.liquids = Sets.newHashSet(Fluids.EMPTY);
     }
 
     public boolean isStartChunk(WorldAccess worldAccess, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {

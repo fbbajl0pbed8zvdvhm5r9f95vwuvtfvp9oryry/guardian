@@ -124,7 +124,7 @@ public class ChestBlock extends BlockWithBlockEntity implements Bucketable, Liqu
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         ChestBlock.C_5106905 c_5106905 = ChestBlock.C_5106905.f_7299590;
         Direction direction = blockPlaceContext.getFacing().getOpposite();
-        FluidState fluidState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos()).getFluidState();
+        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         boolean bl = blockPlaceContext.isSneaking();
         Direction direction2 = blockPlaceContext.getFace();
         if (direction2.getAxis().isHorizontal() && bl) {

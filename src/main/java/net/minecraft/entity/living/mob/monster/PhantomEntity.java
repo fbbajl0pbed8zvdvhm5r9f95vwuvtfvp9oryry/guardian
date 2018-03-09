@@ -121,6 +121,15 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
+    public void mobTick() {
+        if (this.isAffectedByDaylight()) {
+            this.setOnFireFor(8);
+        }
+
+        super.mobTick();
+    }
+
+    @Override
     protected void mobAiTick() {
         super.mobAiTick();
     }
@@ -196,14 +205,6 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     @Override
     public boolean canAttack(Class<? extends LivingEntity> class_) {
         return true;
-    }
-
-    @Override
-    protected void checkDespawn() {
-        super.checkDespawn();
-        if (!this.isPersistent() && this.world.isSunny() && this.movementType == PhantomEntity.PhantomMovementType.CIRCLE && this.random.nextInt(800) == 0) {
-            this.remove();
-        }
     }
 
     class CircleMovementGoal extends PhantomEntity.MovementGoal {

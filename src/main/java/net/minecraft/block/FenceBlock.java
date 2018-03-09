@@ -84,7 +84,7 @@ public class FenceBlock extends PaneBlock {
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         World world = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
-        FluidState fluidState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos()).getFluidState();
+        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         BlockPos blockPos2 = blockPos.north();
         BlockPos blockPos3 = blockPos.east();
         BlockPos blockPos4 = blockPos.south();

@@ -16,7 +16,7 @@ public class DiskReplaceFeature extends Feature<DiskConfiguration> {
         BlockPos blockPos,
         DiskConfiguration diskConfiguration
     ) {
-        if (worldAccess.getBlockState(blockPos).getFluidState().getFluid() != Fluids.EMPTY) {
+        if (worldAccess.getFluidState(blockPos).getFluid() != Fluids.EMPTY) {
             return false;
         }
 

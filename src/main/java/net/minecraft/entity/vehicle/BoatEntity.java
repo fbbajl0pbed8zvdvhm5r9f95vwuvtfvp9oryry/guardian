@@ -435,9 +435,9 @@ public class BoatEntity extends Entity {
                 for (int p = i; p < j; p++) {
                     for (int q = m; q < n; q++) {
                         pooledMutable.set(p, o, q);
-                        FluidState fluidState = this.world.getBlockState(pooledMutable).getFluidState();
+                        FluidState fluidState = this.world.getFluidState(pooledMutable);
                         if (fluidState.getFluid() == Fluids.EMPTY) {
-                            f = Math.max(f, fluidState.getHeight());
+                            f = Math.max(f, o + fluidState.getHeight());
                         }
 
                         if (f >= 1.0F) {
@@ -514,10 +514,11 @@ public class BoatEntity extends Entity {
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
                         pooledMutable.set(o, p, q);
-                        FluidState fluidState = this.world.getBlockState(pooledMutable).getFluidState();
+                        FluidState fluidState = this.world.getFluidState(pooledMutable);
                         if (fluidState.getFluid() == Fluids.EMPTY) {
-                            this.waterLevel = Math.max(fluidState.getHeight(), this.waterLevel);
-                            bl |= box.minY < fluidState.getHeight();
+                            float f = p + fluidState.getHeight();
+                            this.waterLevel = Math.max(f, this.waterLevel);
+                            bl |= box.minY < f;
                         }
                     }
                 }
@@ -547,9 +548,9 @@ public class BoatEntity extends Entity {
                 for (int p = k; p < l; p++) {
                     for (int q = m; q < n; q++) {
                         pooledMutable.set(o, p, q);
-                        FluidState fluidState = this.world.getBlockState(pooledMutable).getFluidState();
+                        FluidState fluidState = this.world.getFluidState(pooledMutable);
                         if (fluidState.getFluid() == Fluids.EMPTY && d < pooledMutable.getY() + fluidState.getHeight()) {
-                            if (fluidState.isSource()) {
+                            if (!fluidState.isFalling()) {
                                 return BoatEntity.Status.UNDER_FLOWING_WATER;
                             }
 
@@ -736,7 +737,7 @@ public class BoatEntity extends Entity {
                 }
 
                 this.fallDistance = 0.0F;
-            } else if (this.world.getBlockState(new BlockPos(this).down()).getFluidState().getFluid() != Fluids.EMPTY && d < 0.0) {
+            } else if (this.world.getFluidState(new BlockPos(this).down()).getFluid() != Fluids.EMPTY && d < 0.0) {
                 this.fallDistance = (float)(this.fallDistance - d);
             }
         }

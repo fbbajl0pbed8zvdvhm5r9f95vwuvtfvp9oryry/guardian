@@ -33,7 +33,6 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -109,29 +108,23 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
 
     @Override
     public void mobTick() {
-        if (this.world.isSunny() && !this.world.isClient) {
-            float f = this.getBrightness();
-            BlockPos blockPos = this.getMount() instanceof BoatEntity
-                ? new BlockPos(this.x, Math.round(this.y), this.z).up()
-                : new BlockPos(this.x, Math.round(this.y), this.z);
-            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && this.world.hasSkyAccess(blockPos)) {
-                boolean bl = true;
-                ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
-                if (!itemStack.isEmpty()) {
-                    if (itemStack.isDamageable()) {
-                        itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
-                        if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
-                            this.onBrokenItem(itemStack);
-                            this.setEquipment(EquipmentSlot.HEAD, ItemStack.EMPTY);
-                        }
+        boolean bl = this.isAffectedByDaylight();
+        if (bl) {
+            ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.isDamageable()) {
+                    itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
+                    if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
+                        this.onBrokenItem(itemStack);
+                        this.setEquipment(EquipmentSlot.HEAD, ItemStack.EMPTY);
                     }
-
-                    bl = false;
                 }
 
-                if (bl) {
-                    this.setOnFireFor(8);
-                }
+                bl = false;
+            }
+
+            if (bl) {
+                this.setOnFireFor(8);
             }
         }
 

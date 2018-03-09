@@ -3,6 +3,8 @@ package net.minecraft.block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -15,7 +17,7 @@ public class StandingSignBlock extends SignBlock {
 
     public StandingSignBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(ROTATION, 0));
+        this.setDefaultState(this.stateDefinition.any().set(ROTATION, 0).set(WATERLOGGED, false));
     }
 
     @Override
@@ -25,7 +27,10 @@ public class StandingSignBlock extends SignBlock {
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        return this.defaultState().set(ROTATION, MathHelper.floor((180.0F + blockPlaceContext.getRotation()) * 16.0F / 360.0F + 0.5) & 15);
+        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
+        return this.defaultState()
+            .set(ROTATION, MathHelper.floor((180.0F + blockPlaceContext.getRotation()) * 16.0F / 360.0F + 0.5) & 15)
+            .set(WATERLOGGED, fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling());
     }
 
     @Override
@@ -47,7 +52,7 @@ public class StandingSignBlock extends SignBlock {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, ROTATION);
+        return new StateDefinition(this, ROTATION, WATERLOGGED);
     }
 }
 

@@ -46,5 +46,10 @@ public class EmptyFluid implements Fluid {
     public int getTickRate(WorldAccess worldAccess) {
         return 0;
     }
+
+    @Override
+    public boolean canBeReplaced(Fluid fluid) {
+        return true;
+    }
 }
 

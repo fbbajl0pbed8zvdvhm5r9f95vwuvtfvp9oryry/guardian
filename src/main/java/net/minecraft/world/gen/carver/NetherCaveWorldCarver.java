@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import java.util.BitSet;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
@@ -22,7 +23,7 @@ public class NetherCaveWorldCarver extends CaveWorldCarver {
             Blocks.GRASS_BLOCK,
             Blocks.NETHERRACK
         );
-        this.liquids = Sets.newHashSet(Blocks.LAVA);
+        this.liquids = Sets.newHashSet(Fluids.EMPTY);
     }
 
     @Override

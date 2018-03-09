@@ -114,6 +114,7 @@ public abstract class Feature<C extends Configuration> {
     public static final Feature<VeinConfiguration> ORE_VEIN = new VeinFeature();
     public static final Feature<RandomRandomSelectorConfiguration> RANDOM_RANDOM_SELECTOR = new RandomRandomSelectorFeature();
     public static final Feature<RandomSelectorConfiguration> RANDOM_SELECTOR = new RandomSelectorFeature();
+    public static final Feature<SimpleRandomSelectorConfiguration> SIMPLE_RANDOM_SELECTOR = new SimpleRandomSelectorFeature();
     public static final Feature<RandomBooleanSelectorConfiguration> RANDOM_BOOLEAN_SELECTOR = new RandomBooleanSelectorFeature();
     public static final Feature<ReplaceBlockConfiguration> EMERALD_ORE = new ReplaceBlockFeature();
     public static final Feature<LiquidFallConfiguration> LIQUID_FALL = new LiquidFallFeature();
@@ -123,6 +124,9 @@ public abstract class Feature<C extends Configuration> {
     public static final Feature<FeatureConfiguration> END_GATEWAY = new EndGatewayFeature();
     public static final Feature<SeaGrassConfiguration> SEA_GRASS = new SeaGrassFeature();
     public static final Feature<C_7079881> KELP = new KelpFeature();
+    public static final Feature<FeatureConfiguration> CORAL_TREE = new CoralTreeFeature();
+    public static final Feature<FeatureConfiguration> CORAL_MUSHROOM = new CoralMushroomFeature();
+    public static final Feature<FeatureConfiguration> CORAL_CLAW = new CoralClawFeature();
     public static final Map<String, StructureFeature> STRUCTURES = Maps.newHashMap();
     private final boolean notifyNeighbors;
 

@@ -6,7 +6,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class CoralBlock extends Block {
     private final Block deadBlock;
@@ -23,18 +23,17 @@ public class CoralBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        BlockState blockState2 = this.canSurvive(world, blockPos) ? this.defaultState() : this.deadBlock.defaultState();
-        if (blockState2 != blockState) {
-            world.setBlockState(blockPos, blockState2, 2);
-        }
-
-        super.neighborChanged(blockState, world, blockPos, block, blockPos2);
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        return blockState2.getFluidState().getFluid() != Fluids.EMPTY && !this.canSurvive(worldAccess, blockPos)
+            ? this.deadBlock.defaultState()
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
-    private boolean canSurvive(World world, BlockPos blockPos) {
+    private boolean canSurvive(WorldAccess worldAccess, BlockPos blockPos) {
         for (Direction direction : Direction.values()) {
-            BlockState blockState = world.getBlockState(blockPos.offset(direction));
+            BlockState blockState = worldAccess.getBlockState(blockPos.offset(direction));
             if (blockState.getFluidState().getFluid() == Fluids.EMPTY) {
                 return true;
             }

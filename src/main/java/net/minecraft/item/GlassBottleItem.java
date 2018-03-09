@@ -52,7 +52,7 @@ public class GlassBottleItem extends Item {
                 return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
             }
 
-            if (world.getBlockState(blockPos).getFluidState().getFluid() == Fluids.EMPTY) {
+            if (world.getFluidState(blockPos).getFluid() == Fluids.EMPTY) {
                 world.playSound(playerEntity, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.ANIMALS, 1.0F, 1.0F);
                 return new InteractionResultHolder<>(
                     InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER))

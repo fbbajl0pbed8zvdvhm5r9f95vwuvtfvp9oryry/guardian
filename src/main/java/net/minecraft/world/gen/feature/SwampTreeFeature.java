@@ -31,7 +31,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
     ) {
         int i = random.nextInt(4) + 5;
 
-        while (worldAccess.getBlockState(blockPos.down()).getFluidState().getFluid() == Fluids.EMPTY) {
+        while (worldAccess.getFluidState(blockPos.down()).getFluid() == Fluids.EMPTY) {
             blockPos = blockPos.down();
         }
 

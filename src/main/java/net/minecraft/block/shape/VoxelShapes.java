@@ -305,6 +305,30 @@ public final class VoxelShapes {
             && !overlap(new SliceShape(voxelShape3, axis, voxelShape3.voxels.size(axis) - 1), new SliceShape(voxelShape4, axis, 0), booleanOp);
     }
 
+    public static boolean adjacentSidesCoverSquare(VoxelShape voxelShape, VoxelShape voxelShape2, Direction direction) {
+        if (voxelShape != block() && voxelShape2 != block()) {
+            Direction.Axis axis = direction.getAxis();
+            Direction.AxisDirection axisDirection = direction.getAxisDirection();
+            VoxelShape voxelShape3 = axisDirection == Direction.AxisDirection.POSITIVE ? voxelShape : voxelShape2;
+            VoxelShape voxelShape4 = axisDirection == Direction.AxisDirection.POSITIVE ? voxelShape2 : voxelShape;
+            if (!DoubleMath.fuzzyEquals(voxelShape3.max(axis), 1.0, 1.0E-7)) {
+                voxelShape3 = empty();
+            }
+
+            if (!DoubleMath.fuzzyEquals(voxelShape4.min(axis), 0.0, 1.0E-7)) {
+                voxelShape4 = empty();
+            }
+
+            return !overlap(
+                new SliceShape(block(), axis, 0),
+                join(new SliceShape(voxelShape3, axis, voxelShape3.voxels.size(axis) - 1), new SliceShape(voxelShape4, axis, 0), BooleanOp.OR),
+                BooleanOp.ONLY_FIRST
+            );
+        } else {
+            return true;
+        }
+    }
+
     @VisibleForTesting
     protected static IndexMerger createIndexMerger(int i, DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
         if (doubleList.getDouble(doubleList.size() - 1) < doubleList2.getDouble(0) - 1.0E-7) {

@@ -4,6 +4,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -27,10 +28,12 @@ public interface WorldView extends BlockView {
 
     BlockPos getPrecipitationHeight(BlockPos blockPos);
 
+    FluidState getFluidState(BlockPos blockPos);
+
     WorldBorder getWorldBorder();
 
     default boolean isWater(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getFluidState().getFluid() == Fluids.EMPTY;
+        return this.getFluidState(blockPos).getFluid() == Fluids.EMPTY;
     }
 
     List<Entity> getEntities(@Nullable Entity entity, Box box);

@@ -99,7 +99,7 @@ public class ItemEntity extends Entity {
             this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
             boolean bl = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
             if (bl || this.ticks % 25 == 0) {
-                if (this.world.getBlockState(new BlockPos(this)).getFluidState().getFluid() == Fluids.WATER) {
+                if (this.world.getFluidState(new BlockPos(this)).getFluid() == Fluids.WATER) {
                     this.velocityY = 0.2F;
                     this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
                     this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;

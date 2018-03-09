@@ -250,7 +250,7 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         Direction direction = blockPlaceContext.getFace();
-        FluidState fluidState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos()).getFluidState();
+        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         BlockState blockState = this.defaultState()
             .set(FACING, blockPlaceContext.getFacing())
             .set(

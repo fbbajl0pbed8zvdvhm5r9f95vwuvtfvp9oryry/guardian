@@ -182,28 +182,23 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public void mobTick() {
-        if (this.world.isSunny() && !this.world.isClient && !this.isBaby() && this.shouldBurnInDaylight()) {
-            float f = this.getBrightness();
-            if (f > 0.5F
-                && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F
-                && this.world.hasSkyAccess(new BlockPos(this.x, this.y + this.getEyeHeight(), this.z))) {
-                boolean bl = true;
-                ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
-                if (!itemStack.isEmpty()) {
-                    if (itemStack.isDamageable()) {
-                        itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
-                        if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
-                            this.onBrokenItem(itemStack);
-                            this.setEquipment(EquipmentSlot.HEAD, ItemStack.EMPTY);
-                        }
+        boolean bl = this.shouldBurnInDaylight() && this.isAffectedByDaylight();
+        if (bl) {
+            ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.isDamageable()) {
+                    itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
+                    if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
+                        this.onBrokenItem(itemStack);
+                        this.setEquipment(EquipmentSlot.HEAD, ItemStack.EMPTY);
                     }
-
-                    bl = false;
                 }
 
-                if (bl) {
-                    this.setOnFireFor(8);
-                }
+                bl = false;
+            }
+
+            if (bl) {
+                this.setOnFireFor(8);
             }
         }
 

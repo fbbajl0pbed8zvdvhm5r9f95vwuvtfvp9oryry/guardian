@@ -192,7 +192,7 @@ public class FishingBobberEntity extends Entity {
                 if (this.hookState == FishingBobberEntity.HookState.BOBBING) {
                     this.velocityX *= 0.9;
                     this.velocityZ *= 0.9;
-                    double d = this.y + this.velocityY - blockPos.getY() - 1.0 + f;
+                    double d = this.y + this.velocityY - blockPos.getY() - f;
                     if (Math.abs(d) < 0.01) {
                         d += Math.signum(d) * 0.1;
                     }

@@ -115,5 +115,10 @@ public class WaterFluid implements Fluid {
     public int getTickRate(WorldAccess worldAccess) {
         return 5;
     }
+
+    @Override
+    public boolean canBeReplaced(Fluid fluid) {
+        return false;
+    }
 }
 

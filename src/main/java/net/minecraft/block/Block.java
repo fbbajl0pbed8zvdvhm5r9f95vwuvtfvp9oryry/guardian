@@ -673,6 +673,7 @@ public class Block implements ItemLike {
         defaultedList.add(new ItemStack(this));
     }
 
+    @Deprecated
     public FluidState getFluidState(BlockState blockState) {
         return FluidState.EMPTY;
     }

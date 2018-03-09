@@ -1,11 +1,8 @@
 package net.minecraft.block.shape;
 
 import it.unimi.dsi.fastutil.doubles.DoubleList;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
 
-@Environment(EnvType.CLIENT)
 public class SliceShape extends VoxelShape {
     private final VoxelShape delegate;
     private final Direction.Axis axis;

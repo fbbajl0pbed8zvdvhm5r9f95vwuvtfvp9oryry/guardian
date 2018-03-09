@@ -18,6 +18,7 @@ import net.minecraft.block.FireBlock;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.block.JukeboxBlock;
 import net.minecraft.block.KelpBlock;
+import net.minecraft.block.LadderBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.NoteBlock;
 import net.minecraft.block.RedstoneWireBlock;
@@ -329,13 +330,27 @@ public class BlockModelShaper {
         this.register(Blocks.DISPENSER, new VariantBlockModelProvider.Builder().setUnusedProperties(DispenserBlock.TRIGGERED).build());
         this.register(Blocks.DROPPER, new VariantBlockModelProvider.Builder().setUnusedProperties(DropperBlock.TRIGGERED).build());
         this.register(Blocks.HOPPER, new VariantBlockModelProvider.Builder().setUnusedProperties(HopperBlock.ENABLED).build());
-        this.register(Blocks.IRON_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
-        this.register(Blocks.OAK_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
-        this.register(Blocks.SPRUCE_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
-        this.register(Blocks.BIRCH_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
-        this.register(Blocks.JUNGLE_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
-        this.register(Blocks.ACACIA_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
-        this.register(Blocks.DARK_OAK_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED).build());
+        this.register(
+            Blocks.IRON_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED, TrapdoorBlock.WATERLOGGED).build()
+        );
+        this.register(
+            Blocks.OAK_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED, TrapdoorBlock.WATERLOGGED).build()
+        );
+        this.register(
+            Blocks.SPRUCE_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED, TrapdoorBlock.WATERLOGGED).build()
+        );
+        this.register(
+            Blocks.BIRCH_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED, TrapdoorBlock.WATERLOGGED).build()
+        );
+        this.register(
+            Blocks.JUNGLE_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED, TrapdoorBlock.WATERLOGGED).build()
+        );
+        this.register(
+            Blocks.ACACIA_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED, TrapdoorBlock.WATERLOGGED).build()
+        );
+        this.register(
+            Blocks.DARK_OAK_TRAPDOOR, new VariantBlockModelProvider.Builder().setUnusedProperties(TrapdoorBlock.POWERED, TrapdoorBlock.WATERLOGGED).build()
+        );
         this.register(Blocks.NOTE_BLOCK, new VariantBlockModelProvider.Builder().setUnusedProperties(NoteBlock.POWERED).build());
         this.register(Blocks.NOTE_BLOCK, new VariantBlockModelProvider.Builder().setUnusedProperties(NoteBlock.POWERED).build());
         this.register(Blocks.OAK_SLAB, new VariantBlockModelProvider.Builder().setUnusedProperties(SlabBlock.WATERLOGGED).build());
@@ -374,6 +389,7 @@ public class BlockModelShaper {
         this.register(Blocks.DARK_PRISMARINE_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
         this.register(Blocks.RED_SANDSTONE_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
         this.register(Blocks.PURPUR_STAIRS, new VariantBlockModelProvider.Builder().setUnusedProperties(StairsBlock.WATERLOGGED).build());
+        this.register(Blocks.LADDER, new VariantBlockModelProvider.Builder().setUnusedProperties(LadderBlock.WATERLOGGED).build());
     }
 }
 

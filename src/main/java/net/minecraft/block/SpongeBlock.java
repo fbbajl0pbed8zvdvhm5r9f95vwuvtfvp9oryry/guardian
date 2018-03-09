@@ -52,7 +52,6 @@ public class SpongeBlock extends Block {
                 if (!fluidState.isEmpty()
                     && blockState.getBlock() instanceof Bucketable
                     && ((Bucketable)blockState.getBlock()).takeLiquid(world, blockPos3, blockState) != Fluids.LAVA) {
-                    world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 2);
                     i++;
                     if (j < 6) {
                         queue.add(new Pair<>(blockPos3, j + 1));

@@ -567,6 +567,10 @@ public class GlStateManager {
         COLOR.a = -1.0F;
     }
 
+    public static void normalPointer(int i, int j, int k) {
+        GL11.glNormalPointer(i, j, k);
+    }
+
     public static void normalPointer(int i, int j, ByteBuffer byteBuffer) {
         GL11.glNormalPointer(i, j, byteBuffer);
     }

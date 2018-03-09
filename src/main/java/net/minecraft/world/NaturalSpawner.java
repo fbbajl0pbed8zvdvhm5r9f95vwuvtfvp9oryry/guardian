@@ -178,7 +178,7 @@ public final class NaturalSpawner {
         switch (spawnEnvironment) {
             case IN_WATER:
                 return blockState.getFluidState().getFluid() == Fluids.EMPTY
-                    && worldAccess.getBlockState(blockPos.down()).getFluidState().getFluid() == Fluids.EMPTY
+                    && worldAccess.getFluidState(blockPos.down()).getFluid() == Fluids.EMPTY
                     && !worldAccess.getBlockState(blockPos.up()).isSolid();
             case ON_GROUND:
             default:
