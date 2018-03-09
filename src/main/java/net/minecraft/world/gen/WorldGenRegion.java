@@ -12,6 +12,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -99,6 +100,11 @@ public class WorldGenRegion implements WorldAccess {
     @Override
     public BlockState getBlockState(BlockPos blockPos) {
         return this.getChunk(blockPos).getBlockState(blockPos);
+    }
+
+    @Override
+    public FluidState getFluidState(BlockPos blockPos) {
+        return this.getBlockState(blockPos).getFluidState();
     }
 
     @Override

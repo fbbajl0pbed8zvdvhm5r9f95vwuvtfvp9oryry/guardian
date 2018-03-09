@@ -22,10 +22,10 @@ public class SugarcaneFeature extends Feature<FeatureConfiguration> {
             BlockPos blockPos2 = blockPos.add(random.nextInt(4) - random.nextInt(4), 0, random.nextInt(4) - random.nextInt(4));
             if (worldAccess.isAir(blockPos2)) {
                 BlockPos blockPos3 = blockPos2.down();
-                if (worldAccess.getBlockState(blockPos3.west()).getFluidState().getFluid() == Fluids.EMPTY
-                    || worldAccess.getBlockState(blockPos3.east()).getFluidState().getFluid() == Fluids.EMPTY
-                    || worldAccess.getBlockState(blockPos3.north()).getFluidState().getFluid() == Fluids.EMPTY
-                    || worldAccess.getBlockState(blockPos3.south()).getFluidState().getFluid() == Fluids.EMPTY) {
+                if (worldAccess.getFluidState(blockPos3.west()).getFluid() == Fluids.EMPTY
+                    || worldAccess.getFluidState(blockPos3.east()).getFluid() == Fluids.EMPTY
+                    || worldAccess.getFluidState(blockPos3.north()).getFluid() == Fluids.EMPTY
+                    || worldAccess.getFluidState(blockPos3.south()).getFluid() == Fluids.EMPTY) {
                     int k = 2 + random.nextInt(random.nextInt(3) + 1);
 
                     for (int l = 0; l < k; l++) {

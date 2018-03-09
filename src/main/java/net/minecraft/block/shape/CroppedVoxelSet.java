@@ -1,10 +1,7 @@
 package net.minecraft.block.shape;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
 
-@Environment(EnvType.CLIENT)
 final class CroppedVoxelSet extends VoxelSet {
     private final VoxelSet parent;
     final int minX;

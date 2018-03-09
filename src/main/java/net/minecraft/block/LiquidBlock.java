@@ -98,7 +98,7 @@ public class LiquidBlock extends Block implements Bucketable {
 
     @Override
     public Vec3d applyMaterialDrag(World world, BlockPos blockPos, Entity entity, Vec3d vec3d) {
-        return vec3d.add(world.getBlockState(blockPos).getFluidState().m_00507738(world, blockPos));
+        return vec3d.add(world.getFluidState(blockPos).m_00507738(world, blockPos));
     }
 
     @Override
@@ -176,7 +176,7 @@ public class LiquidBlock extends Block implements Bucketable {
             boolean bl = false;
 
             for (Direction direction : Direction.values()) {
-                if (direction != Direction.DOWN && world.getBlockState(blockPos.offset(direction)).getFluidState().getFluid() == Fluids.EMPTY) {
+                if (direction != Direction.DOWN && world.getFluidState(blockPos.offset(direction)).getFluid() == Fluids.EMPTY) {
                     bl = true;
                     break;
                 }
@@ -244,7 +244,7 @@ public class LiquidBlock extends Block implements Bucketable {
         FluidState fluidState = this.getFluidState(blockState);
         int i = this.getTickRate(world);
         if (!fluidState.isFalling()) {
-            FluidState fluidState2 = fluidState.m_59516251(world, blockPos);
+            FluidState fluidState2 = fluidState.m_59516251(world, blockPos, blockState);
             if (this.liquid == Fluids.WATER
                 && !fluidState.isSource()
                 && !fluidState2.isSource()

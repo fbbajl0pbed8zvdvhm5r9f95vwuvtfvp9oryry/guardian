@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -148,15 +149,15 @@ public class WorldRegion implements BlockLightView {
     }
 
     @Override
+    public FluidState getFluidState(BlockPos blockPos) {
+        return this.getBlockState(blockPos).getFluidState();
+    }
+
+    @Override
     public Biome getBiome(BlockPos blockPos) {
         int i = (blockPos.getX() >> 4) - this.chunkX;
         int j = (blockPos.getZ() >> 4) - this.chunkZ;
         return this.chunks[i][j].getBiome(blockPos);
-    }
-
-    @Override
-    public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).isAir();
     }
 
     @Environment(EnvType.CLIENT)
@@ -189,6 +190,11 @@ public class WorldRegion implements BlockLightView {
         } else {
             return lightType.defaultValue;
         }
+    }
+
+    @Override
+    public boolean isAir(BlockPos blockPos) {
+        return this.getBlockState(blockPos).isAir();
     }
 
     @Override

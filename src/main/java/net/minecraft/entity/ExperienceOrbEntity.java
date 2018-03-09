@@ -78,7 +78,7 @@ public class ExperienceOrbEntity extends Entity {
             this.velocityY -= 0.03F;
         }
 
-        if (this.world.getBlockState(new BlockPos(this)).getFluidState().getFluid() == Fluids.WATER) {
+        if (this.world.getFluidState(new BlockPos(this)).getFluid() == Fluids.WATER) {
             this.velocityY = 0.2F;
             this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
             this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;

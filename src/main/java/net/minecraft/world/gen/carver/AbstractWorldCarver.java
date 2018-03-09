@@ -7,6 +7,7 @@ import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
@@ -18,7 +19,7 @@ public abstract class AbstractWorldCarver<C extends Configuration> implements Wo
     protected static final BlockState WATER = Blocks.WATER.defaultState();
     protected static final BlockState LAVA = Blocks.LAVA.defaultState();
     protected Set<Block> replaceable = Sets.newIdentityHashSet();
-    protected Set<Block> liquids = Sets.newIdentityHashSet();
+    protected Set<Fluid> liquids = Sets.newIdentityHashSet();
 
     public AbstractWorldCarver() {
         Collections.addAll(
@@ -61,10 +62,6 @@ public abstract class AbstractWorldCarver<C extends Configuration> implements Wo
 
     protected abstract boolean carve(WorldAccess worldAccess, long l, int i, int j, double d, double e, double f, double g, double h, BitSet bitSet);
 
-    protected boolean m_67518163(BlockState blockState) {
-        return this.liquids.contains(blockState.getBlock());
-    }
-
     protected boolean canReplace(BlockState blockState) {
         return this.replaceable.contains(blockState.getBlock());
     }
@@ -80,7 +77,7 @@ public abstract class AbstractWorldCarver<C extends Configuration> implements Wo
         for (int q = k; q < l; q++) {
             for (int r = o; r < p; r++) {
                 for (int s = m - 1; s <= n + 1; s++) {
-                    if (this.m_67518163(worldAccess.getBlockState(mutable.set(q + i * 16, s, r + j * 16)))) {
+                    if (this.liquids.contains(worldAccess.getFluidState(mutable.set(q + i * 16, s, r + j * 16)).getFluid())) {
                         return true;
                     }
 

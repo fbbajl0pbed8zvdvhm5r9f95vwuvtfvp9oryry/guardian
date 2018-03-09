@@ -280,10 +280,7 @@ public class OceanRuinPieces {
                 int n = blockPos3.getZ();
                 int o = blockPos.getY() - 1;
 
-                while (
-                    (worldAccess.isAir(new BlockPos(m, o, n)) || worldAccess.getBlockState(new BlockPos(m, o, n)).getFluidState().getFluid() == Fluids.EMPTY)
-                        && o > 1
-                ) {
+                while ((worldAccess.isAir(new BlockPos(m, o, n)) || worldAccess.getFluidState(new BlockPos(m, o, n)).getFluid() == Fluids.EMPTY) && o > 1) {
                     o--;
                 }
 

@@ -277,9 +277,7 @@ public class TurtleEntity extends AnimalEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos blockPos) {
-        return !this.isLandBound() && this.world.getBlockState(blockPos).getFluidState().getFluid() == Fluids.EMPTY
-            ? 10.0F
-            : super.getPathfindingFavor(blockPos);
+        return !this.isLandBound() && this.world.getFluidState(blockPos).getFluid() == Fluids.EMPTY ? 10.0F : super.getPathfindingFavor(blockPos);
     }
 
     @Override

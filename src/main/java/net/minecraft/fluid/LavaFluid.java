@@ -147,5 +147,10 @@ public class LavaFluid implements Fluid {
     public int getTickRate(WorldAccess worldAccess) {
         return worldAccess.getDimension().hasCeiling() ? 10 : 30;
     }
+
+    @Override
+    public boolean canBeReplaced(Fluid fluid) {
+        return fluid == Fluids.EMPTY;
+    }
 }
 

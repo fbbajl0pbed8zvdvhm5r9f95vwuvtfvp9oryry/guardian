@@ -118,12 +118,12 @@ public class FallingBlockEntity extends Entity {
             if (!this.world.isClient) {
                 BlockPos blockPos2 = new BlockPos(this);
                 boolean bl = this.state.getBlock() instanceof ConcretePowderBlock;
-                boolean bl2 = bl && this.world.getBlockState(blockPos2).getFluidState().getFluid() == Fluids.EMPTY;
+                boolean bl2 = bl && this.world.getFluidState(blockPos2).getFluid() == Fluids.EMPTY;
                 double d = this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ;
                 if (bl && d > 1.0) {
                     HitResult hitResult = this.world
                         .rayTrace(new Vec3d(this.lastX, this.lastY, this.lastZ), new Vec3d(this.x, this.y, this.z), RayTraceFluidContext.SOURCE_ONLY);
-                    if (hitResult != null && this.world.getBlockState(hitResult.getPos()).getFluidState().getFluid() == Fluids.EMPTY) {
+                    if (hitResult != null && this.world.getFluidState(hitResult.getPos()).getFluid() == Fluids.EMPTY) {
                         blockPos2 = hitResult.getPos();
                         bl2 = true;
                     }

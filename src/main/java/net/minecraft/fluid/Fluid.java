@@ -41,5 +41,7 @@ public interface Fluid {
     int m_11029529(WorldAccess worldAccess);
 
     int getTickRate(WorldAccess worldAccess);
+
+    boolean canBeReplaced(Fluid fluid);
 }
 

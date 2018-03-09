@@ -263,7 +263,7 @@ public class LiquidRenderer {
 
         for (int j = 0; j < 4; j++) {
             BlockPos blockPos2 = blockPos.add(-(j & 1), 0, -(j >> 1 & 1));
-            if (blockLightView.getBlockState(blockPos2.up()).getFluidState().getFluid() == fluid) {
+            if (blockLightView.getFluidState(blockPos2.up()).getFluid() == fluid) {
                 return 1.0F;
             }
 

@@ -33,7 +33,7 @@ public class BubbleParticle extends Particle {
         this.velocityX *= 0.85F;
         this.velocityY *= 0.85F;
         this.velocityZ *= 0.85F;
-        if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getFluidState().getFluid() != Fluids.EMPTY) {
+        if (this.world.getFluidState(new BlockPos(this.x, this.y, this.z)).getFluid() != Fluids.EMPTY) {
             this.remove();
         }
 

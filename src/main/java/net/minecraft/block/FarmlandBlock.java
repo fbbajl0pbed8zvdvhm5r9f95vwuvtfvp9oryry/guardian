@@ -85,7 +85,7 @@ public class FarmlandBlock extends Block {
 
     private static boolean isNearWater(World world, BlockPos blockPos) {
         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-4, 0, -4), blockPos.add(4, 1, 4))) {
-            if (world.getBlockState(mutable).getFluidState().getFluid() == Fluids.EMPTY) {
+            if (world.getFluidState(mutable).getFluid() == Fluids.EMPTY) {
                 return true;
             }
         }

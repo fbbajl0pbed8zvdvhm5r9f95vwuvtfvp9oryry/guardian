@@ -10,6 +10,7 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BannerItem;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.DyeableArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -182,6 +183,19 @@ public class CauldronBlock extends Block {
                     } else if (playerEntity instanceof ServerPlayerEntity) {
                         ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
                     }
+                }
+
+                return true;
+            } else if (i > 0 && item instanceof BlockItem) {
+                Block block = ((BlockItem)item).getBlock();
+                if (block instanceof ShulkerBoxBlock) {
+                    ItemStack itemStack5 = new ItemStack(Blocks.SHULKER_BOX, 1);
+                    if (itemStack.hasNbt()) {
+                        itemStack5.setNbt(itemStack.getNbt().copy());
+                    }
+
+                    playerEntity.setItemInHand(interactionHand, itemStack5);
+                    this.setLevel(world, blockPos, blockState, i - 1);
                 }
 
                 return true;

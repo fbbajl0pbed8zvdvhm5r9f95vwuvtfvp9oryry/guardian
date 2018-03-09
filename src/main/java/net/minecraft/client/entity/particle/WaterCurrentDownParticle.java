@@ -37,7 +37,7 @@ public class WaterCurrentDownParticle extends Particle {
         this.velocityX *= 0.07;
         this.velocityZ *= 0.07;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
-        if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getFluidState().getFluid() != Fluids.EMPTY) {
+        if (this.world.getFluidState(new BlockPos(this.x, this.y, this.z)).getFluid() != Fluids.EMPTY) {
             this.remove();
         }
 

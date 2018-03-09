@@ -45,7 +45,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         GlStateManager.lineWidth(6.0F);
 
         for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            FluidState fluidState = world.getBlockState(blockPos2).getFluidState();
+            FluidState fluidState = world.getFluidState(blockPos2);
             if (fluidState.getFluid() == Fluids.EMPTY) {
                 double d = blockPos2.getY() + fluidState.getHeight();
                 WorldRenderer.renderShape(

@@ -467,7 +467,7 @@ public class Bootstrap {
             if (blockState.getFluidState().getFluid() == Fluids.EMPTY) {
                 g = 1.0;
             } else {
-                if (!blockState.isAir() || world.getBlockState(blockPos.down()).getFluidState().getFluid() != Fluids.EMPTY) {
+                if (!blockState.isAir() || world.getFluidState(blockPos.down()).getFluid() != Fluids.EMPTY) {
                     return this.fallback.dispense(iBlockSource, itemStack);
                 }
 

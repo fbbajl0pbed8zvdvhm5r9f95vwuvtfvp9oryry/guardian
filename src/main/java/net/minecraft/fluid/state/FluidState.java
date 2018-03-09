@@ -13,6 +13,7 @@ import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.LiquidBlockContainer;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.Fluid;
@@ -56,10 +57,6 @@ public class FluidState {
         return this.source;
     }
 
-    public FluidState m_83799543(boolean bl) {
-        return this.source == bl ? this : new FluidState(this.fluid, this.level, bl, this.falling);
-    }
-
     public boolean isFalling() {
         return this.falling;
     }
@@ -80,7 +77,7 @@ public class FluidState {
             float g = 0.0F;
             if (f == 0.0F) {
                 if (!blockState.getMaterial().blocksMovement()) {
-                    f = worldView.getBlockState(pooledMutable.down()).getFluidState().getHeight();
+                    f = worldView.getFluidState(pooledMutable.down()).getHeight();
                     if (f > 0.0F) {
                         g = f - this.getHeight();
                     }
@@ -167,21 +164,23 @@ public class FluidState {
 
     public void m_75674090(WorldAccess worldAccess, BlockPos blockPos) {
         if (!this.isEmpty()) {
-            BlockState blockState = worldAccess.getBlockState(blockPos.down());
-            if (this.m_50112532(worldAccess, blockPos.down(), blockState)) {
-                FluidState fluidState = blockState.getFluidState();
+            BlockState blockState = worldAccess.getBlockState(blockPos);
+            BlockPos blockPos2 = blockPos.down();
+            BlockState blockState2 = worldAccess.getBlockState(blockPos2);
+            if (this.m_50112532(worldAccess, blockPos, blockState, Direction.DOWN, blockPos2, blockState2)) {
+                FluidState fluidState = blockState2.getFluidState();
                 if (this.fluid == Fluids.WATER && fluidState.getFluid() == Fluids.EMPTY) {
-                    if (blockState.getBlock() instanceof LiquidBlock) {
-                        worldAccess.setBlockState(blockPos.down(), Blocks.STONE.defaultState(), 3);
+                    if (blockState2.getBlock() instanceof LiquidBlock) {
+                        worldAccess.setBlockState(blockPos2, Blocks.STONE.defaultState(), 3);
                     }
 
-                    this.m_69435441(worldAccess, blockPos.down());
+                    this.m_69435441(worldAccess, blockPos2);
                     return;
                 }
 
-                this.m_93924225(worldAccess, blockPos.down(), blockState, this.m_83799543(true));
-            } else if (this.isFalling() || this.m_52051269(worldAccess, blockPos.down(), blockState)) {
-                Set<Direction> set = this.m_43136620(worldAccess, blockPos);
+                this.m_93924225(worldAccess, blockPos2, blockState2, this.fluid.createState(8, true, false));
+            } else if (this.isFalling() || !this.m_52051269(worldAccess, blockPos, blockState, Direction.DOWN, blockPos2, blockState2)) {
+                Set<Direction> set = this.m_43136620(worldAccess, blockPos, blockState);
                 int i = this.getLevel() - this.fluid.m_11029529(worldAccess);
                 if (this.isSource()) {
                     i = 7;
@@ -192,23 +191,28 @@ public class FluidState {
                 }
 
                 for (Direction direction : set) {
-                    this.m_93924225(
-                        worldAccess, blockPos.offset(direction), worldAccess.getBlockState(blockPos.offset(direction)), this.fluid.createState(i, false, false)
-                    );
+                    BlockPos blockPos3 = blockPos.offset(direction);
+                    BlockState blockState3 = worldAccess.getBlockState(blockPos3);
+                    if (this.m_50112532(worldAccess, blockPos, blockState, direction, blockPos3, blockState3)) {
+                        this.m_93924225(worldAccess, blockPos3, blockState3, this.fluid.createState(i, false, false));
+                    }
                 }
             }
         }
     }
 
-    public FluidState m_59516251(WorldAccess worldAccess, BlockPos blockPos) {
+    public FluidState m_59516251(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
         int i = 0;
         int j = 0;
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
-            BlockState blockState = worldAccess.getBlockState(blockPos2);
-            FluidState fluidState = blockState.getFluidState();
-            if (fluidState.getFluid() == this.fluid) {
+            BlockState blockState2 = worldAccess.getBlockState(blockPos2);
+            FluidState fluidState = blockState2.getFluidState();
+            if (fluidState.getFluid() == this.fluid
+                && !VoxelShapes.adjacentSidesCoverSquare(
+                    blockState.getCollisionShape(worldAccess, blockPos), blockState2.getCollisionShape(worldAccess, blockPos2), direction
+                )) {
                 if (fluidState.isFalling()) {
                     j++;
                 }
@@ -218,31 +222,40 @@ public class FluidState {
         }
 
         if (this.fluid == Fluids.EMPTY && j >= 2) {
-            BlockState blockState2 = worldAccess.getBlockState(blockPos.down());
-            if (blockState2.getMaterial().isSolid() || blockState2.getFluidState().getFluid() == this.fluid) {
+            BlockState blockState3 = worldAccess.getBlockState(blockPos.down());
+            if (blockState3.getMaterial().isSolid() || blockState3.getFluidState().getFluid() == this.fluid && blockState3.getFluidState().isFalling()) {
                 return this.fluid.createState(8, false, true);
             }
         }
 
+        FluidState fluidState2 = worldAccess.getFluidState(blockPos.up());
+        if (!fluidState2.isEmpty()
+            && fluidState2.getFluid() == this.fluid
+            && !VoxelShapes.adjacentSidesCoverSquare(
+                blockState.getCollisionShape(worldAccess, blockPos),
+                worldAccess.getBlockState(blockPos.up()).getCollisionShape(worldAccess, blockPos.up()),
+                Direction.UP
+            )) {
+            return this.fluid.createState(8, true, false);
+        }
+
         int k = i - this.fluid.m_11029529(worldAccess);
-        return k <= 0 ? EMPTY : this.fluid.createState(k, worldAccess.getBlockState(blockPos.up()).getFluidState().getFluid() == this.fluid, false);
+        return k <= 0 ? EMPTY : this.fluid.createState(k, fluidState2.getFluid() == this.fluid, false);
     }
 
     private void m_93924225(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (this.m_50112532(worldAccess, blockPos, blockState)) {
-            if (blockState.getBlock() instanceof LiquidBlockContainer) {
-                ((LiquidBlockContainer)blockState.getBlock()).placeLiquid(worldAccess, blockPos, blockState, fluidState);
-            } else {
-                if (!blockState.isAir()) {
-                    if (this.fluid == Fluids.WATER) {
-                        this.m_69435441(worldAccess, blockPos);
-                    } else {
-                        blockState.dropItems(worldAccess.getWorld(), blockPos, 0);
-                    }
+        if (blockState.getBlock() instanceof LiquidBlockContainer) {
+            ((LiquidBlockContainer)blockState.getBlock()).placeLiquid(worldAccess, blockPos, blockState, fluidState);
+        } else {
+            if (!blockState.isAir()) {
+                if (this.fluid == Fluids.WATER) {
+                    this.m_69435441(worldAccess, blockPos);
+                } else {
+                    blockState.dropItems(worldAccess.getWorld(), blockPos, 0);
                 }
-
-                worldAccess.setBlockState(blockPos, this.fluid.getLegacyBlockState(fluidState), 3);
             }
+
+            worldAccess.setBlockState(blockPos, this.fluid.getLegacyBlockState(fluidState), 3);
         }
     }
 
@@ -264,21 +277,22 @@ public class FluidState {
         }
     }
 
-    private int m_17430717(WorldAccess worldAccess, BlockPos blockPos, int i, Direction direction) {
+    private int m_17430717(WorldAccess worldAccess, BlockPos blockPos, int i, Direction direction, BlockState blockState) {
         int j = 1000;
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
             if (direction2 != direction) {
                 BlockPos blockPos2 = blockPos.offset(direction2);
-                BlockState blockState = worldAccess.getBlockState(blockPos2);
-                FluidState fluidState = blockState.getFluidState();
-                if (!this.m_52051269(worldAccess, blockPos2, blockState) && (fluidState.getFluid() != this.fluid || !fluidState.isFalling())) {
-                    if (!this.m_52051269(worldAccess, blockPos2.down(), worldAccess.getBlockState(blockPos2.down()))) {
+                BlockState blockState2 = worldAccess.getBlockState(blockPos2);
+                FluidState fluidState = blockState2.getFluidState();
+                if (this.m_52051269(worldAccess, blockPos, blockState, direction2, blockPos2, blockState2)
+                    && (fluidState.getFluid() != this.fluid || !fluidState.isFalling())) {
+                    if (this.m_52051269(worldAccess, blockPos2, blockState2, Direction.DOWN, blockPos2.down(), worldAccess.getBlockState(blockPos2.down()))) {
                         return i;
                     }
 
                     if (i < this.fluid.m_04813085(worldAccess)) {
-                        int k = this.m_17430717(worldAccess, blockPos2, i + 1, direction2.getOpposite());
+                        int k = this.m_17430717(worldAccess, blockPos2, i + 1, direction2.getOpposite(), blockState2);
                         if (k < j) {
                             j = k;
                         }
@@ -290,18 +304,19 @@ public class FluidState {
         return j;
     }
 
-    private Set<Direction> m_43136620(WorldAccess worldAccess, BlockPos blockPos) {
+    private Set<Direction> m_43136620(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
         int i = 1000;
         Set<Direction> set = EnumSet.noneOf(Direction.class);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
-            BlockState blockState = worldAccess.getBlockState(blockPos2);
-            FluidState fluidState = blockState.getFluidState();
-            if (!this.m_52051269(worldAccess, blockPos2, blockState) && (fluidState.getFluid() != this.fluid || !fluidState.isFalling())) {
+            BlockState blockState2 = worldAccess.getBlockState(blockPos2);
+            FluidState fluidState = blockState2.getFluidState();
+            if (this.m_52051269(worldAccess, blockPos, blockState, direction, blockPos2, blockState2)
+                && (fluidState.getFluid() != this.fluid || !fluidState.isFalling())) {
                 int j;
-                if (this.m_52051269(worldAccess, blockPos2.down(), worldAccess.getBlockState(blockPos2.down()))) {
-                    j = this.m_17430717(worldAccess, blockPos2, 1, direction.getOpposite());
+                if (!this.m_52051269(worldAccess, blockPos2, blockState2, Direction.DOWN, blockPos2.down(), worldAccess.getBlockState(blockPos2.down()))) {
+                    j = this.m_17430717(worldAccess, blockPos2, 1, direction.getOpposite(), blockState2);
                 } else {
                     j = 0;
                 }
@@ -320,25 +335,33 @@ public class FluidState {
         return set;
     }
 
-    private boolean m_52051269(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
-        Block block = blockState.getBlock();
-        if (block instanceof LiquidBlockContainer && !((LiquidBlockContainer)block).canPlaceLiquid(worldAccess, blockPos, blockState, this.fluid)) {
-            return true;
+    private boolean m_52051269(
+        WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Direction direction, BlockPos blockPos2, BlockState blockState2
+    ) {
+        Block block = blockState2.getBlock();
+        if (VoxelShapes.adjacentSidesCoverSquare(
+            blockState.getCollisionShape(worldAccess, blockPos), blockState2.getCollisionShape(worldAccess, blockPos2), direction
+        )) {
+            return false;
+        } else if (block instanceof LiquidBlockContainer && !((LiquidBlockContainer)block).canPlaceLiquid(worldAccess, blockPos2, blockState2, this.fluid)) {
+            return false;
         } else if (!(block instanceof DoorBlock)
             && block != Blocks.STANDING_SIGN
             && block != Blocks.LADDER
             && block != Blocks.REEDS
             && block != Blocks.BUBBLE_COLUMN) {
-            Material material = blockState.getMaterial();
-            return material != Material.PORTAL && material != Material.STRUCTURE_VOID && material != Material.WATER_PLANT ? material.blocksMovement() : true;
+            Material material = blockState2.getMaterial();
+            return material != Material.PORTAL && material != Material.STRUCTURE_VOID && material != Material.WATER_PLANT ? !material.blocksMovement() : false;
         } else {
-            return true;
+            return false;
         }
     }
 
-    private boolean m_50112532(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
-        FluidState fluidState = blockState.getFluidState();
-        return fluidState.getFluid() != this.fluid && fluidState.getFluid() != Fluids.WATER && !this.m_52051269(worldAccess, blockPos, blockState);
+    private boolean m_50112532(
+        WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Direction direction, BlockPos blockPos2, BlockState blockState2
+    ) {
+        return blockState2.getFluidState().getFluid().canBeReplaced(this.fluid)
+            && this.m_52051269(worldAccess, blockPos, blockState, direction, blockPos2, blockState2);
     }
 }
 

@@ -9,6 +9,8 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -34,7 +36,7 @@ public class WallSignBlock extends SignBlock {
 
     public WallSignBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(WATERLOGGED, false));
     }
 
     @Override
@@ -56,6 +58,7 @@ public class WallSignBlock extends SignBlock {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = this.defaultState();
+        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         World world = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         Direction[] directions = blockPlaceContext.getNearestLookingDirections();
@@ -65,7 +68,7 @@ public class WallSignBlock extends SignBlock {
                 Direction direction2 = direction.getOpposite();
                 blockState = blockState.set(FACING, direction2);
                 if (blockState.canSurvive(world, blockPos)) {
-                    return blockState;
+                    return blockState.set(WATERLOGGED, fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling());
                 }
             }
         }
@@ -92,7 +95,7 @@ public class WallSignBlock extends SignBlock {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING);
+        return new StateDefinition(this, FACING, WATERLOGGED);
     }
 }
 

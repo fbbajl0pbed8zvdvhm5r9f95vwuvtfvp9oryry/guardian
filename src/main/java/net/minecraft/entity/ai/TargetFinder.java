@@ -148,7 +148,7 @@ public class TargetFinder {
     }
 
     private static boolean isWater(BlockPos blockPos, PathFinderMobEntity pathFinderMobEntity) {
-        return pathFinderMobEntity.world.getBlockState(blockPos).getFluidState().getFluid() == Fluids.EMPTY;
+        return pathFinderMobEntity.world.getFluidState(blockPos).getFluid() == Fluids.EMPTY;
     }
 }
 

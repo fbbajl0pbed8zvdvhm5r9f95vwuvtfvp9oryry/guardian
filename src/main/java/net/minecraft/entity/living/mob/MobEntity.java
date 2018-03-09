@@ -1187,6 +1187,20 @@ public abstract class MobEntity extends LivingEntity {
         return bl;
     }
 
+    protected boolean isAffectedByDaylight() {
+        if (this.world.isSunny() && !this.world.isClient) {
+            float f = this.getBrightness();
+            BlockPos blockPos = this.getMount() instanceof BoatEntity
+                ? new BlockPos(this.x, Math.round(this.y), this.z).up()
+                : new BlockPos(this.x, Math.round(this.y), this.z);
+            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && this.world.hasSkyAccess(blockPos)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public enum SpawnEnvironment {
         ON_GROUND,
         IN_WATER;

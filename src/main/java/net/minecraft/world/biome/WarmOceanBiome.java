@@ -16,6 +16,7 @@ import net.minecraft.world.gen.feature.LiquidFallConfiguration;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 import net.minecraft.world.gen.feature.RandomSelectorConfiguration;
 import net.minecraft.world.gen.feature.SeaGrassConfiguration;
+import net.minecraft.world.gen.feature.SimpleRandomSelectorConfiguration;
 import net.minecraft.world.gen.feature.VeinConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.CountDecoratorConfiguration;
@@ -25,6 +26,7 @@ import net.minecraft.world.gen.feature.decorator.CountWithExtraChanceDecoratorCo
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.NoiseCountDecoratorConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
@@ -243,6 +245,18 @@ public class WarmOceanBiome extends Biome {
                 new LiquidFallConfiguration(Blocks.LAVA),
                 COUNT_VERY_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(20, 8, 16, 256)
+            )
+        );
+        this.addFeature(
+            GenerationStep.Decoration.VEGETAL_DECORATION,
+            configureFeature(
+                Feature.SIMPLE_RANDOM_SELECTOR,
+                new SimpleRandomSelectorConfiguration(
+                    new Feature[]{Feature.CORAL_TREE, Feature.CORAL_CLAW, Feature.CORAL_MUSHROOM},
+                    new Configuration[]{Configuration.NONE, Configuration.NONE, Configuration.NONE}
+                ),
+                TOP_SOLID_HEIGHT_MAP_NOISE_BIASED_DECORATOR,
+                new NoiseCountDecoratorConfiguration(20, 400.0)
             )
         );
         this.addFeature(

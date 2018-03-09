@@ -1362,7 +1362,7 @@ public abstract class LivingEntity extends Entity {
                         }
 
                         BlockPos blockPos = new BlockPos(u, this.y - 1.0, v);
-                        if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getBlockState(blockPos).getFluidState().getFluid() == Fluids.EMPTY) {
+                        if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getFluidState(blockPos).getFluid() == Fluids.EMPTY) {
                             l = u;
                             m = this.y + 1.0;
                             n = v;
