@@ -2234,6 +2234,17 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             case 1039:
                 this.world.playSound(blockPos, SoundEvents.ENTITY_PHANTOM_BITE, SoundCategory.MOBS, 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
+            case 1040:
+                this.world
+                    .playSound(
+                        blockPos,
+                        SoundEvents.ENTITY_ZOMBIE_CONVERTED_TO_DROWNED,
+                        SoundCategory.ANIMALS,
+                        2.0F,
+                        (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
+                        false
+                    );
+                break;
             case 2000:
                 int k = j % 3 - 1;
                 int l = j / 3 % 3 - 1;

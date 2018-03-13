@@ -9,6 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -37,7 +38,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.replaceFiller(worldAccess, structureBox, 1, 8, 0, 14, 8, 14, BASE);
             int i = 7;
             BlockState blockState = BASE_LIGHT;
@@ -115,7 +116,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.pieceDefinition.index / 25 > 0) {
                 this.generateFloor(worldAccess, structureBox, 0, 0, this.pieceDefinition.hasEntrance[Direction.DOWN.getId()]);
             }
@@ -150,14 +151,14 @@ public class OceanMonumentPieces {
                     this.fillWithOutline(worldAccess, structureBox, 0, i + 1, j, 7, i + 1, j, BASE, BASE, false);
                 }
 
-                int var9 = 7;
+                int var10 = 7;
                 if (pieceDefinition2.hasEntrance[Direction.NORTH.getId()]) {
-                    this.fillWithOutline(worldAccess, structureBox, 2, i, var9, 2, i + 2, var9, BASE_LIGHT, BASE_LIGHT, false);
-                    this.fillWithOutline(worldAccess, structureBox, 5, i, var9, 5, i + 2, var9, BASE_LIGHT, BASE_LIGHT, false);
-                    this.fillWithOutline(worldAccess, structureBox, 3, i + 2, var9, 4, i + 2, var9, BASE_LIGHT, BASE_LIGHT, false);
+                    this.fillWithOutline(worldAccess, structureBox, 2, i, var10, 2, i + 2, var10, BASE_LIGHT, BASE_LIGHT, false);
+                    this.fillWithOutline(worldAccess, structureBox, 5, i, var10, 5, i + 2, var10, BASE_LIGHT, BASE_LIGHT, false);
+                    this.fillWithOutline(worldAccess, structureBox, 3, i + 2, var10, 4, i + 2, var10, BASE_LIGHT, BASE_LIGHT, false);
                 } else {
-                    this.fillWithOutline(worldAccess, structureBox, 0, i, var9, 7, i + 2, var9, BASE_LIGHT, BASE_LIGHT, false);
-                    this.fillWithOutline(worldAccess, structureBox, 0, i + 1, var9, 7, i + 1, var9, BASE, BASE, false);
+                    this.fillWithOutline(worldAccess, structureBox, 0, i, var10, 7, i + 2, var10, BASE_LIGHT, BASE_LIGHT, false);
+                    this.fillWithOutline(worldAccess, structureBox, 0, i + 1, var10, 7, i + 1, var10, BASE, BASE, false);
                 }
 
                 int k = 0;
@@ -170,14 +171,14 @@ public class OceanMonumentPieces {
                     this.fillWithOutline(worldAccess, structureBox, k, i + 1, 0, k, i + 1, 7, BASE, BASE, false);
                 }
 
-                int var10 = 7;
+                int var11 = 7;
                 if (pieceDefinition2.hasEntrance[Direction.EAST.getId()]) {
-                    this.fillWithOutline(worldAccess, structureBox, var10, i, 2, var10, i + 2, 2, BASE_LIGHT, BASE_LIGHT, false);
-                    this.fillWithOutline(worldAccess, structureBox, var10, i, 5, var10, i + 2, 5, BASE_LIGHT, BASE_LIGHT, false);
-                    this.fillWithOutline(worldAccess, structureBox, var10, i + 2, 3, var10, i + 2, 4, BASE_LIGHT, BASE_LIGHT, false);
+                    this.fillWithOutline(worldAccess, structureBox, var11, i, 2, var11, i + 2, 2, BASE_LIGHT, BASE_LIGHT, false);
+                    this.fillWithOutline(worldAccess, structureBox, var11, i, 5, var11, i + 2, 5, BASE_LIGHT, BASE_LIGHT, false);
+                    this.fillWithOutline(worldAccess, structureBox, var11, i + 2, 3, var11, i + 2, 4, BASE_LIGHT, BASE_LIGHT, false);
                 } else {
-                    this.fillWithOutline(worldAccess, structureBox, var10, i, 0, var10, i + 2, 7, BASE_LIGHT, BASE_LIGHT, false);
-                    this.fillWithOutline(worldAccess, structureBox, var10, i + 1, 0, var10, i + 1, 7, BASE, BASE, false);
+                    this.fillWithOutline(worldAccess, structureBox, var11, i, 0, var11, i + 2, 7, BASE_LIGHT, BASE_LIGHT, false);
+                    this.fillWithOutline(worldAccess, structureBox, var11, i + 1, 0, var11, i + 1, 7, BASE, BASE, false);
                 }
 
                 pieceDefinition2 = pieceDefinition;
@@ -213,7 +214,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             OceanMonumentPieces.PieceDefinition pieceDefinition = this.pieceDefinition.connections[Direction.EAST.getId()];
             OceanMonumentPieces.PieceDefinition pieceDefinition2 = this.pieceDefinition;
             OceanMonumentPieces.PieceDefinition pieceDefinition3 = pieceDefinition2.connections[Direction.UP.getId()];
@@ -354,7 +355,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             OceanMonumentPieces.PieceDefinition pieceDefinition = this.pieceDefinition.connections[Direction.NORTH.getId()];
             OceanMonumentPieces.PieceDefinition pieceDefinition2 = this.pieceDefinition;
             OceanMonumentPieces.PieceDefinition pieceDefinition3 = pieceDefinition.connections[Direction.UP.getId()];
@@ -493,7 +494,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             OceanMonumentPieces.PieceDefinition pieceDefinition = this.pieceDefinition.connections[Direction.EAST.getId()];
             OceanMonumentPieces.PieceDefinition pieceDefinition2 = this.pieceDefinition;
             if (this.pieceDefinition.index / 25 > 0) {
@@ -580,7 +581,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             OceanMonumentPieces.PieceDefinition pieceDefinition = this.pieceDefinition.connections[Direction.NORTH.getId()];
             OceanMonumentPieces.PieceDefinition pieceDefinition2 = this.pieceDefinition;
             if (this.pieceDefinition.index / 25 > 0) {
@@ -691,7 +692,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 0, 3, 0, 2, 3, 7, BASE_LIGHT, BASE_LIGHT, false);
             this.fillWithOutline(worldAccess, structureBox, 5, 3, 0, 7, 3, 7, BASE_LIGHT, BASE_LIGHT, false);
             this.fillWithOutline(worldAccess, structureBox, 0, 2, 0, 1, 2, 7, BASE_LIGHT, BASE_LIGHT, false);
@@ -896,7 +897,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             int i = Math.max(worldAccess.getSeaLevel(), 64) - this.bounds.minY;
             this.fillWater(worldAccess, structureBox, 0, 0, 0, 58, i, 58, false);
             this.generateWing(false, 0, worldAccess, random, structureBox);
@@ -943,7 +944,7 @@ public class OceanMonumentPieces {
 
             for (OceanMonumentPieces.OceanMonumentPiece oceanMonumentPiece : this.children) {
                 if (oceanMonumentPiece.getBounds().intersects(structureBox)) {
-                    oceanMonumentPiece.postProcess(worldAccess, random, structureBox);
+                    oceanMonumentPiece.postProcess(worldAccess, random, structureBox, chunkPos);
                 }
             }
 
@@ -1394,7 +1395,7 @@ public class OceanMonumentPieces {
                 ElderGuardianEntity elderGuardianEntity = new ElderGuardianEntity(worldAccess.getWorld());
                 elderGuardianEntity.heal(elderGuardianEntity.getMaxHealth());
                 elderGuardianEntity.setPositionAndAngles(l + 0.5, m, n + 0.5, 0.0F, 0.0F);
-                elderGuardianEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(elderGuardianEntity)), null);
+                elderGuardianEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(elderGuardianEntity)), null, null);
                 worldAccess.addEntity(elderGuardianEntity);
                 return true;
             } else {
@@ -1412,7 +1413,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 2, -1, 2, 11, -1, 11, BASE_LIGHT, BASE_LIGHT, false);
             this.fillWithOutline(worldAccess, structureBox, 0, -1, 0, 1, -1, 11, BASE, BASE, false);
             this.fillWithOutline(worldAccess, structureBox, 12, -1, 0, 13, -1, 11, BASE, BASE, false);
@@ -1532,7 +1533,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.pieceDefinition.index / 25 > 0) {
                 this.generateFloor(worldAccess, structureBox, 0, 0, this.pieceDefinition.hasEntrance[Direction.DOWN.getId()]);
             }
@@ -1715,7 +1716,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.pieceDefinition.index / 25 > 0) {
                 this.generateFloor(worldAccess, structureBox, 0, 0, this.pieceDefinition.hasEntrance[Direction.DOWN.getId()]);
             }
@@ -1790,7 +1791,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.design == 0) {
                 for (int i = 0; i < 4; i++) {
                     this.fillWithOutline(worldAccess, structureBox, 10 - i, 3 - i, 20 - i, 12 + i, 3 - i, 20, BASE_LIGHT, BASE_LIGHT, false);
@@ -1854,24 +1855,24 @@ public class OceanMonumentPieces {
                 }
 
                 this.fillWithOutline(worldAccess, structureBox, 7, 3, 7, 15, 3, 14, BASE_LIGHT, BASE_LIGHT, false);
-                int var10 = 10;
+                int var11 = 10;
 
                 for (int o = 0; o < 2; o++) {
-                    this.fillWithOutline(worldAccess, structureBox, var10, 0, 10, var10, 6, 10, BASE_LIGHT, BASE_LIGHT, false);
-                    this.fillWithOutline(worldAccess, structureBox, var10, 0, 12, var10, 6, 12, BASE_LIGHT, BASE_LIGHT, false);
-                    this.setBlockState(worldAccess, LIGHT_SOURCE, var10, 0, 10, structureBox);
-                    this.setBlockState(worldAccess, LIGHT_SOURCE, var10, 0, 12, structureBox);
-                    this.setBlockState(worldAccess, LIGHT_SOURCE, var10, 4, 10, structureBox);
-                    this.setBlockState(worldAccess, LIGHT_SOURCE, var10, 4, 12, structureBox);
-                    var10 = 12;
+                    this.fillWithOutline(worldAccess, structureBox, var11, 0, 10, var11, 6, 10, BASE_LIGHT, BASE_LIGHT, false);
+                    this.fillWithOutline(worldAccess, structureBox, var11, 0, 12, var11, 6, 12, BASE_LIGHT, BASE_LIGHT, false);
+                    this.setBlockState(worldAccess, LIGHT_SOURCE, var11, 0, 10, structureBox);
+                    this.setBlockState(worldAccess, LIGHT_SOURCE, var11, 0, 12, structureBox);
+                    this.setBlockState(worldAccess, LIGHT_SOURCE, var11, 4, 10, structureBox);
+                    this.setBlockState(worldAccess, LIGHT_SOURCE, var11, 4, 12, structureBox);
+                    var11 = 12;
                 }
 
-                var10 = 8;
+                var11 = 8;
 
                 for (int p = 0; p < 2; p++) {
-                    this.fillWithOutline(worldAccess, structureBox, var10, 0, 7, var10, 2, 7, BASE_LIGHT, BASE_LIGHT, false);
-                    this.fillWithOutline(worldAccess, structureBox, var10, 0, 14, var10, 2, 14, BASE_LIGHT, BASE_LIGHT, false);
-                    var10 = 14;
+                    this.fillWithOutline(worldAccess, structureBox, var11, 0, 7, var11, 2, 7, BASE_LIGHT, BASE_LIGHT, false);
+                    this.fillWithOutline(worldAccess, structureBox, var11, 0, 14, var11, 2, 14, BASE_LIGHT, BASE_LIGHT, false);
+                    var11 = 14;
                 }
 
                 this.fillWithOutline(worldAccess, structureBox, 8, 3, 8, 8, 3, 13, BASE_DARK, BASE_DARK, false);

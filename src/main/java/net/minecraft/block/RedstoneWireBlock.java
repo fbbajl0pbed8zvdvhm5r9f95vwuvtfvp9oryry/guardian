@@ -131,7 +131,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public void updateIndirectNeighborShapes(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public void updateIndirectNeighborShapes(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, int i) {
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         try {
@@ -139,16 +139,16 @@ public class RedstoneWireBlock extends Block {
                 RedstoneWireBlock.ConnectionSide connectionSide = blockState.get(CONNECTION_PROPERTIES.get(direction));
                 if (connectionSide != RedstoneWireBlock.ConnectionSide.NONE) {
                     pooledMutable.set(blockPos).move(direction).move(Direction.DOWN);
-                    BlockState blockState2 = world.getBlockState(pooledMutable);
-                    BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, world, pooledMutable, blockPos);
-                    updateOrBreak(blockState2, blockState3, world, pooledMutable, i);
+                    BlockState blockState2 = worldAccess.getBlockState(pooledMutable);
+                    BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);
+                    updateOrBreak(blockState2, blockState3, worldAccess, pooledMutable, i);
                 }
 
                 if (connectionSide == RedstoneWireBlock.ConnectionSide.UP) {
                     pooledMutable.set(blockPos).move(direction).move(Direction.UP);
-                    BlockState blockState4 = world.getBlockState(pooledMutable);
-                    BlockState blockState5 = blockState4.updateShape(direction.getOpposite(), blockState, world, pooledMutable, blockPos);
-                    updateOrBreak(blockState4, blockState5, world, pooledMutable, i);
+                    BlockState blockState4 = worldAccess.getBlockState(pooledMutable);
+                    BlockState blockState5 = blockState4.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);
+                    updateOrBreak(blockState4, blockState5, worldAccess, pooledMutable, i);
                 }
             }
         } finally {

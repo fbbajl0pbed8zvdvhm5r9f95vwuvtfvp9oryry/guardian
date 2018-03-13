@@ -570,6 +570,11 @@ public class Blocks {
     public static final Block BUBBLE_CORAL;
     public static final Block FIRE_CORAL;
     public static final Block HORN_CORAL;
+    public static final Block TUBE_CORAL_FAN;
+    public static final Block BRAIN_CORAL_FAN;
+    public static final Block BUBBLE_CORAL_FAN;
+    public static final Block FIRE_CORAL_FAN;
+    public static final Block HORN_CORAL_FAN;
     public static final Block STRUCTURE_BLOCK;
 
     private static Block getOrThrow(String string) {
@@ -1150,6 +1155,11 @@ public class Blocks {
         BUBBLE_CORAL = getOrThrow("purple_coral_plant");
         FIRE_CORAL = getOrThrow("red_coral_plant");
         HORN_CORAL = getOrThrow("yellow_coral_plant");
+        TUBE_CORAL_FAN = getOrThrow("blue_coral_fan");
+        BRAIN_CORAL_FAN = getOrThrow("pink_coral_fan");
+        BUBBLE_CORAL_FAN = getOrThrow("purple_coral_fan");
+        FIRE_CORAL_FAN = getOrThrow("red_coral_fan");
+        HORN_CORAL_FAN = getOrThrow("yellow_coral_fan");
         STRUCTURE_BLOCK = getOrThrow("structure_block");
         ALL.clear();
     }

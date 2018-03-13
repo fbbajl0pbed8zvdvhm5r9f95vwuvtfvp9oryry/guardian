@@ -67,18 +67,18 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public void updateIndirectNeighborShapes(BlockState blockState, World world, BlockPos blockPos, int i) {
-        RailNode railNode = new RailNode(world, blockPos, blockState);
+    public void updateIndirectNeighborShapes(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, int i) {
+        RailNode railNode = new RailNode(worldAccess, blockPos, blockState);
 
         for (BlockPos blockPos2 : railNode.getConnections()) {
             RailNode railNode2 = railNode.getNeighborRail(blockPos2);
             if (railNode2 != null) {
                 BlockPos blockPos3 = railNode2.m_1942717();
                 Direction direction = this.m_3730841(blockPos, blockPos3);
-                BlockState blockState2 = world.getBlockState(blockPos3);
+                BlockState blockState2 = worldAccess.getBlockState(blockPos3);
                 if (direction != null) {
-                    BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, world, blockPos3, blockPos);
-                    updateOrBreak(blockState2, blockState3, world, blockPos3, i);
+                    BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, worldAccess, blockPos3, blockPos);
+                    updateOrBreak(blockState2, blockState3, worldAccess, blockPos3, i);
                 } else {
                     LOGGER.error("Unexpected rail connection: from: {}, to: {}", blockPos, blockPos3);
                 }

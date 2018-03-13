@@ -2,6 +2,7 @@ package net.minecraft.world.gen.structure.template;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LiquidBlockContainer;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -18,6 +20,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtDouble;
@@ -31,13 +34,14 @@ import net.minecraft.util.datafix.References;
 import net.minecraft.util.datafix.Schema;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.StructureBox;
 
 public class StructureTemplate {
-    private final List<StructureTemplate.StructureBlock> blocks = Lists.newArrayList();
+    private final List<List<StructureTemplate.StructureBlock>> blocks = Lists.newArrayList();
     private final List<StructureTemplate.StructureEntity> entities = Lists.newArrayList();
     private BlockPos size = BlockPos.ORIGIN;
     private String author = "?";
@@ -87,10 +91,12 @@ public class StructureTemplate {
                 }
             }
 
+            List<StructureTemplate.StructureBlock> list4 = Lists.newArrayList();
+            list4.addAll(list);
+            list4.addAll(list2);
+            list4.addAll(list3);
             this.blocks.clear();
-            this.blocks.addAll(list);
-            this.blocks.addAll(list2);
-            this.blocks.addAll(list3);
+            this.blocks.add(list4);
             if (bl) {
                 this.fillEntities(world, blockPos4, blockPos5.add(1, 1, 1));
             } else {
@@ -122,7 +128,7 @@ public class StructureTemplate {
         Map<BlockPos, String> map = Maps.newHashMap();
         StructureBox structureBox = structurePlaceSettings.getBox();
 
-        for (StructureTemplate.StructureBlock structureBlock : this.blocks) {
+        for (StructureTemplate.StructureBlock structureBlock : structurePlaceSettings.m_6706673(this.blocks, blockPos)) {
             BlockPos blockPos2 = calculateRelativePos(structurePlaceSettings, structureBlock.pos).add(blockPos);
             if (structureBox == null || structureBox.contains(blockPos2)) {
                 BlockState blockState = structureBlock.state;
@@ -166,14 +172,16 @@ public class StructureTemplate {
     public void place(
         WorldAccess worldAccess, BlockPos blockPos, @Nullable StructureProcessor structureProcessor, StructurePlaceSettings structurePlaceSettings, int i
     ) {
-        if ((!this.blocks.isEmpty() || !structurePlaceSettings.ignoreEntities() && !this.entities.isEmpty())
+        List<StructureTemplate.StructureBlock> list = structurePlaceSettings.m_6706673(this.blocks, blockPos);
+        if ((!list.isEmpty() || !structurePlaceSettings.ignoreEntities() && !this.entities.isEmpty())
             && this.size.getX() >= 1
             && this.size.getY() >= 1
             && this.size.getZ() >= 1) {
             Block block = structurePlaceSettings.getIgnoredBlock();
             StructureBox structureBox = structurePlaceSettings.getBox();
+            List<BlockPos> list2 = new ArrayList<>(structurePlaceSettings.keepLiquids() ? list.size() : 0);
 
-            for (StructureTemplate.StructureBlock structureBlock : this.blocks) {
+            for (StructureTemplate.StructureBlock structureBlock : list) {
                 BlockPos blockPos2 = calculateRelativePos(structurePlaceSettings, structureBlock.pos).add(blockPos);
                 StructureTemplate.StructureBlock structureBlock2 = structureProcessor != null
                     ? structureProcessor.process(worldAccess, blockPos2, structureBlock)
@@ -183,8 +191,9 @@ public class StructureTemplate {
                     if ((block == null || block != block2)
                         && (!structurePlaceSettings.removeStructureBlocks() || block2 != Blocks.STRUCTURE_BLOCK)
                         && (structureBox == null || structureBox.contains(blockPos2))) {
+                        FluidState fluidState = structurePlaceSettings.keepLiquids() ? worldAccess.getFluidState(blockPos2) : null;
                         BlockState blockState = structureBlock2.state.mirror(structurePlaceSettings.getMirror());
-                        BlockState blockState2 = Block.updateFromNeighborShapes(blockState.rotate(structurePlaceSettings.getRotation()), worldAccess, blockPos2);
+                        BlockState blockState2 = blockState.rotate(structurePlaceSettings.getRotation());
                         if (structureBlock2.nbt != null) {
                             BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos2);
                             if (blockEntity instanceof Inventory) {
@@ -194,28 +203,70 @@ public class StructureTemplate {
                             worldAccess.setBlockState(blockPos2, Blocks.BARRIER.defaultState(), 4);
                         }
 
-                        if (worldAccess.setBlockState(blockPos2, blockState2, i) && structureBlock2.nbt != null) {
-                            BlockEntity blockEntity2 = worldAccess.getBlockEntity(blockPos2);
-                            if (blockEntity2 != null) {
-                                structureBlock2.nbt.putInt("x", blockPos2.getX());
-                                structureBlock2.nbt.putInt("y", blockPos2.getY());
-                                structureBlock2.nbt.putInt("z", blockPos2.getZ());
-                                blockEntity2.readNbt(structureBlock2.nbt);
-                                blockEntity2.mirror(structurePlaceSettings.getMirror());
-                                blockEntity2.rotate(structurePlaceSettings.getRotation());
+                        if (worldAccess.setBlockState(blockPos2, blockState2, i)) {
+                            if (structureBlock2.nbt != null) {
+                                BlockEntity blockEntity2 = worldAccess.getBlockEntity(blockPos2);
+                                if (blockEntity2 != null) {
+                                    structureBlock2.nbt.putInt("x", blockPos2.getX());
+                                    structureBlock2.nbt.putInt("y", blockPos2.getY());
+                                    structureBlock2.nbt.putInt("z", blockPos2.getZ());
+                                    blockEntity2.readNbt(structureBlock2.nbt);
+                                    blockEntity2.mirror(structurePlaceSettings.getMirror());
+                                    blockEntity2.rotate(structurePlaceSettings.getRotation());
+                                }
+                            }
+
+                            if (fluidState != null && blockState2.getBlock() instanceof LiquidBlockContainer) {
+                                ((LiquidBlockContainer)blockState2.getBlock()).placeLiquid(worldAccess, blockPos2, blockState2, fluidState);
+                                if (!fluidState.isFalling()) {
+                                    list2.add(blockPos2);
+                                }
                             }
                         }
                     }
                 }
             }
 
-            for (StructureTemplate.StructureBlock structureBlock3 : this.blocks) {
+            boolean bl = true;
+            Direction[] directions = new Direction[]{Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+
+            while (bl && !list2.isEmpty()) {
+                bl = false;
+                Iterator<BlockPos> iterator = list2.iterator();
+
+                while (iterator.hasNext()) {
+                    BlockPos blockPos3 = iterator.next();
+                    FluidState fluidState2 = worldAccess.getFluidState(blockPos3);
+
+                    for (int j = 0; j < directions.length && !fluidState2.isFalling(); j++) {
+                        FluidState fluidState3 = worldAccess.getFluidState(blockPos3.offset(directions[j]));
+                        if (fluidState3.getHeight() > fluidState2.getHeight() || fluidState3.isFalling() && !fluidState2.isFalling()) {
+                            fluidState2 = fluidState3;
+                        }
+                    }
+
+                    if (fluidState2.isFalling()) {
+                        BlockState blockState3 = worldAccess.getBlockState(blockPos3);
+                        if (blockState3.getBlock() instanceof LiquidBlockContainer) {
+                            ((LiquidBlockContainer)blockState3.getBlock()).placeLiquid(worldAccess, blockPos3, blockState3, fluidState2);
+                            bl = true;
+                            iterator.remove();
+                        }
+                    }
+                }
+            }
+
+            for (StructureTemplate.StructureBlock structureBlock3 : list) {
                 if (block == null || block != structureBlock3.state.getBlock()) {
-                    BlockPos blockPos3 = calculateRelativePos(structurePlaceSettings, structureBlock3.pos).add(blockPos);
-                    if (structureBox == null || structureBox.contains(blockPos3)) {
-                        worldAccess.onBlockChanged(blockPos3, structureBlock3.state.getBlock());
+                    BlockPos blockPos4 = calculateRelativePos(structurePlaceSettings, structureBlock3.pos).add(blockPos);
+                    if (structureBox == null || structureBox.contains(blockPos4)) {
+                        int k = i & -2;
+                        BlockState blockState4 = worldAccess.getBlockState(blockPos4);
+                        blockState4.updateNeighborShapes(worldAccess, blockPos4, k);
+                        blockState4.updateIndirectNeighborShapes(worldAccess, blockPos4, k);
+                        worldAccess.onBlockChanged(blockPos4, blockState4.getBlock());
                         if (structureBlock3.nbt != null) {
-                            BlockEntity blockEntity3 = worldAccess.getBlockEntity(blockPos3);
+                            BlockEntity blockEntity3 = worldAccess.getBlockEntity(blockPos4);
                             if (blockEntity3 != null) {
                                 blockEntity3.markDirty();
                             }
@@ -396,21 +447,66 @@ public class StructureTemplate {
     }
 
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
-        StructureTemplate.SimplePalette simplePalette = new StructureTemplate.SimplePalette();
-        NbtList nbtList = new NbtList();
+        if (this.blocks.isEmpty()) {
+            nbtCompound.put("blocks", new NbtList());
+            nbtCompound.put("palette", new NbtList());
+        } else {
+            List<StructureTemplate.SimplePalette> list = Lists.newArrayList();
+            StructureTemplate.SimplePalette simplePalette = new StructureTemplate.SimplePalette();
+            list.add(simplePalette);
 
-        for (StructureTemplate.StructureBlock structureBlock : this.blocks) {
-            NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound2.put("pos", this.newIntList(structureBlock.pos.getX(), structureBlock.pos.getY(), structureBlock.pos.getZ()));
-            nbtCompound2.putInt("state", simplePalette.idFor(structureBlock.state));
-            if (structureBlock.nbt != null) {
-                nbtCompound2.put("nbt", structureBlock.nbt);
+            for (int i = 1; i < this.blocks.size(); i++) {
+                list.add(new StructureTemplate.SimplePalette());
             }
 
-            nbtList.addElement(nbtCompound2);
+            NbtList nbtList = new NbtList();
+            List<StructureTemplate.StructureBlock> list2 = this.blocks.get(0);
+
+            for (int j = 0; j < list2.size(); j++) {
+                StructureTemplate.StructureBlock structureBlock = list2.get(j);
+                NbtCompound nbtCompound2 = new NbtCompound();
+                nbtCompound2.put("pos", this.newIntList(structureBlock.pos.getX(), structureBlock.pos.getY(), structureBlock.pos.getZ()));
+                int k = simplePalette.idFor(structureBlock.state);
+                nbtCompound2.putInt("state", k);
+                if (structureBlock.nbt != null) {
+                    nbtCompound2.put("nbt", structureBlock.nbt);
+                }
+
+                nbtList.addElement(nbtCompound2);
+
+                for (int l = 1; l < this.blocks.size(); l++) {
+                    StructureTemplate.SimplePalette simplePalette2 = list.get(l);
+                    simplePalette2.addMapping(this.blocks.get(j).get(j).state, k);
+                }
+            }
+
+            nbtCompound.put("blocks", nbtList);
+            if (list.size() == 1) {
+                NbtList nbtList2 = new NbtList();
+
+                for (BlockState blockState : simplePalette) {
+                    nbtList2.addElement(NbtUtils.writeBlockState(new NbtCompound(), blockState));
+                }
+
+                nbtCompound.put("palette", nbtList2);
+            } else {
+                NbtList nbtList3 = new NbtList();
+
+                for (StructureTemplate.SimplePalette simplePalette3 : list) {
+                    NbtList nbtList4 = new NbtList();
+
+                    for (BlockState blockState2 : simplePalette3) {
+                        nbtList4.addElement(NbtUtils.writeBlockState(new NbtCompound(), blockState2));
+                    }
+
+                    nbtList3.addElement(nbtList4);
+                }
+
+                nbtCompound.put("palettes", nbtList3);
+            }
         }
 
-        NbtList nbtList2 = new NbtList();
+        NbtList nbtList5 = new NbtList();
 
         for (StructureTemplate.StructureEntity structureEntity : this.entities) {
             NbtCompound nbtCompound3 = new NbtCompound();
@@ -420,21 +516,13 @@ public class StructureTemplate {
                 nbtCompound3.put("nbt", structureEntity.nbt);
             }
 
-            nbtList2.addElement(nbtCompound3);
+            nbtList5.addElement(nbtCompound3);
         }
 
-        NbtList nbtList3 = new NbtList();
-
-        for (BlockState blockState : simplePalette) {
-            nbtList3.addElement(NbtUtils.writeBlockState(new NbtCompound(), blockState));
-        }
-
-        nbtCompound.put("palette", nbtList3);
-        nbtCompound.put("blocks", nbtList);
-        nbtCompound.put("entities", nbtList2);
+        nbtCompound.put("entities", nbtList5);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1477);
+        nbtCompound.putInt("DataVersion", 1478);
         return nbtCompound;
     }
 
@@ -444,43 +532,56 @@ public class StructureTemplate {
         NbtList nbtList = nbtCompound.getList("size", 3);
         this.size = new BlockPos(nbtList.getInt(0), nbtList.getInt(1), nbtList.getInt(2));
         this.author = nbtCompound.getString("author");
-        StructureTemplate.SimplePalette simplePalette = new StructureTemplate.SimplePalette();
-        NbtList nbtList2 = nbtCompound.getList("palette", 10);
+        NbtList nbtList2 = nbtCompound.getList("blocks", 10);
+        if (nbtCompound.contains("palettes", 9)) {
+            NbtList nbtList3 = nbtCompound.getList("palettes", 9);
 
-        for (int i = 0; i < nbtList2.size(); i++) {
-            simplePalette.addMapping(NbtUtils.readBlockState(nbtList2.getCompound(i)), i);
+            for (int i = 0; i < nbtList3.size(); i++) {
+                this.readPaletteFromNbt(nbtList3.getList(i), nbtList2);
+            }
+        } else {
+            this.readPaletteFromNbt(nbtCompound.getList("palette", 10), nbtList2);
         }
 
-        NbtList nbtList3 = nbtCompound.getList("blocks", 10);
+        NbtList nbtList4 = nbtCompound.getList("entities", 10);
 
-        for (int j = 0; j < nbtList3.size(); j++) {
-            NbtCompound nbtCompound2 = nbtList3.getCompound(j);
-            NbtList nbtList4 = nbtCompound2.getList("pos", 3);
-            BlockPos blockPos = new BlockPos(nbtList4.getInt(0), nbtList4.getInt(1), nbtList4.getInt(2));
-            BlockState blockState = simplePalette.stateFor(nbtCompound2.getInt("state"));
-            NbtCompound nbtCompound3;
+        for (int j = 0; j < nbtList4.size(); j++) {
+            NbtCompound nbtCompound2 = nbtList4.getCompound(j);
+            NbtList nbtList5 = nbtCompound2.getList("pos", 6);
+            Vec3d vec3d = new Vec3d(nbtList5.getDouble(0), nbtList5.getDouble(1), nbtList5.getDouble(2));
+            NbtList nbtList6 = nbtCompound2.getList("blockPos", 3);
+            BlockPos blockPos = new BlockPos(nbtList6.getInt(0), nbtList6.getInt(1), nbtList6.getInt(2));
             if (nbtCompound2.contains("nbt")) {
-                nbtCompound3 = nbtCompound2.getCompound("nbt");
+                NbtCompound nbtCompound3 = nbtCompound2.getCompound("nbt");
+                this.entities.add(new StructureTemplate.StructureEntity(vec3d, blockPos, nbtCompound3));
+            }
+        }
+    }
+
+    private void readPaletteFromNbt(NbtList nbtList, NbtList nbtList2) {
+        StructureTemplate.SimplePalette simplePalette = new StructureTemplate.SimplePalette();
+        List<StructureTemplate.StructureBlock> list = new ArrayList<>();
+
+        for (int i = 0; i < nbtList.size(); i++) {
+            simplePalette.addMapping(NbtUtils.readBlockState(nbtList.getCompound(i)), i);
+        }
+
+        for (int j = 0; j < nbtList2.size(); j++) {
+            NbtCompound nbtCompound = nbtList2.getCompound(j);
+            NbtList nbtList3 = nbtCompound.getList("pos", 3);
+            BlockPos blockPos = new BlockPos(nbtList3.getInt(0), nbtList3.getInt(1), nbtList3.getInt(2));
+            BlockState blockState = simplePalette.stateFor(nbtCompound.getInt("state"));
+            NbtCompound nbtCompound2;
+            if (nbtCompound.contains("nbt")) {
+                nbtCompound2 = nbtCompound.getCompound("nbt");
             } else {
-                nbtCompound3 = null;
+                nbtCompound2 = null;
             }
 
-            this.blocks.add(new StructureTemplate.StructureBlock(blockPos, blockState, nbtCompound3));
+            list.add(new StructureTemplate.StructureBlock(blockPos, blockState, nbtCompound2));
         }
 
-        NbtList nbtList5 = nbtCompound.getList("entities", 10);
-
-        for (int k = 0; k < nbtList5.size(); k++) {
-            NbtCompound nbtCompound5 = nbtList5.getCompound(k);
-            NbtList nbtList6 = nbtCompound5.getList("pos", 6);
-            Vec3d vec3d = new Vec3d(nbtList6.getDouble(0), nbtList6.getDouble(1), nbtList6.getDouble(2));
-            NbtList nbtList7 = nbtCompound5.getList("blockPos", 3);
-            BlockPos blockPos2 = new BlockPos(nbtList7.getInt(0), nbtList7.getInt(1), nbtList7.getInt(2));
-            if (nbtCompound5.contains("nbt")) {
-                NbtCompound nbtCompound6 = nbtCompound5.getCompound("nbt");
-                this.entities.add(new StructureTemplate.StructureEntity(vec3d, blockPos2, nbtCompound6));
-            }
-        }
+        this.blocks.add(list);
     }
 
     private NbtList newIntList(int... is) {

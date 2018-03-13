@@ -15,6 +15,7 @@ import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.entity.living.mob.monster.BlazeEntity;
 import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
+import net.minecraft.entity.living.mob.monster.DrownedEntity;
 import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
@@ -115,6 +116,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<DragonFireballEntity> DRAGON_FIREBALL = register(
         "dragon_fireball", EntityType.Builder.of(DragonFireballEntity.class, DragonFireballEntity::new)
     );
+    public static final EntityType<DrownedEntity> DROWNED = register("drowned", EntityType.Builder.of(DrownedEntity.class, DrownedEntity::new));
     public static final EntityType<ElderGuardianEntity> ELDER_GUARDIAN = register(
         "elder_guardian", EntityType.Builder.of(ElderGuardianEntity.class, ElderGuardianEntity::new)
     );

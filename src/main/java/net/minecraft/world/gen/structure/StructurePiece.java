@@ -16,6 +16,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -65,7 +66,7 @@ public abstract class StructurePiece {
     public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
     }
 
-    public abstract boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox);
+    public abstract boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos);
 
     public StructureBox getBounds() {
         return this.bounds;

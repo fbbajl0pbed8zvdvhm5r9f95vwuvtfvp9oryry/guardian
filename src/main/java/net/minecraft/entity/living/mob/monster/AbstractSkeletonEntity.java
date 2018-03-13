@@ -148,8 +148,8 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        entityData = super.initialize(localDifficulty, entityData);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+        entityData = super.initialize(localDifficulty, entityData, itemStack);
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
         this.updateAttackType();

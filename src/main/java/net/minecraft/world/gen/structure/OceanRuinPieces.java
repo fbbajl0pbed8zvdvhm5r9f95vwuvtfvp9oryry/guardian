@@ -12,6 +12,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.HeightMap;
@@ -252,7 +253,7 @@ public class OceanRuinPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.settings.setIntegrity(this.integrity);
             int i = worldAccess.getHeight(HeightMap.Type.SOLID, this.pos.getX(), this.pos.getZ());
             this.pos = new BlockPos(this.pos.getX(), i, this.pos.getZ());
@@ -262,7 +263,7 @@ public class OceanRuinPieces {
                 .add(this.pos);
             int j = this.getHeight(this.pos, worldAccess, blockPos);
             this.pos = new BlockPos(this.pos.getX(), j, this.pos.getZ());
-            return super.postProcess(worldAccess, random, structureBox);
+            return super.postProcess(worldAccess, random, structureBox, chunkPos);
         }
 
         private int getHeight(BlockPos blockPos, WorldAccess worldAccess, BlockPos blockPos2) {

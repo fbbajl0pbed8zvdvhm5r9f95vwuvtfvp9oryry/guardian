@@ -20,7 +20,6 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.StepAndDestroyBlockGoal;
-import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
@@ -66,8 +65,11 @@ public class ZombieEntity extends MonsterEntity {
     private static final DataAttribute<Boolean> BABY = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Boolean> CONVERTING_IN_WATER = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this);
     private boolean canBreakDoors;
+    private int inWaterTime;
+    private int ticksUntilWaterConversion;
     private float zombieWidth = -1.0F;
     private float zombieHeight;
 
@@ -82,18 +84,17 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     protected void initGoals() {
-        this.goalSelector.addGoal(0, new SwimGoal(this));
-        this.goalSelector.addGoal(2, new ZombieAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(4, new ZombieEntity.DestroyEggGoal(Blocks.TURTLE_EGG, this, 1.0, 3));
         this.goalSelector.addGoal(5, new WanderThroughVillageGoal(this, 1.0));
-        this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.initMoveGoals();
     }
 
     protected void initMoveGoals() {
+        this.goalSelector.addGoal(2, new ZombieAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(6, new WanderThroughVillageAtNightGoal(this, 1.0, false));
+        this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true, ZombiePigmanEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false));
@@ -117,6 +118,11 @@ public class ZombieEntity extends MonsterEntity {
         this.getSyncedData().register(BABY, false);
         this.getSyncedData().register(TYPE, 0);
         this.getSyncedData().register(AGGRESSIVE, false);
+        this.getSyncedData().register(CONVERTING_IN_WATER, false);
+    }
+
+    public boolean isConvertingInWater() {
+        return this.getSyncedData().get(CONVERTING_IN_WATER);
     }
 
     public void setAggressive(boolean bl) {
@@ -180,6 +186,33 @@ public class ZombieEntity extends MonsterEntity {
         super.onDataValueChanged(dataAttribute);
     }
 
+    protected boolean canConvertInWater() {
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        if (!this.world.isClient) {
+            if (this.isConvertingInWater()) {
+                this.ticksUntilWaterConversion--;
+                if (this.ticksUntilWaterConversion < 0) {
+                    this.convertInWater();
+                }
+            } else if (this.canConvertInWater()) {
+                if (this.isInWater()) {
+                    this.inWaterTime++;
+                    if (this.inWaterTime >= 600) {
+                        this.setTicksUntilWaterConversion(300);
+                    }
+                } else {
+                    this.inWaterTime = -1;
+                }
+            }
+        }
+
+        super.tick();
+    }
+
     @Override
     public void mobTick() {
         boolean bl = this.shouldBurnInDaylight() && this.isAffectedByDaylight();
@@ -205,7 +238,49 @@ public class ZombieEntity extends MonsterEntity {
         super.mobTick();
     }
 
+    private void setTicksUntilWaterConversion(int i) {
+        this.ticksUntilWaterConversion = i;
+        this.getSyncedData().set(CONVERTING_IN_WATER, true);
+    }
+
+    private void convertInWater() {
+        if (!this.world.isClient && !this.removed) {
+            DrownedEntity drownedEntity = new DrownedEntity(this.world);
+            this.m_8040063();
+            drownedEntity.copyPositionAndRotationFrom(this);
+            drownedEntity.initialize(this.world.getLocalDifficulty(new BlockPos(drownedEntity)), null, null);
+            drownedEntity.setBaby(this.isBaby());
+            drownedEntity.setNoAi(this.isNoAi());
+            if (this.hasCustomName()) {
+                drownedEntity.setCustomName(this.getCustomName());
+                drownedEntity.setCustomNameVisible(this.isCustomNameVisible());
+            }
+
+            this.world.addEntity(drownedEntity);
+            this.remove();
+            this.world.doEvent(null, 1040, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
+        }
+    }
+
+    private void m_8040063() {
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
+            ItemStack itemStack = this.getEquipment(equipmentSlot);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.isDamageable()) {
+                    itemStack.setDamage(itemStack.getMaxDamage() - this.random.nextInt(1 + this.random.nextInt(Math.max(itemStack.getMaxDamage() - 3, 1))));
+                }
+
+                this.dropItem(itemStack);
+            }
+        }
+    }
+
     protected boolean shouldBurnInDaylight() {
+        return true;
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
         return true;
     }
 
@@ -238,7 +313,7 @@ public class ZombieEntity extends MonsterEntity {
                             && !this.world.containsLiquid(zombieEntity.getShape())) {
                             this.world.addEntity(zombieEntity);
                             zombieEntity.setAttackTarget(livingEntity);
-                            zombieEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null);
+                            zombieEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null, null);
                             this.getAttribute(REINFORCEMENTS_ATTRIBUTE).addModifier(new AttributeModifier("Zombie reinforcement caller charge", -0.05F, 0));
                             zombieEntity.getAttribute(REINFORCEMENTS_ATTRIBUTE)
                                 .addModifier(new AttributeModifier("Zombie reinforcement callee charge", -0.05F, 0));
@@ -327,6 +402,8 @@ public class ZombieEntity extends MonsterEntity {
         }
 
         nbtCompound.putBoolean("CanBreakDoors", this.canBreakDoors());
+        nbtCompound.putInt("InWaterTime", this.isInWater() ? this.inWaterTime : -1);
+        nbtCompound.putInt("DrownedConversionTime", this.isConvertingInWater() ? this.ticksUntilWaterConversion : -1);
     }
 
     @Override
@@ -337,6 +414,10 @@ public class ZombieEntity extends MonsterEntity {
         }
 
         this.setCanBreakDoors(nbtCompound.getBoolean("CanBreakDoors"));
+        this.inWaterTime = nbtCompound.getInt("InWaterTime");
+        if (nbtCompound.contains("DrownedConversionTime", 99) && nbtCompound.getInt("DrownedConversionTime") > -1) {
+            this.setTicksUntilWaterConversion(nbtCompound.getInt("DrownedConversionTime"));
+        }
     }
 
     @Override
@@ -351,7 +432,7 @@ public class ZombieEntity extends MonsterEntity {
             ZombieVillagerEntity zombieVillagerEntity = new ZombieVillagerEntity(this.world);
             zombieVillagerEntity.copyPositionAndRotationFrom(villagerEntity);
             this.world.removeEntity(villagerEntity);
-            zombieVillagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), new ZombieEntity.Data(false));
+            zombieVillagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), new ZombieEntity.Data(false), null);
             zombieVillagerEntity.setProfession(villagerEntity.getProfession());
             zombieVillagerEntity.setBaby(villagerEntity.isBaby());
             zombieVillagerEntity.setNoAi(villagerEntity.isNoAi());
@@ -382,8 +463,8 @@ public class ZombieEntity extends MonsterEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        entityData = super.initialize(localDifficulty, entityData);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+        entityData = super.initialize(localDifficulty, entityData, itemStack);
         float f = localDifficulty.getMultiplier();
         this.setCanPickupLoot(this.random.nextFloat() < 0.55F * f);
         if (entityData == null) {
@@ -404,7 +485,7 @@ public class ZombieEntity extends MonsterEntity {
                 } else if (this.world.random.nextFloat() < 0.05) {
                     ChickenEntity chickenEntity2 = new ChickenEntity(this.world);
                     chickenEntity2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-                    chickenEntity2.initialize(localDifficulty, null);
+                    chickenEntity2.initialize(localDifficulty, null, null);
                     chickenEntity2.setHasJockey(true);
                     this.world.addEntity(chickenEntity2);
                     this.startRiding(chickenEntity2);

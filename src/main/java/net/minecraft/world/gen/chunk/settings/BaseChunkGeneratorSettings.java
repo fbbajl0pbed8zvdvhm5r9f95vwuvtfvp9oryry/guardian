@@ -10,6 +10,7 @@ public class BaseChunkGeneratorSettings implements ChunkGeneratorSettings {
     protected int templesSpacing = 32;
     protected int oceanRuinSpacing = 16;
     protected int endCitySpacing = 20;
+    protected int endCitySeparation = 15;
     protected int woodlandMansionSpacing = 80;
 
     @Override
@@ -45,6 +46,11 @@ public class BaseChunkGeneratorSettings implements ChunkGeneratorSettings {
     @Override
     public int getTemplesSpacing() {
         return this.templesSpacing;
+    }
+
+    @Override
+    public int getEndCitySeparation() {
+        return this.endCitySeparation;
     }
 
     @Override

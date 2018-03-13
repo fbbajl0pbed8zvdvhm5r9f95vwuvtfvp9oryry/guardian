@@ -15,6 +15,8 @@ public interface ChunkGeneratorSettings {
 
     int getTemplesSpacing();
 
+    int getEndCitySeparation();
+
     int getOceanRuinSpacing();
 
     int getEndCitySpacing();

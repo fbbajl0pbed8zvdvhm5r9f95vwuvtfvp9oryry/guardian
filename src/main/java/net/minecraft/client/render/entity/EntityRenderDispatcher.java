@@ -42,6 +42,7 @@ import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.entity.living.mob.monster.BlazeEntity;
 import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
+import net.minecraft.entity.living.mob.monster.DrownedEntity;
 import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
@@ -170,6 +171,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(ZombieEntity.class, new ZombieRenderer(this));
         this.renderers.put(ZombieVillagerEntity.class, new ZombieVillagerRenderer(this));
         this.renderers.put(HuskEntity.class, new HuskRenderer(this));
+        this.renderers.put(DrownedEntity.class, new DrownedRenderer(this));
         this.renderers.put(SlimeEntity.class, new SlimeRenderer(this));
         this.renderers.put(MagmaCubeEntity.class, new MagmaCubeRenderer(this));
         this.renderers.put(GiantEntity.class, new GiantRenderer(this, 6.0F));

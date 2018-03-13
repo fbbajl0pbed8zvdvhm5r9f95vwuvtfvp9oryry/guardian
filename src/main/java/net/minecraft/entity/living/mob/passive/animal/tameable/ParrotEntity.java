@@ -113,9 +113,9 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
         this.setVariant(this.random.nextInt(5));
-        return super.initialize(localDifficulty, entityData);
+        return super.initialize(localDifficulty, entityData, itemStack);
     }
 
     @Override

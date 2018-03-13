@@ -82,8 +82,8 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        EntityData entityData2 = super.initialize(localDifficulty, entityData);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+        EntityData entityData2 = super.initialize(localDifficulty, entityData, itemStack);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(4.0);
         this.updateAttackType();
         return entityData2;

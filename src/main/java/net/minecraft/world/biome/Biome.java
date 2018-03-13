@@ -111,6 +111,7 @@ import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinStructure;
+import net.minecraft.world.gen.structure.ShipwreckConfiguration;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
 import net.minecraft.world.gen.structure.StructureFeature;
 import net.minecraft.world.gen.structure.VillageConfiguration;
@@ -299,6 +300,10 @@ public abstract class Biome {
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
             configureFeature(Feature.IGLOO, new IglooConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.SHIPWRECK, new ShipwreckConfiguration(false), NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,

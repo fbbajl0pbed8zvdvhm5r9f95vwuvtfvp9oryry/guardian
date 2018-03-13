@@ -10,6 +10,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -81,11 +82,17 @@ public class ZombieVillagerEntity extends ZombieEntity {
         }
     }
 
+    @Override
+    protected void initMoveGoals() {
+        super.initMoveGoals();
+        this.goalSelector.addGoal(0, new SwimGoal(this));
+    }
+
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
         this.setProfession(this.world.random.nextInt(6));
-        return super.initialize(localDifficulty, entityData);
+        return super.initialize(localDifficulty, entityData, itemStack);
     }
 
     @Override
@@ -117,6 +124,11 @@ public class ZombieVillagerEntity extends ZombieEntity {
         } else {
             return false;
         }
+    }
+
+    @Override
+    protected boolean canConvertInWater() {
+        return false;
     }
 
     @Override
@@ -163,7 +175,7 @@ public class ZombieVillagerEntity extends ZombieEntity {
         VillagerEntity villagerEntity = new VillagerEntity(this.world);
         villagerEntity.copyPositionAndRotationFrom(this);
         villagerEntity.setProfession(this.getProfession());
-        villagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(villagerEntity)), null, false);
+        villagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(villagerEntity)), null, null, false);
         villagerEntity.setConvertedZombie();
         if (this.isBaby()) {
             villagerEntity.setBreedingAge(-24000);
@@ -249,6 +261,11 @@ public class ZombieVillagerEntity extends ZombieEntity {
     @Override
     protected ItemStack getSkull() {
         return ItemStack.EMPTY;
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return false;
     }
 }
 

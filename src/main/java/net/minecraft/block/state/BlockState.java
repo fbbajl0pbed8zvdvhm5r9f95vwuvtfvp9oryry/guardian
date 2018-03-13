@@ -194,12 +194,12 @@ public interface BlockState {
         this.getBlock().neighborChanged(this, world, blockPos, block, blockPos2);
     }
 
-    default void updateNeighborShapes(World world, BlockPos blockPos, int i) {
-        this.getBlock().updateNeighborShapes(this, world, blockPos, i);
+    default void updateNeighborShapes(WorldAccess worldAccess, BlockPos blockPos, int i) {
+        this.getBlock().updateNeighborShapes(this, worldAccess, blockPos, i);
     }
 
-    default void updateIndirectNeighborShapes(World world, BlockPos blockPos, int i) {
-        this.getBlock().updateIndirectNeighborShapes(this, world, blockPos, i);
+    default void updateIndirectNeighborShapes(WorldAccess worldAccess, BlockPos blockPos, int i) {
+        this.getBlock().updateIndirectNeighborShapes(this, worldAccess, blockPos, i);
     }
 
     default void onAdded(World world, BlockPos blockPos, BlockState blockState) {

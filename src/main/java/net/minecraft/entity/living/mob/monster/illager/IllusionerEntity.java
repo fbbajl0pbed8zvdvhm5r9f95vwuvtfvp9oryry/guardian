@@ -83,9 +83,9 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData, @Nullable ItemStack itemStack) {
         this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.BOW));
-        return super.initialize(localDifficulty, entityData);
+        return super.initialize(localDifficulty, entityData, itemStack);
     }
 
     @Override

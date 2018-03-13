@@ -171,15 +171,15 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public void updateNeighborShapes(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public void updateNeighborShapes(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, int i) {
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         try {
             for (Direction direction : Direction.values()) {
                 pooledMutable.set(blockPos).move(direction);
-                BlockState blockState2 = world.getBlockState(pooledMutable);
-                BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, world, pooledMutable, blockPos);
-                updateOrBreak(blockState2, blockState3, world, pooledMutable, i);
+                BlockState blockState2 = worldAccess.getBlockState(pooledMutable);
+                BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);
+                updateOrBreak(blockState2, blockState3, worldAccess, pooledMutable, i);
             }
         } finally {
             pooledMutable.release();
@@ -202,20 +202,20 @@ public class Block implements ItemLike {
         return blockState2;
     }
 
-    public static void updateOrBreak(BlockState blockState, BlockState blockState2, World world, BlockPos blockPos, int i) {
+    public static void updateOrBreak(BlockState blockState, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, int i) {
         if (blockState2 != blockState) {
             if (blockState2.isAir()) {
-                if (!world.isClient) {
-                    world.breakBlock(blockPos, true);
+                if (!worldAccess.isClient()) {
+                    worldAccess.breakBlock(blockPos, true);
                 }
             } else {
-                world.setBlockState(blockPos, blockState2, i);
+                worldAccess.setBlockState(blockPos, blockState2, i);
             }
         }
     }
 
     @Deprecated
-    public void updateIndirectNeighborShapes(BlockState blockState, World world, BlockPos blockPos, int i) {
+    public void updateIndirectNeighborShapes(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, int i) {
     }
 
     @Deprecated
@@ -1781,6 +1781,26 @@ public class Block implements ItemLike {
         register(
             "yellow_coral_plant",
             new CoralPlantBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.YELLOW).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        );
+        register(
+            "blue_coral_fan",
+            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.BLUE).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        );
+        register(
+            "pink_coral_fan",
+            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PINK).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        );
+        register(
+            "purple_coral_fan",
+            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.PURPLE).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        );
+        register(
+            "red_coral_fan",
+            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.RED).noCollision().instabreak().sounds(BlockSounds.GRASS))
+        );
+        register(
+            "yellow_coral_fan",
+            new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.YELLOW).noCollision().instabreak().sounds(BlockSounds.GRASS))
         );
         register("void_air", new AirBlock(Block.Properties.of(Material.AIR).noCollision()));
         register("cave_air", new AirBlock(Block.Properties.of(Material.AIR).noCollision()));

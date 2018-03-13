@@ -309,8 +309,8 @@ public class OcelotEntity extends TameableEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        entityData = super.initialize(localDifficulty, entityData);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+        entityData = super.initialize(localDifficulty, entityData, itemStack);
         if (this.getVariant() == 0 && this.world.random.nextInt(7) == 0) {
             for (int i = 0; i < 2; i++) {
                 OcelotEntity ocelotEntity = new OcelotEntity(this.world);

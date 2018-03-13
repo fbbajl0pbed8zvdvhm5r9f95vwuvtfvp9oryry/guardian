@@ -214,6 +214,15 @@ public class SoundEvent {
         register("entity.donkey.chest");
         register("entity.donkey.death");
         register("entity.donkey.hurt");
+        register("entity.drowned.ambient");
+        register("entity.drowned.death");
+        register("entity.drowned.hurt");
+        register("entity.drowned.ambient_water");
+        register("entity.drowned.death_water");
+        register("entity.drowned.hurt_water");
+        register("entity.drowned.shoot");
+        register("entity.drowned.step");
+        register("entity.drowned.swim");
         register("entity.egg.throw");
         register("entity.elder_guardian.ambient");
         register("entity.elder_guardian.ambient_land");
@@ -554,6 +563,7 @@ public class SoundEvent {
         register("entity.zombie.attack_door_wood");
         register("entity.zombie.attack_iron_door");
         register("entity.zombie.break_door_wood");
+        register("entity.zombie.converted_to_drowned");
         register("entity.zombie.death");
         register("entity.zombie.destroy_egg");
         register("entity.zombie.hurt");

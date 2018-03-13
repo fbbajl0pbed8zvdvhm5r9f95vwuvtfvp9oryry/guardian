@@ -25,6 +25,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
@@ -237,7 +238,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.hpos < 0) {
                 this.hpos = this.updateHeight(worldAccess, structureBox);
                 if (this.hpos < 0) {
@@ -350,7 +351,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.hpos < 0) {
                 this.hpos = this.updateHeight(worldAccess, structureBox);
                 if (this.hpos < 0) {
@@ -532,7 +533,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.hpos < 0) {
                 this.hpos = this.updateHeight(worldAccess, structureBox);
                 if (this.hpos < 0) {
@@ -644,7 +645,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.hpos < 0) {
                 this.hpos = this.updateHeight(worldAccess, structureBox);
                 if (this.hpos < 0) {
@@ -727,7 +728,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.hpos < 0) {
                 this.hpos = this.updateHeight(worldAccess, structureBox);
                 if (this.hpos < 0) {
@@ -825,7 +826,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.hpos < 0) {
                 this.hpos = this.updateHeight(worldAccess, structureBox);
                 if (this.hpos < 0) {
@@ -869,7 +870,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.hpos < 0) {
                 this.hpos = this.updateHeight(worldAccess, structureBox);
                 if (this.hpos < 0) {
@@ -1039,7 +1040,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.hpos < 0) {
                 this.hpos = this.updateHeight(worldAccess, structureBox);
                 if (this.hpos < 0) {
@@ -1197,7 +1198,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.hpos < 0) {
                 this.hpos = this.updateHeight(worldAccess, structureBox);
                 if (this.hpos < 0) {
@@ -1485,7 +1486,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             BlockState blockState = this.getBlockForVariant(Blocks.GRASS_PATH.defaultState());
             BlockState blockState2 = this.getBlockForVariant(Blocks.OAK_PLANKS.defaultState());
             BlockState blockState3 = this.getBlockForVariant(Blocks.GRAVEL.defaultState());
@@ -1586,7 +1587,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.hpos < 0) {
                 this.hpos = this.updateHeight(worldAccess, structureBox);
                 if (this.hpos < 0) {
@@ -1857,7 +1858,7 @@ public class VillagePieces {
                     if (this.zombie) {
                         ZombieVillagerEntity zombieVillagerEntity = new ZombieVillagerEntity(worldAccess.getWorld());
                         zombieVillagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
-                        zombieVillagerEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), null);
+                        zombieVillagerEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(zombieVillagerEntity)), null, null);
                         zombieVillagerEntity.setProfession(this.getVillagerProfession(m, 0));
                         zombieVillagerEntity.setPersistent();
                         worldAccess.addEntity(zombieVillagerEntity);
@@ -1865,7 +1866,7 @@ public class VillagePieces {
                         VillagerEntity villagerEntity = new VillagerEntity(worldAccess.getWorld());
                         villagerEntity.setPositionAndAngles(n + 0.5, o, p + 0.5, 0.0F, 0.0F);
                         villagerEntity.setProfession(this.getVillagerProfession(m, worldAccess.getRandom().nextInt(6)));
-                        villagerEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(villagerEntity)), null, false);
+                        villagerEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(villagerEntity)), null, null, false);
                         worldAccess.addEntity(villagerEntity);
                     }
                 }
@@ -2062,7 +2063,7 @@ public class VillagePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.hpos < 0) {
                 this.hpos = this.updateHeight(worldAccess, structureBox);
                 if (this.hpos < 0) {

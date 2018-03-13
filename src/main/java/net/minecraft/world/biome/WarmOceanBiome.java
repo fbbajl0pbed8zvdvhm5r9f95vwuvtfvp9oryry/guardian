@@ -31,6 +31,7 @@ import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinStructure;
+import net.minecraft.world.gen.structure.ShipwreckConfiguration;
 
 public class WarmOceanBiome extends Biome {
     public WarmOceanBiome() {
@@ -47,6 +48,7 @@ public class WarmOceanBiome extends Biome {
         this.waterFogColor = 270131;
         this.addStructure(Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.WARM, 0.3F, 0.9F));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
+        this.addStructure(Feature.SHIPWRECK, new ShipwreckConfiguration(false));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.06666667F)));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
         this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(UNDERWATER_RAVINE, new ProbabilityFeatureConfiguration(0.02F)));

@@ -12,6 +12,7 @@ import net.minecraft.block.TripwireHookBlock;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -54,7 +55,7 @@ public class JungleTemplePiece extends TemplePiece {
     }
 
     @Override
-    public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+    public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
         if (!this.updateHPos(worldAccess, structureBox, 0)) {
             return false;
         }

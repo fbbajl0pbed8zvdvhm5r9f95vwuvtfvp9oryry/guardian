@@ -7,6 +7,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -38,7 +39,7 @@ public class SwapHutPiece extends TemplePiece {
     }
 
     @Override
-    public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+    public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
         if (!this.updateHPos(worldAccess, structureBox, 0)) {
             return false;
         }
@@ -88,7 +89,7 @@ public class SwapHutPiece extends TemplePiece {
                 WitchEntity witchEntity = new WitchEntity(worldAccess.getWorld());
                 witchEntity.setPersistent();
                 witchEntity.setPositionAndAngles(k + 0.5, l, m + 0.5, 0.0F, 0.0F);
-                witchEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(k, l, m)), null);
+                witchEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(k, l, m)), null, null);
                 worldAccess.addEntity(witchEntity);
             }
         }

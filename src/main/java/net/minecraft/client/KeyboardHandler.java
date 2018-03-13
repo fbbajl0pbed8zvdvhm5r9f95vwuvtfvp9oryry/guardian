@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiEventListener;
@@ -109,10 +110,25 @@ public class KeyboardHandler {
                 chatGui.addMessage(new TranslatableText("debug.pause_focus.help"));
                 chatGui.addMessage(new TranslatableText("debug.help.help"));
                 chatGui.addMessage(new TranslatableText("debug.reload_resourcepacks.help"));
+                chatGui.addMessage(new TranslatableText("debug.copy_location.help"));
                 return true;
             } else if (i == 84) {
                 this.sendDebugInfo("debug.reload_resourcepacks.message");
                 this.minecraft.reloadResources();
+                return true;
+            } else if (i == 67) {
+                this.sendDebugInfo("debug.copy_location.message");
+                this.setClipboard(
+                    String.format(
+                        Locale.ROOT,
+                        "/tp @p %.2f %.2f %.2f %.2f %.2f",
+                        this.minecraft.player.x,
+                        this.minecraft.player.y,
+                        this.minecraft.player.z,
+                        this.minecraft.player.yaw,
+                        this.minecraft.player.pitch
+                    )
+                );
                 return true;
             } else {
                 return false;

@@ -101,13 +101,13 @@ public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfig
         }
 
         @Override
-        public void postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public void postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (!this.initialized) {
                 this.pieces.clear();
                 this.init(worldAccess, random, this.getChunkX(), this.getChunkZ());
             }
 
-            super.postProcess(worldAccess, random, structureBox);
+            super.postProcess(worldAccess, random, structureBox, chunkPos);
         }
 
         @Override

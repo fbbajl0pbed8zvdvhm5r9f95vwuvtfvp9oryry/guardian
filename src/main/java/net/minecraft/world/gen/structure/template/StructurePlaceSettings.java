@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.structure.template;
 
+import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -20,11 +21,15 @@ public class StructurePlaceSettings {
     @Nullable
     private StructureBox box;
     private boolean removeStructureBlocks = true;
+    private boolean keepLiquids = true;
     private float integrity = 1.0F;
     @Nullable
     private Random random;
     @Nullable
     private Long seed;
+    @Nullable
+    private Integer preferredPalette;
+    private int palette;
 
     public StructurePlaceSettings copy() {
         StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings();
@@ -35,9 +40,12 @@ public class StructurePlaceSettings {
         structurePlaceSettings.pos = this.pos;
         structurePlaceSettings.box = this.box;
         structurePlaceSettings.removeStructureBlocks = this.removeStructureBlocks;
+        structurePlaceSettings.keepLiquids = this.keepLiquids;
         structurePlaceSettings.integrity = this.integrity;
         structurePlaceSettings.random = this.random;
         structurePlaceSettings.seed = this.seed;
+        structurePlaceSettings.preferredPalette = this.preferredPalette;
+        structurePlaceSettings.palette = this.palette;
         return structurePlaceSettings;
     }
 
@@ -144,13 +152,29 @@ public class StructurePlaceSettings {
     }
 
     void updateBox() {
-        this.box = this.findBox(this.pos);
+        if (this.pos != null) {
+            this.box = this.findBox(this.pos);
+        }
+    }
+
+    public boolean keepLiquids() {
+        return this.keepLiquids;
+    }
+
+    public List<StructureTemplate.StructureBlock> m_6706673(List<List<StructureTemplate.StructureBlock>> list, @Nullable BlockPos blockPos) {
+        this.preferredPalette = 8;
+        if (this.preferredPalette != null && this.preferredPalette >= 0 && this.preferredPalette < list.size()) {
+            return list.get(this.preferredPalette);
+        }
+
+        this.preferredPalette = this.getRandom(blockPos).nextInt(list.size());
+        return list.get(this.preferredPalette);
     }
 
     @Nullable
     private StructureBox findBox(@Nullable ChunkPos chunkPos) {
         if (chunkPos == null) {
-            return null;
+            return this.box;
         }
 
         int i = chunkPos.x * 16;
