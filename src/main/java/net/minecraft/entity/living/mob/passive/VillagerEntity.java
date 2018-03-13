@@ -865,12 +865,12 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        return this.initialize(localDifficulty, entityData, true);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+        return this.initialize(localDifficulty, entityData, itemStack, true);
     }
 
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, boolean bl) {
-        entityData = super.initialize(localDifficulty, entityData);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack, boolean bl) {
+        entityData = super.initialize(localDifficulty, entityData, itemStack);
         if (bl) {
             this.setProfession(this.world.random.nextInt(6));
         }
@@ -886,7 +886,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
     public VillagerEntity makeChild(PassiveEntity passiveEntity) {
         VillagerEntity villagerEntity = new VillagerEntity(this.world);
-        villagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(villagerEntity)), null);
+        villagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(villagerEntity)), null, null);
         return villagerEntity;
     }
 
@@ -900,7 +900,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         if (!this.world.isClient && !this.removed) {
             WitchEntity witchEntity = new WitchEntity(this.world);
             witchEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
-            witchEntity.initialize(this.world.getLocalDifficulty(new BlockPos(witchEntity)), null);
+            witchEntity.initialize(this.world.getLocalDifficulty(new BlockPos(witchEntity)), null, null);
             witchEntity.setNoAi(this.isNoAi());
             if (this.hasCustomName()) {
                 witchEntity.setCustomName(this.getCustomName());

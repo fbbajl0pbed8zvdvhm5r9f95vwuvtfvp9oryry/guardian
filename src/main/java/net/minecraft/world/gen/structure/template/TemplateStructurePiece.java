@@ -8,6 +8,7 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.structure.StructureBox;
@@ -47,7 +48,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     }
 
     @Override
-    public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+    public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
         this.settings.setBox(structureBox);
         this.template.place(worldAccess, this.pos, this.settings, 2);
         Map<BlockPos, String> map = this.template.filterBlocks(this.pos, this.settings);

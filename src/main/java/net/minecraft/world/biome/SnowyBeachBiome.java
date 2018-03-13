@@ -24,6 +24,7 @@ import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguratio
 import net.minecraft.world.gen.structure.BuriedTreasureConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
+import net.minecraft.world.gen.structure.ShipwreckConfiguration;
 
 public final class SnowyBeachBiome extends Biome {
     public SnowyBeachBiome() {
@@ -40,6 +41,7 @@ public final class SnowyBeachBiome extends Biome {
         this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.BURIED_TREASURE, new BuriedTreasureConfiguration(0.01F));
+        this.addStructure(Feature.SHIPWRECK, new ShipwreckConfiguration(true));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
         this.addDefaultFeatures();

@@ -28,6 +28,7 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -160,12 +161,12 @@ public class SpiderEntity extends MonsterEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        entityData = super.initialize(localDifficulty, entityData);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+        entityData = super.initialize(localDifficulty, entityData, itemStack);
         if (this.world.random.nextInt(100) == 0) {
             SkeletonEntity skeletonEntity = new SkeletonEntity(this.world);
             skeletonEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-            skeletonEntity.initialize(localDifficulty, null);
+            skeletonEntity.initialize(localDifficulty, null, null);
             this.world.addEntity(skeletonEntity);
             skeletonEntity.startRiding(this);
         }

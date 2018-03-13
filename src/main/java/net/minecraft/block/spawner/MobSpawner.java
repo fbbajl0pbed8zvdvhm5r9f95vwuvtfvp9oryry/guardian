@@ -109,7 +109,7 @@ public abstract class MobSpawner {
                     entity.setPositionAndAngles(entity.x, entity.y, entity.z, world.random.nextFloat() * 360.0F, 0.0F);
                     if (mobEntity == null || mobEntity.canSpawn() && mobEntity.isUnobstructed()) {
                         if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && entity instanceof MobEntity) {
-                            ((MobEntity)entity).initialize(world.getLocalDifficulty(new BlockPos(entity)), null);
+                            ((MobEntity)entity).initialize(world.getLocalDifficulty(new BlockPos(entity)), null, null);
                         }
 
                         AnvilChunkStorage.addEntityWithPassengers(entity, world);
@@ -212,7 +212,7 @@ public abstract class MobSpawner {
         if (this.displayEntity == null) {
             this.displayEntity = AnvilChunkStorage.loadEntity(this.spawnEntry.getProperties(), this.getWorld(), false);
             if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && this.displayEntity instanceof MobEntity) {
-                ((MobEntity)this.displayEntity).initialize(this.getWorld().getLocalDifficulty(new BlockPos(this.displayEntity)), null);
+                ((MobEntity)this.displayEntity).initialize(this.getWorld().getLocalDifficulty(new BlockPos(this.displayEntity)), null, null);
             }
         }
 

@@ -273,7 +273,7 @@ public class EvokerEntity extends IllagerSpellcaster {
                 BlockPos blockPos = new BlockPos(EvokerEntity.this).add(-2 + EvokerEntity.this.random.nextInt(5), 1, -2 + EvokerEntity.this.random.nextInt(5));
                 VexEntity vexEntity = new VexEntity(EvokerEntity.this.world);
                 vexEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                vexEntity.initialize(EvokerEntity.this.world.getLocalDifficulty(blockPos), null);
+                vexEntity.initialize(EvokerEntity.this.world.getLocalDifficulty(blockPos), null, null);
                 vexEntity.setSummoner(EvokerEntity.this);
                 vexEntity.setBounds(blockPos);
                 vexEntity.setTicksToLive(20 * (30 + EvokerEntity.this.random.nextInt(90)));

@@ -352,8 +352,8 @@ public class RabbitEntity extends AnimalEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        entityData = super.initialize(localDifficulty, entityData);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+        entityData = super.initialize(localDifficulty, entityData, itemStack);
         int i = this.getTypeFromPos();
         boolean bl = false;
         if (entityData instanceof RabbitEntity.Data) {

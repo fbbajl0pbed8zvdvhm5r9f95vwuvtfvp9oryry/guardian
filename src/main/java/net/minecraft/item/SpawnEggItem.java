@@ -110,7 +110,7 @@ public class SpawnEggItem extends Item {
             MobEntity mobEntity = (MobEntity)entity;
             mobEntity.headYaw = mobEntity.yaw;
             mobEntity.bodyYaw = mobEntity.yaw;
-            mobEntity.m_71460703(world.getLocalDifficulty(new BlockPos(mobEntity)), null, itemStack);
+            mobEntity.initialize(world.getLocalDifficulty(new BlockPos(mobEntity)), null, itemStack);
             mobEntity.playAmbientSound();
         }
 

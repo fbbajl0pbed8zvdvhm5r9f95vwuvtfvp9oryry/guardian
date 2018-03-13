@@ -63,7 +63,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
 
                     long2ObjectMap.get(n).add(q);
                     worldAccess.getChunkSource().getChunkForWorldGen(j, k).addStructureReference(this.getName(), q);
-                    structureStart.postProcess(worldAccess, random, new StructureBox(l, m, l + 15, m + 15));
+                    structureStart.postProcess(worldAccess, random, new StructureBox(l, m, l + 15, m + 15), new ChunkPos(j, k));
                     structureStart.postPlacement(new ChunkPos(j, k));
                     bl = true;
                 }

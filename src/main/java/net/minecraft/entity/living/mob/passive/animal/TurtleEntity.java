@@ -165,10 +165,10 @@ public class TurtleEntity extends AnimalEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
         this.setHomePos(new BlockPos(this.x, this.y, this.z));
         this.setTravelPos(BlockPos.ORIGIN);
-        return super.initialize(localDifficulty, entityData);
+        return super.initialize(localDifficulty, entityData, itemStack);
     }
 
     @Override
@@ -247,6 +247,11 @@ public class TurtleEntity extends AnimalEntity {
         } else {
             this.playSound(SoundEvents.ENTITY_TURTLE_SHAMBLE, 0.15F, 1.0F);
         }
+    }
+
+    @Override
+    public boolean canEat() {
+        return super.canEat() && !this.hasEgg();
     }
 
     @Override
@@ -450,6 +455,7 @@ public class TurtleEntity extends AnimalEntity {
                     world.setBlockState(this.target.up(), Blocks.TURTLE_EGG.defaultState().set(TurtleEggBlock.EGGS, this.turtle.random.nextInt(4) + 1), 3);
                     this.turtle.setHasEgg(false);
                     this.turtle.setDiggingSand(false);
+                    this.turtle.setLoveTicks(600);
                 }
 
                 if (this.turtle.isDiggingSand()) {

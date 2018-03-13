@@ -35,6 +35,7 @@ import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinStructure;
+import net.minecraft.world.gen.structure.ShipwreckConfiguration;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
 import net.minecraft.world.gen.structure.VillageConfiguration;
 import net.minecraft.world.gen.structure.VillagePieces;
@@ -64,6 +65,9 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     );
     private static final ConfiguredFeature<IglooConfiguration, NoneDecoratorConfiguration> IGLOO = Biome.configureFeature(
         Feature.IGLOO, new IglooConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
+    );
+    private static final ConfiguredFeature<ShipwreckConfiguration, NoneDecoratorConfiguration> SHIPWRECK = Biome.configureFeature(
+        Feature.SHIPWRECK, new ShipwreckConfiguration(false), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
     );
     private static final ConfiguredFeature<OceanMonumentConfiguration, NoneDecoratorConfiguration> OCEAN_MONUMENT = Biome.configureFeature(
         Feature.OCEAN_MONUMENT, new OceanMonumentConfiguration(), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
@@ -342,6 +346,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         STRUCTURES_GENERATION_STEP.put(DESERT_TEMPLE, GenerationStep.Decoration.SURFACE_STRUCTURES);
         STRUCTURES_GENERATION_STEP.put(JUNGLE_TEMPLE, GenerationStep.Decoration.SURFACE_STRUCTURES);
         STRUCTURES_GENERATION_STEP.put(IGLOO, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(SHIPWRECK, GenerationStep.Decoration.SURFACE_STRUCTURES);
         STRUCTURES_GENERATION_STEP.put(OCEAN_RUIN, GenerationStep.Decoration.SURFACE_STRUCTURES);
         STRUCTURES_GENERATION_STEP.put(WATER_LAKE, GenerationStep.Decoration.LOCAL_MODIFICATIONS);
         STRUCTURES_GENERATION_STEP.put(LAVA_LAKE, GenerationStep.Decoration.LOCAL_MODIFICATIONS);
@@ -352,6 +357,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         STRUCTURES.put("village", new ConfiguredFeature[]{VILLAGE});
         STRUCTURES.put("stronghold", new ConfiguredFeature[]{STRONGHOLD});
         STRUCTURES.put("biome_1", new ConfiguredFeature[]{WITH_HUT, DESERT_TEMPLE, JUNGLE_TEMPLE, IGLOO, OCEAN_RUIN});
+        STRUCTURES.put("biome_1", new ConfiguredFeature[]{WITH_HUT, DESERT_TEMPLE, JUNGLE_TEMPLE, IGLOO, SHIPWRECK});
         STRUCTURES.put("oceanmonument", new ConfiguredFeature[]{OCEAN_MONUMENT});
         STRUCTURES.put("lake", new ConfiguredFeature[]{WATER_LAKE});
         STRUCTURES.put("lava_lake", new ConfiguredFeature[]{LAVA_LAKE});
@@ -366,6 +372,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         STRUCTURE_CONFIGURATIONS.put(JUNGLE_TEMPLE, new JungleTempleConfiguration());
         STRUCTURE_CONFIGURATIONS.put(IGLOO, new IglooConfiguration());
         STRUCTURE_CONFIGURATIONS.put(OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F));
+        STRUCTURE_CONFIGURATIONS.put(SHIPWRECK, new ShipwreckConfiguration(false));
         STRUCTURE_CONFIGURATIONS.put(OCEAN_MONUMENT, new OceanMonumentConfiguration());
         STRUCTURE_CONFIGURATIONS.put(END_CITY, new EndCityConfiguration());
         STRUCTURE_CONFIGURATIONS.put(MANSION, new MansionConfiguration());

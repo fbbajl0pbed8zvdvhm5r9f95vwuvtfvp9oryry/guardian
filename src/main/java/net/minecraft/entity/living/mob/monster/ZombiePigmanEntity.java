@@ -6,6 +6,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
+import net.minecraft.entity.ai.goal.ZombieAttackGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -50,6 +53,9 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     protected void initMoveGoals() {
+        this.goalSelector.addGoal(0, new SwimGoal(this));
+        this.goalSelector.addGoal(2, new ZombieAttackGoal(this, 1.0, false));
+        this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.targetSelector.addGoal(1, new ZombiePigmanEntity.RevengeGoal(this));
         this.targetSelector.addGoal(2, new ZombiePigmanEntity.TargetPlayerGoal(this));
     }
@@ -60,6 +66,11 @@ public class ZombiePigmanEntity extends ZombieEntity {
         this.getAttribute(REINFORCEMENTS_ATTRIBUTE).setBase(0.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.23F);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(5.0);
+    }
+
+    @Override
+    protected boolean canConvertInWater() {
+        return false;
     }
 
     @Override
@@ -199,6 +210,11 @@ public class ZombiePigmanEntity extends ZombieEntity {
     @Override
     public boolean isAngryAt(PlayerEntity playerEntity) {
         return this.isAngry();
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return false;
     }
 
     static class RevengeGoal extends net.minecraft.entity.ai.goal.RevengeGoal {

@@ -134,6 +134,20 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
+    public boolean breakBlock(BlockPos blockPos, boolean bl) {
+        BlockState blockState = this.getBlockState(blockPos);
+        if (blockState.isAir()) {
+            return false;
+        }
+
+        if (bl) {
+            blockState.dropItems(this.world, blockPos, 0);
+        }
+
+        return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
+    }
+
+    @Override
     public boolean hasSkyAccess(BlockPos blockPos) {
         return this.getChunk(blockPos).hasSkyAccess(blockPos);
     }

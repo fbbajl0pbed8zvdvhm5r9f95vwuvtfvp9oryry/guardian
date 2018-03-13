@@ -39,13 +39,13 @@ public abstract class StructureStart {
         return this.pieces;
     }
 
-    public void postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+    public void postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
         synchronized (this.pieces) {
             Iterator<StructurePiece> iterator = this.pieces.iterator();
 
             while (iterator.hasNext()) {
                 StructurePiece structurePiece = iterator.next();
-                if (structurePiece.getBounds().intersects(structureBox) && !structurePiece.postProcess(worldAccess, random, structureBox)) {
+                if (structurePiece.getBounds().intersects(structureBox) && !structurePiece.postProcess(worldAccess, random, structureBox, chunkPos)) {
                     iterator.remove();
                 }
             }

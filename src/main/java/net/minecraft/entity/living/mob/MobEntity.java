@@ -918,12 +918,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Nullable
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        return this.m_71460703(localDifficulty, entityData, null);
-    }
-
-    @Nullable
-    public EntityData m_71460703(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, 1));
         if (this.random.nextFloat() < 0.05F) {
             this.setLeftHanded(true);

@@ -50,7 +50,7 @@ public class PhantomSpawner {
                             for (int m = 0; m < l; m++) {
                                 PhantomEntity phantomEntity = new PhantomEntity(world);
                                 phantomEntity.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
-                                entityData = phantomEntity.initialize(localDifficulty, entityData);
+                                entityData = phantomEntity.initialize(localDifficulty, entityData, null);
                                 world.addEntity(phantomEntity);
                             }
 

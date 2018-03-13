@@ -13,6 +13,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -123,7 +124,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 0, 2, 0, 6, 7, 7, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 1, 0, 0, 5, 1, 7, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 1, 2, 1, 5, 2, 7, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
@@ -218,7 +219,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 7, 3, 0, 11, 4, 18, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 3, 7, 18, 4, 11, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 8, 5, 0, 10, 7, 18, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
@@ -304,7 +305,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             Random random2 = new Random(this.seed);
 
             for (int i = 0; i <= 4; i++) {
@@ -364,7 +365,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 0, 0, 0, 6, 1, 6, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 2, 0, 6, 10, 6, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 2, 0, 1, 8, 0, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
@@ -420,7 +421,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 0, 3, 0, 12, 4, 12, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 5, 0, 12, 13, 12, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 5, 0, 1, 12, 12, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
@@ -552,7 +553,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
             BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
             this.fillWithOutline(worldAccess, structureBox, 0, 0, 0, 8, 1, 8, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
@@ -888,7 +889,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 0, 0, 0, 6, 1, 6, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 2, 0, 6, 7, 6, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 2, 0, 1, 6, 0, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
@@ -944,7 +945,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 0, 3, 0, 12, 4, 12, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 5, 0, 12, 13, 12, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 5, 0, 1, 12, 12, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
@@ -1105,7 +1106,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
@@ -1152,7 +1153,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 2, 0, 0, 5, 0, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
@@ -1209,7 +1210,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
@@ -1276,7 +1277,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 2, 0, 4, 5, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             BlockState blockState = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.WEST, true).set(FenceBlock.EAST, true);
@@ -1328,7 +1329,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             BlockState blockState = Blocks.NETHER_BRICK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.SOUTH);
             BlockState blockState2 = Blocks.NETHER_BRICK_FENCE.defaultState().set(FenceBlock.NORTH, true).set(FenceBlock.SOUTH, true);
 
@@ -1419,7 +1420,7 @@ public class FortressPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.fillWithOutline(worldAccess, structureBox, 0, 3, 0, 4, 4, 18, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 1, 5, 0, 3, 7, 18, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 0, 5, 0, 0, 5, 18, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);

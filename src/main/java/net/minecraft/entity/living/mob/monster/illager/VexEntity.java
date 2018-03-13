@@ -208,10 +208,10 @@ public class VexEntity extends MonsterEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
-        return super.initialize(localDifficulty, entityData);
+        return super.initialize(localDifficulty, entityData, itemStack);
     }
 
     @Override

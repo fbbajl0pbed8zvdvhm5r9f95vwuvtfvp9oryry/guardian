@@ -239,8 +239,8 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData) {
-        entityData = super.initialize(localDifficulty, entityData);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+        entityData = super.initialize(localDifficulty, entityData, itemStack);
         this.setRandomStrength();
         int i;
         if (entityData instanceof LlamaEntity.Data) {

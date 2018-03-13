@@ -106,6 +106,15 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_DONKEY_CHEST;
     public static final SoundEvent ENTITY_DONKEY_DEATH;
     public static final SoundEvent ENTITY_DONKEY_HURT;
+    public static final SoundEvent ENTITY_DROWNED_AMBIENT;
+    public static final SoundEvent ENTITY_DROWNED_AMBIENT_WATER;
+    public static final SoundEvent ENTITY_DROWNED_DEATH;
+    public static final SoundEvent ENTITY_DROWNED_DEATH_WATER;
+    public static final SoundEvent ENTITY_DROWNED_HURT;
+    public static final SoundEvent ENTITY_DROWNED_HURT_WATER;
+    public static final SoundEvent ENTITY_DROWNED_SHOOT;
+    public static final SoundEvent ENTITY_DROWNED_STEP;
+    public static final SoundEvent ENTITY_DROWNED_SWIM;
     public static final SoundEvent ENTITY_EGG_THROW;
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_AMBIENT;
     public static final SoundEvent ENTITY_ELDER_GUARDIAN_AMBIENT_LAND;
@@ -599,6 +608,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_ZOMBIE_ATTACK_DOOR_WOOD;
     public static final SoundEvent ENTITY_ZOMBIE_ATTACK_IRON_DOOR;
     public static final SoundEvent ENTITY_ZOMBIE_BREAK_DOOR_WOOD;
+    public static final SoundEvent ENTITY_ZOMBIE_CONVERTED_TO_DROWNED;
     public static final SoundEvent ENTITY_ZOMBIE_DEATH;
     public static final SoundEvent ENTITY_ZOMBIE_DESTROY_EGG;
     public static final SoundEvent ENTITY_ZOMBIE_HORSE_AMBIENT;
@@ -734,6 +744,15 @@ public class SoundEvents {
         ENTITY_DONKEY_CHEST = getOrThrow("entity.donkey.chest");
         ENTITY_DONKEY_DEATH = getOrThrow("entity.donkey.death");
         ENTITY_DONKEY_HURT = getOrThrow("entity.donkey.hurt");
+        ENTITY_DROWNED_AMBIENT = getOrThrow("entity.drowned.ambient");
+        ENTITY_DROWNED_AMBIENT_WATER = getOrThrow("entity.drowned.ambient_water");
+        ENTITY_DROWNED_DEATH = getOrThrow("entity.drowned.death");
+        ENTITY_DROWNED_DEATH_WATER = getOrThrow("entity.drowned.death_water");
+        ENTITY_DROWNED_HURT = getOrThrow("entity.drowned.hurt");
+        ENTITY_DROWNED_HURT_WATER = getOrThrow("entity.drowned.hurt_water");
+        ENTITY_DROWNED_SHOOT = getOrThrow("entity.drowned.shoot");
+        ENTITY_DROWNED_STEP = getOrThrow("entity.drowned.step");
+        ENTITY_DROWNED_SWIM = getOrThrow("entity.drowned.swim");
         ENTITY_EGG_THROW = getOrThrow("entity.egg.throw");
         ENTITY_ELDER_GUARDIAN_AMBIENT = getOrThrow("entity.elder_guardian.ambient");
         ENTITY_ELDER_GUARDIAN_AMBIENT_LAND = getOrThrow("entity.elder_guardian.ambient_land");
@@ -1227,6 +1246,7 @@ public class SoundEvents {
         ENTITY_ZOMBIE_ATTACK_DOOR_WOOD = getOrThrow("entity.zombie.attack_door_wood");
         ENTITY_ZOMBIE_ATTACK_IRON_DOOR = getOrThrow("entity.zombie.attack_iron_door");
         ENTITY_ZOMBIE_BREAK_DOOR_WOOD = getOrThrow("entity.zombie.break_door_wood");
+        ENTITY_ZOMBIE_CONVERTED_TO_DROWNED = getOrThrow("entity.zombie.converted_to_drowned");
         ENTITY_ZOMBIE_DEATH = getOrThrow("entity.zombie.death");
         ENTITY_ZOMBIE_DESTROY_EGG = getOrThrow("entity.zombie.destroy_egg");
         ENTITY_ZOMBIE_HORSE_AMBIENT = getOrThrow("entity.zombie_horse.ambient");

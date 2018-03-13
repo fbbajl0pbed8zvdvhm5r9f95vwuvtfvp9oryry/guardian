@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -43,7 +44,7 @@ public class DesertTemplePiece extends TemplePiece {
     }
 
     @Override
-    public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+    public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
         this.fillWithOutline(
             worldAccess, structureBox, 0, -4, 0, this.width - 1, 0, this.depth - 1, Blocks.SANDSTONE.defaultState(), Blocks.SANDSTONE.defaultState(), false
         );

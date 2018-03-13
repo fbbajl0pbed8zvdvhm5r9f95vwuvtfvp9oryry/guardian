@@ -134,7 +134,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (this.isBreedingItem(itemStack)) {
-            if (this.getBreedingAge() == 0 && this.inLoveTimer <= 0) {
+            if (this.getBreedingAge() == 0 && this.canEat()) {
                 this.eat(playerEntity, itemStack);
                 this.lovePlayer(playerEntity);
                 return true;
@@ -156,6 +156,10 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         }
     }
 
+    public boolean canEat() {
+        return this.inLoveTimer <= 0;
+    }
+
     public void lovePlayer(@Nullable PlayerEntity playerEntity) {
         this.inLoveTimer = 600;
         if (playerEntity != null) {
@@ -163,6 +167,10 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         }
 
         this.world.doEntityEvent(this, (byte)18);
+    }
+
+    public void setLoveTicks(int i) {
+        this.inLoveTimer = i;
     }
 
     @Nullable

@@ -165,7 +165,7 @@ public class PolarBearEntity extends AnimalEntity {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData, @Nullable ItemStack itemStack) {
         if (entityData instanceof PolarBearEntity.Data) {
             if (((PolarBearEntity.Data)entityData).parent) {
                 this.setBreedingAge(-24000);

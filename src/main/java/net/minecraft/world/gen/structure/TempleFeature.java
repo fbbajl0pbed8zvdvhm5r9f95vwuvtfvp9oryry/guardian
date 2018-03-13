@@ -9,21 +9,20 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGenRandom;
 
 public abstract class TempleFeature<C extends Configuration> extends StructureFeature {
-    private final int f_83180354 = 8;
-
     @Override
     protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
         int k = this.getSpacing(chunkGenerator);
-        int l = i < 0 ? i - k - 1 : i;
-        int m = j < 0 ? j - k - 1 : j;
-        int n = l / k;
+        int l = this.m_64104604();
+        int m = i < 0 ? i - k - 1 : i;
+        int n = j < 0 ? j - k - 1 : j;
         int o = m / k;
-        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), n, o, this.getRandomSalt());
-        n *= k;
+        int p = n / k;
+        ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), o, p, this.getRandomSalt());
         o *= k;
-        n += random.nextInt(k - 8);
-        o += random.nextInt(k - 8);
-        if (i == n && j == o) {
+        p *= k;
+        o += random.nextInt(k - l);
+        p += random.nextInt(k - l);
+        if (i == o && j == p) {
             Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos(i * 16 + 9, 0, j * 16 + 9), null);
             if (chunkGenerator.canGenerateStructure(biome, this)) {
                 return true;
@@ -46,5 +45,9 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
     protected abstract StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j);
 
     protected abstract int getRandomSalt();
+
+    protected int m_64104604() {
+        return 8;
+    }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -63,6 +64,12 @@ public class HuskEntity extends ZombieEntity {
     }
 
     @Override
+    protected void initMoveGoals() {
+        super.initMoveGoals();
+        this.goalSelector.addGoal(0, new SwimGoal(this));
+    }
+
+    @Override
     public boolean tryDamage(Entity entity) {
         boolean bl = super.tryDamage(entity);
         if (bl && this.getItemInMainHand().isEmpty() && entity instanceof LivingEntity) {
@@ -74,8 +81,18 @@ public class HuskEntity extends ZombieEntity {
     }
 
     @Override
+    protected boolean canConvertInWater() {
+        return false;
+    }
+
+    @Override
     protected ItemStack getSkull() {
         return ItemStack.EMPTY;
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return false;
     }
 }
 

@@ -105,8 +105,8 @@ public class MansionStructure extends StructureFeature<MansionConfiguration> {
         }
 
         @Override
-        public void postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
-            super.postProcess(worldAccess, random, structureBox);
+        public void postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
+            super.postProcess(worldAccess, random, structureBox, chunkPos);
             int i = this.bounds.minY;
 
             for (int j = structureBox.minX; j <= structureBox.maxX; j++) {

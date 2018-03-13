@@ -9,6 +9,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -32,7 +33,7 @@ public class IglooPiece extends TemplePiece {
     }
 
     @Override
-    public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+    public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
         if (!this.updateHPos(worldAccess, structureBox, -1)) {
             return false;
         }

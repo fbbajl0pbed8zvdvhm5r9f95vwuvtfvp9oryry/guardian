@@ -37,6 +37,8 @@ import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
 import net.minecraft.world.gen.structure.OceanMonumentStructure;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinStructure;
+import net.minecraft.world.gen.structure.ShipwreckConfiguration;
+import net.minecraft.world.gen.structure.ShipwreckStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
 import net.minecraft.world.gen.structure.StrongholdStructure;
 import net.minecraft.world.gen.structure.StructureFeature;
@@ -53,6 +55,7 @@ public abstract class Feature<C extends Configuration> {
     public static final StructureFeature<JungleTempleConfiguration> JUNGLE_TEMPLE = new JungleTempleStructure();
     public static final StructureFeature<DesertTempleConfiguration> DESERT_TEMPLE = new DesertTempleStructure();
     public static final StructureFeature<IglooConfiguration> IGLOO = new IglooStructure();
+    public static final StructureFeature<ShipwreckConfiguration> SHIPWRECK = new ShipwreckStructure();
     public static final StructureFeature<WitchHutConfiguration> WITCH_HUT = new WithHutStructure();
     public static final StructureFeature<StrongholdConfiguration> STRONGHOLD = new StrongholdStructure();
     public static final StructureFeature<OceanMonumentConfiguration> OCEAN_MONUMENT = new OceanMonumentStructure();
@@ -170,6 +173,7 @@ public abstract class Feature<C extends Configuration> {
         STRUCTURES.put("Jungle_Pyramid".toLowerCase(Locale.ROOT), JUNGLE_TEMPLE);
         STRUCTURES.put("Desert_Pyramid".toLowerCase(Locale.ROOT), DESERT_TEMPLE);
         STRUCTURES.put("Igloo".toLowerCase(Locale.ROOT), IGLOO);
+        STRUCTURES.put("Shipwreck".toLowerCase(Locale.ROOT), SHIPWRECK);
         STRUCTURES.put("Swamp_Hut".toLowerCase(Locale.ROOT), WITCH_HUT);
         STRUCTURES.put("Stronghold".toLowerCase(Locale.ROOT), STRONGHOLD);
         STRUCTURES.put("Monument".toLowerCase(Locale.ROOT), OCEAN_MONUMENT);

@@ -26,5 +26,13 @@ public class ZombieRenderer extends UndeadMobRenderer<ZombieEntity> {
     protected Identifier getTextureLocation(ZombieEntity zombieEntity) {
         return ZOMBIE_LOCATION;
     }
+
+    protected void applyRotation(ZombieEntity zombieEntity, float f, float g, float h) {
+        if (zombieEntity.isConvertingInWater()) {
+            g += (float)(Math.cos(zombieEntity.ticks * 3.25) * Math.PI * 0.25);
+        }
+
+        super.applyRotation(zombieEntity, f, g, h);
+    }
 }
 

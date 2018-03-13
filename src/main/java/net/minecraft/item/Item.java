@@ -748,6 +748,11 @@ public class Item implements ItemLike {
         register(Blocks.BUBBLE_CORAL, CreativeModeTab.DECORATIONS);
         register(Blocks.FIRE_CORAL, CreativeModeTab.DECORATIONS);
         register(Blocks.HORN_CORAL, CreativeModeTab.DECORATIONS);
+        register(Blocks.TUBE_CORAL_FAN, CreativeModeTab.DECORATIONS);
+        register(Blocks.BRAIN_CORAL_FAN, CreativeModeTab.DECORATIONS);
+        register(Blocks.BUBBLE_CORAL_FAN, CreativeModeTab.DECORATIONS);
+        register(Blocks.FIRE_CORAL_FAN, CreativeModeTab.DECORATIONS);
+        register(Blocks.HORN_CORAL_FAN, CreativeModeTab.DECORATIONS);
         register(new DoubleBlockItem(Blocks.IRON_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.WOODEN_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.SPRUCE_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
@@ -990,6 +995,7 @@ public class Item implements ItemLike {
         register("cow_spawn_egg", new SpawnEggItem(EntityType.COW, 4470310, 10592673, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("creeper_spawn_egg", new SpawnEggItem(EntityType.CREEPER, 894731, 0, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("donkey_spawn_egg", new SpawnEggItem(EntityType.DONKEY, 5457209, 8811878, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
+        register("drowned_spawn_egg", new SpawnEggItem(EntityType.DROWNED, 9433559, 7969893, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register(
             "elder_guardian_spawn_egg",
             new SpawnEggItem(EntityType.ELDER_GUARDIAN, 13552826, 7632531, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))

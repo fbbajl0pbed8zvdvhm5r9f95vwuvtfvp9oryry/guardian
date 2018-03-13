@@ -12,6 +12,10 @@ public class ZombieModel extends HumanoidModel {
         this(0.0F, false);
     }
 
+    protected ZombieModel(float f, float g, int i, int j) {
+        super(f, g, i, j);
+    }
+
     public ZombieModel(float f, boolean bl) {
         super(f, 0.0F, 64, bl ? 32 : 64);
     }

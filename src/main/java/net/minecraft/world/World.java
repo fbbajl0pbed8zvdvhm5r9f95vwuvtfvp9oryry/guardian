@@ -320,6 +320,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
         return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
     }
 
+    @Override
     public boolean breakBlock(BlockPos blockPos, boolean bl) {
         BlockState blockState = this.getBlockState(blockPos);
         if (blockState.isAir()) {

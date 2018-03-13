@@ -18,6 +18,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -318,7 +319,7 @@ public class MineshaftPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.bordersOnLiquids(worldAccess, structureBox)) {
                 return false;
             }
@@ -564,7 +565,7 @@ public class MineshaftPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.bordersOnLiquids(worldAccess, structureBox)) {
                 return false;
             }
@@ -857,7 +858,7 @@ public class MineshaftPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.bordersOnLiquids(worldAccess, structureBox)) {
                 return false;
             }
@@ -1017,7 +1018,7 @@ public class MineshaftPieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             if (this.bordersOnLiquids(worldAccess, structureBox)) {
                 return false;
             }

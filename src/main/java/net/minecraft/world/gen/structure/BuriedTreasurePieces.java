@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.HeightMap;
@@ -34,7 +35,7 @@ public class BuriedTreasurePieces {
         }
 
         @Override
-        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox) {
+        public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             int i = worldAccess.getHeight(HeightMap.Type.SOLID, this.bounds.minX, this.bounds.minZ);
             BlockPos.Mutable mutable = new BlockPos.Mutable(this.bounds.minX, i + 1, this.bounds.minZ);
 
