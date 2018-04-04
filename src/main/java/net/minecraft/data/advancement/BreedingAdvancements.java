@@ -8,6 +8,8 @@ import net.minecraft.advancement.RequirementsStrategy;
 import net.minecraft.advancement.criterion.BredAnimalsTrigger;
 import net.minecraft.advancement.criterion.ConsumeItemTrigger;
 import net.minecraft.advancement.criterion.EntityPredicate;
+import net.minecraft.advancement.criterion.FilledBucketTrigger;
+import net.minecraft.advancement.criterion.FishingRodHookedTrigger;
 import net.minecraft.advancement.criterion.ItemDurabilityChangedTrigger;
 import net.minecraft.advancement.criterion.ItemPredicate;
 import net.minecraft.advancement.criterion.NumberPredicate;
@@ -34,6 +36,8 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
         EntityType.LLAMA,
         EntityType.TURTLE
     };
+    private static final Item[] FISH = new Item[]{Items.COD, Items.TROPICAL_FISH, Items.PUFFERFISH, Items.SALMON};
+    private static final Item[] FISH_BUCKETS = new Item[]{Items.COD_BUCKET, Items.TROPICAL_FISH_BUCKET, Items.PUFFERFISH_BUCKET, Items.SALMON_BUCKET};
     private static final Item[] EDIBLE_ITEMS = new Item[]{
         Items.APPLE,
         Items.MUSHROOM_STEW,
@@ -183,6 +187,34 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .rewards(AdvancementRewards.Builder.xp(100))
             .build(consumer, "husbandry/bred_all_animals");
+        Advancement advancement8 = this.addFish(Advancement.Builder.create())
+            .parent(advancement)
+            .strategy(RequirementsStrategy.OR)
+            .info(
+                Items.FISHING_ROD,
+                new TranslatableText("advancements.husbandry.fishy_business.title"),
+                new TranslatableText("advancements.husbandry.fishy_business.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .build(consumer, "husbandry/fishy_business");
+        Advancement advancement9 = this.addFishBucket(Advancement.Builder.create())
+            .parent(advancement8)
+            .strategy(RequirementsStrategy.OR)
+            .info(
+                Items.PUFFERFISH_BUCKET,
+                new TranslatableText("advancements.husbandry.tactical_fishing.title"),
+                new TranslatableText("advancements.husbandry.tactical_fishing.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .build(consumer, "husbandry/tactical_fishing");
     }
 
     private Advancement.Builder addFood(Advancement.Builder builder) {
@@ -197,6 +229,25 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
         for (EntityType entityType : BREEDABLE_ANIMALS) {
             builder.criterion(
                 EntityType.getKey(entityType).getPath(), BredAnimalsTrigger.Instance.bredAnimals(EntityPredicate.Builder.create().type(entityType))
+            );
+        }
+
+        return builder;
+    }
+
+    private Advancement.Builder addFishBucket(Advancement.Builder builder) {
+        for (Item item : FISH_BUCKETS) {
+            builder.criterion(Item.REGISTRY.getKey(item).getPath(), FilledBucketTrigger.Instance.filledBucket(ItemPredicate.Builder.item().of(item).build()));
+        }
+
+        return builder;
+    }
+
+    private Advancement.Builder addFish(Advancement.Builder builder) {
+        for (Item item : FISH) {
+            builder.criterion(
+                Item.REGISTRY.getKey(item).getPath(),
+                FishingRodHookedTrigger.Instance.fishedItem(ItemPredicate.ANY, EntityPredicate.ANY, ItemPredicate.Builder.item().of(item).build())
             );
         }
 

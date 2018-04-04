@@ -911,10 +911,11 @@ public class Block implements ItemLike {
         register("grass", block17);
         register("fern", block18);
         register("dead_bush", block19);
-        Block block20 = new SeaGrassBlock(Block.Properties.of(Material.WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
+        Block block20 = new SeaGrassBlock(Block.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
         register("sea_grass", block20);
         register(
-            "tall_sea_grass", new TallSeaGrassBlock(block20, Block.Properties.of(Material.WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
+            "tall_sea_grass",
+            new TallSeaGrassBlock(block20, Block.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
         );
         register("piston", new PistonBaseBlock(false, Block.Properties.of(Material.PISTON).strength(0.5F)));
         register("piston_head", new PistonHeadBlock(Block.Properties.of(Material.PISTON).strength(0.5F)));

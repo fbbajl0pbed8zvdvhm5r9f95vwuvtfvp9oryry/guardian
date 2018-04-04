@@ -143,18 +143,6 @@ public class LiquidBlock extends Block implements Bucketable {
         return this.liquid.getTickRate(worldAccess);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getLightColor(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
-        int i = blockLightView.getLightColor(blockPos, 0);
-        int j = blockLightView.getLightColor(blockPos.up(), 0);
-        int k = i & 0xFF;
-        int l = j & 0xFF;
-        int m = i >> 16 & 0xFF;
-        int n = j >> 16 & 0xFF;
-        return (k > l ? k : l) | (m > n ? m : n) << 16;
-    }
-
     @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         if (blockState2.getBlock() != blockState.getBlock()) {

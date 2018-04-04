@@ -25,7 +25,7 @@ public class RiptideEnchantment extends Enchantment {
 
     @Override
     public boolean isCompatible(Enchantment enchantment) {
-        return super.isCompatible(enchantment);
+        return super.isCompatible(enchantment) && enchantment != Enchantments.LOYALTY && enchantment != Enchantments.CHANNELING;
     }
 }
 

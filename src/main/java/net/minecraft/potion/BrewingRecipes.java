@@ -170,6 +170,8 @@ public class BrewingRecipes {
         registerPotionRecipe(Potions.STRENGTH, Items.GLOWSTONE_DUST, Potions.STRONG_STRENGTH);
         registerPotionRecipe(Potions.WATER, Items.FERMENTED_SPIDER_EYE, Potions.WEAKNESS);
         registerPotionRecipe(Potions.WEAKNESS, Items.REDSTONE, Potions.LONG_WEAKNESS);
+        registerPotionRecipe(Potions.AWKWARD, Items.PHANTOM_MEMBRANE, Potions.SLOW_FALLING);
+        registerPotionRecipe(Potions.SLOW_FALLING, Items.REDSTONE, Potions.LONG_FLOW_FALLING);
     }
 
     private static void registerBottleRecipe(Item item, Item item2, Item item3) {

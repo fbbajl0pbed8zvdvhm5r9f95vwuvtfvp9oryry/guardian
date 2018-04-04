@@ -86,6 +86,8 @@ public class Potion {
         register("weakness", new Potion(new StatusEffectInstance(StatusEffects.WEAKNESS, 1800)));
         register("long_weakness", new Potion("weakness", new StatusEffectInstance(StatusEffects.WEAKNESS, 4800)));
         register("luck", new Potion("luck", new StatusEffectInstance(StatusEffects.LUCK, 6000)));
+        register("slow_falling", new Potion(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 1800)));
+        register("long_slow_falling", new Potion("slow_falling", new StatusEffectInstance(StatusEffects.SLOW_FALLING, 4800)));
         REGISTRY.validate();
     }
 

@@ -16,6 +16,7 @@ public class CriterionTriggers {
     public static final PlayerHurtEntityTrigger PLAYER_HURT_ENTITY = register(new PlayerHurtEntityTrigger());
     public static final EntityHurtPlayerTrigger ENTITY_HURT_PLAYER = register(new EntityHurtPlayerTrigger());
     public static final EnchantedItemTrigger ENCHANTED_ITEM = register(new EnchantedItemTrigger());
+    public static final FilledBucketTrigger FILLED_BUCKET = register(new FilledBucketTrigger());
     public static final BrewedPotionTrigger BREWED_POTION = register(new BrewedPotionTrigger());
     public static final ConstructBeaconTrigger CONSTRUCT_BEACON = register(new ConstructBeaconTrigger());
     public static final UsedEnderEyeTrigger USED_ENDER_EYE = register(new UsedEnderEyeTrigger());
@@ -35,6 +36,8 @@ public class CriterionTriggers {
     public static final EffectsChangedTrigger EFFECTS_CHANGED = register(new EffectsChangedTrigger());
     public static final UsedTotemTrigger USED_TOTEM = register(new UsedTotemTrigger());
     public static final NetherTravelTrigger NETHER_TRAVEL = register(new NetherTravelTrigger());
+    public static final FishingRodHookedTrigger FISHING_ROD_HOOKED = register(new FishingRodHookedTrigger());
+    public static final ChanneledLightningTrigger CHANNELED_LIGHTNING = register(new ChanneledLightningTrigger());
 
     private static <T extends CriterionTrigger<?>> T register(T criterionTrigger) {
         if (ALL.containsKey(criterionTrigger.getId())) {

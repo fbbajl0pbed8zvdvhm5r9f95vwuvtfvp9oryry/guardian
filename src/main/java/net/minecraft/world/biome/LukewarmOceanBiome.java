@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
-import net.minecraft.unmapped.C_16046960;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.BushConfiguration;
@@ -25,6 +24,7 @@ import net.minecraft.world.gen.feature.decorator.CountWithExtraChanceDecoratorCo
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.NoiseCountDecoratorConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
@@ -249,11 +249,11 @@ public class LukewarmOceanBiome extends Biome {
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(32, 0.3), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(80, 0.3), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.KELP, new C_16046960(32), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.KELP, Configuration.NONE, TOP_SOLID_HEIGHT_MAP_NOISE_BIASED_DECORATOR, new NoiseCountDecoratorConfiguration(80, 80.0))
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,

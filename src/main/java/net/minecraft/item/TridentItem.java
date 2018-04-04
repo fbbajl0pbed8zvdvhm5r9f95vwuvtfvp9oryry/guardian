@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -53,49 +54,54 @@ public class TridentItem extends Item {
             PlayerEntity playerEntity = (PlayerEntity)livingEntity;
             int j = this.getUseDuration(itemStack) - i;
             if (j >= 10) {
-                int k = 0;
-                if (playerEntity.isInWaterOrRain()) {
-                    k = EnchantmentHelper.getRiptideLevel(itemStack);
-                }
+                int k = EnchantmentHelper.getRiptideLevel(itemStack);
+                if (k <= 0 || playerEntity.isInWaterOrRain()) {
+                    if (!world.isClient && k == 0) {
+                        itemStack.takeDamageAndBreak(1, playerEntity);
+                        TridentEntity tridentEntity = new TridentEntity(world, playerEntity, itemStack);
+                        tridentEntity.shoot(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 2.5F + k * 0.5F, 1.0F);
+                        if (playerEntity.abilities.creativeMode) {
+                            tridentEntity.pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
+                        }
 
-                if (!world.isClient) {
-                    itemStack.takeDamageAndBreak(1, playerEntity);
-                    TridentEntity tridentEntity = new TridentEntity(world, playerEntity, itemStack);
-                    tridentEntity.shoot(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 2.5F + k * 0.5F, 1.0F);
-                    if (playerEntity.abilities.creativeMode) {
-                        tridentEntity.pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
+                        world.addEntity(tridentEntity);
                     }
 
-                    world.addEntity(tridentEntity);
-                }
-
-                if (!playerEntity.abilities.creativeMode) {
-                    playerEntity.inventory.removeItem(itemStack);
-                }
-
-                playerEntity.incrementStat(Stats.USED.get(this));
-                SoundEvent soundEvent = SoundEvents.ITEM_TRIDENT_THROW;
-                if (k > 0) {
-                    float f = playerEntity.yaw;
-                    float g = playerEntity.pitch;
-                    float h = -MathHelper.sin(f * (float) (Math.PI / 180.0)) * MathHelper.cos(g * (float) (Math.PI / 180.0));
-                    float l = -MathHelper.sin(g * (float) (Math.PI / 180.0));
-                    float m = MathHelper.cos(f * (float) (Math.PI / 180.0)) * MathHelper.cos(g * (float) (Math.PI / 180.0));
-                    float n = MathHelper.sqrt(h * h + l * l + m * m);
-                    h *= k / n;
-                    l *= k / n;
-                    m *= k / n;
-                    playerEntity.addVelocity(h, l, m);
-                    if (k >= 3) {
-                        soundEvent = SoundEvents.ITEM_TRIDENT_RIPTIDE_3;
-                    } else if (k == 2) {
-                        soundEvent = SoundEvents.ITEM_TRIDENT_RIPTIDE_2;
-                    } else {
-                        soundEvent = SoundEvents.ITEM_TRIDENT_RIPTIDE_1;
+                    if (!playerEntity.abilities.creativeMode) {
+                        playerEntity.inventory.removeItem(itemStack);
                     }
-                }
 
-                world.playSound(null, playerEntity.x, playerEntity.y, playerEntity.z, soundEvent, SoundCategory.PLAYERS, 1.0F, 1.0F);
+                    playerEntity.incrementStat(Stats.USED.get(this));
+                    SoundEvent soundEvent = SoundEvents.ITEM_TRIDENT_THROW;
+                    if (k > 0) {
+                        float f = playerEntity.yaw;
+                        float g = playerEntity.pitch;
+                        float h = -MathHelper.sin(f * (float) (Math.PI / 180.0)) * MathHelper.cos(g * (float) (Math.PI / 180.0));
+                        float l = -MathHelper.sin(g * (float) (Math.PI / 180.0));
+                        float m = MathHelper.cos(f * (float) (Math.PI / 180.0)) * MathHelper.cos(g * (float) (Math.PI / 180.0));
+                        float n = MathHelper.sqrt(h * h + l * l + m * m);
+                        float o = 3.0F * ((1.0F + k) / 4.0F);
+                        h *= o / n;
+                        l *= o / n;
+                        m *= o / n;
+                        playerEntity.addVelocity(h, l, m);
+                        if (k >= 3) {
+                            soundEvent = SoundEvents.ITEM_TRIDENT_RIPTIDE_3;
+                        } else if (k == 2) {
+                            soundEvent = SoundEvents.ITEM_TRIDENT_RIPTIDE_2;
+                        } else {
+                            soundEvent = SoundEvents.ITEM_TRIDENT_RIPTIDE_1;
+                        }
+
+                        playerEntity.m_19218047(20);
+                        if (playerEntity.onGround) {
+                            float p = 1.1999999F;
+                            playerEntity.move(MoverType.SELF, 0.0, 1.1999999F, 0.0);
+                        }
+                    }
+
+                    world.playSound(null, playerEntity.x, playerEntity.y, playerEntity.z, soundEvent, SoundCategory.PLAYERS, 1.0F, 1.0F);
+                }
             }
         }
     }
@@ -104,6 +110,10 @@ public class TridentItem extends Item {
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
+            return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+        }
+
+        if (EnchantmentHelper.getRiptideLevel(itemStack) > 0 && !playerEntity.isInWaterOrRain()) {
             return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
 

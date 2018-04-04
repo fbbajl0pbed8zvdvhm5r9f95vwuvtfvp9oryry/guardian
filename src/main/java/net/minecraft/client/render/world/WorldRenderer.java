@@ -143,6 +143,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     private int f_17236356 = Integer.MIN_VALUE;
     private int f_22044643 = Integer.MIN_VALUE;
     private Vec3d f_78495917 = Vec3d.ZERO;
+    private int f_73436308 = -1;
     private ChunkRenderDispatcher chunkRenderDispatcher;
     private RenderChunkList chunkList;
     private int lastViewDistance = -1;
@@ -446,6 +447,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             }
 
             this.viewChanged = true;
+            this.f_58898825 = true;
             LeavesBlock.setCulling(this.minecraft.options.fancyGraphics);
             this.lastViewDistance = this.minecraft.options.viewDistance;
             boolean bl = this.useVbo;
@@ -749,7 +751,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         if (!bl2 && this.viewChanged) {
             this.viewChanged = false;
             this.compiledChunks = Lists.newArrayList();
-            this.f_58898825 = true;
             Queue<WorldRenderer.RenderChunkInfo> queue = Queues.newArrayDeque();
             Entity.setViewDistanceScaling(MathHelper.clamp(this.minecraft.options.viewDistance / 8.0, 1.0, 2.5));
             boolean bl3 = this.minecraft.smartCull;
@@ -1225,11 +1226,16 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             int r = (int)Math.floor(l);
             int s = (int)Math.floor(m / 4.0);
             int t = (int)Math.floor(n);
-            if (r != this.f_45415337 || s != this.f_17236356 || t != this.f_22044643 || this.f_78495917.squaredDistanceTo(vec3d) > 2.0E-4) {
+            if (r != this.f_45415337
+                || s != this.f_17236356
+                || t != this.f_22044643
+                || this.minecraft.options.getCloudRenderMode() != this.f_73436308
+                || this.f_78495917.squaredDistanceTo(vec3d) > 2.0E-4) {
                 this.f_45415337 = r;
                 this.f_17236356 = s;
                 this.f_22044643 = t;
                 this.f_78495917 = vec3d;
+                this.f_73436308 = this.minecraft.options.getCloudRenderMode();
                 this.f_58898825 = true;
             }
 
@@ -1284,7 +1290,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 GlStateManager.texCoordPointer(2, 5126, 28, 12);
                 GlStateManager.colorPointer(4, 5121, 28, 20);
                 GlStateManager.normalPointer(5120, 28, 24);
-                int u = this.minecraft.options.getCloudRenderMode() == 2 ? 0 : 1;
+                int u = this.f_73436308 == 2 ? 0 : 1;
 
                 for (int v = u; v < 2; v++) {
                     if (v == 0) {
@@ -1303,7 +1309,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 GlStateManager.disableClientState(32885);
                 GLX.bindBuffer(GLX.GL_ARRAY_BUFFER, 0);
             } else if (this.f_45646533 >= 0) {
-                int w = this.minecraft.options.getCloudRenderMode() == 2 ? 0 : 1;
+                int w = this.f_73436308 == 2 ? 0 : 1;
 
                 for (int x = w; x < 2; x++) {
                     if (x == 0) {
@@ -1346,7 +1352,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
         float y = p * 0.8F;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
         float z = (float)Math.floor(e / 4.0) * 4.0F;
-        if (this.minecraft.options.getCloudRenderMode() != 2) {
+        if (this.f_73436308 != 2) {
             int ab = 1;
             int bb = 32;
 
@@ -2422,6 +2428,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
 
     public void onViewChanged() {
         this.viewChanged = true;
+        this.f_58898825 = true;
     }
 
     public void updateGlobalBlockEntities(Collection<BlockEntity> collection, Collection<BlockEntity> collection2) {

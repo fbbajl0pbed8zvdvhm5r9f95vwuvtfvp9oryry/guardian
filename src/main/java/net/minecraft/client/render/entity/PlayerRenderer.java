@@ -9,6 +9,7 @@ import net.minecraft.client.render.entity.layer.Deadmou5Layer;
 import net.minecraft.client.render.entity.layer.ElytraLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.entity.layer.ParrotOnShoulderLayer;
+import net.minecraft.client.render.entity.layer.SpinAttackLayer;
 import net.minecraft.client.render.entity.layer.StuckArrowLayer;
 import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.PlayerModelPart;
@@ -41,6 +42,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         this.addLayer(new WornSkullLayer(this.getModel().head));
         this.addLayer(new ElytraLayer(this));
         this.addLayer(new ParrotOnShoulderLayer(entityRenderDispatcher));
+        this.addLayer(new SpinAttackLayer(this));
     }
 
     public PlayerModel getModel() {
@@ -195,7 +197,10 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             super.applyRotation(clientPlayerEntity, f, g, h);
             float i = clientPlayerEntity.getFlyingTicks() + h;
             float j = MathHelper.clamp(i * i / 100.0F, 0.0F, 1.0F);
-            GlStateManager.rotatef(j * (-90.0F - clientPlayerEntity.pitch), 1.0F, 0.0F, 0.0F);
+            if (!clientPlayerEntity.isDoingSpinAttack()) {
+                GlStateManager.rotatef(j * (-90.0F - clientPlayerEntity.pitch), 1.0F, 0.0F, 0.0F);
+            }
+
             Vec3d vec3d = clientPlayerEntity.getRotationVec(h);
             double d = clientPlayerEntity.velocityX * clientPlayerEntity.velocityX + clientPlayerEntity.velocityZ * clientPlayerEntity.velocityZ;
             double e = vec3d.x * vec3d.x + vec3d.z * vec3d.z;

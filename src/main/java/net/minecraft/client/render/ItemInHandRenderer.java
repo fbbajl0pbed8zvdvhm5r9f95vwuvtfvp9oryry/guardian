@@ -384,12 +384,18 @@ public class ItemInHandRenderer {
                         GlStateManager.scalef(1.0F, 1.0F, 1.0F + q * 0.2F);
                         GlStateManager.rotatef(j * 45.0F, 0.0F, -1.0F, 0.0F);
                 }
+            } else if (clientPlayerEntity.isDoingSpinAttack()) {
+                this.setupArmState(arm, i);
+                int u = bl2 ? 1 : -1;
+                GlStateManager.translatef(u * -0.4F, 0.8F, 0.3F);
+                GlStateManager.rotatef(u * 65.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(u * -85.0F, 0.0F, 0.0F, 1.0F);
             } else {
-                float u = -0.4F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
-                float v = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) (Math.PI * 2));
-                float w = -0.2F * MathHelper.sin(h * (float) Math.PI);
-                int x = bl2 ? 1 : -1;
-                GlStateManager.translatef(x * u, v, w);
+                float v = -0.4F * MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
+                float w = 0.2F * MathHelper.sin(MathHelper.sqrt(h) * (float) (Math.PI * 2));
+                float x = -0.2F * MathHelper.sin(h * (float) Math.PI);
+                int y = bl2 ? 1 : -1;
+                GlStateManager.translatef(y * v, w, x);
                 this.setupArmState(arm, i);
                 this.applyFirstPersonTransform(arm, h);
             }

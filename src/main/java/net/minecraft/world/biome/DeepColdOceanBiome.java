@@ -24,6 +24,7 @@ import net.minecraft.world.gen.feature.decorator.CountWithExtraChanceDecoratorCo
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.NoiseCountDecoratorConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
@@ -251,6 +252,10 @@ public class DeepColdOceanBiome extends Biome {
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(40, 0.8), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.VEGETAL_DECORATION,
+            configureFeature(Feature.KELP, Configuration.NONE, TOP_SOLID_HEIGHT_MAP_NOISE_BIASED_DECORATOR, new NoiseCountDecoratorConfiguration(120, 80.0))
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,

@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.water;
 
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EntityType;
@@ -24,6 +25,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -210,6 +212,10 @@ public abstract class FishEntity extends PathFinderMobEntity implements Spawnabl
             itemStack.decrease(1);
             ItemStack itemStack2 = this.getBucketItem();
             this.m_67796538(itemStack2);
+            if (!this.world.isClient) {
+                CriterionTriggers.FILLED_BUCKET.run((ServerPlayerEntity)playerEntity, itemStack2);
+            }
+
             if (itemStack.isEmpty()) {
                 playerEntity.setItemInHand(interactionHand, itemStack2);
             } else if (!playerEntity.inventory.addItem(itemStack2)) {

@@ -313,6 +313,7 @@ public class Items {
     public static final Item SCUTE;
     public static final Item DEBUG_STICK;
     public static final Item TRIDENT;
+    public static final Item PHANTOM_MEMBRANE;
 
     private static Item getOrThrow(String string) {
         Item item = Item.REGISTRY.get(new Identifier(string));
@@ -637,6 +638,7 @@ public class Items {
         SCUTE = getOrThrow("scute");
         DEBUG_STICK = getOrThrow("debug_stick");
         TRIDENT = getOrThrow("trident");
+        PHANTOM_MEMBRANE = getOrThrow("phantom_membrane");
     }
 }
 

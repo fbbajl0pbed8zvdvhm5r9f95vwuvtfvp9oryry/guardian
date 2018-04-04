@@ -54,7 +54,12 @@ public class BucketItem extends Item {
                     if (fluid2 != Fluids.LAVA) {
                         playerEntity.incrementStat(Stats.USED.get(this));
                         playerEntity.playSound(SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
-                        return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, fluid2.asItem()));
+                        ItemStack itemStack2 = this.fill(itemStack, playerEntity, fluid2.asItem());
+                        if (!world.isClient) {
+                            CriterionTriggers.FILLED_BUCKET.run((ServerPlayerEntity)playerEntity, new ItemStack(fluid2.asItem()));
+                        }
+
+                        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack2);
                     }
                 }
 

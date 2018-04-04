@@ -111,11 +111,10 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
         float l,
         boolean bl
     ) {
-        boolean bl2 = entityType == EntityType.PARROT;
         if (uUID == null || !uUID.equals(nbtCompound.getUuid("UUID"))) {
             uUID = nbtCompound.getUuid("UUID");
             entityType = EntityType.getType(nbtCompound.getString("id"));
-            if (bl2) {
+            if (entityType == EntityType.PARROT) {
                 livingEntityRenderer = new ParrotRenderer(this.dispatcher);
                 model = new ParrotModel();
                 identifier = ParrotRenderer.PARROT_LOCATIONS[nbtCompound.getInt("Variant")];
@@ -127,7 +126,7 @@ public class ParrotOnShoulderLayer implements EntityRenderLayer<PlayerEntity> {
         float m = playerEntity.isSneaking() ? -1.3F : -1.5F;
         float n = bl ? 0.4F : -0.4F;
         GlStateManager.translatef(n, m, 0.0F);
-        if (bl2) {
+        if (entityType == EntityType.PARROT) {
             i = 0.0F;
         }
 

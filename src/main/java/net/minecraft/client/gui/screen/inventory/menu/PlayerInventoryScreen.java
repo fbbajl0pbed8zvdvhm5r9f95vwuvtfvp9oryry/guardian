@@ -62,7 +62,7 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
                 this.drawTexture(i, j, 0, 166, 140, 32);
                 if (statusEffect.hasIcon()) {
                     int m = statusEffect.getIconIndex();
-                    this.drawTexture(i + 6, j + 7, m % 8 * 18, 198 + m / 8 * 18, 18, 18);
+                    this.drawTexture(i + 6, j + 7, m % 12 * 18, 198 + m / 12 * 18, 18, 18);
                 }
 
                 String string = I18n.translate(statusEffect.getTranslationKey());

@@ -1242,6 +1242,7 @@ public class Item implements ItemLike {
         register("music_disc_11", new MusicDiscItem(11, SoundEvents.RECORD_11, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register("music_disc_wait", new MusicDiscItem(12, SoundEvents.RECORD_WAIT, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register("trident", new TridentItem(new Item.Properties().maxDamageUnstackable(250).creativeModeTab(CreativeModeTab.COMBAT)));
+        register("phantom_membrane", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
     }
 
     private static void register(Block block) {
