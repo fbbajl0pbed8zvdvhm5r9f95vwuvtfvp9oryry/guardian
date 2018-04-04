@@ -164,6 +164,7 @@ public abstract class LivingEntity extends Entity {
     private BlockPos pos;
     private DamageSource lastDamageSource;
     private long lastDamagedTime;
+    protected int f_6348897;
 
     protected LivingEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
@@ -1445,6 +1446,12 @@ public abstract class LivingEntity extends Entity {
 
     public void moveRelative(float f, float g, float h) {
         if (this.isLocallyControlled() || this.isLogicalSideForUpdatingMovement()) {
+            double d = 0.08;
+            if (this.velocityY <= 0.0 && this.hasStatusEffect(StatusEffects.SLOW_FALLING)) {
+                d = 0.01;
+                this.fallDistance = 0.0F;
+            }
+
             if (!this.isInWater() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
                 if (!this.isInLava() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
                     if (this.isFallFlying()) {
@@ -1453,30 +1460,30 @@ public abstract class LivingEntity extends Entity {
                         }
 
                         Vec3d vec3d = this.getLookVector();
-                        float l = this.pitch * (float) (Math.PI / 180.0);
-                        double m = Math.sqrt(vec3d.x * vec3d.x + vec3d.z * vec3d.z);
-                        double n = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                        double o = vec3d.length();
-                        float p = MathHelper.cos(l);
-                        p = (float)(p * (p * Math.min(1.0, o / 0.4)));
-                        this.velocityY += -0.08 + p * 0.06;
-                        if (this.velocityY < 0.0 && m > 0.0) {
-                            double q = this.velocityY * -0.1 * p;
-                            this.velocityY += q;
-                            this.velocityX = this.velocityX + vec3d.x * q / m;
-                            this.velocityZ = this.velocityZ + vec3d.z * q / m;
+                        float m = this.pitch * (float) (Math.PI / 180.0);
+                        double n = Math.sqrt(vec3d.x * vec3d.x + vec3d.z * vec3d.z);
+                        double o = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                        double p = vec3d.length();
+                        float q = MathHelper.cos(m);
+                        q = (float)(q * (q * Math.min(1.0, p / 0.4)));
+                        this.velocityY += d * (-1.0 + q * 0.75);
+                        if (this.velocityY < 0.0 && n > 0.0) {
+                            double r = this.velocityY * -0.1 * q;
+                            this.velocityY += r;
+                            this.velocityX = this.velocityX + vec3d.x * r / n;
+                            this.velocityZ = this.velocityZ + vec3d.z * r / n;
                         }
 
-                        if (l < 0.0F) {
-                            double r = n * -MathHelper.sin(l) * 0.04;
-                            this.velocityY += r * 3.2;
-                            this.velocityX = this.velocityX - vec3d.x * r / m;
-                            this.velocityZ = this.velocityZ - vec3d.z * r / m;
+                        if (m < 0.0F) {
+                            double s = o * -MathHelper.sin(m) * 0.04;
+                            this.velocityY += s * 3.2;
+                            this.velocityX = this.velocityX - vec3d.x * s / n;
+                            this.velocityZ = this.velocityZ - vec3d.z * s / n;
                         }
 
-                        if (m > 0.0) {
-                            this.velocityX = this.velocityX + (vec3d.x / m * n - this.velocityX) * 0.1;
-                            this.velocityZ = this.velocityZ + (vec3d.z / m * n - this.velocityZ) * 0.1;
+                        if (n > 0.0) {
+                            this.velocityX = this.velocityX + (vec3d.x / n * o - this.velocityX) * 0.1;
+                            this.velocityZ = this.velocityZ + (vec3d.z / n * o - this.velocityZ) * 0.1;
                         }
 
                         this.velocityX *= 0.99F;
@@ -1484,12 +1491,12 @@ public abstract class LivingEntity extends Entity {
                         this.velocityZ *= 0.99F;
                         this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
                         if (this.collidingHorizontally && !this.world.isClient) {
-                            double s = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                            double t = n - s;
-                            float u = (float)(t * 10.0 - 3.0);
-                            if (u > 0.0F) {
-                                this.playSound(this.getFallSound((int)u), 1.0F, 1.0F);
-                                this.takeDamage(DamageSource.FLY_INTO_WALL, u);
+                            double t = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                            double u = o - t;
+                            float v = (float)(u * 10.0 - 3.0);
+                            if (v > 0.0F) {
+                                this.playSound(this.getFallSound((int)v), 1.0F, 1.0F);
+                                this.takeDamage(DamageSource.FLY_INTO_WALL, v);
                             }
                         }
 
@@ -1497,28 +1504,28 @@ public abstract class LivingEntity extends Entity {
                             this.setFlag(7, false);
                         }
                     } else {
-                        float v = 0.91F;
+                        float w = 0.91F;
                         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this.x, this.getShape().minY - 1.0, this.z);
                         if (this.onGround) {
-                            v = this.world.getBlockState(pooledMutable).getBlock().slipperiness * 0.91F;
+                            w = this.world.getBlockState(pooledMutable).getBlock().slipperiness * 0.91F;
                         }
 
-                        float w = 0.16277137F / (v * v * v);
-                        float x;
+                        float x = 0.16277137F / (w * w * w);
+                        float y;
                         if (this.onGround) {
-                            x = this.getSpeed() * w;
+                            y = this.getSpeed() * x;
                         } else {
-                            x = this.flyingSpeed;
+                            y = this.flyingSpeed;
                         }
 
-                        this.updateVelocity(f, g, h, x);
-                        v = 0.91F;
+                        this.updateVelocity(f, g, h, y);
+                        w = 0.91F;
                         if (this.onGround) {
-                            v = this.world.getBlockState(pooledMutable.set(this.x, this.getShape().minY - 1.0, this.z)).getBlock().slipperiness * 0.91F;
+                            w = this.world.getBlockState(pooledMutable.set(this.x, this.getShape().minY - 1.0, this.z)).getBlock().slipperiness * 0.91F;
                         }
 
                         if (this.isClimbing()) {
-                            float z = 0.15F;
+                            float ab = 0.15F;
                             this.velocityX = MathHelper.clamp(this.velocityX, -0.15F, 0.15F);
                             this.velocityZ = MathHelper.clamp(this.velocityZ, -0.15F, 0.15F);
                             this.fallDistance = 0.0F;
@@ -1544,7 +1551,7 @@ public abstract class LivingEntity extends Entity {
                             pooledMutable.set(this.x, 0.0, this.z);
                             if (!this.world.isClient || this.world.isChunkLoaded(pooledMutable) && this.world.getChunk(pooledMutable).isLoaded()) {
                                 if (!this.isNoGravity()) {
-                                    this.velocityY -= 0.08;
+                                    this.velocityY -= d;
                                 }
                             } else if (this.y > 0.0) {
                                 this.velocityY = -0.1;
@@ -1554,27 +1561,27 @@ public abstract class LivingEntity extends Entity {
                         }
 
                         this.velocityY *= 0.98F;
-                        this.velocityX *= v;
-                        this.velocityZ *= v;
+                        this.velocityX *= w;
+                        this.velocityZ *= w;
                         pooledMutable.release();
                     }
                 } else {
-                    double e = this.y;
+                    double l = this.y;
                     this.updateVelocity(f, g, h, 0.02F);
                     this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
                     this.velocityX *= 0.5;
                     this.velocityY *= 0.5;
                     this.velocityZ *= 0.5;
                     if (!this.isNoGravity()) {
-                        this.velocityY -= 0.02;
+                        this.velocityY -= d / 4.0;
                     }
 
-                    if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + e, this.velocityZ)) {
+                    if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + l, this.velocityZ)) {
                         this.velocityY = 0.3F;
                     }
                 }
             } else {
-                double d = this.y;
+                double e = this.y;
                 float i = this.isSprinting() ? 0.9F : this.getBaseMovementSpeedMultiplier();
                 float j = 0.02F;
                 float k = EnchantmentHelper.getDepthStriderLevel(this);
@@ -1597,25 +1604,25 @@ public abstract class LivingEntity extends Entity {
                 this.velocityY *= 0.8F;
                 this.velocityZ *= i;
                 if (!this.isNoGravity() && !this.isSprinting()) {
-                    this.velocityY -= 0.005;
+                    this.velocityY -= d / 16.0;
                 }
 
-                if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + d, this.velocityZ)) {
+                if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + e, this.velocityZ)) {
                     this.velocityY = 0.3F;
                 }
             }
         }
 
         this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
-        double ab = this.x - this.lastX;
-        double bb = this.z - this.lastZ;
-        double cb = this instanceof FlyingAnimal ? this.y - this.lastY : 0.0;
-        float db = MathHelper.sqrt(ab * ab + cb * cb + bb * bb) * 4.0F;
-        if (db > 1.0F) {
-            db = 1.0F;
+        double bb = this.x - this.lastX;
+        double cb = this.z - this.lastZ;
+        double db = this instanceof FlyingAnimal ? this.y - this.lastY : 0.0;
+        float eb = MathHelper.sqrt(bb * bb + db * db + cb * cb) * 4.0F;
+        if (eb > 1.0F) {
+            eb = 1.0F;
         }
 
-        this.walkAnimationSpeed = this.walkAnimationSpeed + (db - this.walkAnimationSpeed) * 0.4F;
+        this.walkAnimationSpeed = this.walkAnimationSpeed + (eb - this.walkAnimationSpeed) * 0.4F;
         this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
     }
 
@@ -1865,9 +1872,15 @@ public abstract class LivingEntity extends Entity {
         this.forwardSpeed *= 0.98F;
         this.rotationSpeed *= 0.9F;
         this.flyingTick();
+        Box box = this.getShape();
         this.moveRelative(this.sidewaysSpeed, this.verticalSpeed, this.forwardSpeed);
         this.world.profiler.pop();
         this.world.profiler.push("push");
+        if (this.f_6348897 > 0) {
+            this.f_6348897--;
+            this.m_3438622(box, this.getShape());
+        }
+
         this.pushAwayCollidingEntities();
         this.world.profiler.pop();
     }
@@ -1921,8 +1934,46 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    protected void m_3438622(Box box, Box box2) {
+        Box box3 = box.union(box2);
+        List<Entity> list = this.world.getEntities(this, box3);
+        if (!list.isEmpty()) {
+            for (int i = 0; i < list.size(); i++) {
+                Entity entity = list.get(i);
+                if (entity instanceof LivingEntity) {
+                    this.m_8727449((LivingEntity)entity);
+                    this.f_6348897 = 0;
+                    this.velocityX *= -0.2;
+                    this.velocityY *= -0.2;
+                    this.velocityZ *= -0.2;
+                    break;
+                }
+            }
+        } else if (this.collidingHorizontally) {
+            this.f_6348897 = 0;
+        }
+
+        if (!this.world.isClient && this.f_6348897 <= 0) {
+            this.m_1711726(4, false);
+        }
+    }
+
     protected void pushAway(Entity entity) {
         entity.push(this);
+    }
+
+    protected void m_8727449(LivingEntity livingEntity) {
+    }
+
+    public void m_4914350(int i) {
+        this.f_6348897 = i;
+        if (!this.world.isClient) {
+            this.m_1711726(4, true);
+        }
+    }
+
+    public boolean isDoingSpinAttack() {
+        return (this.syncedData.get(SHARED_FLAGS) & 4) != 0;
     }
 
     @Override
@@ -2075,18 +2126,25 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    protected void m_1711726(int i, boolean bl) {
+        int j = this.syncedData.get(SHARED_FLAGS);
+        if (bl) {
+            j |= i;
+        } else {
+            j &= ~i;
+        }
+
+        this.syncedData.set(SHARED_FLAGS, (byte)j);
+    }
+
     public void setHandInUse(InteractionHand interactionHand) {
         ItemStack itemStack = this.getItemInHand(interactionHand);
         if (!itemStack.isEmpty() && !this.isUsingItem()) {
             this.itemInUse = itemStack;
             this.itemInUseDuration = itemStack.getUseDuration();
             if (!this.world.isClient) {
-                int i = 1;
-                if (interactionHand == InteractionHand.OFF_HAND) {
-                    i |= 2;
-                }
-
-                this.syncedData.set(SHARED_FLAGS, (byte)i);
+                this.m_1711726(1, true);
+                this.m_1711726(2, interactionHand == InteractionHand.OFF_HAND);
             }
         }
     }
@@ -2174,7 +2232,7 @@ public abstract class LivingEntity extends Entity {
 
     public void clearItemInUse() {
         if (!this.world.isClient) {
-            this.syncedData.set(SHARED_FLAGS, (byte)0);
+            this.m_1711726(1, false);
         }
 
         this.itemInUse = ItemStack.EMPTY;
@@ -2192,6 +2250,11 @@ public abstract class LivingEntity extends Entity {
 
     public boolean isFallFlying() {
         return this.getFlag(7);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getFlyingTicks() {
+        return this.flyingTicks;
     }
 
     public boolean tryTeleport(double d, double e, double f) {
@@ -2250,11 +2313,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getFlyingTicks() {
-        return this.flyingTicks;
     }
 
     public boolean isAffectedBySplashPotions() {

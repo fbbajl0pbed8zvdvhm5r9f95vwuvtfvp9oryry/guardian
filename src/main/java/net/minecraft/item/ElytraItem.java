@@ -33,7 +33,7 @@ public class ElytraItem extends Item {
 
     @Override
     public boolean isRepairable(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack2.getItem() == Items.LEATHER;
+        return itemStack2.getItem() == Items.PHANTOM_MEMBRANE;
     }
 
     @Override

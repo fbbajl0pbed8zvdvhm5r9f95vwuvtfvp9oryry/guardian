@@ -14,6 +14,7 @@ import net.minecraft.world.gen.feature.LakeConfiguration;
 import net.minecraft.world.gen.feature.LiquidFallConfiguration;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 import net.minecraft.world.gen.feature.RandomSelectorConfiguration;
+import net.minecraft.world.gen.feature.SeaGrassConfiguration;
 import net.minecraft.world.gen.feature.VeinConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.CountDecoratorConfiguration;
@@ -237,6 +238,10 @@ public final class RiverBiome extends Biome {
                 COUNT_VERY_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(20, 8, 16, 256)
             )
+        );
+        this.addFeature(
+            GenerationStep.Decoration.VEGETAL_DECORATION,
+            configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(48, 0.4), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,

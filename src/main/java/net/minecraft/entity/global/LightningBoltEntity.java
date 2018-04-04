@@ -1,11 +1,14 @@
 package net.minecraft.entity.global;
 
 import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -18,6 +21,8 @@ public class LightningBoltEntity extends GlobalEntity {
     public long seed;
     private int fireAttempts;
     private final boolean trap;
+    @Nullable
+    private ServerPlayerEntity channeller;
 
     public LightningBoltEntity(World world, double d, double e, double f, boolean bl) {
         super(EntityType.LIGHTNING_BOLT, world);
@@ -35,6 +40,10 @@ public class LightningBoltEntity extends GlobalEntity {
     @Override
     public SoundCategory getSoundCategory() {
         return SoundCategory.WEATHER;
+    }
+
+    public void setChanneller(@Nullable ServerPlayerEntity serverPlayerEntity) {
+        this.channeller = serverPlayerEntity;
     }
 
     @Override
@@ -74,6 +83,10 @@ public class LightningBoltEntity extends GlobalEntity {
                 for (int i = 0; i < list.size(); i++) {
                     Entity entity = list.get(i);
                     entity.struckByLightning(this);
+                }
+
+                if (this.channeller != null) {
+                    CriterionTriggers.CHANNELED_LIGHTNING.run(this.channeller, list);
                 }
             }
         }

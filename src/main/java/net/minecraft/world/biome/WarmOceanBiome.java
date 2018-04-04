@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
-import net.minecraft.unmapped.C_7079881;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.BushConfiguration;
@@ -263,11 +262,7 @@ public class WarmOceanBiome extends Biome {
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(32, 0.3), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
-            GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.KELP, new C_7079881(32), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(80, 0.3), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,

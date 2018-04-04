@@ -57,7 +57,7 @@ public class KelpPlantBlock extends Block {
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockState blockState2 = worldView.getBlockState(blockPos.down());
         Block block = blockState2.getBlock();
-        return block == this || blockState2.getMaterial().isSolid();
+        return (block == this || blockState2.getMaterial().isSolid()) && block != Blocks.MAGMA;
     }
 
     @Override

@@ -1,6 +1,7 @@
 package net.minecraft.advancement.criterion;
 
 import com.google.common.base.Joiner;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
@@ -15,6 +16,7 @@ import net.minecraft.util.JsonUtils;
 
 public class EntityPredicate {
     public static final EntityPredicate ANY = EntityPredicate.Builder.create().build();
+    public static final EntityPredicate[] ANY_ARRAY = new EntityPredicate[0];
     private static final Joiner f_3614638 = Joiner.on(", ");
     private final EntityType<?> id;
     private final DistancePredicate distance;
@@ -89,6 +91,21 @@ public class EntityPredicate {
         }
     }
 
+    public static EntityPredicate[] fromJsonArray(@Nullable JsonElement jsonElement) {
+        if (jsonElement != null && !jsonElement.isJsonNull()) {
+            JsonArray jsonArray = JsonUtils.asJsonArray(jsonElement, "entities");
+            EntityPredicate[] entityPredicates = new EntityPredicate[jsonArray.size()];
+
+            for (int i = 0; i < jsonArray.size(); i++) {
+                entityPredicates[i] = fromJson(jsonArray.get(i));
+            }
+
+            return entityPredicates;
+        } else {
+            return ANY_ARRAY;
+        }
+    }
+
     public JsonElement toJson() {
         if (this == ANY) {
             return JsonNull.INSTANCE;
@@ -104,6 +121,23 @@ public class EntityPredicate {
         jsonObject.add("effects", this.effects.toJson());
         jsonObject.add("nbt", this.nbt.toJson());
         return jsonObject;
+    }
+
+    public static JsonElement toJsonArray(EntityPredicate[] entityPredicates) {
+        if (entityPredicates == ANY_ARRAY) {
+            return JsonNull.INSTANCE;
+        }
+
+        JsonArray jsonArray = new JsonArray();
+
+        for (int i = 0; i < entityPredicates.length; i++) {
+            JsonElement jsonElement = entityPredicates[i].toJson();
+            if (!jsonElement.isJsonNull()) {
+                jsonArray.add(jsonElement);
+            }
+        }
+
+        return jsonArray;
     }
 
     public static class Builder {

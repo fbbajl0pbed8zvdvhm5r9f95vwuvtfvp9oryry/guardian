@@ -441,8 +441,8 @@ public class GameGui extends GuiElement {
                     }
 
                     GlStateManager.color4f(1.0F, 1.0F, 1.0F, f);
-                    int o = m % 8;
-                    int p = m / 8;
+                    int o = m % 12;
+                    int p = m / 12;
                     this.drawTexture(k + 3, l + 3, o * 18, 198 + p * 18, 18, 18);
                 }
             }

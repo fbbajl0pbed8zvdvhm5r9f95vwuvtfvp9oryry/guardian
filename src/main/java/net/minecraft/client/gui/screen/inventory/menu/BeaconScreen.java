@@ -242,7 +242,7 @@ public class BeaconScreen extends InventoryMenuScreen {
         private final int effectStrength;
 
         public EffectButtonWidget(int i, int j, int k, StatusEffect statusEffect, int l) {
-            super(i, j, k, InventoryMenuScreen.MENU_LOCATION, statusEffect.getIconIndex() % 8 * 18, 198 + statusEffect.getIconIndex() / 8 * 18);
+            super(i, j, k, InventoryMenuScreen.MENU_LOCATION, statusEffect.getIconIndex() % 12 * 18, 198 + statusEffect.getIconIndex() / 12 * 18);
             this.effectId = statusEffect;
             this.effectStrength = l;
         }

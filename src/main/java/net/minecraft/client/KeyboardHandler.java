@@ -17,6 +17,7 @@ import net.minecraft.text.Style;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
@@ -24,6 +25,8 @@ public class KeyboardHandler {
     private final Minecraft minecraft;
     private boolean sendRepeatsToGui;
     private long debugCrashKeyTime = -1L;
+    private long debugCrashKeyReportedTime = -1L;
+    private long debugCrashKeyReportedCount = -1L;
     private boolean handledDebugKey;
 
     public KeyboardHandler(Minecraft minecraft) {
@@ -42,7 +45,23 @@ public class KeyboardHandler {
             );
     }
 
+    private void sendDebugWarning(String string, Object... objects) {
+        this.minecraft
+            .gui
+            .getChat()
+            .addMessage(
+                new LiteralText("")
+                    .append(new TranslatableText("debug.prefix").setStyle(new Style().setColor(Formatting.RED).setBold(true)))
+                    .append(" ")
+                    .append(new TranslatableText(string, objects))
+            );
+    }
+
     private boolean handleDebugKeys(int i) {
+        if (Minecraft.getTime() - this.debugCrashKeyTime > 100L) {
+            return true;
+        }
+
         if (i == 65) {
             this.minecraft.worldRenderer.reload();
             this.sendDebugInfo("debug.reload_chunks.message");
@@ -121,7 +140,7 @@ public class KeyboardHandler {
                 this.setClipboard(
                     String.format(
                         Locale.ROOT,
-                        "/tp @p %.2f %.2f %.2f %.2f %.2f",
+                        "/tp @s %.2f %.2f %.2f %.2f %.2f",
                         this.minecraft.player.x,
                         this.minecraft.player.y,
                         this.minecraft.player.z,
@@ -139,16 +158,14 @@ public class KeyboardHandler {
     public void keyPress(long l, int i, int j, int k, int m) {
         if (l == this.minecraft.window.getWindow()) {
             if (this.debugCrashKeyTime > 0L) {
-                if (Minecraft.getTime() - this.debugCrashKeyTime >= 6000L) {
-                    throw new CrashException(new CrashReport("Manually triggered debug crash", new Throwable()));
-                }
-
                 if (!InputConstants.getKey(67) || !InputConstants.getKey(292)) {
                     this.debugCrashKeyTime = -1L;
                 }
             } else if (InputConstants.getKey(67) && InputConstants.getKey(292)) {
                 this.handledDebugKey = true;
                 this.debugCrashKeyTime = Minecraft.getTime();
+                this.debugCrashKeyReportedTime = Minecraft.getTime();
+                this.debugCrashKeyReportedCount = 0L;
             }
 
             GuiEventListener guiEventListener = this.minecraft.screen;
@@ -290,6 +307,28 @@ public class KeyboardHandler {
 
     public void setClipboard(String string) {
         GLFW.glfwSetClipboardString(this.minecraft.window.getWindow(), string);
+    }
+
+    public void tick() {
+        if (this.debugCrashKeyTime > 0L) {
+            long l = Minecraft.getTime();
+            long m = 10000L - (l - this.debugCrashKeyTime);
+            long n = l - this.debugCrashKeyReportedTime;
+            if (m < 0L) {
+                throw new CrashException(new CrashReport("Manually triggered debug crash", new Throwable()));
+            }
+
+            if (n >= 1000L) {
+                if (this.debugCrashKeyReportedCount == 0L) {
+                    this.sendDebugInfo("debug.crash.message");
+                } else {
+                    this.sendDebugWarning("debug.crash.warning", MathHelper.ceil((float)m / 1000.0F));
+                }
+
+                this.debugCrashKeyReportedTime = l;
+                this.debugCrashKeyReportedCount++;
+            }
+        }
     }
 }
 

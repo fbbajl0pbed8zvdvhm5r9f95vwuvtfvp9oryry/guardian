@@ -42,7 +42,7 @@ public class FishingRodItem extends Item {
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         if (playerEntity.fishingBobber != null) {
-            int i = playerEntity.fishingBobber.retrieve();
+            int i = playerEntity.fishingBobber.retrieve(itemStack);
             itemStack.takeDamageAndBreak(i, playerEntity);
             playerEntity.swingArm(interactionHand);
             world.playSound(

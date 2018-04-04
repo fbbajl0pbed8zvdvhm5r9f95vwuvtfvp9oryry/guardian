@@ -351,7 +351,12 @@ public class FluidState {
             && block != Blocks.REEDS
             && block != Blocks.BUBBLE_COLUMN) {
             Material material = blockState2.getMaterial();
-            return material != Material.PORTAL && material != Material.STRUCTURE_VOID && material != Material.WATER_PLANT ? !material.blocksMovement() : false;
+            return material != Material.PORTAL
+                    && material != Material.STRUCTURE_VOID
+                    && material != Material.WATER_PLANT
+                    && material != Material.REPLACEABLE_WATER_PLANT
+                ? !material.blocksMovement()
+                : false;
         } else {
             return false;
         }

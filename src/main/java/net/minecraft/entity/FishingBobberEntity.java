@@ -1,8 +1,10 @@
 package net.minecraft.entity;
 
+import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -17,6 +19,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -408,23 +411,26 @@ public class FishingBobberEntity extends Entity {
     public void readCustomNbt(NbtCompound nbtCompound) {
     }
 
-    public int retrieve() {
+    public int retrieve(ItemStack itemStack) {
         if (!this.world.isClient && this.owner != null) {
             int i = 0;
             if (this.hookedEntity != null) {
                 this.pullHookedEntity();
+                CriterionTriggers.FISHING_ROD_HOOKED.run((ServerPlayerEntity)this.owner, itemStack, this, Collections.emptyList());
                 this.world.doEntityEvent(this, (byte)31);
                 i = this.hookedEntity instanceof ItemEntity ? 3 : 5;
             } else if (this.selfHitTimer > 0) {
                 LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
                 builder.setLuck(this.luck + this.owner.getLuck());
-
-                for (ItemStack itemStack : this.world
+                List<ItemStack> list = this.world
                     .getServer()
                     .getLootTables()
                     .get(BuiltInLootTables.FISHING_GAMEPLAY)
-                    .getRandomItems(this.random, builder.build())) {
-                    ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, itemStack);
+                    .getRandomItems(this.random, builder.build());
+                CriterionTriggers.FISHING_ROD_HOOKED.run((ServerPlayerEntity)this.owner, itemStack, this, list);
+
+                for (ItemStack itemStack2 : list) {
+                    ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, itemStack2);
                     double d = this.owner.x - this.x;
                     double e = this.owner.y - this.y;
                     double f = this.owner.z - this.z;
@@ -437,7 +443,7 @@ public class FishingBobberEntity extends Entity {
                     this.owner
                         .world
                         .addEntity(new ExperienceOrbEntity(this.owner.world, this.owner.x, this.owner.y + 0.5, this.owner.z + 0.5, this.random.nextInt(6) + 1));
-                    Item item = itemStack.getItem();
+                    Item item = itemStack2.getItem();
                     if (item == Items.COD
                         || item == Items.SALMON
                         || item == Items.TROPICAL_FISH

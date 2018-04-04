@@ -250,7 +250,7 @@ public class DeepWarmOceanBiome extends Biome {
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(40, 0.8), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
+            configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(80, 0.8), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,

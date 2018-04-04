@@ -345,6 +345,9 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             }
 
             GlStateManager.rotatef(i * this.getDeathYaw(livingEntity), 0.0F, 0.0F, 1.0F);
+        } else if (livingEntity.isDoingSpinAttack()) {
+            GlStateManager.rotatef(-90.0F - livingEntity.pitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef((livingEntity.ticks + h) * -75.0F, 0.0F, 1.0F, 0.0F);
         } else {
             String string = Formatting.strip(livingEntity.getName().getString());
             if (string != null

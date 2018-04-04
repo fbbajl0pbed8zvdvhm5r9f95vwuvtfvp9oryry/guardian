@@ -32,6 +32,7 @@ public class StatusEffects {
     public static final StatusEffect LEVITATION;
     public static final StatusEffect LUCK;
     public static final StatusEffect UNLUCK;
+    public static final StatusEffect SLOW_FALLING;
 
     @Nullable
     private static StatusEffect getOrThrow(String string) {
@@ -75,6 +76,7 @@ public class StatusEffects {
         LEVITATION = getOrThrow("levitation");
         LUCK = getOrThrow("luck");
         UNLUCK = getOrThrow("unluck");
+        SLOW_FALLING = getOrThrow("slow_falling");
     }
 }
 

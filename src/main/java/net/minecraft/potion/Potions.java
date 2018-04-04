@@ -47,6 +47,8 @@ public class Potions {
     public static final Potion STRONG_STRENGTH;
     public static final Potion WEAKNESS;
     public static final Potion LONG_WEAKNESS;
+    public static final Potion SLOW_FALLING;
+    public static final Potion LONG_FLOW_FALLING;
 
     private static Potion getOrThrow(String string) {
         Potion potion = Potion.REGISTRY.get(new Identifier(string));
@@ -103,6 +105,8 @@ public class Potions {
         STRONG_STRENGTH = getOrThrow("strong_strength");
         WEAKNESS = getOrThrow("weakness");
         LONG_WEAKNESS = getOrThrow("long_weakness");
+        SLOW_FALLING = getOrThrow("slow_falling");
+        LONG_FLOW_FALLING = getOrThrow("long_slow_falling");
         ALL.clear();
     }
 }

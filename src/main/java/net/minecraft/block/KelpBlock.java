@@ -77,8 +77,8 @@ public class KelpBlock extends Block {
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockState blockState2 = worldView.getBlockState(blockPos.down());
         Block block = blockState2.getBlock();
-        Block block2 = worldView.getBlockState(blockPos.up()).getBlock();
-        return (block == this || block == Blocks.KELP || blockState2.getMaterial().isSolid()) && (block2 == Blocks.WATER || block2 == this);
+        Block block2 = worldView.getBlockState(blockPos).getBlock();
+        return (block == this || block == Blocks.KELP || blockState2.isSolid()) && block != Blocks.MAGMA && (block2 == Blocks.WATER || block2 == this);
     }
 
     @Override

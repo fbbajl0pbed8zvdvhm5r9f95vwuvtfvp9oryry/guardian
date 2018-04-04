@@ -5,6 +5,7 @@ import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementRewards;
 import net.minecraft.advancement.FrameType;
 import net.minecraft.advancement.RequirementsStrategy;
+import net.minecraft.advancement.criterion.ChanneledLightningTrigger;
 import net.minecraft.advancement.criterion.DamagePredicate;
 import net.minecraft.advancement.criterion.DamageSourcePredicate;
 import net.minecraft.advancement.criterion.DistancePredicate;
@@ -201,6 +202,42 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .build(consumer, "adventure/shoot_arrow");
         Advancement advancement8 = Advancement.Builder.create()
+            .parent(advancement5)
+            .info(
+                Items.TRIDENT,
+                new TranslatableText("advancements.adventure.throw_trident.title"),
+                new TranslatableText("advancements.adventure.throw_trident.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .criterion(
+                "shot_trident",
+                PlayerHurtEntityTrigger.Instance.playerHurtEntity(
+                    DamagePredicate.Instance.damageInstance()
+                        .type(DamageSourcePredicate.Instance.damageType().projectile(true).direct(EntityPredicate.Builder.create().type(EntityType.TRIDENT)))
+                )
+            )
+            .build(consumer, "adventure/throw_trident");
+        Advancement advancement9 = Advancement.Builder.create()
+            .parent(advancement8)
+            .info(
+                Items.TRIDENT,
+                new TranslatableText("advancements.adventure.very_very_frightening.title"),
+                new TranslatableText("advancements.adventure.very_very_frightening.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .criterion(
+                "struck_villager", ChanneledLightningTrigger.Instance.channeledLightning(EntityPredicate.Builder.create().type(EntityType.VILLAGER).build())
+            )
+            .build(consumer, "adventure/very_very_frightening");
+        Advancement advancement10 = Advancement.Builder.create()
             .parent(advancement4)
             .info(
                 Blocks.CARVED_PUMPKIN,
@@ -214,7 +251,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .criterion("summoned_golem", SummonedEntityTrigger.Instance.summonedEntity(EntityPredicate.Builder.create().type(EntityType.IRON_GOLEM)))
             .build(consumer, "adventure/summon_iron_golem");
-        Advancement advancement9 = Advancement.Builder.create()
+        Advancement advancement11 = Advancement.Builder.create()
             .parent(advancement7)
             .info(
                 Items.ARROW,
@@ -235,7 +272,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
                 )
             )
             .build(consumer, "adventure/sniper_duel");
-        Advancement advancement10 = Advancement.Builder.create()
+        Advancement advancement12 = Advancement.Builder.create()
             .parent(advancement5)
             .info(
                 Items.TOTEM_OF_UNDYING,

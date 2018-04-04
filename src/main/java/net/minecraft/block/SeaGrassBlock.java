@@ -27,9 +27,9 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        Block block = worldView.getBlockState(blockPos.up()).getBlock();
         BlockPos blockPos2 = blockPos.down();
-        return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2) && block == Blocks.WATER;
+        Block block = worldView.getBlockState(blockPos).getBlock();
+        return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2) && (block == Blocks.WATER || block == this);
     }
 
     @Override
@@ -70,7 +70,7 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
         BlockState blockState3 = blockState2.set(BushBlock.HALF, BushBlock.Half.UPPER);
         BlockPos blockPos2 = blockPos.up();
         Block block = world.getBlockState(blockPos2.up()).getBlock();
-        if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER && block == Blocks.WATER) {
+        if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
             world.setBlockState(blockPos, blockState2, 2);
             world.setBlockState(blockPos2, blockState3, 2);
         }

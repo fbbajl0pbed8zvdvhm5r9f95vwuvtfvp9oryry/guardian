@@ -16,6 +16,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -126,7 +127,9 @@ public class TridentEntity extends AbstractArrowEntity {
         if (this.world.isThundering() && EnchantmentHelper.getChannelingLevel(this.item)) {
             BlockPos blockPos = entity.getSourceBlockPos();
             if (this.world.hasSkyAccess(blockPos)) {
-                this.world.addGlobalEntity(new LightningBoltEntity(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), false));
+                LightningBoltEntity lightningBoltEntity = new LightningBoltEntity(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), false);
+                lightningBoltEntity.setChanneller(this.shooter instanceof ServerPlayerEntity ? (ServerPlayerEntity)this.shooter : null);
+                this.world.addGlobalEntity(lightningBoltEntity);
                 soundEvent = SoundEvents.ITEM_TRIDENT_THUNDER;
                 g = 5.0F;
             }

@@ -1170,6 +1170,8 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
             this.connection.tick();
         }
 
+        this.profiler.swap("keyboard");
+        this.keyboardHandler.tick();
         this.profiler.pop();
         this.f_4803712 = getTime();
     }

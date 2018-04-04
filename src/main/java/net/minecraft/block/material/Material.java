@@ -17,6 +17,13 @@ public final class Material {
         .replaceable()
         .flammable()
         .build();
+    public static final Material REPLACEABLE_WATER_PLANT = new Material.Builder(MapColor.WATER)
+        .notBlocksMotion()
+        .notTranslucent()
+        .notSolid()
+        .destroyedWhenMoved()
+        .replaceable()
+        .build();
     public static final Material WATER = new Material.Builder(MapColor.WATER)
         .notBlocksMotion()
         .notTranslucent()

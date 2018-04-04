@@ -31,8 +31,7 @@ public class TallSeaGrassBlock extends DoublePlantBlock {
             return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2);
         } else {
             BlockState blockState2 = worldView.getBlockState(blockPos.down());
-            Block block = worldView.getBlockState(blockPos.up()).getBlock();
-            return blockState2.getBlock() == this && blockState2.get(HALF) == BushBlock.Half.LOWER && block == Blocks.WATER;
+            return blockState2.getBlock() == this && blockState2.get(HALF) == BushBlock.Half.LOWER;
         }
     }
 

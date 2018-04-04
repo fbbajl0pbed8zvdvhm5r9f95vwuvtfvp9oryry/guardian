@@ -130,7 +130,7 @@ public class LiquidRenderer {
                 ab = textureAtlasSprite2.getV(8.0F + (-db - cb) * 16.0F);
             }
 
-            int nb = blockState.getLightColor(blockLightView, blockPos);
+            int nb = this.getLightColor(blockLightView, blockPos);
             int ob = nb >> 16 & 65535;
             int pb = nb & 65535;
             float qb = 1.0F * f;
@@ -153,7 +153,7 @@ public class LiquidRenderer {
             float ub = textureAtlasSprites[0].getUMax();
             float vb = textureAtlasSprites[0].getVMin();
             float wb = textureAtlasSprites[0].getVMax();
-            int xb = blockState.getLightColor(blockLightView, blockPos.down());
+            int xb = this.getLightColor(blockLightView, blockPos.down());
             int yb = xb >> 16 & 65535;
             int zb = xb & 65535;
             bufferBuilder.vertex(d, e, r + 1.0).color(0.5F, 0.5F, 0.5F, 1.0F).texture(tb, wb).texture(yb, zb).nextVertex();
@@ -234,7 +234,7 @@ public class LiquidRenderer {
                 float dd = textureAtlasSprite3.getV((1.0F - dc) * 16.0F * 0.5F);
                 float ed = textureAtlasSprite3.getV((1.0F - ec) * 16.0F * 0.5F);
                 float fd = textureAtlasSprite3.getV(8.0);
-                int gd = blockState.getLightColor(blockLightView, blockPos2);
+                int gd = this.getLightColor(blockLightView, blockPos2);
                 int hd = gd >> 16 & 65535;
                 int id = gd & 65535;
                 float jd = ac < 2 ? 0.8F : 0.6F;
@@ -255,6 +255,16 @@ public class LiquidRenderer {
         }
 
         return bl4;
+    }
+
+    private int getLightColor(BlockLightView blockLightView, BlockPos blockPos) {
+        int i = blockLightView.getLightColor(blockPos, 0);
+        int j = blockLightView.getLightColor(blockPos.up(), 0);
+        int k = i & 0xFF;
+        int l = j & 0xFF;
+        int m = i >> 16 & 0xFF;
+        int n = j >> 16 & 0xFF;
+        return (k > l ? k : l) | (m > n ? m : n) << 16;
     }
 
     private float getLiquidHeight(BlockLightView blockLightView, BlockPos blockPos, Fluid fluid) {

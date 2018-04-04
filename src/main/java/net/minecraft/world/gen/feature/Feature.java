@@ -9,7 +9,6 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.unmapped.C_7079881;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -126,7 +125,7 @@ public abstract class Feature<C extends Configuration> {
     public static final Feature<FeatureConfiguration> CHORUS_PLANT = new ChorusPlantFeature();
     public static final Feature<FeatureConfiguration> END_GATEWAY = new EndGatewayFeature();
     public static final Feature<SeaGrassConfiguration> SEA_GRASS = new SeaGrassFeature();
-    public static final Feature<C_7079881> KELP = new KelpFeature();
+    public static final Feature<FeatureConfiguration> KELP = new KelpFeature();
     public static final Feature<FeatureConfiguration> CORAL_TREE = new CoralTreeFeature();
     public static final Feature<FeatureConfiguration> CORAL_MUSHROOM = new CoralMushroomFeature();
     public static final Feature<FeatureConfiguration> CORAL_CLAW = new CoralClawFeature();
