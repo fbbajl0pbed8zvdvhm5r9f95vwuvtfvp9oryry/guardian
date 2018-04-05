@@ -3405,6 +3405,12 @@ public class RecipesProvider implements DataProvider {
         C_23548635.m_99865122(Ingredient.of(Blocks.GOLD_ORE.asItem()), Items.GOLD_INGOT, 1.0F, 200)
             .m_39716207("has_gold_ore", this.m_04657628(Blocks.GOLD_ORE))
             .m_10647447(consumer);
+        C_23548635.m_99865122(Ingredient.of(Blocks.SEA_PICKLE.asItem()), Items.LIME_DYE, 0.1F, 200)
+            .m_39716207("has_sea_pickle", this.m_04657628(Blocks.SEA_PICKLE))
+            .m_46466647(consumer, "lime_dye_from_smelting");
+        C_23548635.m_99865122(Ingredient.of(Blocks.CACTUS.asItem()), Items.CACTUS_GREEN, 1.0F, 200)
+            .m_39716207("has_cactus", this.m_04657628(Blocks.CACTUS))
+            .m_10647447(consumer);
         C_23548635.m_99865122(
                 Ingredient.of(
                     Items.GOLDEN_PICKAXE,

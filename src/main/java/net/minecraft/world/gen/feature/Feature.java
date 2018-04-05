@@ -129,6 +129,7 @@ public abstract class Feature<C extends Configuration> {
     public static final Feature<FeatureConfiguration> CORAL_TREE = new CoralTreeFeature();
     public static final Feature<FeatureConfiguration> CORAL_MUSHROOM = new CoralMushroomFeature();
     public static final Feature<FeatureConfiguration> CORAL_CLAW = new CoralClawFeature();
+    public static final Feature<SeaPicleConfiguration> SEA_PICKLE = new SeaPicleFeature();
     public static final Map<String, StructureFeature> STRUCTURES = Maps.newHashMap();
     private final boolean notifyNeighbors;
 

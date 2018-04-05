@@ -101,6 +101,11 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         return this.getShape().minY < this.world.getSeaLevel() - 5;
     }
 
+    @Override
+    protected boolean shouldBreakDoors() {
+        return false;
+    }
+
     @Nullable
     @Override
     protected Identifier getDefaultLootTable() {

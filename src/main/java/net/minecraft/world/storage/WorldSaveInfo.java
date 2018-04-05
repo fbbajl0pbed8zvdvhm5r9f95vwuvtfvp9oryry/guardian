@@ -89,7 +89,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean isTooNew() {
-        return this.versionId > 1479;
+        return this.versionId > 1481;
     }
 
     public boolean isOldCustomizedWorld() {

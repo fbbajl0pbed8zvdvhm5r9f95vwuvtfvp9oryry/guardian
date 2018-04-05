@@ -243,7 +243,7 @@ public class LiquidBlock extends Block implements Bucketable {
 
             if (fluidState2.isEmpty()) {
                 fluidState = fluidState2;
-                world.removeBlock(blockPos);
+                world.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
             } else if (!fluidState2.equals(fluidState)) {
                 fluidState = fluidState2;
                 BlockState blockState2 = blockState.set(LEVEL, getLiquidState(fluidState));

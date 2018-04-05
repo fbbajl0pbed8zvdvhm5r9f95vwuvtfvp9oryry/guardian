@@ -5,6 +5,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -69,6 +70,7 @@ public class WallBlock extends PaneBlock {
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         World world = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
+        FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         BlockPos blockPos2 = blockPos.north();
         BlockPos blockPos3 = blockPos.east();
         BlockPos blockPos4 = blockPos.south();
@@ -82,7 +84,13 @@ public class WallBlock extends PaneBlock {
         boolean bl3 = this.shouldConnectTo(blockState3, blockState3.getFaceShape(world, blockPos4, Direction.NORTH));
         boolean bl4 = this.shouldConnectTo(blockState4, blockState4.getFaceShape(world, blockPos5, Direction.EAST));
         boolean bl5 = (!bl || bl2 || !bl3 || bl4) && (bl || !bl2 || bl3 || !bl4);
-        return this.defaultState().set(UP, bl5 || !world.isAir(blockPos.up())).set(NORTH, bl).set(EAST, bl2).set(SOUTH, bl3).set(WEST, bl4);
+        return this.defaultState()
+            .set(UP, bl5 || !world.isAir(blockPos.up()))
+            .set(NORTH, bl)
+            .set(EAST, bl2)
+            .set(SOUTH, bl3)
+            .set(WEST, bl4)
+            .set(WATERLOGGED, fluidState.isFalling() && fluidState.getFluid() == Fluids.EMPTY);
     }
 
     @Override

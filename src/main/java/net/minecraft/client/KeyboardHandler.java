@@ -58,7 +58,7 @@ public class KeyboardHandler {
     }
 
     private boolean handleDebugKeys(int i) {
-        if (Minecraft.getTime() - this.debugCrashKeyTime > 100L) {
+        if (this.debugCrashKeyTime > 0L && this.debugCrashKeyTime < Minecraft.getTime() - 100L) {
             return true;
         }
 

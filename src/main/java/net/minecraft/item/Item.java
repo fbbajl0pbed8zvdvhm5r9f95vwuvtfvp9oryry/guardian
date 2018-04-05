@@ -386,6 +386,7 @@ public class Item implements ItemLike {
         register(Blocks.FERN, CreativeModeTab.DECORATIONS);
         register(Blocks.DEADBUSH, CreativeModeTab.DECORATIONS);
         register(Blocks.SEA_GRASS, CreativeModeTab.DECORATIONS);
+        register(Blocks.SEA_PICKLE, CreativeModeTab.DECORATIONS);
         register(Blocks.PISTON, CreativeModeTab.REDSTONE);
         register(Blocks.WHITE_WOOL, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.ORANGE_WOOL, CreativeModeTab.BUILDING_BLOCKS);
