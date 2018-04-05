@@ -15,6 +15,7 @@ import net.minecraft.world.gen.feature.LiquidFallConfiguration;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 import net.minecraft.world.gen.feature.RandomSelectorConfiguration;
 import net.minecraft.world.gen.feature.SeaGrassConfiguration;
+import net.minecraft.world.gen.feature.SeaPicleConfiguration;
 import net.minecraft.world.gen.feature.SimpleRandomSelectorConfiguration;
 import net.minecraft.world.gen.feature.VeinConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
@@ -263,6 +264,10 @@ public class WarmOceanBiome extends Biome {
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(80, 0.3), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.VEGETAL_DECORATION,
+            configureFeature(Feature.SEA_PICKLE, new SeaPicleConfiguration(20), CHANCE_TOP_SOLID_HEIGHT_MAP_DECORATOR, new ChanceDecoratorConfiguration(16))
         );
         this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,

@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.SeaPickleBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
@@ -47,6 +48,8 @@ public abstract class CoralFeature extends Feature<FeatureConfiguration> {
             worldAccess.setBlockState(blockPos, blockState, 3);
             if (random.nextFloat() < 0.25F) {
                 worldAccess.setBlockState(blockPos2, f_5252747[random.nextInt(f_5252747.length)], 2);
+            } else if (random.nextFloat() < 0.05F) {
+                worldAccess.setBlockState(blockPos2, Blocks.SEA_PICKLE.defaultState().set(SeaPickleBlock.PICKLES, random.nextInt(4) + 1), 2);
             }
 
             return true;

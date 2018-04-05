@@ -56,19 +56,20 @@ public class TridentItem extends Item {
             if (j >= 10) {
                 int k = EnchantmentHelper.getRiptideLevel(itemStack);
                 if (k <= 0 || playerEntity.isInWaterOrRain()) {
-                    if (!world.isClient && k == 0) {
+                    if (!world.isClient) {
                         itemStack.takeDamageAndBreak(1, playerEntity);
-                        TridentEntity tridentEntity = new TridentEntity(world, playerEntity, itemStack);
-                        tridentEntity.shoot(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 2.5F + k * 0.5F, 1.0F);
-                        if (playerEntity.abilities.creativeMode) {
-                            tridentEntity.pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
+                        if (k == 0) {
+                            TridentEntity tridentEntity = new TridentEntity(world, playerEntity, itemStack);
+                            tridentEntity.shoot(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 2.5F + k * 0.5F, 1.0F);
+                            if (playerEntity.abilities.creativeMode) {
+                                tridentEntity.pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
+                            }
+
+                            world.addEntity(tridentEntity);
+                            if (!playerEntity.abilities.creativeMode) {
+                                playerEntity.inventory.removeItem(itemStack);
+                            }
                         }
-
-                        world.addEntity(tridentEntity);
-                    }
-
-                    if (!playerEntity.abilities.creativeMode) {
-                        playerEntity.inventory.removeItem(itemStack);
                     }
 
                     playerEntity.incrementStat(Stats.USED.get(this));

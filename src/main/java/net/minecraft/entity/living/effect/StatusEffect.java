@@ -320,7 +320,7 @@ public class StatusEffect {
                 .setIcon(6, 2)
                 .addModifier(EntityAttributes.LUCK, "CC5AF142-2BD2-4215-B636-2605AED11727", -1.0, 0)
         );
-        REGISTRY.register(25, new Identifier("slow_falling"), new StatusEffect(true, 13565951).setKey("effect.slow_falling").setIcon(8, 0));
+        REGISTRY.register(28, new Identifier("slow_falling"), new StatusEffect(false, 13565951).setKey("effect.slow_falling").setIcon(8, 0));
     }
 }
 

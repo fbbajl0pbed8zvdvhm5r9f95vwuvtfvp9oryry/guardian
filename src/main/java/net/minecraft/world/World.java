@@ -317,7 +317,8 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
 
     @Override
     public boolean removeBlock(BlockPos blockPos) {
-        return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
+        FluidState fluidState = this.getFluidState(blockPos);
+        return this.setBlockState(blockPos, fluidState.getFluid().getLegacyBlockState(fluidState), 3);
     }
 
     @Override
@@ -327,12 +328,13 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
             return false;
         }
 
+        FluidState fluidState = this.getFluidState(blockPos);
         this.doEvent(2001, blockPos, Block.serialize(blockState));
         if (bl) {
             blockState.dropItems(this, blockPos, 0);
         }
 
-        return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
+        return this.setBlockState(blockPos, fluidState.getFluid().getLegacyBlockState(fluidState), 3);
     }
 
     public boolean setBlockState(BlockPos blockPos, BlockState blockState) {

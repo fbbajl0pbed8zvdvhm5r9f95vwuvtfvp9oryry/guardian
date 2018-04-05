@@ -139,15 +139,24 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public void setCanBreakDoors(boolean bl) {
-        if (this.canBreakDoors != bl) {
-            this.canBreakDoors = bl;
-            ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(bl);
-            if (bl) {
-                this.goalSelector.addGoal(1, this.breakDoorGoal);
-            } else {
-                this.goalSelector.removeGoal(this.breakDoorGoal);
+        if (this.shouldBreakDoors()) {
+            if (this.canBreakDoors != bl) {
+                this.canBreakDoors = bl;
+                ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(bl);
+                if (bl) {
+                    this.goalSelector.addGoal(1, this.breakDoorGoal);
+                } else {
+                    this.goalSelector.removeGoal(this.breakDoorGoal);
+                }
             }
+        } else if (this.canBreakDoors) {
+            this.goalSelector.removeGoal(this.breakDoorGoal);
+            this.canBreakDoors = false;
         }
+    }
+
+    protected boolean shouldBreakDoors() {
+        return true;
     }
 
     @Override
@@ -493,7 +502,7 @@ public class ZombieEntity extends MonsterEntity {
             }
         }
 
-        this.setCanBreakDoors(this.random.nextFloat() < f * 0.1F);
+        this.setCanBreakDoors(this.shouldBreakDoors() && this.random.nextFloat() < f * 0.1F);
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
         if (this.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
@@ -513,7 +522,7 @@ public class ZombieEntity extends MonsterEntity {
         if (this.random.nextFloat() < f * 0.05F) {
             this.getAttribute(REINFORCEMENTS_ATTRIBUTE).addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 0.25 + 0.5, 0));
             this.getAttribute(EntityAttributes.MAX_HEALTH).addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 3.0 + 1.0, 2));
-            this.setCanBreakDoors(true);
+            this.setCanBreakDoors(this.shouldBreakDoors());
         }
 
         return entityData;

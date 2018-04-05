@@ -57,6 +57,7 @@ import net.minecraft.world.gen.feature.decorator.ChanceHeightMapDoubleDecorator;
 import net.minecraft.world.gen.feature.decorator.ChancePassthroughDecorator;
 import net.minecraft.world.gen.feature.decorator.ChanceRangeDecorator;
 import net.minecraft.world.gen.feature.decorator.ChanceRangeDecoratorConfiguration;
+import net.minecraft.world.gen.feature.decorator.ChanceTopSolidHeightMapDecorator;
 import net.minecraft.world.gen.feature.decorator.ChorusPlantDecorator;
 import net.minecraft.world.gen.feature.decorator.CountBiasedRangeDecorator;
 import net.minecraft.world.gen.feature.decorator.CountChanceDecoratorConfiguration;
@@ -150,6 +151,7 @@ public abstract class Biome {
     public static final FeatureDecorator<ChanceDecoratorConfiguration> CHANCE_HEIGHT_MAP_DECORATOR = new ChanceHeightMapDecorator();
     public static final FeatureDecorator<ChanceDecoratorConfiguration> CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR = new ChanceHeightMapDoubleDecorator();
     public static final FeatureDecorator<ChanceDecoratorConfiguration> CHANCE_PASSTHROUGH_DECORATOR = new ChancePassthroughDecorator();
+    public static final FeatureDecorator<ChanceDecoratorConfiguration> CHANCE_TOP_SOLID_HEIGHT_MAP_DECORATOR = new ChanceTopSolidHeightMapDecorator();
     public static final FeatureDecorator<CountWithExtraChanceDecoratorConfiguration> COUNT_EXTRA_HEIGHT_MAP_DECORATOR = new CountExtraHeightMapDecorator();
     public static final FeatureDecorator<CountRangeDecoratorConfiguration> COUNT_RANGE_DECORATOR = new CountRangeDecorator();
     public static final FeatureDecorator<CountRangeDecoratorConfiguration> COUNT_BIASED_RANGE_DECORATOR = new CountBiasedRangeDecorator();

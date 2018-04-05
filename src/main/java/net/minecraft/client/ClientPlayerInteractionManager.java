@@ -4,7 +4,6 @@ import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.CommandBlock;
 import net.minecraft.block.StructureBlock;
 import net.minecraft.block.sound.BlockSounds;
@@ -18,6 +17,7 @@ import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUseContext;
@@ -126,7 +126,8 @@ public class ClientPlayerInteractionManager {
         }
 
         block.beforeMinedByPlayer(world, blockPos, blockState, this.minecraft.player);
-        boolean bl = world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
+        FluidState fluidState = world.getFluidState(blockPos);
+        boolean bl = world.setBlockState(blockPos, fluidState.getFluid().getLegacyBlockState(fluidState), 11);
         if (bl) {
             block.onBroken(world, blockPos, blockState);
         }

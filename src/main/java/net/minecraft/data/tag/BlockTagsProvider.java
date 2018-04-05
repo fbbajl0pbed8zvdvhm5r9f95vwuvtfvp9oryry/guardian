@@ -226,19 +226,17 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.getBuilder(BlockTags.CORALS).add(Blocks.TUBE_CORAL, Blocks.BRAIN_CORAL, Blocks.BUBBLE_CORAL, Blocks.FIRE_CORAL, Blocks.HORN_CORAL);
         this.getBuilder(BlockTags.SAND).add(Blocks.SAND, Blocks.RED_SAND);
         this.getBuilder(BlockTags.RAILS).add(Blocks.RAIL, Blocks.POWERED_RAIL, Blocks.DETECTOR_RAIL, Blocks.ACTIVATOR_RAIL);
+        this.getBuilder(BlockTags.f_0392384)
+            .add(Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.BUBBLE_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK, Blocks.HORN_CORAL_BLOCK);
         this.getBuilder(BlockTags.CORAL_BLOCKS)
             .add(
                 Blocks.DEAD_TUBE_CORAL_BLOCK,
                 Blocks.DEAD_BRAIN_CORAL_BLOCK,
                 Blocks.DEAD_BUBBLE_CORAL_BLOCK,
                 Blocks.DEAD_FIRE_CORAL_BLOCK,
-                Blocks.DEAD_HORN_CORAL_BLOCK,
-                Blocks.TUBE_CORAL_BLOCK,
-                Blocks.BRAIN_CORAL_BLOCK,
-                Blocks.BUBBLE_CORAL_BLOCK,
-                Blocks.FIRE_CORAL_BLOCK,
-                Blocks.HORN_CORAL_BLOCK
-            );
+                Blocks.DEAD_HORN_CORAL_BLOCK
+            )
+            .add(BlockTags.f_0392384);
     }
 
     @Override

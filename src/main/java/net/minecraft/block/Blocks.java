@@ -575,6 +575,7 @@ public class Blocks {
     public static final Block BUBBLE_CORAL_FAN;
     public static final Block FIRE_CORAL_FAN;
     public static final Block HORN_CORAL_FAN;
+    public static final Block SEA_PICKLE;
     public static final Block STRUCTURE_BLOCK;
 
     private static Block getOrThrow(String string) {
@@ -1140,26 +1141,27 @@ public class Blocks {
         TURTLE_EGG = getOrThrow("turtle_egg");
         VOID_AIR = getOrThrow("void_air");
         CAVE_AIR = getOrThrow("cave_air");
-        DEAD_TUBE_CORAL_BLOCK = getOrThrow("blue_dead_coral");
-        DEAD_BRAIN_CORAL_BLOCK = getOrThrow("pink_dead_coral");
-        DEAD_BUBBLE_CORAL_BLOCK = getOrThrow("purple_dead_coral");
-        DEAD_FIRE_CORAL_BLOCK = getOrThrow("red_dead_coral");
-        DEAD_HORN_CORAL_BLOCK = getOrThrow("yellow_dead_coral");
-        TUBE_CORAL_BLOCK = getOrThrow("blue_coral");
-        BRAIN_CORAL_BLOCK = getOrThrow("pink_coral");
-        BUBBLE_CORAL_BLOCK = getOrThrow("purple_coral");
-        FIRE_CORAL_BLOCK = getOrThrow("red_coral");
-        HORN_CORAL_BLOCK = getOrThrow("yellow_coral");
-        TUBE_CORAL = getOrThrow("blue_coral_plant");
-        BRAIN_CORAL = getOrThrow("pink_coral_plant");
-        BUBBLE_CORAL = getOrThrow("purple_coral_plant");
-        FIRE_CORAL = getOrThrow("red_coral_plant");
-        HORN_CORAL = getOrThrow("yellow_coral_plant");
-        TUBE_CORAL_FAN = getOrThrow("blue_coral_fan");
-        BRAIN_CORAL_FAN = getOrThrow("pink_coral_fan");
-        BUBBLE_CORAL_FAN = getOrThrow("purple_coral_fan");
-        FIRE_CORAL_FAN = getOrThrow("red_coral_fan");
-        HORN_CORAL_FAN = getOrThrow("yellow_coral_fan");
+        DEAD_TUBE_CORAL_BLOCK = getOrThrow("dead_tube_coral_block");
+        DEAD_BRAIN_CORAL_BLOCK = getOrThrow("dead_brain_coral_block");
+        DEAD_BUBBLE_CORAL_BLOCK = getOrThrow("dead_bubble_coral_block");
+        DEAD_FIRE_CORAL_BLOCK = getOrThrow("dead_fire_coral_block");
+        DEAD_HORN_CORAL_BLOCK = getOrThrow("dead_horn_coral_block");
+        TUBE_CORAL_BLOCK = getOrThrow("tube_coral_block");
+        BRAIN_CORAL_BLOCK = getOrThrow("brain_coral_block");
+        BUBBLE_CORAL_BLOCK = getOrThrow("bubble_coral_block");
+        FIRE_CORAL_BLOCK = getOrThrow("fire_coral_block");
+        HORN_CORAL_BLOCK = getOrThrow("horn_coral_block");
+        TUBE_CORAL = getOrThrow("tube_coral");
+        BRAIN_CORAL = getOrThrow("brain_coral");
+        BUBBLE_CORAL = getOrThrow("bubble_coral");
+        FIRE_CORAL = getOrThrow("fire_coral");
+        HORN_CORAL = getOrThrow("horn_coral");
+        TUBE_CORAL_FAN = getOrThrow("tube_coral_fan");
+        BRAIN_CORAL_FAN = getOrThrow("brain_coral_fan");
+        BUBBLE_CORAL_FAN = getOrThrow("bubble_coral_fan");
+        FIRE_CORAL_FAN = getOrThrow("fire_coral_fan");
+        HORN_CORAL_FAN = getOrThrow("horn_coral_fan");
+        SEA_PICKLE = getOrThrow("sea_pickle");
         STRUCTURE_BLOCK = getOrThrow("structure_block");
         ALL.clear();
     }
