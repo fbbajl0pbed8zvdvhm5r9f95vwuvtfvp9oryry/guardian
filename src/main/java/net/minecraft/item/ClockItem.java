@@ -14,11 +14,11 @@ public class ClockItem extends Item {
         super(properties);
         this.addProperty(new Identifier("time"), new ItemProperty() {
             @Environment(EnvType.CLIENT)
-            double rotation;
+            private double rotation;
             @Environment(EnvType.CLIENT)
-            double rotationStep;
+            private double rotationStep;
             @Environment(EnvType.CLIENT)
-            long time;
+            private long time;
 
             @Environment(EnvType.CLIENT)
             @Override

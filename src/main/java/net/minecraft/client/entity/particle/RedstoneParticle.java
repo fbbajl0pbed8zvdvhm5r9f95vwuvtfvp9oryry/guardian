@@ -10,7 +10,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class RedstoneParticle extends Particle {
-    float initialSize;
+    private final float initialSize;
 
     public RedstoneParticle(World world, double d, double e, double f, double g, double h, double i, DustParticleOptions dustParticleOptions) {
         super(world, d, e, f, g, h, i);

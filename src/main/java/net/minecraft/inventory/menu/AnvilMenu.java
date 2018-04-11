@@ -91,7 +91,7 @@ public class AnvilMenu extends InventoryMenu {
                         if (!playerEntity.abilities.creativeMode && blockState.is(BlockTags.ANVIL) && playerEntity.getRandom().nextFloat() < 0.12F) {
                             BlockState blockState2 = AnvilBlock.damage(blockState);
                             if (blockState2 == null) {
-                                world.removeBlock(blockPos);
+                                world.refreshFluidState(blockPos);
                                 world.doEvent(1029, blockPos, 0);
                             } else {
                                 world.setBlockState(blockPos, blockState2, 2);

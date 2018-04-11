@@ -35,7 +35,7 @@ public class NetherDimension extends Dimension {
     }
 
     @Override
-    public ChunkGenerator createChunkGenerator() {
+    public ChunkGenerator<?> createChunkGenerator() {
         return new NetherChunkGenerator(this.world, new FixedBiomeSource(Biomes.HELL), new NetherGeneratorSettings());
     }
 

@@ -163,7 +163,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         if (this.inGround && !bl) {
-            if (this.block != blockState && this.world.getCollisions(null, this.getShape().expand(0.05))) {
+            if (this.block != blockState && this.world.hasNoCollisions(null, this.getShape().expand(0.05))) {
                 this.inGround = false;
                 this.velocityX = this.velocityX * (this.random.nextFloat() * 0.2F);
                 this.velocityY = this.velocityY * (this.random.nextFloat() * 0.2F);

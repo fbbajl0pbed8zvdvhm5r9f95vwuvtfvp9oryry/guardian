@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
-import java.util.Calendar;
+import java.time.LocalDate;
+import java.time.temporal.ChronoField;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -155,8 +156,10 @@ public abstract class AbstractSkeletonEntity extends MonsterEntity implements Ra
         this.updateAttackType();
         this.setCanPickupLoot(this.random.nextFloat() < 0.55F * localDifficulty.getMultiplier());
         if (this.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
-            Calendar calendar = this.world.getCalendar();
-            if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31 && this.random.nextFloat() < 0.25F) {
+            LocalDate localDate = LocalDate.now();
+            int i = localDate.get(ChronoField.DAY_OF_MONTH);
+            int j = localDate.get(ChronoField.MONTH_OF_YEAR);
+            if (j == 10 && i == 31 && this.random.nextFloat() < 0.25F) {
                 this.setEquipment(EquipmentSlot.HEAD, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.LIT_PUMPKIN : Blocks.CARVED_PUMPKIN));
                 this.armorDropChances[EquipmentSlot.HEAD.getId()] = 0.0F;
             }

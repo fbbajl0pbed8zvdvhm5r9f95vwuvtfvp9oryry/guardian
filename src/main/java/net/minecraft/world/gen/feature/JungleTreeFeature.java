@@ -8,7 +8,7 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class JungleTreeFeature extends TreeFeature {
-    final int f_86990391 = this.baseHeight;
+    private final int f_86990391 = this.baseHeight;
 
     public JungleTreeFeature(boolean bl, int i, BlockState blockState, BlockState blockState2, boolean bl2) {
         super(bl, i, blockState, blockState2, bl2);

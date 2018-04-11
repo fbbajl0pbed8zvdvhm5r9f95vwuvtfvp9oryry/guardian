@@ -76,7 +76,7 @@ public class CakeBlock extends Block {
         if (i < 6) {
             world.setBlockState(blockPos, blockState.set(BITES, i + 1), 3);
         } else {
-            world.removeBlock(blockPos);
+            world.refreshFluidState(blockPos);
         }
 
         return true;

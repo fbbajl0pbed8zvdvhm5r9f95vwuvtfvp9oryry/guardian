@@ -356,8 +356,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         STRUCTURES.put("mineshaft", new ConfiguredFeature[]{MINESHAFT});
         STRUCTURES.put("village", new ConfiguredFeature[]{VILLAGE});
         STRUCTURES.put("stronghold", new ConfiguredFeature[]{STRONGHOLD});
-        STRUCTURES.put("biome_1", new ConfiguredFeature[]{WITH_HUT, DESERT_TEMPLE, JUNGLE_TEMPLE, IGLOO, OCEAN_RUIN});
-        STRUCTURES.put("biome_1", new ConfiguredFeature[]{WITH_HUT, DESERT_TEMPLE, JUNGLE_TEMPLE, IGLOO, SHIPWRECK});
+        STRUCTURES.put("biome_1", new ConfiguredFeature[]{WITH_HUT, DESERT_TEMPLE, JUNGLE_TEMPLE, IGLOO, OCEAN_RUIN, SHIPWRECK});
         STRUCTURES.put("oceanmonument", new ConfiguredFeature[]{OCEAN_MONUMENT});
         STRUCTURES.put("lake", new ConfiguredFeature[]{WATER_LAKE});
         STRUCTURES.put("lava_lake", new ConfiguredFeature[]{LAVA_LAKE});

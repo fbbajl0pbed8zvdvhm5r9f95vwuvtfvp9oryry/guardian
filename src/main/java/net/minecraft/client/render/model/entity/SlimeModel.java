@@ -9,10 +9,10 @@ import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class SlimeModel extends Model {
-    ModelPart body;
-    ModelPart rightEye;
-    ModelPart leftEye;
-    ModelPart mouth;
+    private final ModelPart body;
+    private final ModelPart rightEye;
+    private final ModelPart leftEye;
+    private final ModelPart mouth;
 
     public SlimeModel(int i) {
         if (i > 0) {
@@ -27,6 +27,9 @@ public class SlimeModel extends Model {
         } else {
             this.body = new ModelPart(this, 0, i);
             this.body.addBox(-4.0F, 16.0F, -4.0F, 8, 8, 8);
+            this.rightEye = null;
+            this.leftEye = null;
+            this.mouth = null;
         }
     }
 

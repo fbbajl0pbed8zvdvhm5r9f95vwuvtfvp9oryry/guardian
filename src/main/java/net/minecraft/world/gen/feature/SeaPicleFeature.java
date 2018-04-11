@@ -10,7 +10,9 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.HeightMap;
 
 public class SeaPicleFeature extends Feature<SeaPicleConfiguration> {
-    public boolean place(WorldAccess worldAccess, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, SeaPicleConfiguration seaPicleConfiguration) {
+    public boolean place(
+        WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, Random random, BlockPos blockPos, SeaPicleConfiguration seaPicleConfiguration
+    ) {
         int i = 0;
 
         for (int j = 0; j < seaPicleConfiguration.count; j++) {

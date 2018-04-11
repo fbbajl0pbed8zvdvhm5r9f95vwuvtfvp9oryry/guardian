@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.water.DolphinEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -9,18 +10,22 @@ import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 
 public class WaterPathNavigation extends PathNavigation {
+    private boolean f_81692980;
+
     public WaterPathNavigation(MobEntity mobEntity, World world) {
         super(mobEntity, world);
     }
 
     @Override
     protected PathFinder createPathFinder() {
-        return new PathFinder(new SwimNodeEvaluator());
+        this.f_81692980 = this.mob instanceof DolphinEntity;
+        this.nodeEvaluator = new SwimNodeEvaluator(this.f_81692980);
+        return new PathFinder(this.nodeEvaluator);
     }
 
     @Override
     protected boolean canUpdatePath() {
-        return this.isInLiquid();
+        return this.f_81692980 || this.isInLiquid();
     }
 
     @Override

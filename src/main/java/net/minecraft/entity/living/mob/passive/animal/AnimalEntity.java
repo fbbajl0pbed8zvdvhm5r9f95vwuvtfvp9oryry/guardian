@@ -20,6 +20,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public abstract class AnimalEntity extends PassiveEntity implements SpawnableEntity {
     protected Block spawnableBlock = Blocks.GRASS_BLOCK;
@@ -77,8 +79,8 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos blockPos) {
-        return this.world.getBlockState(blockPos.down()).getBlock() == this.spawnableBlock ? 10.0F : this.world.getBrightness(blockPos) - 0.5F;
+    public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
+        return worldView.getBlockState(blockPos.down()).getBlock() == this.spawnableBlock ? 10.0F : worldView.getBrightness(blockPos) - 0.5F;
     }
 
     @Override
@@ -103,12 +105,14 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     }
 
     @Override
-    public boolean canSpawn() {
+    public boolean m_73413713(WorldAccess worldAccess) {
         int i = MathHelper.floor(this.x);
         int j = MathHelper.floor(this.getShape().minY);
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
-        return this.world.getBlockState(blockPos.down()).getBlock() == this.spawnableBlock && this.world.getLight(blockPos, 0) > 8 && super.canSpawn();
+        return worldAccess.getBlockState(blockPos.down()).getBlock() == this.spawnableBlock
+            && worldAccess.getLight(blockPos, 0) > 8
+            && super.m_73413713(worldAccess);
     }
 
     @Override

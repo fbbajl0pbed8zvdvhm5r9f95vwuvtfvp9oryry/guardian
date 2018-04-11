@@ -12,7 +12,6 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class CodRenderer extends MobRenderer<CodEntity> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/fish/cod_mob.png");
-    private int f_93595146;
 
     public CodRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new C_34112184(), 0.1F);
@@ -21,16 +20,6 @@ public class CodRenderer extends MobRenderer<CodEntity> {
     @Nullable
     protected Identifier getTextureLocation(CodEntity codEntity) {
         return TEXTURE;
-    }
-
-    public void render(CodEntity codEntity, double d, double e, double f, float g, float h) {
-        int i = ((C_34112184)this.model).m_26516369();
-        if (i != this.f_93595146) {
-            this.model = new C_34112184();
-            this.f_93595146 = i;
-        }
-
-        super.render(codEntity, d, e, f, g, h);
     }
 
     protected void applyRotation(CodEntity codEntity, float f, float g, float h) {

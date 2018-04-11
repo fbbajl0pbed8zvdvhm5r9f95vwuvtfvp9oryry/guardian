@@ -4,9 +4,9 @@ import java.util.List;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 
 public class FollowParentGoal extends Goal {
-    AnimalEntity childAnimal;
-    AnimalEntity parentAnimalEntity;
-    double speed;
+    private final AnimalEntity childAnimal;
+    private AnimalEntity parentAnimalEntity;
+    private final double speed;
     private int delay;
 
     public FollowParentGoal(AnimalEntity animalEntity, double d) {

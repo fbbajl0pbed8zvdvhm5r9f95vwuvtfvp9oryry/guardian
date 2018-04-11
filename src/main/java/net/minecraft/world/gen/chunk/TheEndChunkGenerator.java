@@ -2,7 +2,6 @@ package net.minecraft.world.gen.chunk;
 
 import java.util.List;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FallingBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
@@ -15,7 +14,6 @@ import net.minecraft.world.chunk.AbstractChunkGenerator;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
-import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
@@ -170,25 +168,6 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
         }
 
         return ds;
-    }
-
-    @Override
-    public void decorate(WorldGenRegion worldGenRegion) {
-        FallingBlock.fallImmediately = true;
-        int i = worldGenRegion.getChunkX();
-        int j = worldGenRegion.getChunkZ();
-        int k = i * 16;
-        int l = j * 16;
-        BlockPos blockPos = new BlockPos(k, 0, l);
-        Biome biome = worldGenRegion.getChunkAt(i + 1, j + 1).getBiomes()[0];
-        WorldGenRandom worldGenRandom = new WorldGenRandom();
-        long m = worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
-
-        for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
-            biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
-        }
-
-        FallingBlock.fallImmediately = false;
     }
 
     @Override

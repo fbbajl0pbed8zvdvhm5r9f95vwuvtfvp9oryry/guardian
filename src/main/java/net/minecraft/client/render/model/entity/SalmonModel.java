@@ -9,18 +9,14 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class SalmonModel extends Model {
-    ModelPart frontBody;
-    ModelPart rearBody;
-    ModelPart head;
-    ModelPart topFrontFin;
-    ModelPart topRearFin;
-    ModelPart rearFin;
-    ModelPart leftSideFin;
-    ModelPart rightSideFin;
-
-    public int m_30288593() {
-        return 11;
-    }
+    private final ModelPart frontBody;
+    private final ModelPart rearBody;
+    private final ModelPart head;
+    private final ModelPart topFrontFin;
+    private final ModelPart topRearFin;
+    private final ModelPart rearFin;
+    private final ModelPart leftSideFin;
+    private final ModelPart rightSideFin;
 
     public SalmonModel() {
         this.textureWidth = 32;

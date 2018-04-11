@@ -328,7 +328,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     return;
                 }
 
-                boolean bl = serverWorld.getCollisions(entity, entity.getShape().contract(0.0625));
+                boolean bl = serverWorld.hasNoCollisions(entity, entity.getShape().contract(0.0625));
                 l = g - this.vehicleLastGoodX;
                 m = h - this.vehicleLastGoodY - 1.0E-6;
                 n = i - this.vehicleLastGoodZ;
@@ -349,7 +349,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 }
 
                 entity.updatePositionAndAngles(g, h, i, j, k);
-                boolean bl3 = serverWorld.getCollisions(entity, entity.getShape().contract(0.0625));
+                boolean bl3 = serverWorld.hasNoCollisions(entity, entity.getShape().contract(0.0625));
                 if (bl && (bl2 || !bl3)) {
                     entity.updatePositionAndAngles(d, e, f, j, k);
                     this.connection.send(new VehicleMoveS2CPacket(entity));
@@ -510,7 +510,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                                 }
                             }
 
-                            boolean bl = serverWorld.getCollisions(this.player, this.player.getShape().contract(0.0625));
+                            boolean bl = serverWorld.hasNoCollisions(this.player, this.player.getShape().contract(0.0625));
                             m = h - this.lastGoodX;
                             n = i - this.lastGoodY;
                             o = j - this.lastGoodZ;
@@ -542,7 +542,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             this.player.updatePositionAndAngles(h, i, j, k, l);
                             this.player.tickNonRidingMovementRelatedStats(this.player.x - d, this.player.y - e, this.player.z - f);
                             if (!this.player.noClip && !this.player.isSleeping()) {
-                                boolean bl3 = serverWorld.getCollisions(this.player, this.player.getShape().contract(0.0625));
+                                boolean bl3 = serverWorld.hasNoCollisions(this.player, this.player.getShape().contract(0.0625));
                                 if (bl && (bl2 || !bl3)) {
                                     this.teleport(d, e, f, k, l);
                                     return;

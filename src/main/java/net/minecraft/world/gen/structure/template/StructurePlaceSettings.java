@@ -8,6 +8,7 @@ import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.structure.StructureBox;
 
 public class StructurePlaceSettings {
@@ -110,19 +111,11 @@ public class StructurePlaceSettings {
     public Random getRandom(@Nullable BlockPos blockPos) {
         if (this.random != null) {
             return this.random;
-        }
-
-        if (this.seed != null) {
+        } else if (this.seed != null) {
             return this.seed == 0L ? new Random(System.currentTimeMillis()) : new Random(this.seed);
+        } else {
+            return blockPos == null ? new Random(System.currentTimeMillis()) : WorldGenRandom.seedSlimeChunk(blockPos.getX(), blockPos.getZ(), 0L, 987234911L);
         }
-
-        if (blockPos == null) {
-            return new Random(System.currentTimeMillis());
-        }
-
-        int i = blockPos.getX();
-        int j = blockPos.getZ();
-        return new Random(i * i * 4987142 + i * 5947611 + j * j * 4392871L + j * 389711 ^ 987234911L);
     }
 
     public float getIntegrity() {

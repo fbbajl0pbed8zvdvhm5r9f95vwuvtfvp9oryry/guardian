@@ -163,8 +163,8 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     public static class ToggleEntry {
-        BlockPos pos;
-        long time;
+        private final BlockPos pos;
+        private final long time;
 
         public ToggleEntry(BlockPos blockPos, long l) {
             this.pos = blockPos;

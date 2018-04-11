@@ -19,9 +19,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EndIslandFeature;
 import net.minecraft.world.gen.feature.Feature;
 import org.apache.logging.log4j.LogManager;
@@ -181,7 +183,13 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
             this.exitPos = new BlockPos(vec3d2.x + 0.5, 75.0, vec3d2.z + 0.5);
             LOGGER.debug("Failed to find suitable block, settling on {}", this.exitPos);
             new EndIslandFeature()
-                .place(this.world, this.world.getChunkSource().getGenerator(), new Random(this.exitPos.toLong()), this.exitPos, Configuration.NONE);
+                .place(
+                    this.world,
+                    (ChunkGenerator<? extends ChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
+                    new Random(this.exitPos.toLong()),
+                    this.exitPos,
+                    Configuration.NONE
+                );
         } else {
             LOGGER.debug("Found block at {}", this.exitPos);
         }
@@ -243,7 +251,14 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
     }
 
     private void placeExitPortal(BlockPos blockPos) {
-        Feature.END_GATEWAY.place(this.world, this.world.getChunkSource().getGenerator(), new Random(), blockPos, Configuration.NONE);
+        Feature.END_GATEWAY
+            .place(
+                this.world,
+                (ChunkGenerator<? extends ChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
+                new Random(),
+                blockPos,
+                Configuration.NONE
+            );
         BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
         if (blockEntity instanceof EndGatewayBlockEntity) {
             EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)blockEntity;

@@ -5,9 +5,9 @@ import java.util.List;
 import net.minecraft.entity.Entity;
 
 public class MobVisibilityCache {
-    MobEntity mob;
-    List<Entity> visibleEntities = Lists.newArrayList();
-    List<Entity> invisibleEntities = Lists.newArrayList();
+    private final MobEntity mob;
+    private final List<Entity> visibleEntities = Lists.newArrayList();
+    private final List<Entity> invisibleEntities = Lists.newArrayList();
 
     public MobVisibilityCache(MobEntity mobEntity) {
         this.mob = mobEntity;

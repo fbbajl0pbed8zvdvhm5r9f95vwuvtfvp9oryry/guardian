@@ -103,7 +103,7 @@ public class FallingBlockEntity extends Entity {
             if (this.fallingTicks++ == 0) {
                 BlockPos blockPos = new BlockPos(this);
                 if (this.world.getBlockState(blockPos).getBlock() == block) {
-                    this.world.removeBlock(blockPos);
+                    this.world.refreshFluidState(blockPos);
                 } else if (!this.world.isClient) {
                     this.remove();
                     return;

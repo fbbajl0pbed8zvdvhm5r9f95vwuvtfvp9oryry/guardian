@@ -3,6 +3,8 @@ package net.minecraft.world;
 import java.util.Random;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -19,13 +21,24 @@ import net.minecraft.world.storage.WorldStorage;
 public interface WorldAccess extends WorldView, ModifiableWorld {
     long getSeed();
 
+    default float getMoonSize() {
+        return Dimension.MOON_PHASE_TO_SIZE[this.getDimension().getMoonPhase(this.getData().getTimeOfDay())];
+    }
+
+    default float getTimeOfDay(float f) {
+        return this.getDimension().getTimeOfDay(this.getData().getTimeOfDay(), f);
+    }
+
+    @Environment(EnvType.CLIENT)
+    default int getMoonPhase() {
+        return this.getDimension().getMoonPhase(this.getData().getTimeOfDay());
+    }
+
     boolean hasScheduledTick(BlockPos blockPos, Block block);
 
     void tickBlock(BlockPos blockPos, BlockState blockState);
 
     void scheduleTick(BlockPos blockPos, Block block, int i);
-
-    int getSeaLevel();
 
     World getWorld();
 
@@ -38,11 +51,13 @@ public interface WorldAccess extends WorldView, ModifiableWorld {
 
     void setSavedData(String string, SavedData savedData);
 
+    default Difficulty getDifficulty() {
+        return this.getData().getDifficulty();
+    }
+
     ChunkSource getChunkSource();
 
     WorldStorage getStorage();
-
-    Dimension getDimension();
 
     Random getRandom();
 

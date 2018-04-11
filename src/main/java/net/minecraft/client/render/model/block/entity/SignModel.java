@@ -7,8 +7,8 @@ import net.minecraft.client.render.model.ModelPart;
 
 @Environment(EnvType.CLIENT)
 public class SignModel extends Model {
-    public ModelPart board = new ModelPart(this, 0, 0);
-    public ModelPart pole;
+    private final ModelPart board = new ModelPart(this, 0, 0);
+    private final ModelPart pole;
 
     public SignModel() {
         this.board.addBox(-12.0F, -14.0F, -1.0F, 24, 12, 2, 0.0F);
@@ -19,6 +19,10 @@ public class SignModel extends Model {
     public void render() {
         this.board.render(0.0625F);
         this.pole.render(0.0625F);
+    }
+
+    public ModelPart getPole() {
+        return this.pole;
     }
 }
 

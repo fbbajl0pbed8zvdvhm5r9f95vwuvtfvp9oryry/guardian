@@ -22,7 +22,12 @@ public class GameMenuScreen extends Screen {
                     boolean bl2 = GameMenuScreen.this.minecraft.isConnectedToRealms();
                     this.active = false;
                     GameMenuScreen.this.minecraft.world.disconnect();
-                    GameMenuScreen.this.minecraft.setWorld(null);
+                    if (bl) {
+                        GameMenuScreen.this.minecraft.setWorld(null, new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
+                    } else {
+                        GameMenuScreen.this.minecraft.setWorld(null);
+                    }
+
                     if (bl) {
                         GameMenuScreen.this.minecraft.openScreen(new TitleScreen());
                     } else if (bl2) {

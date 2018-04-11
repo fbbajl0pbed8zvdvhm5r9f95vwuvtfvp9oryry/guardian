@@ -29,6 +29,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class GhastEntity extends FlyingMobEntity implements Monster {
@@ -129,8 +130,8 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    public boolean canSpawn() {
-        return this.random.nextInt(20) == 0 && super.canSpawn() && this.world.getDifficulty() != Difficulty.PEACEFUL;
+    public boolean m_73413713(WorldAccess worldAccess) {
+        return this.random.nextInt(20) == 0 && super.m_73413713(worldAccess) && worldAccess.getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Override
@@ -267,7 +268,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
             for (int k = 1; k < g; k++) {
                 box = box.moved(h, i, j);
-                if (!this.ghast.world.getCollisions(this.ghast, box)) {
+                if (!this.ghast.world.hasNoCollisions(this.ghast, box)) {
                     return false;
                 }
             }

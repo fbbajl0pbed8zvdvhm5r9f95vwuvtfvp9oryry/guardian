@@ -26,7 +26,7 @@ public class VillageDoor {
     }
 
     public VillageDoor(BlockPos blockPos, Direction direction, int i) {
-        this.pos = blockPos;
+        this.pos = blockPos.immutable();
         this.facing = direction;
         this.indoorsPos = blockPos.offset(direction, 2);
         this.lastUpdateTick = i;

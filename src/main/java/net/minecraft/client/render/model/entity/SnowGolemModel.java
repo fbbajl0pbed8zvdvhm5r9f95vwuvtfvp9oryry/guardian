@@ -9,11 +9,11 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class SnowGolemModel extends Model {
-    public ModelPart top;
-    public ModelPart bottom;
-    public ModelPart head;
-    public ModelPart rightArm;
-    public ModelPart leftArm;
+    private final ModelPart top;
+    private final ModelPart bottom;
+    private final ModelPart head;
+    private final ModelPart rightArm;
+    private final ModelPart leftArm;
 
     public SnowGolemModel() {
         float f = 4.0F;
@@ -61,6 +61,10 @@ public class SnowGolemModel extends Model {
         this.head.render(k);
         this.rightArm.render(k);
         this.leftArm.render(k);
+    }
+
+    public ModelPart getHead() {
+        return this.head;
     }
 }
 

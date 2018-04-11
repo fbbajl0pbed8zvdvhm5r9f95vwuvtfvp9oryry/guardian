@@ -81,7 +81,7 @@ public class TurtleEggBlock extends Block {
                 world.setBlockState(blockPos, blockState.set(HATCH, i + 1), 2);
             } else {
                 world.playSound(null, blockPos, SoundEvents.ENTITY_TURTLE_EGG_HATCH, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
-                world.removeBlock(blockPos);
+                world.refreshFluidState(blockPos);
                 if (!world.isClient) {
                     for (int j = 0; j < blockState.get(EGGS); j++) {
                         world.doEvent(2001, blockPos, Block.serialize(blockState));

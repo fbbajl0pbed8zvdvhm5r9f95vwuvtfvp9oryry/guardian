@@ -61,8 +61,8 @@ public class ItemCooldownManager {
     }
 
     class ItemCooldownEntry {
-        final int startTick;
-        final int endTick;
+        private final int startTick;
+        private final int endTick;
 
         private ItemCooldownEntry(int i, int j) {
             this.startTick = i;

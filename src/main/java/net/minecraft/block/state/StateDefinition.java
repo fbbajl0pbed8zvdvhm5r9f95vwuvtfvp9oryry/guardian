@@ -18,8 +18,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.util.MapBuilder;
@@ -131,7 +129,6 @@ public class StateDefinition {
             return Collections.unmodifiableCollection(this.values.keySet());
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public <T extends Comparable<T>> boolean has(Property<T> property) {
             return this.values.containsKey(property);

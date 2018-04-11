@@ -12,7 +12,6 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class SalmonRenderer extends MobRenderer<SalmonEntity> {
     private static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/fish/salmon_mob.png");
-    private int f_60648199;
 
     public SalmonRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new SalmonModel(), 0.1F);
@@ -21,16 +20,6 @@ public class SalmonRenderer extends MobRenderer<SalmonEntity> {
     @Nullable
     protected Identifier getTextureLocation(SalmonEntity salmonEntity) {
         return TEXTURE_LOCATION;
-    }
-
-    public void render(SalmonEntity salmonEntity, double d, double e, double f, float g, float h) {
-        int i = ((SalmonModel)this.model).m_30288593();
-        if (i != this.f_60648199) {
-            this.model = new SalmonModel();
-            this.f_60648199 = i;
-        }
-
-        super.render(salmonEntity, d, e, f, g, h);
     }
 
     protected void applyRotation(SalmonEntity salmonEntity, float f, float g, float h) {

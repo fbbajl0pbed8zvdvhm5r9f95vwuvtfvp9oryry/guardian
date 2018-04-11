@@ -30,7 +30,7 @@ public class VillageStructure extends StructureFeature<VillageConfiguration> {
     }
 
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         int k = chunkGenerator.getSettings().getVillagesSpacing();
         int l = i < 0 ? i - k - 1 : i;
         int m = j < 0 ? j - k - 1 : j;
@@ -50,7 +50,7 @@ public class VillageStructure extends StructureFeature<VillageConfiguration> {
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         return new VillageStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
     }
@@ -61,7 +61,7 @@ public class VillageStructure extends StructureFeature<VillageConfiguration> {
         public Start() {
         }
 
-        public Start(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+        public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
             VillageConfiguration villageConfiguration = (VillageConfiguration)chunkGenerator.getStructureConfiguration(biome, Feature.VILLAGE);
             List<VillagePieces.VillagePieceWeight> list = VillagePieces.getPieceWeights(worldGenRandom, villageConfiguration.size);

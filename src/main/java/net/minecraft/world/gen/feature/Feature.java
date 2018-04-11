@@ -9,6 +9,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -106,6 +107,8 @@ public abstract class Feature<C extends Configuration> {
     public static final Feature<FeatureConfiguration> VINES = new VinesFeature();
     public static final Feature<FeatureConfiguration> LILY_PAD = new LilyPadFeature();
     public static final Feature<FeatureConfiguration> DUNGEON = new DungeonFeature();
+    public static final Feature<FeatureConfiguration> BLUE_ICE = new BlueIceFeature();
+    public static final Feature<IcebergConfiguration> ICEBERG = new IcebergFeature();
     public static final Feature<BlockVeinConfiguration> FOREST_ROCK = new BlockVeinFeature();
     public static final Feature<BushConfiguration> BUSH = new BushFeature();
     public static final Feature<DiskConfiguration> DISK = new DiskReplaceFeature();
@@ -130,7 +133,22 @@ public abstract class Feature<C extends Configuration> {
     public static final Feature<FeatureConfiguration> CORAL_MUSHROOM = new CoralMushroomFeature();
     public static final Feature<FeatureConfiguration> CORAL_CLAW = new CoralClawFeature();
     public static final Feature<SeaPicleConfiguration> SEA_PICKLE = new SeaPicleFeature();
-    public static final Map<String, StructureFeature> STRUCTURES = Maps.newHashMap();
+    public static final Map<String, StructureFeature<?>> STRUCTURES = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put("Village".toLowerCase(Locale.ROOT), VILLAGE);
+        hashMap.put("Mineshaft".toLowerCase(Locale.ROOT), MINESHAFT);
+        hashMap.put("Mansion".toLowerCase(Locale.ROOT), MANSION);
+        hashMap.put("Jungle_Pyramid".toLowerCase(Locale.ROOT), JUNGLE_TEMPLE);
+        hashMap.put("Desert_Pyramid".toLowerCase(Locale.ROOT), DESERT_TEMPLE);
+        hashMap.put("Igloo".toLowerCase(Locale.ROOT), IGLOO);
+        hashMap.put("Shipwreck".toLowerCase(Locale.ROOT), SHIPWRECK);
+        hashMap.put("Swamp_Hut".toLowerCase(Locale.ROOT), WITCH_HUT);
+        hashMap.put("Stronghold".toLowerCase(Locale.ROOT), STRONGHOLD);
+        hashMap.put("Monument".toLowerCase(Locale.ROOT), OCEAN_MONUMENT);
+        hashMap.put("Ocean_Ruin".toLowerCase(Locale.ROOT), OCEAN_RUIN);
+        hashMap.put("Fortress".toLowerCase(Locale.ROOT), FORTRESS);
+        hashMap.put("EndCity".toLowerCase(Locale.ROOT), END_CITY);
+        hashMap.put("Buried_Treasure".toLowerCase(Locale.ROOT), BURIED_TREASURE);
+    });
     private final boolean notifyNeighbors;
 
     public Feature() {
@@ -164,23 +182,6 @@ public abstract class Feature<C extends Configuration> {
 
     public static boolean isStructureValid(World world, String string, BlockPos blockPos) {
         return STRUCTURES.get(string.toLowerCase(Locale.ROOT)).isValid(world, blockPos);
-    }
-
-    static {
-        STRUCTURES.put("Village".toLowerCase(Locale.ROOT), VILLAGE);
-        STRUCTURES.put("Mineshaft".toLowerCase(Locale.ROOT), MINESHAFT);
-        STRUCTURES.put("Mansion".toLowerCase(Locale.ROOT), MANSION);
-        STRUCTURES.put("Jungle_Pyramid".toLowerCase(Locale.ROOT), JUNGLE_TEMPLE);
-        STRUCTURES.put("Desert_Pyramid".toLowerCase(Locale.ROOT), DESERT_TEMPLE);
-        STRUCTURES.put("Igloo".toLowerCase(Locale.ROOT), IGLOO);
-        STRUCTURES.put("Shipwreck".toLowerCase(Locale.ROOT), SHIPWRECK);
-        STRUCTURES.put("Swamp_Hut".toLowerCase(Locale.ROOT), WITCH_HUT);
-        STRUCTURES.put("Stronghold".toLowerCase(Locale.ROOT), STRONGHOLD);
-        STRUCTURES.put("Monument".toLowerCase(Locale.ROOT), OCEAN_MONUMENT);
-        STRUCTURES.put("Ocean_Ruin".toLowerCase(Locale.ROOT), OCEAN_RUIN);
-        STRUCTURES.put("Fortress".toLowerCase(Locale.ROOT), FORTRESS);
-        STRUCTURES.put("EndCity".toLowerCase(Locale.ROOT), END_CITY);
-        STRUCTURES.put("Buried_Treasure".toLowerCase(Locale.ROOT), BURIED_TREASURE);
     }
 }
 

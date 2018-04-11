@@ -381,6 +381,7 @@ public class Blocks {
     public static final Block HARDENED_CLAY;
     public static final Block COAL_BLOCK;
     public static final Block PACKED_ICE;
+    public static final Block BLUE_ICE;
     public static final Block ACACIA_STAIRS;
     public static final Block DARK_OAK_STAIRS;
     public static final Block SLIME;
@@ -576,6 +577,7 @@ public class Blocks {
     public static final Block FIRE_CORAL_FAN;
     public static final Block HORN_CORAL_FAN;
     public static final Block SEA_PICKLE;
+    public static final Block CONDUIT;
     public static final Block STRUCTURE_BLOCK;
 
     private static Block getOrThrow(String string) {
@@ -967,6 +969,7 @@ public class Blocks {
         HARDENED_CLAY = getOrThrow("terracotta");
         COAL_BLOCK = getOrThrow("coal_block");
         PACKED_ICE = getOrThrow("packed_ice");
+        BLUE_ICE = getOrThrow("blue_ice");
         ACACIA_STAIRS = getOrThrow("acacia_stairs");
         DARK_OAK_STAIRS = getOrThrow("dark_oak_stairs");
         SLIME = getOrThrow("slime_block");
@@ -1162,6 +1165,7 @@ public class Blocks {
         FIRE_CORAL_FAN = getOrThrow("fire_coral_fan");
         HORN_CORAL_FAN = getOrThrow("horn_coral_fan");
         SEA_PICKLE = getOrThrow("sea_pickle");
+        CONDUIT = getOrThrow("conduit");
         STRUCTURE_BLOCK = getOrThrow("structure_block");
         ALL.clear();
     }

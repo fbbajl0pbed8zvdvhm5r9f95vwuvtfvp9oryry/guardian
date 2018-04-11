@@ -108,9 +108,5 @@ public class TurtleModel extends QuadrupedModel {
             this.backLeftLeg.rotationX = 0.0F;
         }
     }
-
-    public int m_04779353() {
-        return 1;
-    }
 }
 

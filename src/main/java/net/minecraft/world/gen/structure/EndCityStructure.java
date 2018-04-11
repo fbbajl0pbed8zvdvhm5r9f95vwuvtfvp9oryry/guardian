@@ -17,7 +17,7 @@ public class EndCityStructure extends StructureFeature<EndCityConfiguration> {
     private final int f_95610379 = 11;
 
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         int k = chunkGenerator.getSettings().getEndCitySpacing();
         int l = i < 0 ? i - k - 1 : k;
         int m = j < 0 ? j - k - 1 : k;
@@ -47,7 +47,7 @@ public class EndCityStructure extends StructureFeature<EndCityConfiguration> {
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         return new EndCityStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
     }
@@ -62,7 +62,7 @@ public class EndCityStructure extends StructureFeature<EndCityConfiguration> {
         return 4;
     }
 
-    private static int getY(int i, int j, ChunkGenerator chunkGenerator) {
+    private static int getY(int i, int j, ChunkGenerator<?> chunkGenerator) {
         Random random = new Random(i + j * 10387313);
         BlockRotation blockRotation = BlockRotation.values()[random.nextInt(BlockRotation.values().length)];
         ProtoChunk protoChunk = new ProtoChunk(new ChunkPos(i, j), UpgradeData.EMPTY);
@@ -91,7 +91,7 @@ public class EndCityStructure extends StructureFeature<EndCityConfiguration> {
         public Start() {
         }
 
-        public Start(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+        public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
             BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
             int k = EndCityStructure.getY(i, j, chunkGenerator);

@@ -4,8 +4,8 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 
 public class CreeperIgniteGoal extends Goal {
-    CreeperEntity creeper;
-    LivingEntity target;
+    private final CreeperEntity creeper;
+    private LivingEntity target;
 
     public CreeperIgniteGoal(CreeperEntity creeperEntity) {
         this.creeper = creeperEntity;

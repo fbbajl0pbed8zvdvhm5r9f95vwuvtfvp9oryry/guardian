@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.ambient;
 
-import java.util.Calendar;
+import java.time.LocalDate;
+import java.time.temporal.ChronoField;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -19,6 +20,7 @@ import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class BatEntity extends AmbientMobEntity {
@@ -204,25 +206,28 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
-    public boolean canSpawn() {
+    public boolean m_73413713(WorldAccess worldAccess) {
         BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
-        if (blockPos.getY() >= this.world.getSeaLevel()) {
+        if (blockPos.getY() >= worldAccess.getSeaLevel()) {
             return false;
         }
 
-        int i = this.world.getRawBrightness(blockPos);
+        int i = worldAccess.getRawBrightness(blockPos);
         int j = 4;
-        if (this.isTodayAroundHalloween(this.world.getCalendar())) {
+        if (this.isTodayAroundHalloween()) {
             j = 7;
         } else if (this.random.nextBoolean()) {
             return false;
         }
 
-        return i > this.random.nextInt(j) ? false : super.canSpawn();
+        return i > this.random.nextInt(j) ? false : super.m_73413713(worldAccess);
     }
 
-    private boolean isTodayAroundHalloween(Calendar calendar) {
-        return calendar.get(2) + 1 == 10 && calendar.get(5) >= 20 || calendar.get(2) + 1 == 11 && calendar.get(5) <= 3;
+    private boolean isTodayAroundHalloween() {
+        LocalDate localDate = LocalDate.now();
+        int i = localDate.get(ChronoField.DAY_OF_MONTH);
+        int j = localDate.get(ChronoField.MONTH_OF_YEAR);
+        return j == 10 && i >= 20 || j == 11 && i <= 3;
     }
 
     @Override

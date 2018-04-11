@@ -25,7 +25,7 @@ public class IronGolemFlowerInHandLayer implements EntityRenderLayer<IronGolemEn
             BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
             GlStateManager.enableRescaleNormal();
             GlStateManager.pushMatrix();
-            GlStateManager.rotatef(5.0F + 180.0F * ((IronGolemModel)this.parent.getModel()).rightArm.rotationX / (float) Math.PI, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(5.0F + 180.0F * ((IronGolemModel)this.parent.getModel()).getRightArm().rotationX / (float) Math.PI, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.translatef(-0.9375F, -0.625F, -0.9375F);
             float m = 0.5F;

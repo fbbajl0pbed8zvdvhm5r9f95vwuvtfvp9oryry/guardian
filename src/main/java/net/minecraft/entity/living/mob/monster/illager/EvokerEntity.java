@@ -293,7 +293,7 @@ public class EvokerEntity extends IllagerSpellcaster {
     }
 
     public class WololoSpellGoal extends IllagerSpellcaster.SpellGoal {
-        final Predicate<SheepEntity> isValidTargetSheep = sheepEntity -> sheepEntity.getColor() == DyeColor.BLUE;
+        private final Predicate<SheepEntity> isValidTargetSheep = sheepEntity -> sheepEntity.getColor() == DyeColor.BLUE;
 
         @Override
         public boolean canStart() {

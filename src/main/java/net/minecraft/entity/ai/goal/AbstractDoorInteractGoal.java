@@ -13,9 +13,9 @@ public abstract class AbstractDoorInteractGoal extends Goal {
     protected MobEntity mob;
     protected BlockPos doorPos = BlockPos.ORIGIN;
     protected boolean f_78828961;
-    boolean shouldStop;
-    float offsetX;
-    float offsetZ;
+    private boolean shouldStop;
+    private float offsetX;
+    private float offsetZ;
 
     public AbstractDoorInteractGoal(MobEntity mobEntity) {
         this.mob = mobEntity;

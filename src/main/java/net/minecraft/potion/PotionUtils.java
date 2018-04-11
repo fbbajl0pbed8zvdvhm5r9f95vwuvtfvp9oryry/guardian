@@ -12,6 +12,7 @@ import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttribute;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffectUtils;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -175,7 +176,7 @@ public class PotionUtils {
                 }
 
                 if (statusEffectInstance.getDuration() > 20) {
-                    text2.append(" (" + StatusEffect.getDurationString(statusEffectInstance, f) + ")");
+                    text2.append(" (" + StatusEffectUtils.getDurationText(statusEffectInstance, f) + ")");
                 }
 
                 if (statusEffect.isHarmful()) {

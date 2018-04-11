@@ -19,7 +19,7 @@ public class LocationPredicate {
     private final NumberPredicate y;
     private final NumberPredicate z;
     @Nullable
-    final Biome biome;
+    private final Biome biome;
     @Nullable
     private final String structure;
     @Nullable

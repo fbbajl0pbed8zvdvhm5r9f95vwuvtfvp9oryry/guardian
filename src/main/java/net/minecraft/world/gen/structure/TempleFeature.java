@@ -8,9 +8,9 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGenRandom;
 
-public abstract class TempleFeature<C extends Configuration> extends StructureFeature {
+public abstract class TempleFeature<C extends Configuration> extends StructureFeature<C> {
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         int k = this.getSpacing(chunkGenerator);
         int l = this.m_64104604();
         int m = i < 0 ? i - k - 1 : i;
@@ -32,7 +32,7 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
         return false;
     }
 
-    protected int getSpacing(ChunkGenerator chunkGenerator) {
+    protected int getSpacing(ChunkGenerator<?> chunkGenerator) {
         return chunkGenerator.getSettings().getTemplesSpacing();
     }
 
@@ -42,7 +42,7 @@ public abstract class TempleFeature<C extends Configuration> extends StructureFe
     }
 
     @Override
-    protected abstract StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j);
+    protected abstract StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j);
 
     protected abstract int getRandomSalt();
 

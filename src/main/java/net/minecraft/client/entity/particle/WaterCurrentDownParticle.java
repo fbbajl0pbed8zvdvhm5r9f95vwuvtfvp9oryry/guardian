@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class WaterCurrentDownParticle extends Particle {
-    float angle;
+    private float angle;
 
     protected WaterCurrentDownParticle(World world, double d, double e, double f) {
         super(world, d, e, f, 0.0, 0.0, 0.0);

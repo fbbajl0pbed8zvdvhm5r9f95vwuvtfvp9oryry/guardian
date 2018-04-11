@@ -6,13 +6,13 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class LookControl {
-    private final MobEntity mob;
-    private float yaw;
-    private float pitch;
-    private boolean active;
-    private double lookX;
-    private double lookY;
-    private double lookZ;
+    protected final MobEntity mob;
+    protected float yaw;
+    protected float pitch;
+    protected boolean active;
+    protected double lookX;
+    protected double lookY;
+    protected double lookZ;
 
     public LookControl(MobEntity mobEntity) {
         this.mob = mobEntity;
@@ -69,7 +69,7 @@ public class LookControl {
         }
     }
 
-    private float clampAndWrapAngle(float f, float g, float h) {
+    protected float clampAndWrapAngle(float f, float g, float h) {
         float i = MathHelper.wrapDegrees(g - f);
         if (i > h) {
             i = h;

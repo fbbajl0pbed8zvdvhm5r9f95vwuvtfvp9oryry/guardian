@@ -104,7 +104,7 @@ public class ClientWorld extends World {
     }
 
     @Override
-    protected boolean isChunkLoadedAt(int i, int j, boolean bl) {
+    public boolean isChunkLoaded(int i, int j, boolean bl) {
         return bl || !this.getChunkSource().getChunk(i, j).isEmpty();
     }
 
@@ -321,7 +321,7 @@ public class ClientWorld extends World {
             Entity entity = this.entitiesToRemove.get(i);
             int j = entity.chunkX;
             int k = entity.chunkZ;
-            if (entity.inChunk && this.isChunkLoadedAt(j, k, true)) {
+            if (entity.inChunk && this.isChunkLoaded(j, k, true)) {
                 this.getChunkAt(j, k).removeEntity(entity);
             }
         }
@@ -346,7 +346,7 @@ public class ClientWorld extends World {
             if (entity2.removed) {
                 int n = entity2.chunkX;
                 int o = entity2.chunkZ;
-                if (entity2.inChunk && this.isChunkLoadedAt(n, o, true)) {
+                if (entity2.inChunk && this.isChunkLoaded(n, o, true)) {
                     this.getChunkAt(n, o).removeEntity(entity2);
                 }
 

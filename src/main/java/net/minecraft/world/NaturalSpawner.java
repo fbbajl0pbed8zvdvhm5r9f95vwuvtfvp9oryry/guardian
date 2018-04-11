@@ -117,9 +117,9 @@ public final class NaturalSpawner {
                                             }
 
                                             mobEntity.setPositionAndAngles(f, x, g, serverWorld.random.nextFloat() * 360.0F, 0.0F);
-                                            if (mobEntity.canSpawn() && mobEntity.isUnobstructed()) {
+                                            if (mobEntity.m_36557022() && mobEntity.isUnobstructed(serverWorld)) {
                                                 entityData = mobEntity.initialize(serverWorld.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
-                                                if (mobEntity.isUnobstructed()) {
+                                                if (mobEntity.isUnobstructed(serverWorld)) {
                                                     u++;
                                                     bb++;
                                                     serverWorld.addEntity(mobEntity);
@@ -184,7 +184,7 @@ public final class NaturalSpawner {
             default:
                 BlockPos blockPos2 = blockPos.down();
                 BlockState blockState2 = worldAccess.getBlockState(blockPos2);
-                if (!blockState2.isFullBlock()) {
+                if (!blockState2.isFullBlock() && blockState2.getBlock() != Blocks.ICE) {
                     return false;
                 } else {
                     Block block = blockState2.getBlock();
@@ -221,9 +221,11 @@ public final class NaturalSpawner {
                             }
 
                             mobEntity.setPositionAndAngles(n + 0.5F, blockPos.getY(), o + 0.5F, random.nextFloat() * 360.0F, 0.0F);
-                            entityData = mobEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
-                            worldAccess.addEntity(mobEntity);
-                            bl = true;
+                            if (mobEntity.m_73413713(worldAccess) && mobEntity.isUnobstructed(worldAccess)) {
+                                entityData = mobEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
+                                worldAccess.addEntity(mobEntity);
+                                bl = true;
+                            }
                         }
 
                         n += random.nextInt(5) - random.nextInt(5);

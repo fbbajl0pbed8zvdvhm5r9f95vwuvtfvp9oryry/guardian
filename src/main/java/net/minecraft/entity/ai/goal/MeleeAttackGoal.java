@@ -10,9 +10,9 @@ import net.minecraft.world.InteractionHand;
 public class MeleeAttackGoal extends Goal {
     protected PathFinderMobEntity entity;
     protected int attackCooldown;
-    double speed;
-    boolean pauseWhenMobIdle;
-    Path path;
+    private final double speed;
+    private final boolean pauseWhenMobIdle;
+    private Path path;
     private int updateCountdownTicks;
     private double targetX;
     private double targetY;

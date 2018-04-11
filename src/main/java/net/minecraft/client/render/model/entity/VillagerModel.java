@@ -9,12 +9,12 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class VillagerModel extends Model {
-    public ModelPart head;
-    public ModelPart body;
-    public ModelPart arms;
-    public ModelPart rightLeg;
-    public ModelPart leftLeg;
-    public ModelPart nose;
+    protected ModelPart head;
+    protected ModelPart body;
+    protected ModelPart arms;
+    protected ModelPart rightLeg;
+    protected ModelPart leftLeg;
+    protected ModelPart nose;
 
     public VillagerModel(float f) {
         this(f, 0.0F, 64, 64);
@@ -67,6 +67,10 @@ public class VillagerModel extends Model {
         this.leftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g * 0.5F;
         this.rightLeg.rotationY = 0.0F;
         this.leftLeg.rotationY = 0.0F;
+    }
+
+    public ModelPart getHead() {
+        return this.head;
     }
 }
 

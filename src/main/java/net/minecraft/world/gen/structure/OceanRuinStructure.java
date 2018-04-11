@@ -21,12 +21,12 @@ public class OceanRuinStructure extends TempleFeature<OceanRuinConfiguration> {
     }
 
     @Override
-    protected int getSpacing(ChunkGenerator chunkGenerator) {
+    protected int getSpacing(ChunkGenerator<?> chunkGenerator) {
         return chunkGenerator.getSettings().getOceanRuinSpacing();
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
         return new OceanRuinStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
     }
@@ -40,7 +40,7 @@ public class OceanRuinStructure extends TempleFeature<OceanRuinConfiguration> {
         public Start() {
         }
 
-        public Start(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+        public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
             OceanRuinConfiguration oceanRuinConfiguration = (OceanRuinConfiguration)chunkGenerator.getStructureConfiguration(biome, Feature.OCEAN_RUIN);
             int k = i * 16;

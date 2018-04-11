@@ -107,7 +107,7 @@ public abstract class MobSpawner {
 
                     MobEntity mobEntity = entity instanceof MobEntity ? (MobEntity)entity : null;
                     entity.setPositionAndAngles(entity.x, entity.y, entity.z, world.random.nextFloat() * 360.0F, 0.0F);
-                    if (mobEntity == null || mobEntity.canSpawn() && mobEntity.isUnobstructed()) {
+                    if (mobEntity == null || mobEntity.m_36557022() && mobEntity.m_90165543()) {
                         if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && entity instanceof MobEntity) {
                             ((MobEntity)entity).initialize(world.getLocalDifficulty(new BlockPos(entity)), null, null);
                         }

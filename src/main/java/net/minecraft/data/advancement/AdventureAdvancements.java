@@ -69,7 +69,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
         Biomes.DEEP_COLD_OCEAN,
         Biomes.DEEP_FROZEN_OCEAN
     };
-    private static final EntityType[] MOBS_TO_KILL = new EntityType[]{
+    private static final EntityType<?>[] MOBS_TO_KILL = new EntityType[]{
         EntityType.CAVE_SPIDER,
         EntityType.SPIDER,
         EntityType.ZOMBIE_PIGMAN,
@@ -289,7 +289,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
     }
 
     private Advancement.Builder addMobsToKill(Advancement.Builder builder) {
-        for (EntityType entityType : MOBS_TO_KILL) {
+        for (EntityType<?> entityType : MOBS_TO_KILL) {
             builder.criterion(
                 EntityType.REGISTRY.getKey(entityType).getPath(), KilledTrigger.Instance.playerKilledEntity(EntityPredicate.Builder.create().type(entityType))
             );

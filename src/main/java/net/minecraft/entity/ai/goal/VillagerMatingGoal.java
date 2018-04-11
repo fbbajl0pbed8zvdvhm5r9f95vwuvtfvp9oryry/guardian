@@ -11,7 +11,7 @@ public class VillagerMatingGoal extends Goal {
     private VillagerEntity mate;
     private final World world;
     private int breedTimer;
-    Village village;
+    private Village village;
 
     public VillagerMatingGoal(VillagerEntity villagerEntity) {
         this.villager = villagerEntity;

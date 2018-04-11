@@ -234,10 +234,10 @@ public class TropicalFishEntity extends FishEntity {
     }
 
     static class C_39453776 implements EntityData {
-        private int f_92359934;
-        private int f_97099141;
-        private int f_26490677;
-        private int f_69069854;
+        private final int f_92359934;
+        private final int f_97099141;
+        private final int f_26490677;
+        private final int f_69069854;
 
         private C_39453776(int i, int j, int k, int l) {
             this.f_92359934 = i;

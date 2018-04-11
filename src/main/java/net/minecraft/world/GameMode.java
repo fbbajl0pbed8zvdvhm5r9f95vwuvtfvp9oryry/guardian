@@ -13,8 +13,8 @@ public enum GameMode {
     ADVENTURE(2, "adventure"),
     SPECTATOR(3, "spectator");
 
-    int id;
-    String key;
+    private final int id;
+    private final String key;
 
     GameMode(int i, String string) {
         this.id = i;

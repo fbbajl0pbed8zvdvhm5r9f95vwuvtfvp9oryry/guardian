@@ -25,7 +25,7 @@ public class CollisionRenderer implements DebugRenderer.SimpleDebugRenderer {
         double d = System.nanoTime();
         if (d - this.lastUpdateTime > 1.0E8) {
             this.lastUpdateTime = d;
-            this.collisions = playerEntity.world.m_96987242(playerEntity, playerEntity.getShape().expand(6.0));
+            this.collisions = playerEntity.world.getCollisions(playerEntity, playerEntity.getShape().expand(6.0));
         }
 
         double e = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;

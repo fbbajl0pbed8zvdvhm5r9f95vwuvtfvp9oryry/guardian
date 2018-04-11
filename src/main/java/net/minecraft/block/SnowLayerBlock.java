@@ -108,7 +108,7 @@ public class SnowLayerBlock extends Block {
             dropItem(world, blockPos, new ItemStack(Items.SNOWBALL, integer));
         }
 
-        world.removeBlock(blockPos);
+        world.refreshFluidState(blockPos);
         playerEntity.incrementStat(Stats.MINED.get(this));
     }
 
@@ -121,7 +121,7 @@ public class SnowLayerBlock extends Block {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (world.getLight(LightType.BLOCK, blockPos) > 11) {
             blockState.dropItems(world, blockPos, 0);
-            world.removeBlock(blockPos);
+            world.refreshFluidState(blockPos);
         }
     }
 

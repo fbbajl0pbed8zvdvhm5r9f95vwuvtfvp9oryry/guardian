@@ -17,12 +17,12 @@ import net.minecraft.world.World;
 public class FollowOwnerGoal extends Goal {
     private final TameableEntity pet;
     private LivingEntity owner;
-    World world;
+    protected final World world;
     private final double speed;
     private final PathNavigation navigation;
     private int updateTimer;
-    float maxDistance;
-    float minDistance;
+    private final float maxDistance;
+    private final float minDistance;
     private float oldWaterWeight;
 
     public FollowOwnerGoal(TameableEntity tameableEntity, double d, float f, float g) {

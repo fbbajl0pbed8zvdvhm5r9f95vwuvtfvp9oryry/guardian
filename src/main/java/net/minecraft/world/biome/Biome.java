@@ -84,6 +84,7 @@ import net.minecraft.world.gen.feature.decorator.EndGatewayDecorator;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
 import net.minecraft.world.gen.feature.decorator.ForestRockDecorator;
+import net.minecraft.world.gen.feature.decorator.IcebergDecorator;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.LavaLakeDecorator;
 import net.minecraft.world.gen.feature.decorator.LightGemChanceDecorator;
@@ -95,6 +96,7 @@ import net.minecraft.world.gen.feature.decorator.NoiseHeightMap32Decorator;
 import net.minecraft.world.gen.feature.decorator.NoiseHeightMapDoubleDecorator;
 import net.minecraft.world.gen.feature.decorator.NoneDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.NopeDecorator;
+import net.minecraft.world.gen.feature.decorator.RandomCountRangeDecorator;
 import net.minecraft.world.gen.feature.decorator.RangeDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.SmallEndIslandDecorator;
 import net.minecraft.world.gen.feature.decorator.TopSolidHeightMapDecorator;
@@ -120,6 +122,7 @@ import net.minecraft.world.gen.structure.VillagePieces;
 import net.minecraft.world.gen.structure.WitchHutConfiguration;
 import net.minecraft.world.gen.surface.BadlandsSurfaceBuilder;
 import net.minecraft.world.gen.surface.DefaultSurfaceBuilder;
+import net.minecraft.world.gen.surface.FrozenOceanSurfaceBuilder;
 import net.minecraft.world.gen.surface.GiantTreeTaigaSurfaceBuilder;
 import net.minecraft.world.gen.surface.GravellyMountainSurfaceBuilder;
 import net.minecraft.world.gen.surface.MountainSurfaceBuilder;
@@ -156,6 +159,7 @@ public abstract class Biome {
     public static final FeatureDecorator<CountRangeDecoratorConfiguration> COUNT_RANGE_DECORATOR = new CountRangeDecorator();
     public static final FeatureDecorator<CountRangeDecoratorConfiguration> COUNT_BIASED_RANGE_DECORATOR = new CountBiasedRangeDecorator();
     public static final FeatureDecorator<CountRangeDecoratorConfiguration> COUNT_VERY_BIASED_RANGE_DECORATOR = new CountVeryBiasedRangeDecorator();
+    public static final FeatureDecorator<CountRangeDecoratorConfiguration> RANDOM_COUNT_RANGE_DECORATOR = new RandomCountRangeDecorator();
     public static final FeatureDecorator<ChanceRangeDecoratorConfiguration> CHANCE_RANGE_DECORATOR = new ChanceRangeDecorator();
     public static final FeatureDecorator<CountChanceDecoratorConfiguration> COUNT_CHANCE_HEIGHT_MAP_DECORATOR = new CountChanceHeightMapDecorator();
     public static final FeatureDecorator<CountChanceDecoratorConfiguration> COUNT_CHANCE_HEIGHT_MAP_DOUBLE_DECORATOR = new CountChanceHeightMapDoubleDecorator();
@@ -171,6 +175,7 @@ public abstract class Biome {
     public static final FeatureDecorator<LakeChanceDecoratorConfiguration> WATER_LAKE_DECORATOR = new WaterLakeDecorator();
     public static final FeatureDecorator<DungeonsDecoratorConfiguration> DUNGEONS_DECORATOR = new DungeonsDecorator();
     public static final FeatureDecorator<NoneDecoratorConfiguration> DARK_OAK_TREE_DECORATOR = new DarkOakTreeDecorator();
+    public static final FeatureDecorator<ChanceDecoratorConfiguration> ICEBERG_DECORATOR = new IcebergDecorator();
     public static final FeatureDecorator<CountDecoratorConfiguration> LIGHT_GEM_CHANCE_DECORATOR = new LightGemChanceDecorator();
     public static final FeatureDecorator<NoneDecoratorConfiguration> END_ISLAND_DECORATOR = new EndIslandDecorator();
     public static final FeatureDecorator<NoneDecoratorConfiguration> SMALL_END_ISLAND_DECORATOR = new SmallEndIslandDecorator();
@@ -206,6 +211,7 @@ public abstract class Biome {
     public static final SurfaceBuilder<SurfaceBuilderConfiguration> BADLANDS_SURFACE_BUILDER = new BadlandsSurfaceBuilder();
     public static final SurfaceBuilder<SurfaceBuilderConfiguration> WOODED_BADLANDS_SURFACE_BUILDER = new WoodedBadlandsSurfaceBuilder();
     public static final SurfaceBuilder<SurfaceBuilderConfiguration> ERODED_BADLANDS_SURFACE_BUILDER = new ErodedBadlandsSurfaceBuilder();
+    public static final SurfaceBuilder<SurfaceBuilderConfiguration> FROZEN_OCEAN_SURFACE_BUILDER = new FrozenOceanSurfaceBuilder();
     public static final SurfaceBuilder<SurfaceBuilderConfiguration> NOPE_SURFACE_BUILDER = new NopeSurfaceBuilder();
     public static final Set<Biome> EXPLORABLE = Sets.newHashSet();
     public static final Id2ObjectBiMap<Biome> MUTATED_BIOMES = new Id2ObjectBiMap<>();
@@ -221,7 +227,7 @@ public abstract class Biome {
     protected int waterFogColor;
     @Nullable
     protected String parent;
-    protected SurfaceBuilder surfaceBuilder = DEFAULT_SURFACE_BUILDER;
+    protected SurfaceBuilder<?> surfaceBuilder = DEFAULT_SURFACE_BUILDER;
     protected SurfaceBuilderConfiguration surfaceBuilderConfig = DIRT_SURFACE_BUILDER_CONFIG;
     protected Biome.BiomeCategory biomeCategory;
     protected Biome.Precipitation precipitation = Biome.Precipitation.RAIN;
@@ -358,7 +364,7 @@ public abstract class Biome {
         return 0.1F;
     }
 
-    public final float getTemperature(BlockPos blockPos) {
+    public float getTemperature(BlockPos blockPos) {
         if (blockPos.getY() > 64) {
             float f = (float)(TEMPERATURE_NOISE.getValue(blockPos.getX() / 8.0F, blockPos.getZ() / 8.0F) * 4.0);
             return this.getTemperature() - (f + blockPos.getY() - 64.0F) * 0.05F / 30.0F;
@@ -471,7 +477,7 @@ public abstract class Biome {
     }
 
     public void buildSurfaces(Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, int l, long m) {
-        this.surfaceBuilder.build(random, chunkAccess, this, i, j, k, d, l, m, this.surfaceBuilderConfig);
+        this.m_03720884(this.surfaceBuilder, random, chunkAccess, i, j, k, d, l, m, this.surfaceBuilderConfig);
     }
 
     @Environment(EnvType.CLIENT)
@@ -486,6 +492,21 @@ public abstract class Biome {
         double d = MathHelper.clamp(this.getTemperature(blockPos), 0.0F, 1.0F);
         double e = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
         return FoliageColors.get(d, e);
+    }
+
+    private <C extends SurfaceBuilderConfiguration> void m_03720884(
+        SurfaceBuilder<C> surfaceBuilder,
+        Random random,
+        ChunkAccess chunkAccess,
+        int i,
+        int j,
+        int k,
+        double d,
+        int l,
+        long m,
+        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+    ) {
+        surfaceBuilder.build(random, chunkAccess, this, i, j, k, d, l, m, (C)surfaceBuilderConfiguration);
     }
 
     public Biome.TemperatureCategory getTemperatureCategory() {
@@ -520,17 +541,21 @@ public abstract class Biome {
         return this.downfall;
     }
 
+    public final float getScale() {
+        return this.scale;
+    }
+
     @Environment(EnvType.CLIENT)
     public final String getName() {
         return this.name;
     }
 
-    public final float getScale() {
-        return this.scale;
-    }
-
     public final float getTemperature() {
         return this.temperature;
+    }
+
+    public final Biome.BiomeCategory getBiomeCategory() {
+        return this.biomeCategory;
     }
 
     @Environment(EnvType.CLIENT)
@@ -541,10 +566,6 @@ public abstract class Biome {
     @Environment(EnvType.CLIENT)
     public final int getWaterFogColor() {
         return this.waterFogColor;
-    }
-
-    public final Biome.BiomeCategory getBiomeCategory() {
-        return this.biomeCategory;
     }
 
     public final SurfaceBuilderConfiguration getSurfaceBuilderConfig() {

@@ -23,7 +23,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.text.TranslatableText;
 
 public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
-    private static final EntityType[] BREEDABLE_ANIMALS = new EntityType[]{
+    private static final EntityType<?>[] BREEDABLE_ANIMALS = new EntityType[]{
         EntityType.HORSE,
         EntityType.SHEEP,
         EntityType.COW,
@@ -226,7 +226,7 @@ public class BreedingAdvancements implements Consumer<Consumer<Advancement>> {
     }
 
     private Advancement.Builder addBreedable(Advancement.Builder builder) {
-        for (EntityType entityType : BREEDABLE_ANIMALS) {
+        for (EntityType<?> entityType : BREEDABLE_ANIMALS) {
             builder.criterion(
                 EntityType.getKey(entityType).getPath(), BredAnimalsTrigger.Instance.bredAnimals(EntityPredicate.Builder.create().type(entityType))
             );

@@ -8,7 +8,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class WitchModel extends VillagerModel {
-    public boolean itemInHand;
+    private boolean itemInHand;
     private final ModelPart mole = new ModelPart(this).setTextureSize(64, 128);
     private final ModelPart hat;
 
@@ -56,6 +56,14 @@ public class WitchModel extends VillagerModel {
             this.nose.translateZ = -0.09375F;
             this.nose.translateY = 0.1875F;
         }
+    }
+
+    public ModelPart getNose() {
+        return this.nose;
+    }
+
+    public void setItemInHand(boolean bl) {
+        this.itemInHand = bl;
     }
 }
 

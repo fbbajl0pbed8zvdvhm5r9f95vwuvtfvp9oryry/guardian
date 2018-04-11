@@ -10,9 +10,9 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerModel extends Model {
-    public final ModelPart base;
-    public final ModelPart lid;
-    public ModelPart head;
+    private final ModelPart base;
+    private final ModelPart lid;
+    private final ModelPart head;
 
     public ShulkerModel() {
         this.textureHeight = 64;
@@ -54,6 +54,18 @@ public class ShulkerModel extends Model {
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         this.base.render(k);
         this.lid.render(k);
+    }
+
+    public ModelPart getBase() {
+        return this.base;
+    }
+
+    public ModelPart getLid() {
+        return this.lid;
+    }
+
+    public ModelPart getHead() {
+        return this.head;
     }
 }
 

@@ -87,10 +87,10 @@ public class ShulkerBoxRenderer extends BlockEntityRenderer<ShulkerBoxBlockEntit
                 GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
         }
 
-        this.model.base.render(0.0625F);
+        this.model.getBase().render(0.0625F);
         GlStateManager.translatef(0.0F, -shulkerBoxBlockEntity.getProgress(g) * 0.5F, 0.0F);
         GlStateManager.rotatef(270.0F * shulkerBoxBlockEntity.getProgress(g), 0.0F, 1.0F, 0.0F);
-        this.model.lid.render(0.0625F);
+        this.model.getLid().render(0.0625F);
         GlStateManager.enableCull();
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();

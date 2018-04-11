@@ -9,7 +9,7 @@ import net.minecraft.block.state.StateDefinition;
 
 @Environment(EnvType.CLIENT)
 public class OrChainedCondition implements Condition {
-    final Iterable<? extends Condition> conditions;
+    private final Iterable<? extends Condition> conditions;
 
     public OrChainedCondition(Iterable<? extends Condition> iterable) {
         this.conditions = iterable;

@@ -9,17 +9,13 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class C_34112184 extends Model {
-    ModelPart f_20478869;
-    ModelPart f_08430480;
-    ModelPart f_88745584;
-    ModelPart f_50483394;
-    ModelPart f_29668777;
-    ModelPart f_54198261;
-    ModelPart f_42623015;
-
-    public int m_26516369() {
-        return 14;
-    }
+    private final ModelPart f_20478869;
+    private final ModelPart f_08430480;
+    private final ModelPart f_88745584;
+    private final ModelPart f_50483394;
+    private final ModelPart f_29668777;
+    private final ModelPart f_54198261;
+    private final ModelPart f_42623015;
 
     public C_34112184() {
         this.textureWidth = 32;

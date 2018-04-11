@@ -26,7 +26,7 @@ public class LeavesBlock extends Block {
     public static final BooleanProperty DECAYABLE = BooleanProperty.of("decayable");
     public static final BooleanProperty CHECK_DECAY = BooleanProperty.of("check_decay");
     protected static boolean culling;
-    int[] decayRegion;
+    private int[] decayRegion;
 
     public LeavesBlock(Block.Properties properties) {
         super(properties);
@@ -155,7 +155,7 @@ public class LeavesBlock extends Block {
 
     private void breakLeaves(BlockState blockState, World world, BlockPos blockPos) {
         blockState.dropItems(world, blockPos, 0);
-        world.removeBlock(blockPos);
+        world.refreshFluidState(blockPos);
     }
 
     @Override

@@ -8,8 +8,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.FeatureConfiguration;
 
 public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.3F, 0.0, 0.3F, 0.7F, 0.4F, 0.7F);
@@ -67,15 +70,18 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     public boolean grow(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        world.removeBlock(blockPos);
-        Feature feature = null;
+        world.refreshFluidState(blockPos);
+        Feature<FeatureConfiguration> feature = null;
         if (this == Blocks.BROWN_MUSHROOM) {
             feature = Feature.HUGE_BROWN_MUSHROOM;
         } else if (this == Blocks.RED_MUSHROOM) {
             feature = Feature.HUGE_RED_MUSHROOM;
         }
 
-        if (feature != null && feature.place(world, world.getChunkSource().getGenerator(), random, blockPos, Configuration.NONE)) {
+        if (feature != null
+            && feature.place(
+                world, (ChunkGenerator<? extends ChunkGeneratorSettings>)world.getChunkSource().getGenerator(), random, blockPos, Configuration.NONE
+            )) {
             return true;
         }
 

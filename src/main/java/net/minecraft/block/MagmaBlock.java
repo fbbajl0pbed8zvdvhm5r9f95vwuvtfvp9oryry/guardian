@@ -53,7 +53,7 @@ public class MagmaBlock extends Block {
             BlockPos blockPos2 = blockPos.up();
             BlockState blockState = world.getBlockState(blockPos2);
             if (blockState.getBlock() == Blocks.WATER) {
-                world.removeBlock(blockPos2);
+                world.refreshFluidState(blockPos2);
                 world.playSound(
                     null,
                     blockPos,

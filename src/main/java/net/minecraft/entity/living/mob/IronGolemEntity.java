@@ -45,7 +45,7 @@ public class IronGolemEntity extends GolemEntity {
     protected static final DataAttribute<Byte> PLAYER_CREATED = SyncedData.registerSerializer(IronGolemEntity.class, DataSerializers.BYTE);
     private int mobTickCooldown;
     @Nullable
-    Village village;
+    private Village village;
     private int attackTicksLeft;
     private int lookingAtVillagerTicksLeft;
 

@@ -40,7 +40,7 @@ public final class TaigaBiome extends Biome {
         this.scale = 0.2F;
         this.temperature = 0.25F;
         this.downfall = 0.8F;
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addStructure(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.SPRUCE));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));

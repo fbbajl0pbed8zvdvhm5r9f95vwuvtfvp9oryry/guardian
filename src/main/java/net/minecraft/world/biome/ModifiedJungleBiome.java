@@ -37,7 +37,7 @@ public final class ModifiedJungleBiome extends Biome {
         this.temperature = 0.95F;
         this.downfall = 0.9F;
         this.parent = "jungle";
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

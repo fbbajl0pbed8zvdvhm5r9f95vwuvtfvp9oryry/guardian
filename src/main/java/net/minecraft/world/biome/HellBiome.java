@@ -28,7 +28,7 @@ public final class HellBiome extends Biome {
         this.scale = 0.2F;
         this.temperature = 2.0F;
         this.downfall = 0.0F;
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addStructure(Feature.FORTRESS, new FortressConfiguration());
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(NETHER_CAVE, new ProbabilityFeatureConfiguration(0.2F)));

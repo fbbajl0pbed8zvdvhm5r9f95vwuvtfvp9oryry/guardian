@@ -4,6 +4,7 @@ import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MoverType;
@@ -44,12 +45,14 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
-    private boolean targetingUnderwater = false;
+    private boolean targetingUnderwater;
     protected final WaterPathNavigation waterNavigation;
     protected final GroundPathNavigation landNavigation;
     private static final DataAttribute<Boolean> f_11474912 = SyncedData.registerSerializer(DrownedEntity.class, DataSerializers.BOOLEAN);
@@ -90,11 +93,22 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public boolean canSpawn() {
-        Biome biome = this.world.getBiome(new BlockPos(this.x, this.y, this.z));
+    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData, ItemStack itemStack) {
+        entityData = super.initialize(localDifficulty, entityData, itemStack);
+        if (this.getEquipment(EquipmentSlot.OFF_HAND).isEmpty() && this.random.nextFloat() < 0.03F) {
+            this.setEquipment(EquipmentSlot.OFF_HAND, new ItemStack(Items.NAUTILUS_SHELL));
+            this.handDropChances[EquipmentSlot.OFF_HAND.getId()] = 2.0F;
+        }
+
+        return entityData;
+    }
+
+    @Override
+    public boolean m_73413713(WorldAccess worldAccess) {
+        Biome biome = worldAccess.getBiome(new BlockPos(this.x, this.y, this.z));
         return biome != Biomes.RIVER && biome != Biomes.FROZEN_RIVER
-            ? this.random.nextInt(20) == 0 && this.isValidSpawnDepth() && super.canSpawn()
-            : this.random.nextInt(15) == 0 && super.canSpawn();
+            ? this.random.nextInt(20) == 0 && this.isValidSpawnDepth() && super.m_73413713(worldAccess)
+            : this.random.nextInt(15) == 0 && super.m_73413713(worldAccess);
     }
 
     private boolean isValidSpawnDepth() {
@@ -117,7 +131,8 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         return this.getSyncedData().get(f_11474912);
     }
 
-    public void m_59632868(boolean bl) {
+    @Override
+    public void setSwimming(boolean bl) {
         this.getSyncedData().set(f_11474912, bl);
     }
 
@@ -169,8 +184,8 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public boolean isUnobstructed() {
-        return this.world.isUnobstructed(this, this.getShape()) && this.world.getCollisions(this, this.getShape());
+    public boolean isUnobstructed(WorldView worldView) {
+        return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
     }
 
     public boolean canAttackTarget(@Nullable LivingEntity livingEntity) {
@@ -209,10 +224,10 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         if (!this.world.isClient) {
             if (this.isLocallyControlled() && this.isInWater() && this.isTargetingUnderwater()) {
                 this.entityNavigation = this.waterNavigation;
-                this.m_59632868(true);
+                this.setSwimming(true);
             } else {
                 this.entityNavigation = this.landNavigation;
-                this.m_59632868(false);
+                this.setSwimming(false);
             }
         }
 
@@ -413,7 +428,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     static class TridentAttackGoal extends ProjectileAttackGoal {
-        DrownedEntity drowned;
+        private final DrownedEntity drowned;
 
         public TridentAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, float f) {
             super(rangedAttackMob, d, i, f);

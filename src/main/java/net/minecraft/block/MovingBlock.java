@@ -56,7 +56,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() instanceof PistonBaseBlock && blockState2.get(PistonBaseBlock.EXTENDED)) {
-            world.removeBlock(blockPos2);
+            world.refreshFluidState(blockPos2);
         }
     }
 
@@ -83,7 +83,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         float h
     ) {
         if (!world.isClient && world.getBlockEntity(blockPos) == null) {
-            world.removeBlock(blockPos);
+            world.refreshFluidState(blockPos);
             return true;
         } else {
             return false;

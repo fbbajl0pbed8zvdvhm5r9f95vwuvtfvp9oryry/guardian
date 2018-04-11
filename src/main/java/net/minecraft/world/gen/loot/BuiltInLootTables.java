@@ -102,6 +102,7 @@ public class BuiltInLootTables {
     public static final Identifier COD = register("entities/cod_mob");
     public static final Identifier TROPICAL_FISH = register("entities/tropical_fish");
     public static final Identifier DROWNED = register("entities/drowned");
+    public static final Identifier DOLPHIN = register("entities/dolphin");
     public static final Identifier FISHING_GAMEPLAY = register("gameplay/fishing");
     public static final Identifier FISHING_JUNK_GAMEPLAY = register("gameplay/fishing/junk");
     public static final Identifier FISHING_TREASURE_GAMEPLAY = register("gameplay/fishing/treasure");

@@ -52,7 +52,7 @@ public class StrongholdPieces {
     };
     private static List<StrongholdPieces.StrongholdPieceWeight> currentWeights;
     private static Class<? extends StrongholdPieces.StrongholdPiece> forcedPiece;
-    static int totalWeight;
+    private static int totalWeight;
     private static final StrongholdPieces.StoneBrickPicker STONE_BRICK_PICKER = new StrongholdPieces.StoneBrickPicker();
 
     public static void register() {

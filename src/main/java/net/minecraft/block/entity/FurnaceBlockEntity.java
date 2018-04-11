@@ -53,7 +53,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInv
     private int cookTime;
     private int totalCookTime;
     private Text customName;
-    private Map<Identifier, Integer> usedRecipes = Maps.newHashMap();
+    private final Map<Identifier, Integer> usedRecipes = Maps.newHashMap();
 
     private static void setFuelTime(Map<Item, Integer> map, Tag<Item> tag, int i) {
         for (Item item : tag.values()) {

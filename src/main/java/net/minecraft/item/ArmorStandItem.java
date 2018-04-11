@@ -41,8 +41,8 @@ public class ArmorStandItem extends Item {
 
             ItemStack itemStack = itemUseContext.getItem();
             if (!world.isClient) {
-                world.removeBlock(blockPos);
-                world.removeBlock(blockPos2);
+                world.refreshFluidState(blockPos);
+                world.refreshFluidState(blockPos2);
                 ArmorStandEntity armorStandEntity = new ArmorStandEntity(world, d + 0.5, e, f + 0.5);
                 float g = MathHelper.floor((MathHelper.wrapDegrees(itemUseContext.getRotation() - 180.0F) + 22.5F) / 45.0F) * 45.0F;
                 armorStandEntity.setPositionAndAngles(d + 0.5, e, f + 0.5, g, 0.0F);

@@ -8,9 +8,11 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -265,8 +267,7 @@ public class OceanRuinPieces {
                     new BlockPos(this.template.getSize().getX() - 1, 0, this.template.getSize().getZ() - 1), BlockMirror.NONE, this.rotation
                 )
                 .add(this.pos);
-            int j = this.getHeight(this.pos, worldAccess, blockPos);
-            this.pos = new BlockPos(this.pos.getX(), j, this.pos.getZ());
+            this.pos = new BlockPos(this.pos.getX(), this.getHeight(this.pos, worldAccess, blockPos), this.pos.getZ());
             return super.postProcess(worldAccess, random, structureBox, chunkPos);
         }
 
@@ -280,9 +281,13 @@ public class OceanRuinPieces {
                 int m = blockPos3.getX();
                 int n = blockPos3.getZ();
                 int o = blockPos.getY() - 1;
+                BlockPos.Mutable mutable = new BlockPos.Mutable(m, o, n);
 
-                while ((worldAccess.isAir(new BlockPos(m, o, n)) || worldAccess.getFluidState(new BlockPos(m, o, n)).getFluid() == Fluids.EMPTY) && o > 1) {
-                    o--;
+                for (BlockState blockState = worldAccess.getBlockState(mutable);
+                    (blockState.isAir() || blockState.getFluidState().getFluid() == Fluids.EMPTY || blockState.getBlock().is(BlockTags.ICE)) && o > 1;
+                    blockState = worldAccess.getBlockState(mutable)
+                ) {
+                    mutable.set(m, --o, n);
                 }
 
                 j = Math.min(j, o);

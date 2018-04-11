@@ -81,7 +81,7 @@ public class DeathScreen extends Screen {
                 this.minecraft.world.disconnect();
             }
 
-            this.minecraft.setWorld(null);
+            this.minecraft.setWorld(null, new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
             this.minecraft.openScreen(new TitleScreen());
         } else {
             this.minecraft.player.respawn();

@@ -19,7 +19,7 @@ public class VillagerRenderer extends MobRenderer<VillagerEntity> {
 
     public VillagerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new VillagerModel(0.0F), 0.5F);
-        this.addLayer(new WornSkullLayer(this.getModel().head));
+        this.addLayer(new WornSkullLayer(this.getModel().getHead()));
     }
 
     public VillagerModel getModel() {

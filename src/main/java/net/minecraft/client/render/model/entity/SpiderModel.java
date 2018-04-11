@@ -9,17 +9,17 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class SpiderModel extends Model {
-    public ModelPart head;
-    public ModelPart neck;
-    public ModelPart body;
-    public ModelPart backRightLeg;
-    public ModelPart backLeftLeg;
-    public ModelPart backMiddleRightLeg;
-    public ModelPart backMiddleLeftLeg;
-    public ModelPart frontMiddleRightLeg;
-    public ModelPart frontMiddleLeftLeg;
-    public ModelPart frontRightLeg;
-    public ModelPart frontLeftLeg;
+    private final ModelPart head;
+    private final ModelPart neck;
+    private final ModelPart body;
+    private final ModelPart backRightLeg;
+    private final ModelPart backLeftLeg;
+    private final ModelPart backMiddleRightLeg;
+    private final ModelPart backMiddleLeftLeg;
+    private final ModelPart frontMiddleRightLeg;
+    private final ModelPart frontMiddleLeftLeg;
+    private final ModelPart frontRightLeg;
+    private final ModelPart frontLeftLeg;
 
     public SpiderModel() {
         float f = 0.0F;

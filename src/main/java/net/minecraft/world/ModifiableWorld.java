@@ -9,8 +9,6 @@ public interface ModifiableWorld {
 
     boolean addEntity(Entity entity);
 
-    boolean removeBlock(BlockPos blockPos);
-
     void setLight(LightType lightType, BlockPos blockPos, int i);
 
     boolean breakBlock(BlockPos blockPos, boolean bl);

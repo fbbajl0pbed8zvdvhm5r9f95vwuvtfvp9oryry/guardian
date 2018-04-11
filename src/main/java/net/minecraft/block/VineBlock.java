@@ -174,7 +174,7 @@ public class VineBlock extends Block {
             if (blockState2 != blockState) {
                 if (!this.isConnected(blockState2)) {
                     blockState.dropItems(world, blockPos, 0);
-                    world.removeBlock(blockPos);
+                    world.refreshFluidState(blockPos);
                 } else {
                     world.setBlockState(blockPos, blockState2, 2);
                 }

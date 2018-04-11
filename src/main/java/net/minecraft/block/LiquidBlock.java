@@ -45,11 +45,6 @@ public class LiquidBlock extends Block implements Bucketable {
     }
 
     @Override
-    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return 3;
-    }
-
-    @Override
     public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
         return this.liquid != Fluids.WATER;
     }

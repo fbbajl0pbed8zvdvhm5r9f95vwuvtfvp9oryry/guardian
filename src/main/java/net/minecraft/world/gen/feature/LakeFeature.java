@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.WorldAccess;
@@ -12,6 +13,8 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class LakeFeature extends Feature<LakeConfiguration> {
+    private static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultState();
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
@@ -86,7 +89,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
             for (int w = 0; w < 16; w++) {
                 for (int x = 0; x < 8; x++) {
                     if (bls[(v * 16 + w) * 8 + x]) {
-                        worldAccess.setBlockState(blockPos.add(v, x, w), x >= 4 ? Blocks.AIR.defaultState() : lakeConfiguration.liquid.defaultState(), 2);
+                        worldAccess.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : lakeConfiguration.liquid.defaultState(), 2);
                     }
                 }
             }

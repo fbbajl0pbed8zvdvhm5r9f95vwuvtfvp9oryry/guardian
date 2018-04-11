@@ -130,7 +130,19 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
         long m = worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
 
         for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
-            this.biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
+            if (decoration.m_59977450() == GenerationStep.C_28981615.MAIN) {
+                this.biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
+            }
+        }
+
+        for (ChunkAccess chunkAccess : worldGenRegion.m_59918256()) {
+            chunkAccess.addHeightMaps(HeightMap.Type.RAIN);
+        }
+
+        for (GenerationStep.Decoration decoration2 : GenerationStep.Decoration.values()) {
+            if (decoration2.m_59977450() == GenerationStep.C_28981615.POST_RAIN_HEIGHTMAP) {
+                this.biome.placeFeatures(decoration2, this, worldGenRegion, m, worldGenRandom, blockPos);
+            }
         }
     }
 
@@ -175,6 +187,12 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     @Override
     public Configuration getStructureConfiguration(Biome biome, StructureFeature<? extends Configuration> structureFeature) {
         return this.biome.getStructureConfig(structureFeature);
+    }
+
+    @Nullable
+    @Override
+    public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl, int i) {
+        return !this.settings.getFeatures().keySet().contains(string) ? null : super.findNearestStructure(world, string, blockPos, bl, i);
     }
 
     class FlatBiome extends Biome {

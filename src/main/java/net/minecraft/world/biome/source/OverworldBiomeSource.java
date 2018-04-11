@@ -14,11 +14,80 @@ import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.layer.Layer;
 import net.minecraft.world.biome.layer.Layers;
 import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
+import net.minecraft.world.gen.structure.StructureFeature;
 
 public class OverworldBiomeSource extends BiomeSource {
     private final BiomeCache cache = new BiomeCache(this);
     private final Layer noiseBiomes;
     private final Layer biomes;
+    private final Biome[] possibleBiomes = new Biome[]{
+        Biomes.OCEAN,
+        Biomes.PLAINS,
+        Biomes.DESERT,
+        Biomes.EXTREME_HILLS,
+        Biomes.FOREST,
+        Biomes.TAIGA,
+        Biomes.SWAMPLAND,
+        Biomes.RIVER,
+        Biomes.FROZEN_OCEAN,
+        Biomes.FROZEN_RIVER,
+        Biomes.ICE_FLATS,
+        Biomes.ICE_MOUNTAINS,
+        Biomes.MUSHROOM_ISLAND,
+        Biomes.MUSHROOM_ISLAND_SHORE,
+        Biomes.BEACHES,
+        Biomes.DESERT_HILLS,
+        Biomes.FOREST_HILLS,
+        Biomes.TAIGA_HILLS,
+        Biomes.SMALLER_EXTREME_HILLS,
+        Biomes.JUNGLE,
+        Biomes.JUNGLE_HILLS,
+        Biomes.JUNGLE_EDGE,
+        Biomes.DEEP_OCEAN,
+        Biomes.STONE_BEACH,
+        Biomes.COLD_BEACH,
+        Biomes.BIRCH_FOREST,
+        Biomes.BIRCH_FOREST_HILLS,
+        Biomes.ROOFED_FOREST,
+        Biomes.TAIGA_COLD,
+        Biomes.TAIGA_COLD_HILLS,
+        Biomes.REDWOOD_TAIGA,
+        Biomes.REDWOOD_TAIGA_HILLS,
+        Biomes.EXTREME_HILLS_WITH_TREES,
+        Biomes.SAVANNA,
+        Biomes.SAVANNA_ROCK,
+        Biomes.MESA,
+        Biomes.MESA_ROCK,
+        Biomes.MESA_CLEAR_ROCK,
+        Biomes.WARM_OCEAN,
+        Biomes.LUKEWARM_OCEAN,
+        Biomes.COLD_OCEAN,
+        Biomes.DEEP_WARM_OCEAN,
+        Biomes.DEEP_LUKEWARM_OCEAN,
+        Biomes.DEEP_COLD_OCEAN,
+        Biomes.DEEP_FROZEN_OCEAN,
+        Biomes.MUTATED_PLAINS,
+        Biomes.MUTATED_DESERT,
+        Biomes.MUTATED_EXTREME_HILLS,
+        Biomes.MUTATED_FOREST,
+        Biomes.MUTATED_TAIGA,
+        Biomes.MUTATED_SWAMPLAND,
+        Biomes.MUTATED_ICE_FLATS,
+        Biomes.MUTATED_JUNGLE,
+        Biomes.MUTATED_JUNGLE_EDGE,
+        Biomes.MUTATED_BIRCH_FOREST,
+        Biomes.MUTATED_BIRCH_FOREST_HILLS,
+        Biomes.MUTATED_ROOFED_FOREST,
+        Biomes.MUTATED_TAIGA_COLD,
+        Biomes.MUTATED_REDWOOD_TAIGA,
+        Biomes.MUTATED_REDWOOD_TAIGA_HILLS,
+        Biomes.MUTATED_EXTREME_HILLS_WITH_TREES,
+        Biomes.MUTATED_SAVANNA,
+        Biomes.MUTATED_SAVANNA_ROCK,
+        Biomes.MUTATED_MESA,
+        Biomes.MUTATED_MESA_ROCK,
+        Biomes.MUTATED_MESA_CLEAR_ROCK
+    };
 
     public OverworldBiomeSource(WorldData worldData, OverworldGeneratorSettings overworldGeneratorSettings) {
         Layer[] layers = Layers.init(worldData.getSeed(), worldData.getGeneratorType(), overworldGeneratorSettings);
@@ -81,6 +150,19 @@ public class OverworldBiomeSource extends BiomeSource {
         }
 
         return blockPos;
+    }
+
+    @Override
+    public boolean canGenerateStructure(StructureFeature<?> structureFeature) {
+        return this.allowedStructures.computeIfAbsent(structureFeature, structureFeaturex -> {
+            for (Biome biome : this.possibleBiomes) {
+                if (biome.hasStructure(structureFeaturex)) {
+                    return true;
+                }
+            }
+
+            return false;
+        });
     }
 
     @Override

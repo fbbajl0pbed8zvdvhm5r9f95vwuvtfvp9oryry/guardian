@@ -107,11 +107,8 @@ public class PufferfishEntity extends FishEntity {
 
     @Override
     public void onPlayerCollision(PlayerEntity playerEntity) {
-        if (playerEntity instanceof ServerPlayerEntity && this.getPuffState() > 0) {
-            if (playerEntity.takeDamage(DamageSource.mob(this), 3.0F)) {
-                ((ServerPlayerEntity)playerEntity).networkHandler.sendPacket(new GameEventS2CPacket(9, 0.0F));
-            }
-
+        if (playerEntity instanceof ServerPlayerEntity && this.getPuffState() > 0 && playerEntity.takeDamage(DamageSource.mob(this), 3.0F)) {
+            ((ServerPlayerEntity)playerEntity).networkHandler.sendPacket(new GameEventS2CPacket(9, 0.0F));
             playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 140, 0));
         }
     }
@@ -137,7 +134,7 @@ public class PufferfishEntity extends FishEntity {
     }
 
     static class DamageNearbyEntitiesGoal extends Goal {
-        private PufferfishEntity pufferfish;
+        private final PufferfishEntity pufferfish;
 
         public DamageNearbyEntitiesGoal(PufferfishEntity pufferfishEntity) {
             this.pufferfish = pufferfishEntity;

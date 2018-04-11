@@ -12,15 +12,15 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class IllagerModel extends Model {
-    public ModelPart head;
-    public ModelPart hat;
-    public ModelPart body;
-    public ModelPart arms;
-    public ModelPart rightLeg;
-    public ModelPart leftLeg;
-    public ModelPart nose;
-    public ModelPart rightArm;
-    public ModelPart leftArm;
+    private final ModelPart head;
+    private final ModelPart hat;
+    private final ModelPart body;
+    private final ModelPart arms;
+    private final ModelPart rightLeg;
+    private final ModelPart leftLeg;
+    private final ModelPart nose;
+    private final ModelPart rightArm;
+    private final ModelPart leftArm;
 
     public IllagerModel(float f, float g, int i, int j) {
         this.head = new ModelPart(this).setTextureSize(i, j);
@@ -135,6 +135,10 @@ public class IllagerModel extends Model {
 
     public ModelPart getArmModel(Arm arm) {
         return arm == Arm.LEFT ? this.leftArm : this.rightArm;
+    }
+
+    public ModelPart getHat() {
+        return this.hat;
     }
 }
 

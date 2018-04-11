@@ -22,7 +22,7 @@ public class WitchRenderer extends MobRenderer<WitchEntity> {
     }
 
     public void render(WitchEntity witchEntity, double d, double e, double f, float g, float h) {
-        ((WitchModel)this.model).itemInHand = !witchEntity.getItemInMainHand().isEmpty();
+        ((WitchModel)this.model).setItemInHand(!witchEntity.getItemInMainHand().isEmpty());
         super.render(witchEntity, d, e, f, g, h);
     }
 

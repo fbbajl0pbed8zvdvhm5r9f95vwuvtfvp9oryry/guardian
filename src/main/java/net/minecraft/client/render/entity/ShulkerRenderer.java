@@ -156,7 +156,7 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
                     GlStateManager.translatef(0.0F, -2.0F, 0.0F);
             }
 
-            ModelPart modelPart = ShulkerRenderer.this.getModel().head;
+            ModelPart modelPart = ShulkerRenderer.this.getModel().getHead();
             modelPart.rotationY = j * (float) (Math.PI / 180.0);
             modelPart.rotationX = k * (float) (Math.PI / 180.0);
             DyeColor dyeColor = shulkerEntity.getColor();

@@ -9,13 +9,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.InputConstants;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.util.Utils;
 
 @Environment(EnvType.CLIENT)
 public class KeyBinding implements Comparable<KeyBinding> {
     private static final Map<String, KeyBinding> ALL = Maps.newHashMap();
     private static final Map<InputConstants.Key, KeyBinding> BY_KEY = Maps.newHashMap();
     private static final Set<String> CATEGORIES = Sets.newHashSet();
-    private static final Map<String, Integer> CATEGORY_SORT_ORDER = Maps.newHashMap();
+    private static final Map<String, Integer> CATEGORY_SORT_ORDER = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put("key.categories.movement", 1);
+        hashMap.put("key.categories.gameplay", 2);
+        hashMap.put("key.categories.inventory", 3);
+        hashMap.put("key.categories.creative", 4);
+        hashMap.put("key.categories.multiplayer", 5);
+        hashMap.put("key.categories.ui", 6);
+        hashMap.put("key.categories.misc", 7);
+    });
     private final String name;
     private final InputConstants.Key defaultKey;
     private final String category;
@@ -146,16 +155,6 @@ public class KeyBinding implements Comparable<KeyBinding> {
 
     public String saveString() {
         return this.key.getName();
-    }
-
-    static {
-        CATEGORY_SORT_ORDER.put("key.categories.movement", 1);
-        CATEGORY_SORT_ORDER.put("key.categories.gameplay", 2);
-        CATEGORY_SORT_ORDER.put("key.categories.inventory", 3);
-        CATEGORY_SORT_ORDER.put("key.categories.creative", 4);
-        CATEGORY_SORT_ORDER.put("key.categories.multiplayer", 5);
-        CATEGORY_SORT_ORDER.put("key.categories.ui", 6);
-        CATEGORY_SORT_ORDER.put("key.categories.misc", 7);
     }
 }
 

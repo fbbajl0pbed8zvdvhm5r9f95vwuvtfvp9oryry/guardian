@@ -303,7 +303,7 @@ public class ServerChunkCache implements ChunkSource {
     }
 
     @Override
-    public ChunkGenerator getGenerator() {
+    public ChunkGenerator<?> getGenerator() {
         return this.generator;
     }
 

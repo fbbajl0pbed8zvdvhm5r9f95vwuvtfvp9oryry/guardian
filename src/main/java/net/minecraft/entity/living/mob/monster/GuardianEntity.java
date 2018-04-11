@@ -38,6 +38,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class GuardianEntity extends MonsterEntity {
@@ -199,10 +201,10 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos blockPos) {
-        return this.world.getFluidState(blockPos).getFluid() == Fluids.EMPTY
-            ? 10.0F + this.world.getBrightness(blockPos) - 0.5F
-            : super.getPathfindingFavor(blockPos);
+    public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
+        return worldView.getFluidState(blockPos).getFluid() == Fluids.EMPTY
+            ? 10.0F + worldView.getBrightness(blockPos) - 0.5F
+            : super.getPathfindingFavor(blockPos, worldView);
     }
 
     @Override
@@ -328,13 +330,13 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
-    public boolean isUnobstructed() {
-        return this.world.isUnobstructed(this, this.getShape()) && this.world.getCollisions(this, this.getShape());
+    public boolean isUnobstructed(WorldView worldView) {
+        return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
     }
 
     @Override
-    public boolean canSpawn() {
-        return (this.random.nextInt(20) == 0 || !this.world.hasSkyAccessIgnoreLiquids(new BlockPos(this))) && super.canSpawn();
+    public boolean m_73413713(WorldAccess worldAccess) {
+        return (this.random.nextInt(20) == 0 || !worldAccess.hasSkyAccessIgnoreLiquids(new BlockPos(this))) && super.m_73413713(worldAccess);
     }
 
     @Override

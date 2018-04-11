@@ -41,7 +41,7 @@ public final class ModifiedWoodedBadlandsPlateauBiome extends Biome {
         this.temperature = 2.0F;
         this.downfall = 0.0F;
         this.parent = "mesa_rock";
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.MESA));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

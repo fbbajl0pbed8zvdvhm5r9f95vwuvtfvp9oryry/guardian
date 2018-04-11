@@ -754,6 +754,8 @@ public class Item implements ItemLike {
         register(Blocks.BUBBLE_CORAL_FAN, CreativeModeTab.DECORATIONS);
         register(Blocks.FIRE_CORAL_FAN, CreativeModeTab.DECORATIONS);
         register(Blocks.HORN_CORAL_FAN, CreativeModeTab.DECORATIONS);
+        register(Blocks.BLUE_ICE, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.CONDUIT, CreativeModeTab.MISC);
         register(new DoubleBlockItem(Blocks.IRON_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.WOODEN_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.SPRUCE_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
@@ -995,6 +997,7 @@ public class Item implements ItemLike {
         register("chicken_spawn_egg", new SpawnEggItem(EntityType.CHICKEN, 10592673, 16711680, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("cow_spawn_egg", new SpawnEggItem(EntityType.COW, 4470310, 10592673, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("creeper_spawn_egg", new SpawnEggItem(EntityType.CREEPER, 894731, 0, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
+        register("dolphin_spawn_egg", new SpawnEggItem(EntityType.DOLPHIN, 2243405, 16382457, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("donkey_spawn_egg", new SpawnEggItem(EntityType.DONKEY, 5457209, 8811878, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("drowned_spawn_egg", new SpawnEggItem(EntityType.DROWNED, 9433559, 7969893, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register(
@@ -1244,6 +1247,8 @@ public class Item implements ItemLike {
         register("music_disc_wait", new MusicDiscItem(12, SoundEvents.RECORD_WAIT, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register("trident", new TridentItem(new Item.Properties().maxDamageUnstackable(250).creativeModeTab(CreativeModeTab.COMBAT)));
         register("phantom_membrane", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
+        register("nautilus_shell", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
+        register("heart_of_the_sea", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
     }
 
     private static void register(Block block) {

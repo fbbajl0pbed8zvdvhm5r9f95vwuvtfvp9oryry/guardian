@@ -10,12 +10,12 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class QuadrupedModel extends Model {
-    public ModelPart head;
-    public ModelPart body;
-    public ModelPart backRightLeg;
-    public ModelPart backLeftLeg;
-    public ModelPart frontRightLeg;
-    public ModelPart frontLeftLeg;
+    protected ModelPart head;
+    protected ModelPart body;
+    protected ModelPart backRightLeg;
+    protected ModelPart backLeftLeg;
+    protected ModelPart frontRightLeg;
+    protected ModelPart frontLeftLeg;
     protected float babyHeadHeightOffset = 8.0F;
     protected float babyHeadOffset = 4.0F;
 

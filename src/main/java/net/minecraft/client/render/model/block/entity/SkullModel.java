@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class SkullModel extends Model {
-    public ModelPart skull;
+    protected ModelPart skull;
 
     public SkullModel() {
         this(0, 35, 64, 64);

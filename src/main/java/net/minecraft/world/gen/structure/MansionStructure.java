@@ -20,7 +20,7 @@ public class MansionStructure extends StructureFeature<MansionConfiguration> {
     private final int f_32293287 = 20;
 
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         int k = chunkGenerator.getSettings().getWoodlandMansionSpacing();
         int l = i < 0 ? i - k - 1 : i;
         int m = j < 0 ? j - k - 1 : j;
@@ -50,7 +50,7 @@ public class MansionStructure extends StructureFeature<MansionConfiguration> {
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         return new MansionStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
     }
@@ -71,7 +71,7 @@ public class MansionStructure extends StructureFeature<MansionConfiguration> {
         public Start() {
         }
 
-        public Start(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+        public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
             BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
             int k = 5;

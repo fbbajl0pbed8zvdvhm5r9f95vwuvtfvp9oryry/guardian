@@ -21,7 +21,7 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
     private long currentSeed;
 
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         if (this.currentSeed != chunkGenerator.getSeed()) {
             this.reset();
         }
@@ -51,7 +51,7 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         int k = 0;
         StrongholdStructure.Start start = new StrongholdStructure.Start(worldAccess, worldGenRandom, i, j, biome, k++);
@@ -103,7 +103,7 @@ public class StrongholdStructure extends StructureFeature<StrongholdConfiguratio
         return blockPos2;
     }
 
-    private void generatePositions(ChunkGenerator chunkGenerator) {
+    private void generatePositions(ChunkGenerator<?> chunkGenerator) {
         this.currentSeed = chunkGenerator.getSeed();
         List<Biome> list = Lists.newArrayList();
 

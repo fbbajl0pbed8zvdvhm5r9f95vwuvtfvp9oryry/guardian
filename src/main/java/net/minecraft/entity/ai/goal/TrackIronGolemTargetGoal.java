@@ -6,8 +6,8 @@ import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.world.village.Village;
 
 public class TrackIronGolemTargetGoal extends TrackTargetGoal {
-    IronGolemEntity golem;
-    LivingEntity target;
+    private final IronGolemEntity golem;
+    private LivingEntity target;
 
     public TrackIronGolemTargetGoal(IronGolemEntity ironGolemEntity) {
         super(ironGolemEntity, false, true);

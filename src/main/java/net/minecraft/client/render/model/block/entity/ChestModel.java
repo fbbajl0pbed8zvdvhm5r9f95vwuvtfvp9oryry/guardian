@@ -7,9 +7,9 @@ import net.minecraft.client.render.model.ModelPart;
 
 @Environment(EnvType.CLIENT)
 public class ChestModel extends Model {
-    public ModelPart lid = new ModelPart(this, 0, 0).setTextureSize(64, 64);
-    public ModelPart base;
-    public ModelPart lock;
+    protected ModelPart lid = new ModelPart(this, 0, 0).setTextureSize(64, 64);
+    protected ModelPart base;
+    protected ModelPart lock;
 
     public ChestModel() {
         this.lid.addBox(0.0F, -5.0F, -14.0F, 14, 5, 14, 0.0F);
@@ -33,6 +33,10 @@ public class ChestModel extends Model {
         this.lid.render(0.0625F);
         this.lock.render(0.0625F);
         this.base.render(0.0625F);
+    }
+
+    public ModelPart getLid() {
+        return this.lid;
     }
 }
 

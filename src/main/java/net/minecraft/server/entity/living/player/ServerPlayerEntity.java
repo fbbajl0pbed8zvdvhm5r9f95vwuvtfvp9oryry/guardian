@@ -180,7 +180,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.stepHeight = 1.0F;
         this.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
 
-        while (!serverWorld.getCollisions(this, this.getShape()) && this.y < 255.0) {
+        while (!serverWorld.hasNoCollisions(this, this.getShape()) && this.y < 255.0) {
             this.setPosition(this.x, this.y + 1.0, this.z);
         }
     }

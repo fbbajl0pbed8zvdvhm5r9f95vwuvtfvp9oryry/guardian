@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBulletModel extends Model {
-    public ModelPart bullet;
+    private final ModelPart bullet;
 
     public ShulkerBulletModel() {
         this.textureWidth = 64;

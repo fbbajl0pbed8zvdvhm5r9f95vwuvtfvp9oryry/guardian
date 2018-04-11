@@ -132,7 +132,7 @@ public abstract class AbstractRailBlock extends Block {
         if (!world.isClient) {
             if (!blockState.canSurvive(world, blockPos)) {
                 blockState.dropItems(world, blockPos, 0);
-                world.removeBlock(blockPos);
+                world.refreshFluidState(blockPos);
             } else {
                 this.updateState(blockState, world, blockPos, block);
             }

@@ -13,7 +13,7 @@ public final class VoidBiome extends Biome {
         this.scale = 0.2F;
         this.temperature = 0.5F;
         this.downfall = 0.5F;
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,

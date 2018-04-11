@@ -9,6 +9,8 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class LiquidPocketFeature extends Feature<LiquidPocketConfiguration> {
+    private static final BlockState NETHERRACK = Blocks.NETHERRACK.defaultState();
+
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
@@ -16,32 +18,32 @@ public class LiquidPocketFeature extends Feature<LiquidPocketConfiguration> {
         BlockPos blockPos,
         LiquidPocketConfiguration liquidPocketConfiguration
     ) {
-        if (worldAccess.getBlockState(blockPos.up()).getBlock() != Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.up()) != NETHERRACK) {
             return false;
         }
 
-        if (!worldAccess.getBlockState(blockPos).isAir() && worldAccess.getBlockState(blockPos).getBlock() != Blocks.NETHERRACK) {
+        if (!worldAccess.getBlockState(blockPos).isAir() && worldAccess.getBlockState(blockPos) != NETHERRACK) {
             return false;
         }
 
         int i = 0;
-        if (worldAccess.getBlockState(blockPos.west()).getBlock() == Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.west()) == NETHERRACK) {
             i++;
         }
 
-        if (worldAccess.getBlockState(blockPos.east()).getBlock() == Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.east()) == NETHERRACK) {
             i++;
         }
 
-        if (worldAccess.getBlockState(blockPos.north()).getBlock() == Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.north()) == NETHERRACK) {
             i++;
         }
 
-        if (worldAccess.getBlockState(blockPos.south()).getBlock() == Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.south()) == NETHERRACK) {
             i++;
         }
 
-        if (worldAccess.getBlockState(blockPos.down()).getBlock() == Blocks.NETHERRACK) {
+        if (worldAccess.getBlockState(blockPos.down()) == NETHERRACK) {
             i++;
         }
 

@@ -46,6 +46,7 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffectUtils;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.animal.FlyingAnimal;
@@ -165,6 +166,8 @@ public abstract class LivingEntity extends Entity {
     private DamageSource lastDamageSource;
     private long lastDamagedTime;
     protected int f_07017709;
+    private float swimAmount;
+    private float lastSwimAmount;
 
     protected LivingEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
@@ -224,6 +227,16 @@ public abstract class LivingEntity extends Entity {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
+    public float getSwimAmount(float f) {
+        return this.lerp(this.lastSwimAmount, this.swimAmount, f);
+    }
+
+    @Environment(EnvType.CLIENT)
+    private float lerp(float f, float g, float h) {
+        return f + (g - f) * h;
+    }
+
     @Override
     public void baseTick() {
         this.lastAttackAnimationProgress = this.attackAnimationProgress;
@@ -252,7 +265,7 @@ public abstract class LivingEntity extends Entity {
         if (this.isAlive()) {
             if (this.isSubmergedIn(Fluids.EMPTY)
                 && this.world.getBlockState(new BlockPos(this.x, this.y + this.getEyeHeight(), this.z)).getBlock() != Blocks.BUBBLE_COLUMN) {
-                if (!this.canBreatheUnderwater() && !this.hasStatusEffect(StatusEffects.WATER_BREATHING) && !bl2) {
+                if (!this.canBreatheUnderwater() && !StatusEffectUtils.hasWaterBreathing(this) && !bl2) {
                     this.setBreath(this.updateBreathUnderwater(this.getBreath()));
                     if (this.getBreath() == -20) {
                         this.setBreath(0);
@@ -271,7 +284,7 @@ public abstract class LivingEntity extends Entity {
                 if (!this.world.isClient && this.isRiding() && this.getMount() instanceof LivingEntity) {
                     this.stopRiding();
                 }
-            } else if (this.getBreath() < 300) {
+            } else if (this.getBreath() < this.getMaxBreath()) {
                 this.setBreath(this.getBreath() + 4);
             }
 
@@ -1162,8 +1175,8 @@ public abstract class LivingEntity extends Entity {
     }
 
     private int getArmSwingDuration() {
-        if (this.hasStatusEffect(StatusEffects.HASTE)) {
-            return 6 - (1 + this.getEffectInstance(StatusEffects.HASTE).getAmplifier());
+        if (StatusEffectUtils.hasHaste(this)) {
+            return 6 - (1 + StatusEffectUtils.getHasteAmplifier(this));
         } else {
             return this.hasStatusEffect(StatusEffects.MINING_FATIGUE) ? 6 + (1 + this.getEffectInstance(StatusEffects.MINING_FATIGUE).getAmplifier()) * 2 : 6;
         }
@@ -1356,7 +1369,7 @@ public abstract class LivingEntity extends Entity {
                     double u = o + s;
                     double v = p + t;
                     Box box2 = box.moved(s, 0.0, t);
-                    if (this.world.getCollisions(null, box2)) {
+                    if (this.world.hasNoCollisions(null, box2)) {
                         if (this.world.getBlockState(new BlockPos(u, this.y, v)).isFullBlock()) {
                             this.teleport(u, this.y + 1.0, v);
                             return;
@@ -1368,7 +1381,7 @@ public abstract class LivingEntity extends Entity {
                             m = this.y + 1.0;
                             n = v;
                         }
-                    } else if (this.world.getCollisions(null, box2.moved(0.0, 1.0, 0.0))
+                    } else if (this.world.hasNoCollisions(null, box2.moved(0.0, 1.0, 0.0))
                         && this.world.getBlockState(new BlockPos(u, this.y + 1.0, v)).isFullBlock()) {
                         l = u;
                         m = this.y + 2.0;
@@ -1393,9 +1406,9 @@ public abstract class LivingEntity extends Entity {
             double j = this.x + h * e;
             double k = this.z + i * e;
             this.setPosition(j, entity.y + entity.height + 0.001, k);
-            if (!this.world.getCollisions(null, this.getShape())) {
+            if (!this.world.hasNoCollisions(null, this.getShape())) {
                 this.setPosition(j, entity.y + entity.height + 1.001, k);
-                if (!this.world.getCollisions(null, this.getShape())) {
+                if (!this.world.hasNoCollisions(null, this.getShape())) {
                     this.setPosition(entity.x, entity.y + this.height + 0.001, entity.z);
                 }
             }
@@ -1474,7 +1487,7 @@ public abstract class LivingEntity extends Entity {
                             this.velocityZ = this.velocityZ + vec3d.z * r / n;
                         }
 
-                        if (m < 0.0F) {
+                        if (m < 0.0F && n > 0.0) {
                             double s = o * -MathHelper.sin(m) * 0.04;
                             this.velocityY += s * 3.2;
                             this.velocityX = this.velocityX - vec3d.x * s / n;
@@ -1647,6 +1660,7 @@ public abstract class LivingEntity extends Entity {
     public void tick() {
         super.tick();
         this.tickUsingItem();
+        this.m_92607480();
         if (!this.world.isClient) {
             int i = this.getStuckArrows();
             if (i > 0) {
@@ -2126,6 +2140,15 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    private void m_92607480() {
+        this.lastSwimAmount = this.swimAmount;
+        if (this.isSwimming()) {
+            this.swimAmount = Math.min(1.0F, this.swimAmount + 0.09F);
+        } else {
+            this.swimAmount = Math.max(0.0F, this.swimAmount - 0.09F);
+        }
+    }
+
     protected void m_93164879(int i, boolean bl) {
         int j = this.syncedData.get(SHARED_FLAGS);
         if (bl) {
@@ -2252,11 +2275,6 @@ public abstract class LivingEntity extends Entity {
         return this.getFlag(7);
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getFlyingTicks() {
-        return this.flyingTicks;
-    }
-
     public boolean tryTeleport(double d, double e, double f) {
         double g = this.x;
         double h = this.y;
@@ -2284,7 +2302,7 @@ public abstract class LivingEntity extends Entity {
 
             if (bl2) {
                 this.teleport(this.x, this.y, this.z);
-                if (world.getCollisions(this, this.getShape()) && !world.containsLiquid(this.getShape())) {
+                if (world.hasNoCollisions(this, this.getShape()) && !world.containsFluid(this.getShape())) {
                     bl = true;
                 }
             }
@@ -2313,6 +2331,11 @@ public abstract class LivingEntity extends Entity {
         }
 
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getFlyingTicks() {
+        return this.flyingTicks;
     }
 
     public boolean isAffectedBySplashPotions() {

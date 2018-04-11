@@ -62,6 +62,7 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.CodEntity;
+import net.minecraft.entity.living.mob.water.DolphinEntity;
 import net.minecraft.entity.living.mob.water.PufferfishEntity;
 import net.minecraft.entity.living.mob.water.SalmonEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
@@ -113,6 +114,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<CowEntity> COW = register("cow", EntityType.Builder.of(CowEntity.class, CowEntity::new));
     public static final EntityType<CreeperEntity> CREEPER = register("creeper", EntityType.Builder.of(CreeperEntity.class, CreeperEntity::new));
     public static final EntityType<DonkeyEntity> DONKEY = register("donkey", EntityType.Builder.of(DonkeyEntity.class, DonkeyEntity::new));
+    public static final EntityType<DolphinEntity> DOLPHIN = register("dolphin", EntityType.Builder.of(DolphinEntity.class, DolphinEntity::new));
     public static final EntityType<DragonFireballEntity> DRAGON_FIREBALL = register(
         "dragon_fireball", EntityType.Builder.of(DragonFireballEntity.class, DragonFireballEntity::new)
     );

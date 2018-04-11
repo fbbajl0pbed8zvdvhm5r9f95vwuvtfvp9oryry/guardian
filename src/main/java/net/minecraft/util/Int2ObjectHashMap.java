@@ -154,10 +154,10 @@ public class Int2ObjectHashMap<V> {
     }
 
     static class Node<V> {
-        final int key;
-        V value;
-        Int2ObjectHashMap.Node<V> next;
-        final int hash;
+        private final int key;
+        private V value;
+        private Int2ObjectHashMap.Node<V> next;
+        private final int hash;
 
         Node(int i, int j, V object, Int2ObjectHashMap.Node<V> node) {
             this.value = object;

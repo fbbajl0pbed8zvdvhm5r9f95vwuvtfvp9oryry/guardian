@@ -11,7 +11,7 @@ import net.minecraft.entity.Entity;
 public class EnderCrystalModel extends Model {
     private final ModelPart cube;
     private final ModelPart glass = new ModelPart(this, "glass");
-    private ModelPart base;
+    private final ModelPart base;
 
     public EnderCrystalModel(float f, boolean bl) {
         this.glass.setTextureCoords(0, 0).addBox(-4.0F, -4.0F, -4.0F, 8, 8, 8);
@@ -20,6 +20,8 @@ public class EnderCrystalModel extends Model {
         if (bl) {
             this.base = new ModelPart(this, "base");
             this.base.setTextureCoords(0, 16).addBox(-6.0F, 0.0F, -6.0F, 12, 4, 12);
+        } else {
+            this.base = null;
         }
     }
 

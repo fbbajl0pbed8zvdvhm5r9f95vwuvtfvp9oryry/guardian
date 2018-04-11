@@ -522,7 +522,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList5);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1481);
+        nbtCompound.putInt("DataVersion", 1482);
         return nbtCompound;
     }
 
@@ -606,7 +606,7 @@ public class StructureTemplate {
 
     static class SimplePalette implements Iterable<BlockState> {
         public static final BlockState DEFAULT_STATE = Blocks.AIR.defaultState();
-        final Id2ObjectBiMap<BlockState> states = new Id2ObjectBiMap<>(16);
+        private final Id2ObjectBiMap<BlockState> states = new Id2ObjectBiMap<>(16);
         private int lastId;
 
         private SimplePalette() {

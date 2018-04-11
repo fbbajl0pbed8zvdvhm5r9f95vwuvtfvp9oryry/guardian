@@ -14,7 +14,7 @@ public interface ChunkSource extends AutoCloseable {
 
     String getDebugInfo();
 
-    ChunkGenerator getGenerator();
+    ChunkGenerator<?> getGenerator();
 
     boolean doesChunkExist(int i, int j);
 

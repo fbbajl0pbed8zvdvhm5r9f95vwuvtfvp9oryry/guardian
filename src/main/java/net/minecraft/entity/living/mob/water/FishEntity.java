@@ -15,12 +15,10 @@ import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.WaterPathNavigation;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -33,8 +31,10 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
-public abstract class FishEntity extends PathFinderMobEntity implements SpawnableEntity {
+public abstract class FishEntity extends WaterMobEntity implements SpawnableEntity {
     private static final DataAttribute<Boolean> FROM_BUCKET = SyncedData.registerSerializer(FishEntity.class, DataSerializers.BOOLEAN);
     private boolean f_95949213;
     public int f_41039430;
@@ -55,10 +55,10 @@ public abstract class FishEntity extends PathFinderMobEntity implements Spawnabl
     }
 
     @Override
-    public boolean canSpawn() {
+    public boolean m_73413713(WorldAccess worldAccess) {
         BlockPos blockPos = new BlockPos(this);
-        return this.world.getBlockState(blockPos).getBlock() == Blocks.WATER && this.world.getBlockState(blockPos.up()).getBlock() == Blocks.WATER
-            ? super.canSpawn()
+        return worldAccess.getBlockState(blockPos).getBlock() == Blocks.WATER && worldAccess.getBlockState(blockPos.up()).getBlock() == Blocks.WATER
+            ? super.m_73413713(worldAccess)
             : false;
     }
 
@@ -133,8 +133,8 @@ public abstract class FishEntity extends PathFinderMobEntity implements Spawnabl
     }
 
     @Override
-    public boolean isUnobstructed() {
-        return this.world.isUnobstructed(this, this.getShape()) && this.world.getCollisions(this, this.getShape());
+    public boolean isUnobstructed(WorldView worldView) {
+        return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
     }
 
     @Override
@@ -147,26 +147,6 @@ public abstract class FishEntity extends PathFinderMobEntity implements Spawnabl
                 this.f_41039430 = 0;
             }
         }
-    }
-
-    @Override
-    public void baseTick() {
-        int i = this.getBreath();
-        super.baseTick();
-        if (this.isAlive() && !this.isInWater()) {
-            this.setBreath(--i);
-            if (this.getBreath() == -20) {
-                this.setBreath(0);
-                this.takeDamage(DamageSource.DROWN, 2.0F);
-            }
-        } else {
-            this.setBreath(300);
-        }
-    }
-
-    @Override
-    public boolean hasLiquidCollision() {
-        return false;
     }
 
     @Override
@@ -197,11 +177,6 @@ public abstract class FishEntity extends PathFinderMobEntity implements Spawnabl
         }
 
         super.mobTick();
-    }
-
-    @Override
-    public boolean isTameable(PlayerEntity playerEntity) {
-        return false;
     }
 
     @Override

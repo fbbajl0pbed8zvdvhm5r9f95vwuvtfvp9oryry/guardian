@@ -67,7 +67,7 @@ public class Profiler {
     }
 
     public void pop() {
-        if (this.profiling) {
+        if (this.profiling && !this.times.isEmpty()) {
             long l = System.nanoTime();
             long m = this.times.remove(this.times.size() - 1);
             this.locations.remove(this.locations.size() - 1);

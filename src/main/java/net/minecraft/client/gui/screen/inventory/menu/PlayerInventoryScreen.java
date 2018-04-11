@@ -8,6 +8,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffectUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 
 @Environment(EnvType.CLIENT)
@@ -75,7 +76,7 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
                 }
 
                 this.textRenderer.drawWithShadow(string, i + 10 + 18, j + 6, 16777215);
-                String string2 = StatusEffect.getDurationString(statusEffectInstance, 1.0F);
+                String string2 = StatusEffectUtils.getDurationText(statusEffectInstance, 1.0F);
                 this.textRenderer.drawWithShadow(string2, i + 10 + 18, j + 6 + 10, 8355711);
                 j += l;
             }

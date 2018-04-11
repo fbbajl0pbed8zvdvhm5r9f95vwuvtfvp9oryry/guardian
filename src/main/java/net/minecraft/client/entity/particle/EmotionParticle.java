@@ -10,7 +10,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class EmotionParticle extends Particle {
-    float baseScale;
+    private final float baseScale;
 
     protected EmotionParticle(World world, double d, double e, double f, double g, double h, double i) {
         this(world, d, e, f, g, h, i, 2.0F);

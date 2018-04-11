@@ -156,7 +156,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     private final C_40247566[] frustumPoints = new C_40247566[8];
     private final Vector3d frustumPos = new Vector3d();
     private boolean useVbo;
-    RenderChunkFactory chunkFactory;
+    private RenderChunkFactory chunkFactory;
     private double lastCameraX;
     private double lastCameraY;
     private double lastCameraZ;
@@ -1202,10 +1202,6 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
             GlStateManager.enableTexture();
             GlStateManager.depthMask(true);
         }
-    }
-
-    public boolean hasThiccFog(double d, double e, double f, float g) {
-        return false;
     }
 
     public void renderClouds(float f, double d, double e, double g) {
@@ -2440,10 +2436,10 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
 
     @Environment(EnvType.CLIENT)
     class RenderChunkInfo {
-        final RenderChunk chunk;
-        final Direction sourceDir;
-        byte directions;
-        final int step;
+        private final RenderChunk chunk;
+        private final Direction sourceDir;
+        private byte directions;
+        private final int step;
 
         private RenderChunkInfo(RenderChunk renderChunk, Direction direction, @Nullable int i) {
             this.chunk = renderChunk;

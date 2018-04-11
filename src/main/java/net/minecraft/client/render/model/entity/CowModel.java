@@ -27,5 +27,9 @@ public class CowModel extends QuadrupedModel {
         this.frontLeftLeg.z--;
         this.babyHeadOffset += 2.0F;
     }
+
+    public ModelPart getHead() {
+        return this.head;
+    }
 }
 

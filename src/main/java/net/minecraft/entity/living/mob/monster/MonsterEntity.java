@@ -12,6 +12,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public abstract class MonsterEntity extends PathFinderMobEntity implements Monster {
     protected MonsterEntity(EntityType<?> entityType, World world) {
@@ -74,8 +76,8 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos blockPos) {
-        return 0.5F - this.world.getBrightness(blockPos);
+    public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
+        return 0.5F - worldView.getBrightness(blockPos);
     }
 
     protected boolean canSpawnAtLightLevel() {
@@ -84,20 +86,13 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
             return false;
         }
 
-        int i = this.world.getRawBrightness(blockPos);
-        if (this.world.isThundering()) {
-            int j = this.world.getAmbientDarkness();
-            this.world.setAmbientDarkness(10);
-            i = this.world.getRawBrightness(blockPos);
-            this.world.setAmbientDarkness(j);
-        }
-
+        int i = this.world.isThundering() ? this.world.getBrightness(blockPos, 10) : this.world.getRawBrightness(blockPos);
         return i <= this.random.nextInt(8);
     }
 
     @Override
-    public boolean canSpawn() {
-        return this.world.getDifficulty() != Difficulty.PEACEFUL && this.canSpawnAtLightLevel() && super.canSpawn();
+    public boolean m_73413713(WorldAccess worldAccess) {
+        return worldAccess.getDifficulty() != Difficulty.PEACEFUL && this.canSpawnAtLightLevel() && super.m_73413713(worldAccess);
     }
 
     @Override

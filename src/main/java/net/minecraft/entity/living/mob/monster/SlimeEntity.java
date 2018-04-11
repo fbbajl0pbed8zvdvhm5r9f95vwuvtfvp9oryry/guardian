@@ -29,13 +29,15 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
@@ -272,26 +274,27 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public boolean canSpawn() {
+    public boolean m_73413713(WorldAccess worldAccess) {
         BlockPos blockPos = new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
-        WorldChunk worldChunk = this.world.getChunk(blockPos);
-        if (this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT && this.random.nextInt(4) != 1) {
+        if (worldAccess.getData().getGeneratorType() == WorldGeneratorType.FLAT && this.random.nextInt(4) != 1) {
             return false;
         }
 
-        if (this.world.getDifficulty() != Difficulty.PEACEFUL) {
-            Biome biome = this.world.getBiome(blockPos);
+        if (worldAccess.getDifficulty() != Difficulty.PEACEFUL) {
+            Biome biome = worldAccess.getBiome(blockPos);
             if (biome == Biomes.SWAMPLAND
                 && this.y > 50.0
                 && this.y < 70.0
                 && this.random.nextFloat() < 0.5F
-                && this.random.nextFloat() < this.world.getMoonSize()
-                && this.world.getRawBrightness(new BlockPos(this)) <= this.random.nextInt(8)) {
-                return super.canSpawn();
+                && this.random.nextFloat() < worldAccess.getMoonSize()
+                && worldAccess.getRawBrightness(new BlockPos(this)) <= this.random.nextInt(8)) {
+                return super.m_73413713(worldAccess);
             }
 
-            if (this.random.nextInt(10) == 0 && worldChunk.getRandomForSlime(987234911L).nextInt(10) == 0 && this.y < 40.0) {
-                return super.canSpawn();
+            ChunkPos chunkPos = new ChunkPos(blockPos);
+            boolean bl = WorldGenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, worldAccess.getSeed(), 987234911L).nextInt(10) == 0;
+            if (this.random.nextInt(10) == 0 && bl && this.y < 40.0) {
+                return super.m_73413713(worldAccess);
             }
         }
 

@@ -16,7 +16,7 @@ public class FortressStructure extends StructureFeature<FortressConfiguration> {
     private static final List<Biome.SpawnEntry> MONSTER_SPAWN_ENTRIES = Lists.newArrayList();
 
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         int k = i >> 4;
         int l = j >> 4;
         random.setSeed(k ^ l << 4 ^ chunkGenerator.getSeed());
@@ -43,7 +43,7 @@ public class FortressStructure extends StructureFeature<FortressConfiguration> {
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         return new FortressStructure.Start(worldAccess, worldGenRandom, i, j, biome);
     }

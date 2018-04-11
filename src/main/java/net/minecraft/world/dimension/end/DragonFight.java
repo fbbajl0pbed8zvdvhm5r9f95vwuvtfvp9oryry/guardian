@@ -38,8 +38,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
 import net.minecraft.world.gen.feature.EndPillarFeature;
 import net.minecraft.world.gen.feature.Feature;
@@ -344,7 +346,14 @@ public class DragonFight {
 
     private void placeGateway(BlockPos blockPos) {
         this.world.doEvent(3000, blockPos, 0);
-        Feature.END_GATEWAY.place(this.world, this.world.getChunkSource().getGenerator(), new Random(), blockPos, Configuration.NONE);
+        Feature.END_GATEWAY
+            .place(
+                this.world,
+                (ChunkGenerator<? extends ChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
+                new Random(),
+                blockPos,
+                Configuration.NONE
+            );
     }
 
     private void placeExitPortal(boolean bl) {
@@ -357,7 +366,13 @@ public class DragonFight {
             }
         }
 
-        endExitPortalFeature.place(this.world, this.world.getChunkSource().getGenerator(), new Random(), this.exitPortalPos, Configuration.NONE);
+        endExitPortalFeature.place(
+            this.world,
+            (ChunkGenerator<? extends ChunkGeneratorSettings>)this.world.getChunkSource().getGenerator(),
+            new Random(),
+            this.exitPortalPos,
+            Configuration.NONE
+        );
     }
 
     private EnderDragonEntity createDragon() {

@@ -29,8 +29,8 @@ public class VinesFeature extends Feature<FeatureConfiguration> {
             if (worldAccess.isAir(mutable)) {
                 for (Direction direction : f_98095266) {
                     BlockState blockState = Blocks.VINE.defaultState().set(VineBlock.getPropertyForDirection(direction), true);
-                    if (blockState.canSurvive(worldAccess, blockPos)) {
-                        worldAccess.setBlockState(blockPos, blockState, 2);
+                    if (blockState.canSurvive(worldAccess, mutable)) {
+                        worldAccess.setBlockState(mutable, blockState, 2);
                         break;
                     }
                 }

@@ -32,6 +32,7 @@ public class DamageSource {
     public static final DamageSource FALLING_BLOCK = new DamageSource("fallingBlock");
     public static final DamageSource DRAGON_BREATH = new DamageSource("dragonBreath").setBypassesArmor();
     public static final DamageSource FIREWORKS = new DamageSource("fireworks").setExplosive();
+    public static final DamageSource DRYOUT = new DamageSource("dryout");
     private boolean bypassesArmor;
     private boolean outOfWorld;
     private boolean unblockable;

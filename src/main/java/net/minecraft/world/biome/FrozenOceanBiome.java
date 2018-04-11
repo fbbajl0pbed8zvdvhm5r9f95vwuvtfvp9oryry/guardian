@@ -1,15 +1,18 @@
 package net.minecraft.world.biome;
 
 import com.google.common.collect.Lists;
+import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.BushConfiguration;
 import net.minecraft.world.gen.feature.DiskConfiguration;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.GrassConfiguration;
+import net.minecraft.world.gen.feature.IcebergConfiguration;
 import net.minecraft.world.gen.feature.LakeConfiguration;
 import net.minecraft.world.gen.feature.LiquidFallConfiguration;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
@@ -23,6 +26,7 @@ import net.minecraft.world.gen.feature.decorator.CountWithExtraChanceDecoratorCo
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
+import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
@@ -30,8 +34,10 @@ import net.minecraft.world.gen.structure.OceanRuinStructure;
 import net.minecraft.world.gen.structure.ShipwreckConfiguration;
 
 public final class FrozenOceanBiome extends Biome {
+    protected static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(3456L), 3);
+
     public FrozenOceanBiome() {
-        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
+        this.surfaceBuilder = FROZEN_OCEAN_SURFACE_BUILDER;
         this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
         this.snowy = true;
         this.precipitation = Biome.Precipitation.SNOW;
@@ -41,15 +47,15 @@ public final class FrozenOceanBiome extends Biome {
         this.scale = 0.1F;
         this.temperature = 0.0F;
         this.downfall = 0.5F;
-        this.waterColor = 16777215;
+        this.waterColor = 3750089;
         this.waterFogColor = 329011;
         this.addStructure(Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.SHIPWRECK, new ShipwreckConfiguration(false));
-        this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.06666667F)));
+        this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.2F)));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
         this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(UNDERWATER_RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
-        this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(UNDERWATER_CAVE, new ProbabilityFeatureConfiguration(0.06666667F)));
+        this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(UNDERWATER_CAVE, new ProbabilityFeatureConfiguration(0.2F)));
         this.addDefaultFeatures();
         this.addFeature(
             GenerationStep.Decoration.LOCAL_MODIFICATIONS,
@@ -60,8 +66,24 @@ public final class FrozenOceanBiome extends Biome {
             configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.LAVA), LAVA_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(80))
         );
         this.addFeature(
+            GenerationStep.Decoration.LOCAL_MODIFICATIONS,
+            configureFeature(
+                Feature.ICEBERG, new IcebergConfiguration(Blocks.PACKED_ICE.defaultState()), ICEBERG_DECORATOR, new ChanceDecoratorConfiguration(16)
+            )
+        );
+        this.addFeature(
+            GenerationStep.Decoration.LOCAL_MODIFICATIONS,
+            configureFeature(
+                Feature.ICEBERG, new IcebergConfiguration(Blocks.BLUE_ICE.defaultState()), ICEBERG_DECORATOR, new ChanceDecoratorConfiguration(200)
+            )
+        );
+        this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
             configureFeature(Feature.DUNGEON, Configuration.NONE, DUNGEONS_DECORATOR, new DungeonsDecoratorConfiguration(8))
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.BLUE_ICE, Configuration.NONE, RANDOM_COUNT_RANGE_DECORATOR, new CountRangeDecoratorConfiguration(20, 30, 32, 64))
         );
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_ORES,
@@ -252,6 +274,7 @@ public final class FrozenOceanBiome extends Biome {
         );
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SALMON, 15, 1, 5));
+        this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.POLAR_BEAR, 1, 1, 2));
         this.addSpawnEntry(MobCategory.AMBIENT, new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SPIDER, 100, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE, 95, 4, 4));
@@ -262,6 +285,27 @@ public final class FrozenOceanBiome extends Biome {
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SLIME, 100, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 1, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.WITCH, 5, 1, 1));
+    }
+
+    @Override
+    public float getTemperature(BlockPos blockPos) {
+        float f = this.getTemperature();
+        double d = FROZEN_TEMPERATURE_NOISE.getValue(blockPos.getX() * 0.05, blockPos.getZ() * 0.05);
+        double e = FOLIAGE_NOISE.getValue(blockPos.getX() * 0.2, blockPos.getZ() * 0.2);
+        double g = d + e;
+        if (g < 0.3) {
+            double h = FOLIAGE_NOISE.getValue(blockPos.getX() * 0.09, blockPos.getZ() * 0.09);
+            if (h < 0.8) {
+                f = 0.2F;
+            }
+        }
+
+        if (blockPos.getY() > 64) {
+            float i = (float)(TEMPERATURE_NOISE.getValue(blockPos.getX() / 8.0F, blockPos.getZ() / 8.0F) * 4.0);
+            return f - (i + blockPos.getY() - 64.0F) * 0.05F / 30.0F;
+        } else {
+            return f;
+        }
     }
 }
 

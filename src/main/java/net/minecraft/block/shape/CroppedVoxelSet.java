@@ -4,12 +4,12 @@ import net.minecraft.util.math.Direction;
 
 final class CroppedVoxelSet extends VoxelSet {
     private final VoxelSet parent;
-    final int minX;
-    final int minY;
-    final int minZ;
-    final int maxX;
-    final int maxY;
-    final int maxZ;
+    private final int minX;
+    private final int minY;
+    private final int minZ;
+    private final int maxX;
+    private final int maxY;
+    private final int maxZ;
 
     public CroppedVoxelSet(VoxelSet voxelSet, int i, int j, int k, int l, int m, int n) {
         super(l - i, m - j, n - k);

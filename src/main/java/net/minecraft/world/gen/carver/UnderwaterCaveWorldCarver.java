@@ -49,7 +49,8 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
             Blocks.LAVA,
             Blocks.OBSIDIAN,
             Blocks.AIR,
-            Blocks.CAVE_AIR
+            Blocks.CAVE_AIR,
+            Blocks.PACKED_ICE
         );
     }
 

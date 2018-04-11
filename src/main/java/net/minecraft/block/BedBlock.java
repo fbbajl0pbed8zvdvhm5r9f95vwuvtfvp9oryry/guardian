@@ -109,10 +109,10 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
             return true;
         } else {
-            world.removeBlock(blockPos);
+            world.refreshFluidState(blockPos);
             BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
             if (world.getBlockState(blockPos2).getBlock() == this) {
-                world.removeBlock(blockPos2);
+                world.refreshFluidState(blockPos2);
             }
 
             Explosion explosion = new Explosion(world, null, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0F, true, true);

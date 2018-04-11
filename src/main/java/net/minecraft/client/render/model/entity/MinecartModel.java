@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class MinecartModel extends Model {
-    public ModelPart[] parts = new ModelPart[7];
+    private final ModelPart[] parts = new ModelPart[7];
 
     public MinecartModel() {
         this.parts[0] = new ModelPart(this, 0, 10);

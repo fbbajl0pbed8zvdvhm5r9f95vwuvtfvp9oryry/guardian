@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -24,6 +23,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -724,13 +724,6 @@ public class WorldChunk implements ChunkAccess {
         return this.dirty;
     }
 
-    public Random getRandomForSlime(long l) {
-        return new Random(
-            this.world.getSeed() + this.chunkX * this.chunkX * 4987142 + this.chunkX * 5947611 + this.chunkZ * this.chunkZ * 4392871L + this.chunkZ * 389711
-                ^ l
-        );
-    }
-
     public boolean isEmpty() {
         return false;
     }
@@ -796,12 +789,6 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
-    public Biome getBiome(BlockPos blockPos) {
-        int i = blockPos.getX() & 15;
-        int j = blockPos.getZ() & 15;
-        return this.biomes[j << 4 | i];
-    }
-
     @Environment(EnvType.CLIENT)
     public void update(PacketByteBuf packetByteBuf, int i, boolean bl) {
         boolean bl2 = this.world.dimension.hasSkyLight();
@@ -845,9 +832,20 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
+    public Biome getBiome(BlockPos blockPos) {
+        int i = blockPos.getX() & 15;
+        int j = blockPos.getZ() & 15;
+        return this.biomes[j << 4 | i];
+    }
+
     @Override
     public Biome[] getBiomes() {
         return this.biomes;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void resetBorderLightChecks() {
+        this.nextBorderLightCheck = 0;
     }
 
     public void checkBorderLight() {
@@ -882,22 +880,17 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void resetBorderLightChecks() {
-        this.nextBorderLightCheck = 0;
-    }
-
     public boolean isLoaded() {
         return this.loaded;
-    }
-
-    public World getWorld() {
-        return this.world;
     }
 
     @Environment(EnvType.CLIENT)
     public void setLoaded(boolean bl) {
         this.loaded = bl;
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 
     public Set<HeightMap.Type> getHeightMapTypes() {
@@ -1092,7 +1085,7 @@ public class WorldChunk implements ChunkAccess {
         }
 
         if (this.isTerrainPopulated()) {
-            this.doPostProcessing();
+            ((BlockableEventLoop)this.world).executeTask(this::doPostProcessing);
         }
     }
 

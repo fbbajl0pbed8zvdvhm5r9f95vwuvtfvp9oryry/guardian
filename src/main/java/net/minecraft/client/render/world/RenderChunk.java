@@ -25,6 +25,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.VertexBuffer;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -49,21 +50,21 @@ public class RenderChunk {
     private int lastFrame = -1;
     private boolean dirty = true;
     private final BlockPos.Mutable origin = new BlockPos.Mutable(-1, -1, -1);
-    private final BlockPos.Mutable[] relativeOrigins = new BlockPos.Mutable[6];
+    private final BlockPos.Mutable[] relativeOrigins = Utils.make(new BlockPos.Mutable[6], mutables -> {
+        for (int ix = 0; ix < mutables.length; ix++) {
+            mutables[ix] = new BlockPos.Mutable();
+        }
+    });
     private boolean playerChanged;
     private WorldRegion region;
 
     public RenderChunk(World world, WorldRenderer worldRenderer, int i) {
-        for (int j = 0; j < this.relativeOrigins.length; j++) {
-            this.relativeOrigins[j] = new BlockPos.Mutable();
-        }
-
         this.world = world;
         this.renderer = worldRenderer;
         this.index = i;
         if (GLX.useVbo()) {
-            for (int k = 0; k < BlockLayer.values().length; k++) {
-                this.buffers[k] = new VertexBuffer(DefaultVertexFormat.BLOCK);
+            for (int j = 0; j < BlockLayer.values().length; j++) {
+                this.buffers[j] = new VertexBuffer(DefaultVertexFormat.BLOCK);
             }
         }
     }

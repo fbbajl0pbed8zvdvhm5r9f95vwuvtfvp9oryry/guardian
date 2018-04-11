@@ -69,7 +69,7 @@ public class EscapeSunlightGoal extends Goal {
 
         for (int i = 0; i < 10; i++) {
             BlockPos blockPos2 = blockPos.add(random.nextInt(20) - 10, random.nextInt(6) - 3, random.nextInt(20) - 10);
-            if (!this.world.hasSkyAccess(blockPos2) && this.entity.getPathfindingFavor(blockPos2) < 0.0F) {
+            if (!this.world.hasSkyAccess(blockPos2) && this.entity.m_52479375(blockPos2) < 0.0F) {
                 return new Vec3d(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
             }
         }

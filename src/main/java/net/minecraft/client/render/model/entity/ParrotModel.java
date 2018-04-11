@@ -11,17 +11,17 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class ParrotModel extends Model {
-    ModelPart body;
-    ModelPart tail;
-    ModelPart leftWing;
-    ModelPart rightWing;
-    ModelPart head1;
-    ModelPart head2;
-    ModelPart beak1;
-    ModelPart beak2;
-    ModelPart feather;
-    ModelPart leftLeg;
-    ModelPart rightLeg;
+    private final ModelPart body;
+    private final ModelPart tail;
+    private final ModelPart leftWing;
+    private final ModelPart rightWing;
+    private final ModelPart head1;
+    private final ModelPart head2;
+    private final ModelPart beak1;
+    private final ModelPart beak2;
+    private final ModelPart feather;
+    private final ModelPart leftLeg;
+    private final ModelPart rightLeg;
     private ParrotModel.State state = ParrotModel.State.STANDING;
 
     public ParrotModel() {

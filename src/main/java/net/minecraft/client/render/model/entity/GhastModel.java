@@ -11,8 +11,8 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class GhastModel extends Model {
-    ModelPart body;
-    ModelPart[] tentacles = new ModelPart[9];
+    private final ModelPart body;
+    private final ModelPart[] tentacles = new ModelPart[9];
 
     public GhastModel() {
         int i = -16;

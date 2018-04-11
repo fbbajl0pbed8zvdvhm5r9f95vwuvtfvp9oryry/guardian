@@ -17,10 +17,8 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
-import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.IdRegistry;
 
 public class StatusEffect {
@@ -97,6 +95,8 @@ public class StatusEffect {
                 } else {
                     livingEntity.takeDamage(DamageSource.magic(entity, entity2), k);
                 }
+            } else {
+                this.apply(livingEntity, i);
             }
         } else {
             int j = (int)(d * (4 << i) + 0.5);
@@ -149,16 +149,6 @@ public class StatusEffect {
     @Environment(EnvType.CLIENT)
     public boolean isHarmful() {
         return this.harmful;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static String getDurationString(StatusEffectInstance statusEffectInstance, float f) {
-        if (statusEffectInstance.isPermanent()) {
-            return "**:**";
-        }
-
-        int i = MathHelper.floor(statusEffectInstance.getDuration() * f);
-        return StringUtils.getDurationString(i);
     }
 
     protected StatusEffect setDurationMultiplier(double d) {
@@ -321,6 +311,7 @@ public class StatusEffect {
                 .addModifier(EntityAttributes.LUCK, "CC5AF142-2BD2-4215-B636-2605AED11727", -1.0, 0)
         );
         REGISTRY.register(28, new Identifier("slow_falling"), new StatusEffect(false, 13565951).setKey("effect.slow_falling").setIcon(8, 0));
+        REGISTRY.register(29, new Identifier("conduit_power"), new StatusEffect(false, 1950417).setKey("effect.conduit_power").setIcon(9, 0));
     }
 }
 

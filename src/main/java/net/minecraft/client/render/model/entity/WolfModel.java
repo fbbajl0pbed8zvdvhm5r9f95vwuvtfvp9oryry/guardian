@@ -12,14 +12,14 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class WolfModel extends Model {
-    public ModelPart head;
-    public ModelPart body;
-    public ModelPart backRightLeg;
-    public ModelPart backLeftLeg;
-    public ModelPart frontRightLeg;
-    public ModelPart frontLeftLeg;
-    ModelPart tail;
-    ModelPart neck;
+    private final ModelPart head;
+    private final ModelPart body;
+    private final ModelPart backRightLeg;
+    private final ModelPart backLeftLeg;
+    private final ModelPart frontRightLeg;
+    private final ModelPart frontLeftLeg;
+    private final ModelPart tail;
+    private final ModelPart neck;
 
     public WolfModel() {
         float f = 0.0F;

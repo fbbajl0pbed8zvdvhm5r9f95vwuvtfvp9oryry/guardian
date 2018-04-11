@@ -6,8 +6,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -15,6 +17,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.dimension.Dimension;
 
 public class WorldRegion implements BlockLightView {
     protected int chunkX;
@@ -79,6 +82,38 @@ public class WorldRegion implements BlockLightView {
     }
 
     @Override
+    public float getBrightness(BlockPos blockPos) {
+        return this.world.dimension.getBrightnessTable()[this.getRawBrightness(blockPos)];
+    }
+
+    @Override
+    public int getBrightness(BlockPos blockPos, int i) {
+        if (this.getBlockState(blockPos).usesNeighborLight(this, blockPos)) {
+            int j = 0;
+
+            for (Direction direction : Direction.values()) {
+                int k = this.getLight(blockPos.offset(direction), i);
+                if (k > j) {
+                    j = k;
+                }
+
+                if (j >= 15) {
+                    return j;
+                }
+            }
+
+            return j;
+        } else {
+            return this.getLight(blockPos, i);
+        }
+    }
+
+    @Override
+    public Dimension getDimension() {
+        return this.world.getDimension();
+    }
+
+    @Override
     public int getLight(BlockPos blockPos, int i) {
         if (blockPos.getX() < -30000000 || blockPos.getZ() < -30000000 || blockPos.getX() >= 30000000 || blockPos.getZ() > 30000000) {
             return 15;
@@ -103,8 +138,19 @@ public class WorldRegion implements BlockLightView {
     }
 
     @Override
+    public boolean isChunkLoaded(int i, int j, boolean bl) {
+        return this.contains(i, j);
+    }
+
+    @Override
     public boolean hasSkyAccess(BlockPos blockPos) {
         return false;
+    }
+
+    public boolean contains(int i, int j) {
+        int k = i - this.chunkX;
+        int l = j - this.chunkZ;
+        return k >= 0 && k < this.chunks.length && l >= 0 && l < this.chunks[k].length;
     }
 
     @Override
@@ -128,8 +174,19 @@ public class WorldRegion implements BlockLightView {
     }
 
     @Override
+    public boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
+        throw new RuntimeException("This method should never be called here. No entity logic inside Region");
+    }
+
+    @Override
     public List<Entity> getEntities(@Nullable Entity entity, Box box) {
-        throw new RuntimeException("Not yet implemented");
+        throw new RuntimeException("This method should never be called here. No entity logic inside Region");
+    }
+
+    @Nullable
+    @Override
+    public PlayerEntity getNearestPlayer(double d, double e, double f, double g, java.util.function.Predicate<Entity> predicate) {
+        throw new RuntimeException("This method should never be called here. No entity logic inside Region");
     }
 
     @Override
@@ -151,6 +208,11 @@ public class WorldRegion implements BlockLightView {
     @Override
     public FluidState getFluidState(BlockPos blockPos) {
         return this.getBlockState(blockPos).getFluidState();
+    }
+
+    @Override
+    public int getAmbientDarkness() {
+        return 0;
     }
 
     @Override
@@ -215,6 +277,11 @@ public class WorldRegion implements BlockLightView {
 
     @Override
     public boolean isClient() {
+        throw new RuntimeException("Not yet implemented");
+    }
+
+    @Override
+    public int getSeaLevel() {
         throw new RuntimeException("Not yet implemented");
     }
 }

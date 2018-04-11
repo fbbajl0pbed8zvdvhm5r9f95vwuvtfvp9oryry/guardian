@@ -137,8 +137,8 @@ public class SpreadPlayersCommand {
                 }
 
                 if (l > 0) {
-                    pile2.x /= l;
-                    pile2.z /= l;
+                    pile2.x = pile2.x / l;
+                    pile2.z = pile2.z / l;
                     double o = pile2.absolute();
                     if (o > 0.0) {
                         pile2.normalize();
@@ -221,8 +221,8 @@ public class SpreadPlayersCommand {
     }
 
     static class Pile {
-        double x;
-        double z;
+        private double x;
+        private double z;
 
         double distanceTo(SpreadPlayersCommand.Pile pile) {
             double d = this.x - pile.x;
