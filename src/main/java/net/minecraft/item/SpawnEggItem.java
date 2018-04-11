@@ -132,7 +132,7 @@ public class SpawnEggItem extends Item {
             box2 = box2.expanded(0.0, -1.0, 0.0);
         }
 
-        VoxelShape voxelShape = world.m_8408710(null, box2);
+        VoxelShape voxelShape = world.getCollisions(null, box2);
         return !bl && voxelShape.isEmpty() ? -1.0 : VoxelShapes.m_8409842(Direction.Axis.Y, box, voxelShape, bl ? -2.0 : -1.0);
     }
 

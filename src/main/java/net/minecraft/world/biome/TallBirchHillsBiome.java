@@ -40,7 +40,7 @@ public final class TallBirchHillsBiome extends Biome {
         this.temperature = 0.6F;
         this.downfall = 0.6F;
         this.parent = "birch_forest_hills";
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

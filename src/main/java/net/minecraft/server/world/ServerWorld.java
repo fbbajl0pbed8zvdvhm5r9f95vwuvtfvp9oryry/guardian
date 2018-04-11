@@ -69,6 +69,7 @@ import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
@@ -77,6 +78,7 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.BonusChestFeature;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -298,7 +300,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     @Override
-    protected boolean isChunkLoadedAt(int i, int j, boolean bl) {
+    public boolean isChunkLoaded(int i, int j, boolean bl) {
         return this.isChunkLoaded(i, j);
     }
 
@@ -521,7 +523,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
             if (entity.removed) {
                 int j = entity.chunkX;
                 int k = entity.chunkZ;
-                if (entity.inChunk && this.isChunkLoadedAt(j, k, true)) {
+                if (entity.inChunk && this.isChunkLoaded(j, k, true)) {
                     this.getChunkAt(j, k).removeEntity(entity);
                 }
 
@@ -763,7 +765,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
             int j = this.data.getSpawnX() + this.random.nextInt(6) - this.random.nextInt(6);
             int k = this.data.getSpawnZ() + this.random.nextInt(6) - this.random.nextInt(6);
             BlockPos blockPos = this.getSurfaceHeight(new BlockPos(j, 0, k)).up();
-            if (bonusChestFeature.place(this, this.chunkSource.getGenerator(), this.random, blockPos, Configuration.NONE)) {
+            if (bonusChestFeature.place(
+                this, (ChunkGenerator<? extends ChunkGeneratorSettings>)this.chunkSource.getGenerator(), this.random, blockPos, Configuration.NONE
+            )) {
                 break;
             }
         }

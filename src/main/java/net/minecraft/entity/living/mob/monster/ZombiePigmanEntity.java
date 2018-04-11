@@ -28,6 +28,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombiePigmanEntity extends ZombieEntity {
@@ -103,15 +105,13 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    public boolean canSpawn() {
-        return this.world.getDifficulty() != Difficulty.PEACEFUL;
+    public boolean m_3712793(WorldAccess worldAccess) {
+        return worldAccess.getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Override
-    public boolean isUnobstructed() {
-        return this.world.isUnobstructed(this, this.getShape())
-            && this.world.getCollisions(this, this.getShape())
-            && !this.world.containsLiquid(this.getShape());
+    public boolean isUnobstructed(WorldView worldView) {
+        return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && !worldView.containsFluid(this.getShape());
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -152,7 +152,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
         }
 
         Entity entity = damageSource.getAttacker();
-        if (entity instanceof PlayerEntity) {
+        if (entity instanceof PlayerEntity && !((PlayerEntity)entity).isCreative()) {
             this.getAngryTo(entity);
         }
 

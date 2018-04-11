@@ -10,14 +10,14 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class ChickenModel extends Model {
-    public ModelPart head;
-    public ModelPart body;
-    public ModelPart rightLeg;
-    public ModelPart leftLeg;
-    public ModelPart rightWing;
-    public ModelPart leftWing;
-    public ModelPart beak;
-    public ModelPart waddle;
+    private final ModelPart head;
+    private final ModelPart body;
+    private final ModelPart rightLeg;
+    private final ModelPart leftLeg;
+    private final ModelPart rightWing;
+    private final ModelPart leftWing;
+    private final ModelPart beak;
+    private final ModelPart waddle;
 
     public ChickenModel() {
         int i = 16;

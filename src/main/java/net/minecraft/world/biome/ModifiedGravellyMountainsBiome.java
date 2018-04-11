@@ -40,7 +40,7 @@ public final class ModifiedGravellyMountainsBiome extends Biome {
         this.temperature = 0.2F;
         this.downfall = 0.3F;
         this.parent = "extreme_hills_with_trees";
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

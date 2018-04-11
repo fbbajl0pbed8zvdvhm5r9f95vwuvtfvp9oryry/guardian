@@ -37,7 +37,7 @@ public final class SnowyBeachBiome extends Biome {
         this.scale = 0.025F;
         this.temperature = 0.05F;
         this.downfall = 0.3F;
-        this.waterColor = 16777215;
+        this.waterColor = 4020182;
         this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.BURIED_TREASURE, new BuriedTreasureConfiguration(0.01F));

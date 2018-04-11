@@ -25,11 +25,6 @@ public class FishBucketItem extends BucketItem {
     }
 
     @Override
-    protected ItemStack getItemAfterPlacement(ItemStack itemStack, PlayerEntity playerEntity) {
-        return new ItemStack(Items.BUCKET);
-    }
-
-    @Override
     protected void playEmptySound(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos) {
         world.playSound(playerEntity, blockPos, SoundEvents.ITEM_BUCKET_EMPTY_FISH, SoundCategory.ANIMALS, 1.0F, 1.0F);
     }

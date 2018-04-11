@@ -4,11 +4,12 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
-public abstract class WaterMobEntity extends MobEntity implements SpawnableEntity {
+public abstract class WaterMobEntity extends PathFinderMobEntity implements SpawnableEntity {
     protected WaterMobEntity(EntityType<?> entityType, World world) {
         super(entityType, world);
     }
@@ -24,13 +25,8 @@ public abstract class WaterMobEntity extends MobEntity implements SpawnableEntit
     }
 
     @Override
-    public boolean canSpawn() {
-        return true;
-    }
-
-    @Override
-    public boolean isUnobstructed() {
-        return this.world.isUnobstructed(this, this.getShape());
+    public boolean isUnobstructed(WorldView worldView) {
+        return worldView.isUnobstructed(this, this.getShape());
     }
 
     @Override
@@ -65,6 +61,11 @@ public abstract class WaterMobEntity extends MobEntity implements SpawnableEntit
 
     @Override
     public boolean hasLiquidCollision() {
+        return false;
+    }
+
+    @Override
+    public boolean isTameable(PlayerEntity playerEntity) {
         return false;
     }
 }

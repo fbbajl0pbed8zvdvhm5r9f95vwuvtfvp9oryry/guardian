@@ -122,7 +122,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private boolean autoJumpEnabled = true;
     private int ticksToNextAutojump;
     private boolean falling;
-    private int underwaterVisibilityTicks = 0;
+    private int underwaterVisibilityTicks;
 
     public LocalClientPlayerEntity(
         Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats, ClientRecipeBook clientRecipeBook
@@ -407,7 +407,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         BlockPos blockPos = new BlockPos(d, e, f);
         double g = d - blockPos.getX();
         double h = f - blockPos.getZ();
-        if (!this.canSurvive(blockPos)) {
+        if (this.wouldCollideAt(blockPos)) {
             int i = -1;
             double j = 9999.0;
             if (this.canSurvive(blockPos.west()) && g < j) {
@@ -452,7 +452,15 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     private boolean canSurvive(BlockPos blockPos) {
-        return !this.world.getBlockState(blockPos).isSolid() && !this.world.getBlockState(blockPos.up()).isSolid();
+        return this.m_3416991(blockPos) && !this.world.getBlockState(blockPos.up()).isSolid();
+    }
+
+    private boolean m_3416991(BlockPos blockPos) {
+        return !this.world.getBlockState(blockPos).isSolid();
+    }
+
+    private boolean wouldCollideAt(BlockPos blockPos) {
+        return this.isSwimming() ? !this.m_3416991(blockPos) : !this.canSurvive(blockPos);
     }
 
     @Override
@@ -757,7 +765,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                 if (!this.onGround && !this.input.sneaking && bl6 || !this.isInWater()) {
                     this.setSprinting(false);
                 }
-            } else if (this.onGround && bl7) {
+            } else if (bl7) {
                 this.setSprinting(false);
             }
         }
@@ -937,7 +945,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                                 Vec3d vec3d11 = vec3d7.subtract(vec3d9);
                                 Vec3d vec3d12 = vec3d6.add(vec3d9);
                                 Vec3d vec3d13 = vec3d7.add(vec3d9);
-                                VoxelShape voxelShape = this.world.m_8408710(this, box);
+                                VoxelShape voxelShape = this.world.getCollisions(this, box);
                                 float u = Float.MIN_VALUE;
 
                                 for (Box box2 : voxelShape.getBoundingBoxes()) {
@@ -999,7 +1007,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         return h * 0.6F + i * 0.39999998F;
     }
 
-    public boolean m_6971272() {
+    @Override
+    public boolean isSubmergedInWater() {
         return this.isSubmergedInWater;
     }
 

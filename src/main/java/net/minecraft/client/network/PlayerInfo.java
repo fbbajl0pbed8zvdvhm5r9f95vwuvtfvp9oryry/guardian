@@ -21,7 +21,7 @@ import net.minecraft.world.GameMode;
 @Environment(EnvType.CLIENT)
 public class PlayerInfo {
     private final GameProfile profile;
-    Map<Type, Identifier> TEXTURE_TYPES = Maps.newEnumMap(Type.class);
+    private final Map<Type, Identifier> TEXTURE_TYPES = Maps.newEnumMap(Type.class);
     private GameMode gameMode;
     private int ping;
     private boolean waitingForTextures;

@@ -16,8 +16,8 @@ public class AnimalBreedGoal extends Goal {
     private final Class<? extends AnimalEntity> animalClass;
     protected World world;
     protected AnimalEntity mate;
-    int breedTimer;
-    double speedModifier;
+    private int breedTimer;
+    private final double speedModifier;
 
     public AnimalBreedGoal(AnimalEntity animalEntity, double d) {
         this(animalEntity, d, (Class<? extends AnimalEntity>)animalEntity.getClass());

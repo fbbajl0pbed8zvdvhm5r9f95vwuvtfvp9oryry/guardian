@@ -8,6 +8,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class GiantEntity extends MonsterEntity {
@@ -34,8 +35,8 @@ public class GiantEntity extends MonsterEntity {
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos blockPos) {
-        return this.world.getBrightness(blockPos) - 0.5F;
+    public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
+        return worldView.getBrightness(blockPos) - 0.5F;
     }
 
     @Nullable

@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class TropicalFishModelB extends Model {
-    ModelPart body;
+    private final ModelPart body;
     private final ModelPart tail;
     private final ModelPart leftFin;
     private final ModelPart rightFin;

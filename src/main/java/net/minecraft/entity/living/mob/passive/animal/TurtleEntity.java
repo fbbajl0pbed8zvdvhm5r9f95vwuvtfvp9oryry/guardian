@@ -52,6 +52,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.structure.StructureBox;
 
@@ -172,9 +174,9 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean canSpawn() {
+    public boolean m_3712793(WorldAccess worldAccess) {
         BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
-        return blockPos.getY() < this.world.getSeaLevel() + 4 && super.canSpawn();
+        return blockPos.getY() < worldAccess.getSeaLevel() + 4 && super.m_3712793(worldAccess);
     }
 
     @Override
@@ -281,8 +283,8 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos blockPos) {
-        return !this.isLandBound() && this.world.getFluidState(blockPos).getFluid() == Fluids.EMPTY ? 10.0F : super.getPathfindingFavor(blockPos);
+    public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
+        return !this.isLandBound() && worldView.getFluidState(blockPos).getFluid() == Fluids.EMPTY ? 10.0F : super.getPathfindingFavor(blockPos, worldView);
     }
 
     @Override

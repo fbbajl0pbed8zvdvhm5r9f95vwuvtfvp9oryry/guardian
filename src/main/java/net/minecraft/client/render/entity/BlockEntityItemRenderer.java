@@ -13,6 +13,7 @@ import net.minecraft.block.SkullBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
@@ -49,6 +50,7 @@ public class BlockEntityItemRenderer {
     private final BannerBlockEntity banner = new BannerBlockEntity();
     private final BedBlockEntity bed = new BedBlockEntity();
     private final SkullBlockEntity skull = new SkullBlockEntity();
+    private final ConduitBlockEntity conduit = new ConduitBlockEntity();
     private final TridentModel tridentModel = new TridentModel();
     private final ThrownTridentModel thrownTridentModel = new ThrownTridentModel();
 
@@ -101,6 +103,8 @@ public class BlockEntityItemRenderer {
             GlStateManager.scalef(1.0F, -1.0F, -1.0F);
             this.thrownTridentModel.renderPole();
             GlStateManager.popMatrix();
+        } else if (item instanceof BlockItem && ((BlockItem)item).getBlock() == Blocks.CONDUIT) {
+            BlockEntityRenderDispatcher.INSTANCE.render(this.conduit);
         } else if (item == Blocks.ENDER_CHEST.asItem()) {
             BlockEntityRenderDispatcher.INSTANCE.render(this.enderChest);
         } else if (item == Blocks.TRAPPED_CHEST.asItem()) {

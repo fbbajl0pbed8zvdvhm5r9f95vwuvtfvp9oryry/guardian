@@ -52,7 +52,8 @@ public abstract class AbstractWorldCarver<C extends Configuration> implements Wo
             Blocks.SANDSTONE,
             Blocks.RED_SANDSTONE,
             Blocks.MYCELIUM,
-            Blocks.SNOW_LAYER
+            Blocks.SNOW_LAYER,
+            Blocks.PACKED_ICE
         );
     }
 

@@ -36,7 +36,7 @@ public final class MushroomBiome extends Biome {
         this.scale = 0.3F;
         this.temperature = 0.9F;
         this.downfall = 1.0F;
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

@@ -285,7 +285,7 @@ public class Particle {
         double h = e;
         double i = f;
         if (this.hasPhysics && (d != 0.0 || e != 0.0 || f != 0.0)) {
-            VoxelShape voxelShape = this.world.m_4715811(null, this.getShape(), d, e, f);
+            VoxelShape voxelShape = this.world.getCollisions(null, this.getShape(), d, e, f);
             e = VoxelShapes.m_8409842(Direction.Axis.Y, this.getShape(), voxelShape, e);
             this.setShape(this.getShape().moved(0.0, e, 0.0));
             d = VoxelShapes.m_8409842(Direction.Axis.X, this.getShape(), voxelShape, d);

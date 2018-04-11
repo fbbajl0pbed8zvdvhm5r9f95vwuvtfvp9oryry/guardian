@@ -22,7 +22,7 @@ public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfig
     private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList(new Biome.SpawnEntry(EntityType.GUARDIAN, 1, 2, 4));
 
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         int k = chunkGenerator.getSettings().getMonumentsSpacing();
         int l = chunkGenerator.getSettings().getMonumentsSeparation();
         int m = i < 0 ? i - k - 1 : i;
@@ -59,7 +59,7 @@ public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfig
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), Biomes.DEFAULT);
         return new OceanMonumentStructure.Start(worldAccess, worldGenRandom, i, j, biome);
     }

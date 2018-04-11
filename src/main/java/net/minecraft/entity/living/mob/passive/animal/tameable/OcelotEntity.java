@@ -46,6 +46,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class OcelotEntity extends TameableEntity {
@@ -263,19 +265,19 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public boolean canSpawn() {
-        return this.world.random.nextInt(3) != 0;
+    public boolean m_3712793(WorldAccess worldAccess) {
+        return this.random.nextInt(3) != 0;
     }
 
     @Override
-    public boolean isUnobstructed() {
-        if (this.world.isUnobstructed(this, this.getShape()) && this.world.getCollisions(this, this.getShape()) && !this.world.containsLiquid(this.getShape())) {
+    public boolean isUnobstructed(WorldView worldView) {
+        if (worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && !worldView.containsFluid(this.getShape())) {
             BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
-            if (blockPos.getY() < this.world.getSeaLevel()) {
+            if (blockPos.getY() < worldView.getSeaLevel()) {
                 return false;
             }
 
-            BlockState blockState = this.world.getBlockState(blockPos.down());
+            BlockState blockState = worldView.getBlockState(blockPos.down());
             Block block = blockState.getBlock();
             if (block == Blocks.GRASS_BLOCK || blockState.getMaterial() == Material.LEAVES) {
                 return true;

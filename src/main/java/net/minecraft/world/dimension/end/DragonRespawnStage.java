@@ -5,7 +5,9 @@ import java.util.Random;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.EndPillarFeature;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 
@@ -56,7 +58,7 @@ public enum DragonRespawnStage {
                             new BlockPos(instance.getCenterX() - 10, instance.getHeight() - 10, instance.getCenterZ() - 10),
                             new BlockPos(instance.getCenterX() + 10, instance.getHeight() + 10, instance.getCenterZ() + 10)
                         )) {
-                            serverWorld.removeBlock(mutable);
+                            serverWorld.refreshFluidState(mutable);
                         }
 
                         serverWorld.explode(null, instance.getCenterX() + 0.5F, instance.getHeight(), instance.getCenterZ() + 0.5F, 5.0F, true);
@@ -66,7 +68,7 @@ public enum DragonRespawnStage {
                         endPillarFeature.setCrystalBeamTarget(new BlockPos(0, 128, 0));
                         endPillarFeature.place(
                             serverWorld,
-                            serverWorld.getChunkSource().getGenerator(),
+                            (ChunkGenerator<? extends ChunkGeneratorSettings>)serverWorld.getChunkSource().getGenerator(),
                             new Random(),
                             new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()),
                             Configuration.NONE

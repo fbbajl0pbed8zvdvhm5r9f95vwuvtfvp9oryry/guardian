@@ -347,8 +347,8 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                 BlockPos blockPos2 = blockPos.add(8 - this.random.nextInt(17), 8 - this.random.nextInt(17), 8 - this.random.nextInt(17));
                 if (blockPos2.getY() > 0
                     && this.world.isAir(blockPos2)
-                    && this.world.isWithinBorder(this)
-                    && this.world.getCollisions(this, new Box(blockPos2))) {
+                    && this.world.collidesWithBorder(this)
+                    && this.world.hasNoCollisions(this, new Box(blockPos2))) {
                     boolean bl = false;
 
                     for (Direction direction : Direction.values()) {

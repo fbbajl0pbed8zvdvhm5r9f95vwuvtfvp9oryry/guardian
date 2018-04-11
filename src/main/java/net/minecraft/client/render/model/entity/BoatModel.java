@@ -5,17 +5,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BoatModel extends Model implements WaterEffect {
-    public ModelPart[] parts = new ModelPart[5];
-    public ModelPart[] paddles = new ModelPart[2];
-    public ModelPart water;
-    private final int f_6150040 = MemoryTracker.getLists(1);
+    private final ModelPart[] parts = new ModelPart[5];
+    private final ModelPart[] paddles = new ModelPart[2];
+    private final ModelPart water;
 
     public BoatModel() {
         this.parts[0] = new ModelPart(this, 0, 0).setTextureSize(128, 64);

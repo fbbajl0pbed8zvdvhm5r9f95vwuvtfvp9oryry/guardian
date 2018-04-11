@@ -39,7 +39,7 @@ public class EntityPredicate {
     }
 
     public EntityPredicate(
-        @Nullable EntityType entityType,
+        @Nullable EntityType<?> entityType,
         DistancePredicate distancePredicate,
         LocationPredicate locationPredicate,
         EffectsPredicate effectsPredicate,

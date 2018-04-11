@@ -102,7 +102,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
                     .bounds()
                     .expanded(0.5F * direction2.getOffsetX(), 0.5F * direction2.getOffsetY(), 0.5F * direction2.getOffsetZ())
                     .shrink(direction2.getOffsetX(), direction2.getOffsetY(), direction2.getOffsetZ());
-                bl = world.getCollisions(null, box.move(blockPos.offset(direction2)));
+                bl = world.hasNoCollisions(null, box.move(blockPos.offset(direction2)));
             } else {
                 bl = true;
             }

@@ -33,7 +33,7 @@ public class WitchItemInHandLayer implements EntityRenderLayer<WitchEntity> {
                 GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             }
 
-            this.parent.getModel().nose.transform(0.0625F);
+            this.parent.getModel().getNose().transform(0.0625F);
             GlStateManager.translatef(-0.0625F, 0.53125F, 0.21875F);
             Item item = itemStack.getItem();
             Minecraft minecraft = Minecraft.getInstance();

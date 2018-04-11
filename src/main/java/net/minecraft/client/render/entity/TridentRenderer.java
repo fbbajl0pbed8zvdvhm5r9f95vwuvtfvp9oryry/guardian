@@ -15,7 +15,7 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class TridentRenderer extends EntityRenderer<TridentEntity> {
     public static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/trident.png");
-    final ThrownTridentModel model = new ThrownTridentModel();
+    private final ThrownTridentModel model = new ThrownTridentModel();
 
     public TridentRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);

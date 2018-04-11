@@ -122,7 +122,7 @@ public abstract class Dimension {
 
     protected abstract void initBiomeSource();
 
-    public abstract ChunkGenerator createChunkGenerator();
+    public abstract ChunkGenerator<?> createChunkGenerator();
 
     public abstract boolean isValidSpawnPoint(int i, int j);
 

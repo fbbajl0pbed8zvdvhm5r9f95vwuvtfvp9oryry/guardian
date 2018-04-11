@@ -14,6 +14,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class StrayEntity extends AbstractSkeletonEntity {
@@ -26,8 +27,8 @@ public class StrayEntity extends AbstractSkeletonEntity {
     }
 
     @Override
-    public boolean canSpawn() {
-        return super.canSpawn() && this.world.hasSkyAccess(new BlockPos(this));
+    public boolean m_3712793(WorldAccess worldAccess) {
+        return super.m_3712793(worldAccess) && worldAccess.hasSkyAccess(new BlockPos(this));
     }
 
     @Nullable

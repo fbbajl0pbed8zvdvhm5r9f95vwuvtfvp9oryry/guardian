@@ -16,8 +16,8 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class FallingDustParticle extends Particle {
-    float baseScale;
-    final float rotation;
+    private final float baseScale;
+    private final float rotation;
 
     protected FallingDustParticle(World world, double d, double e, double f, float g, float h, float i) {
         super(world, d, e, f, 0.0, 0.0, 0.0);

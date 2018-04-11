@@ -191,6 +191,7 @@ public class Items {
     public static final Item COD_SPAWN_EGG;
     public static final Item COW_SPAWN_EGG;
     public static final Item CREEPER_SPAWN_EGG;
+    public static final Item DOLPHIN_SPAWN_EGG;
     public static final Item DONKEY_SPAWN_EGG;
     public static final Item ELDER_GUARDIAN_SPAWN_EGG;
     public static final Item ENDERMAN_SPAWN_EGG;
@@ -314,6 +315,8 @@ public class Items {
     public static final Item DEBUG_STICK;
     public static final Item TRIDENT;
     public static final Item PHANTOM_MEMBRANE;
+    public static final Item NAUTILUS_SHELL;
+    public static final Item HEART_OF_THE_SEA;
 
     private static Item getOrThrow(String string) {
         Item item = Item.REGISTRY.get(new Identifier(string));
@@ -516,6 +519,7 @@ public class Items {
         COD_SPAWN_EGG = getOrThrow("cod_mob_spawn_egg");
         COW_SPAWN_EGG = getOrThrow("cow_spawn_egg");
         CREEPER_SPAWN_EGG = getOrThrow("creeper_spawn_egg");
+        DOLPHIN_SPAWN_EGG = getOrThrow("dolphin_spawn_egg");
         DONKEY_SPAWN_EGG = getOrThrow("donkey_spawn_egg");
         ELDER_GUARDIAN_SPAWN_EGG = getOrThrow("elder_guardian_spawn_egg");
         ENDERMAN_SPAWN_EGG = getOrThrow("enderman_spawn_egg");
@@ -639,6 +643,8 @@ public class Items {
         DEBUG_STICK = getOrThrow("debug_stick");
         TRIDENT = getOrThrow("trident");
         PHANTOM_MEMBRANE = getOrThrow("phantom_membrane");
+        NAUTILUS_SHELL = getOrThrow("nautilus_shell");
+        HEART_OF_THE_SEA = getOrThrow("heart_of_the_sea");
     }
 }
 

@@ -10,6 +10,7 @@ import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
@@ -67,6 +68,7 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(StructureBlockEntity.class, new StructureBlockRenderer());
         this.renderers.put(ShulkerBoxBlockEntity.class, new ShulkerBoxRenderer(new ShulkerModel()));
         this.renderers.put(BedBlockEntity.class, new BedRenderer());
+        this.renderers.put(ConduitBlockEntity.class, new ConduitRenderer());
 
         for (BlockEntityRenderer<?> blockEntityRenderer : this.renderers.values()) {
             blockEntityRenderer.init(this);

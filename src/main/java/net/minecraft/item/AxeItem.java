@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -86,12 +87,18 @@ public class AxeItem extends MinerItem {
     public InteractionResult useOn(ItemUseContext itemUseContext) {
         World world = itemUseContext.getWorld();
         BlockPos blockPos = itemUseContext.getPos();
-        BlockState blockState = STRIPPABLE_BLOCKS.get(world.getBlockState(blockPos).getBlock());
-        if (blockState != null) {
+        BlockState blockState = world.getBlockState(blockPos);
+        BlockState blockState2 = STRIPPABLE_BLOCKS.get(blockState.getBlock());
+        if (blockState2 != null) {
             PlayerEntity playerEntity = itemUseContext.getPlayer();
             world.playSound(playerEntity, blockPos, SoundEvents.ITEM_AXE_STRIP, SoundCategory.BLOCKS, 1.0F, 1.0F);
             if (!world.isClient) {
-                world.setBlockState(blockPos, blockState, 11);
+                if (blockState.has(AbstractLogBlock.AXIS)) {
+                    world.setBlockState(blockPos, blockState2.set(AbstractLogBlock.AXIS, blockState.get(AbstractLogBlock.AXIS)), 11);
+                } else {
+                    world.setBlockState(blockPos, blockState2, 11);
+                }
+
                 if (playerEntity != null) {
                     itemUseContext.getItem().takeDamageAndBreak(1, playerEntity);
                 }

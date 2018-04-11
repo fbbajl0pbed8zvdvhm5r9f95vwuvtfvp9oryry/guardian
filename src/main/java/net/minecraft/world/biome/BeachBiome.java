@@ -36,7 +36,7 @@ public final class BeachBiome extends Biome {
         this.scale = 0.025F;
         this.temperature = 0.8F;
         this.downfall = 0.4F;
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.BURIED_TREASURE, new BuriedTreasureConfiguration(0.01F));

@@ -27,12 +27,12 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         if (blockState.getBlock() == Blocks.STANDING_SIGN) {
             GlStateManager.translatef((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
             GlStateManager.rotatef(-(blockState.get(StandingSignBlock.ROTATION) * 360 / 16.0F), 0.0F, 1.0F, 0.0F);
-            this.model.pole.visible = true;
+            this.model.getPole().visible = true;
         } else {
             GlStateManager.translatef((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
             GlStateManager.rotatef(-blockState.get(WallSignBlock.FACING).getRotation(), 0.0F, 1.0F, 0.0F);
             GlStateManager.translatef(0.0F, -0.3125F, -0.4375F);
-            this.model.pole.visible = false;
+            this.model.getPole().visible = false;
         }
 
         if (i >= 0) {

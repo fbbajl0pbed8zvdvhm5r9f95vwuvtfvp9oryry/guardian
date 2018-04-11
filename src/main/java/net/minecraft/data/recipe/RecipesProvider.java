@@ -411,6 +411,13 @@ public class RecipesProvider implements DataProvider {
             .m_6387205("has_sand", this.m_6256906(Blocks.SAND))
             .m_6387205("has_gravel", this.m_6256906(Blocks.GRAVEL))
             .m_8609558(consumer);
+        C_3944992.m_5320595(Blocks.BLUE_ICE)
+            .m_4915488('#', Blocks.PACKED_ICE)
+            .m_9416427("###")
+            .m_9416427("###")
+            .m_9416427("###")
+            .m_9422627("has_at_least_9_packed_ice", this.m_5561347(NumberPredicate.min(9.0F), Blocks.PACKED_ICE))
+            .m_5257642(consumer);
         C_3944992.m_8302682(Blocks.BLUE_STAINED_GLASS, 8)
             .m_4915488('#', Blocks.GLASS)
             .m_4915488('X', Items.LAPIS_LAZULI)
@@ -3329,6 +3336,15 @@ public class RecipesProvider implements DataProvider {
             .m_6387205("has_at_least_9_dried_kelp", this.m_5561347(NumberPredicate.min(9.0F), Items.DRIED_KELP))
             .m_6387205("has_dried_kelp_block", this.m_6256906(Blocks.DRIED_KELP_BLOCK))
             .m_8609558(consumer);
+        C_3944992.m_5320595(Blocks.CONDUIT)
+            .m_4915488('#', Items.NAUTILUS_SHELL)
+            .m_4915488('X', Items.HEART_OF_THE_SEA)
+            .m_9416427("###")
+            .m_9416427("#X#")
+            .m_9416427("###")
+            .m_9422627("has_nautilus_core", this.m_6256906(Items.HEART_OF_THE_SEA))
+            .m_9422627("has_nautilus_shell", this.m_6256906(Items.NAUTILUS_SHELL))
+            .m_5257642(consumer);
         C_5668481.m_6582269(RecipeSerializers.DYE_ARMOR).m_3522366(consumer, "armor_dye");
         C_5668481.m_6582269(RecipeSerializers.BANNER_ADD_PATTERN).m_3522366(consumer, "banner_add_pattern");
         C_5668481.m_6582269(RecipeSerializers.BANNER_DUPLICATE).m_3522366(consumer, "banner_duplicate");

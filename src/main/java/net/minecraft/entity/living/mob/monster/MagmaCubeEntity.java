@@ -15,6 +15,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class MagmaCubeEntity extends SlimeEntity {
@@ -34,15 +36,13 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    public boolean canSpawn() {
-        return this.world.getDifficulty() != Difficulty.PEACEFUL;
+    public boolean m_3712793(WorldAccess worldAccess) {
+        return worldAccess.getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Override
-    public boolean isUnobstructed() {
-        return this.world.isUnobstructed(this, this.getShape())
-            && this.world.getCollisions(this, this.getShape())
-            && !this.world.containsLiquid(this.getShape());
+    public boolean isUnobstructed(WorldView worldView) {
+        return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && !worldView.containsFluid(this.getShape());
     }
 
     @Override

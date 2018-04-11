@@ -3,11 +3,13 @@ package net.minecraft.world.gen;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
+import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -107,6 +109,17 @@ public class WorldGenRegion implements WorldAccess {
         return this.getBlockState(blockPos).getFluidState();
     }
 
+    @Nullable
+    @Override
+    public PlayerEntity getNearestPlayer(double d, double e, double f, double g, Predicate<Entity> predicate) {
+        return null;
+    }
+
+    @Override
+    public int getAmbientDarkness() {
+        return 0;
+    }
+
     @Override
     public boolean isAir(BlockPos blockPos) {
         return this.getBlockState(blockPos).isAir();
@@ -131,6 +144,11 @@ public class WorldGenRegion implements WorldAccess {
     @Override
     public int getLight(BlockPos blockPos, int i) {
         return this.getChunk(blockPos).getLight(blockPos, i, this.getDimension().hasCeiling());
+    }
+
+    @Override
+    public boolean isChunkLoaded(int i, int j, boolean bl) {
+        return this.hasChunkAt(i, j);
     }
 
     @Override
@@ -217,11 +235,6 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public boolean removeBlock(BlockPos blockPos) {
-        return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
-    }
-
-    @Override
     public void setLight(LightType lightType, BlockPos blockPos, int i) {
         this.getChunk(blockPos).setLight(lightType, this.dimension.hasSkyLight(), blockPos, i);
     }
@@ -240,12 +253,24 @@ public class WorldGenRegion implements WorldAccess {
 
     @Override
     public BlockPos getPrecipitationHeight(BlockPos blockPos) {
-        return this.getHeight(blockPos);
+        int i = blockPos.getX();
+        int j = blockPos.getZ();
+        return new BlockPos(i, this.getHeight(HeightMap.Type.RAIN, i, j) + 1, j);
     }
 
     @Override
     public WorldBorder getWorldBorder() {
         return this.world.getWorldBorder();
+    }
+
+    @Override
+    public boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
+        return true;
+    }
+
+    @Override
+    public VoxelShape m_8800941(@Nullable Entity entity, VoxelShape voxelShape, boolean bl, VoxelShape voxelShape2) {
+        return voxelShape2;
     }
 
     @Override
@@ -364,6 +389,10 @@ public class WorldGenRegion implements WorldAccess {
     @Override
     public Dimension getDimension() {
         return this.dimension;
+    }
+
+    public ChunkAccess[] m_8558426() {
+        return this.cache;
     }
 }
 

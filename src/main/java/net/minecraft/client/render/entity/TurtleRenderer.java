@@ -10,19 +10,12 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class TurtleRenderer extends MobRenderer<TurtleEntity> {
     private static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/turtle/big_sea_turtle.png");
-    private int f_5719254;
 
     public TurtleRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new TurtleModel(0.0F), 0.35F);
     }
 
     public void render(TurtleEntity turtleEntity, double d, double e, double f, float g, float h) {
-        int i = ((TurtleModel)this.model).m_3078071();
-        if (i != this.f_5719254) {
-            this.model = new TurtleModel(0.0F);
-            this.f_5719254 = i;
-        }
-
         if (turtleEntity.isBaby()) {
             this.shadowSize *= 0.5F;
         }

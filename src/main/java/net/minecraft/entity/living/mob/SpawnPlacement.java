@@ -19,6 +19,7 @@ public class SpawnPlacement {
         ENVIRONMENTS.put(EntityType.COD, MobEntity.SpawnEnvironment.IN_WATER);
         ENVIRONMENTS.put(EntityType.COW, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.CREEPER, MobEntity.SpawnEnvironment.ON_GROUND);
+        ENVIRONMENTS.put(EntityType.DOLPHIN, MobEntity.SpawnEnvironment.IN_WATER);
         ENVIRONMENTS.put(EntityType.DONKEY, MobEntity.SpawnEnvironment.ON_GROUND);
         ENVIRONMENTS.put(EntityType.DROWNED, MobEntity.SpawnEnvironment.IN_WATER);
         ENVIRONMENTS.put(EntityType.ENDER_DRAGON, MobEntity.SpawnEnvironment.ON_GROUND);

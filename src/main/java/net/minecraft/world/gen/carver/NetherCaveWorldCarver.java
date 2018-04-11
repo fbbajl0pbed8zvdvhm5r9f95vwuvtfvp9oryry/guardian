@@ -97,7 +97,7 @@ public class NetherCaveWorldCarver extends CaveWorldCarver {
                                 if (!bitSet.get(bb)) {
                                     bitSet.set(bb);
                                     if (this.canReplace(worldAccess.getBlockState(new BlockPos(u, z, x)))) {
-                                        if (z < 11) {
+                                        if (z <= 11) {
                                             worldAccess.setBlockState(new BlockPos(u, z, x), LAVA, 2);
                                         } else {
                                             worldAccess.setBlockState(new BlockPos(u, z, x), CAVE_AIR, 2);

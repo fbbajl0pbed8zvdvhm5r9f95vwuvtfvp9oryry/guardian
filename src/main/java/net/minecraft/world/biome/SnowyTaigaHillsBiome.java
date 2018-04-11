@@ -39,7 +39,7 @@ public final class SnowyTaigaHillsBiome extends Biome {
         this.scale = 0.3F;
         this.temperature = -0.5F;
         this.downfall = 0.4F;
-        this.waterColor = 16777215;
+        this.waterColor = 4020182;
         this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

@@ -7,9 +7,9 @@ import net.minecraft.client.render.model.ModelPart;
 
 @Environment(EnvType.CLIENT)
 public class BedModel extends Model {
-    public ModelPart head;
-    public ModelPart foot;
-    public ModelPart[] legs = new ModelPart[4];
+    private final ModelPart head;
+    private final ModelPart foot;
+    private final ModelPart[] legs = new ModelPart[4];
 
     public BedModel() {
         this.textureWidth = 64;

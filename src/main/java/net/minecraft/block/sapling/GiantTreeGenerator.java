@@ -7,8 +7,11 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
+import net.minecraft.world.gen.feature.FeatureConfiguration;
 
 public abstract class GiantTreeGenerator extends TreeGenerator {
     @Override
@@ -25,10 +28,10 @@ public abstract class GiantTreeGenerator extends TreeGenerator {
     }
 
     @Nullable
-    protected abstract AbstractTreeFeature pickGiantTree(Random random);
+    protected abstract AbstractTreeFeature<FeatureConfiguration> pickGiantTree(Random random);
 
     public boolean growGiant(World world, BlockPos blockPos, BlockState blockState, Random random, int i, int j) {
-        AbstractTreeFeature abstractTreeFeature = this.pickGiantTree(random);
+        AbstractTreeFeature<FeatureConfiguration> abstractTreeFeature = this.pickGiantTree(random);
         if (abstractTreeFeature == null) {
             return false;
         }
@@ -38,7 +41,9 @@ public abstract class GiantTreeGenerator extends TreeGenerator {
         world.setBlockState(blockPos.add(i + 1, 0, j), blockState2, 4);
         world.setBlockState(blockPos.add(i, 0, j + 1), blockState2, 4);
         world.setBlockState(blockPos.add(i + 1, 0, j + 1), blockState2, 4);
-        if (abstractTreeFeature.place(world, world.getChunkSource().getGenerator(), random, blockPos.add(i, 0, j), Configuration.NONE)) {
+        if (abstractTreeFeature.place(
+            world, (ChunkGenerator<? extends ChunkGeneratorSettings>)world.getChunkSource().getGenerator(), random, blockPos.add(i, 0, j), Configuration.NONE
+        )) {
             return true;
         }
 

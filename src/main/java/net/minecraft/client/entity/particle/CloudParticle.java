@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class CloudParticle extends Particle {
-    float baseScale;
+    private final float baseScale;
 
     protected CloudParticle(World world, double d, double e, double f, double g, double h, double i) {
         super(world, d, e, f, 0.0, 0.0, 0.0);

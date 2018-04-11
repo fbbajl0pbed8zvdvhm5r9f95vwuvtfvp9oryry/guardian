@@ -7,8 +7,8 @@ import net.minecraft.client.render.model.ModelPart;
 
 @Environment(EnvType.CLIENT)
 public class TridentModel extends Model {
-    public ModelPart pole;
-    public ModelPart fork;
+    private final ModelPart pole;
+    private final ModelPart fork;
 
     public TridentModel() {
         this.textureWidth = 64;

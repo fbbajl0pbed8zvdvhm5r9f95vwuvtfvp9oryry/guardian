@@ -56,6 +56,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ParrotEntity extends PerchableTameableEntity implements FlyingAnimal {
@@ -275,16 +276,16 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     }
 
     @Override
-    public boolean canSpawn() {
+    public boolean m_3712793(WorldAccess worldAccess) {
         int i = MathHelper.floor(this.x);
         int j = MathHelper.floor(this.getShape().minY);
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
-        Block block = this.world.getBlockState(blockPos.down()).getBlock();
+        Block block = worldAccess.getBlockState(blockPos.down()).getBlock();
         return block instanceof LeavesBlock
             || block == Blocks.GRASS
             || block instanceof AbstractLogBlock
-            || block == Blocks.AIR && this.world.getLight(blockPos, 0) > 8 && super.canSpawn();
+            || block == Blocks.AIR && worldAccess.getLight(blockPos, 0) > 8 && super.m_3712793(worldAccess);
     }
 
     @Override

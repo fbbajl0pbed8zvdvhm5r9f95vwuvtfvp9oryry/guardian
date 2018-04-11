@@ -4,8 +4,8 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 
 public class AttackWithOwnerGoal extends TrackTargetGoal {
-    TameableEntity pet;
-    LivingEntity targetEntity;
+    private final TameableEntity pet;
+    private LivingEntity targetEntity;
     private int lasAttackTime;
 
     public AttackWithOwnerGoal(TameableEntity tameableEntity) {

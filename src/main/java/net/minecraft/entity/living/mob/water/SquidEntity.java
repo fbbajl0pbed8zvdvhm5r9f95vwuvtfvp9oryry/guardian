@@ -23,6 +23,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SquidEntity extends WaterMobEntity {
@@ -194,8 +195,8 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    public boolean canSpawn() {
-        return this.y > 45.0 && this.y < this.world.getSeaLevel() && super.canSpawn();
+    public boolean m_3712793(WorldAccess worldAccess) {
+        return this.y > 45.0 && this.y < worldAccess.getSeaLevel();
     }
 
     @Environment(EnvType.CLIENT)

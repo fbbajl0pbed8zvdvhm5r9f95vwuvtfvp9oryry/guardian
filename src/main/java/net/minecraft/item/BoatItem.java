@@ -73,7 +73,7 @@ public class BoatItem extends Item {
             BoatEntity boatEntity = new BoatEntity(world, hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
             boatEntity.setType(this.type);
             boatEntity.yaw = playerEntity.yaw;
-            if (!world.getCollisions(boatEntity, boatEntity.getShape().expand(-0.1))) {
+            if (!world.hasNoCollisions(boatEntity, boatEntity.getShape().expand(-0.1))) {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             }
 

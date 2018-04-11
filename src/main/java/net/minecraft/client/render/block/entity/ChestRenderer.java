@@ -102,7 +102,7 @@ public class ChestRenderer<T extends BlockEntity & Animated> extends BlockEntity
         float g = blockEntity.getAnimationProgress(f);
         g = 1.0F - g;
         g = 1.0F - g * g * g;
-        chestModel.lid.rotationX = -(g * (float) (Math.PI / 2));
+        chestModel.getLid().rotationX = -(g * (float) (Math.PI / 2));
     }
 }
 

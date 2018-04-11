@@ -31,7 +31,8 @@ public class VideoOptionsScreen extends Screen {
         GameOptions.Option.PARTICLES,
         GameOptions.Option.MAPMAP_LEVELS,
         GameOptions.Option.USE_VBO,
-        GameOptions.Option.ENTITY_SHADOWS
+        GameOptions.Option.ENTITY_SHADOWS,
+        GameOptions.Option.BIOME_BLEND_RADIUS
     };
 
     public VideoOptionsScreen(Screen screen, GameOptions gameOptions) {

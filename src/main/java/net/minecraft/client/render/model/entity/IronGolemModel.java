@@ -10,12 +10,12 @@ import net.minecraft.entity.living.mob.IronGolemEntity;
 
 @Environment(EnvType.CLIENT)
 public class IronGolemModel extends Model {
-    public ModelPart head;
-    public ModelPart body;
+    private final ModelPart head;
+    private final ModelPart body;
     public ModelPart rightArm;
-    public ModelPart leftArm;
-    public ModelPart rightLeg;
-    public ModelPart leftLeg;
+    private final ModelPart leftArm;
+    private final ModelPart rightLeg;
+    private final ModelPart leftLeg;
 
     public IronGolemModel() {
         this(0.0F);
@@ -93,6 +93,10 @@ public class IronGolemModel extends Model {
 
     private float getRotation(float f, float g) {
         return (Math.abs(f % g - g * 0.5F) - g * 0.25F) / (g * 0.25F);
+    }
+
+    public ModelPart getRightArm() {
+        return this.rightArm;
     }
 }
 

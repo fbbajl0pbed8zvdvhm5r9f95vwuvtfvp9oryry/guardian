@@ -237,6 +237,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.DEAD_HORN_CORAL_BLOCK
             )
             .add(BlockTags.f_0392384);
+        this.getBuilder(BlockTags.ICE).add(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE);
     }
 
     @Override

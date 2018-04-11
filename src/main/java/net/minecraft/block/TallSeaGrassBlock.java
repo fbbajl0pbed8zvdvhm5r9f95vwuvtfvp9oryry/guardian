@@ -16,7 +16,7 @@ public class TallSeaGrassBlock extends DoublePlantBlock {
 
     @Override
     protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.isSolid();
+        return blockState.isSolid() && blockState.getBlock() != Blocks.MAGMA;
     }
 
     @Override

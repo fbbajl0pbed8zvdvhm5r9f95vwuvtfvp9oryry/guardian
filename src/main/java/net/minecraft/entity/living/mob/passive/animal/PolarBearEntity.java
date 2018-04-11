@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -33,6 +34,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class PolarBearEntity extends AnimalEntity {
@@ -78,6 +82,18 @@ public class PolarBearEntity extends AnimalEntity {
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
         this.getAttributes().register(EntityAttributes.ATTACK_DAMAGE);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(6.0);
+    }
+
+    @Override
+    public boolean m_3712793(WorldAccess worldAccess) {
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.getShape().minY);
+        int k = MathHelper.floor(this.z);
+        BlockPos blockPos = new BlockPos(i, j, k);
+        Biome biome = worldAccess.getBiome(blockPos);
+        return biome != Biomes.FROZEN_OCEAN && biome != Biomes.DEEP_FROZEN_OCEAN
+            ? super.m_3712793(worldAccess)
+            : worldAccess.getLight(blockPos, 0) > 8 && worldAccess.getBlockState(blockPos.down()).getBlock() == Blocks.ICE;
     }
 
     @Override

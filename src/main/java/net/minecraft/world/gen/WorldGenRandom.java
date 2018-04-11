@@ -59,5 +59,9 @@ public class WorldGenRandom extends Random {
         this.setSeed(m);
         return m;
     }
+
+    public static Random seedSlimeChunk(int i, int j, long l, long m) {
+        return new Random(l + i * i * 4987142 + i * 5947611 + j * j * 4392871L + j * 389711 ^ m);
+    }
 }
 

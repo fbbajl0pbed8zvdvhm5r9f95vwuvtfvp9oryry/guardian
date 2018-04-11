@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.main.RunArgs;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.pack.PackType;
@@ -81,7 +82,7 @@ public final class Window implements AutoCloseable {
         this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
         this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 18w14b", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 18w15a", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
         minecraft.focussed = true;
         this.findBestMonitor();
         GLFW.glfwMakeContextCurrent(this.window);
@@ -364,8 +365,9 @@ public final class Window implements AutoCloseable {
             this.minecraft.screen.resize(this.minecraft, this.guiScaledWidth, this.guiScaledHeight);
         }
 
-        if (this.minecraft.renderTarget != null) {
-            this.minecraft.renderTarget.resize(this.framebufferWidth, this.framebufferHeight);
+        RenderTarget renderTarget = this.minecraft.getRenderTarget();
+        if (renderTarget != null) {
+            renderTarget.resize(this.framebufferWidth, this.framebufferHeight);
         }
 
         if (this.minecraft.gameRenderer != null) {

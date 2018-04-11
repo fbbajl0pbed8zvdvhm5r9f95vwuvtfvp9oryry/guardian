@@ -10,8 +10,8 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class VexModel extends HumanoidModel {
-    protected ModelPart leftWing;
-    protected ModelPart rightWing;
+    private final ModelPart leftWing;
+    private final ModelPart rightWing;
 
     public VexModel() {
         this(0.0F);
@@ -61,10 +61,6 @@ public class VexModel extends HumanoidModel {
         this.leftWing.rotationX = 0.47123894F;
         this.rightWing.rotationX = 0.47123894F;
         this.rightWing.rotationZ = 0.47123894F;
-    }
-
-    public int getVersion() {
-        return 23;
     }
 }
 

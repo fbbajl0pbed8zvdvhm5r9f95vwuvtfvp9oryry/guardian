@@ -8,8 +8,8 @@ import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class SquidModel extends Model {
-    ModelPart body;
-    ModelPart[] tentacles = new ModelPart[8];
+    private final ModelPart body;
+    private final ModelPart[] tentacles = new ModelPart[8];
 
     public SquidModel() {
         int i = -16;

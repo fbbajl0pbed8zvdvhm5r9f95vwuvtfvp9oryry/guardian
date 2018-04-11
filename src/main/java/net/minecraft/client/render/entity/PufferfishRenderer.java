@@ -15,9 +15,9 @@ import net.minecraft.util.math.MathHelper;
 public class PufferfishRenderer extends MobRenderer<PufferfishEntity> {
     private static final Identifier PUFFERFISH_LOCATION = new Identifier("textures/entity/fish/pufferfish.png");
     private int puffState;
-    private SmallPufferfishModel smallModel = new SmallPufferfishModel();
-    private MediumPufferfishModel mediumModel = new MediumPufferfishModel();
-    private LargePufferfishModel largeModel = new LargePufferfishModel();
+    private final SmallPufferfishModel smallModel = new SmallPufferfishModel();
+    private final MediumPufferfishModel mediumModel = new MediumPufferfishModel();
+    private final LargePufferfishModel largeModel = new LargePufferfishModel();
 
     public PufferfishRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new LargePufferfishModel(), 0.1F);

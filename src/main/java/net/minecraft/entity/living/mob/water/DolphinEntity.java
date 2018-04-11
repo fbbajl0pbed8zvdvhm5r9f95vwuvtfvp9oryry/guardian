@@ -1,0 +1,362 @@
+package net.minecraft.entity.living.mob.water;
+
+import java.util.List;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.SpawnableEntity;
+import net.minecraft.entity.ai.goal.BreatheAirGoal;
+import net.minecraft.entity.ai.goal.DolphinJumpGoal;
+import net.minecraft.entity.ai.goal.FleeEntityGoal;
+import net.minecraft.entity.ai.goal.FollowBoatGoal;
+import net.minecraft.entity.ai.goal.Goal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimAroundGoal;
+import net.minecraft.entity.ai.goal.TryFindWaterGoal;
+import net.minecraft.entity.ai.pathing.PathNavigation;
+import net.minecraft.entity.ai.pathing.WaterPathNavigation;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.monster.GuardianEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.item.FishItem;
+import net.minecraft.item.ItemStack;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.unmapped.LookControl;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
+import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
+
+public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntity {
+    public static final Predicate<ItemEntity> ITEMS_CAN_PLAY_WITH = itemEntity -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive();
+    private int f_8229339;
+
+    public DolphinEntity(World world) {
+        super(EntityType.DOLPHIN, world);
+        this.setSize(0.9F, 0.6F);
+        this.movementControl = new DolphinEntity.MovementControl(this);
+        this.lookControl = new LookControl(this, 10);
+    }
+
+    @Nullable
+    @Override
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+        this.setBreath(this.getMaxBreath());
+        this.f_8229339 = 200;
+        this.pitch = 0.0F;
+        return super.initialize(localDifficulty, entityData, itemStack);
+    }
+
+    @Override
+    protected void initGoals() {
+        this.goalSelector.addGoal(1, new SwimAroundGoal(this, 1.0, 10));
+        this.goalSelector.addGoal(1, new LookAroundGoal(this));
+        this.goalSelector.addGoal(2, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
+        this.goalSelector.addGoal(2, new DolphinJumpGoal(this, 10));
+        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.2F, true));
+        this.goalSelector.addGoal(8, new DolphinEntity.PlayWithItemsGoal());
+        this.goalSelector.addGoal(8, new FollowBoatGoal(this));
+        this.goalSelector.addGoal(9, new FleeEntityGoal<>(this, GuardianEntity.class, 8.0F, 1.0, 1.0));
+        this.goalSelector.addGoal(10, new BreatheAirGoal(this));
+        this.goalSelector.addGoal(10, new TryFindWaterGoal(this));
+        this.targetSelector.addGoal(1, new RevengeGoal(this, true, GuardianEntity.class));
+    }
+
+    @Override
+    protected void initAttributes() {
+        super.initAttributes();
+        this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(10.0);
+        this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(1.2F);
+        this.getAttributes().register(EntityAttributes.ATTACK_DAMAGE);
+        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(3.0);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(World world) {
+        return new WaterPathNavigation(this, world);
+    }
+
+    @Override
+    public boolean tryDamage(Entity entity) {
+        boolean bl = entity.takeDamage(DamageSource.mob(this), (int)this.getAttribute(EntityAttributes.ATTACK_DAMAGE).get());
+        if (bl) {
+            this.damageEntity(this, entity);
+            this.playSound(SoundEvents.ENTITY_DOLPHIN_ATTACK, 1.0F, 1.0F);
+        }
+
+        return bl;
+    }
+
+    @Override
+    public boolean canPickupLoot() {
+        return true;
+    }
+
+    @Override
+    public int getMaxBreath() {
+        return 4800;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.3F;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 120;
+    }
+
+    @Override
+    public int getLookPitchSpeed() {
+        return 1;
+    }
+
+    @Override
+    public int getMaxHeadRotation() {
+        return 1;
+    }
+
+    @Override
+    protected boolean canRide(Entity entity) {
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.isInWaterOrRain()) {
+            this.f_8229339--;
+            if (this.f_8229339 <= 0) {
+                this.takeDamage(DamageSource.DRYOUT, 1.0F);
+            }
+        } else {
+            this.f_8229339 = 200;
+        }
+    }
+
+    @Override
+    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
+        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+        if (!itemStack.isEmpty() && itemStack.getItem() instanceof FishItem) {
+            if (!this.world.isClient) {
+                this.playSound(SoundEvents.ENTITY_DOLPHIN_EAT, 1.0F, 1.0F);
+            }
+
+            for (int i = 0; i < 7; i++) {
+                double d = this.random.nextGaussian() * 0.02;
+                double e = this.random.nextGaussian() * 0.02;
+                double f = this.random.nextGaussian() * 0.02;
+                this.world
+                    .addParticle(
+                        ParticleTypes.HEART,
+                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        this.y + 0.5 + this.random.nextFloat() * this.height,
+                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        d,
+                        e,
+                        f
+                    );
+            }
+
+            if (!playerEntity.abilities.creativeMode) {
+                itemStack.decrease(1);
+            }
+
+            return true;
+        } else {
+            return super.interactMob(playerEntity, interactionHand);
+        }
+    }
+
+    @Nullable
+    public ItemEntity throwItem(ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
+            return null;
+        }
+
+        double d = this.y - 0.3F + this.getEyeHeight();
+        ItemEntity itemEntity = new ItemEntity(this.world, this.x, d, this.z, itemStack);
+        itemEntity.setPickUpDelay(40);
+        itemEntity.setThrower(this.getUuid());
+        float f = 0.3F;
+        itemEntity.velocityX = -MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * f;
+        itemEntity.velocityY = MathHelper.sin(this.pitch * (float) (Math.PI / 180.0)) * f * 1.5F;
+        itemEntity.velocityZ = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * MathHelper.cos(this.pitch * (float) (Math.PI / 180.0)) * f;
+        float g = this.random.nextFloat() * (float) (Math.PI * 2);
+        f = 0.02F * this.random.nextFloat();
+        itemEntity.velocityX = itemEntity.velocityX + MathHelper.cos(g) * f;
+        itemEntity.velocityZ = itemEntity.velocityZ + MathHelper.sin(g) * f;
+        this.world.addEntity(itemEntity);
+        return itemEntity;
+    }
+
+    @Override
+    public boolean hasLiquidCollision() {
+        return false;
+    }
+
+    @Override
+    public boolean m_3712793(WorldAccess worldAccess) {
+        return this.y > 45.0 && this.y < worldAccess.getSeaLevel() && worldAccess.getBiome(new BlockPos(this)) != Biomes.OCEAN
+            || worldAccess.getBiome(new BlockPos(this)) != Biomes.DEEP_OCEAN && super.m_3712793(worldAccess);
+    }
+
+    @Override
+    public boolean isUnobstructed(WorldView worldView) {
+        return worldView.isUnobstructed(this, this.getShape());
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return SoundEvents.ENTITY_DOLPHIN_HURT;
+    }
+
+    @Nullable
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_DOLPHIN_DEATH;
+    }
+
+    @Nullable
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return this.isInWater() ? SoundEvents.ENTITY_DOLPHIN_AMBIENT_WATER : SoundEvents.ENTITY_DOLPHIN_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getSplashSound() {
+        return SoundEvents.ENTITY_DOLPHIN_SPLASH;
+    }
+
+    @Override
+    protected SoundEvent getSwimSound() {
+        return SoundEvents.ENTITY_DOLPHIN_SWIM;
+    }
+
+    @Nullable
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.DOLPHIN;
+    }
+
+    static class MovementControl extends net.minecraft.entity.ai.control.MovementControl {
+        private final DolphinEntity dolphin;
+
+        public MovementControl(DolphinEntity dolphinEntity) {
+            super(dolphinEntity);
+            this.dolphin = dolphinEntity;
+        }
+
+        @Override
+        public void tick() {
+            if (this.dolphin.isInWater()) {
+                this.dolphin.velocityY += 0.005;
+            }
+
+            if (this.operation == net.minecraft.entity.ai.control.MovementControl.Operation.MOVE_TO && !this.dolphin.getNavigation().isDone()) {
+                double d = this.x - this.dolphin.x;
+                double e = this.y - this.dolphin.y;
+                double f = this.z - this.dolphin.z;
+                double g = d * d + e * e + f * f;
+                if (g < 2.5000003E-7F) {
+                    this.mob.setForwardsSpeed(0.0F);
+                } else {
+                    float h = (float)(MathHelper.fastAtan2(f, d) * 180.0F / (float)Math.PI) - 90.0F;
+                    this.dolphin.yaw = this.clampAndWrapAngle(this.dolphin.yaw, h, 10.0F);
+                    this.dolphin.bodyYaw = this.dolphin.yaw;
+                    this.dolphin.headYaw = this.dolphin.yaw;
+                    float i = (float)(this.speed * this.dolphin.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
+                    if (this.dolphin.isInWater()) {
+                        this.dolphin.setSpeed(i);
+                        float j = -((float)(MathHelper.fastAtan2(e, MathHelper.sqrt(d * d + f * f)) * 180.0F / (float)Math.PI));
+                        j = MathHelper.clamp(MathHelper.wrapDegrees(j), -85.0F, 85.0F);
+                        this.dolphin.pitch = this.clampAndWrapAngle(this.dolphin.pitch, j, 5.0F);
+                        float k = MathHelper.cos(this.dolphin.pitch * (float) (Math.PI / 180.0));
+                        float l = MathHelper.sin(this.dolphin.pitch * (float) (Math.PI / 180.0));
+                        this.dolphin.forwardSpeed = k * i;
+                        this.dolphin.verticalSpeed = -l * i;
+                    } else {
+                        this.dolphin.setSpeed(i * 0.1F);
+                    }
+                }
+            } else {
+                this.dolphin.setSpeed(0.0F);
+                this.dolphin.setSidewaysSpeed(0.0F);
+                this.dolphin.setVerticalSpeed(0.0F);
+                this.dolphin.setForwardsSpeed(0.0F);
+            }
+        }
+    }
+
+    class PlayWithItemsGoal extends Goal {
+        private int cooldown;
+
+        private PlayWithItemsGoal() {
+        }
+
+        @Override
+        public boolean canStart() {
+            if (this.cooldown > DolphinEntity.this.ticks) {
+                return false;
+            }
+
+            List<ItemEntity> list = DolphinEntity.this.world
+                .getEntitiesOfType(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
+            return !list.isEmpty() || !DolphinEntity.this.getEquipment(EquipmentSlot.MAIN_HAND).isEmpty();
+        }
+
+        @Override
+        public void start() {
+            List<ItemEntity> list = DolphinEntity.this.world
+                .getEntitiesOfType(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
+            if (!list.isEmpty()) {
+                DolphinEntity.this.getNavigation().moveTo(list.get(0), 1.2F);
+                DolphinEntity.this.playSound(SoundEvents.ENTITY_DOLPHIN_PLAY, 1.0F, 1.0F);
+            }
+
+            this.cooldown = 0;
+        }
+
+        @Override
+        public void stop() {
+            ItemStack itemStack = DolphinEntity.this.getEquipment(EquipmentSlot.MAIN_HAND);
+            if (!itemStack.isEmpty()) {
+                DolphinEntity.this.throwItem(itemStack);
+                DolphinEntity.this.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.EMPTY);
+                this.cooldown = DolphinEntity.this.ticks + DolphinEntity.this.random.nextInt(100);
+            }
+        }
+
+        @Override
+        public void tick() {
+            List<ItemEntity> list = DolphinEntity.this.world
+                .getEntitiesOfType(ItemEntity.class, DolphinEntity.this.getShape().grown(8.0, 8.0, 8.0), DolphinEntity.ITEMS_CAN_PLAY_WITH);
+            ItemStack itemStack = DolphinEntity.this.getEquipment(EquipmentSlot.MAIN_HAND);
+            if (!itemStack.isEmpty()) {
+                DolphinEntity.this.throwItem(itemStack);
+                DolphinEntity.this.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.EMPTY);
+            } else if (!list.isEmpty()) {
+                DolphinEntity.this.getNavigation().moveTo(list.get(0), 1.2F);
+            }
+        }
+    }
+}
+

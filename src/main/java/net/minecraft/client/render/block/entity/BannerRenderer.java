@@ -8,6 +8,7 @@ import net.minecraft.block.WallBannerBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.BannerTextures;
+import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.block.entity.BannerModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resource.Identifier;
@@ -22,29 +23,30 @@ public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
         float h = 0.6666667F;
         boolean bl = bannerBlockEntity.getWorld() == null;
         GlStateManager.pushMatrix();
+        ModelPart modelPart = this.model.getPole();
         long l;
         if (bl) {
             l = 0L;
             GlStateManager.translatef((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
-            this.model.pole.visible = true;
+            modelPart.visible = true;
         } else {
             l = bannerBlockEntity.getWorld().getTime();
             BlockState blockState = bannerBlockEntity.getBlockState();
             if (blockState.getBlock() instanceof StandingBannerBlock) {
                 GlStateManager.translatef((float)d + 0.5F, (float)e + 0.5F, (float)f + 0.5F);
                 GlStateManager.rotatef(-blockState.get(StandingBannerBlock.ROTATION) * 360 / 16.0F, 0.0F, 1.0F, 0.0F);
-                this.model.pole.visible = true;
+                modelPart.visible = true;
             } else {
                 GlStateManager.translatef((float)d + 0.5F, (float)e - 0.16666667F, (float)f + 0.5F);
                 GlStateManager.rotatef(-blockState.get(WallBannerBlock.FACING).getRotation(), 0.0F, 1.0F, 0.0F);
                 GlStateManager.translatef(0.0F, -0.3125F, -0.4375F);
-                this.model.pole.visible = false;
+                modelPart.visible = false;
             }
         }
 
         BlockPos blockPos = bannerBlockEntity.getPos();
         float j = (float)(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l) + g;
-        this.model.flag.rotationX = (-0.0125F + 0.01F * MathHelper.cos(j * (float) Math.PI * 0.02F)) * (float) Math.PI;
+        this.model.getFlag().rotationX = (-0.0125F + 0.01F * MathHelper.cos(j * (float) Math.PI * 0.02F)) * (float) Math.PI;
         GlStateManager.enableRescaleNormal();
         Identifier identifier = this.getTexture(bannerBlockEntity);
         if (identifier != null) {

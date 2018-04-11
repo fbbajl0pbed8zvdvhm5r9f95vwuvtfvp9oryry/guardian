@@ -12,7 +12,7 @@ public interface TooltipFlag {
         NORMAL(false),
         ADVANCED(true);
 
-        final boolean advanced;
+        private final boolean advanced;
 
         Default(boolean bl) {
             this.advanced = bl;

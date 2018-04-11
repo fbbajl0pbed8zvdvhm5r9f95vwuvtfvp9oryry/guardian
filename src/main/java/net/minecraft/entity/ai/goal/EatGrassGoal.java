@@ -13,7 +13,7 @@ public class EatGrassGoal extends Goal {
     private static final Predicate<BlockState> IS_TALLGRASS = BlockStatePredicate.of(Blocks.GRASS);
     private final MobEntity mob;
     private final World world;
-    int timer;
+    private int timer;
 
     public EatGrassGoal(MobEntity mobEntity) {
         this.mob = mobEntity;

@@ -80,5 +80,14 @@ public class EnchantingParticle extends Particle {
             return new EnchantingParticle(world, d, e, f, g, h, i);
         }
     }
+
+    @Environment(EnvType.CLIENT)
+    public static class NautilusFactory implements ParticleFactory<SimpleParticleType> {
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
+            EnchantingParticle enchantingParticle = new EnchantingParticle(world, d, e, f, g, h, i);
+            enchantingParticle.setTextureCoordinates(208);
+            return enchantingParticle;
+        }
+    }
 }
 

@@ -8,7 +8,7 @@ import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class LeashModel extends Model {
-    public ModelPart leash;
+    private final ModelPart leash;
 
     public LeashModel() {
         this(0, 0, 32, 32);

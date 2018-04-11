@@ -42,7 +42,7 @@ public class DeepWarmOceanBiome extends Biome {
         this.scale = 0.1F;
         this.temperature = 0.5F;
         this.downfall = 0.5F;
-        this.waterColor = 16777215;
+        this.waterColor = 4445678;
         this.waterFogColor = 270131;
         this.addStructure(Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.WARM, 0.3F, 0.9F));
         this.addStructure(Feature.OCEAN_MONUMENT, new OceanMonumentConfiguration());
@@ -258,6 +258,7 @@ public class DeepWarmOceanBiome extends Biome {
         );
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.TROPICAL_FISH, 25, 8, 8));
+        this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.DOLPHIN, 5, 1, 2));
         this.addSpawnEntry(MobCategory.AMBIENT, new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SPIDER, 100, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE, 95, 4, 4));

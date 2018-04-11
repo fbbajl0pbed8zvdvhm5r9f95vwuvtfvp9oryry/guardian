@@ -39,6 +39,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffectUtils;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
@@ -359,7 +360,7 @@ public abstract class PlayerEntity extends LivingEntity {
         if (f != this.width || g != this.height) {
             Box box = this.getShape();
             box = new Box(box.minX, box.minY, box.minZ, box.minX + f, box.minY + g, box.minZ + f);
-            if (this.world.getCollisions(null, box)) {
+            if (this.world.hasNoCollisions(null, box)) {
                 this.setSize(f, g);
             }
         }
@@ -503,7 +504,7 @@ public abstract class PlayerEntity extends LivingEntity {
             f = 0.1F;
         }
 
-        if (!this.onGround || this.getHealth() <= 0.0F) {
+        if (!this.onGround || this.getHealth() <= 0.0F || this.isSwimming()) {
             f = 0.0F;
         }
 
@@ -690,8 +691,8 @@ public abstract class PlayerEntity extends LivingEntity {
             }
         }
 
-        if (this.hasStatusEffect(StatusEffects.HASTE)) {
-            f *= 1.0F + (this.getEffectInstance(StatusEffects.HASTE).getAmplifier() + 1) * 0.2F;
+        if (StatusEffectUtils.hasHaste(this)) {
+            f *= 1.0F + (StatusEffectUtils.getHasteAmplifier(this) + 1) * 0.2F;
         }
 
         if (this.hasStatusEffect(StatusEffects.MINING_FATIGUE)) {
@@ -794,7 +795,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1481);
+        nbtCompound.putInt("DataVersion", 1482);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1824,6 +1825,11 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public abstract boolean isSpectator();
 
+    @Override
+    public boolean isSwimming() {
+        return !this.isSpectator() && super.isSwimming();
+    }
+
     public abstract boolean isCreative();
 
     @Override
@@ -1896,6 +1902,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? itemStack.getHoverName().getString().equals(inventoryLock.getKey()) : false;
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
+        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
+    }
+
     @Override
     public boolean replaceItem(int i, ItemStack itemStack) {
         if (i >= 0 && i < this.inventory.items.size()) {
@@ -1950,9 +1961,9 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
-        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1963,11 +1974,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

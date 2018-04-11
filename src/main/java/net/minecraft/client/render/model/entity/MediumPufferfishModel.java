@@ -9,17 +9,17 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class MediumPufferfishModel extends Model {
-    ModelPart body;
-    ModelPart leftBlueFin;
-    ModelPart rightBlueFin;
-    ModelPart topFrontFin;
-    ModelPart topRearFin;
-    ModelPart leftSideRearFin;
-    ModelPart rightSideRearFin;
-    ModelPart leftSideFrontFin;
-    ModelPart rightSideFrontFin;
-    ModelPart bottomFrontFin;
-    ModelPart bottomRearFin;
+    private final ModelPart body;
+    private final ModelPart leftBlueFin;
+    private final ModelPart rightBlueFin;
+    private final ModelPart topFrontFin;
+    private final ModelPart topRearFin;
+    private final ModelPart leftSideRearFin;
+    private final ModelPart rightSideRearFin;
+    private final ModelPart leftSideFrontFin;
+    private final ModelPart rightSideFrontFin;
+    private final ModelPart bottomFrontFin;
+    private final ModelPart bottomRearFin;
 
     public MediumPufferfishModel() {
         this.textureWidth = 32;

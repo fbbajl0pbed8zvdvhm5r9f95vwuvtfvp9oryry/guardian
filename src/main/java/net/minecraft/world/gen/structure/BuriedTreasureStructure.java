@@ -10,7 +10,7 @@ import net.minecraft.world.gen.feature.Feature;
 
 public class BuriedTreasureStructure extends StructureFeature<BuriedTreasureConfiguration> {
     @Override
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j) {
+    protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
         if (chunkGenerator.canGenerateStructure(biome, Feature.BURIED_TREASURE)) {
             ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), i, j, 10387320);
@@ -29,7 +29,7 @@ public class BuriedTreasureStructure extends StructureFeature<BuriedTreasureConf
     }
 
     @Override
-    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
+    protected StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j) {
         Biome biome = chunkGenerator.getBiomeSource().getBiome(new BlockPos((i << 4) + 9, 0, (j << 4) + 9), null);
         return new BuriedTreasureStructure.Start(worldAccess, chunkGenerator, worldGenRandom, i, j, biome);
     }
@@ -48,7 +48,7 @@ public class BuriedTreasureStructure extends StructureFeature<BuriedTreasureConf
         public Start() {
         }
 
-        public Start(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
+        public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
             int k = i * 16;
             int l = j * 16;

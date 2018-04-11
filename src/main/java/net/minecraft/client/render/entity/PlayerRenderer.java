@@ -28,6 +28,8 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
+    private float bodyRotation;
+
     public PlayerRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         this(entityRenderDispatcher, false);
     }
@@ -189,33 +191,46 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
     }
 
     protected void applyRotation(ClientPlayerEntity clientPlayerEntity, float f, float g, float h) {
+        float i = clientPlayerEntity.getSwimAmount(h);
         if (clientPlayerEntity.isAlive() && clientPlayerEntity.isSleeping()) {
             GlStateManager.rotatef(clientPlayerEntity.getSleepingCameraAngle(), 0.0F, 1.0F, 0.0F);
             GlStateManager.rotatef(this.getDeathYaw(clientPlayerEntity), 0.0F, 0.0F, 1.0F);
             GlStateManager.rotatef(270.0F, 0.0F, 1.0F, 0.0F);
         } else if (clientPlayerEntity.isFallFlying()) {
             super.applyRotation(clientPlayerEntity, f, g, h);
-            float i = clientPlayerEntity.getFlyingTicks() + h;
-            float j = MathHelper.clamp(i * i / 100.0F, 0.0F, 1.0F);
+            float j = clientPlayerEntity.getFlyingTicks() + h;
+            float k = MathHelper.clamp(j * j / 100.0F, 0.0F, 1.0F);
             if (!clientPlayerEntity.isDoingSpinAttack()) {
-                GlStateManager.rotatef(j * (-90.0F - clientPlayerEntity.pitch), 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(k * (-90.0F - clientPlayerEntity.pitch), 1.0F, 0.0F, 0.0F);
             }
 
             Vec3d vec3d = clientPlayerEntity.getRotationVec(h);
             double d = clientPlayerEntity.velocityX * clientPlayerEntity.velocityX + clientPlayerEntity.velocityZ * clientPlayerEntity.velocityZ;
             double e = vec3d.x * vec3d.x + vec3d.z * vec3d.z;
             if (d > 0.0 && e > 0.0) {
-                double k = (clientPlayerEntity.velocityX * vec3d.x + clientPlayerEntity.velocityZ * vec3d.z) / (Math.sqrt(d) * Math.sqrt(e));
-                double l = clientPlayerEntity.velocityX * vec3d.z - clientPlayerEntity.velocityZ * vec3d.x;
-                GlStateManager.rotatef((float)(Math.signum(l) * Math.acos(k)) * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
+                double l = (clientPlayerEntity.velocityX * vec3d.x + clientPlayerEntity.velocityZ * vec3d.z) / (Math.sqrt(d) * Math.sqrt(e));
+                double m = clientPlayerEntity.velocityX * vec3d.z - clientPlayerEntity.velocityZ * vec3d.x;
+                GlStateManager.rotatef((float)(Math.signum(m) * Math.acos(l)) * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
             }
-        } else if (clientPlayerEntity.isSwimming()) {
+        } else if (i > 0.0F) {
             super.applyRotation(clientPlayerEntity, f, g, h);
-            GlStateManager.rotatef(-90.0F - clientPlayerEntity.pitch, 1.0F, 0.0F, 0.0F);
-            GlStateManager.translatef(0.0F, -1.0F, 0.5F);
+            float n = this.lerpAngle(clientPlayerEntity.pitch, -90.0F - clientPlayerEntity.pitch, i);
+            if (!clientPlayerEntity.isSwimming()) {
+                n = this.getRotatedAngle(this.bodyRotation, 0.0F, 1.0F - i);
+            }
+
+            GlStateManager.rotatef(n, 1.0F, 0.0F, 0.0F);
+            if (clientPlayerEntity.isSwimming()) {
+                this.bodyRotation = n;
+                GlStateManager.translatef(0.0F, -1.0F, 0.5F);
+            }
         } else {
             super.applyRotation(clientPlayerEntity, f, g, h);
         }
+    }
+
+    private float lerpAngle(float f, float g, float h) {
+        return f + (g - f) * h;
     }
 }
 

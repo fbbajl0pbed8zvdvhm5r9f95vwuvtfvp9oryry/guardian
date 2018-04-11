@@ -93,7 +93,7 @@ public class GameOptions {
     public boolean snooperEnabled = true;
     public boolean fullscreen;
     @Nullable
-    String fullscreenResolution;
+    public String fullscreenResolution;
     public boolean vsync = true;
     public boolean useVbo = true;
     public boolean reducedDebugInfo;
@@ -121,6 +121,7 @@ public class GameOptions {
     public boolean autoJump = true;
     public TutorialSteps tutorialStep = TutorialSteps.MOVEMENT;
     public boolean autoSuggestions = true;
+    public int biomeBlendRadius = 2;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 87, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 65, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 83, "key.categories.movement");
@@ -284,6 +285,11 @@ public class GameOptions {
             this.minecraft.worldRenderer.onViewChanged();
         }
 
+        if (option == GameOptions.Option.BIOME_BLEND_RADIUS) {
+            this.biomeBlendRadius = MathHelper.clamp((int)d, 0, 7);
+            this.minecraft.worldRenderer.reload();
+        }
+
         if (option == GameOptions.Option.FULLSCREEN_RESOLUTION) {
             this.minecraft.window.setPreferredFullscreenVideoMode((int)d);
         }
@@ -420,7 +426,9 @@ public class GameOptions {
     }
 
     public double getFloat(GameOptions.Option option) {
-        if (option == GameOptions.Option.FOV) {
+        if (option == GameOptions.Option.BIOME_BLEND_RADIUS) {
+            return this.biomeBlendRadius;
+        } else if (option == GameOptions.Option.FOV) {
             return this.fov;
         } else if (option == GameOptions.Option.GAMMA) {
             return this.gamma;
@@ -513,6 +521,13 @@ public class GameOptions {
                 } else {
                     return e == 1.0 ? string + I18n.translate("options.sensitivity.max") : string + (int)(e * 200.0) + "%";
                 }
+            } else if (option == GameOptions.Option.BIOME_BLEND_RADIUS) {
+                if (e == 0.0) {
+                    return string + I18n.translate("options.off");
+                }
+
+                int i = this.biomeBlendRadius * 2 + 1;
+                return string + i + "x" + i;
             } else if (option == GameOptions.Option.FOV) {
                 if (d == 70.0) {
                     return string + I18n.translate("options.fov.min");
@@ -868,6 +883,10 @@ public class GameOptions {
                         this.autoSuggestions = "true".equals(string3);
                     }
 
+                    if ("biomeBlendRadius".equals(string2)) {
+                        this.biomeBlendRadius = Integer.parseInt(string3);
+                    }
+
                     for (KeyBinding keyBinding : this.keyBindings) {
                         if (string2.equals("key_" + keyBinding.getName())) {
                             keyBinding.setKey(InputConstants.getKey(string3));
@@ -920,7 +939,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1481");
+            printWriter.println("version:1482");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0) / 40.0);
@@ -935,6 +954,7 @@ public class GameOptions {
             printWriter.println("difficulty:" + this.difficulty.getId());
             printWriter.println("fancyGraphics:" + this.fancyGraphics);
             printWriter.println("ao:" + this.ambientOcclusion);
+            printWriter.println("biomeBlendRadius:" + this.biomeBlendRadius);
             switch (this.cloudRenderMode) {
                 case 0:
                     printWriter.println("renderClouds:false");
@@ -1136,7 +1156,8 @@ public class GameOptions {
         REALMS_NOTIFICATIONS("options.realmsNotifications", false, true),
         AUTO_JUMP("options.autoJump", false, true),
         NARRATOR("options.narrator", false, false),
-        AUTO_SUGGESTIONS("options.autoSuggestCommands", false, true);
+        AUTO_SUGGESTIONS("options.autoSuggestCommands", false, true),
+        BIOME_BLEND_RADIUS("options.biomeBlendRadius", true, false, 0.0, 7.0, 1.0F);
 
         private final boolean isFloat;
         private final boolean isBoolean;

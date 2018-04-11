@@ -188,6 +188,9 @@ public abstract class StructurePiece {
             }
 
             worldAccess.setBlockState(blockPos, blockState, 2);
+            if (!worldAccess.getFluidState(blockPos).isEmpty()) {
+                worldAccess.tickBlock(blockPos, blockState);
+            }
         }
     }
 

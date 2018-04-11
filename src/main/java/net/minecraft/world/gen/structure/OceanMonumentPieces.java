@@ -1460,12 +1460,12 @@ public class OceanMonumentPieces {
     }
 
     static class PieceDefinition {
-        int index;
-        OceanMonumentPieces.PieceDefinition[] connections = new OceanMonumentPieces.PieceDefinition[6];
-        boolean[] hasEntrance = new boolean[6];
-        boolean claimed;
-        boolean source;
-        int scanIndex;
+        private final int index;
+        private final OceanMonumentPieces.PieceDefinition[] connections = new OceanMonumentPieces.PieceDefinition[6];
+        private final boolean[] hasEntrance = new boolean[6];
+        private boolean claimed;
+        private boolean source;
+        private int scanIndex;
 
         public PieceDefinition(int i) {
             this.index = i;

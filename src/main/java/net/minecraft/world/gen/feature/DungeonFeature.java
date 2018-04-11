@@ -6,6 +6,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.LootInventoryBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -20,6 +21,7 @@ import org.apache.logging.log4j.Logger;
 public class DungeonFeature extends Feature<FeatureConfiguration> {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final EntityType<?>[] TYPES = new EntityType[]{EntityType.SKELETON, EntityType.ZOMBIE, EntityType.ZOMBIE, EntityType.SPIDER};
+    private static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultState();
 
     public boolean place(
         WorldAccess worldAccess,
@@ -67,10 +69,10 @@ public class DungeonFeature extends Feature<FeatureConfiguration> {
                         BlockPos blockPos3 = blockPos.add(v, w, x);
                         if (v != k && w != -1 && x != p && v != l && w != 4 && x != q) {
                             if (worldAccess.getBlockState(blockPos3).getBlock() != Blocks.CHEST) {
-                                worldAccess.removeBlock(blockPos3);
+                                worldAccess.setBlockState(blockPos3, CAVE_AIR, 2);
                             }
                         } else if (blockPos3.getY() >= 0 && !worldAccess.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
-                            worldAccess.removeBlock(blockPos3);
+                            worldAccess.setBlockState(blockPos3, CAVE_AIR, 2);
                         } else if (worldAccess.getBlockState(blockPos3).getMaterial().isSolid()
                             && worldAccess.getBlockState(blockPos3).getBlock() != Blocks.CHEST) {
                             if (w == -1 && random.nextInt(4) != 0) {

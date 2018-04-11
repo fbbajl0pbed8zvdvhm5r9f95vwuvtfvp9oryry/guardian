@@ -25,6 +25,8 @@ import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SilverfishEntity extends MonsterEntity {
@@ -125,8 +127,8 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos blockPos) {
-        return InfestedBlock.canBeInfested(this.world.getBlockState(blockPos.down())) ? 10.0F : super.getPathfindingFavor(blockPos);
+    public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
+        return InfestedBlock.canBeInfested(worldView.getBlockState(blockPos.down())) ? 10.0F : super.getPathfindingFavor(blockPos, worldView);
     }
 
     @Override
@@ -135,9 +137,9 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     @Override
-    public boolean canSpawn() {
-        if (super.canSpawn()) {
-            PlayerEntity playerEntity = this.world.getNearestNonCreativePlayer(this, 5.0);
+    public boolean m_3712793(WorldAccess worldAccess) {
+        if (super.m_3712793(worldAccess)) {
+            PlayerEntity playerEntity = worldAccess.getNearestNonCreativePlayer(this, 5.0);
             return playerEntity == null;
         } else {
             return false;

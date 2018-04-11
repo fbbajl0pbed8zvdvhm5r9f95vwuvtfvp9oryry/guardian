@@ -48,6 +48,7 @@ import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
+import net.minecraft.client.gui.screen.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -84,6 +85,7 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.client.resource.pack.ResourcePacks;
@@ -241,10 +243,10 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
     private int useKeyCooldown;
     private String startupServerAddress;
     private int startupServerPort;
-    long f_4803712 = getTime();
+    private long f_4803712 = getTime();
     private int joinPlayerCounter;
     public final FrameTimeLogger frameTimeLogger = new FrameTimeLogger();
-    long f_6616410 = System.nanoTime();
+    private long f_6616410 = System.nanoTime();
     private final boolean is64Bit;
     private final boolean demo;
     @Nullable
@@ -257,7 +259,7 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
     private LanguageManager languageManager;
     private BlockColors blockColors;
     private ItemColors itemColors;
-    RenderTarget renderTarget;
+    private RenderTarget renderTarget;
     private TextureAtlas blocksAtlas;
     private SoundManager soundManager;
     private MusicManager musicManager;
@@ -268,7 +270,7 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
     private ModelManager modelManager;
     private BlockRenderDispatcher blockRenderer;
     private final ToastGui toasts;
-    volatile boolean running = true;
+    private volatile boolean running = true;
     public String fpsDebugInfo = "";
     public boolean smartCull = true;
     private long f_3400305 = getTime();
@@ -804,7 +806,7 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
 
         try {
             System.gc();
-            this.setWorld(null);
+            this.setWorld(null, new GenericDirtMessageScreen(I18n.translate("menu.savingLevel")));
         } catch (Throwable var2) {
         }
 
@@ -1351,6 +1353,10 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
     }
 
     public void setWorld(@Nullable ClientWorld clientWorld) {
+        this.setWorld(clientWorld, new ProgressScreen());
+    }
+
+    public void setWorld(@Nullable ClientWorld clientWorld, Screen screen) {
         if (clientWorld == null) {
             ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
             if (clientPlayNetworkHandler != null) {
@@ -1370,8 +1376,7 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
 
         this.camera = null;
         this.connection = null;
-        ProgressScreen progressScreen = new ProgressScreen();
-        this.openScreen(progressScreen);
+        this.openScreen(screen);
         this.m_0520165(false);
         if (clientWorld == null && this.world != null) {
             this.resourcePacks.removeServerPack();

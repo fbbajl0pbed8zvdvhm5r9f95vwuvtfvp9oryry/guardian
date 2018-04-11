@@ -229,7 +229,7 @@ public class MouseHandler {
     }
 
     public void grabMouse() {
-        if (this.minecraft.focussed) {
+        if (this.minecraft.isFullscreen()) {
             if (!this.mouseGrabbed) {
                 if (!Minecraft.IS_MAC) {
                     KeyBinding.setAll();

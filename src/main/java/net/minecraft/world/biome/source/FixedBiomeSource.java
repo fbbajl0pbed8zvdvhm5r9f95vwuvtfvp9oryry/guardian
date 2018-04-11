@@ -8,6 +8,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.structure.StructureFeature;
 
 public class FixedBiomeSource extends BiomeSource {
     private final Biome biome;
@@ -37,6 +38,11 @@ public class FixedBiomeSource extends BiomeSource {
     @Override
     public BlockPos findBiome(int i, int j, int k, List<Biome> list, Random random) {
         return list.contains(this.biome) ? new BlockPos(i - k + random.nextInt(k * 2 + 1), 0, j - k + random.nextInt(k * 2 + 1)) : null;
+    }
+
+    @Override
+    public boolean canGenerateStructure(StructureFeature<?> structureFeature) {
+        return this.allowedStructures.computeIfAbsent(structureFeature, this.biome::hasStructure);
     }
 
     @Override

@@ -39,7 +39,7 @@ public final class DesertBiome extends Biome {
         this.scale = 0.05F;
         this.temperature = 2.0F;
         this.downfall = 0.0F;
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addStructure(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.SANDSTONE));
         this.addStructure(Feature.DESERT_TEMPLE, new DesertTempleConfiguration());

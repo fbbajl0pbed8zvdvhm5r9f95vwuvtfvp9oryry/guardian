@@ -10,7 +10,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class CriticalHitParticle extends Particle {
-    float baseScale;
+    private final float baseScale;
 
     protected CriticalHitParticle(World world, double d, double e, double f, double g, double h, double i) {
         this(world, d, e, f, g, h, i, 1.0F);

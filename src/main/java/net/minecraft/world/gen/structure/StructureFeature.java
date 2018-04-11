@@ -172,6 +172,10 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
     private StructureStart getStructureFromReference(
         WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, WorldGenRandom worldGenRandom, long l
     ) {
+        if (!chunkGenerator.getBiomeSource().canGenerateStructure(this)) {
+            return INVALID;
+        }
+
         Long2ObjectMap<StructureStart> long2ObjectMap = chunkGenerator.getStructureStarts(this);
         StructureStart structureStart = long2ObjectMap.get(l);
         if (structureStart != null) {
@@ -266,11 +270,11 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         return this.getName();
     }
 
-    protected abstract boolean isFeatureChunk(ChunkGenerator chunkGenerator, Random random, int i, int j);
+    protected abstract boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j);
 
     protected abstract boolean canGenerateStructures(WorldAccess worldAccess);
 
-    protected abstract StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator chunkGenerator, WorldGenRandom worldGenRandom, int i, int j);
+    protected abstract StructureStart createStructure(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j);
 
     protected abstract String getName();
 

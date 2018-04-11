@@ -65,6 +65,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootTable;
 
@@ -689,15 +691,21 @@ public abstract class MobEntity extends LivingEntity {
         return f + i;
     }
 
-    public boolean canSpawn() {
-        BlockState blockState = this.world.getBlockState(new BlockPos(this).down());
+    public final boolean m_0190665() {
+        return this.m_3712793(this.world);
+    }
+
+    public boolean m_3712793(WorldAccess worldAccess) {
+        BlockState blockState = worldAccess.getBlockState(new BlockPos(this).down());
         return blockState.canSpawn(this);
     }
 
-    public boolean isUnobstructed() {
-        return !this.world.containsLiquid(this.getShape())
-            && this.world.getCollisions(this, this.getShape())
-            && this.world.isUnobstructed(this, this.getShape());
+    public final boolean m_5110928() {
+        return this.isUnobstructed(this.world);
+    }
+
+    public boolean isUnobstructed(WorldView worldView) {
+        return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && worldView.isUnobstructed(this, this.getShape());
     }
 
     public int getLimitPerChunk() {

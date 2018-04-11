@@ -96,7 +96,7 @@ public class TargetFinder {
                         }
                     }
 
-                    float h = pathFinderMobEntity.getPathfindingFavor(blockPos3);
+                    float h = pathFinderMobEntity.m_1135392(blockPos3);
                     if (h > g) {
                         g = h;
                         k = o;

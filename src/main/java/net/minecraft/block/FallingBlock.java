@@ -53,7 +53,7 @@ public class FallingBlock extends Block {
                 }
             } else {
                 if (world.getBlockState(blockPos).getBlock() == this) {
-                    world.removeBlock(blockPos);
+                    world.refreshFluidState(blockPos);
                 }
 
                 BlockPos blockPos2 = blockPos.down();

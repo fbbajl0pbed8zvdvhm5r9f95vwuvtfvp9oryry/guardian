@@ -209,6 +209,16 @@ public class SoundEvent {
         register("entity.creeper.death");
         register("entity.creeper.hurt");
         register("entity.creeper.primed");
+        register("entity.dolphin.ambient");
+        register("entity.dolphin.ambient_water");
+        register("entity.dolphin.attack");
+        register("entity.dolphin.death");
+        register("entity.dolphin.eat");
+        register("entity.dolphin.hurt");
+        register("entity.dolphin.jump");
+        register("entity.dolphin.play");
+        register("entity.dolphin.swim");
+        register("entity.dolphin.splash");
         register("entity.donkey.ambient");
         register("entity.donkey.angry");
         register("entity.donkey.chest");

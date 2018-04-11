@@ -15,10 +15,14 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.noise.SimplexNoise;
+import net.minecraft.world.gen.structure.StructureFeature;
 
 public class TheEndBiomeSource extends BiomeSource {
     private final SimplexNoise islands;
     private final WorldGenRandom random;
+    private final Biome[] possibleBiomes = new Biome[]{
+        Biomes.SKY, Biomes.SKY_ISLAND_HIGH, Biomes.SKY_ISLAND_MEDIUM, Biomes.SKY_ISLAND_LOW, Biomes.SKY_ISLAND_BARREN
+    };
 
     public TheEndBiomeSource(WorldAccess worldAccess) {
         this.random = new WorldGenRandom(worldAccess.getSeed());
@@ -137,6 +141,19 @@ public class TheEndBiomeSource extends BiomeSource {
         }
 
         return h;
+    }
+
+    @Override
+    public boolean canGenerateStructure(StructureFeature<?> structureFeature) {
+        return this.allowedStructures.computeIfAbsent(structureFeature, structureFeaturex -> {
+            for (Biome biome : this.possibleBiomes) {
+                if (biome.hasStructure(structureFeaturex)) {
+                    return true;
+                }
+            }
+
+            return false;
+        });
     }
 }
 

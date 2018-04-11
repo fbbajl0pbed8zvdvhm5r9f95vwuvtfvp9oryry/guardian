@@ -97,7 +97,7 @@ public class PistonHeadBlock extends FacingBlock {
             BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
             Block block = world.getBlockState(blockPos2).getBlock();
             if (block == Blocks.PISTON || block == Blocks.STICKY_PISTON) {
-                world.removeBlock(blockPos2);
+                world.refreshFluidState(blockPos2);
             }
         }
 
@@ -113,7 +113,7 @@ public class PistonHeadBlock extends FacingBlock {
             BlockState blockState3 = world.getBlockState(blockPos);
             if ((blockState3.getBlock() == Blocks.PISTON || blockState3.getBlock() == Blocks.STICKY_PISTON) && blockState3.get(PistonBaseBlock.EXTENDED)) {
                 blockState3.dropItems(world, blockPos, 0);
-                world.removeBlock(blockPos);
+                world.refreshFluidState(blockPos);
             }
         }
     }

@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
-import java.util.Calendar;
+import java.time.LocalDate;
+import java.time.temporal.ChronoField;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -42,6 +43,7 @@ import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -208,7 +210,7 @@ public class ZombieEntity extends MonsterEntity {
                     this.convertInWater();
                 }
             } else if (this.canConvertInWater()) {
-                if (this.isInWater()) {
+                if (this.isSubmergedIn(Fluids.EMPTY)) {
                     this.inWaterTime++;
                     if (this.inWaterTime >= 600) {
                         this.setTicksUntilWaterConversion(300);
@@ -318,8 +320,8 @@ public class ZombieEntity extends MonsterEntity {
                         zombieEntity.setPosition(m, n, o);
                         if (!this.world.isPlayerWithinRange(m, n, o, 7.0)
                             && this.world.isUnobstructed(zombieEntity, zombieEntity.getShape())
-                            && this.world.getCollisions(zombieEntity, zombieEntity.getShape())
-                            && !this.world.containsLiquid(zombieEntity.getShape())) {
+                            && this.world.hasNoCollisions(zombieEntity, zombieEntity.getShape())
+                            && !this.world.containsFluid(zombieEntity.getShape())) {
                             this.world.addEntity(zombieEntity);
                             zombieEntity.setAttackTarget(livingEntity);
                             zombieEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null, null);
@@ -506,8 +508,10 @@ public class ZombieEntity extends MonsterEntity {
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
         if (this.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
-            Calendar calendar = this.world.getCalendar();
-            if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31 && this.random.nextFloat() < 0.25F) {
+            LocalDate localDate = LocalDate.now();
+            int i = localDate.get(ChronoField.DAY_OF_MONTH);
+            int j = localDate.get(ChronoField.MONTH_OF_YEAR);
+            if (j == 10 && i == 31 && this.random.nextFloat() < 0.25F) {
                 this.setEquipment(EquipmentSlot.HEAD, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.LIT_PUMPKIN : Blocks.CARVED_PUMPKIN));
                 this.armorDropChances[EquipmentSlot.HEAD.getId()] = 0.0F;
             }

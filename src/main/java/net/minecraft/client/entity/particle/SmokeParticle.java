@@ -10,7 +10,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class SmokeParticle extends Particle {
-    float initialSize;
+    private final float initialSize;
 
     private SmokeParticle(World world, double d, double e, double f, double g, double h, double i) {
         this(world, d, e, f, g, h, i, 1.0F);

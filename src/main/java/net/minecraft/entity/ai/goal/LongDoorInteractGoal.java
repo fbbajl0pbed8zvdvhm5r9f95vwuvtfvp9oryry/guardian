@@ -3,8 +3,8 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.entity.living.mob.MobEntity;
 
 public class LongDoorInteractGoal extends AbstractDoorInteractGoal {
-    boolean shouldCloseDoor;
-    int ticksLeft;
+    private final boolean shouldCloseDoor;
+    private int ticksLeft;
 
     public LongDoorInteractGoal(MobEntity mobEntity, boolean bl) {
         super(mobEntity);

@@ -41,7 +41,7 @@ public final class SavannaBiome extends Biome {
         this.scale = 0.05F;
         this.temperature = 1.2F;
         this.downfall = 0.0F;
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addStructure(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.ACACIA));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));

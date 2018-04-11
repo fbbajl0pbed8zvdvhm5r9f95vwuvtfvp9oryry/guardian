@@ -9,13 +9,13 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class CreeperModel extends Model {
-    public ModelPart head;
-    public ModelPart hat;
-    public ModelPart body;
-    public ModelPart rightBackLeg;
-    public ModelPart leftBackleg;
-    public ModelPart rightFrontLeg;
-    public ModelPart leftFrontLeg;
+    private final ModelPart head;
+    private final ModelPart hat;
+    private final ModelPart body;
+    private final ModelPart rightBackLeg;
+    private final ModelPart leftBackleg;
+    private final ModelPart rightFrontLeg;
+    private final ModelPart leftFrontLeg;
 
     public CreeperModel() {
         this(0.0F);

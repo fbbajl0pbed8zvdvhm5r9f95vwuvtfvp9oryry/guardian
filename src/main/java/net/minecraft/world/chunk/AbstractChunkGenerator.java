@@ -8,6 +8,7 @@ import java.util.BitSet;
 import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.block.FallingBlock;
 import net.minecraft.util.Long2ObjectCache;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -19,6 +20,7 @@ import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
+import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.structure.StructureFeature;
 import net.minecraft.world.gen.structure.StructureStart;
 
@@ -62,8 +64,39 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
     @Nullable
     @Override
     public BlockPos findNearestStructure(World world, String string, BlockPos blockPos, boolean bl, int i) {
-        StructureFeature structureFeature = StructureFeature.STRUCTURES.get(string.toLowerCase(Locale.ROOT));
+        StructureFeature<?> structureFeature = Feature.STRUCTURES.get(string.toLowerCase(Locale.ROOT));
         return structureFeature != null ? structureFeature.findNearestPosition(world, this, blockPos, bl, i) : null;
+    }
+
+    @Override
+    public void decorate(WorldGenRegion worldGenRegion) {
+        FallingBlock.fallImmediately = true;
+        int i = worldGenRegion.getChunkX();
+        int j = worldGenRegion.getChunkZ();
+        int k = i * 16;
+        int l = j * 16;
+        BlockPos blockPos = new BlockPos(k, 0, l);
+        Biome biome = worldGenRegion.getChunkAt(i + 1, j + 1).getBiomes()[0];
+        WorldGenRandom worldGenRandom = new WorldGenRandom();
+        long m = worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
+
+        for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
+            if (decoration.m_5828104() == GenerationStep.C_0732163.f_1255508) {
+                biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
+            }
+        }
+
+        for (ChunkAccess chunkAccess : worldGenRegion.m_8558426()) {
+            chunkAccess.addHeightMaps(HeightMap.Type.RAIN);
+        }
+
+        for (GenerationStep.Decoration decoration2 : GenerationStep.Decoration.values()) {
+            if (decoration2.m_5828104() == GenerationStep.C_0732163.f_0639201) {
+                biome.placeFeatures(decoration2, this, worldGenRegion, m, worldGenRandom, blockPos);
+            }
+        }
+
+        FallingBlock.fallImmediately = false;
     }
 
     @Override

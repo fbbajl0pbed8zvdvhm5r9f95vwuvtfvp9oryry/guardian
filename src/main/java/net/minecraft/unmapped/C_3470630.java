@@ -61,10 +61,6 @@ public class C_3470630 extends Model {
         this.f_9764906.addChild(this.f_4636898);
     }
 
-    public int m_2825010() {
-        return 88;
-    }
-
     @Override
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         this.f_9764906.render(k);

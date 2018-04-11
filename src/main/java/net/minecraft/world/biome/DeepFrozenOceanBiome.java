@@ -10,11 +10,11 @@ import net.minecraft.world.gen.feature.BushConfiguration;
 import net.minecraft.world.gen.feature.DiskConfiguration;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.GrassConfiguration;
+import net.minecraft.world.gen.feature.IcebergConfiguration;
 import net.minecraft.world.gen.feature.LakeConfiguration;
 import net.minecraft.world.gen.feature.LiquidFallConfiguration;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 import net.minecraft.world.gen.feature.RandomSelectorConfiguration;
-import net.minecraft.world.gen.feature.SeaGrassConfiguration;
 import net.minecraft.world.gen.feature.VeinConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.CountDecoratorConfiguration;
@@ -33,7 +33,7 @@ import net.minecraft.world.gen.structure.ShipwreckConfiguration;
 
 public class DeepFrozenOceanBiome extends Biome {
     public DeepFrozenOceanBiome() {
-        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
+        this.surfaceBuilder = FROZEN_OCEAN_SURFACE_BUILDER;
         this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
         this.snowy = true;
         this.biomeCategory = Biome.BiomeCategory.OCEAN;
@@ -42,16 +42,16 @@ public class DeepFrozenOceanBiome extends Biome {
         this.scale = 0.1F;
         this.temperature = 0.5F;
         this.downfall = 0.5F;
-        this.waterColor = 16777215;
+        this.waterColor = 3750089;
         this.waterFogColor = 329011;
         this.addStructure(Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F));
         this.addStructure(Feature.OCEAN_MONUMENT, new OceanMonumentConfiguration());
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.SHIPWRECK, new ShipwreckConfiguration(false));
-        this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.06666667F)));
+        this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.2F)));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
         this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(UNDERWATER_RAVINE, new ProbabilityFeatureConfiguration(0.02F)));
-        this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(UNDERWATER_CAVE, new ProbabilityFeatureConfiguration(0.06666667F)));
+        this.addCarver(GenerationStep.Carving.LIQUID, configureCarver(UNDERWATER_CAVE, new ProbabilityFeatureConfiguration(0.2F)));
         this.addDefaultFeatures();
         this.addFeature(
             GenerationStep.Decoration.LOCAL_MODIFICATIONS,
@@ -62,8 +62,24 @@ public class DeepFrozenOceanBiome extends Biome {
             configureFeature(Feature.LAKE, new LakeConfiguration(Blocks.LAVA), LAVA_LAKE_DECORATOR, new LakeChanceDecoratorConfiguration(80))
         );
         this.addFeature(
+            GenerationStep.Decoration.LOCAL_MODIFICATIONS,
+            configureFeature(
+                Feature.ICEBERG, new IcebergConfiguration(Blocks.PACKED_ICE.defaultState()), ICEBERG_DECORATOR, new ChanceDecoratorConfiguration(16)
+            )
+        );
+        this.addFeature(
+            GenerationStep.Decoration.LOCAL_MODIFICATIONS,
+            configureFeature(
+                Feature.ICEBERG, new IcebergConfiguration(Blocks.BLUE_ICE.defaultState()), ICEBERG_DECORATOR, new ChanceDecoratorConfiguration(200)
+            )
+        );
+        this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_STRUCTURES,
             configureFeature(Feature.DUNGEON, Configuration.NONE, DUNGEONS_DECORATOR, new DungeonsDecoratorConfiguration(8))
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.BLUE_ICE, Configuration.NONE, RANDOM_COUNT_RANGE_DECORATOR, new CountRangeDecoratorConfiguration(20, 30, 32, 64))
         );
         this.addFeature(
             GenerationStep.Decoration.UNDERGROUND_ORES,
@@ -249,15 +265,12 @@ public class DeepFrozenOceanBiome extends Biome {
             )
         );
         this.addFeature(
-            GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.SEA_GRASS, new SeaGrassConfiguration(40, 0.8), TOP_SOLID_HEIGHT_MAP_DECORATOR, DecoratorConfiguration.NONE)
-        );
-        this.addFeature(
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
             configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_7396959, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SALMON, 15, 1, 5));
+        this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.POLAR_BEAR, 1, 1, 2));
         this.addSpawnEntry(MobCategory.AMBIENT, new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SPIDER, 100, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ZOMBIE, 95, 4, 4));

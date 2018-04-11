@@ -33,7 +33,6 @@ import net.minecraft.world.WorldView;
 public interface BlockState {
     Collection<Property<?>> properties();
 
-    @Environment(EnvType.CLIENT)
     <T extends Comparable<T>> boolean has(Property<T> property);
 
     <T extends Comparable<T>> T get(Property<T> property);
@@ -70,8 +69,8 @@ public interface BlockState {
         return this.getBlock().isAir(this);
     }
 
-    default boolean usesNeighborLight(BlockLightView blockLightView, BlockPos blockPos) {
-        return this.getBlock().usesNeighborLight(this, blockLightView, blockPos);
+    default boolean usesNeighborLight(WorldView worldView, BlockPos blockPos) {
+        return this.getBlock().usesNeighborLight(this, worldView, blockPos);
     }
 
     default MapColor getMapColor(BlockLightView blockLightView, BlockPos blockPos) {

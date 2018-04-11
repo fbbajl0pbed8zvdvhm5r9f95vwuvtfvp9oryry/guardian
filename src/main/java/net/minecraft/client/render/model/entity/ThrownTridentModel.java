@@ -9,7 +9,7 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class ThrownTridentModel extends Model {
     public static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/trident.png");
-    public ModelPart pole;
+    private final ModelPart pole;
 
     public ThrownTridentModel() {
         this.textureWidth = 32;

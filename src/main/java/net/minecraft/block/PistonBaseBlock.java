@@ -196,13 +196,13 @@ public class PistonBaseBlock extends FacingBlock {
                     if (blockState2.isAir()
                         || !canMoveBlock(blockState2, world, blockPos2, direction.getOpposite(), false, direction)
                         || blockState2.getPistonMoveBehavior() != PistonMoveBehavior.NORMAL && block != Blocks.PISTON && block != Blocks.STICKY_PISTON) {
-                        world.removeBlock(blockPos.offset(direction));
+                        world.refreshFluidState(blockPos.offset(direction));
                     } else {
                         this.move(world, blockPos, direction, false);
                     }
                 }
             } else {
-                world.removeBlock(blockPos.offset(direction));
+                world.refreshFluidState(blockPos.offset(direction));
             }
 
             world.playSound(null, blockPos, SoundEvents.BLOCK_PISTON_CONTRACT, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.15F + 0.6F);

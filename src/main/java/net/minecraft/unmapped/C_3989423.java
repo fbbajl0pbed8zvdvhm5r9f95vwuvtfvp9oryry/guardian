@@ -504,8 +504,8 @@ public class C_3989423 extends DataFix {
     }
 
     static class C_0726147 {
-        final CrudeIncrementalIntIdentityHashMap<NbtCompound> f_6340048 = new CrudeIncrementalIntIdentityHashMap<>(32);
-        final NbtList f_4518523 = new NbtList();
+        private final CrudeIncrementalIntIdentityHashMap<NbtCompound> f_6340048 = new CrudeIncrementalIntIdentityHashMap<>(32);
+        private final NbtList f_4518523 = new NbtList();
         private final NbtCompound f_7024262;
         private final boolean f_6215690;
         private final Int2ObjectMap<IntList> f_8027274 = new Int2ObjectLinkedOpenHashMap<>();
@@ -627,11 +627,11 @@ public class C_3989423 extends DataFix {
     }
 
     static final class C_1529436 {
-        int f_4789041;
-        final C_3989423.C_0726147[] f_3609757 = new C_3989423.C_0726147[16];
-        final NbtCompound f_7911123;
-        final int f_7801225;
-        final int f_7835462;
+        private int f_4789041;
+        private final C_3989423.C_0726147[] f_3609757 = new C_3989423.C_0726147[16];
+        private final NbtCompound f_7911123;
+        private final int f_7801225;
+        private final int f_7835462;
         private final Int2ObjectMap<NbtCompound> f_5141648 = new Int2ObjectLinkedOpenHashMap<>(16);
 
         public C_1529436(NbtCompound nbtCompound) {

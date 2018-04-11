@@ -140,6 +140,7 @@ public class ParticleManager {
         this.register(ParticleTypes.LARGE_SMOKE, new LargeSmokeParticle.Factory());
         this.register(ParticleTypes.LAVA, new LavaParticle.Factory());
         this.register(ParticleTypes.MYCELIUM, new DepthSuspendParticle.Factory());
+        this.register(ParticleTypes.NAUTILUS, new EnchantingParticle.NautilusFactory());
         this.register(ParticleTypes.NOTE, new NoteParticle.Factory());
         this.register(ParticleTypes.POOF, new ExplosionParticle.Factory());
         this.register(ParticleTypes.PORTAL, new PortalParticle.Factory());
@@ -348,21 +349,20 @@ public class ParticleManager {
     }
 
     public void renderLit(Entity entity, float f) {
-        float g = (float) (Math.PI / 180.0);
-        float h = MathHelper.cos(entity.yaw * (float) (Math.PI / 180.0));
-        float i = MathHelper.sin(entity.yaw * (float) (Math.PI / 180.0));
-        float j = -i * MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0));
-        float k = h * MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0));
-        float l = MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0));
+        float g = MathHelper.cos(entity.yaw * (float) (Math.PI / 180.0));
+        float h = MathHelper.sin(entity.yaw * (float) (Math.PI / 180.0));
+        float i = -h * MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0));
+        float j = g * MathHelper.sin(entity.pitch * (float) (Math.PI / 180.0));
+        float k = MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0));
 
-        for (int m = 0; m < 2; m++) {
-            Queue<Particle> queue = this.particles[3][m];
+        for (int l = 0; l < 2; l++) {
+            Queue<Particle> queue = this.particles[3][l];
             if (!queue.isEmpty()) {
                 Tesselator tesselator = Tesselator.getInstance();
                 BufferBuilder bufferBuilder = tesselator.getBuffer();
 
                 for (Particle particle : queue) {
-                    particle.render(bufferBuilder, entity, f, h, l, i, j, k);
+                    particle.render(bufferBuilder, entity, f, g, k, h, i, j);
                 }
             }
         }

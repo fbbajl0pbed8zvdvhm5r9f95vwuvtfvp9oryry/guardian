@@ -39,7 +39,7 @@ public final class TaigaMountainsBiome extends Biome {
         this.temperature = 0.25F;
         this.downfall = 0.8F;
         this.parent = "taiga";
-        this.waterColor = 16777215;
+        this.waterColor = 4159204;
         this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

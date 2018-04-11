@@ -105,7 +105,7 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     public boolean canSurvive() {
-        if (!this.world.getCollisions(this, this.getShape())) {
+        if (!this.world.hasNoCollisions(this, this.getShape())) {
             return false;
         }
 

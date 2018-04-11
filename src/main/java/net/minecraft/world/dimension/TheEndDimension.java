@@ -25,7 +25,7 @@ public class TheEndDimension extends Dimension {
     }
 
     @Override
-    public ChunkGenerator createChunkGenerator() {
+    public ChunkGenerator<?> createChunkGenerator() {
         return new TheEndChunkGenerator(this.world, new TheEndBiomeSource(this.world), new TheEndGeneratorSettings(), this.getForcedSpawnPoint());
     }
 

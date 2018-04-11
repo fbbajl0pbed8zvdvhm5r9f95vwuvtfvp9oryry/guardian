@@ -1,7 +1,9 @@
 package net.minecraft.world.biome.source;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -9,11 +11,13 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.gen.structure.StructureFeature;
 
 public abstract class BiomeSource implements Tickable {
     private static final List<Biome> BIOMES_FOR_SPAWNPOINT = Lists.newArrayList(
         Biomes.FOREST, Biomes.PLAINS, Biomes.TAIGA, Biomes.TAIGA_HILLS, Biomes.FOREST_HILLS, Biomes.JUNGLE, Biomes.JUNGLE_HILLS
     );
+    protected final Map<StructureFeature<?>, Boolean> allowedStructures = Maps.newHashMap();
 
     public List<Biome> getBiomesForSpawnPoint() {
         return BIOMES_FOR_SPAWNPOINT;
@@ -42,5 +46,7 @@ public abstract class BiomeSource implements Tickable {
     public float getHeight(int i, int j, int k, int l) {
         return 0.0F;
     }
+
+    public abstract boolean canGenerateStructure(StructureFeature<?> structureFeature);
 }
 

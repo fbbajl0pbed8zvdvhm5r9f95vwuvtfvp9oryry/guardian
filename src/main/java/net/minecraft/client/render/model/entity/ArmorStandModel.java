@@ -10,10 +10,10 @@ import net.minecraft.entity.living.ArmorStandEntity;
 
 @Environment(EnvType.CLIENT)
 public class ArmorStandModel extends ArmorStandArmorModel {
-    public ModelPart rightBodyStick;
-    public ModelPart leftBodyStick;
-    public ModelPart shoulderStick;
-    public ModelPart basePlate;
+    private final ModelPart rightBodyStick;
+    private final ModelPart leftBodyStick;
+    private final ModelPart shoulderStick;
+    private final ModelPart basePlate;
 
     public ArmorStandModel() {
         this(0.0F);

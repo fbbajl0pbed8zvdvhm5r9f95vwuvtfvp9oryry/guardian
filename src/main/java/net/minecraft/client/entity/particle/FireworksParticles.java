@@ -139,7 +139,7 @@ public class FireworksParticles {
         private int life;
         private final ParticleManager manager;
         private NbtList explosions;
-        boolean twinkleDelay;
+        private boolean twinkleDelay;
 
         public Starter(
             World world, double d, double e, double f, double g, double h, double i, ParticleManager particleManager, @Nullable NbtCompound nbtCompound

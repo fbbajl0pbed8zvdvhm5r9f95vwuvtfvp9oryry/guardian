@@ -52,6 +52,7 @@ public class ParticleTypes {
     public static final SimpleParticleType BUBBLE_POP;
     public static final SimpleParticleType CURRENT_DOWN;
     public static final SimpleParticleType SQUID_INK;
+    public static final SimpleParticleType NAUTILUS;
 
     private static <T extends ParticleType<?>> T getOrThrow(String string) {
         T particleType = (T)ParticleType.BY_ID.get(new Identifier(string));
@@ -115,6 +116,7 @@ public class ParticleTypes {
         BUBBLE_POP = getOrThrow("bubble_pop");
         CURRENT_DOWN = getOrThrow("current_down");
         SQUID_INK = getOrThrow("squid_ink");
+        NAUTILUS = getOrThrow("nautilus");
     }
 }
 

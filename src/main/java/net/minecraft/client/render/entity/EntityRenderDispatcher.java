@@ -89,6 +89,7 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.ParrotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.CodEntity;
+import net.minecraft.entity.living.mob.water.DolphinEntity;
 import net.minecraft.entity.living.mob.water.PufferfishEntity;
 import net.minecraft.entity.living.mob.water.SalmonEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
@@ -193,6 +194,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(SalmonEntity.class, new SalmonRenderer(this));
         this.renderers.put(CodEntity.class, new CodRenderer(this));
         this.renderers.put(TropicalFishEntity.class, new TropicalFishRenderer(this));
+        this.renderers.put(DolphinEntity.class, new DolphinRenderer(this));
         this.renderers.put(EnderDragonEntity.class, new EnderDragonRenderer(this));
         this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer(this));
         this.renderers.put(WitherEntity.class, new WitherRenderer(this));

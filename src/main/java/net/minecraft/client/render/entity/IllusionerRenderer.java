@@ -32,7 +32,7 @@ public class IllusionerRenderer extends MobRenderer<MonsterEntity> {
                 ((IllagerModel)this.parent.getModel()).getArmModel(arm).transform(0.0625F);
             }
         });
-        ((IllagerModel)this.getModel()).hat.visible = true;
+        ((IllagerModel)this.getModel()).getHat().visible = true;
     }
 
     protected Identifier getTextureLocation(MonsterEntity monsterEntity) {

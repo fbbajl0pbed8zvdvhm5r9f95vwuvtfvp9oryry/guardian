@@ -199,9 +199,9 @@ public class BrewingRecipes {
     }
 
     static class Recipe<T> {
-        final T bottle;
-        final Ingredient ingredient;
-        final T result;
+        private final T bottle;
+        private final Ingredient ingredient;
+        private final T result;
 
         public Recipe(T object, Ingredient ingredient, T object2) {
             this.bottle = object;

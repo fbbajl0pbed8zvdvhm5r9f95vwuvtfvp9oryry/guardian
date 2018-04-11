@@ -72,7 +72,7 @@ public class LanServerQueryManager {
     @Environment(EnvType.CLIENT)
     public static class LanServerList {
         private final List<LanServerEntry> servers = Lists.newArrayList();
-        boolean dirty;
+        private boolean dirty;
 
         public synchronized boolean needsUpdate() {
             return this.dirty;

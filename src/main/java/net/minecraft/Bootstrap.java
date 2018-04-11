@@ -267,7 +267,7 @@ public class Bootstrap {
                     }
 
                     Item item = fluid.asItem();
-                    world.removeBlock(blockPos);
+                    world.refreshFluidState(blockPos);
                     itemStack.decrease(1);
                     if (itemStack.isEmpty()) {
                         return new ItemStack(item);
@@ -298,7 +298,7 @@ public class Bootstrap {
                     Block block = world.getBlockState(blockPos).getBlock();
                     if (block instanceof TntBlock) {
                         ((TntBlock)block).ignite(world, blockPos);
-                        world.removeBlock(blockPos);
+                        world.refreshFluidState(blockPos);
                     } else {
                         this.success = false;
                     }

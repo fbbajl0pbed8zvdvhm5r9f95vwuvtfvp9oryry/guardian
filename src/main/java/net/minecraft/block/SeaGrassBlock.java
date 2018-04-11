@@ -22,7 +22,7 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
 
     @Override
     protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.isSolid();
+        return blockState.isSolid() && blockState.getBlock() != Blocks.MAGMA;
     }
 
     @Override

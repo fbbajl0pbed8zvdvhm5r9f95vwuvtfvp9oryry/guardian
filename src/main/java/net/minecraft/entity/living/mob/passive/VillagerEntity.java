@@ -100,7 +100,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
     private int profession;
     private boolean mating;
     private boolean inCaravan;
-    Village village;
+    private Village village;
     @Nullable
     private PlayerEntity customer;
     @Nullable

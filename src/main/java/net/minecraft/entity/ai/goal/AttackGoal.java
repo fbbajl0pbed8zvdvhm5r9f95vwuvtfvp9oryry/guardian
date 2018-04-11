@@ -5,10 +5,10 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.world.World;
 
 public class AttackGoal extends Goal {
-    World world;
-    MobEntity mob;
-    LivingEntity target;
-    int cooldown;
+    private final World world;
+    private final MobEntity mob;
+    private LivingEntity target;
+    private int cooldown;
 
     public AttackGoal(MobEntity mobEntity) {
         this.mob = mobEntity;

@@ -1,0 +1,74 @@
+package net.minecraft.unmapped;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.entity.ItemRenderer;
+import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.layer.EntityRenderLayer;
+import net.minecraft.client.render.model.block.ModelTransformations;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.entity.living.Arm;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.MathHelper;
+
+@Environment(EnvType.CLIENT)
+public class C_6621274 implements EntityRenderLayer<LivingEntity> {
+    protected final LivingEntityRenderer<?> f_4497357;
+    private final ItemRenderer f_8923086;
+
+    public C_6621274(LivingEntityRenderer<?> livingEntityRenderer) {
+        this.f_4497357 = livingEntityRenderer;
+        this.f_8923086 = Minecraft.getInstance().getItemRenderer();
+    }
+
+    @Override
+    public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
+        boolean bl = livingEntity.getMainArm() == Arm.RIGHT;
+        ItemStack itemStack = bl ? livingEntity.getItemInOffHand() : livingEntity.getItemInMainHand();
+        ItemStack itemStack2 = bl ? livingEntity.getItemInMainHand() : livingEntity.getItemInOffHand();
+        if (!itemStack.isEmpty() || !itemStack2.isEmpty()) {
+            this.m_2065658(livingEntity, itemStack2);
+        }
+    }
+
+    private void m_2065658(LivingEntity livingEntity, ItemStack itemStack) {
+        if (!itemStack.isEmpty()) {
+            if (!itemStack.isEmpty()) {
+                Item item = itemStack.getItem();
+                Block block = Block.byItem(item);
+                GlStateManager.pushMatrix();
+                boolean bl = this.f_8923086.isGui3d(itemStack) && block.getRenderLayer() == BlockLayer.TRANSLUCENT;
+                if (bl) {
+                    GlStateManager.depthMask(false);
+                }
+
+                float f = 1.0F;
+                float g = -1.0F;
+                float h = MathHelper.abs(livingEntity.pitch) / 60.0F;
+                if (livingEntity.pitch < 0.0F) {
+                    GlStateManager.translatef(0.0F, 1.0F - h * 0.5F, -1.0F + h * 0.5F);
+                } else {
+                    GlStateManager.translatef(0.0F, 1.0F + h * 0.8F, -1.0F + h * 0.2F);
+                }
+
+                this.f_8923086.renderItemInHand(itemStack, livingEntity, ModelTransformations.Type.GROUND, false);
+                if (bl) {
+                    GlStateManager.depthMask(true);
+                }
+
+                GlStateManager.popMatrix();
+            }
+        }
+    }
+
+    @Override
+    public boolean colorsWhenDamaged() {
+        return false;
+    }
+}
+

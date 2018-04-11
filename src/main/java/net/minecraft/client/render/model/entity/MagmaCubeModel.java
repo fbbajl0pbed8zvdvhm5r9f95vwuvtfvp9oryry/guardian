@@ -10,8 +10,8 @@ import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
 
 @Environment(EnvType.CLIENT)
 public class MagmaCubeModel extends Model {
-    ModelPart[] slices = new ModelPart[8];
-    ModelPart body;
+    private final ModelPart[] slices = new ModelPart[8];
+    private final ModelPart body;
 
     public MagmaCubeModel() {
         for (int i = 0; i < this.slices.length; i++) {

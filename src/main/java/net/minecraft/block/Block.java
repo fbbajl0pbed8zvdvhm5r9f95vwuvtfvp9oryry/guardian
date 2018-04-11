@@ -414,8 +414,8 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public final boolean usesNeighborLight(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
-        return !blockState.isSolidRender(blockLightView, blockPos) && blockState.getOpacity(blockLightView, blockPos) == blockLightView.getMaxLight();
+    public final boolean usesNeighborLight(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return !blockState.isSolidRender(worldView, blockPos) && blockState.getOpacity(worldView, blockPos) == worldView.getMaxLight();
     }
 
     public boolean canRayTrace(BlockState blockState) {
@@ -1800,6 +1800,8 @@ public class Block implements ItemLike {
             new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.YELLOW).noCollision().instabreak().sounds(BlockSounds.GRASS))
         );
         register("sea_pickle", new SeaPickleBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.GREEN).lightLevel(5).sounds(BlockSounds.SLIME)));
+        register("blue_ice", new BlueIceBlock(Block.Properties.of(Material.PACKED_ICE).strength(2.8F).slipperiness(0.999F).sounds(BlockSounds.GLASS)));
+        register("conduit", new ConduitBlock(Block.Properties.of(Material.GLASS, MapColor.DIAMOND).strength(3.0F).lightLevel(15)));
         register("void_air", new AirBlock(Block.Properties.of(Material.AIR).noCollision()));
         register("cave_air", new AirBlock(Block.Properties.of(Material.AIR).noCollision()));
         register("bubble_column", new BubbleColumnBlock(Block.Properties.of(Material.BUBBLE_COLUMN).noCollision()));

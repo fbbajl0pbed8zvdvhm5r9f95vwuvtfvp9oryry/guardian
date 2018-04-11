@@ -38,7 +38,7 @@ public final class FrozenRiverBiome extends Biome {
         this.scale = 0.0F;
         this.temperature = 0.0F;
         this.downfall = 0.5F;
-        this.waterColor = 16777215;
+        this.waterColor = 3750089;
         this.waterFogColor = 329011;
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

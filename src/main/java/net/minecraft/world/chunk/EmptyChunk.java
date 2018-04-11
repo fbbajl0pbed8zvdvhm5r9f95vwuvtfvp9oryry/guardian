@@ -2,7 +2,6 @@ package net.minecraft.world.chunk;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -122,18 +121,6 @@ public class EmptyChunk extends WorldChunk {
     @Override
     public boolean shouldSave(boolean bl) {
         return false;
-    }
-
-    @Override
-    public Random getRandomForSlime(long l) {
-        return new Random(
-            this.getWorld().getSeed()
-                    + this.chunkX * this.chunkX * 4987142
-                    + this.chunkX * 5947611
-                    + this.chunkZ * this.chunkZ * 4392871L
-                    + this.chunkZ * 389711
-                ^ l
-        );
     }
 
     @Override

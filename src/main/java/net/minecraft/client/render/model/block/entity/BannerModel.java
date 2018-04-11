@@ -7,9 +7,9 @@ import net.minecraft.client.render.model.ModelPart;
 
 @Environment(EnvType.CLIENT)
 public class BannerModel extends Model {
-    public ModelPart flag;
-    public ModelPart pole;
-    public ModelPart bar;
+    private final ModelPart flag;
+    private final ModelPart pole;
+    private final ModelPart bar;
 
     public BannerModel() {
         this.textureWidth = 64;
@@ -27,6 +27,14 @@ public class BannerModel extends Model {
         this.flag.render(0.0625F);
         this.pole.render(0.0625F);
         this.bar.render(0.0625F);
+    }
+
+    public ModelPart getPole() {
+        return this.pole;
+    }
+
+    public ModelPart getFlag() {
+        return this.flag;
     }
 }
 

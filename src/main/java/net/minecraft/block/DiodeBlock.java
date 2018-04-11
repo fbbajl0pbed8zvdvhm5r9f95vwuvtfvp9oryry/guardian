@@ -78,7 +78,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
             this.checkOutputState(world, blockPos, blockState);
         } else {
             blockState.dropItems(world, blockPos, 0);
-            world.removeBlock(blockPos);
+            world.refreshFluidState(blockPos);
 
             for (Direction direction : Direction.values()) {
                 world.updateNeighbors(blockPos.offset(direction), this);

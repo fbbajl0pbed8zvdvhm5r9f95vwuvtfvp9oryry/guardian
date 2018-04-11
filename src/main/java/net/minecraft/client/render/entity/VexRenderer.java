@@ -11,7 +11,6 @@ import net.minecraft.resource.Identifier;
 public class VexRenderer extends UndeadMobRenderer<VexEntity> {
     private static final Identifier VEX_LOCATION = new Identifier("textures/entity/illager/vex.png");
     private static final Identifier VEX_CHARGING_LOCATION = new Identifier("textures/entity/illager/vex_charging.png");
-    private int version = ((VexModel)this.model).getVersion();
 
     public VexRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new VexModel(), 0.3F);
@@ -19,16 +18,6 @@ public class VexRenderer extends UndeadMobRenderer<VexEntity> {
 
     protected Identifier getTextureLocation(VexEntity vexEntity) {
         return vexEntity.isCharging() ? VEX_CHARGING_LOCATION : VEX_LOCATION;
-    }
-
-    public void render(VexEntity vexEntity, double d, double e, double f, float g, float h) {
-        int i = ((VexModel)this.model).getVersion();
-        if (i != this.version) {
-            this.model = new VexModel();
-            this.version = i;
-        }
-
-        super.render(vexEntity, d, e, f, g, h);
     }
 
     protected void applyScale(VexEntity vexEntity, float f) {
