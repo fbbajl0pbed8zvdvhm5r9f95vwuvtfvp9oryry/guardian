@@ -92,13 +92,13 @@ public class VineBlock extends Block {
         return false;
     }
 
-    private boolean canSurvive(WorldView worldView, BlockPos blockPos, Direction direction) {
+    private boolean canSurvive(BlockView blockView, BlockPos blockPos, Direction direction) {
         if (direction == Direction.DOWN) {
             return false;
         }
 
         BlockPos blockPos2 = blockPos.offset(direction);
-        if (this.canGrowOn(worldView, blockPos2, direction)) {
+        if (this.canGrowOn(blockView, blockPos2, direction)) {
             return true;
         }
 
@@ -107,13 +107,13 @@ public class VineBlock extends Block {
         }
 
         BooleanProperty booleanProperty = PROPERTIES.get(direction);
-        BlockState blockState = worldView.getBlockState(blockPos.up());
+        BlockState blockState = blockView.getBlockState(blockPos.up());
         return blockState.getBlock() == this && blockState.get(booleanProperty);
     }
 
-    private boolean canGrowOn(WorldView worldView, BlockPos blockPos, Direction direction) {
-        BlockState blockState = worldView.getBlockState(blockPos);
-        return blockState.getFaceShape(worldView, blockPos, direction.getOpposite()) == FaceShape.SOLID && !canGrowOn(blockState.getBlock());
+    private boolean canGrowOn(BlockView blockView, BlockPos blockPos, Direction direction) {
+        BlockState blockState = blockView.getBlockState(blockPos);
+        return blockState.getFaceShape(blockView, blockPos, direction.getOpposite()) == FaceShape.SOLID && !canGrowOn(blockState.getBlock());
     }
 
     protected static boolean canGrowOn(Block block) {
@@ -128,10 +128,10 @@ public class VineBlock extends Block {
             || block == Blocks.OAK_TRAPDOOR;
     }
 
-    private BlockState updateConnections(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    private BlockState updateConnections(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
         if (blockState.get(UP)) {
-            blockState = blockState.set(UP, this.canGrowOn(worldView, blockPos2, Direction.DOWN));
+            blockState = blockState.set(UP, this.canGrowOn(blockView, blockPos2, Direction.DOWN));
         }
 
         BlockState blockState2 = null;
@@ -139,10 +139,10 @@ public class VineBlock extends Block {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BooleanProperty booleanProperty = getPropertyForDirection(direction);
             if (blockState.get(booleanProperty)) {
-                boolean bl = this.canSurvive(worldView, blockPos, direction);
+                boolean bl = this.canSurvive(blockView, blockPos, direction);
                 if (!bl) {
                     if (blockState2 == null) {
-                        blockState2 = worldView.getBlockState(blockPos2);
+                        blockState2 = blockView.getBlockState(blockPos2);
                     }
 
                     bl = blockState2.getBlock() == this && blockState2.get(booleanProperty);
@@ -174,7 +174,7 @@ public class VineBlock extends Block {
             if (blockState2 != blockState) {
                 if (!this.isConnected(blockState2)) {
                     blockState.dropItems(world, blockPos, 0);
-                    world.refreshFluidState(blockPos);
+                    world.removeBlock(blockPos);
                 } else {
                     world.setBlockState(blockPos, blockState2, 2);
                 }
@@ -271,7 +271,7 @@ public class VineBlock extends Block {
         return blockState.get(NORTH) || blockState.get(EAST) || blockState.get(SOUTH) || blockState.get(WEST);
     }
 
-    private boolean hasConnections(World world, BlockPos blockPos) {
+    private boolean hasConnections(BlockView blockView, BlockPos blockPos) {
         int i = 4;
         Iterable<BlockPos.Mutable> iterable = BlockPos.Mutable.iterateRegionMutable(
             blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4, blockPos.getX() + 4, blockPos.getY() + 1, blockPos.getZ() + 4
@@ -279,7 +279,7 @@ public class VineBlock extends Block {
         int j = 5;
 
         for (BlockPos blockPos2 : iterable) {
-            if (world.getBlockState(blockPos2).getBlock() == this && --j <= 0) {
+            if (blockView.getBlockState(blockPos2).getBlock() == this && --j <= 0) {
                 return false;
             }
         }
@@ -374,7 +374,7 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

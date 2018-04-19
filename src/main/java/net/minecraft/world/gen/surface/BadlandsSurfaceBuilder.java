@@ -8,9 +8,10 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 
-public class BadlandsSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfiguration> {
+public class BadlandsSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultState();
     private static final BlockState ORANGE_TERRACOTTA = Blocks.ORANGE_TERRACOTTA.defaultState();
     private static final BlockState HARDENED_CLAY = Blocks.HARDENED_CLAY.defaultState();
@@ -24,7 +25,6 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConf
     protected PerlinSimplexNoise pillarRoofNoise;
     protected PerlinSimplexNoise clayBandsOffsetNoise;
 
-    @Override
     public void build(
         Random random,
         ChunkAccess chunkAccess,
@@ -35,19 +35,8 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConf
         double d,
         int l,
         long m,
-        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+        BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
     ) {
-        if (this.clayBands == null || this.seed != m) {
-            this.generateBands(m);
-        }
-
-        if (this.pillarNoise == null || this.pillarRoofNoise == null || this.seed != m) {
-            Random random2 = new Random(m);
-            this.pillarNoise = new PerlinSimplexNoise(random2, 4);
-            this.pillarRoofNoise = new PerlinSimplexNoise(random2, 1);
-        }
-
-        this.seed = m;
         int n = i & 15;
         int o = j & 15;
         BlockState blockState = WHITE_TERRACOTTA;
@@ -58,7 +47,6 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConf
         boolean bl2 = false;
         int r = 0;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        this.placeBedrock(random, chunkAccess, mutable, n, o);
 
         for (int s = k; s >= 0; s--) {
             if (r < 15) {
@@ -135,10 +123,25 @@ public class BadlandsSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConf
         }
     }
 
+    @Override
+    public void prepare(long l) {
+        if (this.seed != l || this.clayBands == null) {
+            this.generateBands(l);
+        }
+
+        if (this.seed != l || this.pillarNoise == null || this.pillarRoofNoise == null) {
+            Random random = new WorldGenRandom(l);
+            this.pillarNoise = new PerlinSimplexNoise(random, 4);
+            this.pillarRoofNoise = new PerlinSimplexNoise(random, 1);
+        }
+
+        this.seed = l;
+    }
+
     protected void generateBands(long l) {
         this.clayBands = new BlockState[64];
         Arrays.fill(this.clayBands, HARDENED_CLAY);
-        Random random = new Random(l);
+        Random random = new WorldGenRandom(l);
         this.clayBandsOffsetNoise = new PerlinSimplexNoise(random, 1);
 
         for (int i = 0; i < 64; i++) {

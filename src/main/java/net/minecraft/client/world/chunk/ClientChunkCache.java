@@ -90,7 +90,7 @@ public class ClientChunkCache implements ChunkSource {
     }
 
     @Override
-    public ChunkGenerator getGenerator() {
+    public ChunkGenerator<?> getGenerator() {
         return null;
     }
 

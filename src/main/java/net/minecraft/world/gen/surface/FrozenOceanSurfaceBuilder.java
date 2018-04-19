@@ -7,9 +7,10 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 
-public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfiguration> {
+public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
     protected static final BlockState PACKED_ICE = Blocks.PACKED_ICE.defaultState();
     protected static final BlockState SNOW = Blocks.SNOW.defaultState();
     private static final BlockState f_4678325 = Blocks.STONE.defaultState();
@@ -21,7 +22,6 @@ public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderC
     private PerlinSimplexNoise icebergRoofNoise;
     private long seed;
 
-    @Override
     public void build(
         Random random,
         ChunkAccess chunkAccess,
@@ -32,15 +32,8 @@ public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderC
         double d,
         int l,
         long m,
-        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+        BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
     ) {
-        if (this.icebergNoise == null || this.icebergRoofNoise == null || this.seed != m) {
-            Random random2 = new Random(m);
-            this.icebergNoise = new PerlinSimplexNoise(random2, 4);
-            this.icebergRoofNoise = new PerlinSimplexNoise(random2, 1);
-        }
-
-        this.seed = m;
         double e = 0.0;
         double f = 0.0;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
@@ -76,7 +69,6 @@ public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderC
         int u = 0;
         int v = 2 + random.nextInt(4);
         int w = l + 18 + random.nextInt(10);
-        this.placeBedrock(random, chunkAccess, mutable, q, r);
 
         for (int x = Math.max(k, (int)e + 1); x >= 0; x--) {
             mutable.set(q, x, r);
@@ -130,6 +122,17 @@ public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderC
                 u++;
             }
         }
+    }
+
+    @Override
+    public void prepare(long l) {
+        if (this.seed != l || this.icebergNoise == null || this.icebergRoofNoise == null) {
+            Random random = new WorldGenRandom(l);
+            this.icebergNoise = new PerlinSimplexNoise(random, 4);
+            this.icebergRoofNoise = new PerlinSimplexNoise(random, 1);
+        }
+
+        this.seed = l;
     }
 }
 

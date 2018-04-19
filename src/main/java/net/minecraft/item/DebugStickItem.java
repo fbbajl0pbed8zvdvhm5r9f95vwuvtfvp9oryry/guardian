@@ -19,6 +19,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class DebugStickItem extends Item {
     public DebugStickItem(Item.Properties properties) {
@@ -52,7 +53,9 @@ public class DebugStickItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    private static void handleInteraction(PlayerEntity playerEntity, BlockState blockState, World world, BlockPos blockPos, boolean bl, ItemStack itemStack) {
+    private static void handleInteraction(
+        PlayerEntity playerEntity, BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, boolean bl, ItemStack itemStack
+    ) {
         if (playerEntity.canUseMasterBlocks()) {
             Block block = blockState.getBlock();
             StateDefinition stateDefinition = block.stateDefinition();
@@ -70,7 +73,7 @@ public class DebugStickItem extends Item {
                     }
 
                     BlockState blockState2 = cycleValue(blockState, property, playerEntity.isSneaking());
-                    world.setBlockState(blockPos, blockState2, 18);
+                    worldAccess.setBlockState(blockPos, blockState2, 18);
                     sendMessage(playerEntity, new LiteralText("\"" + property.getName() + "\" to " + getValueName(blockState2, property)));
                 } else {
                     property = cycleValue(collection, property, playerEntity.isSneaking());

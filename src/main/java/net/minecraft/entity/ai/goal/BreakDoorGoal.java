@@ -54,7 +54,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         }
 
         if (this.breakProgress == 240 && this.mob.world.getDifficulty() == Difficulty.HARD) {
-            this.mob.world.refreshFluidState(this.doorPos);
+            this.mob.world.removeBlock(this.doorPos);
             this.mob.world.doEvent(1021, this.doorPos, 0);
             this.mob.world.doEvent(2001, this.doorPos, Block.serialize(this.mob.world.getBlockState(this.doorPos)));
         }

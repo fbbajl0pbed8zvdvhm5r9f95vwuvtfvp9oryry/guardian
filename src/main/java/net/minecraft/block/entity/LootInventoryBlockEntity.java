@@ -11,8 +11,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.Lootable;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootTable;
 
@@ -25,8 +25,8 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity impl
         super(blockEntityType);
     }
 
-    public static void setLootTable(WorldAccess worldAccess, Random random, BlockPos blockPos, Identifier identifier) {
-        BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
+    public static void setLootTable(BlockView blockView, Random random, BlockPos blockPos, Identifier identifier) {
+        BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
         if (blockEntity instanceof LootInventoryBlockEntity) {
             ((LootInventoryBlockEntity)blockEntity).setLootTable(identifier, random.nextLong());
         }

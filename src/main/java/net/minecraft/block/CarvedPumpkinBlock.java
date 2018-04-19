@@ -20,6 +20,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
@@ -45,8 +46,8 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
         }
     }
 
-    public boolean canSpawnGolem(World world, BlockPos blockPos) {
-        return this.getSnowGolemBodyPattern().find(world, blockPos) != null || this.getIronGolemBodyPattern().find(world, blockPos) != null;
+    public boolean canSpawnGolem(WorldView worldView, BlockPos blockPos) {
+        return this.getSnowGolemBodyPattern().find(worldView, blockPos) != null || this.getIronGolemBodyPattern().find(worldView, blockPos) != null;
     }
 
     private void trySpawnGolem(World world, BlockPos blockPos) {

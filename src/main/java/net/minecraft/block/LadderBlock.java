@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
@@ -16,7 +15,6 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
@@ -53,10 +51,10 @@ public class LadderBlock extends Block implements Bucketable, LiquidBlockContain
         return false;
     }
 
-    private boolean canAttach(WorldView worldView, BlockPos blockPos, Direction direction) {
-        BlockState blockState = worldView.getBlockState(blockPos);
+    private boolean canAttach(BlockView blockView, BlockPos blockPos, Direction direction) {
+        BlockState blockState = blockView.getBlockState(blockPos);
         boolean bl = isExceptionForAttachment(blockState.getBlock());
-        return !bl && blockState.getFaceShape(worldView, blockPos, direction) == FaceShape.SOLID && !blockState.isSignalSource();
+        return !bl && blockState.getFaceShape(blockView, blockPos, direction) == FaceShape.SOLID && !blockState.isSignalSource();
     }
 
     @Override
@@ -74,7 +72,7 @@ public class LadderBlock extends Block implements Bucketable, LiquidBlockContain
         }
 
         if (blockState.get(WATERLOGGED)) {
-            worldAccess.scheduleTick(blockPos, this, Fluids.EMPTY.getTickRate(worldAccess));
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
         }
 
         return blockState;
@@ -91,14 +89,14 @@ public class LadderBlock extends Block implements Bucketable, LiquidBlockContain
         }
 
         BlockState blockState2 = this.defaultState();
-        World world = blockPlaceContext.getWorld();
+        WorldView worldView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
 
         for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {
             if (direction.getAxis().isHorizontal()) {
                 blockState2 = blockState2.set(FACING, direction.getOpposite());
-                if (blockState2.canSurvive(world, blockPos)) {
+                if (blockState2.canSurvive(worldView, blockPos)) {
                     return blockState2.set(WATERLOGGED, fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling());
                 }
             }
@@ -128,7 +126,7 @@ public class LadderBlock extends Block implements Bucketable, LiquidBlockContain
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 
@@ -148,28 +146,21 @@ public class LadderBlock extends Block implements Bucketable, LiquidBlockContain
     }
 
     @Override
-    public boolean canPlaceLiquid(WorldView worldView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+    public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
         return !blockState.get(WATERLOGGED) && fluid == Fluids.EMPTY;
     }
 
     @Override
     public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY) {
+        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling()) {
             if (!worldAccess.isClient()) {
                 worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, true), 3);
-                worldAccess.scheduleTick(blockPos, this, fluidState.getFluid().getTickRate(worldAccess));
+                worldAccess.getFluidTicks().scheduleTick(blockPos, fluidState.getFluid(), fluidState.getFluid().getTickRate(worldAccess));
             }
 
             return true;
         } else {
             return false;
-        }
-    }
-
-    @Override
-    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (blockState.get(WATERLOGGED)) {
-            this.getFluidState(blockState).m_3182835(world, blockPos);
         }
     }
 }

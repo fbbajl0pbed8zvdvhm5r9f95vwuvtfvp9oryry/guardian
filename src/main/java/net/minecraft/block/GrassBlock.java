@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
@@ -15,7 +16,7 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements Fertilizable 
     }
 
     @Override
-    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
         return true;
     }
 

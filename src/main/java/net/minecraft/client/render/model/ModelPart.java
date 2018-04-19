@@ -86,6 +86,10 @@ public class ModelPart {
         this.boxes.add(new Box(this, this.u, this.v, f, g, h, i, j, k, l));
     }
 
+    public void addBox(float f, float g, float h, int i, int j, int k, float l, boolean bl) {
+        this.boxes.add(new Box(this, this.u, this.v, f, g, h, i, j, k, l, bl));
+    }
+
     public void setPos(float f, float g, float h) {
         this.x = f;
         this.y = g;

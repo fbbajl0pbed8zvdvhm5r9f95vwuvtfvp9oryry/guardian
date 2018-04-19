@@ -18,6 +18,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.WorldChunk;
@@ -201,7 +202,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
         this.markDirty();
     }
 
-    private static BlockPos findExitPos(World world, BlockPos blockPos, int i, boolean bl) {
+    private static BlockPos findExitPos(BlockView blockView, BlockPos blockPos, int i, boolean bl) {
         BlockPos blockPos2 = null;
 
         for (int j = -i; j <= i; j++) {
@@ -209,7 +210,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity implements Ticka
                 if (j != 0 || k != 0 || bl) {
                     for (int l = 255; l > (blockPos2 == null ? 0 : blockPos2.getY()); l--) {
                         BlockPos blockPos3 = new BlockPos(blockPos.getX() + j, l, blockPos.getZ() + k);
-                        BlockState blockState = world.getBlockState(blockPos3);
+                        BlockState blockState = blockView.getBlockState(blockPos3);
                         if (blockState.blocksAmbientLight() && (bl || blockState.getBlock() != Blocks.BEDROCK)) {
                             blockPos2 = blockPos3;
                             break;

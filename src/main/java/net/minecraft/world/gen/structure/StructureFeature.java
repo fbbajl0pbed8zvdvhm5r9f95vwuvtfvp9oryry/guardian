@@ -87,8 +87,8 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         return INVALID;
     }
 
-    public boolean isInsideBounds(World world, BlockPos blockPos) {
-        for (StructureStart structureStart : this.getStructureReferences(world, blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
+    public boolean isInsideBounds(WorldAccess worldAccess, BlockPos blockPos) {
+        for (StructureStart structureStart : this.getStructureReferences(worldAccess, blockPos.getX() >> 4, blockPos.getZ() >> 4)) {
             if (structureStart.isValid() && structureStart.getBounds().contains(blockPos)) {
                 return true;
             }
@@ -97,8 +97,8 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         return false;
     }
 
-    public boolean isValid(World world, BlockPos blockPos) {
-        return this.findStructure(world, blockPos).isValid();
+    public boolean isValid(WorldAccess worldAccess, BlockPos blockPos) {
+        return this.findStructure(worldAccess, blockPos).isValid();
     }
 
     public BlockPos findNearestPosition(World world, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, BlockPos blockPos, boolean bl, int i) {

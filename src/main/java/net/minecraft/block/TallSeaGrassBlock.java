@@ -4,8 +4,10 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemLike;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -15,13 +17,18 @@ public class TallSeaGrassBlock extends DoublePlantBlock {
     }
 
     @Override
-    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.isSolid() && blockState.getBlock() != Blocks.MAGMA;
     }
 
     @Override
     public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Items.AIR;
+    }
+
+    @Override
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Blocks.SEA_GRASS);
     }
 
     @Override

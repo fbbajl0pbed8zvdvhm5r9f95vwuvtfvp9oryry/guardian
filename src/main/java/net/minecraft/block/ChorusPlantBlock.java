@@ -9,7 +9,7 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -25,13 +25,13 @@ public class ChorusPlantBlock extends PipeBlock {
         return this.getPlacementState(blockPlaceContext.getWorld(), blockPlaceContext.getPos());
     }
 
-    public BlockState getPlacementState(WorldView worldView, BlockPos blockPos) {
-        Block block = worldView.getBlockState(blockPos.down()).getBlock();
-        Block block2 = worldView.getBlockState(blockPos.up()).getBlock();
-        Block block3 = worldView.getBlockState(blockPos.north()).getBlock();
-        Block block4 = worldView.getBlockState(blockPos.east()).getBlock();
-        Block block5 = worldView.getBlockState(blockPos.south()).getBlock();
-        Block block6 = worldView.getBlockState(blockPos.west()).getBlock();
+    public BlockState getPlacementState(BlockView blockView, BlockPos blockPos) {
+        Block block = blockView.getBlockState(blockPos.down()).getBlock();
+        Block block2 = blockView.getBlockState(blockPos.up()).getBlock();
+        Block block3 = blockView.getBlockState(blockPos.north()).getBlock();
+        Block block4 = blockView.getBlockState(blockPos.east()).getBlock();
+        Block block5 = blockView.getBlockState(blockPos.south()).getBlock();
+        Block block6 = blockView.getBlockState(blockPos.west()).getBlock();
         return this.defaultState()
             .set(DOWN, block == this || block == Blocks.CHORUS_FLOWER || block == Blocks.END_STONE)
             .set(UP, block2 == this || block2 == Blocks.CHORUS_FLOWER)
@@ -46,7 +46,7 @@ public class ChorusPlantBlock extends PipeBlock {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (!blockState.canSurvive(worldAccess, blockPos)) {
-            worldAccess.scheduleTick(blockPos, this, 1);
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
             return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         } else {
             Block block = blockState2.getBlock();
@@ -112,12 +112,12 @@ public class ChorusPlantBlock extends PipeBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return false;
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

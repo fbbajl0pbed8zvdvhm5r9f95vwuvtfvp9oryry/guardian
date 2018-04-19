@@ -58,7 +58,7 @@ public abstract class TemplePiece extends StructurePiece {
             for (int m = this.bounds.minX; m <= this.bounds.maxX; m++) {
                 mutable.set(m, 64, l);
                 if (structureBox.contains(mutable)) {
-                    j += Math.max(worldAccess.getSurfaceHeight(mutable).getY(), worldAccess.getDimension().getMinSpawnY());
+                    j += Math.max(worldAccess.getSurfaceHeight(mutable).getY(), worldAccess.getChunkSource().getGenerator().getSpawnHeight());
                     k++;
                 }
             }

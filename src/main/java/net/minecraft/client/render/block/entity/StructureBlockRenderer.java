@@ -12,7 +12,7 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.BlockView;
 
 @Environment(EnvType.CLIENT)
 public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEntity> {
@@ -123,12 +123,12 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
     ) {
         GlStateManager.lineWidth(bl ? 3.0F : 1.0F);
         bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
-        World world = structureBlockEntity.getWorld();
+        BlockView blockView = structureBlockEntity.getWorld();
         BlockPos blockPos2 = structureBlockEntity.getPos();
         BlockPos blockPos3 = blockPos2.add(blockPos);
 
         for (BlockPos blockPos4 : BlockPos.iterateRegion(blockPos3, blockPos3.add(structureBlockEntity.getSize()).add(-1, -1, -1))) {
-            BlockState blockState = world.getBlockState(blockPos4);
+            BlockState blockState = blockView.getBlockState(blockPos4);
             boolean bl2 = blockState.isAir();
             boolean bl3 = blockState.getBlock() == Blocks.STRUCTURE_VOID;
             if (bl2 || bl3) {

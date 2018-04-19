@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.ModifiableWorld;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -25,12 +26,12 @@ public abstract class ChunkLighting implements Lighting {
         modifiableWorld.setLight(this.getType(), blockPos, i);
     }
 
-    protected int getBlockOpacity(WorldView worldView, BlockPos blockPos) {
-        return worldView.getBlockState(blockPos).getOpacity(worldView, blockPos);
+    protected int getBlockOpacity(BlockView blockView, BlockPos blockPos) {
+        return blockView.getBlockState(blockPos).getOpacity(blockView, blockPos);
     }
 
-    protected int getBlockLight(WorldView worldView, BlockPos blockPos) {
-        return worldView.getBlockState(blockPos).getLight();
+    protected int getBlockLight(BlockView blockView, BlockPos blockPos) {
+        return blockView.getBlockState(blockPos).getLight();
     }
 
     private int m_9012195(@Nullable Direction direction, int i, int j, int k, int l) {

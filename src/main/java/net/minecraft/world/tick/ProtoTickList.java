@@ -1,0 +1,69 @@
+package net.minecraft.world.tick;
+
+import it.unimi.dsi.fastutil.shorts.ShortList;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.chunk.ProtoChunk;
+import net.minecraft.world.chunk.storage.AnvilChunkStorage;
+
+public class ProtoTickList<T> implements TickList<T> {
+    protected final Predicate<T> filter;
+    protected final Function<T, Identifier> typeToKey;
+    protected final Function<Identifier, T> keyToType;
+    private final ChunkPos pos;
+    private final ShortList[] scheduledTicks = new ShortList[16];
+
+    public ProtoTickList(Predicate<T> predicate, Function<T, Identifier> function, Function<Identifier, T> function2, ChunkPos chunkPos) {
+        this.filter = predicate;
+        this.typeToKey = function;
+        this.keyToType = function2;
+        this.pos = chunkPos;
+    }
+
+    public NbtList toNbt() {
+        return AnvilChunkStorage.writeShortListToNbt(this.scheduledTicks);
+    }
+
+    public void readNbt(NbtList nbtList) {
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtList nbtList2 = nbtList.getList(i);
+
+            for (int j = 0; j < nbtList2.size(); j++) {
+                ProtoChunk.getOrAddShortList(this.scheduledTicks, i).add(nbtList2.getShort(j));
+            }
+        }
+    }
+
+    public void copyInto(TickList<T> tickList, Function<BlockPos, T> function) {
+        for (int i = 0; i < this.scheduledTicks.length; i++) {
+            if (this.scheduledTicks[i] != null) {
+                for (Short short_ : this.scheduledTicks[i]) {
+                    BlockPos blockPos = ProtoChunk.unpackBlockPos(short_, i, this.pos);
+                    tickList.scheduleTick(blockPos, function.apply(blockPos), 0);
+                }
+
+                this.scheduledTicks[i].clear();
+            }
+        }
+    }
+
+    @Override
+    public boolean hasScheduledTick(BlockPos blockPos, T object) {
+        return false;
+    }
+
+    @Override
+    public void scheduleTick(BlockPos blockPos, T object, int i, TickPriority tickPriority) {
+        ProtoChunk.getOrAddShortList(this.scheduledTicks, blockPos.getY() >> 4).add(ProtoChunk.packBlockPos(blockPos));
+    }
+
+    @Override
+    public boolean willTickThisTick(BlockPos blockPos, T object) {
+        return false;
+    }
+}
+

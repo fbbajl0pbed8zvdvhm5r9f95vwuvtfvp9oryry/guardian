@@ -16,13 +16,13 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class RedstoneTorchBlock extends TorchBlock {
     public static final BooleanProperty LIT = BooleanProperty.of("lit");
-    private static final Map<World, List<RedstoneTorchBlock.ToggleEntry>> RECENT_TOGGLES = Maps.newHashMap();
+    private static final Map<BlockView, List<RedstoneTorchBlock.ToggleEntry>> RECENT_TOGGLES = Maps.newHashMap();
 
     protected RedstoneTorchBlock(Block.Properties properties) {
         super(properties);
@@ -30,7 +30,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 2;
     }
 
@@ -49,7 +49,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return blockState.get(LIT) && Direction.UP != direction ? 15 : 0;
     }
 
@@ -93,7 +93,7 @@ public class RedstoneTorchBlock extends TorchBlock {
                         world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
                     }
 
-                    world.scheduleTick(blockPos, world.getBlockState(blockPos).getBlock(), 160);
+                    world.getBlockTicks().scheduleTick(blockPos, world.getBlockState(blockPos).getBlock(), 160);
                 }
             }
         } else if (!bl && !shouldBurnOut(world, blockPos, false)) {
@@ -103,14 +103,14 @@ public class RedstoneTorchBlock extends TorchBlock {
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (blockState.get(LIT) == this.hasNeighborSignal(world, blockPos, blockState) && !world.willTickThisTick(blockPos, this)) {
-            world.scheduleTick(blockPos, this, this.getTickRate(world));
+        if (blockState.get(LIT) == this.hasNeighborSignal(world, blockPos, blockState) && !world.getBlockTicks().willTickThisTick(blockPos, this)) {
+            world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
         }
     }
 
     @Override
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return direction == Direction.DOWN ? blockState.getSignal(worldView, blockPos, direction) : 0;
+    public int getDirectSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? blockState.getSignal(blockView, blockPos, direction) : 0;
     }
 
     @Override

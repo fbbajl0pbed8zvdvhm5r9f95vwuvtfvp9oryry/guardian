@@ -3,10 +3,10 @@ package net.minecraft.entity.ai.pathing;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 
 public abstract class NodeEvaluator {
-    protected BlockLightView world;
+    protected BlockView world;
     protected MobEntity mob;
     protected final Int2ObjectHashMap<PathNode> nodes = new Int2ObjectHashMap<>();
     protected int entityWidth;
@@ -16,8 +16,8 @@ public abstract class NodeEvaluator {
     protected boolean canOpenDoors;
     protected boolean canFloat;
 
-    public void prepare(BlockLightView blockLightView, MobEntity mobEntity) {
-        this.world = blockLightView;
+    public void prepare(BlockView blockView, MobEntity mobEntity) {
+        this.world = blockView;
         this.mob = mobEntity;
         this.nodes.clear();
         this.entityWidth = MathHelper.floor(mobEntity.width + 1.0F);
@@ -48,10 +48,10 @@ public abstract class NodeEvaluator {
     public abstract int getNeighbors(PathNode[] pathNodes, PathNode pathNode, PathNode pathNode2, float f);
 
     public abstract PathBlockingType getBlockingType(
-        BlockLightView blockLightView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2
+        BlockView blockView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2
     );
 
-    public abstract PathBlockingType getBlockingType(BlockLightView blockLightView, int i, int j, int k);
+    public abstract PathBlockingType getBlockingType(BlockView blockView, int i, int j, int k);
 
     public void setCanPassThroughDoors(boolean bl) {
         this.canPassThroughDoors = bl;

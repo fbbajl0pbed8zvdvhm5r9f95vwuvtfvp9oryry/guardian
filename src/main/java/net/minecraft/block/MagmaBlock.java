@@ -14,8 +14,8 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class MagmaBlock extends Block {
@@ -53,7 +53,7 @@ public class MagmaBlock extends Block {
             BlockPos blockPos2 = blockPos.up();
             BlockState blockState = world.getBlockState(blockPos2);
             if (blockState.getBlock() == Blocks.WATER) {
-                world.refreshFluidState(blockPos2);
+                world.removeBlock(blockPos2);
                 world.playSound(
                     null,
                     blockPos,
@@ -71,13 +71,13 @@ public class MagmaBlock extends Block {
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 20;
     }
 
     @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        world.scheduleTick(blockPos, this, this.getTickRate(world));
+        world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
     }
 
     @Override
@@ -86,7 +86,7 @@ public class MagmaBlock extends Block {
     }
 
     @Override
-    public boolean needsPostProcessing(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean needsPostProcessing(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return true;
     }
 }

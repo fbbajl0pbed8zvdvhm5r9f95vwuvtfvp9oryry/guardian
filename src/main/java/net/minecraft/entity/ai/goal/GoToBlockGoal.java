@@ -2,7 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public abstract class GoToBlockGoal extends Goal {
     private final PathFinderMobEntity entity;
@@ -108,6 +108,6 @@ public abstract class GoToBlockGoal extends Goal {
         return false;
     }
 
-    protected abstract boolean isValidTarget(World world, BlockPos blockPos);
+    protected abstract boolean isValidTarget(WorldView worldView, BlockPos blockPos);
 }
 

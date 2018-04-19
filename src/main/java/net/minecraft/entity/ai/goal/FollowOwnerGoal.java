@@ -12,12 +12,12 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class FollowOwnerGoal extends Goal {
     private final TameableEntity pet;
     private LivingEntity owner;
-    protected final World world;
+    protected final WorldView world;
     private final double speed;
     private final PathNavigation navigation;
     private int updateTimer;

@@ -22,7 +22,7 @@ import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockView;
 
 public class MovingBlockEntity extends BlockEntity implements Tickable {
     private BlockState movedState;
@@ -315,7 +315,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        nbtCompound.put("blockState", NbtUtils.writeBlockState(new NbtCompound(), this.movedState));
+        nbtCompound.put("blockState", NbtUtils.writeBlockState(this.movedState));
         nbtCompound.putInt("facing", this.facing.getId());
         nbtCompound.putFloat("progress", this.lastProgress);
         nbtCompound.putBoolean("extending", this.extending);
@@ -323,10 +323,10 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         return nbtCompound;
     }
 
-    public VoxelShape getCollisionShape(WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getCollisionShape(BlockView blockView, BlockPos blockPos) {
         VoxelShape voxelShape;
         if (!this.extending && this.source) {
-            voxelShape = this.movedState.set(PistonBaseBlock.EXTENDED, true).getCollisionShape(worldView, blockPos);
+            voxelShape = this.movedState.set(PistonBaseBlock.EXTENDED, true).getCollisionShape(blockView, blockPos);
         } else {
             voxelShape = VoxelShapes.empty();
         }
@@ -350,7 +350,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         double d = this.facing.getOffsetX() * f;
         double e = this.facing.getOffsetY() * f;
         double g = this.facing.getOffsetZ() * f;
-        return VoxelShapes.or(voxelShape, blockState.getCollisionShape(worldView, blockPos).move(d, e, g));
+        return VoxelShapes.or(voxelShape, blockState.getCollisionShape(blockView, blockPos).move(d, e, g));
     }
 }
 

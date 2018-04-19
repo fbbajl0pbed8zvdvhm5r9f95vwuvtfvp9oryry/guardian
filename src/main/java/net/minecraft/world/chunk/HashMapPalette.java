@@ -1,34 +1,41 @@
 package net.minecraft.world.chunk;
 
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
+import net.minecraft.util.Id2ObjectBiMap;
 
-public class HashMapPalette implements Palette {
-    private final CrudeIncrementalIntIdentityHashMap<BlockState> values;
-    private final PaletteResizer resizer;
+public class HashMapPalette<T> implements Palette<T> {
+    private final Id2ObjectBiMap<T> registry;
+    private final CrudeIncrementalIntIdentityHashMap<T> values;
+    private final PaletteResizer<T> resizer;
+    private final Function<NbtCompound, T> reader;
+    private final Function<T, NbtCompound> writer;
     private final int bits;
 
-    public HashMapPalette(int i, PaletteResizer paletteResizer) {
+    public HashMapPalette(
+        Id2ObjectBiMap<T> id2ObjectBiMap, int i, PaletteResizer<T> paletteResizer, Function<NbtCompound, T> function, Function<T, NbtCompound> function2
+    ) {
+        this.registry = id2ObjectBiMap;
         this.bits = i;
         this.resizer = paletteResizer;
+        this.reader = function;
+        this.writer = function2;
         this.values = new CrudeIncrementalIntIdentityHashMap<>(1 << i);
     }
 
     @Override
-    public int idFor(BlockState blockState) {
-        int i = this.values.getId(blockState);
+    public int idFor(T object) {
+        int i = this.values.getId(object);
         if (i == -1) {
-            i = this.values.add(blockState);
+            i = this.values.add(object);
             if (i >= 1 << this.bits) {
-                i = this.resizer.resize(this.bits + 1, blockState);
+                i = this.resizer.onResize(this.bits + 1, object);
             }
         }
 
@@ -37,7 +44,7 @@ public class HashMapPalette implements Palette {
 
     @Nullable
     @Override
-    public BlockState valueFor(int i) {
+    public T valueFor(int i) {
         return this.values.get(i);
     }
 
@@ -48,7 +55,7 @@ public class HashMapPalette implements Palette {
         int i = packetByteBuf.readVarInt();
 
         for (int j = 0; j < i; j++) {
-            this.values.add(Block.STATE_REGISTRY.get(packetByteBuf.readVarInt()));
+            this.values.add(this.registry.get(packetByteBuf.readVarInt()));
         }
     }
 
@@ -58,7 +65,7 @@ public class HashMapPalette implements Palette {
         packetByteBuf.writeVarInt(i);
 
         for (int j = 0; j < i; j++) {
-            packetByteBuf.writeVarInt(Block.serialize(this.values.get(j)));
+            packetByteBuf.writeVarInt(this.registry.getId(this.values.get(j)));
         }
     }
 
@@ -67,7 +74,7 @@ public class HashMapPalette implements Palette {
         int i = PacketByteBuf.getVarIntSizeBytes(this.getSize());
 
         for (int j = 0; j < this.getSize(); j++) {
-            i += PacketByteBuf.getVarIntSizeBytes(Block.serialize(this.values.get(j)));
+            i += PacketByteBuf.getVarIntSizeBytes(this.registry.getId(this.values.get(j)));
         }
 
         return i;
@@ -82,13 +89,13 @@ public class HashMapPalette implements Palette {
         this.values.clear();
 
         for (int i = 0; i < nbtList.size(); i++) {
-            this.values.add(NbtUtils.readBlockState(nbtList.getCompound(i)));
+            this.values.add(this.reader.apply(nbtList.getCompound(i)));
         }
     }
 
     public void write(NbtList nbtList) {
         for (int i = 0; i < this.getSize(); i++) {
-            nbtList.addElement(NbtUtils.writeBlockState(new NbtCompound(), this.values.get(i)));
+            nbtList.addElement(this.writer.apply(this.values.get(i)));
         }
     }
 }

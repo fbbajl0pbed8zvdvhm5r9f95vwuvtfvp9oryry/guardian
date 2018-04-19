@@ -21,7 +21,6 @@ import net.minecraft.item.Items;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -118,7 +117,7 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.get(OPEN);
     }
 
@@ -159,16 +158,16 @@ public class DoorBlock extends Block {
     }
 
     private DoorBlock.Hinge getHinge(BlockPlaceContext blockPlaceContext) {
-        World world = blockPlaceContext.getWorld();
+        BlockView blockView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         Direction direction = blockPlaceContext.getFacing();
         BlockPos blockPos2 = blockPos.up();
         Direction direction2 = direction.counterClockwiseY();
-        BlockState blockState = world.getBlockState(blockPos.offset(direction2));
-        BlockState blockState2 = world.getBlockState(blockPos2.offset(direction2));
+        BlockState blockState = blockView.getBlockState(blockPos.offset(direction2));
+        BlockState blockState2 = blockView.getBlockState(blockPos2.offset(direction2));
         Direction direction3 = direction.clockwiseY();
-        BlockState blockState3 = world.getBlockState(blockPos.offset(direction3));
-        BlockState blockState4 = world.getBlockState(blockPos2.offset(direction3));
+        BlockState blockState3 = blockView.getBlockState(blockPos.offset(direction3));
+        BlockState blockState4 = blockView.getBlockState(blockPos2.offset(direction3));
         int i = (blockState.blocksAmbientLight() ? -1 : 0)
             + (blockState2.blocksAmbientLight() ? -1 : 0)
             + (blockState3.blocksAmbientLight() ? 1 : 0)
@@ -276,7 +275,7 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 

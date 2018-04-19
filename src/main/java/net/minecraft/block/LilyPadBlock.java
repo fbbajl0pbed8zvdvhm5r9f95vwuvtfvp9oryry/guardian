@@ -11,7 +11,6 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class LilyPadBlock extends PlantBlock {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.09375, 0.9375);
@@ -34,7 +33,7 @@ public class LilyPadBlock extends PlantBlock {
     }
 
     @Override
-    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         FluidState fluidState = blockState.getFluidState();
         return fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling() || blockState.getMaterial() == Material.ICE;
     }

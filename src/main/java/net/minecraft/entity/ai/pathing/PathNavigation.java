@@ -11,6 +11,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldRegion;
 
@@ -89,8 +90,8 @@ public abstract class PathNavigation {
         this.world.profiler.push("pathfind");
         BlockPos blockPos2 = new BlockPos(this.mob);
         int i = (int)(f + 8.0F);
-        WorldRegion worldRegion = new WorldRegion(this.world, blockPos2.add(-i, -i, -i), blockPos2.add(i, i, i), 0);
-        Path path = this.pathFinder.findPath(worldRegion, this.mob, this.target, f);
+        BlockView blockView = new WorldRegion(this.world, blockPos2.add(-i, -i, -i), blockPos2.add(i, i, i), 0);
+        Path path = this.pathFinder.findPath(blockView, this.mob, this.target, f);
         this.world.profiler.pop();
         return path;
     }
@@ -111,8 +112,8 @@ public abstract class PathNavigation {
         this.world.profiler.push("pathfind");
         BlockPos blockPos2 = new BlockPos(this.mob).up();
         int i = (int)(f + 16.0F);
-        WorldRegion worldRegion = new WorldRegion(this.world, blockPos2.add(-i, -i, -i), blockPos2.add(i, i, i), 0);
-        Path path = this.pathFinder.findPath(worldRegion, this.mob, entity, f);
+        BlockView blockView = new WorldRegion(this.world, blockPos2.add(-i, -i, -i), blockPos2.add(i, i, i), 0);
+        Path path = this.pathFinder.findPath(blockView, this.mob, entity, f);
         this.world.profiler.pop();
         return path;
     }

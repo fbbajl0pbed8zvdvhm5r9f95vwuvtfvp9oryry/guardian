@@ -32,6 +32,57 @@ public class ImprovedNoise extends Noise {
         }
     }
 
+    public double getNoise(double d, double e, double f) {
+        double g = d + this.offsetX;
+        double h = e + this.offsetY;
+        double i = f + this.offsetZ;
+        int j = (int)g;
+        int k = (int)h;
+        int l = (int)i;
+        if (g < j) {
+            j--;
+        }
+
+        if (h < k) {
+            k--;
+        }
+
+        if (i < l) {
+            l--;
+        }
+
+        int m = j & 0xFF;
+        int n = k & 0xFF;
+        int o = l & 0xFF;
+        g -= j;
+        h -= k;
+        i -= l;
+        double p = g * g * g * (g * (g * 6.0 - 15.0) + 10.0);
+        double q = h * h * h * (h * (h * 6.0 - 15.0) + 10.0);
+        double r = i * i * i * (i * (i * 6.0 - 15.0) + 10.0);
+        int s = this.permutations[m] + n;
+        int t = this.permutations[s] + o;
+        int u = this.permutations[s + 1] + o;
+        int v = this.permutations[m + 1] + n;
+        int w = this.permutations[v] + o;
+        int x = this.permutations[v + 1] + o;
+        return this.lerp(
+            r,
+            this.lerp(
+                q,
+                this.lerp(p, this.gradientDot(this.permutations[t], g, h, i), this.gradientDot(this.permutations[w], g - 1.0, h, i)),
+                this.lerp(p, this.gradientDot(this.permutations[u], g, h - 1.0, i), this.gradientDot(this.permutations[x], g - 1.0, h - 1.0, i))
+            ),
+            this.lerp(
+                q,
+                this.lerp(p, this.gradientDot(this.permutations[t + 1], g, h, i - 1.0), this.gradientDot(this.permutations[w + 1], g - 1.0, h, i - 1.0)),
+                this.lerp(
+                    p, this.gradientDot(this.permutations[u + 1], g, h - 1.0, i - 1.0), this.gradientDot(this.permutations[x + 1], g - 1.0, h - 1.0, i - 1.0)
+                )
+            )
+        );
+    }
+
     public final double lerp(double d, double e, double f) {
         return e + d * (f - e);
     }
@@ -44,6 +95,14 @@ public class ImprovedNoise extends Noise {
     public final double gradientDot(int i, double d, double e, double f) {
         int j = i & 15;
         return SEED_POOL_0[j] * d + SEED_POOL_1[j] * e + SEED_POOL_2[j] * f;
+    }
+
+    public double noise(double d, double e) {
+        return this.getNoise(d, e, 0.0);
+    }
+
+    public double noise(double d, double e, double f) {
+        return this.getNoise(d, e, f);
     }
 
     public void add(double[] ds, double d, double e, double f, int i, int j, int k, double g, double h, double l, double m) {

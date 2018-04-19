@@ -32,20 +32,23 @@ import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinStructure;
 import net.minecraft.world.gen.structure.ShipwreckConfiguration;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public class WarmOceanBiome extends Biome {
     public WarmOceanBiome() {
-        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = SAND_SURFACE_BUILDER_CONFIG;
-        this.snowy = true;
-        this.biomeCategory = Biome.BiomeCategory.OCEAN;
-        this.name = "Warm Ocean";
-        this.depth = -1.0F;
-        this.scale = 0.1F;
-        this.temperature = 0.5F;
-        this.downfall = 0.5F;
-        this.waterColor = 4445678;
-        this.waterFogColor = 270131;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, SAND_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.RAIN)
+                .setBiomeCategory(Biome.BiomeCategory.OCEAN)
+                .setDepth(-1.0F)
+                .setScale(0.1F)
+                .setTemperature(0.5F)
+                .setDownfall(0.5F)
+                .setWaterColor(4445678)
+                .setWaterFogColor(270131)
+                .setParent(null)
+        );
         this.addStructure(Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.WARM, 0.3F, 0.9F));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.SHIPWRECK, new ShipwreckConfiguration(false));

@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class OreBlock extends Block {
@@ -70,7 +71,7 @@ public class OreBlock extends Block {
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
     }
 }

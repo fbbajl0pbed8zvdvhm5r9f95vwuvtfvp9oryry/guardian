@@ -39,7 +39,7 @@ public class RedstoneLampBlock extends Block {
             boolean bl = blockState.get(LIT);
             if (bl != world.hasNeighborSignal(blockPos)) {
                 if (bl) {
-                    world.scheduleTick(blockPos, this, 4);
+                    world.getBlockTicks().scheduleTick(blockPos, this, 4);
                 } else {
                     world.setBlockState(blockPos, blockState.next(LIT), 2);
                 }

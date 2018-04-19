@@ -779,7 +779,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             } else if (!bl && this.input.jumping && !bl4) {
                 if (this.pressedJumpTwiceTimer == 0) {
                     this.pressedJumpTwiceTimer = 7;
-                } else {
+                } else if (!this.isSwimming()) {
                     this.abilities.flying = !this.abilities.flying;
                     this.syncAbilities();
                     this.pressedJumpTwiceTimer = 0;
@@ -867,6 +867,15 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     public boolean isRowing() {
         return this.rowing;
+    }
+
+    @Override
+    public void updateSwimming() {
+        if (this.abilities.flying) {
+            this.setSwimming(false);
+        } else {
+            super.updateSwimming();
+        }
     }
 
     @Nullable

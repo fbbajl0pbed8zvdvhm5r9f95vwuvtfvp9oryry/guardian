@@ -10,9 +10,8 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public class IronBarsBlock extends PaneBlock {
     protected IronBarsBlock(Block.Properties properties) {
@@ -22,22 +21,22 @@ public class IronBarsBlock extends PaneBlock {
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        World world = blockPlaceContext.getWorld();
+        BlockView blockView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         BlockPos blockPos2 = blockPos.north();
         BlockPos blockPos3 = blockPos.south();
         BlockPos blockPos4 = blockPos.west();
         BlockPos blockPos5 = blockPos.east();
-        BlockState blockState = world.getBlockState(blockPos2);
-        BlockState blockState2 = world.getBlockState(blockPos3);
-        BlockState blockState3 = world.getBlockState(blockPos4);
-        BlockState blockState4 = world.getBlockState(blockPos5);
+        BlockState blockState = blockView.getBlockState(blockPos2);
+        BlockState blockState2 = blockView.getBlockState(blockPos3);
+        BlockState blockState3 = blockView.getBlockState(blockPos4);
+        BlockState blockState4 = blockView.getBlockState(blockPos5);
         return this.defaultState()
-            .set(NORTH, this.shouldConnectTo(blockState, blockState.getFaceShape(world, blockPos2, Direction.SOUTH)))
-            .set(SOUTH, this.shouldConnectTo(blockState2, blockState2.getFaceShape(world, blockPos3, Direction.NORTH)))
-            .set(WEST, this.shouldConnectTo(blockState3, blockState3.getFaceShape(world, blockPos4, Direction.EAST)))
-            .set(EAST, this.shouldConnectTo(blockState4, blockState4.getFaceShape(world, blockPos5, Direction.WEST)))
+            .set(NORTH, this.shouldConnectTo(blockState, blockState.getFaceShape(blockView, blockPos2, Direction.SOUTH)))
+            .set(SOUTH, this.shouldConnectTo(blockState2, blockState2.getFaceShape(blockView, blockPos3, Direction.NORTH)))
+            .set(WEST, this.shouldConnectTo(blockState3, blockState3.getFaceShape(blockView, blockPos4, Direction.EAST)))
+            .set(EAST, this.shouldConnectTo(blockState4, blockState4.getFaceShape(blockView, blockPos5, Direction.WEST)))
             .set(WATERLOGGED, fluidState.isFalling() && fluidState.getFluid() == Fluids.EMPTY);
     }
 
@@ -46,7 +45,7 @@ public class IronBarsBlock extends PaneBlock {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (blockState.get(WATERLOGGED)) {
-            worldAccess.scheduleTick(blockPos, this, Fluids.EMPTY.getTickRate(worldAccess));
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
         }
 
         return direction.getAxis().isHorizontal()
@@ -152,7 +151,7 @@ public class IronBarsBlock extends PaneBlock {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction != Direction.UP && direction != Direction.DOWN ? FaceShape.MIDDLE_POLE_THIN : FaceShape.CENTER_SMALL;
     }
 }

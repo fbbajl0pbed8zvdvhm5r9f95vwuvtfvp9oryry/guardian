@@ -4,8 +4,7 @@ import java.util.Random;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
 
-public class NopeSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfiguration> {
-    @Override
+public class NopeSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
     public void build(
         Random random,
         ChunkAccess chunkAccess,
@@ -16,7 +15,7 @@ public class NopeSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfigur
         double d,
         int l,
         long m,
-        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+        BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
     ) {
     }
 }

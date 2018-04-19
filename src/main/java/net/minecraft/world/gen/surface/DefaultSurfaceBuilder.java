@@ -7,8 +7,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
 
-public class DefaultSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfiguration> {
-    @Override
+public class DefaultSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
     public void build(
         Random random,
         ChunkAccess chunkAccess,
@@ -19,7 +18,7 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfi
         double d,
         int l,
         long m,
-        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+        BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
     ) {
         this.build(
             random,
@@ -29,9 +28,9 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfi
             j,
             k,
             d,
-            surfaceBuilderConfiguration.getTopMaterial(),
-            surfaceBuilderConfiguration.getUnderMaterial(),
-            surfaceBuilderConfiguration.getUnderwaterMaterial(),
+            baseSurfaceBuilderConfiguration.getTopMaterial(),
+            baseSurfaceBuilderConfiguration.getUnderMaterial(),
+            baseSurfaceBuilderConfiguration.getUnderwaterMaterial(),
             l
         );
     }
@@ -56,7 +55,6 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfi
         int n = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         int o = i & 15;
         int p = j & 15;
-        this.placeBedrock(random, chunkAccess, mutable, o, p);
 
         for (int q = k; q >= 0; q--) {
             mutable.set(o, q, p);

@@ -8,6 +8,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
@@ -55,7 +56,7 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
     }
 
     @Override
-    public boolean isStartChunk(WorldAccess worldAccess, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
+    public boolean isStartChunk(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
         return random.nextFloat() <= probabilityFeatureConfiguration.probability;
     }
 
@@ -95,7 +96,7 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
                                             float cb = random.nextFloat();
                                             if (cb < 0.25) {
                                                 worldAccess.setBlockState(mutable, Blocks.MAGMA.defaultState(), 2);
-                                                worldAccess.tickBlock(mutable, Blocks.MAGMA.defaultState());
+                                                worldAccess.getBlockTicks().scheduleTick(mutable, Blocks.MAGMA, 0);
                                                 bl = true;
                                             } else {
                                                 worldAccess.setBlockState(mutable, Blocks.OBSIDIAN.defaultState(), 2);
@@ -112,7 +113,7 @@ public class UnderwaterCaveWorldCarver extends CaveWorldCarver {
                                                 );
                                                 if (blockState2.isAir()) {
                                                     worldAccess.setBlockState(mutable, WATER, 2);
-                                                    worldAccess.tickBlock(mutable, WATER);
+                                                    worldAccess.getFluidTicks().scheduleTick(mutable, WATER.getFluidState().getFluid(), 0);
                                                     bl = true;
                                                     bl2 = true;
                                                     break;

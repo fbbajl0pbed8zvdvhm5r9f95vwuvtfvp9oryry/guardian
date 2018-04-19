@@ -8,9 +8,15 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.WorldView;
 
 public class EmptyFluid implements Fluid {
+    private static final Identifier KEY = new Identifier("minecraft:empty");
+
     @Override
     public FluidState createState(int i, boolean bl, boolean bl2) {
         return FluidState.EMPTY;
@@ -28,28 +34,28 @@ public class EmptyFluid implements Fluid {
     }
 
     @Override
-    public int m_1230881(WorldAccess worldAccess) {
-        return 0;
-    }
-
-    @Override
     public BlockState getLegacyBlockState(FluidState fluidState) {
         return Blocks.AIR.defaultState();
     }
 
     @Override
-    public int m_1917200(WorldAccess worldAccess) {
-        return 0;
-    }
-
-    @Override
-    public int getTickRate(WorldAccess worldAccess) {
-        return 0;
-    }
-
-    @Override
-    public boolean canBeReplaced(Fluid fluid) {
+    public boolean canBeReplaced(Fluid fluid, Direction direction) {
         return true;
+    }
+
+    @Override
+    public Identifier getKey() {
+        return KEY;
+    }
+
+    @Override
+    public Vec3d getFlow(WorldView worldView, BlockPos blockPos, FluidState fluidState) {
+        return Vec3d.ZERO;
+    }
+
+    @Override
+    public int getTickRate(WorldView worldView) {
+        return 0;
     }
 }
 

@@ -26,10 +26,11 @@ import net.minecraft.util.math.IPosition;
 import net.minecraft.util.math.Position;
 import net.minecraft.util.registry.DefaultedRegistry;
 import net.minecraft.world.BlockSource;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class DispenserBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = FacingBlock.FACING;
@@ -46,7 +47,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 4;
     }
 
@@ -103,7 +104,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
         boolean bl = world.hasNeighborSignal(blockPos) || world.hasNeighborSignal(blockPos.up());
         boolean bl2 = blockState.get(TRIGGERED);
         if (bl && !bl2) {
-            world.scheduleTick(blockPos, this, this.getTickRate(world));
+            world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
             world.setBlockState(blockPos, blockState.set(TRIGGERED, true), 4);
         } else if (!bl && bl2) {
             world.setBlockState(blockPos, blockState.set(TRIGGERED, false), 4);
@@ -122,7 +123,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new DispenserBlockEntity();
     }
 

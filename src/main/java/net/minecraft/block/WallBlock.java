@@ -9,9 +9,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
@@ -35,8 +33,8 @@ public class WallBlock extends PaneBlock {
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.get(UP) ? this.COLLISION_SHAPES[this.getShapeIndex(blockState)] : super.getCollisionShape(blockState, worldView, blockPos);
+    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return blockState.get(UP) ? this.COLLISION_SHAPES[this.getShapeIndex(blockState)] : super.getCollisionShape(blockState, blockView, blockPos);
     }
 
     @Override
@@ -45,7 +43,7 @@ public class WallBlock extends PaneBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return false;
     }
 
@@ -68,24 +66,24 @@ public class WallBlock extends PaneBlock {
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        World world = blockPlaceContext.getWorld();
+        WorldView worldView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         BlockPos blockPos2 = blockPos.north();
         BlockPos blockPos3 = blockPos.east();
         BlockPos blockPos4 = blockPos.south();
         BlockPos blockPos5 = blockPos.west();
-        BlockState blockState = world.getBlockState(blockPos2);
-        BlockState blockState2 = world.getBlockState(blockPos3);
-        BlockState blockState3 = world.getBlockState(blockPos4);
-        BlockState blockState4 = world.getBlockState(blockPos5);
-        boolean bl = this.shouldConnectTo(blockState, blockState.getFaceShape(world, blockPos2, Direction.SOUTH));
-        boolean bl2 = this.shouldConnectTo(blockState2, blockState2.getFaceShape(world, blockPos3, Direction.WEST));
-        boolean bl3 = this.shouldConnectTo(blockState3, blockState3.getFaceShape(world, blockPos4, Direction.NORTH));
-        boolean bl4 = this.shouldConnectTo(blockState4, blockState4.getFaceShape(world, blockPos5, Direction.EAST));
+        BlockState blockState = worldView.getBlockState(blockPos2);
+        BlockState blockState2 = worldView.getBlockState(blockPos3);
+        BlockState blockState3 = worldView.getBlockState(blockPos4);
+        BlockState blockState4 = worldView.getBlockState(blockPos5);
+        boolean bl = this.shouldConnectTo(blockState, blockState.getFaceShape(worldView, blockPos2, Direction.SOUTH));
+        boolean bl2 = this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldView, blockPos3, Direction.WEST));
+        boolean bl3 = this.shouldConnectTo(blockState3, blockState3.getFaceShape(worldView, blockPos4, Direction.NORTH));
+        boolean bl4 = this.shouldConnectTo(blockState4, blockState4.getFaceShape(worldView, blockPos5, Direction.EAST));
         boolean bl5 = (!bl || bl2 || !bl3 || bl4) && (bl || !bl2 || bl3 || !bl4);
         return this.defaultState()
-            .set(UP, bl5 || !world.isAir(blockPos.up()))
+            .set(UP, bl5 || !worldView.isAir(blockPos.up()))
             .set(NORTH, bl)
             .set(EAST, bl2)
             .set(SOUTH, bl3)
@@ -98,7 +96,7 @@ public class WallBlock extends PaneBlock {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (blockState.get(WATERLOGGED)) {
-            worldAccess.scheduleTick(blockPos, this, Fluids.EMPTY.getTickRate(worldAccess));
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
         }
 
         if (direction == Direction.DOWN) {
@@ -127,7 +125,7 @@ public class WallBlock extends PaneBlock {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction != Direction.UP && direction != Direction.DOWN ? FaceShape.MIDDLE_POLE_THICK : FaceShape.CENTER_BIG;
     }
 }

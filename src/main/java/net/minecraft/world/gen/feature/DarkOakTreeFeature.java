@@ -8,6 +8,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
@@ -135,7 +136,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FeatureConfiguration
         }
     }
 
-    private boolean isValidHeight(WorldAccess worldAccess, BlockPos blockPos, int i) {
+    private boolean isValidHeight(BlockView blockView, BlockPos blockPos, int i) {
         int j = blockPos.getX();
         int k = blockPos.getY();
         int l = blockPos.getZ();
@@ -153,7 +154,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FeatureConfiguration
 
             for (int o = -n; o <= n; o++) {
                 for (int p = -n; p <= n; p++) {
-                    if (!this.canReplace(worldAccess.getBlockState(mutable.set(j + o, k + m, l + p)).getBlock())) {
+                    if (!this.canReplace(blockView.getBlockState(mutable.set(j + o, k + m, l + p)).getBlock())) {
                         return false;
                     }
                 }

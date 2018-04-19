@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.shorts.ShortArrayList;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -11,16 +12,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.structure.StructureStart;
+import net.minecraft.world.tick.ProtoTickList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -36,11 +41,12 @@ public class ProtoChunk implements ChunkAccess {
     private final WorldChunkSection[] sections = new WorldChunkSection[16];
     private final List<NbtCompound> entities = Lists.newArrayList();
     private final List<BlockPos> lights = Lists.newArrayList();
-    private final ShortList[] toBeTicked = new ShortList[16];
     private final ShortList[] postProcessing = new ShortList[16];
     private final Map<String, StructureStart> structures = Maps.newHashMap();
     private final Map<String, LongSet> structureReferences = Maps.newHashMap();
     private final UpgradeData upgradeData;
+    private final ProtoTickList<Block> blockTicks;
+    private final ProtoTickList<Fluid> fluidTicks;
 
     public ProtoChunk(int i, int j, UpgradeData upgradeData) {
         this(new ChunkPos(i, j), upgradeData);
@@ -49,6 +55,16 @@ public class ProtoChunk implements ChunkAccess {
     public ProtoChunk(ChunkPos chunkPos, UpgradeData upgradeData) {
         this.pos = chunkPos;
         this.upgradeData = upgradeData;
+        this.blockTicks = new ProtoTickList<>(block -> block == null || block.defaultState().isAir(), Block.REGISTRY::getKey, Block.REGISTRY::get, chunkPos);
+        this.fluidTicks = new ProtoTickList<>(fluid -> fluid == null || fluid == Fluids.LAVA, Fluids.REGISTRY::getKey, Fluids.REGISTRY::get, chunkPos);
+    }
+
+    public static ShortList getOrAddShortList(ShortList[] shortLists, int i) {
+        if (shortLists[i] == null) {
+            shortLists[i] = new ShortArrayList();
+        }
+
+        return shortLists[i];
     }
 
     @Nullable
@@ -73,7 +89,7 @@ public class ProtoChunk implements ChunkAccess {
         ShortList[] shortLists = new ShortList[16];
 
         for (BlockPos blockPos : this.lights) {
-            this.getOrAddShortList(shortLists, blockPos.getY() >> 4).add(packBlockPos(blockPos));
+            getOrAddShortList(shortLists, blockPos.getY() >> 4).add(packBlockPos(blockPos));
         }
 
         return shortLists;
@@ -394,7 +410,7 @@ public class ProtoChunk implements ChunkAccess {
 
     @Override
     public void markForPostProcessing(BlockPos blockPos) {
-        this.getOrAddShortList(this.postProcessing, blockPos.getY() >> 4).add(packBlockPos(blockPos));
+        getOrAddShortList(this.postProcessing, blockPos.getY() >> 4).add(packBlockPos(blockPos));
     }
 
     public ShortList[] getPostProcessing() {
@@ -402,20 +418,15 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     public void markForPostProcessing(short s, int i) {
-        this.getOrAddShortList(this.postProcessing, i).add(s);
+        getOrAddShortList(this.postProcessing, i).add(s);
     }
 
-    @Override
-    public void markToBeTicked(BlockPos blockPos) {
-        this.getOrAddShortList(this.toBeTicked, blockPos.getY() >> 4).add(packBlockPos(blockPos));
+    public ProtoTickList<Block> getBlockTicks() {
+        return this.blockTicks;
     }
 
-    public void m_6078756(short s, int i) {
-        this.getOrAddShortList(this.toBeTicked, i).add(s);
-    }
-
-    public ShortList[] getToBeTicked() {
-        return this.toBeTicked;
+    public ProtoTickList<Fluid> getFluidTicks() {
+        return this.fluidTicks;
     }
 
     private boolean hasSkyLight() {

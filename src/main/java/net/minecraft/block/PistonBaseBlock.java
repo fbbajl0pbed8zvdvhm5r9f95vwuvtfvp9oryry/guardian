@@ -22,7 +22,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class PistonBaseBlock extends FacingBlock {
     public static final BooleanProperty EXTENDED = BooleanProperty.of("extended");
@@ -196,13 +195,13 @@ public class PistonBaseBlock extends FacingBlock {
                     if (blockState2.isAir()
                         || !canMoveBlock(blockState2, world, blockPos2, direction.getOpposite(), false, direction)
                         || blockState2.getPistonMoveBehavior() != PistonMoveBehavior.NORMAL && block != Blocks.PISTON && block != Blocks.STICKY_PISTON) {
-                        world.refreshFluidState(blockPos.offset(direction));
+                        world.removeBlock(blockPos.offset(direction));
                     } else {
                         this.move(world, blockPos, direction, false);
                     }
                 }
             } else {
-                world.refreshFluidState(blockPos.offset(direction));
+                world.removeBlock(blockPos.offset(direction));
             }
 
             world.playSound(null, blockPos, SoundEvents.BLOCK_PISTON_CONTRACT, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.15F + 0.6F);
@@ -344,7 +343,7 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return blockState.get(FACING) != direction.getOpposite() && blockState.get(EXTENDED) ? FaceShape.UNDEFINED : FaceShape.SOLID;
     }
 }

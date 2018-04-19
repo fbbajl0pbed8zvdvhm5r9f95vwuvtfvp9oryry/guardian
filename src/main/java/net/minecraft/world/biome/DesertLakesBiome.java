@@ -24,21 +24,23 @@ import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguratio
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class DesertLakesBiome extends Biome {
     public DesertLakesBiome() {
-        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = DESERT_SURFACE_BUILDER_CONFIG;
-        this.precipitation = Biome.Precipitation.NONE;
-        this.biomeCategory = Biome.BiomeCategory.DESERT;
-        this.name = "Desert M";
-        this.depth = 0.225F;
-        this.scale = 0.25F;
-        this.temperature = 2.0F;
-        this.downfall = 0.0F;
-        this.parent = "desert";
-        this.waterColor = 4159204;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, DESERT_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.NONE)
+                .setBiomeCategory(Biome.BiomeCategory.DESERT)
+                .setDepth(0.225F)
+                .setScale(0.25F)
+                .setTemperature(2.0F)
+                .setDownfall(0.0F)
+                .setWaterColor(4159204)
+                .setWaterFogColor(329011)
+                .setParent("desert")
+        );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

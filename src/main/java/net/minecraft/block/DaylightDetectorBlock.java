@@ -17,7 +17,6 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class DaylightDetectorBlock extends BlockWithBlockEntity {
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
@@ -35,7 +34,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWER);
     }
 
@@ -101,7 +100,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new DaylightDetectorBlockEntity();
     }
 
@@ -111,7 +110,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
     }
 }

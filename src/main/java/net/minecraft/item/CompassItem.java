@@ -10,6 +10,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class CompassItem extends Item {
     public CompassItem(Item.Properties properties) {
@@ -72,8 +73,8 @@ public class CompassItem extends Item {
             }
 
             @Environment(EnvType.CLIENT)
-            private double getAngleToSpawnPoint(World world, Entity entity) {
-                BlockPos blockPos = world.getSpawnPoint();
+            private double getAngleToSpawnPoint(WorldAccess worldAccess, Entity entity) {
+                BlockPos blockPos = worldAccess.getSpawnPoint();
                 return Math.atan2(blockPos.getZ() - entity.z, blockPos.getX() - entity.x);
             }
         });

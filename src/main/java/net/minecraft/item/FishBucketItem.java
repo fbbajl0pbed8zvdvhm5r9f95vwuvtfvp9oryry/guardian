@@ -10,6 +10,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class FishBucketItem extends BucketItem {
     private final EntityType<?> type;
@@ -20,17 +21,18 @@ public class FishBucketItem extends BucketItem {
     }
 
     @Override
-    protected boolean afterPlacement(World world, ItemStack itemStack, BlockPos blockPos) {
-        return !world.isClient && this.spawn(world, itemStack, blockPos) != null;
+    public void afterPlacement(World world, ItemStack itemStack, BlockPos blockPos) {
+        if (!world.isClient) {
+            this.spawn(world, itemStack, blockPos);
+        }
     }
 
     @Override
-    protected void playEmptySound(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos) {
-        world.playSound(playerEntity, blockPos, SoundEvents.ITEM_BUCKET_EMPTY_FISH, SoundCategory.ANIMALS, 1.0F, 1.0F);
+    protected void playEmptySound(@Nullable PlayerEntity playerEntity, WorldAccess worldAccess, BlockPos blockPos) {
+        worldAccess.playSound(playerEntity, blockPos, SoundEvents.ITEM_BUCKET_EMPTY_FISH, SoundCategory.ANIMALS, 1.0F, 1.0F);
     }
 
-    @Nullable
-    private Entity spawn(World world, ItemStack itemStack, BlockPos blockPos) {
+    private void spawn(World world, ItemStack itemStack, BlockPos blockPos) {
         Entity entity = null;
         if (this.type == EntityType.PUFFERFISH) {
             entity = ((SpawnEggItem)Items.PUFFERFISH_SPAWN_EGG).spawnEntity(world, itemStack, null, blockPos, true, false);
@@ -45,8 +47,6 @@ public class FishBucketItem extends BucketItem {
         if (entity != null) {
             ((FishEntity)entity).setFromBucket(true);
         }
-
-        return entity;
     }
 }
 

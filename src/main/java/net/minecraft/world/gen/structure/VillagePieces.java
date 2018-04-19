@@ -493,10 +493,10 @@ public class VillagePieces {
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
-            nbtCompound.put("CA", NbtUtils.writeBlockState(new NbtCompound(), this.crop1));
-            nbtCompound.put("CB", NbtUtils.writeBlockState(new NbtCompound(), this.crop2));
-            nbtCompound.put("CC", NbtUtils.writeBlockState(new NbtCompound(), this.crop3));
-            nbtCompound.put("CD", NbtUtils.writeBlockState(new NbtCompound(), this.crop4));
+            nbtCompound.put("CA", NbtUtils.writeBlockState(this.crop1));
+            nbtCompound.put("CB", NbtUtils.writeBlockState(this.crop2));
+            nbtCompound.put("CC", NbtUtils.writeBlockState(this.crop3));
+            nbtCompound.put("CD", NbtUtils.writeBlockState(this.crop4));
         }
 
         @Override
@@ -609,8 +609,8 @@ public class VillagePieces {
         @Override
         protected void writeNbt(NbtCompound nbtCompound) {
             super.writeNbt(nbtCompound);
-            nbtCompound.put("CA", NbtUtils.writeBlockState(new NbtCompound(), this.crop1));
-            nbtCompound.put("CB", NbtUtils.writeBlockState(new NbtCompound(), this.crop2));
+            nbtCompound.put("CA", NbtUtils.writeBlockState(this.crop1));
+            nbtCompound.put("CB", NbtUtils.writeBlockState(this.crop2));
         }
 
         @Override
@@ -1831,7 +1831,7 @@ public class VillagePieces {
                 for (int l = this.bounds.minX; l <= this.bounds.maxX; l++) {
                     mutable.set(l, 64, k);
                     if (structureBox.contains(mutable)) {
-                        i += Math.max(worldAccess.getSurfaceHeight(mutable).getY(), worldAccess.getDimension().getMinSpawnY() - 1);
+                        i += Math.max(worldAccess.getSurfaceHeight(mutable).getY(), worldAccess.getChunkSource().getGenerator().getSpawnHeight() - 1);
                         j++;
                     }
                 }

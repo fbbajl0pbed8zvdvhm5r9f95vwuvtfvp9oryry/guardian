@@ -6,8 +6,8 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class SoulSandBlock extends Block {
@@ -18,7 +18,7 @@ public class SoulSandBlock extends Block {
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPE;
     }
 
@@ -35,17 +35,17 @@ public class SoulSandBlock extends Block {
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        world.scheduleTick(blockPos, this, this.getTickRate(world));
+        world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 20;
     }
 
     @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        world.scheduleTick(blockPos, this, this.getTickRate(world));
+        world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
     }
 }
 

@@ -1,32 +1,18 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import net.minecraft.block.BaseCoralWallFanBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SeaPickleBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public abstract class CoralFeature extends Feature<FeatureConfiguration> {
-    protected static final BlockState[] f_5061494 = new BlockState[]{
-        Blocks.TUBE_CORAL_BLOCK.defaultState(),
-        Blocks.BRAIN_CORAL_BLOCK.defaultState(),
-        Blocks.BUBBLE_CORAL_BLOCK.defaultState(),
-        Blocks.FIRE_CORAL_BLOCK.defaultState(),
-        Blocks.HORN_CORAL_BLOCK.defaultState()
-    };
-    protected static final BlockState[] f_5252747 = new BlockState[]{
-        Blocks.TUBE_CORAL.defaultState(),
-        Blocks.BRAIN_CORAL.defaultState(),
-        Blocks.BUBBLE_CORAL.defaultState(),
-        Blocks.FIRE_CORAL.defaultState(),
-        Blocks.HORN_CORAL.defaultState()
-    };
-
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
@@ -34,7 +20,7 @@ public abstract class CoralFeature extends Feature<FeatureConfiguration> {
         BlockPos blockPos,
         FeatureConfiguration featureConfiguration
     ) {
-        BlockState blockState = f_5061494[random.nextInt(f_5061494.length)];
+        BlockState blockState = BlockTags.f_0392384.pick(random).defaultState();
         return this.doPlace(worldAccess, random, blockPos, blockState);
     }
 
@@ -43,13 +29,22 @@ public abstract class CoralFeature extends Feature<FeatureConfiguration> {
     protected boolean placeCoral(WorldAccess worldAccess, Random random, BlockPos blockPos, BlockState blockState) {
         BlockPos blockPos2 = blockPos.up();
         BlockState blockState2 = worldAccess.getBlockState(blockPos);
-        if ((blockState2.getMaterial() == Material.WATER || blockState2.is(BlockTags.CORALS))
-            && worldAccess.getBlockState(blockPos2).getMaterial() == Material.WATER) {
+        if ((blockState2.getBlock() == Blocks.WATER || blockState2.is(BlockTags.CORALS)) && worldAccess.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
             worldAccess.setBlockState(blockPos, blockState, 3);
             if (random.nextFloat() < 0.25F) {
-                worldAccess.setBlockState(blockPos2, f_5252747[random.nextInt(f_5252747.length)], 2);
+                worldAccess.setBlockState(blockPos2, BlockTags.CORALS.pick(random).defaultState(), 2);
             } else if (random.nextFloat() < 0.05F) {
                 worldAccess.setBlockState(blockPos2, Blocks.SEA_PICKLE.defaultState().set(SeaPickleBlock.PICKLES, random.nextInt(4) + 1), 2);
+            }
+
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                if (random.nextFloat() < 0.2F) {
+                    BlockPos blockPos3 = blockPos.offset(direction);
+                    if (worldAccess.getBlockState(blockPos3).getBlock() == Blocks.WATER) {
+                        BlockState blockState3 = BlockTags.WALL_CORALS.pick(random).defaultState().set(BaseCoralWallFanBlock.FACING, direction);
+                        worldAccess.setBlockState(blockPos3, blockState3, 2);
+                    }
+                }
             }
 
             return true;

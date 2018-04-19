@@ -8,7 +8,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -21,7 +21,7 @@ public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
     public void render(float f, long l) {
         PlayerEntity playerEntity = this.minecraft.player;
-        World world = this.minecraft.world;
+        WorldView worldView = this.minecraft.world;
         double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
         double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
         double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
@@ -37,7 +37,7 @@ public class SkyLightRenderer implements DebugRenderer.SimpleDebugRenderer {
         BlockPos blockPos = new BlockPos(playerEntity.x, playerEntity.y, playerEntity.z);
 
         for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-5, -5, -5), blockPos.add(5, 5, 5))) {
-            int i = world.getLight(LightType.SKY, blockPos2);
+            int i = worldView.getLight(LightType.SKY, blockPos2);
             float h = (15 - i) / 15.0F * 0.5F + 0.16F;
             int j = MathHelper.toRgb(h, 0.9F, 0.9F);
             if (i != 15) {

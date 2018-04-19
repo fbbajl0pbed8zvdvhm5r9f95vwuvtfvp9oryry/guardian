@@ -11,6 +11,7 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
@@ -43,15 +44,15 @@ public class MushroomBlock extends Block {
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        World world = blockPlaceContext.getWorld();
+        BlockView blockView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         return this.defaultState()
-            .set(DOWN, this != world.getBlockState(blockPos.down()).getBlock())
-            .set(UP, this != world.getBlockState(blockPos.up()).getBlock())
-            .set(NORTH, this != world.getBlockState(blockPos.north()).getBlock())
-            .set(EAST, this != world.getBlockState(blockPos.east()).getBlock())
-            .set(SOUTH, this != world.getBlockState(blockPos.south()).getBlock())
-            .set(WEST, this != world.getBlockState(blockPos.west()).getBlock());
+            .set(DOWN, this != blockView.getBlockState(blockPos.down()).getBlock())
+            .set(UP, this != blockView.getBlockState(blockPos.up()).getBlock())
+            .set(NORTH, this != blockView.getBlockState(blockPos.north()).getBlock())
+            .set(EAST, this != blockView.getBlockState(blockPos.east()).getBlock())
+            .set(SOUTH, this != blockView.getBlockState(blockPos.south()).getBlock())
+            .set(WEST, this != blockView.getBlockState(blockPos.west()).getBlock());
     }
 
     @Override

@@ -2,6 +2,9 @@ package net.minecraft.world;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -29,7 +32,7 @@ public class WorldData {
     public static final Difficulty DEFAULT_DIFFICULTY = Difficulty.NORMAL;
     private long seed;
     private WorldGeneratorType generatorType = WorldGeneratorType.DEFAULT;
-    private String generatorOptions = "";
+    private JsonElement generatorOptions = new JsonObject();
     private int spawnX;
     private int spawnY;
     private int spawnZ;
@@ -69,7 +72,7 @@ public class WorldData {
     private GameRules gameRules = new GameRules();
 
     protected WorldData() {
-        this.setGeneratorOptions("");
+        this.setGeneratorOptions(new JsonObject());
     }
 
     public static void registerSchema(DataFixerUpper dataFixerUpper) {
@@ -108,8 +111,12 @@ public class WorldData {
                 this.generatorType = this.generatorType.getTypeForVersion(i);
             }
 
-            if (nbtCompound.contains("generatorOptions", 8)) {
-                this.setGeneratorOptions(nbtCompound.getString("generatorOptions"));
+            if (this.generatorType == WorldGeneratorType.FLAT) {
+                JsonObject jsonObject = new JsonObject();
+                jsonObject.addProperty("flat_world_options", nbtCompound.getString("generatorOptions"));
+                this.setGeneratorOptions(jsonObject);
+            } else if (nbtCompound.contains("generatorOptions", 8)) {
+                this.setGeneratorOptions(new JsonParser().parse(nbtCompound.getString("generatorOptions")));
             }
         }
 
@@ -303,15 +310,20 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "18w15a");
-        nbtCompound3.putInt("Id", 1482);
+        nbtCompound3.putString("Name", "18w16a");
+        nbtCompound3.putInt("Id", 1483);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1482);
+        nbtCompound.putInt("DataVersion", 1483);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
-        nbtCompound.putString("generatorOptions", this.generatorOptions);
+        if (this.generatorType == WorldGeneratorType.FLAT) {
+            nbtCompound.putString("generatorOptions", this.generatorOptions.getAsJsonObject().get("flat_world_options").getAsString());
+        } else {
+            nbtCompound.putString("generatorOptions", this.generatorOptions.toString());
+        }
+
         nbtCompound.putInt("GameType", this.defaultGameMode.getId());
         nbtCompound.putBoolean("MapFeatures", this.allowStructures);
         nbtCompound.putInt("SpawnX", this.spawnX);
@@ -538,12 +550,12 @@ public class WorldData {
         this.generatorType = worldGeneratorType;
     }
 
-    public String getGeneratorOptions() {
+    public JsonElement getGeneratorOptions() {
         return this.generatorOptions;
     }
 
-    public void setGeneratorOptions(String string) {
-        this.generatorOptions = string;
+    public void setGeneratorOptions(JsonElement jsonElement) {
+        this.generatorOptions = jsonElement;
     }
 
     public boolean allowCommands() {
@@ -676,7 +688,7 @@ public class WorldData {
         );
         crashReportCategory.add("Level generator options", new CrashReportDetail<String>() {
             public String call() throws Exception {
-                return WorldData.this.generatorOptions;
+                return WorldData.this.generatorOptions.toString();
             }
         });
         crashReportCategory.add("Level spawn location", new CrashReportDetail<String>() {

@@ -9,12 +9,10 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public class FenceGateBlock extends HorizontalFacingBlock {
     public static final BooleanProperty OPEN = BooleanProperty.of("open");
@@ -55,7 +53,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         if (blockState.get(OPEN)) {
             return VoxelShapes.empty();
         } else {
@@ -69,7 +67,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.get(OPEN);
     }
 
@@ -137,7 +135,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         if (direction != Direction.UP && direction != Direction.DOWN) {
             return blockState.get(FACING).getAxis() == direction.clockwiseY().getAxis() ? FaceShape.MIDDLE_POLE : FaceShape.UNDEFINED;
         } else {

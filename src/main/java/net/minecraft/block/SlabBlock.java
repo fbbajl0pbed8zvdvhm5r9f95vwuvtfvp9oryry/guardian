@@ -17,9 +17,7 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer {
     public static final EnumProperty<SlabBlock.Half> HALF = EnumProperty.of("type", SlabBlock.Half.class);
@@ -66,7 +64,7 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         SlabBlock.Half half = blockState.get(HALF);
         if (half == SlabBlock.Half.f_2858758) {
             return FaceShape.SOLID;
@@ -138,7 +136,7 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
     }
 
     @Override
-    public boolean canPlaceLiquid(WorldView worldView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+    public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
         return blockState.get(HALF) != SlabBlock.Half.f_2858758 && !blockState.get(WATERLOGGED) && fluid == Fluids.EMPTY;
     }
 
@@ -147,7 +145,7 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
         if (blockState.get(HALF) != SlabBlock.Half.f_2858758 && !blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY) {
             if (!worldAccess.isClient()) {
                 worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, true), 3);
-                worldAccess.scheduleTick(blockPos, this, fluidState.getFluid().getTickRate(worldAccess));
+                worldAccess.getFluidTicks().scheduleTick(blockPos, fluidState.getFluid(), fluidState.getFluid().getTickRate(worldAccess));
             }
 
             return true;
@@ -161,17 +159,10 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (blockState.get(WATERLOGGED)) {
-            worldAccess.scheduleTick(blockPos, this, Fluids.EMPTY.getTickRate(worldAccess));
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
         }
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
-    }
-
-    @Override
-    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (blockState.get(WATERLOGGED)) {
-            this.getFluidState(blockState).m_3182835(world, blockPos);
-        }
     }
 
     public enum Half implements StringSerializable {

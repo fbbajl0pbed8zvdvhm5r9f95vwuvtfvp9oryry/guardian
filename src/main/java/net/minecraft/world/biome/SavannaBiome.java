@@ -29,20 +29,23 @@ import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
 import net.minecraft.world.gen.structure.VillageConfiguration;
 import net.minecraft.world.gen.structure.VillagePieces;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class SavannaBiome extends Biome {
     protected SavannaBiome() {
-        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
-        this.precipitation = Biome.Precipitation.NONE;
-        this.biomeCategory = Biome.BiomeCategory.SAVANNA;
-        this.name = "Savanna";
-        this.depth = 0.125F;
-        this.scale = 0.05F;
-        this.temperature = 1.2F;
-        this.downfall = 0.0F;
-        this.waterColor = 4159204;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, GRASS_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.NONE)
+                .setBiomeCategory(Biome.BiomeCategory.SAVANNA)
+                .setDepth(0.125F)
+                .setScale(0.05F)
+                .setTemperature(1.2F)
+                .setDownfall(0.0F)
+                .setWaterColor(4159204)
+                .setWaterFogColor(329011)
+                .setParent(null)
+        );
         this.addStructure(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.ACACIA));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

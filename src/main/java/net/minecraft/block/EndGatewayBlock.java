@@ -10,8 +10,8 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class EndGatewayBlock extends BlockWithBlockEntity {
     protected EndGatewayBlock(Block.Properties properties) {
@@ -19,7 +19,7 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new EndGatewayBlockEntity();
     }
 
@@ -62,12 +62,12 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

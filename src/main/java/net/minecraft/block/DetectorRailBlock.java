@@ -18,8 +18,8 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class DetectorRailBlock extends AbstractRailBlock {
@@ -43,7 +43,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 20;
     }
 
@@ -73,12 +73,12 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getDirectSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         if (!blockState.get(POWERED)) {
             return 0;
         } else {
@@ -111,7 +111,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
         }
 
         if (bl2) {
-            world.scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
+            world.getBlockTicks().scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
         }
 
         world.updateNeighborComparators(blockPos, this);

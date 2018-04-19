@@ -9,6 +9,7 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class MobSpawnerBlock extends BlockWithBlockEntity {
@@ -17,7 +18,7 @@ public class MobSpawnerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new MobSpawnerBlockEntity();
     }
 
@@ -44,7 +45,7 @@ public class MobSpawnerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
     }
 }

@@ -6,8 +6,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
 
-public class SwampSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfiguration> {
-    @Override
+public class SwampSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
     public void build(
         Random random,
         ChunkAccess chunkAccess,
@@ -18,7 +17,7 @@ public class SwampSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfigu
         double d,
         int l,
         long m,
-        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+        BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
     ) {
         double e = Biome.FOLIAGE_NOISE.getValue(i * 0.25, j * 0.25);
         if (e > 0.0) {
@@ -40,7 +39,7 @@ public class SwampSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfigu
             }
         }
 
-        Biome.DEFAULT_SURFACE_BUILDER.build(random, chunkAccess, biome, i, j, k, d, l, m, surfaceBuilderConfiguration);
+        Biome.DEFAULT_SURFACE_BUILDER.build(random, chunkAccess, biome, i, j, k, d, l, m, baseSurfaceBuilderConfiguration);
     }
 }
 

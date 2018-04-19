@@ -30,19 +30,23 @@ import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
 import net.minecraft.world.gen.structure.VillageConfiguration;
 import net.minecraft.world.gen.structure.VillagePieces;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class PlainsBiome extends Biome {
     protected PlainsBiome() {
-        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
-        this.biomeCategory = Biome.BiomeCategory.PLAINS;
-        this.name = "Plains";
-        this.depth = 0.125F;
-        this.scale = 0.05F;
-        this.temperature = 0.8F;
-        this.downfall = 0.4F;
-        this.waterColor = 4159204;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, GRASS_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.RAIN)
+                .setBiomeCategory(Biome.BiomeCategory.PLAINS)
+                .setDepth(0.125F)
+                .setScale(0.05F)
+                .setTemperature(0.8F)
+                .setDownfall(0.4F)
+                .setWaterColor(4159204)
+                .setWaterFogColor(329011)
+                .setParent(null)
+        );
         this.addStructure(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

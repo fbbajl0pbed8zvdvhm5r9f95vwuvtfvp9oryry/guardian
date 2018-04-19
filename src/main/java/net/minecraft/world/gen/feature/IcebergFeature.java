@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
@@ -219,8 +220,8 @@ public class IcebergFeature extends Feature<IcebergConfiguration> {
         return block == Blocks.PACKED_ICE || block == Blocks.SNOW || block == Blocks.BLUE_ICE;
     }
 
-    private boolean m_1291961(WorldAccess worldAccess, BlockPos blockPos) {
-        return worldAccess.getBlockState(blockPos.down()).getMaterial() == Material.AIR;
+    private boolean m_1291961(BlockView blockView, BlockPos blockPos) {
+        return blockView.getBlockState(blockPos.down()).getMaterial() == Material.AIR;
     }
 
     private void m_6670331(WorldAccess worldAccess, BlockPos blockPos, int i, int j, boolean bl, int k) {

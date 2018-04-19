@@ -27,21 +27,23 @@ import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguratio
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class SnowyTaigaMountainsBiome extends Biome {
     public SnowyTaigaMountainsBiome() {
-        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
-        this.precipitation = Biome.Precipitation.SNOW;
-        this.biomeCategory = Biome.BiomeCategory.TAIGA;
-        this.name = "Cold Taiga M";
-        this.depth = 0.3F;
-        this.scale = 0.4F;
-        this.temperature = -0.5F;
-        this.downfall = 0.4F;
-        this.parent = "taiga_cold";
-        this.waterColor = 4020182;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, GRASS_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.SNOW)
+                .setBiomeCategory(Biome.BiomeCategory.TAIGA)
+                .setDepth(0.3F)
+                .setScale(0.4F)
+                .setTemperature(-0.5F)
+                .setDownfall(0.4F)
+                .setWaterColor(4020182)
+                .setWaterFogColor(329011)
+                .setParent("taiga_cold")
+        );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

@@ -9,6 +9,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.living.mob.monster.DrownedEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -16,6 +17,7 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -244,12 +246,22 @@ public class OceanRuinPieces {
 
         @Override
         protected void handleDataMarker(String string, BlockPos blockPos, WorldAccess worldAccess, Random random, StructureBox structureBox) {
-            if ("chest".equals(string)) {
+            if (string.equals("chest")) {
                 worldAccess.setBlockState(blockPos, Blocks.CHEST.defaultState(), 2);
                 BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
                 if (blockEntity instanceof ChestBlockEntity) {
                     ((ChestBlockEntity)blockEntity)
                         .setLootTable(this.large ? BuiltInLootTables.UNDERWATER_RUIN_BIG : BuiltInLootTables.UNDERWATER_RUIN_SMALL, random.nextLong());
+                }
+            } else if (string.equals("drowned")) {
+                DrownedEntity drownedEntity = new DrownedEntity(worldAccess.getWorld());
+                drownedEntity.setPersistent();
+                drownedEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
+                worldAccess.addEntity(drownedEntity);
+                if (blockPos.getY() > worldAccess.getSeaLevel()) {
+                    worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
+                } else {
+                    worldAccess.setBlockState(blockPos, Blocks.WATER.defaultState(), 2);
                 }
             }
         }
@@ -267,7 +279,7 @@ public class OceanRuinPieces {
             return super.postProcess(worldAccess, random, structureBox, chunkPos);
         }
 
-        private int getHeight(BlockPos blockPos, WorldAccess worldAccess, BlockPos blockPos2) {
+        private int getHeight(BlockPos blockPos, BlockView blockView, BlockPos blockPos2) {
             int i = blockPos.getY();
             int j = 512;
             int k = i - 1;
@@ -279,9 +291,9 @@ public class OceanRuinPieces {
                 int o = blockPos.getY() - 1;
                 BlockPos.Mutable mutable = new BlockPos.Mutable(m, o, n);
 
-                for (BlockState blockState = worldAccess.getBlockState(mutable);
+                for (BlockState blockState = blockView.getBlockState(mutable);
                     (blockState.isAir() || blockState.getFluidState().getFluid() == Fluids.EMPTY || blockState.getBlock().is(BlockTags.ICE)) && o > 1;
-                    blockState = worldAccess.getBlockState(mutable)
+                    blockState = blockView.getBlockState(mutable)
                 ) {
                     mutable.set(m, --o, n);
                 }

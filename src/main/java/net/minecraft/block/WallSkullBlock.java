@@ -12,7 +12,6 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 
 public class WallSkullBlock extends SkullBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
@@ -47,7 +46,7 @@ public class WallSkullBlock extends SkullBlock {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = this.defaultState();
-        World world = blockPlaceContext.getWorld();
+        BlockView blockView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         Direction[] directions = blockPlaceContext.getNearestLookingDirections();
 
@@ -55,7 +54,7 @@ public class WallSkullBlock extends SkullBlock {
             if (direction.getAxis().isHorizontal()) {
                 Direction direction2 = direction.getOpposite();
                 blockState = blockState.set(FACING, direction2);
-                if (!world.getBlockState(blockPos.offset(direction)).canBeReplaced(blockPlaceContext)) {
+                if (!blockView.getBlockState(blockPos.offset(direction)).canBeReplaced(blockPlaceContext)) {
                     return blockState;
                 }
             }

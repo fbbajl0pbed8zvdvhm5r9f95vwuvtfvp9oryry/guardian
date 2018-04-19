@@ -13,7 +13,6 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
@@ -64,7 +63,7 @@ public class WallBannerBlock extends BannerBlock {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = this.defaultState();
-        World world = blockPlaceContext.getWorld();
+        WorldView worldView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         Direction[] directions = blockPlaceContext.getNearestLookingDirections();
 
@@ -72,7 +71,7 @@ public class WallBannerBlock extends BannerBlock {
             if (direction.getAxis().isHorizontal()) {
                 Direction direction2 = direction.getOpposite();
                 blockState = blockState.set(FACING, direction2);
-                if (blockState.canSurvive(world, blockPos)) {
+                if (blockState.canSurvive(worldView, blockPos)) {
                     return blockState;
                 }
             }

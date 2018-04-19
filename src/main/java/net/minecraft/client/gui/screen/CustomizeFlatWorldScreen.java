@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.screen;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -33,17 +35,19 @@ public class CustomizeFlatWorldScreen extends Screen {
     private ButtonWidget editLayer;
     private ButtonWidget removeLayer;
 
-    public CustomizeFlatWorldScreen(CreateWorldScreen createWorldScreen, String string) {
+    public CustomizeFlatWorldScreen(CreateWorldScreen createWorldScreen, JsonElement jsonElement) {
         this.parent = createWorldScreen;
-        this.setGeneratorOptions(string);
+        this.setGeneratorOptions(jsonElement);
     }
 
-    public String getGeneratorOptions() {
-        return this.generator.toString();
+    public JsonElement getGeneratorOptions() {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("flat_world_options", this.generator.toString());
+        return jsonObject;
     }
 
-    public void setGeneratorOptions(String string) {
-        this.generator = FlatChunkGeneratorSettings.of(string);
+    public void setGeneratorOptions(JsonElement jsonElement) {
+        this.generator = FlatChunkGeneratorSettings.m_2507691(jsonElement);
     }
 
     @Override

@@ -8,7 +8,7 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.world.BlockView;
 
 public class EscapeDangerGoal extends Goal {
     protected final PathFinderMobEntity entity;
@@ -65,7 +65,7 @@ public class EscapeDangerGoal extends Goal {
     }
 
     @Nullable
-    protected BlockPos locateNearestWater(World world, Entity entity, int i, int j) {
+    protected BlockPos locateNearestWater(BlockView blockView, Entity entity, int i, int j) {
         BlockPos blockPos = new BlockPos(entity);
         int k = blockPos.getX();
         int l = blockPos.getY();
@@ -78,7 +78,7 @@ public class EscapeDangerGoal extends Goal {
             for (int o = l - j; o <= l + j; o++) {
                 for (int p = m - i; p <= m + i; p++) {
                     mutable.set(n, o, p);
-                    BlockState blockState = world.getBlockState(mutable);
+                    BlockState blockState = blockView.getBlockState(mutable);
                     if (blockState.getFluidState().getFluid() == Fluids.EMPTY) {
                         float g = (n - k) * (n - k) + (o - l) * (o - l) + (p - m) * (p - m);
                         if (g < f) {

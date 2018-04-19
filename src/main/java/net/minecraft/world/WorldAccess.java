@@ -6,9 +6,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
@@ -17,6 +17,7 @@ import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.saveddata.SavedData;
 import net.minecraft.world.storage.WorldStorage;
+import net.minecraft.world.tick.TickList;
 
 public interface WorldAccess extends WorldView, ModifiableWorld {
     long getSeed();
@@ -34,11 +35,9 @@ public interface WorldAccess extends WorldView, ModifiableWorld {
         return this.getDimension().getMoonPhase(this.getData().getTimeOfDay());
     }
 
-    boolean hasScheduledTick(BlockPos blockPos, Block block);
+    TickList<Block> getBlockTicks();
 
-    void tickBlock(BlockPos blockPos, BlockState blockState);
-
-    void scheduleTick(BlockPos blockPos, Block block, int i);
+    TickList<Fluid> getFluidTicks();
 
     World getWorld();
 

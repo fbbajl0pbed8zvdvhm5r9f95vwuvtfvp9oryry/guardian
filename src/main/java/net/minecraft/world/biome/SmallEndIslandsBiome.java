@@ -9,19 +9,23 @@ import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.structure.EndCityConfiguration;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public class SmallEndIslandsBiome extends Biome {
     public SmallEndIslandsBiome() {
-        this.surfaceBuilder = NOPE_SURFACE_BUILDER;
-        this.precipitation = Biome.Precipitation.NONE;
-        this.biomeCategory = Biome.BiomeCategory.END;
-        this.name = "The End - Floating islands";
-        this.depth = 0.1F;
-        this.scale = 0.2F;
-        this.temperature = 0.5F;
-        this.downfall = 0.5F;
-        this.waterColor = 4159204;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(NOPE_SURFACE_BUILDER, THE_END_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.NONE)
+                .setBiomeCategory(Biome.BiomeCategory.END)
+                .setDepth(0.1F)
+                .setScale(0.2F)
+                .setTemperature(0.5F)
+                .setDownfall(0.5F)
+                .setWaterColor(4159204)
+                .setWaterFogColor(329011)
+                .setParent(null)
+        );
         this.addFeature(
             GenerationStep.Decoration.RAW_GENERATION,
             configureFeature(Feature.END_ISLAND, Configuration.NONE, SMALL_END_ISLAND_DECORATOR, DecoratorConfiguration.NONE)

@@ -166,7 +166,7 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public MapColor getMapColor(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public MapColor getMapColor(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return this.mapColor;
     }
 
@@ -297,7 +297,7 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return !this.material.blocksMovement();
     }
 
@@ -312,7 +312,7 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public float getMiningTime(BlockState blockState, World world, BlockPos blockPos) {
+    public float getMiningTime(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return this.miningTime;
     }
 
@@ -325,7 +325,7 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public boolean needsPostProcessing(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean needsPostProcessing(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return false;
     }
 
@@ -348,14 +348,14 @@ public class Block implements ItemLike {
     }
 
     @Environment(EnvType.CLIENT)
-    public static boolean shouldRender(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos, Direction direction) {
+    public static boolean shouldRender(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
-        BlockState blockState2 = blockLightView.getBlockState(blockPos2);
+        BlockState blockState2 = blockView.getBlockState(blockPos2);
         if (blockState.shouldNotRender(blockState2, direction)) {
             return false;
         } else if (blockState2.hasAmbientOcclusion()) {
-            VoxelShape voxelShape = blockState.getOcclusionShape(blockLightView, blockPos);
-            VoxelShape voxelShape2 = blockState2.getOcclusionShape(blockLightView, blockPos2);
+            VoxelShape voxelShape = blockState.getOcclusionShape(blockView, blockPos);
+            VoxelShape voxelShape2 = blockState2.getOcclusionShape(blockView, blockPos2);
             return !VoxelShapes.isSideCovered(voxelShape, voxelShape2, direction);
         } else {
             return true;
@@ -369,7 +369,7 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.SOLID;
     }
 
@@ -379,8 +379,8 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public VoxelShape getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return this.hasCollision ? blockState.getShape(worldView, blockPos) : VoxelShapes.empty();
+    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return this.hasCollision ? blockState.getShape(blockView, blockPos) : VoxelShapes.empty();
     }
 
     @Deprecated
@@ -389,7 +389,7 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public VoxelShape getInteractionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getInteractionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return VoxelShapes.empty();
     }
 
@@ -414,8 +414,8 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public final boolean usesNeighborLight(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return !blockState.isSolidRender(worldView, blockPos) && blockState.getOpacity(worldView, blockPos) == worldView.getMaxLight();
+    public final boolean usesNeighborLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return !blockState.isSolidRender(blockView, blockPos) && blockState.getOpacity(blockView, blockPos) == blockView.getMaxLight();
     }
 
     public boolean canRayTrace(BlockState blockState) {
@@ -435,7 +435,7 @@ public class Block implements ItemLike {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
-    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
+    public void onBroken(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -446,7 +446,7 @@ public class Block implements ItemLike {
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
     }
 
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 10;
     }
 
@@ -467,8 +467,8 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public float getMiningSpeed(BlockState blockState, PlayerEntity playerEntity, World world, BlockPos blockPos) {
-        float f = blockState.getMiningSpeed(world, blockPos);
+    public float getMiningSpeed(BlockState blockState, PlayerEntity playerEntity, BlockView blockView, BlockPos blockPos) {
+        float f = blockState.getMiningSpeed(blockView, blockPos);
         if (f == -1.0F) {
             return 0.0F;
         }
@@ -572,12 +572,12 @@ public class Block implements ItemLike {
     public void startMining(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity) {
     }
 
-    public Vec3d applyMaterialDrag(World world, BlockPos blockPos, Entity entity, Vec3d vec3d) {
+    public Vec3d applyMaterialDrag(WorldView worldView, BlockPos blockPos, Entity entity, Vec3d vec3d) {
         return vec3d;
     }
 
     @Deprecated
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return 0;
     }
 
@@ -591,7 +591,7 @@ public class Block implements ItemLike {
     }
 
     @Deprecated
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getDirectSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return 0;
     }
 
@@ -661,11 +661,11 @@ public class Block implements ItemLike {
         return blockState.blocksAmbientLight() ? 0.2F : 1.0F;
     }
 
-    public void beforeCollision(World world, Entity entity) {
+    public void beforeCollision(BlockView blockView, Entity entity) {
         entity.velocityY = 0.0;
     }
 
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
     }
 
@@ -749,7 +749,7 @@ public class Block implements ItemLike {
     }
 
     @Environment(EnvType.CLIENT)
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
+    public void addHoverText(ItemStack itemStack, @Nullable BlockView blockView, List<Text> list, TooltipFlag tooltipFlag) {
     }
 
     public static boolean isStone(Block block) {
@@ -1800,7 +1800,7 @@ public class Block implements ItemLike {
             new BaseCoralWallFanBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.YELLOW).noCollision().instabreak().sounds(BlockSounds.GRASS))
         );
         register("sea_pickle", new SeaPickleBlock(Block.Properties.of(Material.WATER_PLANT, MapColor.GREEN).lightLevel(5).sounds(BlockSounds.SLIME)));
-        register("blue_ice", new BlueIceBlock(Block.Properties.of(Material.PACKED_ICE).strength(2.8F).slipperiness(0.999F).sounds(BlockSounds.GLASS)));
+        register("blue_ice", new BlueIceBlock(Block.Properties.of(Material.PACKED_ICE).strength(2.8F).slipperiness(0.989F).sounds(BlockSounds.GLASS)));
         register("conduit", new ConduitBlock(Block.Properties.of(Material.GLASS, MapColor.DIAMOND).strength(3.0F).lightLevel(15)));
         register("void_air", new AirBlock(Block.Properties.of(Material.AIR).noCollision()));
         register("cave_air", new AirBlock(Block.Properties.of(Material.AIR).noCollision()));

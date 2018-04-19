@@ -4,6 +4,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class SlimeBlock extends TransparentBlock {
@@ -26,9 +27,9 @@ public class SlimeBlock extends TransparentBlock {
     }
 
     @Override
-    public void beforeCollision(World world, Entity entity) {
+    public void beforeCollision(BlockView blockView, Entity entity) {
         if (entity.isSneaking()) {
-            super.beforeCollision(world, entity);
+            super.beforeCollision(blockView, entity);
         } else if (entity.velocityY < 0.0) {
             entity.velocityY = -entity.velocityY;
             if (!(entity instanceof LivingEntity)) {

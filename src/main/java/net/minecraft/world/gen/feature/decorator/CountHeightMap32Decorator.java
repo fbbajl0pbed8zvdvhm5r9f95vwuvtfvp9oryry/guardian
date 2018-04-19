@@ -21,8 +21,11 @@ public class CountHeightMap32Decorator extends FeatureDecorator<CountDecoratorCo
         for (int i = 0; i < countDecoratorConfiguration.count; i++) {
             int j = random.nextInt(16) + 8;
             int k = random.nextInt(16) + 8;
-            int l = random.nextInt(worldAccess.getHeight(blockPos.add(j, 0, k)).getY() + 32);
-            feature.place(worldAccess, chunkGenerator, random, blockPos.add(j, l, k), configuration);
+            int l = worldAccess.getHeight(blockPos.add(j, 0, k)).getY() + 32;
+            if (l > 0) {
+                int m = random.nextInt(l);
+                feature.place(worldAccess, chunkGenerator, random, blockPos.add(j, m, k), configuration);
+            }
         }
 
         return true;

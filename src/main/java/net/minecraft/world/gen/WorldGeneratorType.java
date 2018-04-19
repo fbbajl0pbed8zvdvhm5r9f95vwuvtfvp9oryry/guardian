@@ -6,11 +6,12 @@ import net.fabricmc.api.Environment;
 public class WorldGeneratorType {
     public static final WorldGeneratorType[] BY_ID = new WorldGeneratorType[16];
     public static final WorldGeneratorType DEFAULT = new WorldGeneratorType(0, "default", 1).setVersioned();
-    public static final WorldGeneratorType FLAT = new WorldGeneratorType(1, "flat");
+    public static final WorldGeneratorType FLAT = new WorldGeneratorType(1, "flat").setCustomizable(true);
     public static final WorldGeneratorType LARGE_BIOMES = new WorldGeneratorType(2, "largeBiomes");
     public static final WorldGeneratorType AMPLIFIED = new WorldGeneratorType(3, "amplified").setHasInfo();
-    public static final WorldGeneratorType CUSTOMIZED = new WorldGeneratorType(4, "customized").setVisible(false);
+    public static final WorldGeneratorType CUSTOMIZED = new WorldGeneratorType(4, "customized").setCustomizable(true).setVisible(false);
     public static final WorldGeneratorType DEBUG_ALL_BLOCK_STATES = new WorldGeneratorType(5, "debug_all_block_states");
+    public static final WorldGeneratorType BUFFET = new WorldGeneratorType(6, "buffet").setCustomizable(true);
     public static final WorldGeneratorType DEFAULT_1_1 = new WorldGeneratorType(8, "default_1_1", 0).setVisible(false);
     private final int id;
     private final String key;
@@ -18,6 +19,7 @@ public class WorldGeneratorType {
     private boolean visible;
     private boolean versioned;
     private boolean info;
+    private boolean customizable;
 
     private WorldGeneratorType(int i, String string) {
         this(i, string, 0);
@@ -53,19 +55,29 @@ public class WorldGeneratorType {
         return this == DEFAULT && i == 0 ? DEFAULT_1_1 : this;
     }
 
-    private WorldGeneratorType setVisible(boolean bl) {
-        this.visible = bl;
+    @Environment(EnvType.CLIENT)
+    public boolean isCustomizable() {
+        return this.customizable;
+    }
+
+    public WorldGeneratorType setCustomizable(boolean bl) {
+        this.customizable = bl;
         return this;
     }
 
-    private WorldGeneratorType setVersioned() {
-        this.versioned = true;
+    private WorldGeneratorType setVisible(boolean bl) {
+        this.visible = bl;
         return this;
     }
 
     @Environment(EnvType.CLIENT)
     public boolean isVisible() {
         return this.visible;
+    }
+
+    private WorldGeneratorType setVersioned() {
+        this.versioned = true;
+        return this;
     }
 
     public boolean isVersioned() {
@@ -86,14 +98,14 @@ public class WorldGeneratorType {
         return this.id;
     }
 
-    private WorldGeneratorType setHasInfo() {
-        this.info = true;
-        return this;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean hasInfo() {
         return this.info;
+    }
+
+    private WorldGeneratorType setHasInfo() {
+        this.info = true;
+        return this;
     }
 }
 

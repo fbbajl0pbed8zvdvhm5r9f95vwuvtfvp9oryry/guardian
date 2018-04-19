@@ -11,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
@@ -31,8 +32,8 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
     protected static final BlockState BARRIER = Blocks.BARRIER.defaultState();
     private final DebugGeneratorSettings settings;
 
-    public DebugChunkGenerator(World world, BiomeSource biomeSource, DebugGeneratorSettings debugGeneratorSettings) {
-        super(world, biomeSource);
+    public DebugChunkGenerator(WorldAccess worldAccess, BiomeSource biomeSource, DebugGeneratorSettings debugGeneratorSettings) {
+        super(worldAccess, biomeSource);
         this.settings = debugGeneratorSettings;
     }
 
@@ -53,6 +54,16 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
 
     public DebugGeneratorSettings getSettings() {
         return this.settings;
+    }
+
+    @Override
+    public double[] getSurfaceNoise(int i, int j) {
+        return new double[0];
+    }
+
+    @Override
+    public int getSpawnHeight() {
+        return this.world.getSeaLevel() + 1;
     }
 
     @Override

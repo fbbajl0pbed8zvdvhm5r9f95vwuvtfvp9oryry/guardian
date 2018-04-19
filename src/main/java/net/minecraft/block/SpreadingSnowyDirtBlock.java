@@ -4,20 +4,21 @@ import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public abstract class SpreadingSnowyDirtBlock extends PodzolBlock {
     protected SpreadingSnowyDirtBlock(Block.Properties properties) {
         super(properties);
     }
 
-    private static boolean canBeGrass(World world, BlockPos blockPos) {
+    private static boolean canBeGrass(WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        return world.getRawBrightness(blockPos2) >= 4 || world.getBlockState(blockPos2).getOpacity(world, blockPos2) <= 2;
+        return worldView.getRawBrightness(blockPos2) >= 4 || worldView.getBlockState(blockPos2).getOpacity(worldView, blockPos2) <= 2;
     }
 
-    private static boolean canSpread(World world, BlockPos blockPos) {
+    private static boolean canSpread(WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        return world.getRawBrightness(blockPos2) >= 4 && world.getBlockState(blockPos2).getOpacity(world, blockPos2) <= 2;
+        return worldView.getRawBrightness(blockPos2) >= 4 && worldView.getBlockState(blockPos2).getOpacity(worldView, blockPos2) <= 2;
     }
 
     @Override

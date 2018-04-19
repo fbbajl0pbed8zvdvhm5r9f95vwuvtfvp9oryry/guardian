@@ -19,6 +19,9 @@ public abstract class BiomeSource implements Tickable {
     );
     protected final Map<StructureFeature<?>, Boolean> allowedStructures = Maps.newHashMap();
 
+    protected BiomeSource() {
+    }
+
     public List<Biome> getBiomesForSpawnPoint() {
         return BIOMES_FOR_SPAWNPOINT;
     }

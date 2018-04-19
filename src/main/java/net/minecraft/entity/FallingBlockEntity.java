@@ -103,7 +103,7 @@ public class FallingBlockEntity extends Entity {
             if (this.fallingTicks++ == 0) {
                 BlockPos blockPos = new BlockPos(this);
                 if (this.world.getBlockState(blockPos).getBlock() == block) {
-                    this.world.refreshFluidState(blockPos);
+                    this.world.removeBlock(blockPos);
                 } else if (!this.world.isClient) {
                     this.remove();
                     return;
@@ -220,7 +220,7 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.put("BlockState", NbtUtils.writeBlockState(new NbtCompound(), this.state));
+        nbtCompound.put("BlockState", NbtUtils.writeBlockState(this.state));
         nbtCompound.putInt("Time", this.fallingTicks);
         nbtCompound.putBoolean("DropItem", this.dropping);
         nbtCompound.putBoolean("HurtEntities", this.hurtingEntities);

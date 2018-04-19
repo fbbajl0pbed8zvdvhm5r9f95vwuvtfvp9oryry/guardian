@@ -13,6 +13,7 @@ import net.minecraft.world.biome.BiomeCache;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.layer.Layer;
 import net.minecraft.world.biome.layer.Layers;
+import net.minecraft.world.biome.source.settings.LayeredBiomeSourceSettings;
 import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
 import net.minecraft.world.gen.structure.StructureFeature;
 
@@ -89,7 +90,9 @@ public class OverworldBiomeSource extends BiomeSource {
         Biomes.MUTATED_MESA_CLEAR_ROCK
     };
 
-    public OverworldBiomeSource(WorldData worldData, OverworldGeneratorSettings overworldGeneratorSettings) {
+    public OverworldBiomeSource(LayeredBiomeSourceSettings layeredBiomeSourceSettings) {
+        WorldData worldData = layeredBiomeSourceSettings.getWorldData();
+        OverworldGeneratorSettings overworldGeneratorSettings = layeredBiomeSourceSettings.getGeneratorOptions();
         Layer[] layers = Layers.init(worldData.getSeed(), worldData.getGeneratorType(), overworldGeneratorSettings);
         this.noiseBiomes = layers[0];
         this.biomes = layers[1];

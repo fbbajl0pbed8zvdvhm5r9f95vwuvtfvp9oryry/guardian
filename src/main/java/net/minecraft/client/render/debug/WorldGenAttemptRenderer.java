@@ -12,7 +12,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.BlockView;
 
 @Environment(EnvType.CLIENT)
 public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -40,7 +40,7 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
     @Override
     public void render(float f, long l) {
         PlayerEntity playerEntity = this.minecraft.player;
-        World world = this.minecraft.world;
+        BlockView blockView = this.minecraft.world;
         double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
         double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
         double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;

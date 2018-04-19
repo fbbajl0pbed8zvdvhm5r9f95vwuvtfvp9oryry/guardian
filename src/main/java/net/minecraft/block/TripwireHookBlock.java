@@ -79,7 +79,7 @@ public class TripwireHookBlock extends Block {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = this.defaultState().set(POWERED, false).set(ATTACHED, false);
-        World world = blockPlaceContext.getWorld();
+        WorldView worldView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         Direction[] directions = blockPlaceContext.getNearestLookingDirections();
 
@@ -87,7 +87,7 @@ public class TripwireHookBlock extends Block {
             if (direction.getAxis().isHorizontal()) {
                 Direction direction2 = direction.getOpposite();
                 blockState = blockState.set(FACING, direction2);
-                if (blockState.canSurvive(world, blockPos)) {
+                if (blockState.canSurvive(worldView, blockPos)) {
                     return blockState;
                 }
             }
@@ -133,7 +133,7 @@ public class TripwireHookBlock extends Block {
                 bl6 |= bl7 && bl8;
                 blockStates[k] = blockState3;
                 if (k == i) {
-                    world.scheduleTick(blockPos, this, this.getTickRate(world));
+                    world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
                     bl5 &= bl7;
                 }
             }
@@ -216,12 +216,12 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getDirectSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         if (!blockState.get(POWERED)) {
             return 0;
         } else {
@@ -255,7 +255,7 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

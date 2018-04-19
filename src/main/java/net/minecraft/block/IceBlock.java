@@ -42,7 +42,7 @@ public class IceBlock extends TransparentBlock {
             dropItem(world, blockPos, this.getSilkTouchDrop(blockState));
         } else {
             if (world.dimension.yeetsWater()) {
-                world.refreshFluidState(blockPos);
+                world.removeBlock(blockPos);
                 return;
             }
 
@@ -69,7 +69,7 @@ public class IceBlock extends TransparentBlock {
 
     protected void melt(BlockState blockState, World world, BlockPos blockPos) {
         if (world.dimension.yeetsWater()) {
-            world.refreshFluidState(blockPos);
+            world.removeBlock(blockPos);
         } else {
             blockState.dropItems(world, blockPos, 0);
             world.setBlockState(blockPos, Blocks.WATER.defaultState());

@@ -36,6 +36,7 @@ public final class Material {
         .notBlocksMotion()
         .notTranslucent()
         .notSolid()
+        .destroyedWhenMoved()
         .replaceable()
         .liquid()
         .build();

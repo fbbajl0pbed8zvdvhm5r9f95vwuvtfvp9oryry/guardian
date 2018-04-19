@@ -182,7 +182,7 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     @Override
     protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (itemStack.getItem() == Items.WATER_BUCKET) {
+        if (itemStack.getItem() == Items.WATER_BUCKET && this.isAlive()) {
             this.playSound(SoundEvents.ITEM_BUCKET_FILL_FISH, 1.0F, 1.0F);
             itemStack.decrease(1);
             ItemStack itemStack2 = this.getBucketItem();

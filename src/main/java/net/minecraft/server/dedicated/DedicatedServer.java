@@ -1,6 +1,8 @@
 package net.minecraft.server.dedicated;
 
 import com.google.common.collect.Lists;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
@@ -109,7 +111,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version 18w15a");
+        LOGGER.info("Starting minecraft server version 18w16a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -226,7 +228,14 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         SkullBlockEntity.setSessionService(this.getSessionService());
         GameProfileCache.setOnlineMode(this.isOnlineMode());
         LOGGER.info("Preparing level \"{}\"", this.getWorldSaveName());
-        this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), m, worldGeneratorType, string3);
+        JsonObject jsonObject = new JsonObject();
+        if (worldGeneratorType == WorldGeneratorType.FLAT) {
+            jsonObject.addProperty("flat_world_options", string3);
+        } else if (!string3.isEmpty()) {
+            jsonObject = new JsonParser().parse(string3).getAsJsonObject();
+        }
+
+        this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), m, worldGeneratorType, jsonObject);
         long o = System.nanoTime() - l;
         String string4 = String.format("%.3fs", o / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", string4);

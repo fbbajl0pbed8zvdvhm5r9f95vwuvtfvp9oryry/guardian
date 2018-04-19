@@ -13,7 +13,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldEventListener;
 
 public class ServerWorldEventListener implements WorldEventListener {
@@ -72,7 +72,7 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
-    public void notifyBlockChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
+    public void notifyBlockChanged(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         this.world.getChunkMap().onBlockChanged(blockPos);
     }
 

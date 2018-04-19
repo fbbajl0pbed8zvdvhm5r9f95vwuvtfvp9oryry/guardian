@@ -8,7 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class FrostedIceBlock extends IceBlock {
@@ -31,14 +31,14 @@ public class FrostedIceBlock extends IceBlock {
                     pooledMutable.set(blockPos).move(direction);
                     BlockState blockState2 = world.getBlockState(pooledMutable);
                     if (blockState2.getBlock() == this && !this.melt(blockState2, world, pooledMutable)) {
-                        world.scheduleTick(pooledMutable, this, MathHelper.nextInt(random, 20, 40));
+                        world.getBlockTicks().scheduleTick(pooledMutable, this, MathHelper.nextInt(random, 20, 40));
                     }
                 }
             } finally {
                 pooledMutable.release();
             }
         } else {
-            world.scheduleTick(blockPos, this, MathHelper.nextInt(random, 20, 40));
+            world.getBlockTicks().scheduleTick(blockPos, this, MathHelper.nextInt(random, 20, 40));
         }
     }
 
@@ -53,7 +53,7 @@ public class FrostedIceBlock extends IceBlock {
         }
     }
 
-    private boolean hasFewerNeighborsThan(BlockLightView blockLightView, BlockPos blockPos) {
+    private boolean hasFewerNeighborsThan(BlockView blockView, BlockPos blockPos) {
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         try {
@@ -61,7 +61,7 @@ public class FrostedIceBlock extends IceBlock {
 
             for (Direction direction : Direction.values()) {
                 pooledMutable.set(blockPos).move(direction);
-                if (blockLightView.getBlockState(pooledMutable).getBlock() == this && ++i >= 4) {
+                if (blockView.getBlockState(pooledMutable).getBlock() == this && ++i >= 4) {
                     return false;
                 }
             }
@@ -78,7 +78,7 @@ public class FrostedIceBlock extends IceBlock {
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
     }
 }

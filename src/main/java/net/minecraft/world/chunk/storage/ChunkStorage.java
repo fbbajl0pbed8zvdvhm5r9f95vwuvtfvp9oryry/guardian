@@ -3,6 +3,7 @@ package net.minecraft.world.chunk.storage;
 import java.io.IOException;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkAccess;
@@ -18,7 +19,7 @@ public interface ChunkStorage {
 
     void saveChunk(World world, ChunkAccess chunkAccess) throws IOException, SessionLockException;
 
-    void saveEntities(World world, WorldChunk worldChunk) throws IOException;
+    void saveEntities(BlockView blockView, WorldChunk worldChunk) throws IOException;
 
     void tick();
 

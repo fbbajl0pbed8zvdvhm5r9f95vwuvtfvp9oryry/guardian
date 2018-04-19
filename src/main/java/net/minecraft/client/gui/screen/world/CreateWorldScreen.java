@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.screen.world;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,6 +11,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_2330444;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
@@ -44,7 +47,7 @@ public class CreateWorldScreen extends Screen {
     private String seed;
     private String worldName;
     private int generatorType;
-    public String generatorOptions = "";
+    public JsonElement generatorOptions = new JsonObject();
     private static final String[] ILLEGAL_FOLDER_NAMES = new String[]{
         "CON",
         "COM",
@@ -176,7 +179,7 @@ public class CreateWorldScreen extends Screen {
                     }
                 }
 
-                CreateWorldScreen.this.generatorOptions = "";
+                CreateWorldScreen.this.generatorOptions = new JsonObject();
                 CreateWorldScreen.this.updateSettingsLabels();
                 CreateWorldScreen.this.setScreen(CreateWorldScreen.this.moreOptionsOpen);
             }
@@ -196,6 +199,10 @@ public class CreateWorldScreen extends Screen {
             public void click(double d, double e) {
                 if (WorldGeneratorType.BY_ID[CreateWorldScreen.this.generatorType] == WorldGeneratorType.FLAT) {
                     CreateWorldScreen.this.minecraft.openScreen(new CustomizeFlatWorldScreen(CreateWorldScreen.this, CreateWorldScreen.this.generatorOptions));
+                }
+
+                if (WorldGeneratorType.BY_ID[CreateWorldScreen.this.generatorType] == WorldGeneratorType.BUFFET) {
+                    CreateWorldScreen.this.minecraft.openScreen(new C_2330444(CreateWorldScreen.this, CreateWorldScreen.this.generatorOptions));
                 }
             }
         });
@@ -347,11 +354,7 @@ public class CreateWorldScreen extends Screen {
             this.bonusChestButton.visible = this.moreOptionsOpen;
             this.mapTypeButton.visible = this.moreOptionsOpen;
             this.allowCommandsButton.visible = this.moreOptionsOpen;
-            this.customizeButton.visible = this.moreOptionsOpen
-                && (
-                    WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.FLAT
-                        || WorldGeneratorType.BY_ID[this.generatorType] == WorldGeneratorType.CUSTOMIZED
-                );
+            this.customizeButton.visible = this.moreOptionsOpen && WorldGeneratorType.BY_ID[this.generatorType].isCustomizable();
         }
 
         this.updateSettingsLabels();

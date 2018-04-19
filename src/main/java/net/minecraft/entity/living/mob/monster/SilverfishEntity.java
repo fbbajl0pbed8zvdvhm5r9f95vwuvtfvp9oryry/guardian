@@ -195,11 +195,11 @@ public class SilverfishEntity extends MonsterEntity {
             if (!this.infest) {
                 super.start();
             } else {
-                World world = this.entity.world;
+                WorldAccess worldAccess = this.entity.world;
                 BlockPos blockPos = new BlockPos(this.entity.x, this.entity.y + 0.5, this.entity.z).offset(this.dir);
-                BlockState blockState = world.getBlockState(blockPos);
+                BlockState blockState = worldAccess.getBlockState(blockPos);
                 if (InfestedBlock.canBeInfested(blockState)) {
-                    world.setBlockState(blockPos, InfestedBlock.byHost(blockState.getBlock()), 3);
+                    worldAccess.setBlockState(blockPos, InfestedBlock.byHost(blockState.getBlock()), 3);
                     this.entity.animateSpawn();
                     this.entity.remove();
                 }

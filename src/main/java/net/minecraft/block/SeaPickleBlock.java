@@ -58,7 +58,7 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
     }
 
     @Override
-    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.isSolid();
     }
 
@@ -77,7 +77,7 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
         }
 
         if (blockState.get(WATERLOGGED)) {
-            worldAccess.scheduleTick(blockPos, this, Fluids.EMPTY.getTickRate(worldAccess));
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
         }
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
@@ -148,16 +148,16 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
     }
 
     @Override
-    public boolean canPlaceLiquid(WorldView worldView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+    public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
         return !blockState.get(WATERLOGGED) && fluid == Fluids.EMPTY;
     }
 
     @Override
     public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY) {
+        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling()) {
             if (!worldAccess.isClient()) {
                 worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, true), 3);
-                worldAccess.scheduleTick(blockPos, this, fluidState.getFluid().getTickRate(worldAccess));
+                worldAccess.getFluidTicks().scheduleTick(blockPos, fluidState.getFluid(), fluidState.getFluid().getTickRate(worldAccess));
             }
 
             return true;
@@ -177,14 +177,7 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
     }
 
     @Override
-    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (blockState.get(WATERLOGGED)) {
-            this.getFluidState(blockState).m_3182835(world, blockPos);
-        }
-    }
-
-    @Override
-    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
         return true;
     }
 

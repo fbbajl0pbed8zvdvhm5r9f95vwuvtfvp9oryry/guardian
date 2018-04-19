@@ -9,9 +9,12 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.Item;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public interface Fluid {
     FluidState createState(int i, boolean bl, boolean bl2);
@@ -21,12 +24,17 @@ public interface Fluid {
 
     Item asItem();
 
-    default void randomTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
+    default void tick(World world, BlockPos blockPos, FluidState fluidState) {
     }
 
     @Environment(EnvType.CLIENT)
     default void randomDisplayTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
     }
+
+    default void randomTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
+    }
+
+    BlockState getLegacyBlockState(FluidState fluidState);
 
     @Nullable
     @Environment(EnvType.CLIENT)
@@ -34,14 +42,12 @@ public interface Fluid {
         return null;
     }
 
-    int m_1230881(WorldAccess worldAccess);
+    boolean canBeReplaced(Fluid fluid, Direction direction);
 
-    BlockState getLegacyBlockState(FluidState fluidState);
+    Identifier getKey();
 
-    int m_1917200(WorldAccess worldAccess);
+    Vec3d getFlow(WorldView worldView, BlockPos blockPos, FluidState fluidState);
 
-    int getTickRate(WorldAccess worldAccess);
-
-    boolean canBeReplaced(Fluid fluid);
+    int getTickRate(WorldView worldView);
 }
 

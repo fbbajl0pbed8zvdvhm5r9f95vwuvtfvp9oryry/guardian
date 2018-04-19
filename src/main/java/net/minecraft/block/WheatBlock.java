@@ -39,7 +39,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.getBlock() == Blocks.FARMLAND;
     }
 
@@ -91,14 +91,14 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         return MathHelper.nextInt(world.random, 2, 5);
     }
 
-    protected static float getGrowthSpeed(Block block, World world, BlockPos blockPos) {
+    protected static float getGrowthSpeed(Block block, BlockView blockView, BlockPos blockPos) {
         float f = 1.0F;
         BlockPos blockPos2 = blockPos.down();
 
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
                 float g = 0.0F;
-                BlockState blockState = world.getBlockState(blockPos2.add(i, 0, j));
+                BlockState blockState = blockView.getBlockState(blockPos2.add(i, 0, j));
                 if (blockState.getBlock() == Blocks.FARMLAND) {
                     g = 1.0F;
                     if (blockState.get(FarmlandBlock.MOISTURE) > 0) {
@@ -118,15 +118,15 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         BlockPos blockPos4 = blockPos.south();
         BlockPos blockPos5 = blockPos.west();
         BlockPos blockPos6 = blockPos.east();
-        boolean bl = block == world.getBlockState(blockPos5).getBlock() || block == world.getBlockState(blockPos6).getBlock();
-        boolean bl2 = block == world.getBlockState(blockPos3).getBlock() || block == world.getBlockState(blockPos4).getBlock();
+        boolean bl = block == blockView.getBlockState(blockPos5).getBlock() || block == blockView.getBlockState(blockPos6).getBlock();
+        boolean bl2 = block == blockView.getBlockState(blockPos3).getBlock() || block == blockView.getBlockState(blockPos4).getBlock();
         if (bl && bl2) {
             f /= 2.0F;
         } else {
-            boolean bl3 = block == world.getBlockState(blockPos5.north()).getBlock()
-                || block == world.getBlockState(blockPos6.north()).getBlock()
-                || block == world.getBlockState(blockPos6.south()).getBlock()
-                || block == world.getBlockState(blockPos5.south()).getBlock();
+            boolean bl3 = block == blockView.getBlockState(blockPos5.north()).getBlock()
+                || block == blockView.getBlockState(blockPos6.north()).getBlock()
+                || block == blockView.getBlockState(blockPos6.south()).getBlock()
+                || block == blockView.getBlockState(blockPos5.south()).getBlock();
             if (bl3) {
                 f /= 2.0F;
             }
@@ -171,12 +171,12 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this.getSeedItem());
     }
 
     @Override
-    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
         return !this.isMaxAge(blockState);
     }
 

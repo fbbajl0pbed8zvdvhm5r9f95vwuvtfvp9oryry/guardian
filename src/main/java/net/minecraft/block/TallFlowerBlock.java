@@ -5,6 +5,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class TallFlowerBlock extends BushBlock implements Fertilizable {
@@ -18,7 +19,7 @@ public class TallFlowerBlock extends BushBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
         return true;
     }
 

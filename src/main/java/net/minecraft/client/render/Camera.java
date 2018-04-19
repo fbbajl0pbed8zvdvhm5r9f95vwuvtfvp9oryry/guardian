@@ -15,7 +15,7 @@ import net.minecraft.unmapped.C_2900924;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.world.BlockView;
 
 @Environment(EnvType.CLIENT)
 public class Camera {
@@ -58,15 +58,15 @@ public class Camera {
         return new Vec3d(h, i, j);
     }
 
-    public static BlockState getBlockInside(World world, Entity entity, float f) {
+    public static BlockState getBlockInside(BlockView blockView, Entity entity, float f) {
         Vec3d vec3d = getPos(entity, f);
         BlockPos blockPos = new BlockPos(vec3d);
-        BlockState blockState = world.getBlockState(blockPos);
+        BlockState blockState = blockView.getBlockState(blockPos);
         FluidState fluidState = blockState.getFluidState();
         if (!fluidState.isEmpty()) {
             float g = blockPos.getY() + fluidState.getHeight() + 0.11111111F;
             if (vec3d.y >= g) {
-                blockState = world.getBlockState(blockPos.up());
+                blockState = blockView.getBlockState(blockPos.up());
             }
         }
 

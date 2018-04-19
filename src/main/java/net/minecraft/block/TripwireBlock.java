@@ -18,7 +18,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public class TripwireBlock extends Block {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
@@ -56,13 +55,13 @@ public class TripwireBlock extends Block {
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        World world = blockPlaceContext.getWorld();
+        BlockView blockView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         return this.defaultState()
-            .set(NORTH, this.shouldConnectTo(world.getBlockState(blockPos.north()), Direction.NORTH))
-            .set(EAST, this.shouldConnectTo(world.getBlockState(blockPos.east()), Direction.EAST))
-            .set(SOUTH, this.shouldConnectTo(world.getBlockState(blockPos.south()), Direction.SOUTH))
-            .set(WEST, this.shouldConnectTo(world.getBlockState(blockPos.west()), Direction.WEST));
+            .set(NORTH, this.shouldConnectTo(blockView.getBlockState(blockPos.north()), Direction.NORTH))
+            .set(EAST, this.shouldConnectTo(blockView.getBlockState(blockPos.east()), Direction.EAST))
+            .set(SOUTH, this.shouldConnectTo(blockView.getBlockState(blockPos.south()), Direction.SOUTH))
+            .set(WEST, this.shouldConnectTo(blockView.getBlockState(blockPos.west()), Direction.WEST));
     }
 
     @Override
@@ -169,7 +168,7 @@ public class TripwireBlock extends Block {
         }
 
         if (bl2) {
-            world.scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
+            world.getBlockTicks().scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
         }
     }
 
@@ -219,7 +218,7 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

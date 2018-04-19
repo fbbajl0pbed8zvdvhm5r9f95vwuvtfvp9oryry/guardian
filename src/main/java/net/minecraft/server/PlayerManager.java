@@ -58,7 +58,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
@@ -817,14 +817,14 @@ public abstract class PlayerManager {
         this.defaultGameMode = gameMode;
     }
 
-    private void copyGameMode(ServerPlayerEntity serverPlayerEntity, ServerPlayerEntity serverPlayerEntity2, World world) {
+    private void copyGameMode(ServerPlayerEntity serverPlayerEntity, ServerPlayerEntity serverPlayerEntity2, WorldAccess worldAccess) {
         if (serverPlayerEntity2 != null) {
             serverPlayerEntity.interactionManager.setGameMode(serverPlayerEntity2.interactionManager.getGameMode());
         } else if (this.defaultGameMode != null) {
             serverPlayerEntity.interactionManager.setGameMode(this.defaultGameMode);
         }
 
-        serverPlayerEntity.interactionManager.setGameModeIfNotSet(world.getData().getDefaultGameMode());
+        serverPlayerEntity.interactionManager.setGameModeIfNotSet(worldAccess.getData().getDefaultGameMode());
     }
 
     public void onServerClosed() {

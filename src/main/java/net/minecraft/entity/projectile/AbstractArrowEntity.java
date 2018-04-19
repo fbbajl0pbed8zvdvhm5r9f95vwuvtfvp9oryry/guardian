@@ -455,7 +455,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         nbtCompound.putInt("zTile", this.blockZ);
         nbtCompound.putShort("life", (short)this.inBlockTicks);
         if (this.block != null) {
-            nbtCompound.put("inBlockState", NbtUtils.writeBlockState(new NbtCompound(), this.block));
+            nbtCompound.put("inBlockState", NbtUtils.writeBlockState(this.block));
         }
 
         nbtCompound.putByte("shake", (byte)this.shake);

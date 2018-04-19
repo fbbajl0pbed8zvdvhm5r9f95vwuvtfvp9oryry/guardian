@@ -8,7 +8,7 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class OcelotSitOnBlockGoal extends GoToBlockGoal {
     private final OcelotEntity ocelot;
@@ -47,14 +47,14 @@ public class OcelotSitOnBlockGoal extends GoToBlockGoal {
     }
 
     @Override
-    protected boolean isValidTarget(World world, BlockPos blockPos) {
-        if (!world.isAir(blockPos.up())) {
+    protected boolean isValidTarget(WorldView worldView, BlockPos blockPos) {
+        if (!worldView.isAir(blockPos.up())) {
             return false;
         } else {
-            BlockState blockState = world.getBlockState(blockPos);
+            BlockState blockState = worldView.getBlockState(blockPos);
             Block block = blockState.getBlock();
             if (block == Blocks.CHEST) {
-                return ChestBlockEntity.getViewerCount(world, blockPos) < 1;
+                return ChestBlockEntity.getViewerCount(worldView, blockPos) < 1;
             } else {
                 return block == Blocks.FURNACE && blockState.get(FurnaceBlock.LIT)
                     ? true

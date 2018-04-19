@@ -2,12 +2,13 @@ package net.minecraft.world.dimension;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biomes;
-import net.minecraft.world.biome.source.FixedBiomeSource;
+import net.minecraft.world.biome.source.BiomeSourceType;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.NetherChunkGenerator;
+import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.gen.chunk.settings.NetherGeneratorSettings;
 
 public class NetherDimension extends Dimension {
@@ -36,7 +37,11 @@ public class NetherDimension extends Dimension {
 
     @Override
     public ChunkGenerator<?> createChunkGenerator() {
-        return new NetherChunkGenerator(this.world, new FixedBiomeSource(Biomes.HELL), new NetherGeneratorSettings());
+        NetherGeneratorSettings netherGeneratorSettings = ChunkGeneratorType.CAVES.createSettings();
+        netherGeneratorSettings.setDefaultBlock(Blocks.NETHERRACK.defaultState());
+        netherGeneratorSettings.setDefaultFluid(Blocks.LAVA.defaultState());
+        return ChunkGeneratorType.CAVES
+            .create(this.world, BiomeSourceType.FIXED.create(BiomeSourceType.FIXED.createSettings().setBiome(Biomes.HELL)), netherGeneratorSettings);
     }
 
     @Override

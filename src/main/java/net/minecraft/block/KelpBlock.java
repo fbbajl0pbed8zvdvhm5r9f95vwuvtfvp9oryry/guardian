@@ -11,6 +11,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -48,7 +49,7 @@ public class KelpBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 
@@ -78,7 +79,9 @@ public class KelpBlock extends Block {
         BlockState blockState2 = worldView.getBlockState(blockPos.down());
         Block block = blockState2.getBlock();
         Block block2 = worldView.getBlockState(blockPos).getBlock();
-        return (block == this || block == Blocks.KELP || blockState2.isSolid()) && block != Blocks.MAGMA && (block2 == Blocks.WATER || block2 == this);
+        return (block == this || block == Blocks.KELP || blockState2.isSolid())
+            && block != Blocks.MAGMA
+            && (block2 == Blocks.WATER || block2 == this || block2 == Blocks.KELP);
     }
 
     @Override
@@ -90,13 +93,14 @@ public class KelpBlock extends Block {
                 return Blocks.AIR.defaultState();
             }
 
-            worldAccess.scheduleTick(blockPos, this, 1);
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
         if (blockState2.getBlock() == Blocks.KELP_PLANT && direction == Direction.UP) {
             worldAccess.setBlockState(blockPos, Blocks.KELP.defaultState(), 2);
         }
 
+        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 

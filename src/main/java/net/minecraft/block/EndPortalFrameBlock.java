@@ -18,7 +18,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class EndPortalFrameBlock extends Block {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
@@ -114,7 +113,7 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
     }
 }

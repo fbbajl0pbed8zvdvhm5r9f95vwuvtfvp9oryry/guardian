@@ -10,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class BoneMealItem extends DyeItem {
     public BoneMealItem(DyeColor dyeColor, Item.Properties properties) {
@@ -90,21 +91,21 @@ public class BoneMealItem extends DyeItem {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void addGrowthParticles(World world, BlockPos blockPos, int i) {
+    public static void addGrowthParticles(WorldAccess worldAccess, BlockPos blockPos, int i) {
         if (i == 0) {
             i = 15;
         }
 
-        BlockState blockState = world.getBlockState(blockPos);
+        BlockState blockState = worldAccess.getBlockState(blockPos);
         if (!blockState.isAir()) {
             for (int j = 0; j < i; j++) {
                 double d = random.nextGaussian() * 0.02;
                 double e = random.nextGaussian() * 0.02;
                 double f = random.nextGaussian() * 0.02;
-                world.addParticle(
+                worldAccess.addParticle(
                     ParticleTypes.HAPPY_VILLAGER,
                     blockPos.getX() + random.nextFloat(),
-                    blockPos.getY() + random.nextFloat() * blockState.getShape(world, blockPos).max(Direction.Axis.Y),
+                    blockPos.getY() + random.nextFloat() * blockState.getShape(worldAccess, blockPos).max(Direction.Axis.Y),
                     blockPos.getZ() + random.nextFloat(),
                     d,
                     e,

@@ -50,7 +50,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return this.wooden ? 30 : 20;
     }
 
@@ -111,12 +111,12 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
         world.setBlockState(blockPos, blockState.set(POWERED, true), 3);
         this.playPressSound(playerEntity, world, blockPos, true);
         this.updateNeighbors(blockState, world, blockPos);
-        world.scheduleTick(blockPos, this, this.getTickRate(world));
+        world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
         return true;
     }
 
-    protected void playPressSound(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos, boolean bl) {
-        world.playSound(bl ? playerEntity : null, blockPos, this.getPressSound(bl), SoundCategory.BLOCKS, 0.3F, bl ? 0.6F : 0.5F);
+    protected void playPressSound(@Nullable PlayerEntity playerEntity, WorldAccess worldAccess, BlockPos blockPos, boolean bl) {
+        worldAccess.playSound(bl ? playerEntity : null, blockPos, this.getPressSound(bl), SoundCategory.BLOCKS, 0.3F, bl ? 0.6F : 0.5F);
     }
 
     protected abstract SoundEvent getPressSound(boolean bl);
@@ -133,12 +133,12 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getDirectSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWERED) && getFacing(blockState) == direction ? 15 : 0;
     }
 
@@ -182,7 +182,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
         }
 
         if (bl) {
-            world.scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
+            world.getBlockTicks().scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
         }
     }
 
@@ -197,7 +197,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

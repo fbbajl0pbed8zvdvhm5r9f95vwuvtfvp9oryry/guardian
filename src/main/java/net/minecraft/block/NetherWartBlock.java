@@ -12,7 +12,6 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class NetherWartBlock extends PlantBlock {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
@@ -34,7 +33,7 @@ public class NetherWartBlock extends PlantBlock {
     }
 
     @Override
-    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.getBlock() == Blocks.SOUL_SAND;
     }
 
@@ -72,7 +71,7 @@ public class NetherWartBlock extends PlantBlock {
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Items.NETHER_WART);
     }
 

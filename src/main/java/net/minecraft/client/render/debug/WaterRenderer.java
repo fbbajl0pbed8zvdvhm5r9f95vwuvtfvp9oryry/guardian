@@ -11,7 +11,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -32,7 +32,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.y = this.player.prevY + (this.player.y - this.player.prevY) * f;
         this.z = this.player.prevZ + (this.player.z - this.player.prevZ) * f;
         BlockPos blockPos = this.minecraft.player.getSourceBlockPos();
-        World world = this.minecraft.player.world;
+        WorldView worldView = this.minecraft.player.world;
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(
             GlStateManager.SourceFactor.SRC_ALPHA,
@@ -45,7 +45,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         GlStateManager.lineWidth(6.0F);
 
         for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            FluidState fluidState = world.getFluidState(blockPos2);
+            FluidState fluidState = worldView.getFluidState(blockPos2);
             if (fluidState.getFluid() == Fluids.EMPTY) {
                 double d = blockPos2.getY() + fluidState.getHeight();
                 WorldRenderer.renderShape(
@@ -60,7 +60,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         for (BlockPos blockPos3 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            BlockState blockState = world.getBlockState(blockPos3);
+            BlockState blockState = worldView.getBlockState(blockPos3);
             FluidState fluidState2 = blockState.getFluidState();
             if (fluidState2.getFluid() == Fluids.EMPTY) {
                 String string;

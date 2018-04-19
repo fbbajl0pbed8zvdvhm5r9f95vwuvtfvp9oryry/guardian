@@ -28,7 +28,7 @@ public class TntBlock extends Block {
         if (blockState2.getBlock() != blockState.getBlock()) {
             if (world.hasNeighborSignal(blockPos)) {
                 this.ignite(world, blockPos);
-                world.refreshFluidState(blockPos);
+                world.removeBlock(blockPos);
             }
         }
     }
@@ -37,7 +37,7 @@ public class TntBlock extends Block {
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (world.hasNeighborSignal(blockPos)) {
             this.ignite(world, blockPos);
-            world.refreshFluidState(blockPos);
+            world.removeBlock(blockPos);
         }
     }
 
@@ -97,7 +97,7 @@ public class TntBlock extends Block {
             AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
             if (abstractArrowEntity.isOnFire()) {
                 this.ignite(world, blockPos, abstractArrowEntity.shooter instanceof LivingEntity ? (LivingEntity)abstractArrowEntity.shooter : null);
-                world.refreshFluidState(blockPos);
+                world.removeBlock(blockPos);
             }
         }
     }

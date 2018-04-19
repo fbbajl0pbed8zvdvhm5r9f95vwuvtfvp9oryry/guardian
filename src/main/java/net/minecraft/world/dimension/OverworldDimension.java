@@ -1,24 +1,36 @@
 package net.minecraft.world.dimension;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
+import net.minecraft.resource.Identifier;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.biome.source.BiomeSourceType;
 import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.biome.source.OverworldBiomeSource;
+import net.minecraft.world.biome.source.settings.FixedBiomeSourceSettings;
+import net.minecraft.world.biome.source.settings.LayeredBiomeSourceSettings;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.gen.chunk.DebugChunkGenerator;
 import net.minecraft.world.gen.chunk.FlatChunkGenerator;
+import net.minecraft.world.gen.chunk.NetherChunkGenerator;
 import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
+import net.minecraft.world.gen.chunk.TheEndChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.DebugGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.NetherGeneratorSettings;
 import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
+import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
 
 public class OverworldDimension extends Dimension {
     @Override
@@ -39,25 +51,69 @@ public class OverworldDimension extends Dimension {
     @Override
     public ChunkGenerator<? extends ChunkGeneratorSettings> createChunkGenerator() {
         WorldGeneratorType worldGeneratorType = this.world.getData().getGeneratorType();
+        JsonElement jsonElement = this.world.getData().getGeneratorOptions();
+        ChunkGeneratorType<FlatChunkGeneratorSettings, FlatChunkGenerator> chunkGeneratorType = ChunkGeneratorType.FLAT;
+        ChunkGeneratorType<DebugGeneratorSettings, DebugChunkGenerator> chunkGeneratorType2 = ChunkGeneratorType.DEBUG;
+        ChunkGeneratorType<NetherGeneratorSettings, NetherChunkGenerator> chunkGeneratorType3 = ChunkGeneratorType.CAVES;
+        ChunkGeneratorType<TheEndGeneratorSettings, TheEndChunkGenerator> chunkGeneratorType4 = ChunkGeneratorType.FLOATING_ISLANDS;
+        ChunkGeneratorType<OverworldGeneratorSettings, OverworldChunkGenerator> chunkGeneratorType5 = ChunkGeneratorType.SURFACE;
+        BiomeSourceType<FixedBiomeSourceSettings, FixedBiomeSource> biomeSourceType = BiomeSourceType.FIXED;
+        BiomeSourceType<LayeredBiomeSourceSettings, OverworldBiomeSource> biomeSourceType2 = BiomeSourceType.VANILLA_LAYERED;
         if (worldGeneratorType == WorldGeneratorType.FLAT) {
-            FlatChunkGeneratorSettings flatChunkGeneratorSettings = FlatChunkGeneratorSettings.of(this.world.getData().getGeneratorOptions());
-            return new FlatChunkGenerator(
-                this.world, new FixedBiomeSource(Biome.byId(flatChunkGeneratorSettings.getBiome(), Biomes.DEFAULT)), flatChunkGeneratorSettings
-            );
+            FlatChunkGeneratorSettings flatChunkGeneratorSettings = FlatChunkGeneratorSettings.m_2507691(jsonElement);
+            FixedBiomeSourceSettings fixedBiomeSourceSettings = biomeSourceType.createSettings()
+                .setBiome(Biome.byId(flatChunkGeneratorSettings.getBiome(), Biomes.DEFAULT));
+            return chunkGeneratorType.create(this.world, biomeSourceType.create(fixedBiomeSourceSettings), flatChunkGeneratorSettings);
         }
 
         if (worldGeneratorType == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            return new DebugChunkGenerator(this.world, new FixedBiomeSource(Biomes.PLAINS), new DebugGeneratorSettings());
+            FixedBiomeSourceSettings fixedBiomeSourceSettings2 = biomeSourceType.createSettings().setBiome(Biomes.PLAINS);
+            return chunkGeneratorType2.create(this.world, biomeSourceType.create(fixedBiomeSourceSettings2), chunkGeneratorType2.createSettings());
         }
 
-        OverworldGeneratorSettings overworldGeneratorSettings = new OverworldGeneratorSettings();
-        return new OverworldChunkGenerator(this.world, new OverworldBiomeSource(this.world.getData(), overworldGeneratorSettings), overworldGeneratorSettings);
+        if (worldGeneratorType == WorldGeneratorType.BUFFET) {
+            FixedBiomeSourceSettings fixedBiomeSourceSettings3 = biomeSourceType.createSettings().setBiome(Biomes.OCEAN);
+            FixedBiomeSource fixedBiomeSource = biomeSourceType.create(fixedBiomeSourceSettings3);
+            JsonObject jsonObject = jsonElement.getAsJsonObject();
+            if (jsonObject.has("biome_source") && jsonObject.getAsJsonObject("biome_source").has("biomes")) {
+                JsonArray jsonArray = jsonObject.getAsJsonObject("biome_source").getAsJsonArray("biomes");
+                Biome biome = Biome.REGISTRY.get(new Identifier(jsonArray.get(0).getAsString()));
+                fixedBiomeSourceSettings3 = biomeSourceType.createSettings().setBiome(biome != null ? biome : Biomes.OCEAN);
+                fixedBiomeSource = biomeSourceType.create(fixedBiomeSourceSettings3);
+            }
+
+            if (jsonObject.has("chunk_generator") && jsonObject.getAsJsonObject("chunk_generator").has("type")) {
+                Identifier identifier = new Identifier(jsonObject.getAsJsonObject("chunk_generator").getAsJsonPrimitive("type").getAsString());
+                if (ChunkGeneratorType.CAVES.getKey().equals(identifier)) {
+                    return chunkGeneratorType3.create(this.world, fixedBiomeSource, chunkGeneratorType3.createSettings());
+                }
+
+                if (ChunkGeneratorType.FLOATING_ISLANDS.getKey().equals(identifier)) {
+                    return chunkGeneratorType4.create(this.world, fixedBiomeSource, chunkGeneratorType4.createSettings().setSpawnPoint(new BlockPos(0, 64, 0)));
+                }
+            }
+
+            return chunkGeneratorType5.create(this.world, fixedBiomeSource, chunkGeneratorType5.createSettings());
+        } else {
+            OverworldGeneratorSettings overworldGeneratorSettings = chunkGeneratorType5.createSettings();
+            LayeredBiomeSourceSettings layeredBiomeSourceSettings = biomeSourceType2.createSettings()
+                .setWorldData(this.world.getData())
+                .setGeneratorOptions(overworldGeneratorSettings);
+            return chunkGeneratorType5.create(this.world, biomeSourceType2.create(layeredBiomeSourceSettings), overworldGeneratorSettings);
+        }
     }
 
     @Override
     public boolean isValidSpawnPoint(int i, int j) {
         BlockPos blockPos = new BlockPos(i, 0, j);
-        return this.world.getBiome(blockPos).isValidSpawnBiome() ? true : this.world.getTopBlockState(blockPos).getBlock() == Blocks.GRASS_BLOCK;
+        Biome biome = this.world.getBiome(blockPos);
+        if (biome.isValidSpawnBiome()) {
+            return true;
+        } else {
+            return !biome.getSurfaceBuilderConfig().getTopMaterial().is(BlockTags.VALID_SPAWN)
+                ? false
+                : this.world.getTopBlockState(blockPos).is(BlockTags.VALID_SPAWN);
+        }
     }
 
     @Override

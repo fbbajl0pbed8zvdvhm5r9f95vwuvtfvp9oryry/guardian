@@ -11,6 +11,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -512,11 +513,10 @@ public class FortressPieces {
             this.fillWithOutline(worldAccess, structureBox, 5, 5, 5, 7, 5, 7, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(worldAccess, structureBox, 6, 1, 6, 6, 4, 6, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             this.setBlockState(worldAccess, Blocks.NETHER_BRICKS.defaultState(), 6, 0, 6, structureBox);
-            BlockState blockState3 = Blocks.LAVA.defaultState();
-            this.setBlockState(worldAccess, blockState3, 6, 5, 6, structureBox);
+            this.setBlockState(worldAccess, Blocks.LAVA.defaultState(), 6, 5, 6, structureBox);
             BlockPos blockPos = new BlockPos(this.transformX(6, 6), this.transformY(5), this.transformZ(6, 6));
             if (structureBox.contains(blockPos)) {
-                worldAccess.tickBlock(blockPos, blockState3);
+                worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, 0);
             }
 
             return true;

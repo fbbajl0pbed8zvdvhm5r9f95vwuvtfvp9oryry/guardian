@@ -2,10 +2,10 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.BlockView;
 
 public class AttackGoal extends Goal {
-    private final World world;
+    private final BlockView world;
     private final MobEntity mob;
     private LivingEntity target;
     private int cooldown;

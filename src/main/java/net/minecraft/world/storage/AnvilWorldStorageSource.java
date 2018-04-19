@@ -23,13 +23,16 @@ import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.biome.source.BiomeSourceType;
 import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.biome.source.OverworldBiomeSource;
+import net.minecraft.world.biome.source.settings.FixedBiomeSourceSettings;
+import net.minecraft.world.biome.source.settings.LayeredBiomeSourceSettings;
 import net.minecraft.world.chunk.storage.RegionChunkConverter;
 import net.minecraft.world.chunk.storage.RegionFile;
 import net.minecraft.world.chunk.storage.RegionIo;
 import net.minecraft.world.gen.WorldGeneratorType;
-import net.minecraft.world.gen.chunk.settings.OverworldGeneratorSettings;
+import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.storage.exception.WorldStorageException;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
@@ -128,17 +131,29 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         int i = list.size() + list2.size() + list3.size();
         LOGGER.info("Total conversion count is {}", i);
         WorldData worldData = this.getData(string);
+        BiomeSourceType<FixedBiomeSourceSettings, FixedBiomeSource> biomeSourceType = BiomeSourceType.FIXED;
+        BiomeSourceType<LayeredBiomeSourceSettings, OverworldBiomeSource> biomeSourceType2 = BiomeSourceType.VANILLA_LAYERED;
         BiomeSource biomeSource;
         if (worldData != null && worldData.getGeneratorType() == WorldGeneratorType.FLAT) {
-            biomeSource = new FixedBiomeSource(Biomes.PLAINS);
+            biomeSource = biomeSourceType.create(biomeSourceType.createSettings().setBiome(Biomes.PLAINS));
         } else {
-            OverworldGeneratorSettings overworldGeneratorSettings = new OverworldGeneratorSettings();
-            biomeSource = new OverworldBiomeSource(worldData, overworldGeneratorSettings);
+            biomeSource = biomeSourceType2.create(
+                biomeSourceType2.createSettings().setWorldData(worldData).setGeneratorOptions(ChunkGeneratorType.SURFACE.createSettings())
+            );
         }
 
         this.convertRegionsToAnvil(new File(file, "region"), list, biomeSource, 0, i, progressListener);
-        this.convertRegionsToAnvil(new File(file2, "region"), list2, new FixedBiomeSource(Biomes.HELL), list.size(), i, progressListener);
-        this.convertRegionsToAnvil(new File(file3, "region"), list3, new FixedBiomeSource(Biomes.SKY), list.size() + list2.size(), i, progressListener);
+        this.convertRegionsToAnvil(
+            new File(file2, "region"), list2, biomeSourceType.create(biomeSourceType.createSettings().setBiome(Biomes.HELL)), list.size(), i, progressListener
+        );
+        this.convertRegionsToAnvil(
+            new File(file3, "region"),
+            list3,
+            biomeSourceType.create(biomeSourceType.createSettings().setBiome(Biomes.SKY)),
+            list.size() + list2.size(),
+            i,
+            progressListener
+        );
         worldData.setVersion(19133);
         if (worldData.getGeneratorType() == WorldGeneratorType.DEFAULT_1_1) {
             worldData.setGeneratorType(WorldGeneratorType.DEFAULT);

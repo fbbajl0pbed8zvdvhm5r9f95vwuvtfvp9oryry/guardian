@@ -12,6 +12,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
@@ -29,7 +30,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FeatureConfiguratio
         super(bl);
     }
 
-    void makeBranches(WorldAccess worldAccess, BlockPos blockPos, Random random, int i, int j, List<LargeOakTreeFeature.BranchPos> list) {
+    void makeBranches(BlockView blockView, BlockPos blockPos, Random random, int i, int j, List<LargeOakTreeFeature.BranchPos> list) {
         int k = (int)(1.382 + Math.pow(1.0 * i / 13.0, 2.0));
         if (k < 1) {
             k = 1;
@@ -49,13 +50,13 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FeatureConfiguratio
                     double h = d * Math.cos(e) + 0.5;
                     BlockPos blockPos2 = blockPos.add(g, m - 1, h);
                     BlockPos blockPos3 = blockPos2.up(5);
-                    if (this.tryBranch(worldAccess, blockPos2, blockPos3) == -1) {
+                    if (this.tryBranch(blockView, blockPos2, blockPos3) == -1) {
                         int o = blockPos.getX() - blockPos2.getX();
                         int p = blockPos.getZ() - blockPos2.getZ();
                         double q = blockPos2.getY() - Math.sqrt(o * o + p * p) * 0.381;
                         int r = q > l ? l : (int)q;
                         BlockPos blockPos4 = new BlockPos(blockPos.getX(), r, blockPos.getZ());
-                        if (this.tryBranch(worldAccess, blockPos4, blockPos2) == -1) {
+                        if (this.tryBranch(blockView, blockPos4, blockPos2) == -1) {
                             list.add(new LargeOakTreeFeature.BranchPos(blockPos2, blockPos4.getY()));
                         }
                     }
@@ -179,7 +180,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FeatureConfiguratio
         }
     }
 
-    int tryBranch(WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2) {
+    int tryBranch(BlockView blockView, BlockPos blockPos, BlockPos blockPos2) {
         BlockPos blockPos3 = blockPos2.add(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
         int i = this.max(blockPos3);
         float f = (float)blockPos3.getX() / i;
@@ -191,7 +192,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FeatureConfiguratio
 
         for (int j = 0; j <= i; j++) {
             BlockPos blockPos4 = blockPos.add(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
-            if (!this.canReplace(worldAccess.getBlockState(blockPos4).getBlock())) {
+            if (!this.canReplace(blockView.getBlockState(blockPos4).getBlock())) {
                 return j;
             }
         }

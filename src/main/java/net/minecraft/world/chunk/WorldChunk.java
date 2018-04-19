@@ -21,6 +21,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.BlockableEventLoop;
@@ -41,6 +42,9 @@ import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.DebugChunkGenerator;
 import net.minecraft.world.gen.structure.StructureStart;
+import net.minecraft.world.tick.EmptyTickList;
+import net.minecraft.world.tick.ProtoTickList;
+import net.minecraft.world.tick.TickList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -62,8 +66,9 @@ public class WorldChunk implements ChunkAccess {
     private final TypeInstanceMultiMap<Entity>[] entities;
     private final Map<String, StructureStart> structureStarts = Maps.newHashMap();
     private final Map<String, LongSet> structureReferences = Maps.newHashMap();
-    private final ShortList[] toBeTicked = new ShortList[16];
     private final ShortList[] postProcessing = new ShortList[16];
+    private final TickList<Block> blockTicks;
+    private final TickList<Fluid> fluidTicks;
     private boolean hasTicked;
     private boolean lastSaveHadEntities;
     private long lastSaveTime;
@@ -78,10 +83,10 @@ public class WorldChunk implements ChunkAccess {
 
     @Environment(EnvType.CLIENT)
     public WorldChunk(World world, int i, int j, Biome[] biomes) {
-        this(world, i, j, biomes, UpgradeData.EMPTY);
+        this(world, i, j, biomes, UpgradeData.EMPTY, EmptyTickList.getInstance(), EmptyTickList.getInstance());
     }
 
-    public WorldChunk(World world, int i, int j, Biome[] biomes, UpgradeData upgradeData) {
+    public WorldChunk(World world, int i, int j, Biome[] biomes, UpgradeData upgradeData, TickList<Block> tickList, TickList<Fluid> tickList2) {
         this.entities = new TypeInstanceMultiMap[16];
         this.world = world;
         this.chunkX = i;
@@ -95,10 +100,12 @@ public class WorldChunk implements ChunkAccess {
         }
 
         this.biomes = biomes;
+        this.blockTicks = tickList;
+        this.fluidTicks = tickList2;
     }
 
     public WorldChunk(World world, ProtoChunk protoChunk, int i, int j) {
-        this(world, i, j, protoChunk.getBiomes(), protoChunk.getUpgradeData());
+        this(world, i, j, protoChunk.getBiomes(), protoChunk.getUpgradeData(), protoChunk.getBlockTicks(), protoChunk.getFluidTicks());
 
         for (int k = 0; k < this.sections.length; k++) {
             this.sections[k] = protoChunk.getSections()[k];
@@ -116,10 +123,6 @@ public class WorldChunk implements ChunkAccess {
 
         for (int l = 0; l < protoChunk.getPostProcessing().length; l++) {
             this.postProcessing[l] = protoChunk.getPostProcessing()[l];
-        }
-
-        for (int m = 0; m < protoChunk.getToBeTicked().length; m++) {
-            this.toBeTicked[m] = protoChunk.getToBeTicked()[m];
         }
 
         this.setStructureStarts(protoChunk.getStructureStarts());
@@ -915,6 +918,16 @@ public class WorldChunk implements ChunkAccess {
     }
 
     @Override
+    public TickList<Block> getBlockTicks() {
+        return this.blockTicks;
+    }
+
+    @Override
+    public TickList<Fluid> getFluidTicks() {
+        return this.fluidTicks;
+    }
+
+    @Override
     public void setDirty(boolean bl) {
         this.dirty = bl;
     }
@@ -1003,25 +1016,21 @@ public class WorldChunk implements ChunkAccess {
                 }
             }
 
-            for (int j = 0; j < this.toBeTicked.length; j++) {
-                if (this.toBeTicked[j] != null) {
-                    for (Short short_2 : this.toBeTicked[j]) {
-                        BlockPos blockPos2 = ProtoChunk.unpackBlockPos(short_2, j, chunkPos);
-                        BlockState blockState3 = this.world.getBlockState(blockPos2);
-                        this.world.tickBlock(blockPos2, blockState3);
-                    }
+            if (this.blockTicks instanceof ProtoTickList) {
+                ((ProtoTickList)this.blockTicks).copyInto(this.world.getBlockTicks(), blockPos -> this.world.getBlockState(blockPos).getBlock());
+            }
 
-                    this.toBeTicked[j].clear();
-                }
+            if (this.fluidTicks instanceof ProtoTickList) {
+                ((ProtoTickList)this.fluidTicks).copyInto(this.world.getFluidTicks(), blockPos -> this.world.getFluidState(blockPos).getFluid());
             }
 
             for (Entry<BlockPos, NbtCompound> entry : this.pendingBlockEntities.entrySet()) {
-                BlockPos blockPos3 = entry.getKey();
+                BlockPos blockPos2 = entry.getKey();
                 NbtCompound nbtCompound = entry.getValue();
-                if (this.getBlockEntity(blockPos3) == null) {
+                if (this.getBlockEntity(blockPos2) == null) {
                     BlockEntity blockEntity;
                     if ("DUMMY".equals(nbtCompound.getString("id"))) {
-                        Block block = this.getBlockState(blockPos3).getBlock();
+                        Block block = this.getBlockState(blockPos2).getBlock();
                         if (!(block instanceof BlockEntityProvider)) {
                             System.out.println();
                         }
@@ -1032,10 +1041,10 @@ public class WorldChunk implements ChunkAccess {
                     }
 
                     if (blockEntity == null) {
-                        throw new RuntimeException(String.format("Tried to load a block entity at a wrong location. %s", blockPos3));
+                        throw new RuntimeException(String.format("Tried to load a block entity at a wrong location. %s", blockPos2));
                     }
 
-                    this.setBlockEntity(blockPos3, blockEntity);
+                    this.setBlockEntity(blockPos2, blockEntity);
                 }
             }
 
@@ -1052,16 +1061,8 @@ public class WorldChunk implements ChunkAccess {
         return this.postProcessing;
     }
 
-    public ShortList[] getToBeTicked() {
-        return this.toBeTicked;
-    }
-
     public void markForPostProcessing(short s, int i) {
-        this.getOrAddShortList(this.postProcessing, i).add(s);
-    }
-
-    public void markToBeTicked(short s, int i) {
-        this.getOrAddShortList(this.toBeTicked, i).add(s);
+        ProtoChunk.getOrAddShortList(this.postProcessing, i).add(s);
     }
 
     @Override

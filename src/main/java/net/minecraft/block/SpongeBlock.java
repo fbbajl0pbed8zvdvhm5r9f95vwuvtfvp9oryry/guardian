@@ -9,6 +9,7 @@ import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class SpongeBlock extends Block {
     protected SpongeBlock(Block.Properties properties) {
@@ -35,7 +36,7 @@ public class SpongeBlock extends Block {
         }
     }
 
-    private boolean removeWater(World world, BlockPos blockPos) {
+    private boolean removeWater(WorldAccess worldAccess, BlockPos blockPos) {
         Queue<Pair<BlockPos, Integer>> queue = Lists.newLinkedList();
         queue.add(new Pair<>(blockPos, 0));
         int i = 0;
@@ -47,14 +48,21 @@ public class SpongeBlock extends Block {
 
             for (Direction direction : Direction.values()) {
                 BlockPos blockPos3 = blockPos2.offset(direction);
-                BlockState blockState = world.getBlockState(blockPos3);
+                BlockState blockState = worldAccess.getBlockState(blockPos3);
                 FluidState fluidState = blockState.getFluidState();
-                if (!fluidState.isEmpty()
-                    && blockState.getBlock() instanceof Bucketable
-                    && ((Bucketable)blockState.getBlock()).takeLiquid(world, blockPos3, blockState) != Fluids.LAVA) {
-                    i++;
-                    if (j < 6) {
-                        queue.add(new Pair<>(blockPos3, j + 1));
+                if (fluidState.getFluid() == Fluids.EMPTY) {
+                    if (blockState.getBlock() instanceof Bucketable
+                        && ((Bucketable)blockState.getBlock()).takeLiquid(worldAccess, blockPos3, blockState) != Fluids.LAVA) {
+                        i++;
+                        if (j < 6) {
+                            queue.add(new Pair<>(blockPos3, j + 1));
+                        }
+                    } else if (blockState.getBlock() instanceof LiquidBlock) {
+                        worldAccess.setBlockState(blockPos3, Blocks.AIR.defaultState(), 3);
+                        i++;
+                        if (j < 6) {
+                            queue.add(new Pair<>(blockPos3, j + 1));
+                        }
                     }
                 }
             }

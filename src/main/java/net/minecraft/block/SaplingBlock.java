@@ -10,6 +10,7 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class SaplingBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
@@ -35,16 +36,16 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         }
     }
 
-    public void tryGrow(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void tryGrow(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Random random) {
         if (blockState.get(STAGE) == 0) {
-            world.setBlockState(blockPos, blockState.next(STAGE), 4);
+            worldAccess.setBlockState(blockPos, blockState.next(STAGE), 4);
         } else {
-            this.treeGenerator.grow(world, blockPos, blockState, random);
+            this.treeGenerator.grow(worldAccess, blockPos, blockState, random);
         }
     }
 
     @Override
-    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
         return true;
     }
 

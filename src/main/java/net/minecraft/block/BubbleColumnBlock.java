@@ -12,11 +12,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -36,7 +37,40 @@ public class BubbleColumnBlock extends Block {
 
     @Override
     public void onEntityCollision(BlockState blockState, World world, BlockPos blockPos, Entity entity) {
-        entity.onBubbleColumnCollision(blockState.get(DRAG));
+        BlockState blockState2 = world.getBlockState(blockPos.up());
+        if (blockState2.isAir()) {
+            entity.onBubbleColumnSurfaceCollision(blockState.get(DRAG));
+            if (!world.isClient) {
+                ServerWorld serverWorld = (ServerWorld)world;
+
+                for (int i = 0; i < 2; i++) {
+                    serverWorld.addParticle(
+                        ParticleTypes.SPLASH,
+                        blockPos.getX() + world.random.nextFloat(),
+                        blockPos.getY() + 1,
+                        blockPos.getZ() + world.random.nextFloat(),
+                        1,
+                        0.0,
+                        0.0,
+                        0.0,
+                        1.0
+                    );
+                    serverWorld.addParticle(
+                        ParticleTypes.BUBBLE,
+                        blockPos.getX() + world.random.nextFloat(),
+                        blockPos.getY() + 1,
+                        blockPos.getZ() + world.random.nextFloat(),
+                        1,
+                        0.0,
+                        0.01,
+                        0.0,
+                        0.2
+                    );
+                }
+            }
+        } else {
+            entity.onBubbleColumnCollision(blockState.get(DRAG));
+        }
     }
 
     @Override
@@ -55,30 +89,28 @@ public class BubbleColumnBlock extends Block {
         return Fluids.EMPTY.createState(8, false, true);
     }
 
-    public static boolean growColumn(World world, BlockPos blockPos) {
+    public static boolean growColumn(WorldAccess worldAccess, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        BlockState blockState = world.getBlockState(blockPos2);
-        BlockPos blockPos3 = blockPos2.up();
-        BlockState blockState2 = world.getBlockState(blockPos3);
-        if (blockState.getBlock() == Blocks.WATER && blockState2.getBlock() == Blocks.WATER && m_9045334(world, blockPos2)) {
-            world.setBlockState(blockPos2, Blocks.BUBBLE_COLUMN.defaultState().set(DRAG, getDrag(world, blockPos)), 2);
+        BlockState blockState = worldAccess.getBlockState(blockPos2);
+        if (blockState.getBlock() == Blocks.WATER && m_9045334(worldAccess, blockPos2)) {
+            worldAccess.setBlockState(blockPos2, Blocks.BUBBLE_COLUMN.defaultState().set(DRAG, getDrag(worldAccess, blockPos)), 2);
             return true;
         } else {
             return false;
         }
     }
 
-    private static boolean getDrag(World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos).getBlock();
+    private static boolean getDrag(BlockView blockView, BlockPos blockPos) {
+        Block block = blockView.getBlockState(blockPos).getBlock();
         if (block == Blocks.SOUL_SAND) {
             return false;
         } else {
-            return block == Blocks.BUBBLE_COLUMN ? world.getBlockState(blockPos).get(DRAG) : true;
+            return block == Blocks.BUBBLE_COLUMN ? blockView.getBlockState(blockPos).get(DRAG) : true;
         }
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 5;
     }
 
@@ -130,9 +162,10 @@ public class BubbleColumnBlock extends Block {
 
         Block block = worldAccess.getBlockState(blockPos.up()).getBlock();
         if (block != Blocks.BUBBLE_COLUMN) {
-            worldAccess.scheduleTick(blockPos, this, this.getTickRate(worldAccess));
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(worldAccess));
         }
 
+        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
@@ -143,7 +176,7 @@ public class BubbleColumnBlock extends Block {
         return (block == Blocks.BUBBLE_COLUMN || block == Blocks.MAGMA || block == Blocks.SOUL_SAND) && m_9045334(worldView, blockPos);
     }
 
-    private static boolean m_9045334(WorldView worldView, BlockPos blockPos) {
+    private static boolean m_9045334(BlockView blockView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.north();
         BlockPos blockPos3 = blockPos.south();
         BlockPos blockPos4 = blockPos.west();
@@ -152,11 +185,11 @@ public class BubbleColumnBlock extends Block {
         boolean bl = false;
 
         for (BlockPos blockPos6 : blockPoss) {
-            if (worldView.getBlockState(blockPos6).isAir()) {
+            if (blockView.getBlockState(blockPos6).isAir()) {
                 return false;
             }
 
-            if (worldView.getBlockState(blockPos6).getBlock() == Blocks.WATER) {
+            if (blockView.getBlockState(blockPos6).getBlock() == Blocks.WATER) {
                 bl = true;
             }
         }
@@ -165,7 +198,7 @@ public class BubbleColumnBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return true;
     }
 
@@ -185,7 +218,7 @@ public class BubbleColumnBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 

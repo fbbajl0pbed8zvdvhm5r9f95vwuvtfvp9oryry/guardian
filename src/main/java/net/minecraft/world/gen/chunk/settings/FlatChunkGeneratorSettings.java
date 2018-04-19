@@ -3,6 +3,7 @@ package net.minecraft.world.gen.chunk.settings;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.gson.JsonElement;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -18,6 +19,7 @@ import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.FlatWorldLayer;
 import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.LakeConfiguration;
@@ -231,13 +233,19 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         return list;
     }
 
+    public static FlatChunkGeneratorSettings m_2507691(JsonElement jsonElement) {
+        return of(
+            jsonElement.getAsJsonObject().has("flat_world_options") ? jsonElement.getAsJsonObject().getAsJsonPrimitive("flat_world_options").getAsString() : ""
+        );
+    }
+
     public static FlatChunkGeneratorSettings of(String string) {
         Iterator<String> iterator = Splitter.on(';').split(string).iterator();
         if (!iterator.hasNext()) {
             return ofDefault();
         }
 
-        FlatChunkGeneratorSettings flatChunkGeneratorSettings = new FlatChunkGeneratorSettings();
+        FlatChunkGeneratorSettings flatChunkGeneratorSettings = ChunkGeneratorType.FLAT.createSettings();
         List<FlatWorldLayer> list = getLayers(iterator.next());
         if (list.isEmpty()) {
             return ofDefault();
@@ -320,7 +328,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     }
 
     public static FlatChunkGeneratorSettings ofDefault() {
-        FlatChunkGeneratorSettings flatChunkGeneratorSettings = new FlatChunkGeneratorSettings();
+        FlatChunkGeneratorSettings flatChunkGeneratorSettings = ChunkGeneratorType.FLAT.createSettings();
         flatChunkGeneratorSettings.setBiome(Biome.getId(Biomes.PLAINS));
         flatChunkGeneratorSettings.getLayers().add(new FlatWorldLayer(1, Blocks.BEDROCK));
         flatChunkGeneratorSettings.getLayers().add(new FlatWorldLayer(2, Blocks.DIRT));

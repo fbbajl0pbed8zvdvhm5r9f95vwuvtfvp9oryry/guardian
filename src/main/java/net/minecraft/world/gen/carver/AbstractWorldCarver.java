@@ -11,6 +11,7 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.Configuration;
 
 public abstract class AbstractWorldCarver<C extends Configuration> implements WorldCarver<C> {
@@ -72,13 +73,13 @@ public abstract class AbstractWorldCarver<C extends Configuration> implements Wo
         return this.canReplace(blockState) || (block == Blocks.SAND || block == Blocks.GRAVEL) && blockState2.getFluidState().getFluid() != Fluids.EMPTY;
     }
 
-    protected boolean hasLiquid(WorldAccess worldAccess, int i, int j, int k, int l, int m, int n, int o, int p) {
+    protected boolean hasLiquid(WorldView worldView, int i, int j, int k, int l, int m, int n, int o, int p) {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int q = k; q < l; q++) {
             for (int r = o; r < p; r++) {
                 for (int s = m - 1; s <= n + 1; s++) {
-                    if (this.liquids.contains(worldAccess.getFluidState(mutable.set(q + i * 16, s, r + j * 16)).getFluid())) {
+                    if (this.liquids.contains(worldView.getFluidState(mutable.set(q + i * 16, s, r + j * 16)).getFluid())) {
                         return true;
                     }
 

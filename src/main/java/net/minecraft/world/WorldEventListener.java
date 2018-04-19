@@ -10,7 +10,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 
 public interface WorldEventListener {
-    void notifyBlockChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i);
+    void notifyBlockChanged(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i);
 
     void notifyLightChanged(BlockPos blockPos);
 

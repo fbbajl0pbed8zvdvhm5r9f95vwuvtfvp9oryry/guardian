@@ -28,20 +28,23 @@ import net.minecraft.world.gen.feature.decorator.NoiseDecoratorConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class SunflowerPlainsBiome extends Biome {
     protected SunflowerPlainsBiome() {
-        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
-        this.biomeCategory = Biome.BiomeCategory.PLAINS;
-        this.name = "Sunflower Plains";
-        this.depth = 0.125F;
-        this.scale = 0.05F;
-        this.temperature = 0.8F;
-        this.downfall = 0.4F;
-        this.parent = "plains";
-        this.waterColor = 4159204;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, GRASS_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.RAIN)
+                .setBiomeCategory(Biome.BiomeCategory.PLAINS)
+                .setDepth(0.125F)
+                .setScale(0.05F)
+                .setTemperature(0.8F)
+                .setDownfall(0.4F)
+                .setWaterColor(4159204)
+                .setWaterFogColor(329011)
+                .setParent("plains")
+        );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

@@ -58,7 +58,7 @@ public enum DragonRespawnStage {
                             new BlockPos(instance.getCenterX() - 10, instance.getHeight() - 10, instance.getCenterZ() - 10),
                             new BlockPos(instance.getCenterX() + 10, instance.getHeight() + 10, instance.getCenterZ() + 10)
                         )) {
-                            serverWorld.refreshFluidState(mutable);
+                            serverWorld.removeBlock(mutable);
                         }
 
                         serverWorld.explode(null, instance.getCenterX() + 0.5F, instance.getHeight(), instance.getCenterZ() + 0.5F, 5.0F, true);

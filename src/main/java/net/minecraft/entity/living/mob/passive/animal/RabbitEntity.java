@@ -49,6 +49,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.DesertBiome;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -570,11 +571,11 @@ public class RabbitEntity extends AnimalEntity {
         }
 
         @Override
-        protected boolean isValidTarget(World world, BlockPos blockPos) {
-            Block block = world.getBlockState(blockPos).getBlock();
+        protected boolean isValidTarget(WorldView worldView, BlockPos blockPos) {
+            Block block = worldView.getBlockState(blockPos).getBlock();
             if (block == Blocks.FARMLAND && this.hungry && !this.hasTarget) {
                 blockPos = blockPos.up();
-                BlockState blockState = world.getBlockState(blockPos);
+                BlockState blockState = worldView.getBlockState(blockPos);
                 block = blockState.getBlock();
                 if (block instanceof CarrotsBlock && ((CarrotsBlock)block).isMaxAge(blockState)) {
                     this.hasTarget = true;

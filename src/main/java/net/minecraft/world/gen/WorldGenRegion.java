@@ -14,6 +14,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundCategory;
@@ -36,6 +37,8 @@ import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.saveddata.SavedData;
 import net.minecraft.world.storage.WorldStorage;
+import net.minecraft.world.tick.DelegatedTickList;
+import net.minecraft.world.tick.TickList;
 
 public class WorldGenRegion implements WorldAccess {
     private final ChunkAccess[] cache;
@@ -50,6 +53,8 @@ public class WorldGenRegion implements WorldAccess {
     private final Random random;
     private final Dimension dimension;
     private final ChunkGeneratorSettings generatorSettings;
+    private final TickList<Block> blockTicks = new DelegatedTickList<>(blockPos -> this.getChunk(blockPos).getBlockTicks());
+    private final TickList<Fluid> fluidTicks = new DelegatedTickList<>(blockPos -> this.getChunk(blockPos).getFluidTicks());
 
     public WorldGenRegion(ChunkAccess[] chunkAccesss, int i, int j, int k, int l, World world) {
         this.cache = chunkAccesss;
@@ -235,6 +240,11 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
+    public boolean removeBlock(BlockPos blockPos) {
+        return this.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
+    }
+
+    @Override
     public void setLight(LightType lightType, BlockPos blockPos, int i) {
         this.getChunk(blockPos).setLight(lightType, this.dimension.hasSkyLight(), blockPos, i);
     }
@@ -335,18 +345,13 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos blockPos, Block block) {
-        throw new RuntimeException("Not yet implemented");
+    public TickList<Block> getBlockTicks() {
+        return this.blockTicks;
     }
 
     @Override
-    public void tickBlock(BlockPos blockPos, BlockState blockState) {
-        this.getChunk(blockPos).markToBeTicked(blockPos);
-    }
-
-    @Override
-    public void scheduleTick(BlockPos blockPos, Block block, int i) {
-        this.getChunk(blockPos).markToBeTicked(blockPos);
+    public TickList<Fluid> getFluidTicks() {
+        return this.fluidTicks;
     }
 
     @Override

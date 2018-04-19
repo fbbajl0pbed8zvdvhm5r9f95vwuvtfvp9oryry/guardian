@@ -23,7 +23,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class TurtleEggBlock extends Block {
     private static final VoxelShape ONE_SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 0.4375, 0.75);
@@ -81,7 +80,7 @@ public class TurtleEggBlock extends Block {
                 world.setBlockState(blockPos, blockState.set(HATCH, i + 1), 2);
             } else {
                 world.playSound(null, blockPos, SoundEvents.ENTITY_TURTLE_EGG_HATCH, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
-                world.refreshFluidState(blockPos);
+                world.removeBlock(blockPos);
                 if (!world.isClient) {
                     for (int j = 0; j < blockState.get(EGGS); j++) {
                         world.doEvent(2001, blockPos, Block.serialize(blockState));
@@ -96,8 +95,8 @@ public class TurtleEggBlock extends Block {
         }
     }
 
-    private boolean canSurvive(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos.down()).getBlock() == Blocks.SAND;
+    private boolean canSurvive(BlockView blockView, BlockPos blockPos) {
+        return blockView.getBlockState(blockPos.down()).getBlock() == Blocks.SAND;
     }
 
     @Override
@@ -174,7 +173,7 @@ public class TurtleEggBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 

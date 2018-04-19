@@ -35,7 +35,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class ShulkerBoxBlock extends BlockWithBlockEntity {
     public static final EnumProperty<Direction> FACING = FacingBlock.FACING;
@@ -48,7 +47,7 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new ShulkerBoxBlockEntity(this.color);
     }
 
@@ -179,8 +178,8 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
-        super.addHoverText(itemStack, world, list, tooltipFlag);
+    public void addHoverText(ItemStack itemStack, @Nullable BlockView blockView, List<Text> list, TooltipFlag tooltipFlag) {
+        super.addHoverText(itemStack, blockView, list, tooltipFlag);
         NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag");
         if (nbtCompound != null) {
             if (nbtCompound.contains("LootTable", 8)) {
@@ -243,9 +242,9 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        ItemStack itemStack = super.getPickItem(world, blockPos, blockState);
-        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)world.getBlockEntity(blockPos);
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        ItemStack itemStack = super.getPickItem(blockView, blockPos, blockState);
+        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockView.getBlockEntity(blockPos);
         NbtCompound nbtCompound = shulkerBoxBlockEntity.saveNbt(new NbtCompound());
         if (!nbtCompound.isEmpty()) {
             itemStack.addToNbt("BlockEntityTag", nbtCompound);
@@ -326,9 +325,9 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         Direction direction2 = blockState.get(FACING);
-        ShulkerBoxBlockEntity.AnimationStage animationStage = ((ShulkerBoxBlockEntity)worldView.getBlockEntity(blockPos)).getAnimationStage();
+        ShulkerBoxBlockEntity.AnimationStage animationStage = ((ShulkerBoxBlockEntity)blockView.getBlockEntity(blockPos)).getAnimationStage();
         return animationStage != ShulkerBoxBlockEntity.AnimationStage.CLOSED
                 && (animationStage != ShulkerBoxBlockEntity.AnimationStage.OPENED || direction2 != direction.getOpposite() && direction2 != direction)
             ? FaceShape.UNDEFINED

@@ -14,13 +14,18 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
-public class WaterFluid implements Fluid {
+public class WaterFluid extends FlowingFluid {
+    private static final Identifier KEY = new Identifier("minecraft:water");
+
     @Override
     public FluidState createState(int i, boolean bl, boolean bl2) {
         return new FluidState(this, i, bl, bl2);
@@ -38,8 +43,8 @@ public class WaterFluid implements Fluid {
     }
 
     @Override
-    public int m_1230881(WorldAccess worldAccess) {
-        return 4;
+    protected boolean canConvertToSource() {
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -102,23 +107,38 @@ public class WaterFluid implements Fluid {
     }
 
     @Override
+    protected void beforeBreakBlock(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+        blockState.dropItems(worldAccess.getWorld(), blockPos, 0);
+    }
+
+    @Override
+    public int getSlopeFindDistance(WorldView worldView) {
+        return 4;
+    }
+
+    @Override
     public BlockState getLegacyBlockState(FluidState fluidState) {
         return Blocks.WATER.defaultState().set(LiquidBlock.LEVEL, LiquidBlock.getLiquidState(fluidState));
     }
 
     @Override
-    public int m_1917200(WorldAccess worldAccess) {
+    public int getLevelDrop(WorldView worldView) {
         return 1;
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
-        return 5;
+    public boolean canBeReplaced(Fluid fluid, Direction direction) {
+        return direction == Direction.DOWN;
     }
 
     @Override
-    public boolean canBeReplaced(Fluid fluid) {
-        return false;
+    public Identifier getKey() {
+        return KEY;
+    }
+
+    @Override
+    public int getTickRate(WorldView worldView) {
+        return 5;
     }
 }
 

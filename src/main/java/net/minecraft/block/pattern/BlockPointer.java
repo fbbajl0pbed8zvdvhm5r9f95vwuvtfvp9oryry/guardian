@@ -5,18 +5,18 @@ import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class BlockPointer {
-    private final World world;
+    private final WorldView world;
     private final BlockPos pos;
     private final boolean loadChunks;
     private BlockState state;
     private BlockEntity blockEntity;
     private boolean hasBlockEntity;
 
-    public BlockPointer(World world, BlockPos blockPos, boolean bl) {
-        this.world = world;
+    public BlockPointer(WorldView worldView, BlockPos blockPos, boolean bl) {
+        this.world = worldView;
         this.pos = blockPos;
         this.loadChunks = bl;
     }
@@ -39,7 +39,7 @@ public class BlockPointer {
         return this.blockEntity;
     }
 
-    public World getWorld() {
+    public WorldView getWorld() {
         return this.world;
     }
 

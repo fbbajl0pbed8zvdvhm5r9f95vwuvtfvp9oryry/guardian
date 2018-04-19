@@ -18,18 +18,23 @@ import net.minecraft.world.gen.feature.decorator.CountDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.CountRangeDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.structure.FortressConfiguration;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class HellBiome extends Biome {
     protected HellBiome() {
-        this.surfaceBuilder = NOPE_SURFACE_BUILDER;
-        this.precipitation = Biome.Precipitation.NONE;
-        this.name = "Hell";
-        this.depth = 0.1F;
-        this.scale = 0.2F;
-        this.temperature = 2.0F;
-        this.downfall = 0.0F;
-        this.waterColor = 4159204;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(NETHER_SURFACE_BUILDER, NETHER_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.NONE)
+                .setBiomeCategory(Biome.BiomeCategory.HELL)
+                .setDepth(0.1F)
+                .setScale(0.2F)
+                .setTemperature(2.0F)
+                .setDownfall(0.0F)
+                .setWaterColor(4159204)
+                .setWaterFogColor(329011)
+                .setParent(null)
+        );
         this.addStructure(Feature.FORTRESS, new FortressConfiguration());
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(NETHER_CAVE, new ProbabilityFeatureConfiguration(0.2F)));
         this.addFeature(

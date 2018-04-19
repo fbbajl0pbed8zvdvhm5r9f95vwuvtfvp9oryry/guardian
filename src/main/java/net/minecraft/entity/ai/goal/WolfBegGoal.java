@@ -5,12 +5,12 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class WolfBegGoal extends Goal {
     private final WolfEntity wolfEntity;
     private PlayerEntity playerEntity;
-    private final World world;
+    private final WorldView world;
     private final float begDistance;
     private int timer;
 

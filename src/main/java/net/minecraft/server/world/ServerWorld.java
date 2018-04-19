@@ -2,7 +2,6 @@ package net.minecraft.server.world;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import com.google.common.util.concurrent.ListenableFuture;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -10,8 +9,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
-import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -34,6 +31,9 @@ import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddGlobalEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
@@ -48,6 +48,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.scoreboard.ServerScoreboard;
 import net.minecraft.server.world.chunk.ServerChunkCache;
+import net.minecraft.server.world.tick.ScheduledTick;
+import net.minecraft.server.world.tick.ServerTickList;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
@@ -57,7 +59,6 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
@@ -65,6 +66,7 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
@@ -80,7 +82,6 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.BonusChestFeature;
-import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.saveddata.SavedDataDirtyMarker;
 import net.minecraft.world.storage.SavedDataStorage;
@@ -96,20 +97,23 @@ public class ServerWorld extends World implements BlockableEventLoop {
     private final MinecraftServer server;
     private final EntityMap entityMap;
     private final ChunkMap chunkMap;
-    private final Set<ScheduledTick> scheduledTicks = Sets.newHashSet();
-    private final TreeSet<ScheduledTick> scheduledTicksInOrder = new TreeSet<>();
     private final Map<UUID, Entity> entitiesByUuid = Maps.newHashMap();
     public boolean savingDisabled;
     private boolean allPlayersSleeping;
     private int idleTimeout;
     private final PortalForcer portalForcer;
     private final NaturalSpawner naturalSpawner = new NaturalSpawner();
+    private final ServerTickList<Block> blockTicks = new ServerTickList<>(
+        this, block -> block == null || block.defaultState().isAir(), Block.REGISTRY::getKey, Block.REGISTRY::get, this::tickBlock
+    );
+    private final ServerTickList<Fluid> fluidTicks = new ServerTickList<>(
+        this, fluid -> fluid == null || fluid == Fluids.LAVA, Fluids.REGISTRY::getKey, Fluids.REGISTRY::get, this::tickFluid
+    );
     protected final VillageSiege villageSiege = new VillageSiege(this);
     private final ServerWorld.BlockEventQueue[] blockEvents = new ServerWorld.BlockEventQueue[]{
         new ServerWorld.BlockEventQueue(), new ServerWorld.BlockEventQueue()
     };
     private int nextBlockEventQueueIndex;
-    private final List<ScheduledTick> scheduledTicksThisTick = Lists.newArrayList();
 
     public ServerWorld(MinecraftServer minecraftServer, WorldStorage worldStorage, WorldData worldData, int i, Profiler profiler) {
         super(worldStorage, worldData, DimensionType.byId(i).create(), profiler, false);
@@ -125,7 +129,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     @Override
-    public World load() {
+    public WorldAccess load() {
         this.savedDataStorage = new SavedDataStorage(this.storage);
         String string = SavedVillageData.getId(this.dimension);
         SavedVillageData savedVillageData = this.savedDataStorage.load(SavedVillageData::new, string);
@@ -195,7 +199,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         }
 
         this.profiler.swap("tickPending");
-        this.doScheduledTicks(false);
+        this.doScheduledTicks();
         this.profiler.swap("tickBlocks");
         this.tickChunks();
         this.profiler.swap("chunkMap");
@@ -433,50 +437,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     @Override
-    public boolean willTickThisTick(BlockPos blockPos, Block block) {
-        return this.scheduledTicksThisTick.contains(new ScheduledTick(blockPos, block));
-    }
-
-    @Override
-    public boolean hasScheduledTick(BlockPos blockPos, Block block) {
-        return this.scheduledTicks.contains(new ScheduledTick(blockPos, block));
-    }
-
-    @Override
-    public void tickBlock(BlockPos blockPos, BlockState blockState) {
-        this.scheduleTick(blockPos, blockState.getBlock(), 0, 0);
-    }
-
-    @Override
-    public void scheduleTick(BlockPos blockPos, Block block, int i) {
-        this.scheduleTick(blockPos, block, i, 0);
-    }
-
-    @Override
-    public void scheduleTick(BlockPos blockPos, Block block, int i, int j) {
-        if (!block.defaultState().isAir()) {
-            if (this.isChunkLoaded(blockPos)) {
-                this.addScheduledTick(blockPos, block, i, j);
-            }
-        }
-    }
-
-    @Override
-    public void loadScheduledTick(BlockPos blockPos, Block block, int i, int j) {
-        if (!block.defaultState().isAir()) {
-            this.addScheduledTick(blockPos, block, i, j);
-        }
-    }
-
-    private void addScheduledTick(BlockPos blockPos, Block block, int i, int j) {
-        ScheduledTick scheduledTick = new ScheduledTick(blockPos, block, i + this.data.getTime(), j);
-        if (!this.scheduledTicks.contains(scheduledTick)) {
-            this.scheduledTicks.add(scheduledTick);
-            this.scheduledTicksInOrder.add(scheduledTick);
-        }
-    }
-
-    @Override
     public void tickEntities() {
         if (this.players.isEmpty()) {
             if (this.idleTimeout++ >= 300) {
@@ -539,113 +499,25 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.idleTimeout = 0;
     }
 
-    @Override
-    public boolean doScheduledTicks(boolean bl) {
-        if (this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            return false;
+    public void doScheduledTicks() {
+        if (this.data.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+            this.blockTicks.tick();
+            this.fluidTicks.tick();
         }
-
-        int i = this.scheduledTicksInOrder.size();
-        if (i != this.scheduledTicks.size()) {
-            throw new IllegalStateException("TickNextTick list out of synch");
-        }
-
-        if (i > 65536) {
-            i = 65536;
-        }
-
-        this.profiler.push("cleaning");
-
-        for (int j = 0; j < i; j++) {
-            ScheduledTick scheduledTick = this.scheduledTicksInOrder.first();
-            if (!bl && scheduledTick.time > this.data.getTime()) {
-                break;
-            }
-
-            this.scheduledTicksInOrder.remove(scheduledTick);
-            this.scheduledTicks.remove(scheduledTick);
-            this.scheduledTicksThisTick.add(scheduledTick);
-        }
-
-        this.profiler.pop();
-        this.profiler.push("ticking");
-        Iterator<ScheduledTick> iterator = this.scheduledTicksThisTick.iterator();
-
-        while (iterator.hasNext()) {
-            ScheduledTick scheduledTick2 = iterator.next();
-            iterator.remove();
-            int k = 0;
-            if (this.isAreaLoaded(scheduledTick2.pos.add(0, 0, 0), scheduledTick2.pos.add(0, 0, 0))) {
-                BlockState blockState = this.getBlockState(scheduledTick2.pos);
-                if (!blockState.isAir() && blockState.getBlock() == scheduledTick2.getBlock()) {
-                    try {
-                        blockState.tick(this, scheduledTick2.pos, this.random);
-                    } catch (Throwable throwable) {
-                        CrashReport crashReport = CrashReport.of(throwable, "Exception while ticking a block");
-                        CrashReportCategory crashReportCategory = crashReport.addCategory("Block being ticked");
-                        CrashReportCategory.addBlockDetails(crashReportCategory, scheduledTick2.pos, blockState);
-                        throw new CrashException(crashReport);
-                    }
-                }
-            } else {
-                this.scheduleTick(scheduledTick2.pos, scheduledTick2.getBlock(), 0);
-            }
-        }
-
-        this.profiler.pop();
-        this.scheduledTicksThisTick.clear();
-        return !this.scheduledTicksInOrder.isEmpty();
     }
 
-    @Nullable
-    @Override
-    public List<ScheduledTick> getScheduledTicks(WorldChunk worldChunk, boolean bl) {
-        ChunkPos chunkPos = worldChunk.getPos();
-        int i = (chunkPos.x << 4) - 2;
-        int j = i + 16 + 2;
-        int k = (chunkPos.z << 4) - 2;
-        int l = k + 16 + 2;
-        return this.getScheduledTicks(new StructureBox(i, 0, k, j, 256, l), bl);
+    private void tickFluid(ScheduledTick<Fluid> scheduledTick) {
+        FluidState fluidState = this.getFluidState(scheduledTick.pos);
+        if (fluidState.getFluid() == scheduledTick.getType()) {
+            fluidState.tick(this, scheduledTick.pos);
+        }
     }
 
-    @Nullable
-    @Override
-    public List<ScheduledTick> getScheduledTicks(StructureBox structureBox, boolean bl) {
-        List<ScheduledTick> list = null;
-
-        for (int i = 0; i < 2; i++) {
-            Iterator<ScheduledTick> iterator;
-            if (i == 0) {
-                iterator = this.scheduledTicksInOrder.iterator();
-            } else {
-                iterator = this.scheduledTicksThisTick.iterator();
-            }
-
-            while (iterator.hasNext()) {
-                ScheduledTick scheduledTick = iterator.next();
-                BlockPos blockPos = scheduledTick.pos;
-                if (blockPos.getX() >= structureBox.minX
-                    && blockPos.getX() < structureBox.maxX
-                    && blockPos.getZ() >= structureBox.minZ
-                    && blockPos.getZ() < structureBox.maxZ) {
-                    if (bl) {
-                        if (i == 0) {
-                            this.scheduledTicks.remove(scheduledTick);
-                        }
-
-                        iterator.remove();
-                    }
-
-                    if (list == null) {
-                        list = Lists.newArrayList();
-                    }
-
-                    list.add(scheduledTick);
-                }
-            }
+    private void tickBlock(ScheduledTick<Block> scheduledTick) {
+        BlockState blockState = this.getBlockState(scheduledTick.pos);
+        if (blockState.getBlock() == scheduledTick.getType()) {
+            blockState.tick(this, scheduledTick.pos, this.random);
         }
-
-        return list;
     }
 
     @Override
@@ -721,7 +593,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     private void initSpawnPoint(WorldSettings worldSettings) {
         if (!this.dimension.hasSpawnPoint()) {
-            this.data.setSpawnPoint(BlockPos.ORIGIN.up(this.dimension.getMinSpawnY()));
+            this.data.setSpawnPoint(BlockPos.ORIGIN.up(this.chunkSource.getGenerator().getSpawnHeight()));
         } else if (this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             this.data.setSpawnPoint(BlockPos.ORIGIN.up());
         } else {
@@ -731,7 +603,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
             Random random = new Random(this.getSeed());
             BlockPos blockPos = biomeSource.findBiome(0, 0, 256, list, random);
             int i = 8;
-            int j = this.dimension.getMinSpawnY();
+            int j = this.chunkSource.getGenerator().getSpawnHeight();
             int k = 8;
             if (blockPos != null) {
                 i = blockPos.getX();
@@ -1011,6 +883,14 @@ public class ServerWorld extends World implements BlockableEventLoop {
             this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain));
             this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder));
         }
+    }
+
+    public ServerTickList<Block> getBlockTicks() {
+        return this.blockTicks;
+    }
+
+    public ServerTickList<Fluid> getFluidTicks() {
+        return this.fluidTicks;
     }
 
     @Nonnull

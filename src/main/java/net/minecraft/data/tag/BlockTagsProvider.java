@@ -224,20 +224,23 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.DARK_PRISMARINE_SLAB
             );
         this.getBuilder(BlockTags.CORALS).add(Blocks.TUBE_CORAL, Blocks.BRAIN_CORAL, Blocks.BUBBLE_CORAL, Blocks.FIRE_CORAL, Blocks.HORN_CORAL);
+        this.getBuilder(BlockTags.WALL_CORALS)
+            .add(Blocks.TUBE_CORAL_FAN, Blocks.BRAIN_CORAL_FAN, Blocks.BUBBLE_CORAL_FAN, Blocks.FIRE_CORAL_FAN, Blocks.HORN_CORAL_FAN);
         this.getBuilder(BlockTags.SAND).add(Blocks.SAND, Blocks.RED_SAND);
         this.getBuilder(BlockTags.RAILS).add(Blocks.RAIL, Blocks.POWERED_RAIL, Blocks.DETECTOR_RAIL, Blocks.ACTIVATOR_RAIL);
         this.getBuilder(BlockTags.f_0392384)
             .add(Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.BUBBLE_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK, Blocks.HORN_CORAL_BLOCK);
-        this.getBuilder(BlockTags.CORAL_BLOCKS)
+        this.getBuilder(BlockTags.f_9345819)
             .add(
                 Blocks.DEAD_TUBE_CORAL_BLOCK,
                 Blocks.DEAD_BRAIN_CORAL_BLOCK,
                 Blocks.DEAD_BUBBLE_CORAL_BLOCK,
                 Blocks.DEAD_FIRE_CORAL_BLOCK,
                 Blocks.DEAD_HORN_CORAL_BLOCK
-            )
-            .add(BlockTags.f_0392384);
+            );
+        this.getBuilder(BlockTags.CORAL_BLOCKS).add(BlockTags.f_9345819).add(BlockTags.f_0392384);
         this.getBuilder(BlockTags.ICE).add(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE);
+        this.getBuilder(BlockTags.VALID_SPAWN).add(Blocks.GRASS_BLOCK, Blocks.PODZOL);
     }
 
     @Override

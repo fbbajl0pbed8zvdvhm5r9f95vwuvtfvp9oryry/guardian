@@ -107,7 +107,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     public boolean m_3712793(WorldAccess worldAccess) {
         Biome biome = worldAccess.getBiome(new BlockPos(this.x, this.y, this.z));
         return biome != Biomes.RIVER && biome != Biomes.FROZEN_RIVER
-            ? this.random.nextInt(20) == 0 && this.isValidSpawnDepth() && super.m_3712793(worldAccess)
+            ? this.random.nextInt(40) == 0 && this.isValidSpawnDepth() && super.m_3712793(worldAccess)
             : this.random.nextInt(15) == 0 && super.m_3712793(worldAccess);
     }
 
@@ -168,11 +168,11 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
 
     @Override
     protected void addRandomEquipment(LocalDifficulty localDifficulty) {
-        if (this.random.nextFloat() > 0.76) {
-            int i = this.random.nextInt(24);
-            if (i < 15) {
+        if (this.random.nextFloat() > 0.9) {
+            int i = this.random.nextInt(16);
+            if (i < 10) {
                 this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.TRIDENT));
-            } else if (i >= 23) {
+            } else {
                 this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.FISHING_ROD));
             }
         }
@@ -362,9 +362,9 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         }
 
         @Override
-        protected boolean isValidTarget(World world, BlockPos blockPos) {
+        protected boolean isValidTarget(WorldView worldView, BlockPos blockPos) {
             BlockPos blockPos2 = blockPos.up();
-            return world.isAir(blockPos2) && world.isAir(blockPos2.up()) ? world.getBlockState(blockPos).isFullBlock() : false;
+            return worldView.isAir(blockPos2) && worldView.isAir(blockPos2.up()) ? worldView.getBlockState(blockPos).isFullBlock() : false;
         }
 
         @Override

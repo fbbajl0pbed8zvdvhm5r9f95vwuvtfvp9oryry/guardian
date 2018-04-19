@@ -47,6 +47,8 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class EndermanEntity extends MonsterEntity {
@@ -143,7 +145,7 @@ public class EndermanEntity extends MonsterEntity {
         super.writeCustomNbt(nbtCompound);
         BlockState blockState = this.getCarriedBlock();
         if (blockState != null) {
-            nbtCompound.put("carriedBlockState", NbtUtils.writeBlockState(new NbtCompound(), blockState));
+            nbtCompound.put("carriedBlockState", NbtUtils.writeBlockState(blockState));
         }
     }
 
@@ -428,7 +430,7 @@ public class EndermanEntity extends MonsterEntity {
             boolean bl = hitResult != null && hitResult.getPos().equals(blockPos);
             if (block.is(BlockTags.ENDERMAN_HOLDABLE) && bl) {
                 this.enderman.setCarriedBlock(blockState);
-                world.refreshFluidState(blockPos);
+                world.removeBlock(blockPos);
             }
         }
     }
@@ -452,22 +454,22 @@ public class EndermanEntity extends MonsterEntity {
         @Override
         public void tick() {
             Random random = this.enderman.getRandom();
-            World world = this.enderman.world;
+            WorldAccess worldAccess = this.enderman.world;
             int i = MathHelper.floor(this.enderman.x - 1.0 + random.nextDouble() * 2.0);
             int j = MathHelper.floor(this.enderman.y + random.nextDouble() * 2.0);
             int k = MathHelper.floor(this.enderman.z - 1.0 + random.nextDouble() * 2.0);
             BlockPos blockPos = new BlockPos(i, j, k);
-            BlockState blockState = world.getBlockState(blockPos);
-            BlockState blockState2 = world.getBlockState(blockPos.down());
+            BlockState blockState = worldAccess.getBlockState(blockPos);
+            BlockState blockState2 = worldAccess.getBlockState(blockPos.down());
             BlockState blockState3 = this.enderman.getCarriedBlock();
-            if (blockState3 != null && this.canPlaceBlock(world, blockPos, blockState3, blockState, blockState2)) {
-                world.setBlockState(blockPos, blockState3, 3);
+            if (blockState3 != null && this.canPlaceBlock(worldAccess, blockPos, blockState3, blockState, blockState2)) {
+                worldAccess.setBlockState(blockPos, blockState3, 3);
                 this.enderman.setCarriedBlock(null);
             }
         }
 
-        private boolean canPlaceBlock(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, BlockState blockState3) {
-            return blockState2.isAir() && !blockState3.isAir() && blockState3.isCube() && blockState.canSurvive(world, blockPos);
+        private boolean canPlaceBlock(WorldView worldView, BlockPos blockPos, BlockState blockState, BlockState blockState2, BlockState blockState3) {
+            return blockState2.isAir() && !blockState3.isAir() && blockState3.isCube() && blockState.canSurvive(worldView, blockPos);
         }
     }
 }

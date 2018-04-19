@@ -17,7 +17,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public class AttachedPlantStem extends PlantBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
@@ -56,7 +55,7 @@ public class AttachedPlantStem extends PlantBlock {
     }
 
     @Override
-    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.getBlock() == Blocks.FARMLAND;
     }
 
@@ -74,7 +73,7 @@ public class AttachedPlantStem extends PlantBlock {
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this.getSeedItem());
     }
 

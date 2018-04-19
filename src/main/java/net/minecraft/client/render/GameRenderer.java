@@ -59,6 +59,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -1000,7 +1001,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
         if (f != 0.0F) {
             this.random.setSeed(this.ticks * 312987231L);
             Entity entity = this.minecraft.getCamera();
-            World world = this.minecraft.world;
+            WorldView worldView = this.minecraft.world;
             BlockPos blockPos = new BlockPos(entity);
             int i = 10;
             double d = 0.0;
@@ -1015,19 +1016,19 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             }
 
             for (int l = 0; l < k; l++) {
-                BlockPos blockPos2 = world.getPrecipitationHeight(
+                BlockPos blockPos2 = worldView.getPrecipitationHeight(
                     blockPos.add(this.random.nextInt(10) - this.random.nextInt(10), 0, this.random.nextInt(10) - this.random.nextInt(10))
                 );
-                Biome biome = world.getBiome(blockPos2);
+                Biome biome = worldView.getBiome(blockPos2);
                 BlockPos blockPos3 = blockPos2.down();
-                BlockState blockState = world.getBlockState(blockPos3);
+                BlockState blockState = worldView.getBlockState(blockPos3);
                 if (blockPos2.getY() <= blockPos.getY() + 10
                     && blockPos2.getY() >= blockPos.getY() - 10
                     && biome.getPrecipitation() == Biome.Precipitation.RAIN
                     && biome.getTemperature(blockPos2) >= 0.15F) {
                     double h = this.random.nextDouble();
                     double m = this.random.nextDouble();
-                    VoxelShape voxelShape = blockState.getCollisionShape(world, blockPos3);
+                    VoxelShape voxelShape = blockState.getCollisionShape(worldView, blockPos3);
                     double n = voxelShape.getStartingCoord(Direction.Axis.Y, h, m);
                     double o = voxelShape.getEndingCoord(Direction.Axis.Y, h, m);
                     if (o > Double.MIN_VALUE) {
@@ -1052,7 +1053,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
             if (j > 0 && this.random.nextInt(3) < this.weatherSoundAttempts++) {
                 this.weatherSoundAttempts = 0;
-                if (e > blockPos.getY() + 1 && world.getPrecipitationHeight(blockPos).getY() > MathHelper.floor(blockPos.getY())) {
+                if (e > blockPos.getY() + 1 && worldView.getPrecipitationHeight(blockPos).getY() > MathHelper.floor(blockPos.getY())) {
                     this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN_ABOVE, SoundCategory.WEATHER, 0.1F, 0.5F, false);
                 } else {
                     this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN, SoundCategory.WEATHER, 0.2F, 1.0F, false);

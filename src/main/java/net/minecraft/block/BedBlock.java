@@ -29,7 +29,6 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -52,7 +51,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public MapColor getMapColor(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.get(PART) == BedBlock.Part.FOOT ? this.color.getMapColor() : MapColor.WEB;
     }
 
@@ -109,10 +108,10 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
             return true;
         } else {
-            world.refreshFluidState(blockPos);
+            world.removeBlock(blockPos);
             BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
             if (world.getBlockState(blockPos2).getBlock() == this) {
-                world.refreshFluidState(blockPos2);
+                world.removeBlock(blockPos2);
             }
 
             Explosion explosion = new Explosion(world, null, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0F, true, true);
@@ -145,9 +144,9 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public void beforeCollision(World world, Entity entity) {
+    public void beforeCollision(BlockView blockView, Entity entity) {
         if (entity.isSneaking()) {
-            super.beforeCollision(world, entity);
+            super.beforeCollision(blockView, entity);
         } else if (entity.velocityY < 0.0) {
             entity.velocityY = -entity.velocityY * 0.66F;
             if (!(entity instanceof LivingEntity)) {
@@ -237,8 +236,8 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Nullable
-    public static BlockPos getSpawnPoint(World world, BlockPos blockPos, int i) {
-        Direction direction = world.getBlockState(blockPos).get(FACING);
+    public static BlockPos getSpawnPoint(BlockView blockView, BlockPos blockPos, int i) {
+        Direction direction = blockView.getBlockState(blockPos).get(FACING);
         int j = blockPos.getX();
         int k = blockPos.getY();
         int l = blockPos.getZ();
@@ -252,7 +251,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             for (int r = n; r <= p; r++) {
                 for (int s = o; s <= q; s++) {
                     BlockPos blockPos2 = new BlockPos(r, k, s);
-                    if (isValidSpawnPos(world, blockPos2)) {
+                    if (isValidSpawnPos(blockView, blockPos2)) {
                         if (i <= 0) {
                             return blockPos2;
                         }
@@ -266,10 +265,10 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         return null;
     }
 
-    protected static boolean isValidSpawnPos(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos.down()).isFullBlock()
-            && !world.getBlockState(blockPos).getMaterial().isSolid()
-            && !world.getBlockState(blockPos.up()).getMaterial().isSolid();
+    protected static boolean isValidSpawnPos(BlockView blockView, BlockPos blockPos) {
+        return blockView.getBlockState(blockPos.down()).isFullBlock()
+            && !blockView.getBlockState(blockPos).getMaterial().isSolid()
+            && !blockView.getBlockState(blockPos.up()).getMaterial().isSolid();
     }
 
     @Override
@@ -288,7 +287,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 
@@ -298,7 +297,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new BedBlockEntity(this.color);
     }
 

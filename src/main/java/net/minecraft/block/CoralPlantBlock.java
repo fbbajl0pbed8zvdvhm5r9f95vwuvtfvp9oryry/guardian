@@ -8,8 +8,8 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldAccess;
 
 public class CoralPlantBlock extends Block {
     protected CoralPlantBlock(Block.Properties properties) {
@@ -20,10 +20,10 @@ public class CoralPlantBlock extends Block {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockPos blockPos = blockPlaceContext.getPos();
-        World world = blockPlaceContext.getWorld();
-        BlockState blockState = world.getBlockState(blockPos);
+        BlockView blockView = blockPlaceContext.getWorld();
+        BlockState blockState = blockView.getBlockState(blockPos);
         FluidState fluidState = blockState.getFluidState();
-        return fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling() && world.getBlockState(blockPos.down()).isSolid()
+        return fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling() && blockView.getBlockState(blockPos.down()).isSolid()
             ? super.getPlacementState(blockPlaceContext)
             : null;
     }
@@ -39,12 +39,24 @@ public class CoralPlantBlock extends Block {
     }
 
     @Override
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        BlockState blockState3 = super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+        if (!blockState3.isAir()) {
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+        }
+
+        return blockState3;
+    }
+
+    @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

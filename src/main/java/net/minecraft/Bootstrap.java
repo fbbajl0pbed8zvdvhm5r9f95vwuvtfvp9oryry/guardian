@@ -66,6 +66,7 @@ import net.minecraft.util.math.IPosition;
 import net.minecraft.world.IBlockSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -244,30 +245,38 @@ public class Bootstrap {
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 BucketItem bucketItem = (BucketItem)itemStack.getItem();
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
-                return bucketItem.place(null, iBlockSource.getWorld(), blockPos)
-                    ? new ItemStack(Items.BUCKET)
-                    : this.fallback.dispense(iBlockSource, itemStack);
+                World world = iBlockSource.getWorld();
+                if (bucketItem.place(null, world, blockPos)) {
+                    bucketItem.afterPlacement(world, itemStack, blockPos);
+                    return new ItemStack(Items.BUCKET);
+                } else {
+                    return this.fallback.dispense(iBlockSource, itemStack);
+                }
             }
         };
         DispenserBlock.registerDispenseBehavior(Items.LAVA_BUCKET, dispenseBehavior);
         DispenserBlock.registerDispenseBehavior(Items.WATER_BUCKET, dispenseBehavior);
+        DispenserBlock.registerDispenseBehavior(Items.SALMON_BUCKET, dispenseBehavior);
+        DispenserBlock.registerDispenseBehavior(Items.COD_BUCKET, dispenseBehavior);
+        DispenserBlock.registerDispenseBehavior(Items.PUFFERFISH_BUCKET, dispenseBehavior);
+        DispenserBlock.registerDispenseBehavior(Items.TROPICAL_FISH_BUCKET, dispenseBehavior);
         DispenserBlock.registerDispenseBehavior(Items.BUCKET, new DispenseItemBehavior() {
             private final DispenseItemBehavior fallback = new DispenseItemBehavior();
 
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-                World world = iBlockSource.getWorld();
+                WorldAccess worldAccess = iBlockSource.getWorld();
                 BlockPos blockPos = iBlockSource.getPos().offset(iBlockSource.getBlockState().get(DispenserBlock.FACING));
-                BlockState blockState = world.getBlockState(blockPos);
+                BlockState blockState = worldAccess.getBlockState(blockPos);
                 Block block = blockState.getBlock();
                 if (block instanceof Bucketable) {
-                    Fluid fluid = ((Bucketable)block).takeLiquid(world, blockPos, blockState);
+                    Fluid fluid = ((Bucketable)block).takeLiquid(worldAccess, blockPos, blockState);
                     if (fluid == Fluids.LAVA) {
                         return super.dispenseItem(iBlockSource, itemStack);
                     }
 
                     Item item = fluid.asItem();
-                    world.refreshFluidState(blockPos);
+                    worldAccess.removeBlock(blockPos);
                     itemStack.decrease(1);
                     if (itemStack.isEmpty()) {
                         return new ItemStack(item);
@@ -298,7 +307,7 @@ public class Bootstrap {
                     Block block = world.getBlockState(blockPos).getBlock();
                     if (block instanceof TntBlock) {
                         ((TntBlock)block).ignite(world, blockPos);
-                        world.refreshFluidState(blockPos);
+                        world.removeBlock(blockPos);
                     } else {
                         this.success = false;
                     }
