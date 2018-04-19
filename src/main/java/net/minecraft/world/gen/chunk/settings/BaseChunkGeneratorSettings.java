@@ -1,5 +1,8 @@
 package net.minecraft.world.gen.chunk.settings;
 
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
+
 public class BaseChunkGeneratorSettings implements ChunkGeneratorSettings {
     protected int villagesSpacing = 32;
     protected int monumentsSpacing = 32;
@@ -12,6 +15,8 @@ public class BaseChunkGeneratorSettings implements ChunkGeneratorSettings {
     protected int endCitySpacing = 20;
     protected int endCitySeparation = 15;
     protected int woodlandMansionSpacing = 80;
+    protected BlockState defaultBlock = Blocks.STONE.defaultState();
+    protected BlockState defaultFluid = Blocks.WATER.defaultState();
 
     @Override
     public int getVillagesSpacing() {
@@ -66,6 +71,22 @@ public class BaseChunkGeneratorSettings implements ChunkGeneratorSettings {
     @Override
     public int getWoodlandMansionSpacing() {
         return this.woodlandMansionSpacing;
+    }
+
+    public BlockState getDefaultBlock() {
+        return this.defaultBlock;
+    }
+
+    public BlockState getDefaultFluid() {
+        return this.defaultFluid;
+    }
+
+    public void setDefaultBlock(BlockState blockState) {
+        this.defaultBlock = blockState;
+    }
+
+    public void setDefaultFluid(BlockState blockState) {
+        this.defaultFluid = blockState;
     }
 }
 

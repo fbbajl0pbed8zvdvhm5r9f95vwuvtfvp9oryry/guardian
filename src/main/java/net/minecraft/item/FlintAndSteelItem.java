@@ -12,7 +12,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class FlintAndSteelItem extends Item {
     public FlintAndSteelItem(Item.Properties properties) {
@@ -22,12 +22,12 @@ public class FlintAndSteelItem extends Item {
     @Override
     public InteractionResult useOn(ItemUseContext itemUseContext) {
         PlayerEntity playerEntity = itemUseContext.getPlayer();
-        World world = itemUseContext.getWorld();
+        WorldAccess worldAccess = itemUseContext.getWorld();
         BlockPos blockPos = itemUseContext.getPos().offset(itemUseContext.getFace());
-        if (canLightFire(world, blockPos)) {
-            world.playSound(playerEntity, blockPos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.4F + 0.8F);
-            BlockState blockState = ((FireBlock)Blocks.FIRE).getPlacementState(world, blockPos);
-            world.setBlockState(blockPos, blockState, 11);
+        if (canLightFire(worldAccess, blockPos)) {
+            worldAccess.playSound(playerEntity, blockPos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.4F + 0.8F);
+            BlockState blockState = ((FireBlock)Blocks.FIRE).getPlacementState(worldAccess, blockPos);
+            worldAccess.setBlockState(blockPos, blockState, 11);
             ItemStack itemStack = itemUseContext.getItem();
             if (playerEntity instanceof ServerPlayerEntity) {
                 CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos, itemStack);
@@ -43,18 +43,18 @@ public class FlintAndSteelItem extends Item {
         }
     }
 
-    public static boolean canLightFire(World world, BlockPos blockPos) {
-        BlockState blockState = ((FireBlock)Blocks.FIRE).getPlacementState(world, blockPos);
+    public static boolean canLightFire(WorldAccess worldAccess, BlockPos blockPos) {
+        BlockState blockState = ((FireBlock)Blocks.FIRE).getPlacementState(worldAccess, blockPos);
         boolean bl = false;
 
         for (Direction direction : Direction.Plane.HORIZONTAL.get()) {
-            if (world.getBlockState(blockPos.offset(direction)).getBlock() == Blocks.OBSIDIAN
-                && ((PortalBlock)Blocks.NETHER_PORTAL).createBuilder(world, blockPos) != null) {
+            if (worldAccess.getBlockState(blockPos.offset(direction)).getBlock() == Blocks.OBSIDIAN
+                && ((PortalBlock)Blocks.NETHER_PORTAL).createBuilder(worldAccess, blockPos) != null) {
                 bl = true;
             }
         }
 
-        return world.isAir(blockPos) && (blockState.canSurvive(world, blockPos) || bl);
+        return worldAccess.isAir(blockPos) && (blockState.canSurvive(worldAccess, blockPos) || bl);
     }
 }
 

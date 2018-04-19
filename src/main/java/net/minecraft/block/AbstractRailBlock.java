@@ -33,7 +33,7 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 
@@ -132,7 +132,7 @@ public abstract class AbstractRailBlock extends Block {
         if (!world.isClient) {
             if (!blockState.canSurvive(world, blockPos)) {
                 blockState.dropItems(world, blockPos, 0);
-                world.refreshFluidState(blockPos);
+                world.removeBlock(blockPos);
             } else {
                 this.updateState(blockState, world, blockPos, block);
             }

@@ -92,6 +92,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.InteractionHand;
@@ -267,8 +268,8 @@ public abstract class PlayerEntity extends LivingEntity {
 
     private void updateTurtleHelmet() {
         ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
-        if (itemStack.getItem() == Items.TURTLE_HELMET && !this.isInWater()) {
-            this.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 200));
+        if (itemStack.getItem() == Items.TURTLE_HELMET && !this.isSubmergedIn(Fluids.EMPTY)) {
+            this.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 200, 0, false, false, true));
         }
     }
 
@@ -795,7 +796,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1482);
+        nbtCompound.putInt("DataVersion", 1483);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1358,18 +1359,18 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Nullable
-    public static BlockPos loadSpawnPoint(World world, BlockPos blockPos, boolean bl) {
-        Block block = world.getBlockState(blockPos).getBlock();
+    public static BlockPos loadSpawnPoint(BlockView blockView, BlockPos blockPos, boolean bl) {
+        Block block = blockView.getBlockState(blockPos).getBlock();
         if (!(block instanceof BedBlock)) {
             if (!bl) {
                 return null;
             }
 
             boolean bl2 = block.canRespawnIn();
-            boolean bl3 = world.getBlockState(blockPos.up()).getBlock().canRespawnIn();
+            boolean bl3 = blockView.getBlockState(blockPos.up()).getBlock().canRespawnIn();
             return bl2 && bl3 ? blockPos : null;
         } else {
-            return BedBlock.getSpawnPoint(world, blockPos, 0);
+            return BedBlock.getSpawnPoint(blockView, blockPos, 0);
         }
     }
 
@@ -1827,7 +1828,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     public boolean isSwimming() {
-        return !this.isSpectator() && super.isSwimming();
+        return !this.abilities.flying && !this.isSpectator() && super.isSwimming();
     }
 
     public abstract boolean isCreative();

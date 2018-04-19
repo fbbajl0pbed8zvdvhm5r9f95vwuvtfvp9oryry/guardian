@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
@@ -27,7 +28,7 @@ public class NetherCaveWorldCarver extends CaveWorldCarver {
     }
 
     @Override
-    public boolean isStartChunk(WorldAccess worldAccess, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
+    public boolean isStartChunk(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
         return random.nextFloat() <= probabilityFeatureConfiguration.probability;
     }
 

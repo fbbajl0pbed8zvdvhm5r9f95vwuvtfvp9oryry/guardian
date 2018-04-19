@@ -12,8 +12,8 @@ import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class CobwebBlock extends Block {
     public CobwebBlock(Block.Properties properties) {
@@ -58,7 +58,7 @@ public class CobwebBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

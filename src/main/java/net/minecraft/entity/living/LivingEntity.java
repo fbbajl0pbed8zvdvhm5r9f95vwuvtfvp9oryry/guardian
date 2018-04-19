@@ -87,6 +87,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -285,7 +286,7 @@ public abstract class LivingEntity extends Entity {
                     this.stopRiding();
                 }
             } else if (this.getBreath() < this.getMaxBreath()) {
-                this.setBreath(this.getBreath() + 4);
+                this.setBreath(Math.min(this.getBreath() + 4, this.getMaxBreath()));
             }
 
             if (!this.world.isClient) {
@@ -1560,6 +1561,7 @@ public abstract class LivingEntity extends Entity {
                         if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
                             this.velocityY = this.velocityY
                                 + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY) * 0.2;
+                            this.fallDistance = 0.0F;
                         } else {
                             pooledMutable.set(this.x, 0.0, this.z);
                             if (!this.world.isClient || this.world.isChunkLoaded(pooledMutable) && this.world.getChunk(pooledMutable).isLoaded()) {
@@ -2284,14 +2286,14 @@ public abstract class LivingEntity extends Entity {
         this.z = f;
         boolean bl = false;
         BlockPos blockPos = new BlockPos(this);
-        World world = this.world;
+        WorldAccess worldAccess = this.world;
         Random random = this.getRandom();
-        if (world.isChunkLoaded(blockPos)) {
+        if (worldAccess.isChunkLoaded(blockPos)) {
             boolean bl2 = false;
 
             while (!bl2 && blockPos.getY() > 0) {
                 BlockPos blockPos2 = blockPos.down();
-                BlockState blockState = world.getBlockState(blockPos2);
+                BlockState blockState = worldAccess.getBlockState(blockPos2);
                 if (blockState.getMaterial().blocksMovement()) {
                     bl2 = true;
                 } else {
@@ -2302,7 +2304,7 @@ public abstract class LivingEntity extends Entity {
 
             if (bl2) {
                 this.teleport(this.x, this.y, this.z);
-                if (world.hasNoCollisions(this, this.getShape()) && !world.containsFluid(this.getShape())) {
+                if (worldAccess.hasNoCollisions(this, this.getShape()) && !worldAccess.containsFluid(this.getShape())) {
                     bl = true;
                 }
             }
@@ -2323,7 +2325,7 @@ public abstract class LivingEntity extends Entity {
             double p = g + (this.x - g) * l + (random.nextDouble() - 0.5) * this.width * 2.0;
             double q = h + (this.y - h) * l + random.nextDouble() * this.height;
             double r = i + (this.z - i) * l + (random.nextDouble() - 0.5) * this.width * 2.0;
-            world.addParticle(ParticleTypes.PORTAL, p, q, r, m, n, o);
+            worldAccess.addParticle(ParticleTypes.PORTAL, p, q, r, m, n, o);
         }
 
         if (this instanceof PathFinderMobEntity) {

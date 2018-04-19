@@ -46,5 +46,7 @@ public interface ChunkGenerator<C extends ChunkGeneratorSettings> {
     BiomeSource getBiomeSource();
 
     long getSeed();
+
+    int getSpawnHeight();
 }
 

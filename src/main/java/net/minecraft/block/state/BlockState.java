@@ -69,12 +69,12 @@ public interface BlockState {
         return this.getBlock().isAir(this);
     }
 
-    default boolean usesNeighborLight(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().usesNeighborLight(this, worldView, blockPos);
+    default boolean usesNeighborLight(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().usesNeighborLight(this, blockView, blockPos);
     }
 
-    default MapColor getMapColor(BlockLightView blockLightView, BlockPos blockPos) {
-        return this.getBlock().getMapColor(this, blockLightView, blockPos);
+    default MapColor getMapColor(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().getMapColor(this, blockView, blockPos);
     }
 
     default BlockState rotate(BlockRotation blockRotation) {
@@ -120,8 +120,8 @@ public interface BlockState {
         return this.getBlock().isSignalSource(this);
     }
 
-    default int getSignal(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return this.getBlock().getSignal(this, worldView, blockPos, direction);
+    default int getSignal(BlockView blockView, BlockPos blockPos, Direction direction) {
+        return this.getBlock().getSignal(this, blockView, blockPos, direction);
     }
 
     default boolean isAnalogSignalSource() {
@@ -132,16 +132,16 @@ public interface BlockState {
         return this.getBlock().getAnalogSignal(this, world, blockPos);
     }
 
-    default float getMiningSpeed(World world, BlockPos blockPos) {
-        return this.getBlock().getMiningTime(this, world, blockPos);
+    default float getMiningSpeed(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().getMiningTime(this, blockView, blockPos);
     }
 
-    default float getMiningSpeed(PlayerEntity playerEntity, World world, BlockPos blockPos) {
-        return this.getBlock().getMiningSpeed(this, playerEntity, world, blockPos);
+    default float getMiningSpeed(PlayerEntity playerEntity, BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().getMiningSpeed(this, playerEntity, blockView, blockPos);
     }
 
-    default int getDirectSignal(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return this.getBlock().getDirectSignal(this, worldView, blockPos, direction);
+    default int getDirectSignal(BlockView blockView, BlockPos blockPos, Direction direction) {
+        return this.getBlock().getDirectSignal(this, blockView, blockPos, direction);
     }
 
     default PistonMoveBehavior getPistonMoveBehavior() {
@@ -165,16 +165,16 @@ public interface BlockState {
         return this.getBlock().shouldNotRender(this, blockState, direction);
     }
 
-    default VoxelShape getCollisionShape(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().getCollisionShape(this, worldView, blockPos);
+    default VoxelShape getCollisionShape(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().getCollisionShape(this, blockView, blockPos);
     }
 
     default VoxelShape getOcclusionShape(BlockView blockView, BlockPos blockPos) {
         return this.getBlock().getOcclusionShape(this, blockView, blockPos);
     }
 
-    default VoxelShape getInteractionShape(BlockLightView blockLightView, BlockPos blockPos) {
-        return this.getBlock().getInteractionShape(this, blockLightView, blockPos);
+    default VoxelShape getInteractionShape(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().getInteractionShape(this, blockView, blockPos);
     }
 
     default boolean isFullBlock() {
@@ -243,16 +243,16 @@ public interface BlockState {
         return this.getBlock().isViewBlocking(this);
     }
 
-    default FaceShape getFaceShape(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return this.getBlock().getFaceShape(worldView, this, blockPos, direction);
+    default FaceShape getFaceShape(BlockView blockView, BlockPos blockPos, Direction direction) {
+        return this.getBlock().getFaceShape(blockView, this, blockPos, direction);
     }
 
     default BlockState updateShape(Direction direction, BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2) {
         return this.getBlock().updateShape(this, direction, blockState, worldAccess, blockPos, blockPos2);
     }
 
-    default boolean canWalkThrough(BlockLightView blockLightView, BlockPos blockPos) {
-        return this.getBlock().canWalkThrough(this, blockLightView, blockPos);
+    default boolean canWalkThrough(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().canWalkThrough(this, blockView, blockPos);
     }
 
     default boolean canBeReplaced(BlockPlaceContext blockPlaceContext) {
@@ -263,8 +263,8 @@ public interface BlockState {
         return this.getBlock().canBePlaced(this, worldView, blockPos);
     }
 
-    default boolean needsPostProcessing(WorldView worldView, BlockPos blockPos) {
-        return this.getBlock().needsPostProcessing(this, worldView, blockPos);
+    default boolean needsPostProcessing(BlockView blockView, BlockPos blockPos) {
+        return this.getBlock().needsPostProcessing(this, blockView, blockPos);
     }
 
     default boolean is(Tag<Block> tag) {

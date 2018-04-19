@@ -1,18 +1,24 @@
 package net.minecraft.world.chunk;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.nbt.NbtUtils;
 
 public class WorldChunkSection {
+    private static final Palette<BlockState> GLOBAL_PALETTE = new GlobalPalette<>(Block.STATE_REGISTRY, Blocks.AIR.defaultState());
     private final int offsetY;
     private int nonAirBlockCount;
     private int randomTickingBlockCount;
-    private final PalettedContainer blockStates;
+    private final PalettedContainer<BlockState> blockStates;
     private ChunkNibbleStorage blockLight;
     private ChunkNibbleStorage skyLight;
 
     public WorldChunkSection(int i, boolean bl) {
         this.offsetY = i;
-        this.blockStates = new PalettedContainer();
+        this.blockStates = new PalettedContainer<>(
+            GLOBAL_PALETTE, Block.STATE_REGISTRY, NbtUtils::readBlockState, NbtUtils::writeBlockState, Blocks.AIR.defaultState()
+        );
         this.blockLight = new ChunkNibbleStorage();
         if (bl) {
             this.skyLight = new ChunkNibbleStorage();
@@ -89,7 +95,7 @@ public class WorldChunkSection {
         }
     }
 
-    public PalettedContainer getBlockStateStorage() {
+    public PalettedContainer<BlockState> getBlockStateStorage() {
         return this.blockStates;
     }
 

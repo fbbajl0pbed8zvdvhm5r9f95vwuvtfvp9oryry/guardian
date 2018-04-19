@@ -485,7 +485,7 @@ public class StructureTemplate {
                 NbtList nbtList2 = new NbtList();
 
                 for (BlockState blockState : simplePalette) {
-                    nbtList2.addElement(NbtUtils.writeBlockState(new NbtCompound(), blockState));
+                    nbtList2.addElement(NbtUtils.writeBlockState(blockState));
                 }
 
                 nbtCompound.put("palette", nbtList2);
@@ -496,7 +496,7 @@ public class StructureTemplate {
                     NbtList nbtList4 = new NbtList();
 
                     for (BlockState blockState2 : simplePalette3) {
-                        nbtList4.addElement(NbtUtils.writeBlockState(new NbtCompound(), blockState2));
+                        nbtList4.addElement(NbtUtils.writeBlockState(blockState2));
                     }
 
                     nbtList3.addElement(nbtList4);
@@ -522,7 +522,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList5);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1482);
+        nbtCompound.putInt("DataVersion", 1483);
         return nbtCompound;
     }
 

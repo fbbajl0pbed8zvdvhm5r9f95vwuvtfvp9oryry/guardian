@@ -28,20 +28,23 @@ import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguratio
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class GravellyMountainsBiome extends Biome {
     protected GravellyMountainsBiome() {
-        this.surfaceBuilder = GRAVELLY_MOUNTAIN_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
-        this.biomeCategory = Biome.BiomeCategory.MOUNTAINS;
-        this.name = "Extreme Hills M";
-        this.depth = 1.0F;
-        this.scale = 0.5F;
-        this.temperature = 0.2F;
-        this.downfall = 0.3F;
-        this.parent = "extreme_hills";
-        this.waterColor = 4159204;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(GRAVELLY_MOUNTAIN_SURFACE_BUILDER, GRASS_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.RAIN)
+                .setBiomeCategory(Biome.BiomeCategory.MOUNTAINS)
+                .setDepth(1.0F)
+                .setScale(0.5F)
+                .setTemperature(0.2F)
+                .setDownfall(0.3F)
+                .setWaterColor(4159204)
+                .setWaterFogColor(329011)
+                .setParent("extreme_hills")
+        );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

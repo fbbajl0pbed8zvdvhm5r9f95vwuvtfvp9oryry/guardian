@@ -217,7 +217,8 @@ public final class NbtUtils {
         return blockState;
     }
 
-    public static NbtCompound writeBlockState(NbtCompound nbtCompound, BlockState blockState) {
+    public static NbtCompound writeBlockState(BlockState blockState) {
+        NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.putString("Name", Block.REGISTRY.getKey(blockState.getBlock()).toString());
         ImmutableMap<Property<?>, Comparable<?>> immutableMap = blockState.values();
         if (!immutableMap.isEmpty()) {

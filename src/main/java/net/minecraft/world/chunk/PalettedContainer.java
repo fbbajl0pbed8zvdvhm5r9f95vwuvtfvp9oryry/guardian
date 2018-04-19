@@ -1,30 +1,34 @@
 package net.minecraft.world.chunk;
 
+import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.BitStorage;
+import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.MathHelper;
 
-public class PalettedContainer implements PaletteResizer {
-    private static final Palette GLOBAL_PALETTE = new GlobalPalette();
-    protected static final BlockState DEFAULT_STATE = Blocks.AIR.defaultState();
-    private static final PaletteResizer dummyPaletteResize = new PaletteResizer() {
-        @Override
-        public int resize(int i, BlockState blockState) {
-            return 0;
-        }
-    };
+public class PalettedContainer<T> implements PaletteResizer<T> {
+    private final Palette<T> globalPalette;
+    private final PaletteResizer<T> dummyPaletteResize = (i, objectx) -> 0;
+    private final Id2ObjectBiMap<T> registry;
+    private final Function<NbtCompound, T> reader;
+    private final Function<T, NbtCompound> writer;
+    private final T defaultValue;
     protected BitStorage storage;
-    private Palette palette;
+    private Palette<T> palette;
     private int bits;
 
-    public PalettedContainer() {
+    public PalettedContainer(
+        Palette<T> palette, Id2ObjectBiMap<T> id2ObjectBiMap, Function<NbtCompound, T> function, Function<T, NbtCompound> function2, T object
+    ) {
+        this.globalPalette = palette;
+        this.registry = id2ObjectBiMap;
+        this.reader = function;
+        this.writer = function2;
+        this.defaultValue = object;
         this.setBits(4);
     }
 
@@ -37,51 +41,51 @@ public class PalettedContainer implements PaletteResizer {
             this.bits = i;
             if (this.bits <= 4) {
                 this.bits = 4;
-                this.palette = new LinearPalette(this.bits, this);
+                this.palette = new LinearPalette<>(this.registry, this.bits, this, this.reader);
             } else if (this.bits < 9) {
-                this.palette = new HashMapPalette(this.bits, this);
+                this.palette = new HashMapPalette<>(this.registry, this.bits, this, this.reader, this.writer);
             } else {
-                this.palette = GLOBAL_PALETTE;
-                this.bits = MathHelper.log2DeBruijn(Block.STATE_REGISTRY.size());
+                this.palette = this.globalPalette;
+                this.bits = MathHelper.log2DeBruijn(this.registry.size());
             }
 
-            this.palette.idFor(DEFAULT_STATE);
+            this.palette.idFor(this.defaultValue);
             this.storage = new BitStorage(this.bits, 4096);
         }
     }
 
     @Override
-    public int resize(int i, BlockState blockState) {
+    public int resize(int i, T object) {
         BitStorage bitStorage = this.storage;
-        Palette palette = this.palette;
+        Palette<T> palette = this.palette;
         this.setBits(i);
 
         for (int j = 0; j < bitStorage.getSize(); j++) {
-            BlockState blockState2 = palette.valueFor(bitStorage.get(j));
-            if (blockState2 != null) {
-                this.set(j, blockState2);
+            T object2 = palette.valueFor(bitStorage.get(j));
+            if (object2 != null) {
+                this.set(j, object2);
             }
         }
 
-        return this.palette.idFor(blockState);
+        return this.palette.idFor(object);
     }
 
-    public void set(int i, int j, int k, BlockState blockState) {
-        this.set(getIndex(i, j, k), blockState);
+    public void set(int i, int j, int k, T object) {
+        this.set(getIndex(i, j, k), object);
     }
 
-    protected void set(int i, BlockState blockState) {
-        int j = this.palette.idFor(blockState);
+    protected void set(int i, T object) {
+        int j = this.palette.idFor(object);
         this.storage.set(i, j);
     }
 
-    public BlockState get(int i, int j, int k) {
+    public T get(int i, int j, int k) {
         return this.get(getIndex(i, j, k));
     }
 
-    protected BlockState get(int i) {
-        BlockState blockState = this.palette.valueFor(this.storage.get(i));
-        return blockState == null ? DEFAULT_STATE : blockState;
+    protected T get(int i) {
+        T object = this.palette.valueFor(this.storage.get(i));
+        return object == null ? this.defaultValue : object;
     }
 
     @Environment(EnvType.CLIENT)
@@ -101,23 +105,23 @@ public class PalettedContainer implements PaletteResizer {
         packetByteBuf.writeLongArray(this.storage.getRaw());
     }
 
-    public void read(NbtCompound nbtCompound) {
-        NbtList nbtList = nbtCompound.getList("Palette", 10);
+    public void read(NbtCompound nbtCompound, String string, String string2) {
+        NbtList nbtList = nbtCompound.getList(string, 10);
         int i = Math.max(4, MathHelper.log2DeBruijn(nbtList.size()));
         if (i != this.bits) {
             this.setBits(i);
         }
 
         this.palette.read(nbtList);
-        long[] ls = nbtCompound.getLongArray("BlockStates");
+        long[] ls = nbtCompound.getLongArray(string2);
         int j = ls.length * 64 / 4096;
-        if (this.palette == GLOBAL_PALETTE) {
-            Palette palette = new HashMapPalette(i, dummyPaletteResize);
+        if (this.palette == this.globalPalette) {
+            Palette<T> palette = new HashMapPalette<>(this.registry, i, this.dummyPaletteResize, this.reader, this.writer);
             palette.read(nbtList);
             BitStorage bitStorage = new BitStorage(i, 4096, ls);
 
             for (int k = 0; k < 4096; k++) {
-                this.storage.set(k, GLOBAL_PALETTE.idFor(palette.valueFor(bitStorage.get(k))));
+                this.storage.set(k, this.globalPalette.idFor(palette.valueFor(bitStorage.get(k))));
             }
         } else if (j == this.bits) {
             System.arraycopy(ls, 0, this.storage.getRaw(), 0, ls.length);
@@ -130,9 +134,9 @@ public class PalettedContainer implements PaletteResizer {
         }
     }
 
-    public void write(NbtCompound nbtCompound) {
-        HashMapPalette hashMapPalette = new HashMapPalette(this.bits, dummyPaletteResize);
-        hashMapPalette.idFor(Blocks.AIR.defaultState());
+    public void write(NbtCompound nbtCompound, String string, String string2) {
+        HashMapPalette<T> hashMapPalette = new HashMapPalette<>(this.registry, this.bits, this.dummyPaletteResize, this.reader, this.writer);
+        hashMapPalette.idFor(this.defaultValue);
         int[] is = new int[4096];
 
         for (int i = 0; i < 4096; i++) {
@@ -141,7 +145,7 @@ public class PalettedContainer implements PaletteResizer {
 
         NbtList nbtList = new NbtList();
         hashMapPalette.write(nbtList);
-        nbtCompound.put("Palette", nbtList);
+        nbtCompound.put(string, nbtList);
         int j = Math.max(4, MathHelper.log2DeBruijn(nbtList.size()));
         BitStorage bitStorage = new BitStorage(j, 4096);
 
@@ -149,7 +153,7 @@ public class PalettedContainer implements PaletteResizer {
             bitStorage.set(k, is[k]);
         }
 
-        nbtCompound.putLongArray("BlockStates", bitStorage.getRaw());
+        nbtCompound.putLongArray(string2, bitStorage.getRaw());
     }
 
     public int getSerializedSize() {

@@ -12,6 +12,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class FallingBlock extends Block {
     public static boolean fallImmediately;
@@ -22,14 +23,14 @@ public class FallingBlock extends Block {
 
     @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
-        world.scheduleTick(blockPos, this, this.getTickRate(world));
+        world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
     }
 
     @Override
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        worldAccess.scheduleTick(blockPos, this, this.getTickRate(worldAccess));
+        worldAccess.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(worldAccess));
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
@@ -53,7 +54,7 @@ public class FallingBlock extends Block {
                 }
             } else {
                 if (world.getBlockState(blockPos).getBlock() == this) {
-                    world.refreshFluidState(blockPos);
+                    world.removeBlock(blockPos);
                 }
 
                 BlockPos blockPos2 = blockPos.down();
@@ -73,7 +74,7 @@ public class FallingBlock extends Block {
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 2;
     }
 

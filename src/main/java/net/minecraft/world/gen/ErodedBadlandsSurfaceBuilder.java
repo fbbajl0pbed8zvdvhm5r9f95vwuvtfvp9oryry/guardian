@@ -7,9 +7,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
-import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 import net.minecraft.world.gen.surface.BadlandsSurfaceBuilder;
-import net.minecraft.world.gen.surface.SurfaceBuilderConfiguration;
+import net.minecraft.world.gen.surface.BaseSurfaceBuilderConfiguration;
 
 public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultState();
@@ -27,19 +26,8 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         double d,
         int l,
         long m,
-        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+        BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
     ) {
-        if (this.clayBands == null || this.seed != m) {
-            this.generateBands(m);
-        }
-
-        if (this.pillarNoise == null || this.pillarRoofNoise == null || this.seed != m) {
-            Random random2 = new Random(m);
-            this.pillarNoise = new PerlinSimplexNoise(random2, 4);
-            this.pillarRoofNoise = new PerlinSimplexNoise(random2, 1);
-        }
-
-        this.seed = m;
         double e = 0.0;
         double f = Math.min(Math.abs(d), this.pillarNoise.getValue(i * 0.25, j * 0.25));
         if (f > 0.0) {
@@ -63,7 +51,6 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         int r = -1;
         boolean bl2 = false;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        this.placeBedrock(random, chunkAccess, mutable, o, p);
 
         for (int s = Math.max(k, (int)e + 1); s >= 0; s--) {
             mutable.set(o, s, p);

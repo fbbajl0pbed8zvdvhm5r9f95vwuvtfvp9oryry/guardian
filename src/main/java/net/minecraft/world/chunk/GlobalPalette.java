@@ -2,23 +2,29 @@ package net.minecraft.world.chunk;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.util.Id2ObjectBiMap;
 
-public class GlobalPalette implements Palette {
+public class GlobalPalette<T> implements Palette<T> {
+    private final Id2ObjectBiMap<T> registry;
+    private final T defaultValue;
+
+    public GlobalPalette(Id2ObjectBiMap<T> id2ObjectBiMap, T object) {
+        this.registry = id2ObjectBiMap;
+        this.defaultValue = object;
+    }
+
     @Override
-    public int idFor(BlockState blockState) {
-        int i = Block.STATE_REGISTRY.getId(blockState);
+    public int idFor(T object) {
+        int i = this.registry.getId(object);
         return i == -1 ? 0 : i;
     }
 
     @Override
-    public BlockState valueFor(int i) {
-        BlockState blockState = Block.STATE_REGISTRY.get(i);
-        return blockState == null ? Blocks.AIR.defaultState() : blockState;
+    public T valueFor(int i) {
+        T object = this.registry.get(i);
+        return object == null ? this.defaultValue : object;
     }
 
     @Environment(EnvType.CLIENT)

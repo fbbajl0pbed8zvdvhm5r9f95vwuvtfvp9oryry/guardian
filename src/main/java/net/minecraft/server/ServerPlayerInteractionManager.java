@@ -180,7 +180,7 @@ public class ServerPlayerInteractionManager {
     private boolean mineBlock(BlockPos blockPos) {
         BlockState blockState = this.world.getBlockState(blockPos);
         blockState.getBlock().beforeMinedByPlayer(this.world, blockPos, blockState, this.player);
-        boolean bl = this.world.refreshFluidState(blockPos);
+        boolean bl = this.world.removeBlock(blockPos);
         if (bl) {
             blockState.getBlock().onBroken(this.world, blockPos, blockState);
         }

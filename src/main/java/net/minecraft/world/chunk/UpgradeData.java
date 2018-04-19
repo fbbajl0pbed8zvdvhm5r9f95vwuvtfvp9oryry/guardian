@@ -15,6 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction8;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class UpgradeData {
     public static final UpgradeData EMPTY = new UpgradeData();
@@ -146,9 +147,11 @@ public class UpgradeData {
         }
     }
 
-    private static BlockState upgradeBlock(BlockState blockState, Direction direction, World world, BlockPos.Mutable mutable, BlockPos.Mutable mutable2) {
+    private static BlockState upgradeBlock(
+        BlockState blockState, Direction direction, WorldAccess worldAccess, BlockPos.Mutable mutable, BlockPos.Mutable mutable2
+    ) {
         return FIXERS_BY_BLOCK.getOrDefault(blockState.getBlock(), UpgradeData.BuiltInBlockFixers.DEFAULT)
-            .updateShape(blockState, direction, world.getBlockState(mutable2), world, mutable, mutable2);
+            .updateShape(blockState, direction, worldAccess.getBlockState(mutable2), worldAccess, mutable, mutable2);
     }
 
     private void upgradeInside(WorldChunk worldChunk) {
@@ -156,14 +159,14 @@ public class UpgradeData {
             BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
             BlockPos.PooledMutable pooledMutable2 = BlockPos.PooledMutable.origin();
         ) {
-            World world = worldChunk.getWorld();
+            WorldAccess worldAccess = worldChunk.getWorld();
 
             for (int i = 0; i < 16; i++) {
                 WorldChunkSection worldChunkSection = worldChunk.getSections()[i];
                 int[] is = this.index[i];
                 if (worldChunkSection != null && is != null && is.length > 0) {
                     Direction[] directions = Direction.values();
-                    PalettedContainer palettedContainer = worldChunkSection.getBlockStateStorage();
+                    PalettedContainer<BlockState> palettedContainer = worldChunkSection.getBlockStateStorage();
 
                     for (int j : is) {
                         int k = j & 15;
@@ -175,7 +178,7 @@ public class UpgradeData {
                         for (Direction direction : directions) {
                             pooledMutable2.set(pooledMutable).move(direction);
                             if (pooledMutable.getX() >> 4 == worldChunk.chunkX && pooledMutable.getZ() >> 4 == worldChunk.chunkZ) {
-                                blockState = upgradeBlock(blockState, direction, world, pooledMutable, pooledMutable2);
+                                blockState = upgradeBlock(blockState, direction, worldAccess, pooledMutable, pooledMutable2);
                             }
                         }
 
@@ -203,22 +206,24 @@ public class UpgradeData {
     }
 
     public interface BlockFixer {
-        BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2);
+        BlockState updateShape(
+            BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+        );
     }
 
     enum BuiltInBlockFixers implements UpgradeData.BlockFixer {
         DEFAULT {
             @Override
             public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2
+                BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
             ) {
-                return blockState.updateShape(direction, world.getBlockState(blockPos2), world, blockPos, blockPos2);
+                return blockState.updateShape(direction, worldAccess.getBlockState(blockPos2), worldAccess, blockPos, blockPos2);
             }
         },
         CHEST(Blocks.CHEST, Blocks.TRAPPED_CHEST) {
             @Override
             public BlockState updateShape(
-                BlockState blockState, Direction direction, BlockState blockState2, World world, BlockPos blockPos, BlockPos blockPos2
+                BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
             ) {
                 if (blockState2.getBlock() == blockState.getBlock()
                     && direction.getAxis().isHorizontal()
@@ -227,10 +232,10 @@ public class UpgradeData {
                     Direction direction2 = blockState.get(ChestBlock.FACING);
                     if (direction.getAxis() != direction2.getAxis() && direction2 == blockState2.get(ChestBlock.FACING)) {
                         ChestBlock.C_25610809 c_25610809 = direction == direction2.clockwiseY() ? ChestBlock.C_25610809.LEFT : ChestBlock.C_25610809.RIGHT;
-                        world.setBlockState(blockPos2, blockState2.set(ChestBlock.TYPE, c_25610809.m_39167757()), 18);
+                        worldAccess.setBlockState(blockPos2, blockState2.set(ChestBlock.TYPE, c_25610809.m_39167757()), 18);
                         if (direction2 == Direction.NORTH || direction2 == Direction.EAST) {
-                            BlockEntity blockEntity = world.getBlockEntity(blockPos);
-                            BlockEntity blockEntity2 = world.getBlockEntity(blockPos2);
+                            BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
+                            BlockEntity blockEntity2 = worldAccess.getBlockEntity(blockPos2);
                             if (blockEntity instanceof ChestBlockEntity && blockEntity2 instanceof ChestBlockEntity) {
                                 ChestBlockEntity.swapContents((ChestBlockEntity)blockEntity, (ChestBlockEntity)blockEntity2);
                             }

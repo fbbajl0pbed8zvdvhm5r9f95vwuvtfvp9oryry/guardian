@@ -15,6 +15,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -153,16 +154,16 @@ public class TntMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public float getBlastResistance(Explosion explosion, World world, BlockPos blockPos, BlockState blockState) {
-        return !this.isPrimed() || !blockState.is(BlockTags.RAILS) && !world.getBlockState(blockPos.up()).is(BlockTags.RAILS)
-            ? super.getBlastResistance(explosion, world, blockPos, blockState)
+    public float getBlastResistance(Explosion explosion, BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        return !this.isPrimed() || !blockState.is(BlockTags.RAILS) && !blockView.getBlockState(blockPos.up()).is(BlockTags.RAILS)
+            ? super.getBlastResistance(explosion, blockView, blockPos, blockState)
             : 0.0F;
     }
 
     @Override
-    public boolean canExplodeBlock(Explosion explosion, World world, BlockPos blockPos, BlockState blockState, float f) {
-        return !this.isPrimed() || !blockState.is(BlockTags.RAILS) && !world.getBlockState(blockPos.up()).is(BlockTags.RAILS)
-            ? super.canExplodeBlock(explosion, world, blockPos, blockState, f)
+    public boolean canExplodeBlock(Explosion explosion, BlockView blockView, BlockPos blockPos, BlockState blockState, float f) {
+        return !this.isPrimed() || !blockState.is(BlockTags.RAILS) && !blockView.getBlockState(blockPos.up()).is(BlockTags.RAILS)
+            ? super.canExplodeBlock(explosion, blockView, blockPos, blockState, f)
             : false;
     }
 

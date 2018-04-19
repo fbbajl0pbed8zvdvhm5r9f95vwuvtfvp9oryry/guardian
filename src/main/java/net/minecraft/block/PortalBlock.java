@@ -25,7 +25,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public class PortalBlock extends Block {
     public static final EnumProperty<Direction.Axis> AXIS = EnumProperty.of("axis", Direction.Axis.class, Direction.Axis.X, Direction.Axis.Z);
@@ -72,8 +71,8 @@ public class PortalBlock extends Block {
         return false;
     }
 
-    public boolean create(World world, BlockPos blockPos) {
-        PortalBlock.PortalBuilder portalBuilder = this.createBuilder(world, blockPos);
+    public boolean create(WorldAccess worldAccess, BlockPos blockPos) {
+        PortalBlock.PortalBuilder portalBuilder = this.createBuilder(worldAccess, blockPos);
         if (portalBuilder != null) {
             portalBuilder.build();
             return true;
@@ -83,13 +82,13 @@ public class PortalBlock extends Block {
     }
 
     @Nullable
-    public PortalBlock.PortalBuilder createBuilder(World world, BlockPos blockPos) {
-        PortalBlock.PortalBuilder portalBuilder = new PortalBlock.PortalBuilder(world, blockPos, Direction.Axis.X);
+    public PortalBlock.PortalBuilder createBuilder(WorldAccess worldAccess, BlockPos blockPos) {
+        PortalBlock.PortalBuilder portalBuilder = new PortalBlock.PortalBuilder(worldAccess, blockPos, Direction.Axis.X);
         if (portalBuilder.isValid() && portalBuilder.foundPortalBlocks == 0) {
             return portalBuilder;
         }
 
-        PortalBlock.PortalBuilder portalBuilder2 = new PortalBlock.PortalBuilder(world, blockPos, Direction.Axis.Z);
+        PortalBlock.PortalBuilder portalBuilder2 = new PortalBlock.PortalBuilder(worldAccess, blockPos, Direction.Axis.Z);
         return portalBuilder2.isValid() && portalBuilder2.foundPortalBlocks == 0 ? portalBuilder2 : null;
     }
 
@@ -162,7 +161,7 @@ public class PortalBlock extends Block {
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
     }
 
@@ -189,13 +188,13 @@ public class PortalBlock extends Block {
         return new StateDefinition(this, AXIS);
     }
 
-    public BlockPattern.Match findPortalShape(World world, BlockPos blockPos) {
+    public BlockPattern.Match findPortalShape(WorldAccess worldAccess, BlockPos blockPos) {
         Direction.Axis axis = Direction.Axis.Z;
-        PortalBlock.PortalBuilder portalBuilder = new PortalBlock.PortalBuilder(world, blockPos, Direction.Axis.X);
-        LoadingCache<BlockPos, BlockPointer> loadingCache = BlockPattern.createBlockCache(world, true);
+        PortalBlock.PortalBuilder portalBuilder = new PortalBlock.PortalBuilder(worldAccess, blockPos, Direction.Axis.X);
+        LoadingCache<BlockPos, BlockPointer> loadingCache = BlockPattern.createBlockCache(worldAccess, true);
         if (!portalBuilder.isValid()) {
             axis = Direction.Axis.X;
-            portalBuilder = new PortalBlock.PortalBuilder(world, blockPos, Direction.Axis.Z);
+            portalBuilder = new PortalBlock.PortalBuilder(worldAccess, blockPos, Direction.Axis.Z);
         }
 
         if (!portalBuilder.isValid()) {
@@ -247,7 +246,7 @@ public class PortalBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 

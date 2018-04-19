@@ -25,21 +25,23 @@ import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class FrozenRiverBiome extends Biome {
     public FrozenRiverBiome() {
-        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
-        this.snowy = true;
-        this.precipitation = Biome.Precipitation.SNOW;
-        this.biomeCategory = Biome.BiomeCategory.RIVER;
-        this.name = "FrozenRiver";
-        this.depth = -0.5F;
-        this.scale = 0.0F;
-        this.temperature = 0.0F;
-        this.downfall = 0.5F;
-        this.waterColor = 3750089;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, GRASS_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.SNOW)
+                .setBiomeCategory(Biome.BiomeCategory.RIVER)
+                .setDepth(-0.5F)
+                .setScale(0.0F)
+                .setTemperature(0.0F)
+                .setDownfall(0.5F)
+                .setWaterColor(3750089)
+                .setWaterFogColor(329011)
+                .setParent(null)
+        );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));

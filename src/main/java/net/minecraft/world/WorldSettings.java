@@ -1,5 +1,7 @@
 package net.minecraft.world;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -12,7 +14,7 @@ public final class WorldSettings {
     private final WorldGeneratorType generatorType;
     private boolean allowCommands;
     private boolean generateBonusChest;
-    private String generatorOptions = "";
+    private JsonElement generatorOptions = new JsonObject();
 
     public WorldSettings(long l, GameMode gameMode, boolean bl, boolean bl2, WorldGeneratorType worldGeneratorType) {
         this.seed = l;
@@ -37,8 +39,8 @@ public final class WorldSettings {
         return this;
     }
 
-    public WorldSettings setGeneratorOptions(String string) {
-        this.generatorOptions = string;
+    public WorldSettings setGeneratorOptions(JsonElement jsonElement) {
+        this.generatorOptions = jsonElement;
         return this;
     }
 
@@ -74,7 +76,7 @@ public final class WorldSettings {
         return GameMode.byId(i);
     }
 
-    public String getGeneratorOptions() {
+    public JsonElement getGeneratorOptions() {
         return this.generatorOptions;
     }
 }

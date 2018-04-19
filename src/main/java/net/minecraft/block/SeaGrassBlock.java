@@ -12,7 +12,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class SeaGrassBlock extends PlantBlock implements Fertilizable {
@@ -21,7 +24,7 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.isSolid() && blockState.getBlock() != Blocks.MAGMA;
     }
 
@@ -30,6 +33,18 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
         BlockPos blockPos2 = blockPos.down();
         Block block = worldView.getBlockState(blockPos).getBlock();
         return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2) && (block == Blocks.WATER || block == this);
+    }
+
+    @Override
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        BlockState blockState3 = super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+        if (!blockState3.isAir()) {
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+        }
+
+        return blockState3;
     }
 
     @Override
@@ -50,7 +65,7 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
         return true;
     }
 
@@ -69,7 +84,6 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
         BlockState blockState2 = Blocks.TALL_SEAGRASS.defaultState();
         BlockState blockState3 = blockState2.set(BushBlock.HALF, BushBlock.Half.UPPER);
         BlockPos blockPos2 = blockPos.up();
-        Block block = world.getBlockState(blockPos2.up()).getBlock();
         if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
             world.setBlockState(blockPos, blockState2, 2);
             world.setBlockState(blockPos2, blockState3, 2);

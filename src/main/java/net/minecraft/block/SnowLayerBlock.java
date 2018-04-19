@@ -19,7 +19,6 @@ import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -46,7 +45,7 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockState.get(LAYERS) < 5;
     }
 
@@ -56,7 +55,7 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
     }
 
@@ -66,7 +65,7 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return SHAPES[blockState.get(LAYERS) - 1];
     }
 
@@ -108,7 +107,7 @@ public class SnowLayerBlock extends Block {
             dropItem(world, blockPos, new ItemStack(Items.SNOWBALL, integer));
         }
 
-        world.refreshFluidState(blockPos);
+        world.removeBlock(blockPos);
         playerEntity.incrementStat(Stats.MINED.get(this));
     }
 
@@ -121,7 +120,7 @@ public class SnowLayerBlock extends Block {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (world.getLight(LightType.BLOCK, blockPos) > 11) {
             blockState.dropItems(world, blockPos, 0);
-            world.refreshFluidState(blockPos);
+            world.removeBlock(blockPos);
         }
     }
 

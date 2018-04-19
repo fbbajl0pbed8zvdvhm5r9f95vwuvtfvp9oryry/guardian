@@ -24,11 +24,9 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class CauldronBlock extends Block {
     public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 3);
@@ -51,7 +49,7 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public VoxelShape getInteractionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getInteractionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return INSIDE_SHAPE;
     }
 
@@ -239,12 +237,12 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return true;
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         if (direction == Direction.UP) {
             return FaceShape.BOWL;
         } else {

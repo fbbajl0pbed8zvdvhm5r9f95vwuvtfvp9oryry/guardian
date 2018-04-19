@@ -29,19 +29,23 @@ import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
 import net.minecraft.world.gen.structure.VillageConfiguration;
 import net.minecraft.world.gen.structure.VillagePieces;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class TaigaBiome extends Biome {
     public TaigaBiome() {
-        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
-        this.biomeCategory = Biome.BiomeCategory.TAIGA;
-        this.name = "Taiga";
-        this.depth = 0.2F;
-        this.scale = 0.2F;
-        this.temperature = 0.25F;
-        this.downfall = 0.8F;
-        this.waterColor = 4159204;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, GRASS_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.RAIN)
+                .setBiomeCategory(Biome.BiomeCategory.TAIGA)
+                .setDepth(0.2F)
+                .setScale(0.2F)
+                .setTemperature(0.25F)
+                .setDownfall(0.8F)
+                .setWaterColor(4159204)
+                .setWaterFogColor(329011)
+                .setParent(null)
+        );
         this.addStructure(Feature.VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.SPRUCE));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());

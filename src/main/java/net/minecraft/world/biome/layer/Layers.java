@@ -2,7 +2,6 @@ package net.minecraft.world.biome.layer;
 
 import com.google.common.collect.ImmutableList;
 import java.util.function.LongFunction;
-import net.minecraft.unmapped.C_13340635;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.area.Area;
@@ -49,14 +48,8 @@ public class Layers {
         areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(50L), areaFactory);
         areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(70L), areaFactory);
         areaFactory = RemoveTooMuchOceanLayer.INSTANCE.run(longFunction.apply(2L), areaFactory);
-        AreaFactory<T> areaFactory2 = areaFactory;
-        areaFactory2 = OceanLayer.INSTANCE.run(longFunction.apply(2L), areaFactory2);
-        areaFactory2 = zoom(2001L, ZoomLayer.NORMAL, areaFactory2, 2, longFunction);
-        areaFactory2 = C_13340635.C_94738835.INSTANCE.run(longFunction.apply(2L), areaFactory2);
-        areaFactory2 = C_13340635.C_66401127.INSTANCE.run(longFunction.apply(2L), areaFactory2);
-        areaFactory2 = zoom(2001L, ZoomLayer.NORMAL, areaFactory2, 2, longFunction);
-        areaFactory2 = C_13340635.C_29184711.INSTANCE.run(longFunction.apply(2L), areaFactory2);
-        areaFactory2 = zoom(2001L, ZoomLayer.NORMAL, areaFactory2, 5, longFunction);
+        AreaFactory<T> areaFactory2 = OceanLayer.INSTANCE.run(longFunction.apply(2L));
+        areaFactory2 = zoom(2001L, ZoomLayer.NORMAL, areaFactory2, 6, longFunction);
         areaFactory = AddSnowLayer.INSTANCE.run(longFunction.apply(2L), areaFactory);
         areaFactory = AddIslandLayer.INSTANCE.run(longFunction.apply(3L), areaFactory);
         areaFactory = AddEdgeLayer.CoolWarm.INSTANCE.run(longFunction.apply(2L), areaFactory);

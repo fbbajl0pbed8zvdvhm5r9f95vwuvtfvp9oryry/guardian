@@ -32,9 +32,11 @@ public class ItemTags {
     public static final Tag<Item> SLABS = register("slabs");
     public static final Tag<Item> ANVIL = register("anvil");
     public static final Tag<Item> RAILS = register("rails");
-    public static final Tag<Item> LIVE_CORAL = register("live_coral");
-    public static final Tag<Item> CORAL = register("coral");
-    public static final Tag<Item> CORAL_PLANTS = register("coral_plants");
+    public static final Tag<Item> LIVE_CORAL_BLOCKS = register("live_coral_blocks");
+    public static final Tag<Item> DEAD_CORAL_BLOCKS = register("dead_coral_blocks");
+    public static final Tag<Item> CORAL_BLOCKS = register("coral_blocks");
+    public static final Tag<Item> CORALS = register("corals");
+    public static final Tag<Item> CORAL_FANS = register("coral_fans");
     public static final Tag<Item> BOATS = register("boats");
 
     public static void reset(TagCollection<Item> tagCollection) {

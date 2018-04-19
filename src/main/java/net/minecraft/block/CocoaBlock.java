@@ -87,13 +87,13 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = this.defaultState();
-        World world = blockPlaceContext.getWorld();
+        WorldView worldView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
 
         for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {
             if (direction.getAxis().isHorizontal()) {
                 blockState = blockState.set(FACING, direction);
-                if (blockState.canSurvive(world, blockPos)) {
+                if (blockState.canSurvive(worldView, blockPos)) {
                     return blockState;
                 }
             }
@@ -125,12 +125,12 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Items.COCOA_BEANS);
     }
 
     @Override
-    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
         return blockState.get(AGE) < 2;
     }
 
@@ -155,7 +155,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

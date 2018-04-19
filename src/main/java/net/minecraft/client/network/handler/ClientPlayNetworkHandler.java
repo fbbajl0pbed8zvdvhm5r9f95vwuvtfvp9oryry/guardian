@@ -1456,7 +1456,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     entityStatusEffectS2CPacket.getDuration(),
                     entityStatusEffectS2CPacket.getAmplifier(),
                     entityStatusEffectS2CPacket.getAmbient(),
-                    entityStatusEffectS2CPacket.getParticles()
+                    entityStatusEffectS2CPacket.getParticles(),
+                    entityStatusEffectS2CPacket.getIcon()
                 );
                 statusEffectInstance.setPermanent(entityStatusEffectS2CPacket.isPermanent());
                 ((LivingEntity)entity).addStatusEffect(statusEffectInstance);

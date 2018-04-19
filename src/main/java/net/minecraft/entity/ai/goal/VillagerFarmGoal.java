@@ -9,7 +9,8 @@ import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class VillagerFarmGoal extends GoToBlockGoal {
     private final VillagerEntity villager;
@@ -49,12 +50,12 @@ public class VillagerFarmGoal extends GoToBlockGoal {
             .getLookControl()
             .lookAt(this.target.getX() + 0.5, this.target.getY() + 1, this.target.getZ() + 0.5, 10.0F, this.villager.getLookPitchSpeed());
         if (this.hasReachedTarget()) {
-            World world = this.villager.world;
+            WorldAccess worldAccess = this.villager.world;
             BlockPos blockPos = this.target.up();
-            BlockState blockState = world.getBlockState(blockPos);
+            BlockState blockState = worldAccess.getBlockState(blockPos);
             Block block = blockState.getBlock();
             if (this.harvestDelay == 0 && block instanceof WheatBlock && ((WheatBlock)block).isMaxAge(blockState)) {
-                world.breakBlock(blockPos, true);
+                worldAccess.breakBlock(blockPos, true);
             } else if (this.harvestDelay == 1 && blockState.isAir()) {
                 SimpleInventory simpleInventory = this.villager.getVillagerInventory();
 
@@ -63,16 +64,16 @@ public class VillagerFarmGoal extends GoToBlockGoal {
                     boolean bl = false;
                     if (!itemStack.isEmpty()) {
                         if (itemStack.getItem() == Items.WHEAT_SEEDS) {
-                            world.setBlockState(blockPos, Blocks.WHEAT.defaultState(), 3);
+                            worldAccess.setBlockState(blockPos, Blocks.WHEAT.defaultState(), 3);
                             bl = true;
                         } else if (itemStack.getItem() == Items.POTATO) {
-                            world.setBlockState(blockPos, Blocks.POTATOES.defaultState(), 3);
+                            worldAccess.setBlockState(blockPos, Blocks.POTATOES.defaultState(), 3);
                             bl = true;
                         } else if (itemStack.getItem() == Items.CARROT) {
-                            world.setBlockState(blockPos, Blocks.CARROTS.defaultState(), 3);
+                            worldAccess.setBlockState(blockPos, Blocks.CARROTS.defaultState(), 3);
                             bl = true;
                         } else if (itemStack.getItem() == Items.BEETROOT_SEEDS) {
-                            world.setBlockState(blockPos, Blocks.BEETROOTS.defaultState(), 3);
+                            worldAccess.setBlockState(blockPos, Blocks.BEETROOTS.defaultState(), 3);
                             bl = true;
                         }
                     }
@@ -93,11 +94,11 @@ public class VillagerFarmGoal extends GoToBlockGoal {
     }
 
     @Override
-    protected boolean isValidTarget(World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos).getBlock();
+    protected boolean isValidTarget(WorldView worldView, BlockPos blockPos) {
+        Block block = worldView.getBlockState(blockPos).getBlock();
         if (block == Blocks.FARMLAND) {
             blockPos = blockPos.up();
-            BlockState blockState = world.getBlockState(blockPos);
+            BlockState blockState = worldView.getBlockState(blockPos);
             block = blockState.getBlock();
             if (block instanceof WheatBlock
                 && ((WheatBlock)block).isMaxAge(blockState)

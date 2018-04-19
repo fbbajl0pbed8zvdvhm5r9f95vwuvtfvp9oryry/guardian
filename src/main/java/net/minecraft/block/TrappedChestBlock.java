@@ -10,8 +10,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockView;
 
 public class TrappedChestBlock extends ChestBlock {
     public TrappedChestBlock(Block.Properties properties) {
@@ -19,7 +18,7 @@ public class TrappedChestBlock extends ChestBlock {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new TrappedChestBlockEntity();
     }
 
@@ -34,13 +33,13 @@ public class TrappedChestBlock extends ChestBlock {
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return MathHelper.clamp(ChestBlockEntity.getViewerCount(worldView, blockPos), 0, 15);
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
+        return MathHelper.clamp(ChestBlockEntity.getViewerCount(blockView, blockPos), 0, 15);
     }
 
     @Override
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return direction == Direction.UP ? blockState.getSignal(worldView, blockPos, direction) : 0;
+    public int getDirectSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.UP ? blockState.getSignal(blockView, blockPos, direction) : 0;
     }
 }
 

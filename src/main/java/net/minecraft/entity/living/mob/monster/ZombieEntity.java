@@ -57,6 +57,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombieEntity extends MonsterEntity {
@@ -588,8 +589,10 @@ public class ZombieEntity extends MonsterEntity {
         }
 
         @Override
-        public void tickStepping(World world, BlockPos blockPos) {
-            world.playSound(null, blockPos, SoundEvents.ENTITY_ZOMBIE_DESTROY_EGG, SoundCategory.MOBS, 0.5F, 0.9F + ZombieEntity.this.random.nextFloat() * 0.2F);
+        public void tickStepping(WorldAccess worldAccess, BlockPos blockPos) {
+            worldAccess.playSound(
+                null, blockPos, SoundEvents.ENTITY_ZOMBIE_DESTROY_EGG, SoundCategory.MOBS, 0.5F, 0.9F + ZombieEntity.this.random.nextFloat() * 0.2F
+            );
         }
 
         @Override

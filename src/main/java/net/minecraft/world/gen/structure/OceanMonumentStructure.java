@@ -11,6 +11,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -42,7 +43,7 @@ public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfig
             }
 
             for (Biome biome2 : chunkGenerator.getBiomeSource().getBiomesWithin(i * 16 + 9, j * 16 + 9, 29)) {
-                if (!biome2.isCold()) {
+                if (biome2.getBiomeCategory() != Biome.BiomeCategory.OCEAN && biome2.getBiomeCategory() != Biome.BiomeCategory.RIVER) {
                     return false;
                 }
             }
@@ -91,12 +92,12 @@ public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfig
             this.init(worldAccess, worldGenRandom, i, j);
         }
 
-        private void init(WorldAccess worldAccess, Random random, int i, int j) {
+        private void init(BlockView blockView, Random random, int i, int j) {
             int k = i * 16 + 8 - 29;
             int l = j * 16 + 8 - 29;
             Direction direction = Direction.Plane.HORIZONTAL.pick(random);
             this.pieces.add(new OceanMonumentPieces.OceanMonument(random, k, l, direction));
-            this.findBounds(worldAccess);
+            this.findBounds(blockView);
             this.initialized = true;
         }
 

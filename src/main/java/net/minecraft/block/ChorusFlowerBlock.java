@@ -13,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -112,9 +113,9 @@ public class ChorusFlowerBlock extends Block {
         world.doEvent(1034, blockPos, 0);
     }
 
-    private static boolean hasNoNeighbors(WorldAccess worldAccess, BlockPos blockPos, @Nullable Direction direction) {
+    private static boolean hasNoNeighbors(WorldView worldView, BlockPos blockPos, @Nullable Direction direction) {
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            if (direction2 != direction && !worldAccess.isAir(blockPos.offset(direction2))) {
+            if (direction2 != direction && !worldView.isAir(blockPos.offset(direction2))) {
                 return false;
             }
         }
@@ -132,7 +133,7 @@ public class ChorusFlowerBlock extends Block {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (direction != Direction.UP && !blockState.canSurvive(worldAccess, blockPos)) {
-            worldAccess.scheduleTick(blockPos, this, 1);
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
@@ -246,7 +247,7 @@ public class ChorusFlowerBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

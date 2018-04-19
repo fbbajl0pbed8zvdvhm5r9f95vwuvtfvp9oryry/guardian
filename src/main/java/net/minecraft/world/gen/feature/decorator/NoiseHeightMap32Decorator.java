@@ -25,8 +25,11 @@ public class NoiseHeightMap32Decorator extends FeatureDecorator<NoiseDecoratorCo
         for (int j = 0; j < i; j++) {
             int k = random.nextInt(16) + 8;
             int l = random.nextInt(16) + 8;
-            int m = random.nextInt(worldAccess.getHeight(blockPos.add(k, 0, l)).getY() + 32);
-            feature.place(worldAccess, chunkGenerator, random, blockPos.add(k, m, l), configuration);
+            int m = worldAccess.getHeight(blockPos.add(k, 0, l)).getY() + 32;
+            if (m > 0) {
+                int n = random.nextInt(m);
+                feature.place(worldAccess, chunkGenerator, random, blockPos.add(k, n, l), configuration);
+            }
         }
 
         return true;

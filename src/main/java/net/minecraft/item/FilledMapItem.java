@@ -22,6 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.map.SavedMapData;
@@ -64,8 +65,8 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     @Nullable
-    public static SavedMapData loadMapData(World world, String string) {
-        return world.loadSavedData(SavedMapData::new, string);
+    public static SavedMapData loadMapData(WorldAccess worldAccess, String string) {
+        return worldAccess.loadSavedData(SavedMapData::new, string);
     }
 
     public void update(World world, Entity entity, SavedMapData savedMapData) {

@@ -13,8 +13,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.MusicDiscItem;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class JukeboxBlock extends BlockWithBlockEntity {
     public static final BooleanProperty HAS_RECORD = BooleanProperty.of("has_record");
@@ -46,11 +48,11 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         }
     }
 
-    public void setRecord(World world, BlockPos blockPos, BlockState blockState, ItemStack itemStack) {
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+    public void setRecord(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, ItemStack itemStack) {
+        BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
         if (blockEntity instanceof JukeboxBlockEntity) {
             ((JukeboxBlockEntity)blockEntity).setRecord(itemStack.copy());
-            world.setBlockState(blockPos, blockState.set(HAS_RECORD, true), 2);
+            worldAccess.setBlockState(blockPos, blockState.set(HAS_RECORD, true), 2);
         }
     }
 
@@ -93,7 +95,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new JukeboxBlockEntity();
     }
 

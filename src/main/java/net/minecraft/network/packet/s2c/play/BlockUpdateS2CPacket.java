@@ -9,7 +9,7 @@ import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.BlockView;
 
 public class BlockUpdateS2CPacket implements Packet<ClientPlayPacketHandler> {
     private BlockPos pos;
@@ -18,9 +18,9 @@ public class BlockUpdateS2CPacket implements Packet<ClientPlayPacketHandler> {
     public BlockUpdateS2CPacket() {
     }
 
-    public BlockUpdateS2CPacket(World world, BlockPos blockPos) {
+    public BlockUpdateS2CPacket(BlockView blockView, BlockPos blockPos) {
         this.pos = blockPos;
-        this.state = world.getBlockState(blockPos);
+        this.state = blockView.getBlockState(blockPos);
     }
 
     @Override

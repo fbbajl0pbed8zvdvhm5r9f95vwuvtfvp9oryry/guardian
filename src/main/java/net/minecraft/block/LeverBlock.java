@@ -17,7 +17,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.WorldAccess;
 
 public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
@@ -92,13 +92,13 @@ public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
         }
     }
 
-    private static void spawnParticle(BlockState blockState, World world, BlockPos blockPos, float f) {
+    private static void spawnParticle(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, float f) {
         Direction direction = blockState.get(FACING).getOpposite();
         Direction direction2 = getFacing(blockState).getOpposite();
         double d = blockPos.getX() + 0.5 + 0.1 * direction.getOffsetX() + 0.2 * direction2.getOffsetX();
         double e = blockPos.getY() + 0.5 + 0.1 * direction.getOffsetY() + 0.2 * direction2.getOffsetY();
         double g = blockPos.getZ() + 0.5 + 0.1 * direction.getOffsetZ() + 0.2 * direction2.getOffsetZ();
-        world.addParticle(new DustParticleOptions(1.0F, 0.0F, 0.0F, f), d, e, g, 0.0, 0.0, 0.0);
+        worldAccess.addParticle(new DustParticleOptions(1.0F, 0.0F, 0.0F, f), d, e, g, 0.0, 0.0, 0.0);
     }
 
     @Environment(EnvType.CLIENT)
@@ -121,12 +121,12 @@ public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getDirectSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWERED) && getFacing(blockState) == direction ? 15 : 0;
     }
 
@@ -146,7 +146,7 @@ public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

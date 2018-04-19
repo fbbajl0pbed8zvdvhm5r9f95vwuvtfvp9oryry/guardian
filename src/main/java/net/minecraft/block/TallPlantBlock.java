@@ -50,7 +50,7 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
         return true;
     }
 

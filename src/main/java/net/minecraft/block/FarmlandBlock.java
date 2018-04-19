@@ -78,14 +78,14 @@ public class FarmlandBlock extends Block {
         world.setBlockState(blockPos, pushEntitiesUp(blockState, Blocks.DIRT.defaultState(), world, blockPos));
     }
 
-    private static boolean isUnderCrop(World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos.up()).getBlock();
+    private static boolean isUnderCrop(BlockView blockView, BlockPos blockPos) {
+        Block block = blockView.getBlockState(blockPos.up()).getBlock();
         return block instanceof WheatBlock || block instanceof StemBlock || block instanceof AttachedPlantStem;
     }
 
-    private static boolean isNearWater(World world, BlockPos blockPos) {
+    private static boolean isNearWater(WorldView worldView, BlockPos blockPos) {
         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-4, 0, -4), blockPos.add(4, 1, 4))) {
-            if (world.getFluidState(mutable).getFluid() == Fluids.EMPTY) {
+            if (worldView.getFluidState(mutable).getFluid() == Fluids.EMPTY) {
                 return true;
             }
         }
@@ -98,7 +98,7 @@ public class FarmlandBlock extends Block {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (direction == Direction.UP && !blockState.canSurvive(worldAccess, blockPos)) {
-            worldAccess.scheduleTick(blockPos, this, 1);
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
@@ -128,7 +128,7 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
     }
 }

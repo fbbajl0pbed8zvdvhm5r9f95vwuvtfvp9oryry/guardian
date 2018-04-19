@@ -155,7 +155,7 @@ public class LeavesBlock extends Block {
 
     private void breakLeaves(BlockState blockState, World world, BlockPos blockPos) {
         blockState.dropItems(world, blockPos, 0);
-        world.refreshFluidState(blockPos);
+        world.removeBlock(blockPos);
     }
 
     @Override

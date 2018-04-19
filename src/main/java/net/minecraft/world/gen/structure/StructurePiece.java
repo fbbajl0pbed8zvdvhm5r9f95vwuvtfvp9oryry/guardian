@@ -13,12 +13,15 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
 public abstract class StructurePiece {
@@ -86,7 +89,7 @@ public abstract class StructurePiece {
         return null;
     }
 
-    protected boolean bordersOnLiquids(WorldAccess worldAccess, StructureBox structureBox) {
+    protected boolean bordersOnLiquids(BlockView blockView, StructureBox structureBox) {
         int i = Math.max(this.bounds.minX - 1, structureBox.minX);
         int j = Math.max(this.bounds.minY - 1, structureBox.minY);
         int k = Math.max(this.bounds.minZ - 1, structureBox.minZ);
@@ -97,11 +100,11 @@ public abstract class StructurePiece {
 
         for (int o = i; o <= l; o++) {
             for (int p = k; p <= n; p++) {
-                if (worldAccess.getBlockState(mutable.set(o, j, p)).getMaterial().isLiquid()) {
+                if (blockView.getBlockState(mutable.set(o, j, p)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (worldAccess.getBlockState(mutable.set(o, m, p)).getMaterial().isLiquid()) {
+                if (blockView.getBlockState(mutable.set(o, m, p)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -109,11 +112,11 @@ public abstract class StructurePiece {
 
         for (int q = i; q <= l; q++) {
             for (int r = j; r <= m; r++) {
-                if (worldAccess.getBlockState(mutable.set(q, r, k)).getMaterial().isLiquid()) {
+                if (blockView.getBlockState(mutable.set(q, r, k)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (worldAccess.getBlockState(mutable.set(q, r, n)).getMaterial().isLiquid()) {
+                if (blockView.getBlockState(mutable.set(q, r, n)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -121,11 +124,11 @@ public abstract class StructurePiece {
 
         for (int s = k; s <= n; s++) {
             for (int t = j; t <= m; t++) {
-                if (worldAccess.getBlockState(mutable.set(i, t, s)).getMaterial().isLiquid()) {
+                if (blockView.getBlockState(mutable.set(i, t, s)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (worldAccess.getBlockState(mutable.set(l, t, s)).getMaterial().isLiquid()) {
+                if (blockView.getBlockState(mutable.set(l, t, s)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -188,26 +191,27 @@ public abstract class StructurePiece {
             }
 
             worldAccess.setBlockState(blockPos, blockState, 2);
-            if (!worldAccess.getFluidState(blockPos).isEmpty()) {
-                worldAccess.tickBlock(blockPos, blockState);
+            FluidState fluidState = worldAccess.getFluidState(blockPos);
+            if (!fluidState.isEmpty()) {
+                worldAccess.getFluidTicks().scheduleTick(blockPos, fluidState.getFluid(), 0);
             }
         }
     }
 
-    protected BlockState getBlockState(WorldAccess worldAccess, int i, int j, int k, StructureBox structureBox) {
+    protected BlockState getBlockState(BlockView blockView, int i, int j, int k, StructureBox structureBox) {
         int l = this.transformX(i, k);
         int m = this.transformY(j);
         int n = this.transformZ(i, k);
         BlockPos blockPos = new BlockPos(l, m, n);
-        return !structureBox.contains(blockPos) ? Blocks.AIR.defaultState() : worldAccess.getBlockState(blockPos);
+        return !structureBox.contains(blockPos) ? Blocks.AIR.defaultState() : blockView.getBlockState(blockPos);
     }
 
-    protected boolean getLight(WorldAccess worldAccess, int i, int j, int k, StructureBox structureBox) {
+    protected boolean getLight(WorldView worldView, int i, int j, int k, StructureBox structureBox) {
         int l = this.transformX(i, k);
         int m = this.transformY(j + 1);
         int n = this.transformZ(i, k);
         BlockPos blockPos = new BlockPos(l, m, n);
-        return !structureBox.contains(blockPos) ? false : worldAccess.getBlockState(blockPos) == CAVE_AIR && !worldAccess.hasSkyAccess(blockPos);
+        return !structureBox.contains(blockPos) ? false : worldView.getBlockState(blockPos) == CAVE_AIR && !worldView.hasSkyAccess(blockPos);
     }
 
     protected void fillAir(WorldAccess worldAccess, StructureBox structureBox, int i, int j, int k, int l, int m, int n) {
@@ -359,17 +363,17 @@ public abstract class StructurePiece {
         return this.placeChestWithLoot(worldAccess, structureBox, random, blockPos, identifier, null);
     }
 
-    public static BlockState orientBonusChest(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+    public static BlockState orientBonusChest(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         Direction direction = null;
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction2);
-            BlockState blockState2 = worldAccess.getBlockState(blockPos2);
+            BlockState blockState2 = blockView.getBlockState(blockPos2);
             if (blockState2.getBlock() == Blocks.CHEST) {
                 return blockState;
             }
 
-            if (blockState2.isSolidRender(worldAccess, blockPos2)) {
+            if (blockState2.isSolidRender(blockView, blockPos2)) {
                 if (direction != null) {
                     direction = null;
                     break;
@@ -385,17 +389,17 @@ public abstract class StructurePiece {
 
         Direction direction3 = blockState.get(HorizontalFacingBlock.FACING);
         BlockPos blockPos3 = blockPos.offset(direction3);
-        if (worldAccess.getBlockState(blockPos3).isSolidRender(worldAccess, blockPos3)) {
+        if (blockView.getBlockState(blockPos3).isSolidRender(blockView, blockPos3)) {
             direction3 = direction3.getOpposite();
             blockPos3 = blockPos.offset(direction3);
         }
 
-        if (worldAccess.getBlockState(blockPos3).isSolidRender(worldAccess, blockPos3)) {
+        if (blockView.getBlockState(blockPos3).isSolidRender(blockView, blockPos3)) {
             direction3 = direction3.clockwiseY();
             blockPos3 = blockPos.offset(direction3);
         }
 
-        if (worldAccess.getBlockState(blockPos3).isSolidRender(worldAccess, blockPos3)) {
+        if (blockView.getBlockState(blockPos3).isSolidRender(blockView, blockPos3)) {
             direction3 = direction3.getOpposite();
             blockPos3 = blockPos.offset(direction3);
         }

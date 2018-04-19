@@ -19,9 +19,10 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.tick.TickPriority;
 
 public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     public static final EnumProperty<ComparatorBlock.Mode> MODE = EnumProperty.of("mode", ComparatorBlock.Mode.class);
@@ -38,8 +39,8 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     @Override
-    protected int getOutputSignal(WorldView worldView, BlockPos blockPos, BlockState blockState) {
-        BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
+    protected int getOutputSignal(BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
         return blockEntity instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)blockEntity).getOutputSignal() : 0;
     }
 
@@ -123,13 +124,13 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Override
     protected void checkOutputState(World world, BlockPos blockPos, BlockState blockState) {
-        if (!world.willTickThisTick(blockPos, this)) {
+        if (!world.getBlockTicks().willTickThisTick(blockPos, this)) {
             int i = this.calculateOutputSignal(world, blockPos, blockState);
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             int j = blockEntity instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)blockEntity).getOutputSignal() : 0;
             if (i != j || blockState.get(POWERED) != this.shouldBePowered(world, blockPos, blockState)) {
-                int k = this.shouldPrioritize(world, blockPos, blockState) ? -1 : 0;
-                world.scheduleTick(blockPos, this, 2, k);
+                TickPriority tickPriority = this.shouldPrioritize(world, blockPos, blockState) ? TickPriority.HIGH : TickPriority.NORMAL;
+                world.getBlockTicks().scheduleTick(blockPos, this, 2, tickPriority);
             }
         }
     }
@@ -170,7 +171,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new ComparatorBlockEntity();
     }
 

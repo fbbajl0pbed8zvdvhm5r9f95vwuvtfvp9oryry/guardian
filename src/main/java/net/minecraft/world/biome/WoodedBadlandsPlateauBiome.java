@@ -28,20 +28,23 @@ import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguratio
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class WoodedBadlandsPlateauBiome extends Biome {
     public WoodedBadlandsPlateauBiome() {
-        this.surfaceBuilder = WOODED_BADLANDS_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = BADLANDS_SURFACE_BUILDER_CONFIG;
-        this.precipitation = Biome.Precipitation.NONE;
-        this.biomeCategory = Biome.BiomeCategory.BADLANDS;
-        this.name = "Mesa Plateau F";
-        this.depth = 1.5F;
-        this.scale = 0.025F;
-        this.temperature = 2.0F;
-        this.downfall = 0.0F;
-        this.waterColor = 4159204;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(WOODED_BADLANDS_SURFACE_BUILDER, BADLANDS_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.NONE)
+                .setBiomeCategory(Biome.BiomeCategory.BADLANDS)
+                .setDepth(1.5F)
+                .setScale(0.025F)
+                .setTemperature(2.0F)
+                .setDownfall(0.0F)
+                .setWaterColor(4159204)
+                .setWaterFogColor(329011)
+                .setParent(null)
+        );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.MESA));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

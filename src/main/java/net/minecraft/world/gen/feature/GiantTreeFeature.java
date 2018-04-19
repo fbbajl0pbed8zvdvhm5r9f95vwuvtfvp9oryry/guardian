@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.Configuration;
 
@@ -32,7 +33,7 @@ public abstract class GiantTreeFeature<T extends Configuration> extends Abstract
         return i;
     }
 
-    private boolean canGrow(WorldAccess worldAccess, BlockPos blockPos, int i) {
+    private boolean canGrow(BlockView blockView, BlockPos blockPos, int i) {
         boolean bl = true;
         if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
             for (int j = 0; j <= 1 + i; j++) {
@@ -47,7 +48,7 @@ public abstract class GiantTreeFeature<T extends Configuration> extends Abstract
                     for (int m = -k; m <= k && bl; m++) {
                         if (blockPos.getY() + j < 0
                             || blockPos.getY() + j >= 256
-                            || !this.canReplace(worldAccess.getBlockState(blockPos.add(l, j, m)).getBlock())) {
+                            || !this.canReplace(blockView.getBlockState(blockPos.add(l, j, m)).getBlock())) {
                             bl = false;
                         }
                     }

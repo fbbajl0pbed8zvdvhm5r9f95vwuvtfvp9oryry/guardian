@@ -3,7 +3,7 @@ package net.minecraft.block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockView;
 
 public class RedstoneBlock extends Block {
     public RedstoneBlock(Block.Properties properties) {
@@ -16,7 +16,7 @@ public class RedstoneBlock extends Block {
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return 15;
     }
 }

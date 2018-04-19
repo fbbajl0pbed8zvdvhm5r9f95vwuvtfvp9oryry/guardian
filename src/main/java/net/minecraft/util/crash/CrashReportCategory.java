@@ -2,6 +2,7 @@ package net.minecraft.util.crash;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -159,12 +160,15 @@ public class CrashReportCategory {
         return this.stackTrace;
     }
 
-    public static void addBlockDetails(CrashReportCategory crashReportCategory, final BlockPos blockPos, final BlockState blockState) {
-        crashReportCategory.add("Block", new CrashReportDetail<String>() {
-            public String call() throws Exception {
-                return blockState.toString();
-            }
-        });
+    public static void addBlockDetails(CrashReportCategory crashReportCategory, final BlockPos blockPos, @Nullable final BlockState blockState) {
+        if (blockState != null) {
+            crashReportCategory.add("Block", new CrashReportDetail<String>() {
+                public String call() throws Exception {
+                    return blockState.toString();
+                }
+            });
+        }
+
         crashReportCategory.add("Block location", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return CrashReportCategory.formatPosition(blockPos);

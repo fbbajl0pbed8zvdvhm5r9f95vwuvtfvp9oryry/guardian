@@ -7,9 +7,9 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public class ObserverBlock extends FacingBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
@@ -44,7 +44,7 @@ public class ObserverBlock extends FacingBlock {
             world.setBlockState(blockPos, blockState.set(POWERED, false), 2);
         } else {
             world.setBlockState(blockPos, blockState.set(POWERED, true), 2);
-            world.scheduleTick(blockPos, this, 2);
+            world.getBlockTicks().scheduleTick(blockPos, this, 2);
         }
 
         this.updateNeighbors(world, blockPos, blockState);
@@ -62,8 +62,8 @@ public class ObserverBlock extends FacingBlock {
     }
 
     private void update(WorldAccess worldAccess, BlockPos blockPos) {
-        if (!worldAccess.hasScheduledTick(blockPos, this)) {
-            worldAccess.scheduleTick(blockPos, this, 2);
+        if (!worldAccess.isClient() && !worldAccess.getBlockTicks().hasScheduledTick(blockPos, this)) {
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 2);
         }
     }
 
@@ -80,12 +80,12 @@ public class ObserverBlock extends FacingBlock {
     }
 
     @Override
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return blockState.getSignal(worldView, blockPos, direction);
+    public int getDirectSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
+        return blockState.getSignal(blockView, blockPos, direction);
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWERED) && blockState.get(FACING) == direction ? 15 : 0;
     }
 
@@ -101,7 +101,7 @@ public class ObserverBlock extends FacingBlock {
     @Override
     public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         if (blockState.getBlock() != blockState2.getBlock()) {
-            if (blockState.get(POWERED) && world.hasScheduledTick(blockPos, this)) {
+            if (blockState.get(POWERED) && !world.isClient && world.getBlockTicks().hasScheduledTick(blockPos, this)) {
                 this.updateNeighbors(world, blockPos, blockState.set(POWERED, false));
             }
         }

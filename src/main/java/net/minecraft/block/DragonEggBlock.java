@@ -10,7 +10,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class DragonEggBlock extends FallingBlock {
@@ -67,7 +66,7 @@ public class DragonEggBlock extends FallingBlock {
                     }
                 } else {
                     world.setBlockState(blockPos2, blockState, 2);
-                    world.refreshFluidState(blockPos);
+                    world.removeBlock(blockPos);
                 }
 
                 return;
@@ -76,7 +75,7 @@ public class DragonEggBlock extends FallingBlock {
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 5;
     }
 
@@ -86,7 +85,7 @@ public class DragonEggBlock extends FallingBlock {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

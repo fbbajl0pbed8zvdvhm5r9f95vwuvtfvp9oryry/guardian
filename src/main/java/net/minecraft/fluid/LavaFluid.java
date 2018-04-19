@@ -13,14 +13,18 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
-public class LavaFluid implements Fluid {
+public class LavaFluid extends FlowingFluid {
+    private static final Identifier f_48021865 = new Identifier("minecraft:lava");
+
     @Override
     public FluidState createState(int i, boolean bl, boolean bl2) {
         return new FluidState(this, i, bl, bl2);
@@ -105,9 +109,9 @@ public class LavaFluid implements Fluid {
         }
     }
 
-    private boolean hasFlammableNeighbor(World world, BlockPos blockPos) {
+    private boolean hasFlammableNeighbor(WorldView worldView, BlockPos blockPos) {
         for (Direction direction : Direction.values()) {
-            if (this.isFlammable(world, blockPos.offset(direction))) {
+            if (this.isFlammable(worldView, blockPos.offset(direction))) {
                 return true;
             }
         }
@@ -115,10 +119,10 @@ public class LavaFluid implements Fluid {
         return false;
     }
 
-    private boolean isFlammable(World world, BlockPos blockPos) {
-        return blockPos.getY() >= 0 && blockPos.getY() < 256 && !world.isChunkLoaded(blockPos)
+    private boolean isFlammable(WorldView worldView, BlockPos blockPos) {
+        return blockPos.getY() >= 0 && blockPos.getY() < 256 && !worldView.isChunkLoaded(blockPos)
             ? false
-            : world.getBlockState(blockPos).getMaterial().isFlammable();
+            : worldView.getBlockState(blockPos).getMaterial().isFlammable();
     }
 
     @Nullable
@@ -129,8 +133,13 @@ public class LavaFluid implements Fluid {
     }
 
     @Override
-    public int m_04813085(WorldAccess worldAccess) {
-        return worldAccess.getDimension().yeetsWater() ? 4 : 2;
+    protected void beforeBreakBlock(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+        this.fizz(worldAccess, blockPos);
+    }
+
+    @Override
+    public int getSlopeFindDistance(WorldView worldView) {
+        return worldView.getDimension().yeetsWater() ? 4 : 2;
     }
 
     @Override
@@ -139,18 +148,73 @@ public class LavaFluid implements Fluid {
     }
 
     @Override
-    public int m_11029529(WorldAccess worldAccess) {
-        return worldAccess.getDimension().yeetsWater() ? 1 : 2;
+    public int getLevelDrop(WorldView worldView) {
+        return worldView.getDimension().yeetsWater() ? 1 : 2;
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
-        return worldAccess.getDimension().hasCeiling() ? 10 : 30;
-    }
-
-    @Override
-    public boolean canBeReplaced(Fluid fluid) {
+    public boolean canBeReplaced(Fluid fluid, Direction direction) {
         return fluid == Fluids.EMPTY;
+    }
+
+    @Override
+    public Identifier getKey() {
+        return f_48021865;
+    }
+
+    @Override
+    public int getTickRate(WorldView worldView) {
+        return worldView.getDimension().hasCeiling() ? 10 : 30;
+    }
+
+    @Override
+    public int getSpreadDelay(World world, FluidState fluidState, FluidState fluidState2) {
+        int i = this.getTickRate(world);
+        if (!fluidState.isSource() && !fluidState2.isSource() && fluidState2.getLevel() > fluidState.getLevel() && world.getRandom().nextInt(4) != 0) {
+            i *= 4;
+        }
+
+        return i;
+    }
+
+    protected void fizz(WorldAccess worldAccess, BlockPos blockPos) {
+        double d = blockPos.getX();
+        double e = blockPos.getY();
+        double f = blockPos.getZ();
+        worldAccess.playSound(
+            null,
+            blockPos,
+            SoundEvents.BLOCK_LAVA_EXTINGUISH,
+            SoundCategory.BLOCKS,
+            0.5F,
+            2.6F + (worldAccess.getRandom().nextFloat() - worldAccess.getRandom().nextFloat()) * 0.8F
+        );
+
+        for (int i = 0; i < 8; i++) {
+            worldAccess.addParticle(ParticleTypes.LARGE_SMOKE, d + Math.random(), e + 1.2, f + Math.random(), 0.0, 0.0, 0.0);
+        }
+    }
+
+    @Override
+    protected boolean canConvertToSource() {
+        return false;
+    }
+
+    @Override
+    protected void spreadTo(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Direction direction) {
+        if (direction == Direction.DOWN) {
+            FluidState fluidState = worldAccess.getFluidState(blockPos);
+            if (this == Fluids.WATER && fluidState.getFluid() == Fluids.EMPTY) {
+                if (blockState.getBlock() instanceof LiquidBlock) {
+                    worldAccess.setBlockState(blockPos, Blocks.STONE.defaultState(), 3);
+                }
+
+                this.fizz(worldAccess, blockPos);
+                return;
+            }
+        }
+
+        super.spreadTo(worldAccess, blockPos, blockState, direction);
     }
 }
 

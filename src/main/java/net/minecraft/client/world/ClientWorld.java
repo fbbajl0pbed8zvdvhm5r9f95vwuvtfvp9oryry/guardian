@@ -6,6 +6,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -21,6 +22,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -47,6 +49,8 @@ import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.storage.EmptyWorldStorage;
+import net.minecraft.world.tick.EmptyTickList;
+import net.minecraft.world.tick.TickList;
 
 @Environment(EnvType.CLIENT)
 public class ClientWorld extends World {
@@ -436,6 +440,16 @@ public class ClientWorld extends World {
         }
 
         super.setTimeOfDay(l);
+    }
+
+    @Override
+    public TickList<Block> getBlockTicks() {
+        return EmptyTickList.getInstance();
+    }
+
+    @Override
+    public TickList<Fluid> getFluidTicks() {
+        return EmptyTickList.getInstance();
     }
 
     public ClientChunkCache getChunkSource() {

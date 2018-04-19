@@ -23,7 +23,6 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public class FlowerPotBlock extends Block {
     private static final Map<Block, Block> BLOCKS_BY_CONTENT = Maps.newHashMap();
@@ -97,8 +96,8 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return this.content == Blocks.AIR ? super.getPickItem(world, blockPos, blockState) : new ItemStack(this.content);
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        return this.content == Blocks.AIR ? super.getPickItem(blockView, blockPos, blockState) : new ItemStack(this.content);
     }
 
     @Override
@@ -129,7 +128,7 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

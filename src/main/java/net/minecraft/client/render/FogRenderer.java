@@ -18,6 +18,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import org.lwjgl.opengl.GL;
@@ -192,9 +193,9 @@ public class FogRenderer {
         }
     }
 
-    private void updateColorForWater(Entity entity, World world, float f) {
+    private void updateColorForWater(Entity entity, WorldView worldView, float f) {
         long l = Minecraft.getTime();
-        int i = world.getBiome(new BlockPos(Camera.getPos(entity, f))).getWaterFogColor();
+        int i = worldView.getBiome(new BlockPos(Camera.getPos(entity, f))).getWaterFogColor();
         if (this.biomeChangedTime < 0L) {
             this.biomeFogColor = i;
             this.oldBiomeFogColor = i;

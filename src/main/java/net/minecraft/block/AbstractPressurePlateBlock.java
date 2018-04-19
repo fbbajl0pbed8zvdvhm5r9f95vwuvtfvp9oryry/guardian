@@ -9,7 +9,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -30,7 +29,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 20;
     }
 
@@ -40,7 +39,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return true;
     }
 
@@ -104,13 +103,13 @@ public abstract class AbstractPressurePlateBlock extends Block {
         }
 
         if (bl2) {
-            world.scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
+            world.getBlockTicks().scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
         }
     }
 
-    protected abstract void playPressSound(World world, BlockPos blockPos);
+    protected abstract void playPressSound(WorldAccess worldAccess, BlockPos blockPos);
 
-    protected abstract void playUnpressSound(World world, BlockPos blockPos);
+    protected abstract void playUnpressSound(WorldAccess worldAccess, BlockPos blockPos);
 
     @Override
     public void onRemoved(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
@@ -129,12 +128,12 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return this.getOutputSignal(blockState);
     }
 
     @Override
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getDirectSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         return direction == Direction.UP ? this.getOutputSignal(blockState) : 0;
     }
 
@@ -155,7 +154,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     protected abstract BlockState setOutputSignal(BlockState blockState, int i);
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

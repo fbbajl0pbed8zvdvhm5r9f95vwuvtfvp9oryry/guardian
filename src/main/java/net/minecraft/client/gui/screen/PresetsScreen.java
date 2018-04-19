@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.gson.JsonObject;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -25,6 +26,7 @@ import net.minecraft.item.Items;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.FlatWorldLayer;
+import net.minecraft.world.gen.chunk.ChunkGeneratorType;
 import net.minecraft.world.gen.chunk.settings.FlatChunkGeneratorSettings;
 
 @Environment(EnvType.CLIENT)
@@ -52,13 +54,15 @@ public class PresetsScreen extends Screen {
         this.listWidget = new PresetsScreen.PresetsListWidget();
         this.children.add(this.listWidget);
         this.customPresetField.setMaxLength(1230);
-        this.customPresetField.setText(this.parent.getGeneratorOptions());
+        this.customPresetField.setText(this.parent.getGeneratorOptions().getAsJsonObject().get("flat_world_options").getAsString());
         this.children.add(this.customPresetField);
         this.selectButton = this.addButton(
             new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.translate("createWorld.customize.presets.select")) {
                 @Override
                 public void click(double d, double e) {
-                    PresetsScreen.this.parent.setGeneratorOptions(PresetsScreen.this.customPresetField.getText());
+                    JsonObject jsonObject = new JsonObject();
+                    jsonObject.addProperty("flat_world_options", PresetsScreen.this.customPresetField.getText());
+                    PresetsScreen.this.parent.setGeneratorOptions(jsonObject);
                     PresetsScreen.this.minecraft.openScreen(PresetsScreen.this.parent);
                 }
             }
@@ -107,7 +111,7 @@ public class PresetsScreen extends Screen {
     }
 
     private static void addFlatWorldPreset(String string, ItemLike itemLike, int i, Biome biome, List<String> list, FlatWorldLayer... flatWorldLayers) {
-        FlatChunkGeneratorSettings flatChunkGeneratorSettings = new FlatChunkGeneratorSettings();
+        FlatChunkGeneratorSettings flatChunkGeneratorSettings = ChunkGeneratorType.FLAT.createSettings();
 
         for (int j = flatWorldLayers.length - 1; j >= 0; j--) {
             flatChunkGeneratorSettings.getLayers().add(flatWorldLayers[j]);

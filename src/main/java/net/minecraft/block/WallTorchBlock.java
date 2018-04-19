@@ -63,7 +63,7 @@ public class WallTorchBlock extends TorchBlock {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = this.defaultState();
-        World world = blockPlaceContext.getWorld();
+        WorldView worldView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         Direction[] directions = blockPlaceContext.getNearestLookingDirections();
 
@@ -71,7 +71,7 @@ public class WallTorchBlock extends TorchBlock {
             if (direction.getAxis().isHorizontal()) {
                 Direction direction2 = direction.getOpposite();
                 blockState = blockState.set(FACING, direction2);
-                if (blockState.canSurvive(world, blockPos)) {
+                if (blockState.canSurvive(worldView, blockPos)) {
                     return blockState;
                 }
             }

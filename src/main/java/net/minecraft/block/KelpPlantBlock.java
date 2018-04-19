@@ -6,8 +6,10 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemLike;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -28,7 +30,7 @@ public class KelpPlantBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 
@@ -47,9 +49,10 @@ public class KelpPlantBlock extends Block {
 
         Block block = worldAccess.getBlockState(blockPos.up()).getBlock();
         if (block != Blocks.KELP_PLANT && block != Blocks.KELP) {
-            worldAccess.scheduleTick(blockPos, this, 1);
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
+        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
@@ -71,6 +74,11 @@ public class KelpPlantBlock extends Block {
     @Override
     public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
         return Blocks.KELP_PLANT;
+    }
+
+    @Override
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Blocks.KELP_PLANT);
     }
 
     @Override

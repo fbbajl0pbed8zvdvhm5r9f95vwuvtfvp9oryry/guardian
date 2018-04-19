@@ -11,7 +11,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class StepAndDestroyBlockGoal extends GoToBlockGoal {
     private final Block f_29631119;
@@ -55,7 +58,7 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
         this.f_47044819 = 0;
     }
 
-    public void tickStepping(World world, BlockPos blockPos) {
+    public void tickStepping(WorldAccess worldAccess, BlockPos blockPos) {
     }
 
     public void onDestroyBlock(World world, BlockPos blockPos) {
@@ -96,7 +99,7 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
             }
 
             if (this.f_47044819 > 60) {
-                world.refreshFluidState(blockPos2);
+                world.removeBlock(blockPos2);
                 if (!world.isClient) {
                     for (int i = 0; i < 20; i++) {
                         double e = random.nextGaussian() * 0.02;
@@ -115,15 +118,15 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
     }
 
     @Nullable
-    private BlockPos m_93806559(BlockPos blockPos, World world) {
-        if (world.getBlockState(blockPos).getBlock() == this.f_29631119) {
+    private BlockPos m_93806559(BlockPos blockPos, BlockView blockView) {
+        if (blockView.getBlockState(blockPos).getBlock() == this.f_29631119) {
             return blockPos;
         }
 
         BlockPos[] blockPoss = new BlockPos[]{blockPos.down(), blockPos.west(), blockPos.east(), blockPos.north(), blockPos.south(), blockPos.down().down()};
 
         for (BlockPos blockPos2 : blockPoss) {
-            if (world.getBlockState(blockPos2).getBlock() == this.f_29631119) {
+            if (blockView.getBlockState(blockPos2).getBlock() == this.f_29631119) {
                 return blockPos2;
             }
         }
@@ -132,8 +135,8 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
     }
 
     @Override
-    protected boolean isValidTarget(World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos).getBlock();
+    protected boolean isValidTarget(WorldView worldView, BlockPos blockPos) {
+        Block block = worldView.getBlockState(blockPos).getBlock();
         return block == this.f_29631119;
     }
 }

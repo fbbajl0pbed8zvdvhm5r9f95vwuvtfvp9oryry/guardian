@@ -7,17 +7,17 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.BlockView;
 
 public class RailNode {
-    private final WorldAccess world;
+    private final BlockView world;
     private final BlockPos pos;
     private final AbstractRailBlock block;
     private BlockState state;
     private final List<BlockPos> connections = Lists.newArrayList();
 
-    public RailNode(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
-        this.world = worldAccess;
+    public RailNode(BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        this.world = blockView;
         this.pos = blockPos;
         this.state = blockState;
         this.block = (AbstractRailBlock)blockState.getBlock();

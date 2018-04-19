@@ -17,7 +17,8 @@ import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.saveddata.SavedData;
 
 public class SavedMapData extends SavedData {
@@ -183,7 +184,7 @@ public class SavedMapData extends SavedData {
         }
     }
 
-    private void addDecoration(MapDecoration.Type type, @Nullable World world, String string, double d, double e, double f, @Nullable Text text) {
+    private void addDecoration(MapDecoration.Type type, @Nullable WorldAccess worldAccess, String string, double d, double e, double f, @Nullable Text text) {
         int i = 1 << this.scale;
         float g = (float)(d - this.centerX) / i;
         float h = (float)(e - this.centerZ) / i;
@@ -194,8 +195,8 @@ public class SavedMapData extends SavedData {
         if (g >= -63.0F && h >= -63.0F && g <= 63.0F && h <= 63.0F) {
             f += f < 0.0 ? -8.0 : 8.0;
             k = (byte)(f * 16.0 / 360.0);
-            if (this.dimension < 0 && world != null) {
-                int l = (int)(world.getData().getTimeOfDay() / 10L);
+            if (this.dimension < 0 && worldAccess != null) {
+                int l = (int)(worldAccess.getData().getTimeOfDay() / 10L);
                 k = (byte)(l * l * 34187121 + l * 121 >> 15 & 15);
             }
         } else {
@@ -238,7 +239,7 @@ public class SavedMapData extends SavedData {
     }
 
     @Nullable
-    public Packet<?> createUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public Packet<?> createUpdatePacket(ItemStack itemStack, BlockView blockView, PlayerEntity playerEntity) {
         SavedMapData.Holder holder = this.holdersByPlayer.get(playerEntity);
         return holder == null ? null : holder.createUpdatePacket(itemStack);
     }
@@ -262,7 +263,7 @@ public class SavedMapData extends SavedData {
         return holder;
     }
 
-    public void toggleBanner(World world, BlockPos blockPos) {
+    public void toggleBanner(WorldAccess worldAccess, BlockPos blockPos) {
         float f = blockPos.getX() + 0.5F;
         float g = blockPos.getZ() + 0.5F;
         int i = 1 << this.scale;
@@ -270,7 +271,7 @@ public class SavedMapData extends SavedData {
         float j = (g - this.centerZ) / i;
         int k = 63;
         if (h >= -63.0F && j >= -63.0F && h <= 63.0F && j <= 63.0F) {
-            MapBanner mapBanner = MapBanner.fromWorld(world, blockPos);
+            MapBanner mapBanner = MapBanner.fromWorld(worldAccess, blockPos);
             if (mapBanner == null) {
                 return;
             }
@@ -284,18 +285,18 @@ public class SavedMapData extends SavedData {
 
             if (bl) {
                 this.banners.put(mapBanner.getKey(), mapBanner);
-                this.addDecoration(mapBanner.getType(), world, mapBanner.getKey(), f, g, 180.0, mapBanner.getName());
+                this.addDecoration(mapBanner.getType(), worldAccess, mapBanner.getKey(), f, g, 180.0, mapBanner.getName());
             }
         }
     }
 
-    public void checkBanners(World world, int i, int j) {
+    public void checkBanners(BlockView blockView, int i, int j) {
         Iterator<MapBanner> iterator = this.banners.values().iterator();
 
         while (iterator.hasNext()) {
             MapBanner mapBanner = iterator.next();
             if (mapBanner.getPos().getX() == i && mapBanner.getPos().getZ() == j) {
-                MapBanner mapBanner2 = MapBanner.fromWorld(world, mapBanner.getPos());
+                MapBanner mapBanner2 = MapBanner.fromWorld(blockView, mapBanner.getPos());
                 if (!mapBanner.equals(mapBanner2)) {
                     iterator.remove();
                     this.decorations.remove(mapBanner.getKey());

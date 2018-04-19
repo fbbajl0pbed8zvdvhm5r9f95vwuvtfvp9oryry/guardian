@@ -27,7 +27,7 @@ public class SnowBlock extends Block {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (world.getLight(LightType.BLOCK, blockPos) > 11) {
             blockState.dropItems(world, blockPos, 0);
-            world.refreshFluidState(blockPos);
+            world.removeBlock(blockPos);
         }
     }
 }

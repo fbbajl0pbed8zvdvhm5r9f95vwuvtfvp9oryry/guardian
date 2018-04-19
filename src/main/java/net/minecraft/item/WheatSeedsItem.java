@@ -6,7 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class WheatSeedsItem extends BlockItem {
     protected final Block plantBlock;
@@ -21,20 +21,20 @@ public class WheatSeedsItem extends BlockItem {
     protected BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = this.plantBlock.getPlacementState(blockPlaceContext);
         BlockState blockState2 = null;
-        World world = blockPlaceContext.getWorld();
+        WorldView worldView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
 
         for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {
             if (direction != Direction.UP) {
                 BlockState blockState3 = direction == Direction.DOWN ? this.block.getPlacementState(blockPlaceContext) : blockState;
-                if (blockState3 != null && blockState3.canSurvive(world, blockPos)) {
+                if (blockState3 != null && blockState3.canSurvive(worldView, blockPos)) {
                     blockState2 = blockState3;
                     break;
                 }
             }
         }
 
-        return blockState2 != null && world.canBuildIn(blockState2, blockPos) ? blockState2 : null;
+        return blockState2 != null && worldView.canBuildIn(blockState2, blockPos) ? blockState2 : null;
     }
 
     @Override

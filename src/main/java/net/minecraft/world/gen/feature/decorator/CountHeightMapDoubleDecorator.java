@@ -22,8 +22,10 @@ public class CountHeightMapDoubleDecorator extends FeatureDecorator<CountDecorat
             int j = random.nextInt(16) + 8;
             int k = random.nextInt(16) + 8;
             int l = worldAccess.getHeight(blockPos.add(j, 0, k)).getY() * 2;
-            int m = random.nextInt(l);
-            feature.place(worldAccess, chunkGenerator, random, blockPos.add(j, m, k), configuration);
+            if (l > 0) {
+                int m = random.nextInt(l);
+                feature.place(worldAccess, chunkGenerator, random, blockPos.add(j, m, k), configuration);
+            }
         }
 
         return true;

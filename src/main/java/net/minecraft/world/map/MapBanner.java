@@ -9,7 +9,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.BlockView;
 
 public class MapBanner {
     private final BlockPos pos;
@@ -31,8 +31,8 @@ public class MapBanner {
     }
 
     @Nullable
-    public static MapBanner fromWorld(WorldAccess worldAccess, BlockPos blockPos) {
-        BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
+    public static MapBanner fromWorld(BlockView blockView, BlockPos blockPos) {
+        BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
         if (blockEntity instanceof BannerBlockEntity) {
             BannerBlockEntity bannerBlockEntity = (BannerBlockEntity)blockEntity;
             DyeColor dyeColor = bannerBlockEntity.getBaseColor();

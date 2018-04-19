@@ -28,20 +28,23 @@ import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class SwampHillsBiome extends Biome {
     protected SwampHillsBiome() {
-        this.surfaceBuilder = SWAMP_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
-        this.biomeCategory = Biome.BiomeCategory.SWAMP;
-        this.name = "Swampland M";
-        this.depth = -0.1F;
-        this.scale = 0.3F;
-        this.temperature = 0.8F;
-        this.downfall = 0.9F;
-        this.parent = "swampland";
-        this.waterColor = 14745518;
-        this.waterFogColor = 2302743;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(SWAMP_SURFACE_BUILDER, GRASS_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.RAIN)
+                .setBiomeCategory(Biome.BiomeCategory.SWAMP)
+                .setDepth(-0.1F)
+                .setScale(0.3F)
+                .setTemperature(0.8F)
+                .setDownfall(0.9F)
+                .setWaterColor(14745518)
+                .setWaterFogColor(2302743)
+                .setParent("swampland")
+        );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(RAVINE, new ProbabilityFeatureConfiguration(0.02F)));

@@ -6,10 +6,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -61,6 +64,11 @@ public class Tag<T> {
 
     public Collection<Tag.Entry<T>> entries() {
         return this.entries;
+    }
+
+    public T pick(Random random) {
+        List<T> list = new ArrayList<>(this.values());
+        return list.get(random.nextInt(list.size()));
     }
 
     public Identifier getId() {

@@ -24,7 +24,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class BrewingStandBlock extends BlockWithBlockEntity {
     public static final BooleanProperty[] HAS_BOTTLE = new BooleanProperty[]{
@@ -45,7 +44,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new BrewingStandBlockEntity();
     }
 
@@ -136,7 +135,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

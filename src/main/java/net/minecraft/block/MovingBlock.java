@@ -18,7 +18,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.WorldAccess;
 
 public class MovingBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = PistonHeadBlock.FACING;
@@ -31,7 +31,7 @@ public class MovingBlock extends BlockWithBlockEntity {
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return null;
     }
 
@@ -52,11 +52,11 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
+    public void onBroken(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
         BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
-        BlockState blockState2 = world.getBlockState(blockPos2);
+        BlockState blockState2 = worldAccess.getBlockState(blockPos2);
         if (blockState2.getBlock() instanceof PistonBaseBlock && blockState2.get(PistonBaseBlock.EXTENDED)) {
-            world.refreshFluidState(blockPos2);
+            worldAccess.removeBlock(blockPos2);
         }
     }
 
@@ -83,7 +83,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         float h
     ) {
         if (!world.isClient && world.getBlockEntity(blockPos) == null) {
-            world.refreshFluidState(blockPos);
+            world.removeBlock(blockPos);
             return true;
         } else {
             return false;
@@ -111,19 +111,19 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(worldView, blockPos);
-        return movingBlockEntity != null ? movingBlockEntity.getCollisionShape(worldView, blockPos) : VoxelShapes.empty();
+    public VoxelShape getCollisionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(blockView, blockPos);
+        return movingBlockEntity != null ? movingBlockEntity.getCollisionShape(blockView, blockPos) : VoxelShapes.empty();
     }
 
     @Nullable
-    private MovingBlockEntity getMovingBlockEntity(WorldView worldView, BlockPos blockPos) {
-        BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
+    private MovingBlockEntity getMovingBlockEntity(BlockView blockView, BlockPos blockPos) {
+        BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
         return blockEntity instanceof MovingBlockEntity ? (MovingBlockEntity)blockEntity : null;
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
     }
 
@@ -143,7 +143,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

@@ -10,6 +10,7 @@ import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -27,6 +28,7 @@ import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.spawner.PhantomSpawner;
 import net.minecraft.world.gen.structure.StructureFeature;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -36,15 +38,26 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     private final Biome biome;
     private final PhantomSpawner phantomSpawner = new PhantomSpawner();
 
-    public FlatChunkGenerator(World world, BiomeSource biomeSource, FlatChunkGeneratorSettings flatChunkGeneratorSettings) {
-        super(world, biomeSource);
+    public FlatChunkGenerator(WorldAccess worldAccess, BiomeSource biomeSource, FlatChunkGeneratorSettings flatChunkGeneratorSettings) {
+        super(worldAccess, biomeSource);
         this.settings = flatChunkGeneratorSettings;
         this.biome = this.configureBiome();
     }
 
     private Biome configureBiome() {
         Biome biome = Biome.get(this.settings.getBiome());
-        FlatChunkGenerator.FlatBiome flatBiome = new FlatChunkGenerator.FlatBiome();
+        FlatChunkGenerator.FlatBiome flatBiome = new FlatChunkGenerator.FlatBiome(
+            biome.getSurfaceBuilder(),
+            biome.getPrecipitation(),
+            biome.getBiomeCategory(),
+            biome.getDepth(),
+            biome.getScale(),
+            biome.getTemperature(),
+            biome.getDownfall(),
+            biome.getWaterColor(),
+            biome.getWaterFogColor(),
+            biome.getParent()
+        );
         Map<String, Map<String, String>> map = this.settings.getFeatures();
 
         for (String string : map.keySet()) {
@@ -117,6 +130,16 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
 
     public FlatChunkGeneratorSettings getSettings() {
         return this.settings;
+    }
+
+    @Override
+    public double[] getSurfaceNoise(int i, int j) {
+        return new double[0];
+    }
+
+    @Override
+    public int getSpawnHeight() {
+        return 4;
     }
 
     @Override
@@ -196,6 +219,32 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
     }
 
     class FlatBiome extends Biome {
+        protected FlatBiome(
+            ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder,
+            Biome.Precipitation precipitation,
+            Biome.BiomeCategory biomeCategory,
+            float f,
+            float g,
+            float h,
+            float i,
+            int j,
+            int k,
+            String string
+        ) {
+            super(
+                new Biome.Builder()
+                    .setSurfaceBuilder(configuredSurfaceBuilder)
+                    .setPrecipitation(precipitation)
+                    .setBiomeCategory(biomeCategory)
+                    .setDepth(f)
+                    .setScale(g)
+                    .setTemperature(h)
+                    .setDownfall(i)
+                    .setWaterColor(j)
+                    .setWaterFogColor(k)
+                    .setParent(string)
+            );
+        }
     }
 }
 

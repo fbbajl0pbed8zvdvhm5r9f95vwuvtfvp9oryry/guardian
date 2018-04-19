@@ -10,9 +10,9 @@ import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.biome.source.settings.TheEndBiomeSourceSettings;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.noise.SimplexNoise;
 import net.minecraft.world.gen.structure.StructureFeature;
@@ -24,8 +24,8 @@ public class TheEndBiomeSource extends BiomeSource {
         Biomes.SKY, Biomes.SKY_ISLAND_HIGH, Biomes.SKY_ISLAND_MEDIUM, Biomes.SKY_ISLAND_LOW, Biomes.SKY_ISLAND_BARREN
     };
 
-    public TheEndBiomeSource(WorldAccess worldAccess) {
-        this.random = new WorldGenRandom(worldAccess.getSeed());
+    public TheEndBiomeSource(TheEndBiomeSourceSettings theEndBiomeSourceSettings) {
+        this.random = new WorldGenRandom(theEndBiomeSourceSettings.getSeed());
         this.random.consumeCount(17292);
         this.islands = new SimplexNoise(this.random);
     }

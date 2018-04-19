@@ -7,6 +7,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
@@ -55,8 +56,8 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    protected boolean canBePlacedOn(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.isSolidRender(worldView, blockPos);
+    protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return blockState.isSolidRender(blockView, blockPos);
     }
 
     @Override
@@ -69,8 +70,8 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
             : true;
     }
 
-    public boolean grow(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        world.refreshFluidState(blockPos);
+    public boolean grow(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Random random) {
+        worldAccess.removeBlock(blockPos);
         Feature<FeatureConfiguration> feature = null;
         if (this == Blocks.BROWN_MUSHROOM) {
             feature = Feature.HUGE_BROWN_MUSHROOM;
@@ -80,17 +81,21 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
 
         if (feature != null
             && feature.place(
-                world, (ChunkGenerator<? extends ChunkGeneratorSettings>)world.getChunkSource().getGenerator(), random, blockPos, Configuration.NONE
+                worldAccess,
+                (ChunkGenerator<? extends ChunkGeneratorSettings>)worldAccess.getChunkSource().getGenerator(),
+                random,
+                blockPos,
+                Configuration.NONE
             )) {
             return true;
         }
 
-        world.setBlockState(blockPos, blockState, 3);
+        worldAccess.setBlockState(blockPos, blockState, 3);
         return false;
     }
 
     @Override
-    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean canGrow(BlockView blockView, BlockPos blockPos, BlockState blockState, boolean bl) {
         return true;
     }
 
@@ -105,7 +110,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean needsPostProcessing(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public boolean needsPostProcessing(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return true;
     }
 }

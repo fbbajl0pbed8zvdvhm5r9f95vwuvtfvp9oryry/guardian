@@ -21,8 +21,13 @@ public class ChanceHeightMapDoubleDecorator extends FeatureDecorator<ChanceDecor
         if (random.nextFloat() < 1.0F / chanceDecoratorConfiguration.chance) {
             int i = random.nextInt(16) + 8;
             int j = random.nextInt(16) + 8;
-            int k = random.nextInt(worldAccess.getHeight(blockPos.add(i, 0, j)).getY() * 2);
-            feature.place(worldAccess, chunkGenerator, random, blockPos.add(i, k, j), configuration);
+            int k = worldAccess.getHeight(blockPos.add(i, 0, j)).getY() * 2;
+            if (k <= 0) {
+                return false;
+            }
+
+            int l = random.nextInt(k);
+            feature.place(worldAccess, chunkGenerator, random, blockPos.add(i, l, j), configuration);
         }
 
         return true;

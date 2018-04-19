@@ -20,6 +20,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -731,9 +732,9 @@ public class MineshaftPieces {
             }
         }
 
-        protected boolean canPlaceSupport(WorldAccess worldAccess, StructureBox structureBox, int i, int j, int k, int l) {
+        protected boolean canPlaceSupport(BlockView blockView, StructureBox structureBox, int i, int j, int k, int l) {
             for (int m = i; m <= j; m++) {
-                if (this.getBlockState(worldAccess, m, k + 1, l, structureBox).isAir()) {
+                if (this.getBlockState(blockView, m, k + 1, l, structureBox).isAir()) {
                     return false;
                 }
             }

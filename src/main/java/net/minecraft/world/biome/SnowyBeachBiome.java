@@ -25,20 +25,23 @@ import net.minecraft.world.gen.structure.BuriedTreasureConfiguration;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.ShipwreckConfiguration;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class SnowyBeachBiome extends Biome {
     public SnowyBeachBiome() {
-        this.surfaceBuilder = DEFAULT_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = DESERT_SURFACE_BUILDER_CONFIG;
-        this.precipitation = Biome.Precipitation.SNOW;
-        this.biomeCategory = Biome.BiomeCategory.BEACH;
-        this.name = "Cold Beach";
-        this.depth = 0.0F;
-        this.scale = 0.025F;
-        this.temperature = 0.05F;
-        this.downfall = 0.3F;
-        this.waterColor = 4020182;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, DESERT_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.SNOW)
+                .setBiomeCategory(Biome.BiomeCategory.BEACH)
+                .setDepth(0.0F)
+                .setScale(0.025F)
+                .setTemperature(0.05F)
+                .setDownfall(0.3F)
+                .setWaterColor(4020182)
+                .setWaterFogColor(329011)
+                .setParent(null)
+        );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.BURIED_TREASURE, new BuriedTreasureConfiguration(0.01F));
         this.addStructure(Feature.SHIPWRECK, new ShipwreckConfiguration(true));

@@ -7,11 +7,15 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.BitSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.util.Long2ObjectCache;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.Configuration;
@@ -25,15 +29,15 @@ import net.minecraft.world.gen.structure.StructureFeature;
 import net.minecraft.world.gen.structure.StructureStart;
 
 public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> implements ChunkGenerator<C> {
-    protected final World world;
+    protected final WorldAccess world;
     protected final long seed;
     protected final BiomeSource biomeSource;
     protected final Map<StructureFeature<? extends Configuration>, Long2ObjectMap<StructureStart>> structures = Maps.newHashMap();
     protected final Map<StructureFeature<? extends Configuration>, Long2ObjectMap<LongSet>> structureReferences = Maps.newHashMap();
 
-    public AbstractChunkGenerator(World world, BiomeSource biomeSource) {
-        this.world = world;
-        this.seed = world.getSeed();
+    public AbstractChunkGenerator(WorldAccess worldAccess, BiomeSource biomeSource) {
+        this.world = worldAccess;
+        this.seed = worldAccess.getSeed();
         this.biomeSource = biomeSource;
     }
 
@@ -68,6 +72,20 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
         return structureFeature != null ? structureFeature.findNearestPosition(world, this, blockPos, bl, i) : null;
     }
 
+    protected void placeBedrock(ChunkAccess chunkAccess, Random random) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        int i = chunkAccess.getPos().getMinBlockPosX();
+        int j = chunkAccess.getPos().getMinBlockPosZ();
+
+        for (BlockPos blockPos : BlockPos.iterateRegion(i, 0, j, i + 16, 0, j + 16)) {
+            for (int k = 4; k >= 0; k--) {
+                if (k <= random.nextInt(5)) {
+                    chunkAccess.setBlockState(mutable.set(blockPos.getX(), k, blockPos.getZ()), Blocks.BEDROCK.defaultState());
+                }
+            }
+        }
+    }
+
     @Override
     public void decorate(WorldGenRegion worldGenRegion) {
         FallingBlock.fallImmediately = true;
@@ -98,6 +116,25 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
 
         FallingBlock.fallImmediately = false;
     }
+
+    public void buildSurfaces(ChunkAccess chunkAccess, Biome[] biomes, WorldGenRandom worldGenRandom, int i) {
+        double d = 0.03125;
+        ChunkPos chunkPos = chunkAccess.getPos();
+        int j = chunkPos.getMinBlockPosX();
+        int k = chunkPos.getMinBlockPosZ();
+        double[] ds = this.getSurfaceNoise(chunkPos.x, chunkPos.z);
+
+        for (int l = 0; l < 16; l++) {
+            for (int m = 0; m < 16; m++) {
+                int n = j + l;
+                int o = k + m;
+                int p = chunkAccess.getHeight(HeightMap.Type.LIQUID, l, m) + 1;
+                biomes[m * 16 + l].buildSurfaces(worldGenRandom, chunkAccess, n, o, p, ds[m * 16 + l], i, this.world.getSeed());
+            }
+        }
+    }
+
+    public abstract double[] getSurfaceNoise(int i, int j);
 
     @Override
     public boolean canGenerateStructure(Biome biome, StructureFeature<? extends Configuration> structureFeature) {

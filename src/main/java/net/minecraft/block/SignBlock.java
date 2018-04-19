@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
@@ -15,12 +14,10 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 
 public abstract class SignBlock extends BlockWithBlockEntity implements Bucketable, LiquidBlockContainer {
     public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
@@ -47,7 +44,7 @@ public abstract class SignBlock extends BlockWithBlockEntity implements Bucketab
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return true;
     }
 
@@ -57,7 +54,7 @@ public abstract class SignBlock extends BlockWithBlockEntity implements Bucketab
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new SignBlockEntity();
     }
 
@@ -82,7 +79,7 @@ public abstract class SignBlock extends BlockWithBlockEntity implements Bucketab
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 
@@ -102,28 +99,21 @@ public abstract class SignBlock extends BlockWithBlockEntity implements Bucketab
     }
 
     @Override
-    public boolean canPlaceLiquid(WorldView worldView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+    public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
         return !blockState.get(WATERLOGGED) && fluid == Fluids.EMPTY;
     }
 
     @Override
     public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY) {
+        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling()) {
             if (!worldAccess.isClient()) {
                 worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, true), 3);
-                worldAccess.scheduleTick(blockPos, this, fluidState.getFluid().getTickRate(worldAccess));
+                worldAccess.getFluidTicks().scheduleTick(blockPos, fluidState.getFluid(), fluidState.getFluid().getTickRate(worldAccess));
             }
 
             return true;
         } else {
             return false;
-        }
-    }
-
-    @Override
-    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (blockState.get(WATERLOGGED)) {
-            this.getFluidState(blockState).m_75674090(world, blockPos);
         }
     }
 }

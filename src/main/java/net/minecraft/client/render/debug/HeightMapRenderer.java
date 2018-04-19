@@ -10,7 +10,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 @Environment(EnvType.CLIENT)
 public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -23,7 +23,7 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
     public void render(float f, long l) {
         PlayerEntity playerEntity = this.minecraft.player;
-        World world = this.minecraft.world;
+        WorldAccess worldAccess = this.minecraft.world;
         double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
         double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
         double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
@@ -43,8 +43,8 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
         for (BlockPos blockPos2 : iterable) {
-            int i = world.getHeight(blockPos2.getX(), blockPos2.getZ());
-            if (world.getBlockState(blockPos2.add(0, i, 0).down()).isAir()) {
+            int i = worldAccess.getHeight(blockPos2.getX(), blockPos2.getZ());
+            if (worldAccess.getBlockState(blockPos2.add(0, i, 0).down()).isAir()) {
                 WorldRenderer.addVerticesForShape(
                     bufferBuilder,
                     blockPos2.getX() + 0.25F - d,

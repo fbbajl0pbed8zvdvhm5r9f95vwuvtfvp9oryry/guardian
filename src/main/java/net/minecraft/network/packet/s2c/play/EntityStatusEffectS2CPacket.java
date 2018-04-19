@@ -37,6 +37,10 @@ public class EntityStatusEffectS2CPacket implements Packet<ClientPlayPacketHandl
         if (statusEffectInstance.hasParticles()) {
             this.flags = (byte)(this.flags | 2);
         }
+
+        if (statusEffectInstance.hasIcon()) {
+            this.flags = (byte)(this.flags | 4);
+        }
     }
 
     @Override
@@ -94,6 +98,11 @@ public class EntityStatusEffectS2CPacket implements Packet<ClientPlayPacketHandl
     @Environment(EnvType.CLIENT)
     public boolean getAmbient() {
         return (this.flags & 1) == 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean getIcon() {
+        return (this.flags & 4) == 4;
     }
 }
 

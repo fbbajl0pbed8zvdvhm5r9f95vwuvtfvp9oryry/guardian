@@ -105,13 +105,13 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        World world = blockPlaceContext.getWorld();
+        BlockView blockView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         return this.defaultState()
-            .set(WEST, this.getConnection(world, blockPos, Direction.WEST))
-            .set(EAST, this.getConnection(world, blockPos, Direction.EAST))
-            .set(NORTH, this.getConnection(world, blockPos, Direction.NORTH))
-            .set(SOUTH, this.getConnection(world, blockPos, Direction.SOUTH));
+            .set(WEST, this.getConnection(blockView, blockPos, Direction.WEST))
+            .set(EAST, this.getConnection(blockView, blockPos, Direction.EAST))
+            .set(NORTH, this.getConnection(blockView, blockPos, Direction.NORTH))
+            .set(SOUTH, this.getConnection(blockView, blockPos, Direction.SOUTH));
     }
 
     @Override
@@ -156,15 +156,15 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    private RedstoneWireBlock.ConnectionSide getConnection(WorldView worldView, BlockPos blockPos, Direction direction) {
+    private RedstoneWireBlock.ConnectionSide getConnection(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
-        BlockState blockState = worldView.getBlockState(blockPos.offset(direction));
-        if (!shouldConnectTo(worldView.getBlockState(blockPos2), direction)
-            && (blockState.isSolid() || !shouldConnectTo(worldView.getBlockState(blockPos2.down())))) {
-            BlockState blockState2 = worldView.getBlockState(blockPos.up());
+        BlockState blockState = blockView.getBlockState(blockPos.offset(direction));
+        if (!shouldConnectTo(blockView.getBlockState(blockPos2), direction)
+            && (blockState.isSolid() || !shouldConnectTo(blockView.getBlockState(blockPos2.down())))) {
+            BlockState blockState2 = blockView.getBlockState(blockPos.up());
             if (!blockState2.isSolid()) {
-                boolean bl = worldView.getBlockState(blockPos2).isFullBlock() || worldView.getBlockState(blockPos2).getBlock() == Blocks.GLOWSTONE;
-                if (bl && shouldConnectTo(worldView.getBlockState(blockPos2.up()))) {
+                boolean bl = blockView.getBlockState(blockPos2).isFullBlock() || blockView.getBlockState(blockPos2).getBlock() == Blocks.GLOWSTONE;
+                if (bl && shouldConnectTo(blockView.getBlockState(blockPos2.up()))) {
                     if (blockState.blocksAmbientLight()) {
                         return RedstoneWireBlock.ConnectionSide.UP;
                     }
@@ -321,12 +321,12 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    private int getHighestWirePower(World world, BlockPos blockPos, int i) {
-        if (world.getBlockState(blockPos).getBlock() != this) {
+    private int getHighestWirePower(BlockView blockView, BlockPos blockPos, int i) {
+        if (blockView.getBlockState(blockPos).getBlock() != this) {
             return i;
         }
 
-        int j = world.getBlockState(blockPos).get(POWER);
+        int j = blockView.getBlockState(blockPos).get(POWER);
         return j > i ? j : i;
     }
 
@@ -337,18 +337,18 @@ public class RedstoneWireBlock extends Block {
                 this.updatePower(world, blockPos, blockState);
             } else {
                 blockState.dropItems(world, blockPos, 0);
-                world.refreshFluidState(blockPos);
+                world.removeBlock(blockPos);
             }
         }
     }
 
     @Override
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return !this.shouldSignal ? 0 : blockState.getSignal(worldView, blockPos, direction);
+    public int getDirectSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
+        return !this.shouldSignal ? 0 : blockState.getSignal(blockView, blockPos, direction);
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         if (!this.shouldSignal) {
             return 0;
         }
@@ -365,7 +365,7 @@ public class RedstoneWireBlock extends Block {
         EnumSet<Direction> enumSet = EnumSet.noneOf(Direction.class);
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            if (this.connectsTo(worldView, blockPos, direction2)) {
+            if (this.connectsTo(blockView, blockPos, direction2)) {
                 enumSet.add(direction2);
             }
         }
@@ -377,24 +377,24 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    private boolean connectsTo(WorldView worldView, BlockPos blockPos, Direction direction) {
+    private boolean connectsTo(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
-        BlockState blockState = worldView.getBlockState(blockPos2);
+        BlockState blockState = blockView.getBlockState(blockPos2);
         boolean bl = blockState.isSolid();
-        boolean bl2 = worldView.getBlockState(blockPos.up()).isSolid();
-        if (!bl2 && bl && shouldConnectTo(worldView, blockPos2.up())) {
+        boolean bl2 = blockView.getBlockState(blockPos.up()).isSolid();
+        if (!bl2 && bl && shouldConnectTo(blockView, blockPos2.up())) {
             return true;
         } else if (shouldConnectTo(blockState, direction)) {
             return true;
         } else {
             return blockState.getBlock() == Blocks.REPEATER && blockState.get(DiodeBlock.POWERED) && blockState.get(DiodeBlock.FACING) == direction
                 ? true
-                : !bl && shouldConnectTo(worldView, blockPos2.down());
+                : !bl && shouldConnectTo(blockView, blockPos2.down());
         }
     }
 
-    protected static boolean shouldConnectTo(WorldView worldView, BlockPos blockPos) {
-        return shouldConnectTo(worldView.getBlockState(blockPos));
+    protected static boolean shouldConnectTo(BlockView blockView, BlockPos blockPos) {
+        return shouldConnectTo(blockView.getBlockState(blockPos));
     }
 
     protected static boolean shouldConnectTo(BlockState blockState) {
@@ -506,7 +506,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 

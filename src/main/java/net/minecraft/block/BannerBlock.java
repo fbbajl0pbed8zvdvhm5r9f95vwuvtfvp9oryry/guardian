@@ -12,9 +12,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public abstract class BannerBlock extends BlockWithBlockEntity {
     private final DyeColor color;
@@ -30,7 +29,7 @@ public abstract class BannerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean canWalkThrough(BlockState blockState, BlockLightView blockLightView, BlockPos blockPos) {
+    public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return true;
     }
 
@@ -40,7 +39,7 @@ public abstract class BannerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new BannerBlockEntity(this.color);
     }
 
@@ -50,14 +49,14 @@ public abstract class BannerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 
     @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        return blockEntity instanceof BannerBlockEntity ? ((BannerBlockEntity)blockEntity).getPickItem() : super.getPickItem(world, blockPos, blockState);
+    public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
+        return blockEntity instanceof BannerBlockEntity ? ((BannerBlockEntity)blockEntity).getPickItem() : super.getPickItem(blockView, blockPos, blockState);
     }
 
     @Override

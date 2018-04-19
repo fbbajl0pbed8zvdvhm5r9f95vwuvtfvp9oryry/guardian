@@ -12,6 +12,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class PressurePlateBlock extends AbstractPressurePlateBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
@@ -34,20 +35,20 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
-    protected void playPressSound(World world, BlockPos blockPos) {
+    protected void playPressSound(WorldAccess worldAccess, BlockPos blockPos) {
         if (this.material == Material.WOOD) {
-            world.playSound(null, blockPos, SoundEvents.BLOCK_WOOD_PRESSUREPLATE_CLICK_ON, SoundCategory.BLOCKS, 0.3F, 0.8F);
+            worldAccess.playSound(null, blockPos, SoundEvents.BLOCK_WOOD_PRESSUREPLATE_CLICK_ON, SoundCategory.BLOCKS, 0.3F, 0.8F);
         } else {
-            world.playSound(null, blockPos, SoundEvents.BLOCK_STONE_PRESSUREPLATE_CLICK_ON, SoundCategory.BLOCKS, 0.3F, 0.6F);
+            worldAccess.playSound(null, blockPos, SoundEvents.BLOCK_STONE_PRESSUREPLATE_CLICK_ON, SoundCategory.BLOCKS, 0.3F, 0.6F);
         }
     }
 
     @Override
-    protected void playUnpressSound(World world, BlockPos blockPos) {
+    protected void playUnpressSound(WorldAccess worldAccess, BlockPos blockPos) {
         if (this.material == Material.WOOD) {
-            world.playSound(null, blockPos, SoundEvents.BLOCK_WOOD_PRESSUREPLATE_CLICK_OFF, SoundCategory.BLOCKS, 0.3F, 0.7F);
+            worldAccess.playSound(null, blockPos, SoundEvents.BLOCK_WOOD_PRESSUREPLATE_CLICK_OFF, SoundCategory.BLOCKS, 0.3F, 0.7F);
         } else {
-            world.playSound(null, blockPos, SoundEvents.BLOCK_STONE_PRESSUREPLATE_CLICK_OFF, SoundCategory.BLOCKS, 0.3F, 0.5F);
+            worldAccess.playSound(null, blockPos, SoundEvents.BLOCK_STONE_PRESSUREPLATE_CLICK_OFF, SoundCategory.BLOCKS, 0.3F, 0.5F);
         }
     }
 

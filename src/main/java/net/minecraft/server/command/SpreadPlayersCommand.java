@@ -25,7 +25,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
-import net.minecraft.world.World;
+import net.minecraft.world.BlockView;
 
 public class SpreadPlayersCommand {
     private static final ParameterizedCommandExceptionType COULD_NOT_SPREAD_TEAMS_EXCEPTION = new ParameterizedCommandExceptionType(
@@ -266,12 +266,12 @@ public class SpreadPlayersCommand {
             return bl;
         }
 
-        public int getAboveHighestNonAir(World world) {
+        public int getAboveHighestNonAir(BlockView blockView) {
             BlockPos blockPos = new BlockPos(this.x, 256.0, this.z);
 
             while (blockPos.getY() > 0) {
                 blockPos = blockPos.down();
-                if (!world.getBlockState(blockPos).isAir()) {
+                if (!blockView.getBlockState(blockPos).isAir()) {
                     return blockPos.getY() + 1;
                 }
             }
@@ -279,12 +279,12 @@ public class SpreadPlayersCommand {
             return 257;
         }
 
-        public boolean isNotFireOrLiquidAtTopOfWorld(World world) {
+        public boolean isNotFireOrLiquidAtTopOfWorld(BlockView blockView) {
             BlockPos blockPos = new BlockPos(this.x, 256.0, this.z);
 
             while (blockPos.getY() > 0) {
                 blockPos = blockPos.down();
-                BlockState blockState = world.getBlockState(blockPos);
+                BlockState blockState = blockView.getBlockState(blockPos);
                 if (!blockState.isAir()) {
                     Material material = blockState.getMaterial();
                     return !material.isLiquid() && material != Material.FIRE;

@@ -2,7 +2,7 @@ package net.minecraft.server.world;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.profiler.Profiler;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
 import net.minecraft.world.storage.WorldStorage;
@@ -57,7 +57,7 @@ public class ReadOnlyServerWorld extends ServerWorld {
     }
 
     @Override
-    public World load() {
+    public WorldAccess load() {
         this.savedDataStorage = this.delegate.getSavedDataStorage();
         String string = SavedVillageData.getId(this.dimension);
         SavedVillageData savedVillageData = this.savedDataStorage.load(SavedVillageData::new, string);

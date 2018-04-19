@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class BlockPattern {
     private final Predicate<BlockPointer>[][][] pattern;
@@ -61,8 +61,8 @@ public class BlockPattern {
     }
 
     @Nullable
-    public BlockPattern.Match find(World world, BlockPos blockPos) {
-        LoadingCache<BlockPos, BlockPointer> loadingCache = createBlockCache(world, false);
+    public BlockPattern.Match find(WorldView worldView, BlockPos blockPos) {
+        LoadingCache<BlockPos, BlockPointer> loadingCache = createBlockCache(worldView, false);
         int i = Math.max(Math.max(this.height, this.width), this.depth);
 
         for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos, blockPos.add(i - 1, i - 1, i - 1))) {
@@ -81,8 +81,8 @@ public class BlockPattern {
         return null;
     }
 
-    public static LoadingCache<BlockPos, BlockPointer> createBlockCache(World world, boolean bl) {
-        return CacheBuilder.newBuilder().build(new BlockPattern.BlockCacheLoader(world, bl));
+    public static LoadingCache<BlockPos, BlockPointer> createBlockCache(WorldView worldView, boolean bl) {
+        return CacheBuilder.newBuilder().build(new BlockPattern.BlockCacheLoader(worldView, bl));
     }
 
     protected static BlockPos transform(BlockPos blockPos, Direction direction, Direction direction2, int i, int j, int k) {
@@ -101,11 +101,11 @@ public class BlockPattern {
     }
 
     static class BlockCacheLoader extends CacheLoader<BlockPos, BlockPointer> {
-        private final World world;
+        private final WorldView world;
         private final boolean loadChunks;
 
-        public BlockCacheLoader(World world, boolean bl) {
-            this.world = world;
+        public BlockCacheLoader(WorldView worldView, boolean bl) {
+            this.world = worldView;
             this.loadChunks = bl;
         }
 

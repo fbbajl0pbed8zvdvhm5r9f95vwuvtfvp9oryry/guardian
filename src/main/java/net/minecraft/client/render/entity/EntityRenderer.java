@@ -24,7 +24,7 @@ import net.minecraft.scoreboard.team.Team;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer<T extends Entity> {
@@ -148,7 +148,7 @@ public abstract class EntityRenderer<T extends Entity> {
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         this.dispatcher.textureManager.bind(SHADOW_LOCATION);
-        World world = this.getWorld();
+        WorldView worldView = this.getWorld();
         GlStateManager.depthMask(false);
         float i = this.shadowSize;
         if (entity instanceof MobEntity) {
@@ -176,8 +176,8 @@ public abstract class EntityRenderer<T extends Entity> {
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         for (BlockPos blockPos : BlockPos.iterateRegionMutable(new BlockPos(m, o, q), new BlockPos(n, p, r))) {
-            BlockState blockState = world.getBlockState(blockPos.down());
-            if (blockState.getRenderType() != RenderType.INVISIBLE && world.getRawBrightness(blockPos) > 3) {
+            BlockState blockState = worldView.getBlockState(blockPos.down());
+            if (blockState.getRenderType() != RenderType.INVISIBLE && worldView.getRawBrightness(blockPos) > 3) {
                 this.renderShadowOnBlock(blockState, d, e, f, blockPos, g, i, s, t, u);
             }
         }
@@ -188,7 +188,7 @@ public abstract class EntityRenderer<T extends Entity> {
         GlStateManager.depthMask(true);
     }
 
-    private World getWorld() {
+    private WorldView getWorld() {
         return this.dispatcher.world;
     }
 

@@ -9,7 +9,9 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.WorldGenRandom;
@@ -54,7 +56,7 @@ public abstract class StructureStart {
         }
     }
 
-    protected void findBounds(WorldAccess worldAccess) {
+    protected void findBounds(BlockView blockView) {
         this.bounds = StructureBox.infinite();
 
         for (StructurePiece structurePiece : this.pieces) {
@@ -114,8 +116,8 @@ public abstract class StructureStart {
     public void readValidityNbt(NbtCompound nbtCompound) {
     }
 
-    protected void moveBelowSeaLevel(WorldAccess worldAccess, Random random, int i) {
-        int j = worldAccess.getSeaLevel() - i;
+    protected void moveBelowSeaLevel(WorldView worldView, Random random, int i) {
+        int j = worldView.getSeaLevel() - i;
         int k = this.bounds.getSpanY() + 1;
         if (k < j) {
             k += random.nextInt(j - k);
@@ -129,7 +131,7 @@ public abstract class StructureStart {
         }
     }
 
-    protected void moveBetweenYCoords(WorldAccess worldAccess, Random random, int i, int j) {
+    protected void moveBetweenYCoords(BlockView blockView, Random random, int i, int j) {
         int k = j - i + 1 - this.bounds.getSpanY();
         int l;
         if (k > 1) {

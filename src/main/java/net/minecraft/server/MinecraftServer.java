@@ -5,6 +5,7 @@ import com.google.common.collect.Queues;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
+import com.google.gson.JsonElement;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
@@ -247,7 +248,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
         return this.loadingStage;
     }
 
-    public void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, String string3) {
+    public void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, JsonElement jsonElement) {
         this.convertWorld(string);
         this.setLoadingStage(new TranslatableText("menu.loadingLevel"));
         this.worlds = new ServerWorld[3];
@@ -261,7 +262,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
                 worldSettings = DemoServerWorld.SETTINGS;
             } else {
                 worldSettings = new WorldSettings(l, this.getDefaultGameMode(), this.shouldGenerateStructures(), this.isHardcore(), worldGeneratorType);
-                worldSettings.setGeneratorOptions(string3);
+                worldSettings.setGeneratorOptions(jsonElement);
                 if (this.bonusChestEnabled) {
                     worldSettings.enableBonusChest();
                 }
@@ -477,7 +478,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w15a", 371));
+                this.status.setVersion(new ServerStatus.Version("18w16a", 372));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -845,7 +846,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
     }
 
     public String getGameVersion() {
-        return "18w15a";
+        return "18w16a";
     }
 
     public int getPlayerCount() {

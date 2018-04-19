@@ -9,6 +9,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
@@ -39,12 +40,13 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
     private final PerlinNoise depthNoise;
     private final WorldGeneratorType type;
     private final float[] biomeWeights;
-    private final BlockState defaultLiquid = Blocks.WATER.defaultState();
     private final PhantomSpawner phantomSpawner = new PhantomSpawner();
+    private final BlockState defaultBlock;
+    private final BlockState defaultLiquid;
 
-    public OverworldChunkGenerator(World world, BiomeSource biomeSource, OverworldGeneratorSettings overworldGeneratorSettings) {
-        super(world, biomeSource);
-        this.type = world.getData().getGeneratorType();
+    public OverworldChunkGenerator(WorldAccess worldAccess, BiomeSource biomeSource, OverworldGeneratorSettings overworldGeneratorSettings) {
+        super(worldAccess, biomeSource);
+        this.type = worldAccess.getData().getGeneratorType();
         WorldGenRandom worldGenRandom = new WorldGenRandom(this.seed);
         this.minLimitPerlinNoise = new PerlinNoise(worldGenRandom, 16);
         this.maxLimitPerlinNoise = new PerlinNoise(worldGenRandom, 16);
@@ -62,6 +64,8 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
         }
 
         this.settings = overworldGeneratorSettings;
+        this.defaultBlock = this.settings.getDefaultBlock();
+        this.defaultLiquid = this.settings.getDefaultFluid();
     }
 
     @Override
@@ -75,7 +79,8 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
         chunkAccess.setBiomes(biomes);
         this.buildTerrain(i, j, chunkAccess);
         chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
-        this.buildSurfaces(chunkAccess, biomes, worldGenRandom);
+        this.buildSurfaces(chunkAccess, biomes, worldGenRandom, this.world.getSeaLevel());
+        this.placeBedrock(chunkAccess, worldGenRandom);
         chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
         chunkAccess.setStatus(ChunkStatus.BASE);
     }
@@ -135,7 +140,7 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
                             for (int hb = 0; hb < 4; hb++) {
                                 mutable.set(k * 4 + db, s * 8 + x, n * 4 + hb);
                                 if ((fb += gb) > 0.0) {
-                                    chunkAccess.setBlockState(mutable, STONE);
+                                    chunkAccess.setBlockState(mutable, this.defaultBlock);
                                 } else if (s * 8 + x < this.settings.getSeaLevel()) {
                                     chunkAccess.setBlockState(mutable, this.defaultLiquid);
                                 }
@@ -253,22 +258,6 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
         }
     }
 
-    private void buildSurfaces(ChunkAccess chunkAccess, Biome[] biomes, WorldGenRandom worldGenRandom) {
-        double d = 0.03125;
-        int i = chunkAccess.getPos().getMinBlockPosX();
-        int j = chunkAccess.getPos().getMinBlockPosZ();
-        double[] ds = this.perlinNoise3.getRegion(i, j, 16, 16, 0.0625, 0.0625, 1.0);
-
-        for (int k = 0; k < 16; k++) {
-            for (int l = 0; l < 16; l++) {
-                int m = i + k;
-                int n = j + l;
-                int o = chunkAccess.getHeight(HeightMap.Type.LIQUID, k, l) + 1;
-                biomes[l * 16 + k].buildSurfaces(worldGenRandom, chunkAccess, m, n, o, ds[l * 16 + k], this.world.getSeaLevel(), this.world.getSeed());
-            }
-        }
-    }
-
     @Override
     public List<Biome.SpawnEntry> getSpawnEntries(MobCategory mobCategory, BlockPos blockPos) {
         Biome biome = this.world.getBiome(blockPos);
@@ -289,6 +278,17 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
 
     public OverworldGeneratorSettings getSettings() {
         return this.settings;
+    }
+
+    @Override
+    public double[] getSurfaceNoise(int i, int j) {
+        double d = 0.03125;
+        return this.perlinNoise3.getRegion(i << 4, j << 4, 16, 16, 0.0625, 0.0625, 1.0);
+    }
+
+    @Override
+    public int getSpawnHeight() {
+        return this.world.getSeaLevel() + 1;
     }
 }
 

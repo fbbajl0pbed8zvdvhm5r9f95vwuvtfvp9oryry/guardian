@@ -467,12 +467,12 @@ public class TurtleEntity extends AnimalEntity {
         }
 
         @Override
-        protected boolean isValidTarget(World world, BlockPos blockPos) {
-            if (!world.isAir(blockPos.up())) {
+        protected boolean isValidTarget(WorldView worldView, BlockPos blockPos) {
+            if (!worldView.isAir(blockPos.up())) {
                 return false;
             }
 
-            Block block = world.getBlockState(blockPos).getBlock();
+            Block block = worldView.getBlockState(blockPos).getBlock();
             return block == Blocks.SAND;
         }
     }
@@ -771,8 +771,8 @@ public class TurtleEntity extends AnimalEntity {
         }
 
         @Override
-        protected boolean isValidTarget(World world, BlockPos blockPos) {
-            Block block = world.getBlockState(blockPos).getBlock();
+        protected boolean isValidTarget(WorldView worldView, BlockPos blockPos) {
+            Block block = worldView.getBlockState(blockPos).getBlock();
             return block == Blocks.WATER;
         }
     }

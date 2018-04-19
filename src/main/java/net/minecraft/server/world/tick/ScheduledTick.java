@@ -1,26 +1,26 @@
-package net.minecraft.server.world;
+package net.minecraft.server.world.tick;
 
-import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.tick.TickPriority;
 
-public class ScheduledTick implements Comparable<ScheduledTick> {
+public class ScheduledTick<T> implements Comparable<ScheduledTick<T>> {
     private static long idCounter;
-    private final Block block;
+    private final T type;
     public final BlockPos pos;
     public final long time;
-    public final int priority;
+    public final TickPriority priority;
     private final long id;
 
-    public ScheduledTick(BlockPos blockPos, Block block) {
-        this(blockPos, block, 0L, 0);
+    public ScheduledTick(BlockPos blockPos, T object) {
+        this(blockPos, object, 0L, TickPriority.NORMAL);
     }
 
-    public ScheduledTick(BlockPos blockPos, Block block, long l, int i) {
+    public ScheduledTick(BlockPos blockPos, T object, long l, TickPriority tickPriority) {
         this.id = idCounter++;
         this.pos = blockPos.immutable();
-        this.block = block;
+        this.type = object;
         this.time = l;
-        this.priority = i;
+        this.priority = tickPriority;
     }
 
     @Override
@@ -30,7 +30,7 @@ public class ScheduledTick implements Comparable<ScheduledTick> {
         }
 
         ScheduledTick scheduledTick = (ScheduledTick)object;
-        return this.pos.equals(scheduledTick.pos) && this.block == scheduledTick.block;
+        return this.pos.equals(scheduledTick.pos) && this.type == scheduledTick.type;
     }
 
     @Override
@@ -43,8 +43,10 @@ public class ScheduledTick implements Comparable<ScheduledTick> {
             return -1;
         } else if (this.time > scheduledTick.time) {
             return 1;
-        } else if (this.priority != scheduledTick.priority) {
-            return this.priority - scheduledTick.priority;
+        } else if (this.priority.ordinal() < scheduledTick.priority.ordinal()) {
+            return -1;
+        } else if (this.priority.ordinal() > scheduledTick.priority.ordinal()) {
+            return 1;
         } else if (this.id < scheduledTick.id) {
             return -1;
         } else {
@@ -54,11 +56,11 @@ public class ScheduledTick implements Comparable<ScheduledTick> {
 
     @Override
     public String toString() {
-        return Block.REGISTRY.getKey(this.block) + ": " + this.pos + ", " + this.time + ", " + this.priority + ", " + this.id;
+        return this.type + ": " + this.pos + ", " + this.time + ", " + this.priority + ", " + this.id;
     }
 
-    public Block getBlock() {
-        return this.block;
+    public T getType() {
+        return this.type;
     }
 }
 

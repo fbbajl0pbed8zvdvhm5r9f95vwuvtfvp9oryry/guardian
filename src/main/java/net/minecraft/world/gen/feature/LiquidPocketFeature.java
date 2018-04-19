@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -69,9 +70,8 @@ public class LiquidPocketFeature extends Feature<LiquidPocketConfiguration> {
         }
 
         if (!liquidPocketConfiguration.avoidAir && i == 4 && j == 1 || i == 5) {
-            BlockState blockState = Blocks.LAVA.defaultState();
-            worldAccess.setBlockState(blockPos, blockState, 2);
-            worldAccess.tickBlock(blockPos, blockState);
+            worldAccess.setBlockState(blockPos, Blocks.LAVA.defaultState(), 2);
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, 0);
         }
 
         return true;

@@ -5,7 +5,7 @@ import net.minecraft.entity.MoverType;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class BreatheAirGoal extends Goal {
     private final PathFinderMobEntity mob;
@@ -69,8 +69,8 @@ public class BreatheAirGoal extends Goal {
         this.mob.move(MoverType.SELF, this.mob.velocityX, this.mob.velocityY, this.mob.velocityZ);
     }
 
-    private boolean givesAir(WorldAccess worldAccess, BlockPos blockPos) {
-        return worldAccess.getFluidState(blockPos).isEmpty() || worldAccess.getBlockState(blockPos).getBlock() == Blocks.BUBBLE_COLUMN;
+    private boolean givesAir(WorldView worldView, BlockPos blockPos) {
+        return worldView.getFluidState(blockPos).isEmpty() || worldView.getBlockState(blockPos).getBlock() == Blocks.BUBBLE_COLUMN;
     }
 }
 

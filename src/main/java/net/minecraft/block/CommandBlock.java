@@ -16,10 +16,11 @@ import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -34,7 +35,7 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         CommandBlockBlockEntity commandBlockBlockEntity = new CommandBlockBlockEntity();
         commandBlockBlockEntity.setAuto(this == Blocks.CHAIN_COMMAND_BLOCK);
         return commandBlockBlockEntity;
@@ -52,7 +53,7 @@ public class CommandBlock extends BlockWithBlockEntity {
                 if (!bl2 && !commandBlockBlockEntity.isAuto() && commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
                     if (bl) {
                         commandBlockBlockEntity.markConditionMet();
-                        world.scheduleTick(blockPos, this, this.getTickRate(world));
+                        world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
                     }
                 }
             }
@@ -82,7 +83,7 @@ public class CommandBlock extends BlockWithBlockEntity {
                     }
 
                     if (commandBlockBlockEntity.isPowered() || commandBlockBlockEntity.isAuto()) {
-                        world.scheduleTick(blockPos, this, this.getTickRate(world));
+                        world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
                     }
                 } else if (mode == CommandBlockBlockEntity.Mode.REDSTONE) {
                     if (bl2) {
@@ -108,7 +109,7 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 1;
     }
 

@@ -34,6 +34,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class SpawnEggItem extends Item {
     private static final Map<EntityType<?>, SpawnEggItem> BY_TYPE = Maps.newIdentityHashMap();
@@ -126,13 +127,13 @@ public class SpawnEggItem extends Item {
         return entity;
     }
 
-    protected double getSpawnOffset(World world, BlockPos blockPos, boolean bl, Box box) {
+    protected double getSpawnOffset(WorldView worldView, BlockPos blockPos, boolean bl, Box box) {
         Box box2 = new Box(blockPos);
         if (bl) {
             box2 = box2.expanded(0.0, -1.0, 0.0);
         }
 
-        VoxelShape voxelShape = world.getCollisions(null, box2);
+        VoxelShape voxelShape = worldView.getCollisions(null, box2);
         return !bl && voxelShape.isEmpty() ? -1.0 : VoxelShapes.m_84966497(Direction.Axis.Y, box, voxelShape, bl ? -2.0 : -1.0);
     }
 

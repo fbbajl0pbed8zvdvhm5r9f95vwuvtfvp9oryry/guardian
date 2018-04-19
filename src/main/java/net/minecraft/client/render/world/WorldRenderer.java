@@ -86,6 +86,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vector3d;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEventListener;
@@ -1875,7 +1876,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
     }
 
     @Override
-    public void notifyBlockChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
+    public void notifyBlockChanged(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         int j = blockPos.getX();
         int k = blockPos.getY();
         int l = blockPos.getZ();

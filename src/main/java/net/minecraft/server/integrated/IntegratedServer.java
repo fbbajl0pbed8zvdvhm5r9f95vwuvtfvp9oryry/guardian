@@ -2,6 +2,7 @@ package net.minecraft.server.integrated;
 
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.Futures;
+import com.google.gson.JsonElement;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
@@ -72,7 +73,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    protected void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, String string3) {
+    protected void loadWorld(String string, String string2, long l, WorldGeneratorType worldGeneratorType, JsonElement jsonElement) {
         this.convertWorld(string);
         this.worlds = new ServerWorld[3];
         this.worldTickTimes = new long[this.worlds.length][100];
@@ -126,7 +127,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 18w15a");
+        LOGGER.info("Starting integrated minecraft server version 18w16a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);

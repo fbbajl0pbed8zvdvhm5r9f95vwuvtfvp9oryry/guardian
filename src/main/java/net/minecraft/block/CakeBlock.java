@@ -65,7 +65,7 @@ public class CakeBlock extends Block {
         return this.eat(world, blockPos, blockState, playerEntity) || itemStack.isEmpty();
     }
 
-    private boolean eat(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
+    private boolean eat(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         if (!playerEntity.canEat(false)) {
             return false;
         }
@@ -74,9 +74,9 @@ public class CakeBlock extends Block {
         playerEntity.getHungerManager().add(2, 0.1F);
         int i = blockState.get(BITES);
         if (i < 6) {
-            world.setBlockState(blockPos, blockState.set(BITES, i + 1), 3);
+            worldAccess.setBlockState(blockPos, blockState.set(BITES, i + 1), 3);
         } else {
-            world.refreshFluidState(blockPos);
+            worldAccess.removeBlock(blockPos);
         }
 
         return true;
@@ -117,7 +117,7 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 }

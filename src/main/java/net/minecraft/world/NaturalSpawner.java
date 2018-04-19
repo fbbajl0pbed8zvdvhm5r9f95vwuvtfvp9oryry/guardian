@@ -169,27 +169,27 @@ public final class NaturalSpawner {
         }
     }
 
-    public static boolean isValidSpawnPos(MobEntity.SpawnEnvironment spawnEnvironment, WorldAccess worldAccess, BlockPos blockPos) {
-        if (!worldAccess.getWorldBorder().contains(blockPos)) {
+    public static boolean isValidSpawnPos(MobEntity.SpawnEnvironment spawnEnvironment, WorldView worldView, BlockPos blockPos) {
+        if (!worldView.getWorldBorder().contains(blockPos)) {
             return false;
         }
 
-        BlockState blockState = worldAccess.getBlockState(blockPos);
+        BlockState blockState = worldView.getBlockState(blockPos);
         switch (spawnEnvironment) {
             case IN_WATER:
                 return blockState.getFluidState().getFluid() == Fluids.EMPTY
-                    && worldAccess.getFluidState(blockPos.down()).getFluid() == Fluids.EMPTY
-                    && !worldAccess.getBlockState(blockPos.up()).isSolid();
+                    && worldView.getFluidState(blockPos.down()).getFluid() == Fluids.EMPTY
+                    && !worldView.getBlockState(blockPos.up()).isSolid();
             case ON_GROUND:
             default:
                 BlockPos blockPos2 = blockPos.down();
-                BlockState blockState2 = worldAccess.getBlockState(blockPos2);
+                BlockState blockState2 = worldView.getBlockState(blockPos2);
                 if (!blockState2.isFullBlock() && blockState2.getBlock() != Blocks.ICE) {
                     return false;
                 } else {
                     Block block = blockState2.getBlock();
                     boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
-                    return bl && canSpawnInside(blockState) && canSpawnInside(worldAccess.getBlockState(blockPos.up()));
+                    return bl && canSpawnInside(blockState) && canSpawnInside(worldView.getBlockState(blockPos.up()));
                 }
         }
     }

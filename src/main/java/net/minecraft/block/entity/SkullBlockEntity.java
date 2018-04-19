@@ -16,7 +16,7 @@ import net.minecraft.server.GameProfileCache;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.BlockView;
 
 public class SkullBlockEntity extends BlockEntity implements Tickable {
     private GameProfile profile;
@@ -134,8 +134,8 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
         }
     }
 
-    public static void doNotDrop(World world, BlockPos blockPos) {
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+    public static void doNotDrop(BlockView blockView, BlockPos blockPos) {
+        BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
         if (blockEntity instanceof SkullBlockEntity) {
             SkullBlockEntity skullBlockEntity = (SkullBlockEntity)blockEntity;
             skullBlockEntity.dropWhenMined = false;

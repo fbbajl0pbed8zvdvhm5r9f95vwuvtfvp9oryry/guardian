@@ -160,7 +160,7 @@ public class RenderChunk {
                         this.beginLayer(bufferBuilder, blockPos);
                     }
 
-                    bls[j] |= blockRenderDispatcher.tesselateLiquid(blockState, mutable, this.region, bufferBuilder, fluidState);
+                    bls[j] |= blockRenderDispatcher.tesselateLiquid(mutable, this.region, bufferBuilder, fluidState);
                 }
 
                 if (blockState.getRenderType() != RenderType.INVISIBLE) {

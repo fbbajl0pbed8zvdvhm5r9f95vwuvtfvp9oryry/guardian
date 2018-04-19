@@ -113,7 +113,7 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         if (direction.getAxis() == Direction.Axis.Y) {
             return direction == Direction.UP == (blockState.get(HALF) == StairsBlock.Half.TOP) ? FaceShape.SOLID : FaceShape.UNDEFINED;
         }
@@ -153,8 +153,8 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     }
 
     @Override
-    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
-        this.baseBlock.onBroken(world, blockPos, blockState);
+    public void onBroken(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+        this.baseBlock.onBroken(worldAccess, blockPos, blockState);
     }
 
     @Environment(EnvType.CLIENT)
@@ -174,13 +174,13 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
-        return this.baseBlock.getTickRate(worldAccess);
+    public int getTickRate(WorldView worldView) {
+        return this.baseBlock.getTickRate(worldView);
     }
 
     @Override
-    public Vec3d applyMaterialDrag(World world, BlockPos blockPos, Entity entity, Vec3d vec3d) {
-        return this.baseBlock.applyMaterialDrag(world, blockPos, entity, vec3d);
+    public Vec3d applyMaterialDrag(WorldView worldView, BlockPos blockPos, Entity entity, Vec3d vec3d) {
+        return this.baseBlock.applyMaterialDrag(worldView, blockPos, entity, vec3d);
     }
 
     @Override
@@ -215,10 +215,6 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
 
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (blockState.get(WATERLOGGED)) {
-            this.getFluidState(blockState).m_75674090(world, blockPos);
-        }
-
         this.baseBlock.tick(blockState, world, blockPos, random);
     }
 
@@ -268,19 +264,19 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (blockState.get(WATERLOGGED)) {
-            worldAccess.scheduleTick(blockPos, this, Fluids.EMPTY.getTickRate(worldAccess));
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
         }
 
         return direction.getAxis().isHorizontal() ? blockState.set(SHAPE, getStairShape(blockState, worldAccess, blockPos)) : blockState;
     }
 
-    private static StairsBlock.Shape getStairShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    private static StairsBlock.Shape getStairShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
-        BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
+        BlockState blockState2 = blockView.getBlockState(blockPos.offset(direction));
         if (isStair(blockState2) && blockState.get(HALF) == blockState2.get(HALF)) {
             Direction direction2 = blockState2.get(FACING);
             if (direction2.getAxis() != blockState.get(FACING).getAxis()
-                && isStairSameHalfSameFacing(blockState, worldView, blockPos, direction2.getOpposite())) {
+                && isStairSameHalfSameFacing(blockState, blockView, blockPos, direction2.getOpposite())) {
                 if (direction2 == direction.counterClockwiseY()) {
                     return StairsBlock.Shape.OUTER_LEFT;
                 }
@@ -289,10 +285,10 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
             }
         }
 
-        BlockState blockState3 = worldView.getBlockState(blockPos.offset(direction.getOpposite()));
+        BlockState blockState3 = blockView.getBlockState(blockPos.offset(direction.getOpposite()));
         if (isStair(blockState3) && blockState.get(HALF) == blockState3.get(HALF)) {
             Direction direction3 = blockState3.get(FACING);
-            if (direction3.getAxis() != blockState.get(FACING).getAxis() && isStairSameHalfSameFacing(blockState, worldView, blockPos, direction3)) {
+            if (direction3.getAxis() != blockState.get(FACING).getAxis() && isStairSameHalfSameFacing(blockState, blockView, blockPos, direction3)) {
                 if (direction3 == direction.counterClockwiseY()) {
                     return StairsBlock.Shape.INNER_LEFT;
                 }
@@ -304,8 +300,8 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
         return StairsBlock.Shape.STRAIGHT;
     }
 
-    private static boolean isStairSameHalfSameFacing(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
+    private static boolean isStairSameHalfSameFacing(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
+        BlockState blockState2 = blockView.getBlockState(blockPos.offset(direction));
         return !isStair(blockState2) || blockState2.get(FACING) != blockState.get(FACING) || blockState2.get(HALF) != blockState.get(HALF);
     }
 
@@ -380,16 +376,16 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     }
 
     @Override
-    public boolean canPlaceLiquid(WorldView worldView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+    public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
         return !blockState.get(WATERLOGGED) && fluid == Fluids.EMPTY;
     }
 
     @Override
     public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY) {
+        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling()) {
             if (!worldAccess.isClient()) {
                 worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, true), 3);
-                worldAccess.scheduleTick(blockPos, this, fluidState.getFluid().getTickRate(worldAccess));
+                worldAccess.getFluidTicks().scheduleTick(blockPos, fluidState.getFluid(), fluidState.getFluid().getTickRate(worldAccess));
             }
 
             return true;

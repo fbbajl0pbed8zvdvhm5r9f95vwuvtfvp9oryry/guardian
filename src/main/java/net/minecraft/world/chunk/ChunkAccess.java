@@ -1,13 +1,13 @@
 package net.minecraft.world.chunk;
 
 import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.shorts.ShortArrayList;
-import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -15,6 +15,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.structure.StructureStart;
+import net.minecraft.world.tick.TickList;
 
 public interface ChunkAccess extends BlockView {
     @Nullable
@@ -62,21 +63,9 @@ public interface ChunkAccess extends BlockView {
 
     void removeBlockEntity(BlockPos blockPos);
 
-    default ShortList getOrAddShortList(ShortList[] shortLists, int i) {
-        if (shortLists[i] == null) {
-            shortLists[i] = new ShortArrayList();
-        }
-
-        return shortLists[i];
-    }
-
     void setLight(LightType lightType, boolean bl, BlockPos blockPos, int i);
 
     default void markForPostProcessing(BlockPos blockPos) {
-        throw new UnsupportedOperationException();
-    }
-
-    default void markToBeTicked(BlockPos blockPos) {
         throw new UnsupportedOperationException();
     }
 
@@ -100,5 +89,9 @@ public interface ChunkAccess extends BlockView {
     default List<BlockPos> getLights() {
         throw new UnsupportedOperationException();
     }
+
+    TickList<Block> getBlockTicks();
+
+    TickList<Fluid> getFluidTicks();
 }
 

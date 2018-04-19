@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockSource;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DropperBlock extends DispenserBlock {
@@ -26,7 +27,7 @@ public class DropperBlock extends DispenserBlock {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new DropperBlockEntity();
     }
 

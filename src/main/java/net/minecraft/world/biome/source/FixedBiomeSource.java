@@ -8,13 +8,14 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.source.settings.FixedBiomeSourceSettings;
 import net.minecraft.world.gen.structure.StructureFeature;
 
 public class FixedBiomeSource extends BiomeSource {
     private final Biome biome;
 
-    public FixedBiomeSource(Biome biome) {
-        this.biome = biome;
+    public FixedBiomeSource(FixedBiomeSourceSettings fixedBiomeSourceSettings) {
+        this.biome = fixedBiomeSourceSettings.getBiome();
     }
 
     @Override

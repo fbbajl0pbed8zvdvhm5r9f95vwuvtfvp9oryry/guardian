@@ -26,21 +26,23 @@ import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguratio
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.StrongholdConfiguration;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class ShatteredSavannaBiome extends Biome {
     public ShatteredSavannaBiome() {
-        this.surfaceBuilder = SHATTERED_SAVANNA_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
-        this.precipitation = Biome.Precipitation.NONE;
-        this.biomeCategory = Biome.BiomeCategory.SAVANNA;
-        this.name = "Savanna M";
-        this.depth = 0.3625F;
-        this.scale = 1.225F;
-        this.temperature = 1.1F;
-        this.downfall = 0.0F;
-        this.parent = "savanna";
-        this.waterColor = 4159204;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(SHATTERED_SAVANNA_SURFACE_BUILDER, GRASS_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.NONE)
+                .setBiomeCategory(Biome.BiomeCategory.SAVANNA)
+                .setDepth(0.3625F)
+                .setScale(1.225F)
+                .setTemperature(1.1F)
+                .setDownfall(0.0F)
+                .setWaterColor(4159204)
+                .setWaterFogColor(329011)
+                .setParent("savanna")
+        );
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.STRONGHOLD, new StrongholdConfiguration());
         this.addCarver(GenerationStep.Carving.AIR, configureCarver(CAVE, new ProbabilityFeatureConfiguration(0.14285715F)));

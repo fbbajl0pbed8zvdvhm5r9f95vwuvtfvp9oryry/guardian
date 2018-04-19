@@ -71,13 +71,13 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         }
     }
 
-    public boolean tesselateLiquid(BlockState blockState, BlockPos blockPos, BlockLightView blockLightView, BufferBuilder bufferBuilder, FluidState fluidState) {
+    public boolean tesselateLiquid(BlockPos blockPos, BlockLightView blockLightView, BufferBuilder bufferBuilder, FluidState fluidState) {
         try {
-            return this.liquidRenderer.render(blockLightView, blockState, blockPos, bufferBuilder, fluidState);
+            return this.liquidRenderer.render(blockLightView, blockPos, bufferBuilder, fluidState);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Tesselating liquid in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
-            CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, blockState);
+            CrashReportCategory.addBlockDetails(crashReportCategory, blockPos, null);
             throw new CrashException(crashReport);
         }
     }

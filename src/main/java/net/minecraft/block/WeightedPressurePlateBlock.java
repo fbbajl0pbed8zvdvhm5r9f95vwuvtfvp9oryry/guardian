@@ -10,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
@@ -33,13 +34,13 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
-    protected void playPressSound(World world, BlockPos blockPos) {
-        world.playSound(null, blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_ON, SoundCategory.BLOCKS, 0.3F, 0.90000004F);
+    protected void playPressSound(WorldAccess worldAccess, BlockPos blockPos) {
+        worldAccess.playSound(null, blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_ON, SoundCategory.BLOCKS, 0.3F, 0.90000004F);
     }
 
     @Override
-    protected void playUnpressSound(World world, BlockPos blockPos) {
-        world.playSound(null, blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_OFF, SoundCategory.BLOCKS, 0.3F, 0.75F);
+    protected void playUnpressSound(WorldAccess worldAccess, BlockPos blockPos) {
+        worldAccess.playSound(null, blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_OFF, SoundCategory.BLOCKS, 0.3F, 0.75F);
     }
 
     @Override
@@ -53,7 +54,7 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 10;
     }
 

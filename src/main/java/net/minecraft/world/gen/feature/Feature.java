@@ -11,7 +11,6 @@ import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -180,8 +179,8 @@ public abstract class Feature<C extends Configuration> {
         return this.getClass().getSimpleName() + "@" + Integer.toHexString(this.hashCode());
     }
 
-    public static boolean isStructureValid(World world, String string, BlockPos blockPos) {
-        return STRUCTURES.get(string.toLowerCase(Locale.ROOT)).isValid(world, blockPos);
+    public static boolean isStructureValid(WorldAccess worldAccess, String string, BlockPos blockPos) {
+        return STRUCTURES.get(string.toLowerCase(Locale.ROOT)).isValid(worldAccess, blockPos);
     }
 }
 

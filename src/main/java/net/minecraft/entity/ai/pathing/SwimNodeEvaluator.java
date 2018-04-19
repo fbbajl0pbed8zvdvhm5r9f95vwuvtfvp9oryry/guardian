@@ -7,7 +7,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 
 public class SwimNodeEvaluator extends NodeEvaluator {
     private final boolean f_80114906;
@@ -45,12 +45,10 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public PathBlockingType getBlockingType(
-        BlockLightView blockLightView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2
-    ) {
+    public PathBlockingType getBlockingType(BlockView blockView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2) {
         BlockPos blockPos = new BlockPos(i, j, k);
-        FluidState fluidState = blockLightView.getBlockState(blockPos).getFluidState();
-        if (fluidState.getFluid() == Fluids.LAVA && blockLightView.getBlockState(blockPos.down()).getFluidState().getFluid() == Fluids.EMPTY) {
+        FluidState fluidState = blockView.getBlockState(blockPos).getFluidState();
+        if (fluidState.getFluid() == Fluids.LAVA && blockView.getBlockState(blockPos.down()).getFluidState().getFluid() == Fluids.EMPTY) {
             return PathBlockingType.BREACH;
         } else {
             return fluidState.getFluid() != Fluids.EMPTY ? PathBlockingType.BLOCKED : PathBlockingType.WATER;
@@ -58,10 +56,10 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public PathBlockingType getBlockingType(BlockLightView blockLightView, int i, int j, int k) {
+    public PathBlockingType getBlockingType(BlockView blockView, int i, int j, int k) {
         BlockPos blockPos = new BlockPos(i, j, k);
-        FluidState fluidState = blockLightView.getBlockState(blockPos).getFluidState();
-        if (fluidState.getFluid() == Fluids.LAVA && blockLightView.getBlockState(blockPos.down()).getFluidState().getFluid() == Fluids.EMPTY) {
+        FluidState fluidState = blockView.getBlockState(blockPos).getFluidState();
+        if (fluidState.getFluid() == Fluids.LAVA && blockView.getBlockState(blockPos.down()).getFluidState().getFluid() == Fluids.EMPTY) {
             return PathBlockingType.BREACH;
         } else {
             return fluidState.getFluid() != Fluids.EMPTY ? PathBlockingType.BLOCKED : PathBlockingType.WATER;

@@ -409,7 +409,7 @@ public class GameGui extends GuiElement {
 
             for (StatusEffectInstance statusEffectInstance : Ordering.natural().reverse().sortedCopy(collection)) {
                 StatusEffect statusEffect = statusEffectInstance.getEffect();
-                if (statusEffect.hasIcon() && statusEffectInstance.hasParticles()) {
+                if (statusEffect.hasIcon() && statusEffectInstance.hasIcon()) {
                     int k = this.f_12095098;
                     int l = 1;
                     if (this.minecraft.isDemo()) {

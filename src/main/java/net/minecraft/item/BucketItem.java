@@ -23,6 +23,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class BucketItem extends Item {
     private final Block liquid;
@@ -67,11 +68,8 @@ public class BucketItem extends Item {
             } else {
                 BlockState blockState2 = world.getBlockState(blockPos);
                 BlockPos blockPos2 = blockState2.getBlock() instanceof LiquidBlockContainer ? blockPos : hitResult.getPos().offset(hitResult.face);
-                if (!this.afterPlacement(world, itemStack, blockPos2)) {
-                    return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
-                }
-
                 if (this.place(playerEntity, world, blockPos2)) {
+                    this.afterPlacement(world, itemStack, blockPos2);
                     if (playerEntity instanceof ServerPlayerEntity) {
                         CriterionTriggers.PLACED_BLOCK.run((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
                     }
@@ -91,8 +89,7 @@ public class BucketItem extends Item {
         return !playerEntity.abilities.creativeMode ? new ItemStack(Items.BUCKET) : itemStack;
     }
 
-    protected boolean afterPlacement(World world, ItemStack itemStack, BlockPos blockPos) {
-        return true;
+    public void afterPlacement(World world, ItemStack itemStack, BlockPos blockPos) {
     }
 
     private ItemStack fill(ItemStack itemStack, PlayerEntity playerEntity, Item item) {
@@ -162,9 +159,9 @@ public class BucketItem extends Item {
         }
     }
 
-    protected void playEmptySound(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos) {
+    protected void playEmptySound(@Nullable PlayerEntity playerEntity, WorldAccess worldAccess, BlockPos blockPos) {
         SoundEvent soundEvent = this.liquid == Blocks.LAVA ? SoundEvents.ITEM_BUCKET_EMPTY_LAVA : SoundEvents.ITEM_BUCKET_EMPTY;
-        world.playSound(playerEntity, blockPos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        worldAccess.playSound(playerEntity, blockPos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 }
 

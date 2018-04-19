@@ -35,7 +35,7 @@ public class VillagerModel extends Model {
         this.arms = new ModelPart(this).setTextureSize(i, j);
         this.arms.setPos(0.0F, 0.0F + g + 2.0F, 0.0F);
         this.arms.setTextureCoords(44, 22).addBox(-8.0F, -2.0F, -2.0F, 4, 8, 4, f);
-        this.arms.setTextureCoords(44, 22).addBox(4.0F, -2.0F, -2.0F, 4, 8, 4, f);
+        this.arms.setTextureCoords(44, 22).addBox(4.0F, -2.0F, -2.0F, 4, 8, 4, f, true);
         this.arms.setTextureCoords(40, 38).addBox(-4.0F, 2.0F, -2.0F, 8, 4, 4, f);
         this.rightLeg = new ModelPart(this, 0, 22).setTextureSize(i, j);
         this.rightLeg.setPos(-2.0F, 12.0F + g, 0.0F);

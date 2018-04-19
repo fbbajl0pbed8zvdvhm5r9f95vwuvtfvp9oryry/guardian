@@ -8,6 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.AbstractChunkGenerator;
@@ -18,29 +19,35 @@ import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.WorldGenRegion;
 import net.minecraft.world.gen.chunk.settings.TheEndGeneratorSettings;
 import net.minecraft.world.gen.noise.PerlinNoise;
+import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 
 public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGeneratorSettings> {
-    protected static final BlockState END_STONE = Blocks.END_STONE.defaultState();
     protected static final BlockState AIR = Blocks.AIR.defaultState();
-    private final PerlinNoise minLimitPerlinNoise;
     private final PerlinNoise maxLimitPerlinNoise;
+    private final PerlinNoise minLimitPerlinNoise;
     private final PerlinNoise perlinNoise1;
     private final PerlinNoise scaleNoise;
     private final PerlinNoise depthNoise;
+    private final PerlinSimplexNoise surfaceNoise;
     private final BlockPos spawnPoint;
     private final TheEndGeneratorSettings settings;
+    private final BlockState defaultBlock;
+    private final BlockState defaultLiquid;
 
-    public TheEndChunkGenerator(World world, BiomeSource biomeSource, TheEndGeneratorSettings theEndGeneratorSettings, BlockPos blockPos) {
-        super(world, biomeSource);
+    public TheEndChunkGenerator(WorldAccess worldAccess, BiomeSource biomeSource, TheEndGeneratorSettings theEndGeneratorSettings) {
+        super(worldAccess, biomeSource);
         this.settings = theEndGeneratorSettings;
-        this.spawnPoint = blockPos;
+        this.defaultBlock = this.settings.getDefaultBlock();
+        this.defaultLiquid = this.settings.getDefaultFluid();
+        this.spawnPoint = theEndGeneratorSettings.getSpawnPoint();
         WorldGenRandom worldGenRandom = new WorldGenRandom(this.seed);
-        this.minLimitPerlinNoise = new PerlinNoise(worldGenRandom, 16);
         this.maxLimitPerlinNoise = new PerlinNoise(worldGenRandom, 16);
+        this.minLimitPerlinNoise = new PerlinNoise(worldGenRandom, 16);
         this.perlinNoise1 = new PerlinNoise(worldGenRandom, 8);
         this.scaleNoise = new PerlinNoise(worldGenRandom, 10);
         this.depthNoise = new PerlinNoise(worldGenRandom, 16);
         worldGenRandom.consumeCount(262);
+        this.surfaceNoise = new PerlinSimplexNoise(new WorldGenRandom(this.seed), 4);
     }
 
     public void buildTerrain(int i, int j, ChunkAccess chunkAccess) {
@@ -79,7 +86,7 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
                             for (int fb = 0; fb < 8; fb++) {
                                 BlockState blockState = AIR;
                                 if (db > 0.0) {
-                                    blockState = END_STONE;
+                                    blockState = this.defaultBlock;
                                 }
 
                                 int gb = bb + o * 8;
@@ -113,6 +120,7 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
         Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
         chunkAccess.setBiomes(biomes);
         this.buildTerrain(i, j, chunkAccess);
+        this.buildSurfaces(chunkAccess, biomes, worldGenRandom, 0);
         chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
         chunkAccess.setStatus(ChunkStatus.BASE);
     }
@@ -123,8 +131,8 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
         double e = 684.412;
         d *= 2.0;
         double[] es = this.perlinNoise1.getRegion(i, j, k, l, m, n, d / 80.0, 4.277575000000001, d / 80.0);
-        double[] fs = this.minLimitPerlinNoise.getRegion(i, j, k, l, m, n, d, 684.412, d);
-        double[] gs = this.maxLimitPerlinNoise.getRegion(i, j, k, l, m, n, d, 684.412, d);
+        double[] fs = this.maxLimitPerlinNoise.getRegion(i, j, k, l, m, n, d, 684.412, d);
+        double[] gs = this.minLimitPerlinNoise.getRegion(i, j, k, l, m, n, d, 684.412, d);
         int o = i / 2;
         int p = k / 2;
         int q = 0;
@@ -190,6 +198,17 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
 
     public TheEndGeneratorSettings getSettings() {
         return this.settings;
+    }
+
+    @Override
+    public double[] getSurfaceNoise(int i, int j) {
+        double d = 0.03125;
+        return this.surfaceNoise.getRegion(i << 4, j << 4, 16, 16, 0.0625, 0.0625, 1.0);
+    }
+
+    @Override
+    public int getSpawnHeight() {
+        return 50;
     }
 }
 

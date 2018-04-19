@@ -18,6 +18,7 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
     @Environment(EnvType.CLIENT)
     private boolean permanent;
     private boolean particles;
+    private boolean icon;
 
     public StatusEffectInstance(StatusEffect statusEffect) {
         this(statusEffect, 0, 0);
@@ -32,11 +33,16 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
     }
 
     public StatusEffectInstance(StatusEffect statusEffect, int i, int j, boolean bl, boolean bl2) {
+        this(statusEffect, i, j, bl, bl2, bl2);
+    }
+
+    public StatusEffectInstance(StatusEffect statusEffect, int i, int j, boolean bl, boolean bl2, boolean bl3) {
         this.effect = statusEffect;
         this.duration = i;
         this.amplifier = j;
         this.ambient = bl;
         this.particles = bl2;
+        this.icon = bl3;
     }
 
     public StatusEffectInstance(StatusEffectInstance statusEffectInstance) {
@@ -45,6 +51,7 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
         this.amplifier = statusEffectInstance.amplifier;
         this.ambient = statusEffectInstance.ambient;
         this.particles = statusEffectInstance.particles;
+        this.icon = statusEffectInstance.icon;
     }
 
     public boolean combine(StatusEffectInstance statusEffectInstance) {
@@ -72,6 +79,11 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
             bl = true;
         }
 
+        if (statusEffectInstance.icon != this.icon) {
+            this.icon = statusEffectInstance.icon;
+            bl = true;
+        }
+
         return bl;
     }
 
@@ -93,6 +105,10 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
 
     public boolean hasParticles() {
         return this.particles;
+    }
+
+    public boolean hasIcon() {
+        return this.icon;
     }
 
     public boolean tick(LivingEntity livingEntity) {
@@ -138,6 +154,10 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
             string = string + ", Particles: false";
         }
 
+        if (!this.icon) {
+            string = string + ", Show Icon: false";
+        }
+
         return string;
     }
 
@@ -174,6 +194,7 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
         nbtCompound.putInt("Duration", this.getDuration());
         nbtCompound.putBoolean("Ambient", this.isAmbient());
         nbtCompound.putBoolean("ShowParticles", this.hasParticles());
+        nbtCompound.putBoolean("ShowIcon", this.hasIcon());
         return nbtCompound;
     }
 
@@ -192,7 +213,12 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
             bl2 = nbtCompound.getBoolean("ShowParticles");
         }
 
-        return new StatusEffectInstance(statusEffect, k, j < 0 ? 0 : j, bl, bl2);
+        boolean bl3 = bl2;
+        if (nbtCompound.contains("ShowIcon", 1)) {
+            bl3 = nbtCompound.getBoolean("ShowIcon");
+        }
+
+        return new StatusEffectInstance(statusEffect, k, j < 0 ? 0 : j, bl, bl2, bl3);
     }
 
     @Environment(EnvType.CLIENT)

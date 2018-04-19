@@ -19,7 +19,6 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
-import net.minecraft.server.world.ScheduledTick;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
@@ -329,18 +328,7 @@ public class CloneCommand {
                 serverWorld.onBlockChanged(clonedBlock4.dstPos, clonedBlock4.state.getBlock());
             }
 
-            List<ScheduledTick> list6 = serverWorld.getScheduledTicks(structureBox, false);
-            if (list6 != null) {
-                for (ScheduledTick scheduledTick : list6) {
-                    if (structureBox.contains(scheduledTick.pos)) {
-                        BlockPos blockPos9 = scheduledTick.pos.add(blockPos4);
-                        serverWorld.loadScheduledTick(
-                            blockPos9, scheduledTick.getBlock(), (int)(scheduledTick.time - serverWorld.getData().getTime()), scheduledTick.priority
-                        );
-                    }
-                }
-            }
-
+            serverWorld.getBlockTicks().copy(structureBox, blockPos4);
             if (m == 0) {
                 throw CLONE_FAILED_EXCEPTION.create();
             }

@@ -25,7 +25,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class HopperBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", direction -> direction != Direction.UP);
@@ -69,7 +68,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public VoxelShape getInteractionShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+    public VoxelShape getInteractionShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         switch ((Direction)blockState.get(FACING)) {
             case DOWN:
                 return DOWN_INTERACTION_SHAPE;
@@ -93,7 +92,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World world) {
+    public BlockEntity createBlockEntity(BlockView blockView) {
         return new HopperBlockEntity();
     }
 
@@ -210,7 +209,7 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction == Direction.UP ? FaceShape.BOWL : FaceShape.UNDEFINED;
     }
 

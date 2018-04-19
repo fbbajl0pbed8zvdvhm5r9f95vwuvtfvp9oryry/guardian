@@ -16,7 +16,6 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
@@ -61,7 +60,7 @@ public class BaseCoralWallFanBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 
@@ -84,7 +83,12 @@ public class BaseCoralWallFanBlock extends Block {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        return direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(worldAccess, blockPos) ? Blocks.AIR.defaultState() : blockState;
+        if (direction.getOpposite() == blockState.get(FACING) && !blockState.canSurvive(worldAccess, blockPos)) {
+            return Blocks.AIR.defaultState();
+        }
+
+        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+        return blockState;
     }
 
     @Override
@@ -99,9 +103,9 @@ public class BaseCoralWallFanBlock extends Block {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = this.defaultState();
-        World world = blockPlaceContext.getWorld();
+        WorldView worldView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
-        BlockState blockState2 = world.getBlockState(blockPos);
+        BlockState blockState2 = worldView.getBlockState(blockPos);
         FluidState fluidState = blockState2.getFluidState();
         if (fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling()) {
             Direction[] directions = blockPlaceContext.getNearestLookingDirections();
@@ -110,7 +114,7 @@ public class BaseCoralWallFanBlock extends Block {
                 if (direction.getAxis().isHorizontal()) {
                     Direction direction2 = direction.getOpposite();
                     blockState = blockState.set(FACING, direction2);
-                    if (blockState.canSurvive(world, blockPos)) {
+                    if (blockState.canSurvive(worldView, blockPos)) {
                         return blockState;
                     }
                 }

@@ -11,15 +11,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.BlockLightView;
+import net.minecraft.world.BlockView;
 
 public class TurtleNodeEvaluator extends WalkNodeEvaluator {
     private float oldWalkableWeight;
     private float oldWaterBorderWeight;
 
     @Override
-    public void prepare(BlockLightView blockLightView, MobEntity mobEntity) {
-        super.prepare(blockLightView, mobEntity);
+    public void prepare(BlockView blockView, MobEntity mobEntity) {
+        super.prepare(blockView, mobEntity);
         mobEntity.setPathfindingPenalty(PathBlockingType.WATER, 0.0F);
         this.oldWalkableWeight = mobEntity.getPathfindingPenalty(PathBlockingType.WALKABLE);
         mobEntity.setPathfindingPenalty(PathBlockingType.WALKABLE, 6.0F);
@@ -210,7 +210,7 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
 
     @Override
     public PathBlockingType getBlockingType(
-        BlockLightView blockLightView,
+        BlockView blockView,
         int i,
         int j,
         int k,
@@ -229,10 +229,10 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
                     int r = o + i;
                     int s = p + j;
                     int t = q + k;
-                    PathBlockingType pathBlockingType2 = this.getBlockingType(blockLightView, r, s, t);
+                    PathBlockingType pathBlockingType2 = this.getBlockingType(blockView, r, s, t);
                     if (pathBlockingType2 == PathBlockingType.RAIL
-                        && !(blockLightView.getBlockState(blockPos).getBlock() instanceof AbstractRailBlock)
-                        && !(blockLightView.getBlockState(blockPos.down()).getBlock() instanceof AbstractRailBlock)) {
+                        && !(blockView.getBlockState(blockPos).getBlock() instanceof AbstractRailBlock)
+                        && !(blockView.getBlockState(blockPos.down()).getBlock() instanceof AbstractRailBlock)) {
                         pathBlockingType2 = PathBlockingType.FENCE;
                     }
 
@@ -255,12 +255,12 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public PathBlockingType getBlockingType(BlockLightView blockLightView, int i, int j, int k) {
-        PathBlockingType pathBlockingType = this.getPathBlockingType(blockLightView, i, j, k);
+    public PathBlockingType getBlockingType(BlockView blockView, int i, int j, int k) {
+        PathBlockingType pathBlockingType = this.getPathBlockingType(blockView, i, j, k);
         if (pathBlockingType == PathBlockingType.WATER) {
             for (Direction direction : Direction.values()) {
                 PathBlockingType pathBlockingType2 = this.getPathBlockingType(
-                    blockLightView, i + direction.getOffsetX(), j + direction.getOffsetY(), k + direction.getOffsetZ()
+                    blockView, i + direction.getOffsetX(), j + direction.getOffsetY(), k + direction.getOffsetZ()
                 );
                 if (pathBlockingType2 == PathBlockingType.BLOCKED) {
                     return PathBlockingType.WATER_BORDER;
@@ -270,8 +270,8 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
             return PathBlockingType.WATER;
         } else {
             if (pathBlockingType == PathBlockingType.OPEN && j >= 1) {
-                Block block = blockLightView.getBlockState(new BlockPos(i, j - 1, k)).getBlock();
-                PathBlockingType pathBlockingType3 = this.getPathBlockingType(blockLightView, i, j - 1, k);
+                Block block = blockView.getBlockState(new BlockPos(i, j - 1, k)).getBlock();
+                PathBlockingType pathBlockingType3 = this.getPathBlockingType(blockView, i, j - 1, k);
                 if (pathBlockingType3 != PathBlockingType.WALKABLE && pathBlockingType3 != PathBlockingType.OPEN && pathBlockingType3 != PathBlockingType.LAVA) {
                     pathBlockingType = PathBlockingType.WALKABLE;
                 } else {
@@ -287,7 +287,7 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
                 }
             }
 
-            return this.checkDangers(blockLightView, i, j, k, pathBlockingType);
+            return this.checkDangers(blockView, i, j, k, pathBlockingType);
         }
     }
 }

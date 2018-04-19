@@ -32,23 +32,25 @@ import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanRuinConfiguration;
 import net.minecraft.world.gen.structure.OceanRuinStructure;
 import net.minecraft.world.gen.structure.ShipwreckConfiguration;
+import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class FrozenOceanBiome extends Biome {
     protected static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(3456L), 3);
 
     public FrozenOceanBiome() {
-        this.surfaceBuilder = FROZEN_OCEAN_SURFACE_BUILDER;
-        this.surfaceBuilderConfig = GRASS_SURFACE_BUILDER_CONFIG;
-        this.snowy = true;
-        this.precipitation = Biome.Precipitation.SNOW;
-        this.biomeCategory = Biome.BiomeCategory.OCEAN;
-        this.name = "FrozenOcean";
-        this.depth = -1.0F;
-        this.scale = 0.1F;
-        this.temperature = 0.0F;
-        this.downfall = 0.5F;
-        this.waterColor = 3750089;
-        this.waterFogColor = 329011;
+        super(
+            new Biome.Builder()
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(FROZEN_OCEAN_SURFACE_BUILDER, GRASS_SURFACE_BUILDER_CONFIG))
+                .setPrecipitation(Biome.Precipitation.SNOW)
+                .setBiomeCategory(Biome.BiomeCategory.OCEAN)
+                .setDepth(-1.0F)
+                .setScale(0.1F)
+                .setTemperature(0.0F)
+                .setDownfall(0.5F)
+                .setWaterColor(3750089)
+                .setWaterFogColor(329011)
+                .setParent(null)
+        );
         this.addStructure(Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F));
         this.addStructure(Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
         this.addStructure(Feature.SHIPWRECK, new ShipwreckConfiguration(false));

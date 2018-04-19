@@ -14,6 +14,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.tick.TickPriority;
 
 public abstract class DiodeBlock extends HorizontalFacingBlock {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.125, 1.0);
@@ -52,23 +53,23 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
             } else if (!bl) {
                 world.setBlockState(blockPos, blockState.set(POWERED, true), 2);
                 if (!bl2) {
-                    world.scheduleTick(blockPos, this, this.getDelay(blockState), -1);
+                    world.getBlockTicks().scheduleTick(blockPos, this, this.getDelay(blockState), TickPriority.HIGH);
                 }
             }
         }
     }
 
     @Override
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return blockState.getSignal(worldView, blockPos, direction);
+    public int getDirectSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
+        return blockState.getSignal(blockView, blockPos, direction);
     }
 
     @Override
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+    public int getSignal(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
         if (!blockState.get(POWERED)) {
             return 0;
         } else {
-            return blockState.get(FACING) == direction ? this.getOutputSignal(worldView, blockPos, blockState) : 0;
+            return blockState.get(FACING) == direction ? this.getOutputSignal(blockView, blockPos, blockState) : 0;
         }
     }
 
@@ -78,7 +79,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
             this.checkOutputState(world, blockPos, blockState);
         } else {
             blockState.dropItems(world, blockPos, 0);
-            world.refreshFluidState(blockPos);
+            world.removeBlock(blockPos);
 
             for (Direction direction : Direction.values()) {
                 world.updateNeighbors(blockPos.offset(direction), this);
@@ -90,15 +91,15 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         if (!this.isLocked(world, blockPos, blockState)) {
             boolean bl = blockState.get(POWERED);
             boolean bl2 = this.shouldBePowered(world, blockPos, blockState);
-            if (bl != bl2 && !world.willTickThisTick(blockPos, this)) {
-                int i = -1;
+            if (bl != bl2 && !world.getBlockTicks().willTickThisTick(blockPos, this)) {
+                TickPriority tickPriority = TickPriority.HIGH;
                 if (this.shouldPrioritize(world, blockPos, blockState)) {
-                    i = -3;
+                    tickPriority = TickPriority.EXTREMELY_HIGH;
                 } else if (bl) {
-                    i = -2;
+                    tickPriority = TickPriority.VERY_HIGH;
                 }
 
-                world.scheduleTick(blockPos, this, this.getDelay(blockState), i);
+                world.getBlockTicks().scheduleTick(blockPos, this, this.getDelay(blockState), tickPriority);
             }
         }
     }
@@ -160,7 +161,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
         if (this.shouldBePowered(world, blockPos, blockState)) {
-            world.scheduleTick(blockPos, this, 1);
+            world.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
     }
 
@@ -188,7 +189,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         return blockState.isSignalSource();
     }
 
-    protected int getOutputSignal(WorldView worldView, BlockPos blockPos, BlockState blockState) {
+    protected int getOutputSignal(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         return 15;
     }
 
@@ -196,9 +197,9 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         return blockState.getBlock() instanceof DiodeBlock;
     }
 
-    public boolean shouldPrioritize(World world, BlockPos blockPos, BlockState blockState) {
+    public boolean shouldPrioritize(BlockView blockView, BlockPos blockPos, BlockState blockState) {
         Direction direction = blockState.get(FACING).getOpposite();
-        BlockState blockState2 = world.getBlockState(blockPos.offset(direction));
+        BlockState blockState2 = blockView.getBlockState(blockPos.offset(direction));
         return isDiode(blockState2) && blockState2.get(FACING) != direction;
     }
 
@@ -215,7 +216,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction == Direction.DOWN ? FaceShape.SOLID : FaceShape.UNDEFINED;
     }
 }

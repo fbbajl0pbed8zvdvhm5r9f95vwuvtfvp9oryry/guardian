@@ -75,17 +75,13 @@ public abstract class Dimension {
         return null;
     }
 
-    public int getMinSpawnY() {
-        return this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT ? 4 : this.world.getSeaLevel() + 1;
+    public boolean yeetsWater() {
+        return this.yeetsWater;
     }
 
     @Environment(EnvType.CLIENT)
     public double getFogSize() {
         return this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT ? 1.0 : 0.03125;
-    }
-
-    public boolean yeetsWater() {
-        return this.yeetsWater;
     }
 
     public boolean hasSkyLight() {
@@ -130,14 +126,14 @@ public abstract class Dimension {
 
     public abstract boolean isNatural();
 
-    public abstract boolean hasSpawnPoint();
-
     @Environment(EnvType.CLIENT)
     public abstract Vec3d getFogColor(float f, float g);
 
-    @Environment(EnvType.CLIENT)
-    public abstract boolean isFogThick(int i, int j);
+    public abstract boolean hasSpawnPoint();
 
     public abstract DimensionType getType();
+
+    @Environment(EnvType.CLIENT)
+    public abstract boolean isFogThick(int i, int j);
 }
 

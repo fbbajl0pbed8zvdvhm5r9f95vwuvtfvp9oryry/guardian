@@ -22,8 +22,8 @@ public class PathNavigationListener implements WorldEventListener {
     private final List<PathNavigation> navigations = Lists.newArrayList();
 
     @Override
-    public void notifyBlockChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
-        if (this.blockShapeChanged(world, blockPos, blockState, blockState2)) {
+    public void notifyBlockChanged(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
+        if (this.blockShapeChanged(blockView, blockPos, blockState, blockState2)) {
             int j = 0;
 
             for (int k = this.navigations.size(); j < k; j++) {
@@ -45,9 +45,9 @@ public class PathNavigationListener implements WorldEventListener {
         }
     }
 
-    protected boolean blockShapeChanged(World world, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
-        VoxelShape voxelShape = blockState.getCollisionShape(world, blockPos);
-        VoxelShape voxelShape2 = blockState2.getCollisionShape(world, blockPos);
+    protected boolean blockShapeChanged(BlockView blockView, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
+        VoxelShape voxelShape = blockState.getCollisionShape(blockView, blockPos);
+        VoxelShape voxelShape2 = blockState2.getCollisionShape(blockView, blockPos);
         return VoxelShapes.overlap(voxelShape, voxelShape2, BooleanOp.NOT_EQUALS);
     }
 

@@ -16,6 +16,18 @@ public class PerlinNoise extends Noise {
         }
     }
 
+    public double noise(double d, double e, double f) {
+        double g = 0.0;
+        double h = 1.0;
+
+        for (int i = 0; i < this.levels; i++) {
+            g += this.noiseLevels[i].noise(d * h, e * h, f * h) / h;
+            h /= 2.0;
+        }
+
+        return g;
+    }
+
     public double[] getRegion(int i, int j, int k, int l, int m, int n, double d, double e, double f) {
         double[] ds = new double[l * m * n];
         double g = 1.0;

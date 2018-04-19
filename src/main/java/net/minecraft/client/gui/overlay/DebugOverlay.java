@@ -95,7 +95,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w15a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w16a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -124,7 +124,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w15a ("
+            "Minecraft 18w16a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -154,7 +154,7 @@ public class DebugOverlay extends GuiElement {
             if (!this.minecraft.world.isChunkLoaded(blockPos) || blockPos.getY() < 0 || blockPos.getY() >= 256) {
                 list.add("Outside of world...");
             } else if (!worldChunk.isEmpty()) {
-                list.add("Biome: " + worldChunk.getBiome(blockPos).getName());
+                list.add("Biome: " + worldChunk.getBiome(blockPos).getName().getString());
                 list.add(
                     "Light: "
                         + worldChunk.getLight(blockPos, 0, worldChunk.getWorld().dimension.hasSkyLight())

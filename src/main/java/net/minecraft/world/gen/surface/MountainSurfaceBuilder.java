@@ -4,8 +4,7 @@ import java.util.Random;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
 
-public class MountainSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConfiguration> {
-    @Override
+public class MountainSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
     public void build(
         Random random,
         ChunkAccess chunkAccess,
@@ -16,7 +15,7 @@ public class MountainSurfaceBuilder implements SurfaceBuilder<SurfaceBuilderConf
         double d,
         int l,
         long m,
-        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+        BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
     ) {
         if (d > 1.0) {
             Biome.DEFAULT_SURFACE_BUILDER.build(random, chunkAccess, biome, i, j, k, d, l, m, Biome.STONE_SURFACE_BUILDER_CONFIG);

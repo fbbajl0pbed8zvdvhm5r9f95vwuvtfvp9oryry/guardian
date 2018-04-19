@@ -15,6 +15,7 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -51,8 +52,8 @@ public class WitherSkullEntity extends ProjectileEntity {
     }
 
     @Override
-    public float getBlastResistance(Explosion explosion, World world, BlockPos blockPos, BlockState blockState) {
-        float f = super.getBlastResistance(explosion, world, blockPos, blockState);
+    public float getBlastResistance(Explosion explosion, BlockView blockView, BlockPos blockPos, BlockState blockState) {
+        float f = super.getBlastResistance(explosion, blockView, blockPos, blockState);
         Block block = blockState.getBlock();
         if (this.isCharged() && WitherEntity.canDestroy(block)) {
             f = Math.min(0.8F, f);

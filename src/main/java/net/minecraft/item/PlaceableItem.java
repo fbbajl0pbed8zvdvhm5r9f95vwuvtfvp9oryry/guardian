@@ -8,7 +8,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 
 public class PlaceableItem extends Item {
     private final BlockState block;
@@ -20,10 +20,10 @@ public class PlaceableItem extends Item {
 
     @Override
     public InteractionResult useOn(ItemUseContext itemUseContext) {
-        World world = itemUseContext.getWorld();
+        WorldAccess worldAccess = itemUseContext.getWorld();
         BlockPos blockPos = itemUseContext.getPos().up();
-        if (itemUseContext.getFace() == Direction.UP && world.isAir(blockPos) && this.block.canSurvive(world, blockPos)) {
-            world.setBlockState(blockPos, this.block, 11);
+        if (itemUseContext.getFace() == Direction.UP && worldAccess.isAir(blockPos) && this.block.canSurvive(worldAccess, blockPos)) {
+            worldAccess.setBlockState(blockPos, this.block, 11);
             ItemStack itemStack = itemUseContext.getItem();
             PlayerEntity playerEntity = itemUseContext.getPlayer();
             if (playerEntity instanceof ServerPlayerEntity) {

@@ -6,7 +6,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkAccess;
-import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 
 public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultState();
@@ -24,19 +23,8 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         double d,
         int l,
         long m,
-        SurfaceBuilderConfiguration surfaceBuilderConfiguration
+        BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
     ) {
-        if (this.clayBands == null || this.seed != m) {
-            this.generateBands(m);
-        }
-
-        if (this.pillarNoise == null || this.pillarRoofNoise == null || this.seed != m) {
-            Random random2 = new Random(m);
-            this.pillarNoise = new PerlinSimplexNoise(random2, 4);
-            this.pillarRoofNoise = new PerlinSimplexNoise(random2, 1);
-        }
-
-        this.seed = m;
         int n = i & 15;
         int o = j & 15;
         BlockState blockState = WHITE_TERRACOTTA;
@@ -47,7 +35,6 @@ public class WoodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         boolean bl2 = false;
         int r = 0;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        this.placeBedrock(random, chunkAccess, mutable, n, o);
 
         for (int s = k; s >= 0; s--) {
             if (r < 15) {

@@ -29,7 +29,7 @@ import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.WorldView;
+import net.minecraft.world.BlockView;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Animated.class))
 public class ChestBlockEntity extends LootInventoryBlockEntity implements Animated, Tickable {
@@ -237,10 +237,10 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
         return this.lastAnimationProgress + (this.animationProgress - this.lastAnimationProgress) * f;
     }
 
-    public static int getViewerCount(WorldView worldView, BlockPos blockPos) {
-        BlockState blockState = worldView.getBlockState(blockPos);
+    public static int getViewerCount(BlockView blockView, BlockPos blockPos) {
+        BlockState blockState = blockView.getBlockState(blockPos);
         if (blockState.getBlock().hasBlockEntity()) {
-            BlockEntity blockEntity = worldView.getBlockEntity(blockPos);
+            BlockEntity blockEntity = blockView.getBlockEntity(blockPos);
             if (blockEntity instanceof ChestBlockEntity) {
                 return ((ChestBlockEntity)blockEntity).viewerCount;
             }

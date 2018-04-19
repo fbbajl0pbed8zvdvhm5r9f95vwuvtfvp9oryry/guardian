@@ -62,19 +62,19 @@ public class FireBlock extends Block {
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockPos blockPos = blockPlaceContext.getPos();
-        World world = blockPlaceContext.getWorld();
-        return this.getPlacementState(world, blockPos);
+        BlockView blockView = blockPlaceContext.getWorld();
+        return this.getPlacementState(blockView, blockPos);
     }
 
-    public BlockState getPlacementState(WorldView worldView, BlockPos blockPos) {
-        BlockState blockState = worldView.getBlockState(blockPos.down());
+    public BlockState getPlacementState(BlockView blockView, BlockPos blockPos) {
+        BlockState blockState = blockView.getBlockState(blockPos.down());
         if (!blockState.isFullBlock() && !this.canBurn(blockState)) {
             BlockState blockState2 = this.defaultState();
 
             for (Direction direction : Direction.values()) {
                 BooleanProperty booleanProperty = PROPERTIES_BY_DIRECTION.get(direction);
                 if (booleanProperty != null) {
-                    blockState2 = blockState2.set(booleanProperty, this.canBurn(worldView.getBlockState(blockPos.offset(direction))));
+                    blockState2 = blockState2.set(booleanProperty, this.canBurn(blockView.getBlockState(blockPos.offset(direction))));
                 }
             }
 
@@ -92,7 +92,7 @@ public class FireBlock extends Block {
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (!blockState.canSurvive(world, blockPos)) {
-            world.refreshFluidState(blockPos);
+            world.removeBlock(blockPos);
         }
     }
 
@@ -107,7 +107,7 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public int getTickRate(WorldAccess worldAccess) {
+    public int getTickRate(WorldView worldView) {
         return 30;
     }
 
@@ -115,7 +115,7 @@ public class FireBlock extends Block {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (world.getGameRules().getBoolean("doFireTick")) {
             if (!blockState.canSurvive(world, blockPos)) {
-                world.refreshFluidState(blockPos);
+                world.removeBlock(blockPos);
             }
 
             Block block = world.getBlockState(blockPos.down()).getBlock();
@@ -126,7 +126,7 @@ public class FireBlock extends Block {
 
             int i = blockState.get(AGE);
             if (!bl && world.isRaining() && this.shouldExtinguish(world, blockPos) && random.nextFloat() < 0.2F + i * 0.03F) {
-                world.refreshFluidState(blockPos);
+                world.removeBlock(blockPos);
             } else {
                 if (i < 15) {
                     blockState = blockState.set(AGE, i + random.nextInt(3) / 2);
@@ -134,17 +134,17 @@ public class FireBlock extends Block {
                 }
 
                 if (!bl) {
-                    world.scheduleTick(blockPos, this, this.getTickRate(world) + random.nextInt(10));
+                    world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world) + random.nextInt(10));
                     if (!this.isFlammable(world, blockPos)) {
                         if (!world.getBlockState(blockPos.down()).isFullBlock() || i > 3) {
-                            world.refreshFluidState(blockPos);
+                            world.removeBlock(blockPos);
                         }
 
                         return;
                     }
 
                     if (!this.canBurn(world.getBlockState(blockPos.down())) && i == 15 && random.nextInt(4) == 0) {
-                        world.refreshFluidState(blockPos);
+                        world.removeBlock(blockPos);
                         return;
                     }
                 }
@@ -226,7 +226,7 @@ public class FireBlock extends Block {
 
                 world.setBlockState(blockPos, this.getPlacementState(world, blockPos).set(AGE, l), 3);
             } else {
-                world.refreshFluidState(blockPos);
+                world.removeBlock(blockPos);
             }
 
             Block block = blockState.getBlock();
@@ -236,9 +236,9 @@ public class FireBlock extends Block {
         }
     }
 
-    private boolean isFlammable(WorldView worldView, BlockPos blockPos) {
+    private boolean isFlammable(BlockView blockView, BlockPos blockPos) {
         for (Direction direction : Direction.values()) {
-            if (this.canBurn(worldView.getBlockState(blockPos.offset(direction)))) {
+            if (this.canBurn(blockView.getBlockState(blockPos.offset(direction)))) {
                 return true;
             }
         }
@@ -246,15 +246,15 @@ public class FireBlock extends Block {
         return false;
     }
 
-    private int getSpreadChance(World world, BlockPos blockPos) {
-        if (!world.isAir(blockPos)) {
+    private int getSpreadChance(WorldView worldView, BlockPos blockPos) {
+        if (!worldView.isAir(blockPos)) {
             return 0;
         }
 
         int i = 0;
 
         for (Direction direction : Direction.values()) {
-            i = Math.max(this.getFlammability(world.getBlockState(blockPos.offset(direction)).getBlock()), i);
+            i = Math.max(this.getFlammability(worldView.getBlockState(blockPos.offset(direction)).getBlock()), i);
         }
 
         return i;
@@ -274,9 +274,9 @@ public class FireBlock extends Block {
         if (blockState2.getBlock() != blockState.getBlock()) {
             if (world.dimension.getType().getId() > 0 || !((PortalBlock)Blocks.NETHER_PORTAL).create(world, blockPos)) {
                 if (!blockState.canSurvive(world, blockPos)) {
-                    world.refreshFluidState(blockPos);
+                    world.removeBlock(blockPos);
                 } else {
-                    world.scheduleTick(blockPos, this, this.getTickRate(world) + world.random.nextInt(10));
+                    world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world) + world.random.nextInt(10));
                 }
             }
         }
@@ -364,7 +364,7 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public FaceShape getFaceShape(WorldView worldView, BlockState blockState, BlockPos blockPos, Direction direction) {
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
     }
 
