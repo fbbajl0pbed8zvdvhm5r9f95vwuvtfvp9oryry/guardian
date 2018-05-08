@@ -6,8 +6,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -72,18 +74,30 @@ public class C_68193274 extends Screen {
         JsonObject jsonObject = new JsonObject();
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.addProperty("type", BiomeSourceType.REGISTRY.getKey(BiomeSourceType.FIXED).toString());
+        JsonObject jsonObject3 = new JsonObject();
         JsonArray jsonArray = new JsonArray();
 
         for (Identifier identifier : this.f_76240738) {
             jsonArray.add(identifier.toString());
         }
 
-        jsonObject2.add("biomes", jsonArray);
-        JsonObject jsonObject3 = new JsonObject();
-        jsonObject3.addProperty("type", f_02115937.get(this.f_91690010).toString());
+        jsonObject3.add("biomes", jsonArray);
+        jsonObject2.add("options", jsonObject3);
+        JsonObject jsonObject4 = new JsonObject();
+        JsonObject jsonObject5 = new JsonObject();
+        jsonObject4.addProperty("type", f_02115937.get(this.f_91690010).toString());
+        jsonObject5.addProperty("default_block", "minecraft:stone");
+        jsonObject5.addProperty("default_fluid", "minecraft:water");
+        jsonObject4.add("options", jsonObject5);
         jsonObject.add("biome_source", jsonObject2);
-        jsonObject.add("chunk_generator", jsonObject3);
+        jsonObject.add("chunk_generator", jsonObject4);
         return jsonObject;
+    }
+
+    @Nullable
+    @Override
+    public GuiEventListener getFocused() {
+        return this.f_45529046;
     }
 
     @Override
@@ -94,7 +108,7 @@ public class C_68193274 extends Screen {
         this.children.add(this.f_45529046);
         this.addButton(
             new ButtonWidget(
-                1,
+                2,
                 (this.width - 200) / 2,
                 40,
                 200,

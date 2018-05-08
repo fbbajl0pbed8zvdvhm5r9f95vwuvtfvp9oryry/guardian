@@ -6,17 +6,14 @@ import java.io.IOException;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
-public class NbtEnd extends NbtElement {
-    NbtEnd() {
-    }
-
+public class NbtEnd implements NbtElement {
     @Override
-    void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+    public void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
         nbtReadLimiter.read(64L);
     }
 
     @Override
-    void write(DataOutput dataOutput) throws IOException {
+    public void write(DataOutput dataOutput) throws IOException {
     }
 
     @Override
@@ -36,6 +33,16 @@ public class NbtEnd extends NbtElement {
     @Override
     public Text getDisplayText(String string, int i) {
         return new LiteralText("");
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        return object instanceof NbtElement && this.getType() == ((NbtElement)object).getType();
+    }
+
+    @Override
+    public int hashCode() {
+        return this.getType();
     }
 }
 

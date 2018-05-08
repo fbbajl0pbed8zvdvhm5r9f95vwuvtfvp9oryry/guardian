@@ -10,7 +10,7 @@ public final class VoidBiome extends Biome {
     public VoidBiome() {
         super(
             new Biome.Builder()
-                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(NOPE_SURFACE_BUILDER, EMPTY_SURFACE_BUILDER_CONFIG))
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(NOPE_SURFACE_BUILDER, STONE_SURFACE_BUILDER_CONFIG))
                 .setPrecipitation(Biome.Precipitation.NONE)
                 .setBiomeCategory(Biome.BiomeCategory.NONE)
                 .setDepth(0.1F)
@@ -22,14 +22,9 @@ public final class VoidBiome extends Biome {
                 .setParent(null)
         );
         this.addFeature(
-            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
             configureFeature(Feature.VOID_START_PLATFORM, Configuration.NONE, NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
-    }
-
-    @Override
-    public boolean isValidSpawnBiome() {
-        return true;
     }
 }
 

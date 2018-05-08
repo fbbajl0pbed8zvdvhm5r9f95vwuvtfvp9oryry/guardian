@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RecipeInputProvider;
+import net.minecraft.crafting.recipe.SmeltingRecipe;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -138,7 +139,7 @@ public class FurnaceMenu extends AbstractRecipeMenu {
 
                 inventorySlot.onQuickMoved(itemStack2, itemStack);
             } else if (i != 1 && i != 0) {
-                if (!this.world.getCraftingManager().getResult(this.inventory, this.world).isEmpty()) {
+                if (this.isSmeltable(itemStack2)) {
                     if (!this.moveItem(itemStack2, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }
@@ -171,6 +172,16 @@ public class FurnaceMenu extends AbstractRecipeMenu {
         }
 
         return itemStack;
+    }
+
+    private boolean isSmeltable(ItemStack itemStack) {
+        for (Recipe recipe : this.world.getCraftingManager().getRecipes()) {
+            if (recipe instanceof SmeltingRecipe && recipe.getIngredients().get(0).test(itemStack)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
 

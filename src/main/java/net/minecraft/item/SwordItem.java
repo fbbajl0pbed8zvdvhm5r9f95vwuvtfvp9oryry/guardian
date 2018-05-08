@@ -10,6 +10,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -43,7 +44,7 @@ public class SwordItem extends ToolItem {
         return material != Material.PLANT
                 && material != Material.REPLACEABLE_PLANT
                 && material != Material.CORAL
-                && material != Material.LEAVES
+                && !blockState.is(BlockTags.LEAVES)
                 && material != Material.PUMPKIN
             ? 1.0F
             : 1.5F;

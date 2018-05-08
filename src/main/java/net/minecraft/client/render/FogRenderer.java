@@ -12,8 +12,8 @@ import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffects;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -59,10 +59,10 @@ public class FogRenderer {
         World world = this.minecraft.world;
         Entity entity = this.minecraft.getCamera();
         BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
-        FluidState fluidState = blockState.getFluidState();
-        if (fluidState.getFluid() == Fluids.EMPTY) {
+        FluidState fluidState = Camera.getFluidInside(this.minecraft.world, entity, f);
+        if (fluidState.is(FluidTags.WATER)) {
             this.updateColorForWater(entity, world, f);
-        } else if (fluidState.getFluid() == Fluids.WATER) {
+        } else if (fluidState.is(FluidTags.LAVA)) {
             this.fogRed = 0.6F;
             this.fogGreen = 0.1F;
             this.fogBlue = 0.0F;
@@ -104,7 +104,7 @@ public class FogRenderer {
             this.fogBlue = this.fogBlue * (1.0F - h) + this.fogBlue * 0.6F * h;
         }
 
-        if (blockState.getFluidState().getFluid() == Fluids.EMPTY) {
+        if (fluidState.is(FluidTags.WATER)) {
             float j = 0.0F;
             if (entity instanceof LocalClientPlayerEntity) {
                 LocalClientPlayerEntity localClientPlayerEntity = (LocalClientPlayerEntity)entity;
@@ -227,7 +227,7 @@ public class FogRenderer {
         this.resetColor(false);
         GlStateManager.normal3f(0.0F, -1.0F, 0.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        FluidState fluidState = Camera.getBlockInside(this.minecraft.world, entity, f).getFluidState();
+        FluidState fluidState = Camera.getFluidInside(this.minecraft.world, entity, f);
         if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
             float g = 5.0F;
             int j = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
@@ -247,7 +247,7 @@ public class FogRenderer {
             if (GL.getCapabilities().GL_NV_fog_distance) {
                 GlStateManager.fog(34138, 34139);
             }
-        } else if (fluidState.getFluid() == Fluids.EMPTY) {
+        } else if (fluidState.is(FluidTags.WATER)) {
             GlStateManager.fogMode(GlStateManager.FogMode.EXP2);
             if (entity instanceof LivingEntity) {
                 if (entity instanceof LocalClientPlayerEntity) {
@@ -265,7 +265,7 @@ public class FogRenderer {
             } else {
                 GlStateManager.fogDensity(0.1F);
             }
-        } else if (fluidState.getFluid() == Fluids.WATER) {
+        } else if (fluidState.is(FluidTags.LAVA)) {
             GlStateManager.fogMode(GlStateManager.FogMode.EXP);
             GlStateManager.fogDensity(2.0F);
         } else {

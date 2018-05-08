@@ -239,8 +239,10 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.DEAD_HORN_CORAL_BLOCK
             );
         this.getBuilder(BlockTags.CORAL_BLOCKS).add(BlockTags.DEAD_CORAL_BLOCKS).add(BlockTags.LIVE_CORAL_BLOCKS);
-        this.getBuilder(BlockTags.ICE).add(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE);
+        this.getBuilder(BlockTags.ICE).add(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.FROSTED_ICE);
         this.getBuilder(BlockTags.VALID_SPAWN).add(Blocks.GRASS_BLOCK, Blocks.PODZOL);
+        this.getBuilder(BlockTags.LEAVES)
+            .add(Blocks.JUNGLE_LEAVES, Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.ACACIA_LEAVES, Blocks.BIRCH_LEAVES);
     }
 
     @Override

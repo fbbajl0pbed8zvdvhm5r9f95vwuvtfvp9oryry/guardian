@@ -3,7 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
-import net.minecraft.fluid.Fluids;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -33,7 +33,7 @@ public class BubbleColumnParticle extends Particle {
         this.velocityX *= 0.85F;
         this.velocityY *= 0.85F;
         this.velocityZ *= 0.85F;
-        if (this.world.getFluidState(new BlockPos(this.x, this.y, this.z)).getFluid() != Fluids.EMPTY) {
+        if (!this.world.getFluidState(new BlockPos(this.x, this.y, this.z)).is(FluidTags.WATER)) {
             this.remove();
         }
 

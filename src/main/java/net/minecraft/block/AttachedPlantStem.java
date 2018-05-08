@@ -6,12 +6,12 @@ import java.util.Map;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -88,8 +88,8 @@ public class AttachedPlantStem extends PlantBlock {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
     }
 }
 

@@ -7,15 +7,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -23,6 +20,8 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.tag.FluidTags;
+import net.minecraft.tag.ItemTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -139,9 +138,8 @@ public class FishingBobberEntity extends Entity {
 
             float f = 0.0F;
             BlockPos blockPos = new BlockPos(this);
-            BlockState blockState = this.world.getBlockState(blockPos);
-            FluidState fluidState = blockState.getFluidState();
-            if (fluidState.getFluid() == Fluids.EMPTY) {
+            FluidState fluidState = this.world.getFluidState(blockPos);
+            if (fluidState.is(FluidTags.WATER)) {
                 f = fluidState.getHeight();
             }
 
@@ -207,7 +205,7 @@ public class FishingBobberEntity extends Entity {
                 }
             }
 
-            if (blockState.getFluidState().getFluid() != Fluids.EMPTY) {
+            if (!fluidState.is(FluidTags.WATER)) {
                 this.velocityY -= 0.03;
             }
 
@@ -443,13 +441,7 @@ public class FishingBobberEntity extends Entity {
                     this.owner
                         .world
                         .addEntity(new ExperienceOrbEntity(this.owner.world, this.owner.x, this.owner.y + 0.5, this.owner.z + 0.5, this.random.nextInt(6) + 1));
-                    Item item = itemStack2.getItem();
-                    if (item == Items.COD
-                        || item == Items.SALMON
-                        || item == Items.TROPICAL_FISH
-                        || item == Items.PUFFERFISH
-                        || item == Items.COOKED_COD
-                        || item == Items.COOKED_SALMON) {
+                    if (itemStack2.getItem().is(ItemTags.FISHES)) {
                         this.owner.incrementStat(Stats.FISH_CAUGHT, 1);
                     }
                 }

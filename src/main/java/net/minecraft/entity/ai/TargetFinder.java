@@ -4,7 +4,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.fluid.Fluids;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -148,7 +148,7 @@ public class TargetFinder {
     }
 
     private static boolean isWater(BlockPos blockPos, PathFinderMobEntity pathFinderMobEntity) {
-        return pathFinderMobEntity.world.getFluidState(blockPos).getFluid() == Fluids.EMPTY;
+        return pathFinderMobEntity.world.getFluidState(blockPos).is(FluidTags.WATER);
     }
 }
 

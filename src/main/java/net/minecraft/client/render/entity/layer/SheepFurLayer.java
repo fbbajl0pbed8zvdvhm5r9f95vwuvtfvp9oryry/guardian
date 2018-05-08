@@ -22,7 +22,7 @@ public class SheepFurLayer implements EntityRenderLayer<SheepEntity> {
     public void render(SheepEntity sheepEntity, float f, float g, float h, float i, float j, float k, float l) {
         if (!sheepEntity.isSheared() && !sheepEntity.isInvisible()) {
             this.parent.bindTexture(SHEEP_FUR_LOCATION);
-            if (sheepEntity.hasCustomName() && "jeb_".equals(sheepEntity.getCustomName())) {
+            if (sheepEntity.hasCustomName() && "jeb_".equals(sheepEntity.getName().getContent())) {
                 int m = 25;
                 int n = sheepEntity.ticks / 25 + sheepEntity.getNetworkId();
                 int o = DyeColor.values().length;

@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemLike;
@@ -14,7 +15,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class KelpPlantBlock extends Block {
+public class KelpPlantBlock extends Block implements LiquidBlockContainer {
     protected KelpPlantBlock(Block.Properties properties) {
         super(properties);
     }
@@ -36,7 +37,7 @@ public class KelpPlantBlock extends Block {
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
-        return Fluids.EMPTY.createState(8, false, true);
+        return Fluids.WATER.asSource(false);
     }
 
     @Override
@@ -52,7 +53,7 @@ public class KelpPlantBlock extends Block {
             worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
-        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
@@ -60,7 +61,7 @@ public class KelpPlantBlock extends Block {
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockState blockState2 = worldView.getBlockState(blockPos.down());
         Block block = blockState2.getBlock();
-        return (block == this || blockState2.getMaterial().isSolid()) && block != Blocks.MAGMA;
+        return (block == this || blockState2.isSolid()) && block != Blocks.MAGMA;
     }
 
     @Override
@@ -84,6 +85,16 @@ public class KelpPlantBlock extends Block {
     @Override
     public int getBaseDropCount(BlockState blockState, Random random) {
         return super.getBaseDropCount(blockState, random);
+    }
+
+    @Override
+    public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+        return false;
+    }
+
+    @Override
+    public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+        return false;
     }
 }
 

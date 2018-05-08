@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.BushConfiguration;
@@ -225,7 +226,7 @@ public final class DesertBiome extends Biome {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Blocks.WATER),
+                new LiquidFallConfiguration(Fluids.WATER),
                 COUNT_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(50, 8, 8, 256)
             )
@@ -234,7 +235,7 @@ public final class DesertBiome extends Biome {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Blocks.LAVA),
+                new LiquidFallConfiguration(Fluids.LAVA),
                 COUNT_VERY_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(20, 8, 16, 256)
             )
@@ -252,7 +253,7 @@ public final class DesertBiome extends Biome {
             configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_08660455, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.RABBIT, 4, 2, 3));
-        this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
+        this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 1, 2));
         this.addSpawnEntry(MobCategory.AMBIENT, new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SPIDER, 100, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SKELETON, 100, 4, 4));

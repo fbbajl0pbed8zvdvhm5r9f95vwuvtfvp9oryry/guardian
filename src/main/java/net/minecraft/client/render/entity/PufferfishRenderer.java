@@ -21,6 +21,7 @@ public class PufferfishRenderer extends MobRenderer<PufferfishEntity> {
 
     public PufferfishRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new LargePufferfishModel(), 0.1F);
+        this.puffState = 3;
     }
 
     @Nullable

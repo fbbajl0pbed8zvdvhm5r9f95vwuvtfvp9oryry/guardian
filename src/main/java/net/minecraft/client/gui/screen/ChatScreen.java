@@ -317,6 +317,7 @@ public class ChatScreen extends Screen {
                 }
 
                 this.chatField.setText(this.minecraft.gui.getChat().getRecentMessages().get(j));
+                this.suggestions = null;
                 this.messageHistorySize = j;
             }
         }
@@ -400,7 +401,7 @@ public class ChatScreen extends Screen {
 
             if (!list.isEmpty()) {
                 this.commandUsage.addAll(list);
-                this.commandUsagePosition = this.chatField.getScreenX(i) + this.textRenderer.getWidth(" ");
+                this.commandUsagePosition = MathHelper.clamp(this.chatField.getScreenX(i) + this.textRenderer.getWidth(" "), 0, this.width - m);
                 this.commandUsageWidth = m;
             }
         }

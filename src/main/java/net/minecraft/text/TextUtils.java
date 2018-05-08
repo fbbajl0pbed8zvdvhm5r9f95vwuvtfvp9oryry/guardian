@@ -61,13 +61,14 @@ public class TextUtils {
         }
 
         Style style = text.getStyle();
-        text2.setStyle(style.deepCopy());
+        Text text8 = new LiteralText("").append(text2);
+        text8.setStyle(style.deepCopy());
 
-        for (Text text8 : text.getSiblings()) {
-            text2.append(updateForEntity(commandSourceStack, text8, entity));
+        for (Text text9 : text.getSiblings()) {
+            text8.append(updateForEntity(commandSourceStack, text9, entity));
         }
 
-        return text2;
+        return text8;
     }
 
     public static Text getDisplayName(GameProfile gameProfile) {

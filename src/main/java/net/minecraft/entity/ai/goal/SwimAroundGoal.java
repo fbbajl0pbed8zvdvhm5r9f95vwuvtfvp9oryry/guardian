@@ -3,7 +3,7 @@ package net.minecraft.entity.ai.goal;
 import javax.annotation.Nullable;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.fluid.Fluids;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
@@ -18,7 +18,7 @@ public class SwimAroundGoal extends WanderAroundGoal {
         Vec3d vec3d = TargetFinder.getTarget(this.entity, 10, 7);
         int i = 0;
 
-        while (vec3d != null && this.entity.world.getFluidState(new BlockPos(vec3d)).getFluid() != Fluids.EMPTY && i++ < 10) {
+        while (vec3d != null && !this.entity.world.getFluidState(new BlockPos(vec3d)).is(FluidTags.WATER) && i++ < 10) {
             vec3d = TargetFinder.getTarget(this.entity, 10, 7);
         }
 

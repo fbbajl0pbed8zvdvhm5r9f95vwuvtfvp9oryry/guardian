@@ -139,7 +139,7 @@ public class PotionUtils {
         NbtList nbtList = nbtCompound.getList("CustomPotionEffects", 9);
 
         for (StatusEffectInstance statusEffectInstance : collection) {
-            nbtList.addElement(statusEffectInstance.toNbt(new NbtCompound()));
+            nbtList.add(statusEffectInstance.toNbt(new NbtCompound()));
         }
 
         nbtCompound.put("CustomPotionEffects", nbtList);

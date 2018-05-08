@@ -1,16 +1,19 @@
 package net.minecraft.entity.living.mob.water;
 
 import java.util.List;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -27,6 +30,17 @@ public class PufferfishEntity extends FishEntity {
     private static final DataAttribute<Integer> PUFF_STATE = SyncedData.registerSerializer(PufferfishEntity.class, DataSerializers.INTEGER);
     private int f_73618368;
     private int f_09480562;
+    private static final Predicate<LivingEntity> TRIGGERS_DAMAGE = new Predicate<LivingEntity>() {
+        public boolean test(@Nullable LivingEntity livingEntity) {
+            if (livingEntity == null) {
+                return false;
+            } else {
+                return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).isSpectator() ? false : livingEntity.getMobType() != MobType.WATER;
+            }
+        }
+    };
+    private float width = -1.0F;
+    private float height;
 
     public PufferfishEntity(World world) {
         super(EntityType.PUFFERFISH, world);
@@ -45,6 +59,38 @@ public class PufferfishEntity extends FishEntity {
 
     public void setPuffState(int i) {
         this.syncedData.set(PUFF_STATE, i);
+        this.m_24774888(i);
+    }
+
+    private void m_24774888(int i) {
+        float f = 1.0F;
+        if (i == 1) {
+            f = 0.7F;
+        } else if (i == 0) {
+            f = 0.5F;
+        }
+
+        this.m_74343228(f);
+    }
+
+    @Override
+    protected final void setSize(float f, float g) {
+        boolean bl = this.width > 0.0F;
+        this.width = f;
+        this.height = g;
+        if (!bl) {
+            this.m_74343228(1.0F);
+        }
+    }
+
+    private void m_74343228(float f) {
+        super.setSize(this.width * f, this.height * f);
+    }
+
+    @Override
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        this.m_24774888(this.getPuffState());
+        super.onDataValueChanged(dataAttribute);
     }
 
     @Override
@@ -106,6 +152,24 @@ public class PufferfishEntity extends FishEntity {
     }
 
     @Override
+    public void mobTick() {
+        super.mobTick();
+        if (this.getPuffState() > 0) {
+            for (MobEntity mobEntity : this.world.getEntitiesOfType(MobEntity.class, this.getShape().expand(0.3), TRIGGERS_DAMAGE)) {
+                if (mobEntity.isAlive()) {
+                    this.m_65936419(mobEntity);
+                }
+            }
+        }
+    }
+
+    private void m_65936419(MobEntity mobEntity) {
+        if (mobEntity.takeDamage(DamageSource.mob(this), 1.0F)) {
+            mobEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 20 * (this.random.nextInt(5) + 1), 0));
+        }
+    }
+
+    @Override
     public void onPlayerCollision(PlayerEntity playerEntity) {
         if (playerEntity instanceof ServerPlayerEntity && this.getPuffState() > 0 && playerEntity.takeDamage(DamageSource.mob(this), 3.0F)) {
             ((ServerPlayerEntity)playerEntity).networkHandler.sendPacket(new GameEventS2CPacket(9, 0.0F));
@@ -142,10 +206,9 @@ public class PufferfishEntity extends FishEntity {
 
         @Override
         public boolean canStart() {
-            double d = 2.0;
-            List<PlayerEntity> list = this.pufferfish
+            List<LivingEntity> list = this.pufferfish
                 .world
-                .getEntitiesOfType(PlayerEntity.class, this.pufferfish.getShape().grown(2.0, 2.0, 2.0), EntityFilter.ALIVE);
+                .getEntitiesOfType(LivingEntity.class, this.pufferfish.getShape().expand(2.0), PufferfishEntity.TRIGGERS_DAMAGE);
             return !list.isEmpty();
         }
 
@@ -162,10 +225,9 @@ public class PufferfishEntity extends FishEntity {
 
         @Override
         public boolean shouldContinue() {
-            double d = 2.0;
-            List<PlayerEntity> list = this.pufferfish
+            List<LivingEntity> list = this.pufferfish
                 .world
-                .getEntitiesOfType(PlayerEntity.class, this.pufferfish.getShape().grown(2.0, 2.0, 2.0), EntityFilter.ALIVE);
+                .getEntitiesOfType(LivingEntity.class, this.pufferfish.getShape().expand(2.0), PufferfishEntity.TRIGGERS_DAMAGE);
             return !list.isEmpty();
         }
     }

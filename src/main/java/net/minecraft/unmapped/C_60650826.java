@@ -2,21 +2,29 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFix;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 
-public class C_60650826 extends DataFix {
+public class C_60650826 extends C_78351241 {
     private static final Map<String, Pair<String, String>> f_97260200 = Maps.newHashMap();
     private static final Map<String, String> f_37926738 = Maps.newHashMap();
 
-    public C_60650826(int i) {
-        super(i);
+    public C_60650826(int i, boolean bl) {
+        super(i, bl);
     }
 
     @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
+    public C_43273078 m_01806794() {
+        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
+        return this.m_72574737("StatsCounterFix", this.m_72622138().m_12844247(C_17592268.f_35772802), c_32811432 -> {
+            NbtCompound nbtCompound = c_32811432.m_13619890(c_82644596);
+            return c_32811432.m_57521111(c_82644596, this.m_36850868(nbtCompound));
+        });
+    }
+
+    protected NbtCompound m_36850868(NbtCompound nbtCompound) {
         NbtCompound nbtCompound2 = new NbtCompound();
 
         for (String string : nbtCompound.getKeys()) {
@@ -36,7 +44,7 @@ public class C_60650826 extends DataFix {
                     String string4 = string.substring(0, i);
                     if ("stat.mineBlock".equals(string4)) {
                         string2 = "minecraft:mined";
-                        string3 = C_80754635.m_50565347(string.substring(i + 1).replace('.', ':'));
+                        string3 = this.m_33835869(string.substring(i + 1).replace('.', ':'));
                     } else {
                         if (!f_37926738.containsKey(string4)) {
                             continue;
@@ -44,7 +52,7 @@ public class C_60650826 extends DataFix {
 
                         string2 = f_37926738.get(string4);
                         String string8 = string.substring(i + 1).replace('.', ':');
-                        String string9 = C_37931705.m_24001424(string8, 0);
+                        String string9 = this.m_85801257(string8, 0);
                         string3 = string9 == null ? string8 : string9;
                     }
                 }
@@ -60,6 +68,15 @@ public class C_60650826 extends DataFix {
         NbtCompound nbtCompound3 = new NbtCompound();
         nbtCompound3.put("stats", nbtCompound2);
         return nbtCompound3;
+    }
+
+    @Nullable
+    protected String m_85801257(String string, int i) {
+        return C_37931705.m_24001424(string, i);
+    }
+
+    protected String m_33835869(String string) {
+        return C_80754635.m_50565347(string);
     }
 
     static {

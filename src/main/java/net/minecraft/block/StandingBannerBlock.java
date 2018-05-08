@@ -5,10 +5,10 @@ import java.util.Map;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.DyeColor;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -62,8 +62,8 @@ public class StandingBannerBlock extends BannerBlock {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, ROTATION);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(ROTATION);
     }
 
     public static Block byColor(DyeColor dyeColor) {

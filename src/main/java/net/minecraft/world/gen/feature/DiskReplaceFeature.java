@@ -2,7 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
-import net.minecraft.fluid.Fluids;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -16,7 +16,7 @@ public class DiskReplaceFeature extends Feature<DiskConfiguration> {
         BlockPos blockPos,
         DiskConfiguration diskConfiguration
     ) {
-        if (worldAccess.getFluidState(blockPos).getFluid() != Fluids.EMPTY) {
+        if (!worldAccess.getFluidState(blockPos).is(FluidTags.WATER)) {
             return false;
         }
 

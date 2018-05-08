@@ -4,6 +4,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.predicate.BlockPredicate;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.BushConfiguration;
@@ -41,7 +42,7 @@ public final class HellBiome extends Biome {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Blocks.LAVA),
+                new LiquidFallConfiguration(Fluids.LAVA),
                 COUNT_VERY_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(20, 8, 16, 256)
             )

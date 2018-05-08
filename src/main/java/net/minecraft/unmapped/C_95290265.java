@@ -7,22 +7,29 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFix;
 import org.apache.commons.lang3.math.NumberUtils;
 
-public class C_95290265 extends DataFix {
+public class C_95290265 extends C_78351241 {
     private static final Splitter f_99742387 = Splitter.on(';').limit(5);
     private static final Splitter f_25217000 = Splitter.on(',');
     private static final Splitter f_21061757 = Splitter.on('x').limit(2);
     private static final Splitter f_26043560 = Splitter.on('*').limit(2);
     private static final Splitter f_00608851 = Splitter.on(':').limit(3);
 
-    public C_95290265(int i) {
-        super(i);
+    public C_95290265(int i, boolean bl) {
+        super(i, bl);
     }
 
     @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
+    public C_43273078 m_01806794() {
+        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
+        return this.m_72574737("LevelFlatGeneratorInfoFix", this.m_72622138().m_12844247(C_17592268.f_47653574), c_32811432 -> {
+            NbtCompound nbtCompound = c_32811432.m_13619890(c_82644596);
+            return c_32811432.m_57521111(c_82644596, this.m_02025380(nbtCompound));
+        });
+    }
+
+    private NbtCompound m_02025380(NbtCompound nbtCompound) {
         if (nbtCompound.getString("generatorName").equalsIgnoreCase("flat") && nbtCompound.contains("generatorOptions", 8)) {
             nbtCompound.putString("generatorOptions", this.m_50426624(nbtCompound.getString("generatorOptions")));
         }

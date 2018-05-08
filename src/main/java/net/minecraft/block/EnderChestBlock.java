@@ -8,9 +8,6 @@ import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.BooleanProperty;
-import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -21,6 +18,9 @@ import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemLike;
 import net.minecraft.stat.Stats;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -77,9 +77,7 @@ public class EnderChestBlock extends BlockWithBlockEntity implements Bucketable,
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
-        return this.defaultState()
-            .set(FACING, blockPlaceContext.getFacing().getOpposite())
-            .set(WATERLOGGED, fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling());
+        return this.defaultState().set(FACING, blockPlaceContext.getFacing().getOpposite()).set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
     @Override
@@ -146,8 +144,8 @@ public class EnderChestBlock extends BlockWithBlockEntity implements Bucketable,
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, WATERLOGGED);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, WATERLOGGED);
     }
 
     @Override
@@ -159,28 +157,28 @@ public class EnderChestBlock extends BlockWithBlockEntity implements Bucketable,
     public Fluid takeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
         if (blockState.get(WATERLOGGED)) {
             worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, false), 3);
-            return Fluids.EMPTY;
+            return Fluids.WATER;
         } else {
-            return Fluids.LAVA;
+            return Fluids.EMPTY;
         }
     }
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
-        return blockState.get(WATERLOGGED) ? Fluids.EMPTY.createState(8, false, true) : super.getFluidState(blockState);
+        return blockState.get(WATERLOGGED) ? Fluids.WATER.asSource(false) : super.getFluidState(blockState);
     }
 
     @Override
     public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-        return !blockState.get(WATERLOGGED) && fluid == Fluids.EMPTY;
+        return !blockState.get(WATERLOGGED) && fluid == Fluids.WATER;
     }
 
     @Override
     public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling()) {
+        if (!blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.WATER) {
             if (!worldAccess.isClient()) {
                 worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, true), 3);
-                worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+                worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
             }
 
             return true;
@@ -194,7 +192,7 @@ public class EnderChestBlock extends BlockWithBlockEntity implements Bucketable,
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (blockState.get(WATERLOGGED)) {
-            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         }
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);

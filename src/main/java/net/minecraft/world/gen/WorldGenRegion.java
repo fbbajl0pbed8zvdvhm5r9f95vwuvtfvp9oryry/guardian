@@ -85,10 +85,7 @@ public class WorldGenRegion implements WorldAccess {
         return i >= chunkAccess.getPos().x && i <= chunkAccess2.getPos().x && j >= chunkAccess.getPos().z && j <= chunkAccess2.getPos().z;
     }
 
-    public ChunkAccess getChunk(BlockPos blockPos) {
-        return this.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4);
-    }
-
+    @Override
     public ChunkAccess getChunkAt(int i, int j) {
         if (this.hasChunkAt(i, j)) {
             int k = i - this.cache[0].getPos().x;
@@ -111,7 +108,7 @@ public class WorldGenRegion implements WorldAccess {
 
     @Override
     public FluidState getFluidState(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getFluidState();
+        return this.getChunk(blockPos).getFluidState(blockPos);
     }
 
     @Nullable
@@ -250,22 +247,10 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public BlockPos getHeight(BlockPos blockPos) {
+    public BlockPos getHeight(HeightMap.Type type, BlockPos blockPos) {
         int i = blockPos.getX();
         int j = blockPos.getZ();
-        return new BlockPos(i, this.getChunk(blockPos).getPrecipitationHeight(i & 15, j & 15) + 1, j);
-    }
-
-    @Override
-    public BlockPos getSurfaceHeight(BlockPos blockPos) {
-        return this.getHeight(blockPos);
-    }
-
-    @Override
-    public BlockPos getPrecipitationHeight(BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getZ();
-        return new BlockPos(i, this.getHeight(HeightMap.Type.RAIN, i, j) + 1, j);
+        return new BlockPos(i, this.getHeight(type, i, j), j);
     }
 
     @Override
@@ -370,12 +355,7 @@ public class WorldGenRegion implements WorldAccess {
 
     @Override
     public int getHeight(HeightMap.Type type, int i, int j) {
-        return this.getChunkAt(i >> 4, j >> 4).getHeight(type, i & 15, j & 15);
-    }
-
-    @Override
-    public int getHeight(int i, int j) {
-        return this.getHeight(HeightMap.Type.LIQUID, i, j);
+        return this.getChunkAt(i >> 4, j >> 4).getHeight(type, i & 15, j & 15) + 1;
     }
 
     @Override
@@ -394,10 +374,6 @@ public class WorldGenRegion implements WorldAccess {
     @Override
     public Dimension getDimension() {
         return this.dimension;
-    }
-
-    public ChunkAccess[] m_59918256() {
-        return this.cache;
     }
 }
 

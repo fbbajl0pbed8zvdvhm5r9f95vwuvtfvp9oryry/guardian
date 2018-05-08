@@ -4,14 +4,14 @@ import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemLike;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -85,7 +85,7 @@ public class FarmlandBlock extends Block {
 
     private static boolean isNearWater(WorldView worldView, BlockPos blockPos) {
         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-4, 0, -4), blockPos.add(4, 1, 4))) {
-            if (worldView.getFluidState(mutable).getFluid() == Fluids.EMPTY) {
+            if (worldView.getFluidState(mutable).is(FluidTags.WATER)) {
                 return true;
             }
         }
@@ -123,8 +123,8 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, MOISTURE);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(MOISTURE);
     }
 
     @Override

@@ -7,12 +7,13 @@ import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -51,7 +52,7 @@ public class BaseCoralWallFanBlock extends Block {
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
-        return Fluids.EMPTY.createState(8, false, true);
+        return Fluids.WATER.asSource(false);
     }
 
     @Override
@@ -75,8 +76,8 @@ public class BaseCoralWallFanBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
     }
 
     @Override
@@ -87,7 +88,7 @@ public class BaseCoralWallFanBlock extends Block {
             return Blocks.AIR.defaultState();
         }
 
-        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         return blockState;
     }
 
@@ -105,25 +106,24 @@ public class BaseCoralWallFanBlock extends Block {
         BlockState blockState = this.defaultState();
         WorldView worldView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
-        BlockState blockState2 = worldView.getBlockState(blockPos);
-        FluidState fluidState = blockState2.getFluidState();
-        if (fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling()) {
-            Direction[] directions = blockPlaceContext.getNearestLookingDirections();
-
-            for (Direction direction : directions) {
-                if (direction.getAxis().isHorizontal()) {
-                    Direction direction2 = direction.getOpposite();
-                    blockState = blockState.set(FACING, direction2);
-                    if (blockState.canSurvive(worldView, blockPos)) {
-                        return blockState;
-                    }
-                }
-            }
-
-            return null;
-        } else {
+        FluidState fluidState = worldView.getFluidState(blockPos);
+        if (!fluidState.is(FluidTags.WATER)) {
             return null;
         }
+
+        Direction[] directions = blockPlaceContext.getNearestLookingDirections();
+
+        for (Direction direction : directions) {
+            if (direction.getAxis().isHorizontal()) {
+                Direction direction2 = direction.getOpposite();
+                blockState = blockState.set(FACING, direction2);
+                if (blockState.canSurvive(worldView, blockPos)) {
+                    return blockState;
+                }
+            }
+        }
+
+        return null;
     }
 }
 

@@ -1,8 +1,11 @@
 package net.minecraft.world.dimension;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.biome.source.BiomeSourceType;
@@ -49,9 +52,16 @@ public class NetherDimension extends Dimension {
         return false;
     }
 
+    @Nullable
     @Override
-    public boolean isValidSpawnPoint(int i, int j) {
-        return false;
+    public BlockPos findValidSpawnPoint(ChunkPos chunkPos, boolean bl) {
+        return null;
+    }
+
+    @Nullable
+    @Override
+    public BlockPos findValidSpawnPos(int i, int j, boolean bl) {
+        return null;
     }
 
     @Override
@@ -62,12 +72,6 @@ public class NetherDimension extends Dimension {
     @Override
     public boolean hasSpawnPoint() {
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isFogThick(int i, int j) {
-        return true;
     }
 
     @Override
@@ -83,6 +87,12 @@ public class NetherDimension extends Dimension {
                 return super.getCenterZ() / 8.0;
             }
         };
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isFogThick(int i, int j) {
+        return true;
     }
 
     @Override

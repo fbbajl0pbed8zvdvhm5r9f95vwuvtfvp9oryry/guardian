@@ -31,6 +31,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.TagManager;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -299,16 +300,16 @@ public class ClientWorld extends World {
         mutable.set(m, n, o);
         BlockState blockState = this.getBlockState(mutable);
         blockState.getBlock().randomDisplayTick(blockState, this, mutable, random);
-        FluidState fluidState = blockState.getFluidState();
+        FluidState fluidState = this.getFluidState(mutable);
         if (!fluidState.isEmpty()) {
-            fluidState.getFluid().randomDisplayTick(this, mutable, fluidState, random);
-            if (fluidState.getFluid().getDripParticle() != null && this.random.nextInt(10) == 0 && this.getBlockState(mutable.down()).isFullBlock()) {
+            fluidState.randomDisplayTick(this, mutable, random);
+            if (fluidState.getDripParticle() != null && this.random.nextInt(10) == 0 && this.getBlockState(mutable.down()).isFullBlock()) {
                 Material material = this.getBlockState(mutable.down(2)).getMaterial();
                 if (!material.blocksMovement() && !material.isLiquid()) {
                     double d = m + this.random.nextFloat();
                     double e = n - 1.05;
                     double f = o + this.random.nextFloat();
-                    this.addParticle(fluidState.getFluid().getDripParticle(), d, e, f, 0.0, 0.0, 0.0);
+                    this.addParticle(fluidState.getDripParticle(), d, e, f, 0.0, 0.0, 0.0);
                 }
             }
         }
@@ -459,6 +460,11 @@ public class ClientWorld extends World {
     @Override
     public Scoreboard getScoreboard() {
         return this.scoreboard;
+    }
+
+    @Override
+    public TagManager getTagManager() {
+        return this.networkHandler.getTags();
     }
 }
 

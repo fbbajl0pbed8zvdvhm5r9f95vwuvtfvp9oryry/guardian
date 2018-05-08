@@ -65,8 +65,8 @@ public class LiquidFallFeature extends Feature<LiquidFallConfiguration> {
         }
 
         if (j == 3 && k == 1) {
-            worldAccess.setBlockState(blockPos, liquidFallConfiguration.liquid.defaultState(), 2);
-            worldAccess.getFluidTicks().scheduleTick(blockPos, liquidFallConfiguration.liquid.defaultState().getFluidState().getFluid(), 0);
+            worldAccess.setBlockState(blockPos, liquidFallConfiguration.liquid.defaultState().getLegacyBlockState(), 2);
+            worldAccess.getFluidTicks().scheduleTick(blockPos, liquidFallConfiguration.liquid, 0);
             i++;
         }
 

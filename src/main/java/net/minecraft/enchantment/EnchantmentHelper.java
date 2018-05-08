@@ -72,7 +72,7 @@ public class EnchantmentHelper {
                 NbtCompound nbtCompound = new NbtCompound();
                 nbtCompound.putShort("id", (short)Enchantment.getId(enchantment));
                 nbtCompound.putShort("lvl", (short)i);
-                nbtList.addElement(nbtCompound);
+                nbtList.add(nbtCompound);
                 if (itemStack.getItem() == Items.ENCHANTED_BOOK) {
                     EnchantedBookItem.addEnchantment(itemStack, new EnchantmentEntry(enchantment, i));
                 }

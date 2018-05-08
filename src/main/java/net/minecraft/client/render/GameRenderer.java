@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
@@ -40,6 +41,7 @@ import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -47,6 +49,7 @@ import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -61,6 +64,7 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.HeightMap;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -400,8 +404,8 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             d /= (1.0F - 500.0F / (g + 500.0F)) * 2.0F + 1.0F;
         }
 
-        BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
-        if (!blockState.getFluidState().isEmpty()) {
+        FluidState fluidState = Camera.getFluidInside(this.minecraft.world, entity, f);
+        if (!fluidState.isEmpty()) {
             d = d * 60.0 / 70.0;
         }
 
@@ -783,7 +787,12 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 if (this.minecraft.interactionManager.getGameMode() == GameMode.SPECTATOR) {
                     bl = block.hasBlockEntity() && this.minecraft.world.getBlockEntity(blockPos) instanceof Inventory;
                 } else {
-                    bl = !itemStack.isEmpty() && (itemStack.hasMineBlockOverride(block) || itemStack.hasPlaceOnBlockOverride(block));
+                    BlockPointer blockPointer = new BlockPointer(this.minecraft.world, blockPos, false);
+                    bl = !itemStack.isEmpty()
+                        && (
+                            itemStack.hasMineBlockOverride(this.minecraft.world.getTagManager(), blockPointer)
+                                || itemStack.hasPlaceOnBlockOverride(this.minecraft.world.getTagManager(), blockPointer)
+                        );
                 }
             }
         }
@@ -891,7 +900,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
         GlStateManager.matrixMode(5888);
         GlStateManager.popMatrix();
-        if (bl && this.minecraft.crosshairTarget != null && !entity.isSubmergedIn(Fluids.EMPTY)) {
+        if (bl && this.minecraft.crosshairTarget != null && !entity.isSubmergedIn(Fluids.WATER)) {
             PlayerEntity playerEntity = (PlayerEntity)entity;
             GlStateManager.disableAlphaTest();
             this.minecraft.profiler.swap("outline");
@@ -1016,23 +1025,24 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             }
 
             for (int l = 0; l < k; l++) {
-                BlockPos blockPos2 = worldView.getPrecipitationHeight(
+                BlockPos blockPos2 = worldView.getHeight(
+                    HeightMap.Type.MOTION_BLOCKING,
                     blockPos.add(this.random.nextInt(10) - this.random.nextInt(10), 0, this.random.nextInt(10) - this.random.nextInt(10))
                 );
                 Biome biome = worldView.getBiome(blockPos2);
                 BlockPos blockPos3 = blockPos2.down();
-                BlockState blockState = worldView.getBlockState(blockPos3);
                 if (blockPos2.getY() <= blockPos.getY() + 10
                     && blockPos2.getY() >= blockPos.getY() - 10
                     && biome.getPrecipitation() == Biome.Precipitation.RAIN
                     && biome.getTemperature(blockPos2) >= 0.15F) {
                     double h = this.random.nextDouble();
                     double m = this.random.nextDouble();
+                    BlockState blockState = worldView.getBlockState(blockPos3);
                     VoxelShape voxelShape = blockState.getCollisionShape(worldView, blockPos3);
                     double n = voxelShape.getStartingCoord(Direction.Axis.Y, h, m);
                     double o = voxelShape.getEndingCoord(Direction.Axis.Y, h, m);
                     if (o > Double.MIN_VALUE) {
-                        if (blockState.getFluidState().getFluid() == Fluids.WATER || blockState.getBlock() == Blocks.MAGMA) {
+                        if (worldView.getFluidState(blockPos2).is(FluidTags.LAVA) || blockState.getBlock() == Blocks.MAGMA) {
                             this.minecraft
                                 .world
                                 .addParticle(ParticleTypes.SMOKE, blockPos2.getX() + h, blockPos2.getY() + 0.1F - n, blockPos2.getZ() + m, 0.0, 0.0, 0.0);
@@ -1053,7 +1063,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
             if (j > 0 && this.random.nextInt(3) < this.weatherSoundAttempts++) {
                 this.weatherSoundAttempts = 0;
-                if (e > blockPos.getY() + 1 && worldView.getPrecipitationHeight(blockPos).getY() > MathHelper.floor(blockPos.getY())) {
+                if (e > blockPos.getY() + 1 && worldView.getHeight(HeightMap.Type.MOTION_BLOCKING, blockPos).getY() > MathHelper.floor(blockPos.getY())) {
                     this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN_ABOVE, SoundCategory.WEATHER, 0.1F, 0.5F, false);
                 } else {
                     this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN, SoundCategory.WEATHER, 0.2F, 1.0F, false);
@@ -1106,7 +1116,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                     mutable.set(q, 0, p);
                     Biome biome = world.getBiome(mutable);
                     if (biome.getPrecipitation() != Biome.Precipitation.NONE) {
-                        int u = world.getPrecipitationHeight(mutable).getY();
+                        int u = world.getHeight(HeightMap.Type.MOTION_BLOCKING, mutable).getY();
                         int v = j - m;
                         int w = j + m;
                         if (v < u) {

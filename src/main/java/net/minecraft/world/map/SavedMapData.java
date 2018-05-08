@@ -89,7 +89,7 @@ public class SavedMapData extends SavedData {
         NbtList nbtList = new NbtList();
 
         for (MapBanner mapBanner : this.banners.values()) {
-            nbtList.addElement(mapBanner.toNbt());
+            nbtList.add(mapBanner.toNbt());
         }
 
         nbtCompound.put("banners", nbtList);
@@ -177,7 +177,7 @@ public class SavedMapData extends SavedData {
         nbtCompound.putDouble("x", blockPos.getX());
         nbtCompound.putDouble("z", blockPos.getZ());
         nbtCompound.putDouble("rot", 180.0);
-        nbtList.addElement(nbtCompound);
+        nbtList.add(nbtCompound);
         if (type.hasColor()) {
             NbtCompound nbtCompound2 = itemStack.getOrCreateNbt("display");
             nbtCompound2.putInt("MapColor", type.getColor());

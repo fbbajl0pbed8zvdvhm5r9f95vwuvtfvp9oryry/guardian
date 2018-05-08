@@ -4,8 +4,8 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -64,7 +64,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FeatureConfiguration
                 int s = k + r;
                 BlockPos blockPos3 = new BlockPos(o, s, p);
                 BlockState blockState = worldAccess.getBlockState(blockPos3);
-                if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
+                if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
                     this.placeLog(worldAccess, blockPos3);
                     this.placeLog(worldAccess, blockPos3.east());
                     this.placeLog(worldAccess, blockPos3.south());

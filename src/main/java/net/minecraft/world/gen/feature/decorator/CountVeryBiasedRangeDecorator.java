@@ -19,8 +19,8 @@ public class CountVeryBiasedRangeDecorator extends FeatureDecorator<CountRangeDe
         C configuration
     ) {
         for (int i = 0; i < countRangeDecoratorConfiguration.count; i++) {
-            int j = random.nextInt(16) + 8;
-            int k = random.nextInt(16) + 8;
+            int j = random.nextInt(16);
+            int k = random.nextInt(16);
             int l = random.nextInt(
                 random.nextInt(
                         random.nextInt(countRangeDecoratorConfiguration.max - countRangeDecoratorConfiguration.topOffset)

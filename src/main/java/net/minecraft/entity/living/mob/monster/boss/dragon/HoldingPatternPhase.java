@@ -9,6 +9,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
 
 public class HoldingPatternPhase extends AbstractEnderDragonPhaseInstance {
@@ -47,7 +48,7 @@ public class HoldingPatternPhase extends AbstractEnderDragonPhaseInstance {
 
     private void findTarget() {
         if (this.path != null && this.path.isDone()) {
-            BlockPos blockPos = this.dragon.world.getSurfaceHeight(new BlockPos(EndExitPortalFeature.PORTAL_POS));
+            BlockPos blockPos = this.dragon.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(EndExitPortalFeature.PORTAL_POS));
             int i = this.dragon.getFight() == null ? 0 : this.dragon.getFight().getAliveCrystalCount();
             if (this.dragon.getRandom().nextInt(i + 3) == 0) {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.LANDING_APPROACH);

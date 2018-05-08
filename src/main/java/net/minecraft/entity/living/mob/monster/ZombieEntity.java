@@ -37,7 +37,6 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
 import net.minecraft.entity.living.mob.IronGolemEntity;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
@@ -51,7 +50,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -211,7 +209,7 @@ public class ZombieEntity extends MonsterEntity {
                     this.convertInWater();
                 }
             } else if (this.canConvertInWater()) {
-                if (this.isSubmergedIn(Fluids.EMPTY)) {
+                if (this.isSubmergedIn(Fluids.WATER)) {
                     this.inWaterTime++;
                     if (this.inWaterTime >= 600) {
                         this.setTicksUntilWaterConversion(300);
@@ -260,7 +258,7 @@ public class ZombieEntity extends MonsterEntity {
             DrownedEntity drownedEntity = new DrownedEntity(this.world);
             this.m_74676071();
             drownedEntity.copyPositionAndRotationFrom(this);
-            drownedEntity.initialize(this.world.getLocalDifficulty(new BlockPos(drownedEntity)), null, null);
+            drownedEntity.initialize(this.world.getLocalDifficulty(new BlockPos(drownedEntity)), new ZombieEntity.Data(this.isBaby(), true), null);
             drownedEntity.setBaby(this.isBaby());
             drownedEntity.setNoAi(this.isNoAi());
             if (this.hasCustomName()) {
@@ -277,8 +275,10 @@ public class ZombieEntity extends MonsterEntity {
     private void m_74676071() {
         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
             ItemStack itemStack = this.getEquipment(equipmentSlot);
-            if (!itemStack.isEmpty()) {
-                if (itemStack.isDamageable()) {
+            double d = this.m_77872251(equipmentSlot);
+            boolean bl = d > 1.0;
+            if (!itemStack.isEmpty() && this.random.nextFloat() - 0.1F < d) {
+                if (!bl && itemStack.isDamageable()) {
                     itemStack.setDamage(itemStack.getMaxDamage() - this.random.nextInt(1 + this.random.nextInt(Math.max(itemStack.getMaxDamage() - 3, 1))));
                 }
 
@@ -288,11 +288,6 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     protected boolean shouldBurnInDaylight() {
-        return true;
-    }
-
-    @Override
-    public boolean canBreatheUnderwater() {
         return true;
     }
 
@@ -402,10 +397,6 @@ public class ZombieEntity extends MonsterEntity {
         }
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "zombie");
-    }
-
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
@@ -503,11 +494,14 @@ public class ZombieEntity extends MonsterEntity {
                     this.startRiding(chickenEntity2);
                 }
             }
+
+            this.setCanBreakDoors(this.shouldBreakDoors() && this.random.nextFloat() < f * 0.1F);
+            if (!data.f_07202989) {
+                this.addRandomEquipment(localDifficulty);
+                this.enchantEquipment(localDifficulty);
+            }
         }
 
-        this.setCanBreakDoors(this.shouldBreakDoors() && this.random.nextFloat() < f * 0.1F);
-        this.addRandomEquipment(localDifficulty);
-        this.enchantEquipment(localDifficulty);
         if (this.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
             LocalDate localDate = LocalDate.now();
             int i = localDate.get(ChronoField.DAY_OF_MONTH);
@@ -575,11 +569,17 @@ public class ZombieEntity extends MonsterEntity {
         return new ItemStack(Items.ZOMBIE_HEAD);
     }
 
-    class Data implements EntityData {
+    public class Data implements EntityData {
         public boolean baby;
+        public boolean f_07202989;
+
+        private Data(boolean bl, boolean bl2) {
+            this.baby = bl;
+            this.f_07202989 = bl2;
+        }
 
         private Data(boolean bl) {
-            this.baby = bl;
+            this(bl, false);
         }
     }
 

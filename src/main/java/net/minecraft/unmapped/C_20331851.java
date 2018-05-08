@@ -2,15 +2,23 @@ package net.minecraft.unmapped;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.util.datafix.DataFix;
 
-public class C_20331851 extends DataFix {
-    public C_20331851(int i) {
-        super(i);
+public class C_20331851 extends C_78351241 {
+    public C_20331851(int i, boolean bl) {
+        super(i, bl);
     }
 
     @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
+    public C_43273078 m_01806794() {
+        C_50967849<?> c_50967849 = this.m_25473915().m_12844247(C_17592268.f_73426393);
+        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
+        return this.m_17688254("SavedDataVillageCropFix", this.m_72622138().m_12844247(C_17592268.f_73426393), c_50967849, c_32811432 -> {
+            NbtCompound nbtCompound = this.m_33769027(c_32811432.m_13619890(c_82644596));
+            return c_50967849.m_85950793(nbtCompound).m_43755248().orElseThrow(() -> new IllegalStateException("Could not parse new village data."));
+        });
+    }
+
+    private NbtCompound m_33769027(NbtCompound nbtCompound) {
         if (nbtCompound.contains("data", 10)) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("data");
             if (nbtCompound2.contains("Features", 10)) {

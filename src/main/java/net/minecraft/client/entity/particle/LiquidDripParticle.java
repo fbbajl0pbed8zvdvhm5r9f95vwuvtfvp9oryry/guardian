@@ -2,12 +2,12 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -22,7 +22,7 @@ public class LiquidDripParticle extends Particle {
         this.velocityX = 0.0;
         this.velocityY = 0.0;
         this.velocityZ = 0.0;
-        if (fluid == Fluids.EMPTY) {
+        if (fluid.is(FluidTags.WATER)) {
             this.red = 0.0F;
             this.green = 0.0F;
             this.blue = 1.0F;
@@ -45,7 +45,7 @@ public class LiquidDripParticle extends Particle {
 
     @Override
     public int getLightColor(float f) {
-        return this.f_38385369 == Fluids.EMPTY ? super.getLightColor(f) : 257;
+        return this.f_38385369.is(FluidTags.WATER) ? super.getLightColor(f) : 257;
     }
 
     @Override
@@ -53,7 +53,7 @@ public class LiquidDripParticle extends Particle {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        if (this.f_38385369 == Fluids.EMPTY) {
+        if (this.f_38385369.is(FluidTags.WATER)) {
             this.red = 0.2F;
             this.green = 0.3F;
             this.blue = 1.0F;
@@ -82,7 +82,7 @@ public class LiquidDripParticle extends Particle {
         }
 
         if (this.onGround) {
-            if (this.f_38385369 == Fluids.EMPTY) {
+            if (this.f_38385369.is(FluidTags.WATER)) {
                 this.remove();
                 this.world.addParticle(ParticleTypes.SPLASH, this.x, this.y, this.z, 0.0, 0.0, 0.0);
             } else {
@@ -94,8 +94,7 @@ public class LiquidDripParticle extends Particle {
         }
 
         BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
-        BlockState blockState = this.world.getBlockState(blockPos);
-        FluidState fluidState = blockState.getFluidState();
+        FluidState fluidState = this.world.getFluidState(blockPos);
         if (fluidState.getFluid() == this.f_38385369) {
             double d = MathHelper.floor(this.y) + fluidState.getHeight();
             if (this.y < d) {
@@ -107,14 +106,14 @@ public class LiquidDripParticle extends Particle {
     @Environment(EnvType.CLIENT)
     public static class LavaFactory implements ParticleFactory<SimpleParticleType> {
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            return new LiquidDripParticle(world, d, e, f, Fluids.WATER);
+            return new LiquidDripParticle(world, d, e, f, Fluids.LAVA);
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class WaterFactory implements ParticleFactory<SimpleParticleType> {
         public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
-            return new LiquidDripParticle(world, d, e, f, Fluids.EMPTY);
+            return new LiquidDripParticle(world, d, e, f, Fluids.WATER);
         }
     }
 }

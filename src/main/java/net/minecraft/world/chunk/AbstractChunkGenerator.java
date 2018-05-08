@@ -47,7 +47,7 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
         int i = 8;
         int j = worldGenRegion.getChunkX();
         int k = worldGenRegion.getChunkZ();
-        BitSet bitSet = new BitSet(65536);
+        BitSet bitSet = worldGenRegion.getChunkAt(j, k).getCarvingMask(carving);
 
         for (int l = j - 8; l <= j + 8; l++) {
             for (int m = k - 8; m <= k + 8; m++) {
@@ -99,19 +99,7 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
         long m = worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
 
         for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
-            if (decoration.m_59977450() == GenerationStep.C_28981615.MAIN) {
-                biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
-            }
-        }
-
-        for (ChunkAccess chunkAccess : worldGenRegion.m_59918256()) {
-            chunkAccess.addHeightMaps(HeightMap.Type.RAIN);
-        }
-
-        for (GenerationStep.Decoration decoration2 : GenerationStep.Decoration.values()) {
-            if (decoration2.m_59977450() == GenerationStep.C_28981615.POST_RAIN_HEIGHTMAP) {
-                biome.placeFeatures(decoration2, this, worldGenRegion, m, worldGenRandom, blockPos);
-            }
+            biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
         }
 
         FallingBlock.fallImmediately = false;
@@ -128,11 +116,26 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
             for (int m = 0; m < 16; m++) {
                 int n = j + l;
                 int o = k + m;
-                int p = chunkAccess.getHeight(HeightMap.Type.LIQUID, l, m) + 1;
-                biomes[m * 16 + l].buildSurfaces(worldGenRandom, chunkAccess, n, o, p, ds[m * 16 + l], i, this.world.getSeed());
+                int p = chunkAccess.getHeight(HeightMap.Type.WORLD_SURFACE_WORLDGEN, l, m) + 1;
+                biomes[m * 16 + l]
+                    .buildSurfaces(
+                        worldGenRandom,
+                        chunkAccess,
+                        n,
+                        o,
+                        p,
+                        ds[m * 16 + l],
+                        this.getSettings().getDefaultBlock(),
+                        this.getSettings().getDefaultFluid(),
+                        i,
+                        this.world.getSeed()
+                    );
             }
         }
     }
+
+    @Override
+    public abstract C getSettings();
 
     public abstract double[] getSurfaceNoise(int i, int j);
 

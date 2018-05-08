@@ -6,11 +6,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.Property;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
@@ -58,7 +58,7 @@ public class DebugStickItem extends Item {
     ) {
         if (playerEntity.canUseMasterBlocks()) {
             Block block = blockState.getBlock();
-            StateDefinition stateDefinition = block.stateDefinition();
+            StateDefinition<Block, BlockState> stateDefinition = block.stateDefinition();
             Collection<Property<?>> collection = stateDefinition.properties();
             String string = Block.REGISTRY.getKey(block).toString();
             if (collection.isEmpty()) {

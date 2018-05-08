@@ -82,5 +82,9 @@ public class ChunkPos {
     public String toString() {
         return "[" + this.x + ", " + this.z + "]";
     }
+
+    public BlockPos getBlockPos() {
+        return new BlockPos(this.x << 4, 0, this.z << 4);
+    }
 }
 

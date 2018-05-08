@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.Properties;
+import net.minecraft.SharedConstants;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -15,7 +16,7 @@ public class Eula {
 
     public Eula(File file) {
         this.file = file;
-        this.accepted = this.load(file);
+        this.accepted = SharedConstants.isDevelopment || this.load(file);
     }
 
     private boolean load(File file) {
@@ -42,20 +43,22 @@ public class Eula {
     }
 
     public void write() {
-        FileOutputStream fileOutputStream = null;
+        if (!SharedConstants.isDevelopment) {
+            FileOutputStream fileOutputStream = null;
 
-        try {
-            Properties properties = new Properties();
-            fileOutputStream = new FileOutputStream(this.file);
-            properties.setProperty("eula", "false");
-            properties.store(
-                fileOutputStream,
-                "By changing the setting below to TRUE you are indicating your agreement to our EULA (https://account.mojang.com/documents/minecraft_eula)."
-            );
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to save {}", this.file, exception);
-        } finally {
-            IOUtils.closeQuietly(fileOutputStream);
+            try {
+                Properties properties = new Properties();
+                fileOutputStream = new FileOutputStream(this.file);
+                properties.setProperty("eula", "false");
+                properties.store(
+                    fileOutputStream,
+                    "By changing the setting below to TRUE you are indicating your agreement to our EULA (https://account.mojang.com/documents/minecraft_eula)."
+                );
+            } catch (Exception exception) {
+                LOGGER.warn("Failed to save {}", this.file, exception);
+            } finally {
+                IOUtils.closeQuietly(fileOutputStream);
+            }
         }
     }
 }

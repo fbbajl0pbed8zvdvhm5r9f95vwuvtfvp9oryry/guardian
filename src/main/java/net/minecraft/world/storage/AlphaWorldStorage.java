@@ -174,7 +174,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         }
 
         if (nbtCompound != null) {
-            playerEntity.readNbt(this.datafixer.run(References.PLAYER, nbtCompound));
+            playerEntity.readNbt(this.datafixer.m_19773155(References.PLAYER, nbtCompound));
         }
 
         return nbtCompound;

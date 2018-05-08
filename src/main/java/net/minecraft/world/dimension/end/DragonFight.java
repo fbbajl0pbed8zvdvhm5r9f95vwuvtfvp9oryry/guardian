@@ -39,6 +39,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
@@ -130,7 +131,7 @@ public class DragonFight {
         NbtList nbtList = new NbtList();
 
         for (int i : this.gateways) {
-            nbtList.addElement(new NbtInt(i));
+            nbtList.add(new NbtInt(i));
         }
 
         nbtCompound.put("Gateways", nbtList);
@@ -268,7 +269,7 @@ public class DragonFight {
             }
         }
 
-        int k = this.world.getHeight(EndExitPortalFeature.PORTAL_POS).getY();
+        int k = this.world.getHeight(HeightMap.Type.MOTION_BLOCKING, EndExitPortalFeature.PORTAL_POS).getY();
 
         for (int l = k; l >= 0; l--) {
             BlockPattern.Match match2 = this.exitPortalPattern
@@ -327,7 +328,8 @@ public class DragonFight {
             this.placeExitPortal(true);
             this.placeNextGateway();
             if (!this.dragonPreviouslyKilled) {
-                this.world.setBlockState(this.world.getHeight(EndExitPortalFeature.PORTAL_POS), Blocks.DRAGON_EGG.defaultState());
+                this.world
+                    .setBlockState(this.world.getHeight(HeightMap.Type.MOTION_BLOCKING, EndExitPortalFeature.PORTAL_POS), Blocks.DRAGON_EGG.defaultState());
             }
 
             this.dragonPreviouslyKilled = true;
@@ -359,7 +361,7 @@ public class DragonFight {
     private void placeExitPortal(boolean bl) {
         EndExitPortalFeature endExitPortalFeature = new EndExitPortalFeature(bl);
         if (this.exitPortalPos == null) {
-            this.exitPortalPos = this.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS).down();
+            this.exitPortalPos = this.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, EndExitPortalFeature.PORTAL_POS).down();
 
             while (this.world.getBlockState(this.exitPortalPos).getBlock() == Blocks.BEDROCK && this.exitPortalPos.getY() > this.world.getSeaLevel()) {
                 this.exitPortalPos = this.exitPortalPos.down();

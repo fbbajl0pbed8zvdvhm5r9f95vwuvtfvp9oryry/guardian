@@ -15,12 +15,12 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.resource.Identifier;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.Property;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.Tag;
 
@@ -52,7 +52,7 @@ public class BlockStateParser {
     private final Map<Property<?>, Comparable<?>> properties = Maps.newHashMap();
     private final Map<String, String> vagueProperties = Maps.newHashMap();
     private Identifier id = new Identifier("");
-    private StateDefinition definition;
+    private StateDefinition<Block, BlockState> definition;
     private BlockState state;
     @Nullable
     private NbtCompound nbt;
@@ -192,7 +192,11 @@ public class BlockStateParser {
 
     private static <T extends Comparable<T>> SuggestionsBuilder suggestValues(SuggestionsBuilder suggestionsBuilder, Property<T> property) {
         for (T comparable : property.values()) {
-            suggestionsBuilder.suggest(property.getName(comparable));
+            if (comparable instanceof Integer) {
+                suggestionsBuilder.suggest((Integer)comparable);
+            } else {
+                suggestionsBuilder.suggest(property.getName(comparable));
+            }
         }
 
         return suggestionsBuilder;

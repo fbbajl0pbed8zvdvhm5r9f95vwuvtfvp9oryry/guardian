@@ -28,7 +28,7 @@ public class InventoryHelper {
                 NbtCompound nbtCompound2 = new NbtCompound();
                 nbtCompound2.putByte("Slot", (byte)i);
                 itemStack.writeNbt(nbtCompound2);
-                nbtList.addElement(nbtCompound2);
+                nbtList.add(nbtCompound2);
             }
         }
 

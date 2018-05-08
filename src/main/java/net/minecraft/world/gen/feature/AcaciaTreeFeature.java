@@ -4,8 +4,8 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
@@ -77,7 +77,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FeatureConfiguration>
 
                     BlockPos blockPos2 = new BlockPos(p, t, q);
                     BlockState blockState = worldAccess.getBlockState(blockPos2);
-                    if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
+                    if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
                         this.placeLog(worldAccess, blockPos2);
                         r = t;
                     }
@@ -120,7 +120,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FeatureConfiguration>
                             q += direction2.getOffsetZ();
                             BlockPos blockPos4 = new BlockPos(p, bb, q);
                             BlockState blockState2 = worldAccess.getBlockState(blockPos4);
-                            if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES) {
+                            if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES)) {
                                 this.placeLog(worldAccess, blockPos4);
                                 r = bb;
                             }
@@ -165,7 +165,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FeatureConfiguration>
 
     private void placeLeaves(WorldAccess worldAccess, BlockPos blockPos) {
         BlockState blockState = worldAccess.getBlockState(blockPos);
-        if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
+        if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
             this.setBlockState(worldAccess, blockPos, LEAVES);
         }
     }

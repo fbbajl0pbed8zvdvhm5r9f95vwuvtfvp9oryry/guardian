@@ -24,7 +24,7 @@ public class NetherCaveWorldCarver extends CaveWorldCarver {
             Blocks.GRASS_BLOCK,
             Blocks.NETHERRACK
         );
-        this.liquids = Sets.newHashSet(Fluids.EMPTY);
+        this.liquids = Sets.newHashSet(Fluids.WATER);
     }
 
     @Override
@@ -99,7 +99,7 @@ public class NetherCaveWorldCarver extends CaveWorldCarver {
                                     bitSet.set(bb);
                                     if (this.canReplace(worldAccess.getBlockState(new BlockPos(u, z, x)))) {
                                         if (z <= 11) {
-                                            worldAccess.setBlockState(new BlockPos(u, z, x), LAVA, 2);
+                                            worldAccess.setBlockState(new BlockPos(u, z, x), LAVA.getLegacyBlockState(), 2);
                                         } else {
                                             worldAccess.setBlockState(new BlockPos(u, z, x), CAVE_AIR, 2);
                                         }

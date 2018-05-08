@@ -2,11 +2,11 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
+import net.minecraft.state.StateDefinition;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -107,8 +107,8 @@ public class ChorusPlantBlock extends PipeBlock {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, NORTH, EAST, SOUTH, WEST, UP, DOWN);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN);
     }
 
     @Override

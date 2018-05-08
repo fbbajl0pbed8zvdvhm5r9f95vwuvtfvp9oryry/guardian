@@ -80,7 +80,6 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
         boolean bl = (!this.settings.hasVoidPlatform() || biome == Biomes.VOID) && map.containsKey("decoration");
         if (bl) {
             List<GenerationStep.Decoration> list = Lists.newArrayList();
-            list.add(GenerationStep.Decoration.UNDERGROUND_ORES);
             list.add(GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
             list.add(GenerationStep.Decoration.SURFACE_STRUCTURES);
 
@@ -104,7 +103,7 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
         Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
         chunkAccess.setBiomes(biomes);
         this.placeLayers(i, j, chunkAccess);
-        chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
+        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
         chunkAccess.setStatus(ChunkStatus.BASE);
     }
 
@@ -153,19 +152,7 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
         long m = worldGenRandom.setDecorationSeed(worldGenRegion.getSeed(), k, l);
 
         for (GenerationStep.Decoration decoration : GenerationStep.Decoration.values()) {
-            if (decoration.m_59977450() == GenerationStep.C_28981615.MAIN) {
-                this.biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
-            }
-        }
-
-        for (ChunkAccess chunkAccess : worldGenRegion.m_59918256()) {
-            chunkAccess.addHeightMaps(HeightMap.Type.RAIN);
-        }
-
-        for (GenerationStep.Decoration decoration2 : GenerationStep.Decoration.values()) {
-            if (decoration2.m_59977450() == GenerationStep.C_28981615.POST_RAIN_HEIGHTMAP) {
-                this.biome.placeFeatures(decoration2, this, worldGenRegion, m, worldGenRandom, blockPos);
-            }
+            this.biome.placeFeatures(decoration, this, worldGenRegion, m, worldGenRandom, blockPos);
         }
     }
 

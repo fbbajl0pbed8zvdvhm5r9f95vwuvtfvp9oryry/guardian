@@ -12,13 +12,13 @@ import net.minecraft.text.Text;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class NbtList extends NbtElement implements NbtCollection<NbtElement> {
+public class NbtList extends NbtCollection<NbtElement> {
     private static final Logger LOGGER = LogManager.getLogger();
     private List<NbtElement> elements = Lists.newArrayList();
     private byte type = 0;
 
     @Override
-    void write(DataOutput dataOutput) throws IOException {
+    public void write(DataOutput dataOutput) throws IOException {
         if (this.elements.isEmpty()) {
             this.type = 0;
         } else {
@@ -34,7 +34,7 @@ public class NbtList extends NbtElement implements NbtCollection<NbtElement> {
     }
 
     @Override
-    void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+    public void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
         nbtReadLimiter.read(296L);
         if (i > 512) {
             throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
@@ -76,39 +76,46 @@ public class NbtList extends NbtElement implements NbtCollection<NbtElement> {
         return stringBuilder.append(']').toString();
     }
 
-    public void addElement(NbtElement nbtElement) {
+    public boolean add(NbtElement nbtElement) {
         if (nbtElement.getType() == 0) {
             LOGGER.warn("Invalid TagEnd added to ListTag");
-        } else {
-            if (this.type == 0) {
-                this.type = nbtElement.getType();
-            } else if (this.type != nbtElement.getType()) {
-                LOGGER.warn("Adding mismatching tag types to tag list");
-                return;
-            }
-
-            this.elements.add(nbtElement);
+            return false;
         }
+
+        if (this.type == 0) {
+            this.type = nbtElement.getType();
+        } else if (this.type != nbtElement.getType()) {
+            LOGGER.warn("Adding mismatching tag types to tag list");
+            return false;
+        }
+
+        this.elements.add(nbtElement);
+        return true;
     }
 
-    public void setElement(int i, NbtElement nbtElement) {
+    @Override
+    public NbtElement set(int i, NbtElement nbtElement) {
         if (nbtElement.getType() == 0) {
             LOGGER.warn("Invalid TagEnd added to ListTag");
-        } else if (i >= 0 && i < this.elements.size()) {
+            return this.elements.get(i);
+        }
+
+        if (i >= 0 && i < this.elements.size()) {
             if (this.type == 0) {
                 this.type = nbtElement.getType();
             } else if (this.type != nbtElement.getType()) {
                 LOGGER.warn("Adding mismatching tag types to tag list");
-                return;
+                return this.elements.get(i);
             }
 
-            this.elements.set(i, nbtElement);
+            return this.elements.set(i, nbtElement);
         } else {
             LOGGER.warn("index out of bounds to set tag in tag list");
+            return null;
         }
     }
 
-    public NbtElement removeElement(int i) {
+    public NbtElement remove(int i) {
         return this.elements.remove(i);
     }
 
@@ -203,7 +210,8 @@ public class NbtList extends NbtElement implements NbtCollection<NbtElement> {
         }
     }
 
-    public NbtElement getElement(int i) {
+    @Override
+    public NbtElement get(int i) {
         return i >= 0 && i < this.elements.size() ? this.elements.get(i) : new NbtEnd();
     }
 
@@ -213,17 +221,17 @@ public class NbtList extends NbtElement implements NbtCollection<NbtElement> {
     }
 
     @Override
-    public NbtElement get(int i) {
+    public NbtElement getUnchecked(int i) {
         return this.elements.get(i);
     }
 
     @Override
-    public void set(int i, NbtElement nbtElement) {
+    public void setUnchecked(int i, NbtElement nbtElement) {
         this.elements.set(i, nbtElement);
     }
 
     @Override
-    public void remove(int i) {
+    public void removeUnchecked(int i) {
         this.elements.remove(i);
     }
 

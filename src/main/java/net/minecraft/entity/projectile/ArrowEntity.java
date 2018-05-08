@@ -19,7 +19,6 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.World;
 
 public class ArrowEntity extends AbstractArrowEntity {
@@ -38,10 +37,6 @@ public class ArrowEntity extends AbstractArrowEntity {
 
     public ArrowEntity(World world, LivingEntity livingEntity) {
         super(EntityType.ARROW, livingEntity, world);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        registerSchema(dataFixerUpper, "arrow");
     }
 
     public void setEffects(ItemStack itemStack) {
@@ -153,7 +148,7 @@ public class ArrowEntity extends AbstractArrowEntity {
             NbtList nbtList = new NbtList();
 
             for (StatusEffectInstance statusEffectInstance : this.effects) {
-                nbtList.addElement(statusEffectInstance.toNbt(new NbtCompound()));
+                nbtList.add(statusEffectInstance.toNbt(new NbtCompound()));
             }
 
             nbtCompound.put("CustomPotionEffects", nbtList);

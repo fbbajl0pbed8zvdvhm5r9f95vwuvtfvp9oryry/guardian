@@ -22,6 +22,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
 public abstract class StructurePiece {
@@ -211,7 +212,7 @@ public abstract class StructurePiece {
         int m = this.transformY(j + 1);
         int n = this.transformZ(i, k);
         BlockPos blockPos = new BlockPos(l, m, n);
-        return !structureBox.contains(blockPos) ? false : worldView.getBlockState(blockPos) == CAVE_AIR && !worldView.hasSkyAccess(blockPos);
+        return !structureBox.contains(blockPos) ? false : m < worldView.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, l, n);
     }
 
     protected void fillAir(WorldAccess worldAccess, StructureBox structureBox, int i, int j, int k, int l, int m, int n) {

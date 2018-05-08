@@ -15,12 +15,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.DustParticleOptions;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -501,8 +501,8 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, NORTH, EAST, SOUTH, WEST, POWER);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(NORTH, EAST, SOUTH, WEST, POWER);
     }
 
     @Override

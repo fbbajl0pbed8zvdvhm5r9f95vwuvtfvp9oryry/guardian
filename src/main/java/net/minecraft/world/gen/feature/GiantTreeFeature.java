@@ -3,8 +3,8 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
@@ -89,7 +89,7 @@ public abstract class GiantTreeFeature<T extends Configuration> extends Abstract
                 if (k * k + l * l <= j || m * m + n * n <= j || k * k + n * n <= j || m * m + l * l <= j) {
                     BlockPos blockPos2 = blockPos.add(k, 0, l);
                     BlockState blockState = worldAccess.getBlockState(blockPos2);
-                    if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
+                    if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
                         this.setBlockState(worldAccess, blockPos2, this.leaves);
                     }
                 }
@@ -105,7 +105,7 @@ public abstract class GiantTreeFeature<T extends Configuration> extends Abstract
                 if (k * k + l * l <= j) {
                     BlockPos blockPos2 = blockPos.add(k, 0, l);
                     BlockState blockState = worldAccess.getBlockState(blockPos2);
-                    if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
+                    if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
                         this.setBlockState(worldAccess, blockPos2, this.leaves);
                     }
                 }

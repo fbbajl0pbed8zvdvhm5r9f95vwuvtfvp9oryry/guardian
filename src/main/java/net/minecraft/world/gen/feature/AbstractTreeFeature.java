@@ -2,7 +2,6 @@ package net.minecraft.world.gen.feature;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
@@ -16,9 +15,8 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
 
     protected boolean canReplace(Block block) {
         BlockState blockState = block.defaultState();
-        Material material = blockState.getMaterial();
         return blockState.isAir()
-            || material == Material.LEAVES
+            || blockState.is(BlockTags.LEAVES)
             || block == Blocks.GRASS_BLOCK
             || Block.isDirt(block)
             || block.is(BlockTags.LOGS)

@@ -95,12 +95,9 @@ public class CommandManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
 
-    public CommandManager() {
+    public CommandManager(boolean bl) {
         AdvancementCommand.register(this.dispatcher);
         ExecuteCommand.register(this.dispatcher);
-        BanIpCommand.register(this.dispatcher);
-        BanListCommand.register(this.dispatcher);
-        BanCommand.register(this.dispatcher);
         BossbarCommand.register(this.dispatcher);
         ClearCommand.register(this.dispatcher);
         CloneCommand.register(this.dispatcher);
@@ -108,7 +105,6 @@ public class CommandManager {
         DatapackCommand.register(this.dispatcher);
         DebugCommand.register(this.dispatcher);
         DefaultGameModeCommand.register(this.dispatcher);
-        DeOpCommand.register(this.dispatcher);
         DifficultyCommand.register(this.dispatcher);
         EffectCommand.register(this.dispatcher);
         MeCommand.register(this.dispatcher);
@@ -125,27 +121,19 @@ public class CommandManager {
         ListCommand.register(this.dispatcher);
         LocateCommand.register(this.dispatcher);
         TellCommand.register(this.dispatcher);
-        OpCommand.register(this.dispatcher);
-        PardonCommand.register(this.dispatcher);
-        PardonIpCommand.register(this.dispatcher);
         ParticleCommand.register(this.dispatcher);
         PlaySoundCommand.register(this.dispatcher);
         PublishCommand.register(this.dispatcher);
         ReloadCommand.register(this.dispatcher);
         RecipeCommand.register(this.dispatcher);
         ReplaceItemCommand.register(this.dispatcher);
-        SaveAllCommand.register(this.dispatcher);
-        SaveOffCommand.register(this.dispatcher);
-        SaveOnCommand.register(this.dispatcher);
         SayCommand.register(this.dispatcher);
         ScoreboardCommand.register(this.dispatcher);
         SeedCommand.register(this.dispatcher);
         SetBlockCommand.register(this.dispatcher);
-        SetIdleTimeoutCommand.register(this.dispatcher);
         SpawnPointCommand.register(this.dispatcher);
         SetWorldSpawnCommand.register(this.dispatcher);
         SpreadPlayersCommand.register(this.dispatcher);
-        StopCommand.register(this.dispatcher);
         StopSoundCommand.register(this.dispatcher);
         SummonCommand.register(this.dispatcher);
         TagCommand.register(this.dispatcher);
@@ -154,11 +142,25 @@ public class CommandManager {
         TellRawCommand.register(this.dispatcher);
         TimeCommand.register(this.dispatcher);
         TitleCommand.register(this.dispatcher);
-        TitleCommand.register(this.dispatcher);
         TriggerCommand.register(this.dispatcher);
         WeatherCommand.register(this.dispatcher);
-        WhitelistCommand.register(this.dispatcher);
         WorldBorderCommand.register(this.dispatcher);
+        if (bl) {
+            BanIpCommand.register(this.dispatcher);
+            BanListCommand.register(this.dispatcher);
+            BanCommand.register(this.dispatcher);
+            DeOpCommand.register(this.dispatcher);
+            OpCommand.register(this.dispatcher);
+            PardonCommand.register(this.dispatcher);
+            PardonIpCommand.register(this.dispatcher);
+            SaveAllCommand.register(this.dispatcher);
+            SaveOffCommand.register(this.dispatcher);
+            SaveOnCommand.register(this.dispatcher);
+            SetIdleTimeoutCommand.register(this.dispatcher);
+            StopCommand.register(this.dispatcher);
+            WhitelistCommand.register(this.dispatcher);
+        }
+
         this.dispatcher
             .findAmbiguities(
                 (commandNode, commandNode2, commandNode3, collection) -> LOGGER.warn(
@@ -170,7 +172,7 @@ public class CommandManager {
                         + collection
                 )
             );
-        this.dispatcher.setConsumer((commandContext, bl, i) -> commandContext.getSource().onCommandComplete(commandContext, bl, i));
+        this.dispatcher.setConsumer((commandContext, blx, i) -> commandContext.getSource().onCommandComplete(commandContext, blx, i));
     }
 
     public void writeCommands(File file) {

@@ -15,9 +15,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -79,11 +76,6 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
         }
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
-        HorseBaseEntity.registerSchema(dataFixerUpper, string);
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(string, "Items"));
-    }
-
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
@@ -97,7 +89,7 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
                     NbtCompound nbtCompound2 = new NbtCompound();
                     nbtCompound2.putByte("Slot", (byte)i);
                     itemStack.writeNbt(nbtCompound2);
-                    nbtList.addElement(nbtCompound2);
+                    nbtList.add(nbtCompound2);
                 }
             }
 

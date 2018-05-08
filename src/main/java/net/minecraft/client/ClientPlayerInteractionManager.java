@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.CommandBlock;
 import net.minecraft.block.StructureBlock;
+import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.crafting.ClientRecipeBook;
@@ -104,7 +105,8 @@ public class ClientPlayerInteractionManager {
                     return false;
                 }
 
-                if (!itemStack.hasMineBlockOverride(this.minecraft.world.getBlockState(blockPos).getBlock())) {
+                BlockPointer blockPointer = new BlockPointer(this.minecraft.world, blockPos, false);
+                if (!itemStack.hasMineBlockOverride(this.minecraft.world.getTagManager(), blockPointer)) {
                     return false;
                 }
             }
@@ -127,7 +129,7 @@ public class ClientPlayerInteractionManager {
 
         block.beforeMinedByPlayer(world, blockPos, blockState, this.minecraft.player);
         FluidState fluidState = world.getFluidState(blockPos);
-        boolean bl = world.setBlockState(blockPos, fluidState.getFluid().getLegacyBlockState(fluidState), 11);
+        boolean bl = world.setBlockState(blockPos, fluidState.getLegacyBlockState(), 11);
         if (bl) {
             block.onBroken(world, blockPos, blockState);
         }
@@ -158,7 +160,8 @@ public class ClientPlayerInteractionManager {
                     return false;
                 }
 
-                if (!itemStack.hasMineBlockOverride(this.minecraft.world.getBlockState(blockPos).getBlock())) {
+                BlockPointer blockPointer = new BlockPointer(this.minecraft.world, blockPos, false);
+                if (!itemStack.hasMineBlockOverride(this.minecraft.world.getTagManager(), blockPointer)) {
                     return false;
                 }
             }

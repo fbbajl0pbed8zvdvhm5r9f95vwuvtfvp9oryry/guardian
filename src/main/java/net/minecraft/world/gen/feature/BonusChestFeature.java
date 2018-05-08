@@ -3,8 +3,8 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.LootInventoryBlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -20,7 +20,7 @@ public class BonusChestFeature extends Feature<FeatureConfiguration> {
         FeatureConfiguration featureConfiguration
     ) {
         for (BlockState blockState = worldAccess.getBlockState(blockPos);
-            (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 1;
+            (blockState.isAir() || blockState.is(BlockTags.LEAVES)) && blockPos.getY() > 1;
             blockState = worldAccess.getBlockState(blockPos)
         ) {
             blockPos = blockPos.down();

@@ -3,9 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.resource.Identifier;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -15,10 +13,6 @@ public class GiantEntity extends MonsterEntity {
     public GiantEntity(World world) {
         super(EntityType.GIANT, world);
         this.setSize(this.width * 6.0F, this.height * 6.0F);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "giant");
     }
 
     @Override

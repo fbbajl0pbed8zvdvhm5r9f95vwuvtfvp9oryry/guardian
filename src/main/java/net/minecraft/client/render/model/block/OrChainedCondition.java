@@ -4,8 +4,9 @@ import com.google.common.collect.Streams;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
+import net.minecraft.state.StateDefinition;
 
 @Environment(EnvType.CLIENT)
 public class OrChainedCondition implements Condition {
@@ -16,7 +17,7 @@ public class OrChainedCondition implements Condition {
     }
 
     @Override
-    public Predicate<BlockState> getPredicate(StateDefinition stateDefinition) {
+    public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> stateDefinition) {
         return blockState -> Streams.stream(this.conditions).anyMatch(condition -> condition.getPredicate(stateDefinition).test(blockState));
     }
 }

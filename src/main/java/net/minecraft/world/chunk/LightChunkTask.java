@@ -10,7 +10,7 @@ public class LightChunkTask extends ChunkTask {
     protected ChunkAccess run(ChunkStatus chunkStatus, World world, ChunkGenerator<?> chunkGenerator, ChunkAccess[] chunkAccesss, int i, int j) {
         ChunkAccess chunkAccess = chunkAccesss[chunkAccesss.length / 2];
         WorldGenRegion worldGenRegion = new WorldGenRegion(chunkAccesss, chunkStatus.getRange() * 2 + 1, chunkStatus.getRange() * 2 + 1, i, j, world);
-        chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID, HeightMap.Type.LIGHT);
+        chunkAccess.addHeightMaps(HeightMap.Type.LIGHT_BLOCKING);
         if (worldGenRegion.getDimension().hasSkyLight()) {
             new ChunkSkyLighting().lightChunk(worldGenRegion, chunkAccess);
         }

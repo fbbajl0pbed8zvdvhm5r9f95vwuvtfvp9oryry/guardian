@@ -34,6 +34,7 @@ public class StatusEffects {
     public static final StatusEffect UNLUCK;
     public static final StatusEffect SLOW_FALLING;
     public static final StatusEffect CONDUIT_POWER;
+    public static final StatusEffect DOLPHINS_GRACE;
 
     @Nullable
     private static StatusEffect getOrThrow(String string) {
@@ -79,6 +80,7 @@ public class StatusEffects {
         UNLUCK = getOrThrow("unluck");
         SLOW_FALLING = getOrThrow("slow_falling");
         CONDUIT_POWER = getOrThrow("conduit_power");
+        DOLPHINS_GRACE = getOrThrow("dolphins_grace");
     }
 }
 

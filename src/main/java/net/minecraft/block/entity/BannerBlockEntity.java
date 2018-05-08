@@ -170,7 +170,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
             NbtList nbtList = nbtCompound.getList("Patterns", 10);
             if (!nbtList.isEmpty()) {
-                nbtList.removeElement(nbtList.size() - 1);
+                nbtList.remove(nbtList.size() - 1);
                 if (nbtList.isEmpty()) {
                     itemStack.removeNbt("BlockEntityTag");
                 }

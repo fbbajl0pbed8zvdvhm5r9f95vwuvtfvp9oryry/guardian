@@ -16,6 +16,8 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderC
         int j,
         int k,
         double d,
+        BlockState blockState,
+        BlockState blockState2,
         int l,
         long m,
         BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
@@ -28,6 +30,8 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderC
             j,
             k,
             d,
+            blockState,
+            blockState2,
             baseSurfaceBuilderConfiguration.getTopMaterial(),
             baseSurfaceBuilderConfiguration.getUnderMaterial(),
             baseSurfaceBuilderConfiguration.getUnderwaterMaterial(),
@@ -46,10 +50,12 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderC
         BlockState blockState,
         BlockState blockState2,
         BlockState blockState3,
+        BlockState blockState4,
+        BlockState blockState5,
         int l
     ) {
-        BlockState blockState4 = blockState;
-        BlockState blockState5 = blockState2;
+        BlockState blockState6 = blockState3;
+        BlockState blockState7 = blockState4;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         int m = -1;
         int n = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
@@ -58,24 +64,24 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderC
 
         for (int q = k; q >= 0; q--) {
             mutable.set(o, q, p);
-            BlockState blockState6 = chunkAccess.getBlockState(mutable);
-            if (blockState6.isAir()) {
+            BlockState blockState8 = chunkAccess.getBlockState(mutable);
+            if (blockState8.isAir()) {
                 m = -1;
-            } else if (blockState6.getBlock() == Blocks.STONE) {
+            } else if (blockState8.getBlock() == blockState.getBlock()) {
                 if (m == -1) {
                     if (n <= 0) {
-                        blockState4 = Blocks.AIR.defaultState();
-                        blockState5 = Blocks.STONE.defaultState();
+                        blockState6 = Blocks.AIR.defaultState();
+                        blockState7 = blockState;
                     } else if (q >= l - 4 && q <= l + 1) {
-                        blockState4 = blockState;
-                        blockState5 = blockState2;
+                        blockState6 = blockState3;
+                        blockState7 = blockState4;
                     }
 
-                    if (q < l && (blockState4 == null || blockState4.isAir())) {
+                    if (q < l && (blockState6 == null || blockState6.isAir())) {
                         if (biome.getTemperature(mutable.set(i, q, j)) < 0.15F) {
-                            blockState4 = Blocks.ICE.defaultState();
+                            blockState6 = Blocks.ICE.defaultState();
                         } else {
-                            blockState4 = Blocks.WATER.defaultState();
+                            blockState6 = blockState2;
                         }
 
                         mutable.set(o, q, p);
@@ -83,20 +89,20 @@ public class DefaultSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderC
 
                     m = n;
                     if (q >= l - 1) {
-                        chunkAccess.setBlockState(mutable, blockState4);
+                        chunkAccess.setBlockState(mutable, blockState6);
                     } else if (q < l - 7 - n) {
-                        blockState4 = Blocks.AIR.defaultState();
-                        blockState5 = Blocks.STONE.defaultState();
-                        chunkAccess.setBlockState(mutable, blockState3);
-                    } else {
+                        blockState6 = Blocks.AIR.defaultState();
+                        blockState7 = blockState;
                         chunkAccess.setBlockState(mutable, blockState5);
+                    } else {
+                        chunkAccess.setBlockState(mutable, blockState7);
                     }
                 } else if (m > 0) {
                     m--;
-                    chunkAccess.setBlockState(mutable, blockState5);
-                    if (m == 0 && blockState5.getBlock() == Blocks.SAND && n > 1) {
+                    chunkAccess.setBlockState(mutable, blockState7);
+                    if (m == 0 && blockState7.getBlock() == Blocks.SAND && n > 1) {
                         m = random.nextInt(4) + Math.max(0, q - 63);
-                        blockState5 = blockState5.getBlock() == Blocks.RED_SAND ? Blocks.RED_SANDSTONE.defaultState() : Blocks.SANDSTONE.defaultState();
+                        blockState7 = blockState7.getBlock() == Blocks.RED_SAND ? Blocks.RED_SANDSTONE.defaultState() : Blocks.SANDSTONE.defaultState();
                     }
                 }
             }

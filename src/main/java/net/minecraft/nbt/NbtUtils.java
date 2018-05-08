@@ -10,9 +10,10 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.resource.Identifier;
+import net.minecraft.state.State;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.Property;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
 import org.apache.logging.log4j.LogManager;
@@ -89,7 +90,7 @@ public final class NbtUtils {
                         nbtCompound3.putString("Signature", property.getSignature());
                     }
 
-                    nbtList.addElement(nbtCompound3);
+                    nbtList.add(nbtCompound3);
                 }
 
                 nbtCompound2.put(string, nbtList);
@@ -139,11 +140,11 @@ public final class NbtUtils {
             }
 
             for (int i = 0; i < nbtList.size(); i++) {
-                NbtElement nbtElement4 = nbtList.getElement(i);
+                NbtElement nbtElement4 = nbtList.get(i);
                 boolean bl2 = false;
 
                 for (int j = 0; j < nbtList2.size(); j++) {
-                    if (matches(nbtElement4, nbtList2.getElement(j), bl)) {
+                    if (matches(nbtElement4, nbtList2.get(j), bl)) {
                         bl2 = true;
                         break;
                     }
@@ -192,7 +193,7 @@ public final class NbtUtils {
         BlockState blockState = block.defaultState();
         if (nbtCompound.contains("Properties", 10)) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Properties");
-            StateDefinition stateDefinition = block.stateDefinition();
+            StateDefinition<Block, BlockState> stateDefinition = block.stateDefinition();
 
             for (String string : nbtCompound2.getKeys()) {
                 Property<?> property = stateDefinition.getProperty(string);
@@ -205,16 +206,16 @@ public final class NbtUtils {
         return blockState;
     }
 
-    private static <T extends Comparable<T>> BlockState readProperty(
-        BlockState blockState, Property<T> property, String string, NbtCompound nbtCompound, NbtCompound nbtCompound2
+    private static <S extends State<S>, T extends Comparable<T>> S readProperty(
+        S state, Property<T> property, String string, NbtCompound nbtCompound, NbtCompound nbtCompound2
     ) {
         Optional<T> optional = property.getValue(nbtCompound.getString(string));
         if (optional.isPresent()) {
-            return blockState.set(property, optional.get());
+            return state.set(property, optional.get());
         }
 
         LOGGER.warn("Unable to read property: {} with value: {} for blockstate: {}", string, nbtCompound.getString(string), nbtCompound2.toString());
-        return blockState;
+        return state;
     }
 
     public static NbtCompound writeBlockState(BlockState blockState) {

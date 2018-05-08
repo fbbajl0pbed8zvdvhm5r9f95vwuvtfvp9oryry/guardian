@@ -10,8 +10,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.client.resource.ModelIdentifier;
+import net.minecraft.state.property.Property;
 
 @Environment(EnvType.CLIENT)
 public class VariantBlockModelProvider extends AbstractBlockModelProvider {

@@ -18,7 +18,7 @@ public class SeaPicleFeature extends Feature<SeaPicleConfiguration> {
         for (int j = 0; j < seaPicleConfiguration.count; j++) {
             int k = random.nextInt(8) - random.nextInt(8);
             int l = random.nextInt(8) - random.nextInt(8);
-            int m = worldAccess.getHeight(HeightMap.Type.SOLID, blockPos.getX() + k, blockPos.getZ() + l) + 1;
+            int m = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR, blockPos.getX() + k, blockPos.getZ() + l);
             BlockPos blockPos2 = new BlockPos(blockPos.getX() + k, m, blockPos.getZ() + l);
             BlockState blockState = Blocks.SEA_PICKLE.defaultState().set(SeaPickleBlock.PICKLES, random.nextInt(4) + 1);
             if (worldAccess.getBlockState(blockPos2).getBlock() == Blocks.WATER && blockState.canSurvive(worldAccess, blockPos2)) {

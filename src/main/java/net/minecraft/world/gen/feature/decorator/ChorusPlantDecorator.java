@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
@@ -22,9 +23,9 @@ public class ChorusPlantDecorator extends FeatureDecorator<NoneDecoratorConfigur
         int i = random.nextInt(5);
 
         for (int j = 0; j < i; j++) {
-            int k = random.nextInt(16) + 8;
-            int l = random.nextInt(16) + 8;
-            int m = worldAccess.getHeight(blockPos.add(k, 0, l)).getY();
+            int k = random.nextInt(16);
+            int l = random.nextInt(16);
+            int m = worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING, blockPos.add(k, 0, l)).getY();
             if (m > 0) {
                 int n = m - 1;
                 bl |= feature.place(worldAccess, chunkGenerator, random, new BlockPos(blockPos.getX() + k, n, blockPos.getZ() + l), configuration);

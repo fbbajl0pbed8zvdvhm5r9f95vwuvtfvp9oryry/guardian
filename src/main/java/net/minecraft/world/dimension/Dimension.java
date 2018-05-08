@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -120,20 +121,24 @@ public abstract class Dimension {
 
     public abstract ChunkGenerator<?> createChunkGenerator();
 
-    public abstract boolean isValidSpawnPoint(int i, int j);
+    @Nullable
+    public abstract BlockPos findValidSpawnPoint(ChunkPos chunkPos, boolean bl);
+
+    @Nullable
+    public abstract BlockPos findValidSpawnPos(int i, int j, boolean bl);
 
     public abstract float getTimeOfDay(long l, float f);
 
     public abstract boolean isNatural();
 
+    public abstract boolean hasSpawnPoint();
+
     @Environment(EnvType.CLIENT)
     public abstract Vec3d getFogColor(float f, float g);
 
-    public abstract boolean hasSpawnPoint();
-
-    public abstract DimensionType getType();
-
     @Environment(EnvType.CLIENT)
     public abstract boolean isFogThick(int i, int j);
+
+    public abstract DimensionType getType();
 }
 

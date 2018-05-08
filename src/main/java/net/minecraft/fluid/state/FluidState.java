@@ -1,60 +1,47 @@
 package net.minecraft.fluid.state;
 
-import java.util.Objects;
+import java.util.Random;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.fluid.Fluid;
-import net.minecraft.fluid.Fluids;
+import net.minecraft.state.State;
+import net.minecraft.tag.Tag;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
-public class FluidState {
-    public static final FluidState EMPTY = new FluidState(Fluids.LAVA, 0, false, false);
-    private final Fluid fluid;
-    private final int level;
-    private final boolean source;
-    private final boolean falling;
+public interface FluidState extends State<FluidState> {
+    Fluid getFluid();
 
-    public FluidState(Fluid fluid, int i, boolean bl, boolean bl2) {
-        this.fluid = fluid;
-        this.level = i;
-        this.source = bl;
-        this.falling = bl2;
+    default boolean isSource() {
+        return this.getFluid().isSource(this);
     }
 
-    public Fluid getFluid() {
-        return this.fluid;
+    default boolean isEmpty() {
+        return this.getFluid().isEmpty();
     }
 
-    public float getHeight() {
-        return this.level / 9.0F;
+    default float getHeight() {
+        return this.getFluid().getHeight(this);
     }
 
-    public boolean isEmpty() {
-        return this.fluid == Fluids.LAVA || this.level == 0;
-    }
-
-    public boolean isSource() {
-        return this.source;
-    }
-
-    public boolean isFalling() {
-        return this.falling;
-    }
-
-    public int getLevel() {
-        return this.level;
+    default int getLevel() {
+        return this.getFluid().getLevel(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean shouldRenderBackwardUpFace(BlockView blockView, BlockPos blockPos) {
+    default boolean shouldRenderBackwardUpFace(BlockView blockView, BlockPos blockPos) {
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
                 BlockPos blockPos2 = blockPos.add(i, 0, j);
-                BlockState blockState = blockView.getBlockState(blockPos2);
-                if (blockState.getFluidState().getFluid() != this.fluid && !blockState.isSolidRender(blockView, blockPos2)) {
+                FluidState fluidState = blockView.getFluidState(blockPos2);
+                if (!fluidState.getFluid().is(this.getFluid()) && !blockView.getBlockState(blockPos2).isSolidRender(blockView, blockPos2)) {
                     return true;
                 }
             }
@@ -63,28 +50,44 @@ public class FluidState {
         return false;
     }
 
-    @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            FluidState fluidState = (FluidState)object;
-            return this.level == fluidState.level
-                && this.source == fluidState.source
-                && this.falling == fluidState.falling
-                && Objects.equals(this.fluid, fluidState.fluid);
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.fluid, this.level, this.source, this.falling);
-    }
-
-    public void tick(World world, BlockPos blockPos) {
+    default void tick(World world, BlockPos blockPos) {
         this.getFluid().tick(world, blockPos, this);
+    }
+
+    default boolean ticksRandomly() {
+        return this.getFluid().ticksRandomly();
+    }
+
+    @Environment(EnvType.CLIENT)
+    default void randomDisplayTick(World world, BlockPos blockPos, Random random) {
+        this.getFluid().randomDisplayTick(world, blockPos, this, random);
+    }
+
+    default void randomTick(World world, BlockPos blockPos, Random random) {
+        this.getFluid().randomTick(world, blockPos, this, random);
+    }
+
+    default Vec3d getFlow(WorldView worldView, BlockPos blockPos) {
+        return this.getFluid().getFlow(worldView, blockPos, this);
+    }
+
+    default BlockState getLegacyBlockState() {
+        return this.getFluid().getLegacyBlockState(this);
+    }
+
+    default boolean is(Tag<Fluid> tag) {
+        return this.getFluid().is(tag);
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    default ParticleOptions getDripParticle() {
+        return this.getFluid().getDripParticle();
+    }
+
+    @Environment(EnvType.CLIENT)
+    default BlockLayer getRenderLayer() {
+        return this.getFluid().getRenderLayer();
     }
 }
 

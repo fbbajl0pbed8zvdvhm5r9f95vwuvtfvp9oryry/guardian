@@ -3,12 +3,13 @@ package net.minecraft.block;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -16,7 +17,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class KelpBlock extends Block {
+public class KelpBlock extends Block implements LiquidBlockContainer {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 25);
 
     protected KelpBlock(Block.Properties properties) {
@@ -55,7 +56,7 @@ public class KelpBlock extends Block {
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
-        return Fluids.EMPTY.createState(8, false, true);
+        return Fluids.WATER.asSource(false);
     }
 
     @Override
@@ -100,13 +101,23 @@ public class KelpBlock extends Block {
             worldAccess.setBlockState(blockPos, Blocks.KELP.defaultState(), 2);
         }
 
-        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, AGE);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(AGE);
+    }
+
+    @Override
+    public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+        return false;
+    }
+
+    @Override
+    public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+        return false;
     }
 }
 

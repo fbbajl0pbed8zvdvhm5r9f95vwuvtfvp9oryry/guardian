@@ -2,12 +2,10 @@ package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.unmapped.C_30610634;
+import net.minecraft.client.gui.GuiEventListener;
 
 @Environment(EnvType.CLIENT)
-public class RealmsGuiEventListener {
-    private final C_30610634 f_10698585 = new C_30610634(this);
-
+public abstract class RealmsGuiEventListener {
     public boolean m_10802945(double d, double e, int i) {
         return false;
     }
@@ -36,8 +34,6 @@ public class RealmsGuiEventListener {
         return false;
     }
 
-    public C_30610634 m_87241611() {
-        return this.f_10698585;
-    }
+    public abstract GuiEventListener m_87241611();
 }
 

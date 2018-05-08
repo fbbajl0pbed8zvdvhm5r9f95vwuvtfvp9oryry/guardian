@@ -5,10 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -17,6 +14,8 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
@@ -52,7 +51,7 @@ public class LeavesBlock extends Block {
                         for (int p = -1; p <= 1; p++) {
                             BlockPos blockPos2 = blockPos.add(n, o, p);
                             BlockState blockState3 = world.getBlockState(blockPos2);
-                            if (blockState3.getMaterial() == Material.LEAVES && !blockState3.get(CHECK_DECAY)) {
+                            if (blockState3.is(BlockTags.LEAVES) && !blockState3.get(CHECK_DECAY)) {
                                 world.setBlockState(blockPos2, blockState3.set(CHECK_DECAY, true), 4);
                             }
                         }
@@ -88,7 +87,7 @@ public class LeavesBlock extends Block {
                                 Block block = blockState2.getBlock();
                                 if (block.is(BlockTags.LOGS)) {
                                     this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = 0;
-                                } else if (blockState2.getMaterial() == Material.LEAVES) {
+                                } else if (blockState2.is(BlockTags.LEAVES)) {
                                     this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = -2;
                                 } else {
                                     this.decayRegion[(q + 16) * 1024 + (r + 16) * 32 + s + 16] = -1;
@@ -246,8 +245,8 @@ public class LeavesBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, CHECK_DECAY, DECAYABLE);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(CHECK_DECAY, DECAYABLE);
     }
 
     @Override

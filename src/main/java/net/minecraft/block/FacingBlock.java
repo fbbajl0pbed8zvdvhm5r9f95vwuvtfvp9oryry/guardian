@@ -1,6 +1,6 @@
 package net.minecraft.block;
 
-import net.minecraft.block.state.property.DirectionProperty;
+import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.math.Direction;
 
 public abstract class FacingBlock extends Block {

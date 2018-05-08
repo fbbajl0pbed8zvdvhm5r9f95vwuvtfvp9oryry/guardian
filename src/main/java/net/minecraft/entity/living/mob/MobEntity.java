@@ -56,9 +56,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.DefaultedList;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -316,10 +313,6 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix(string, "ArmorItems", "HandItems"));
-    }
-
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
@@ -333,7 +326,7 @@ public abstract class MobEntity extends LivingEntity {
                 itemStack.writeNbt(nbtCompound2);
             }
 
-            nbtList.addElement(nbtCompound2);
+            nbtList.add(nbtCompound2);
         }
 
         nbtCompound.put("ArmorItems", nbtList);
@@ -345,21 +338,21 @@ public abstract class MobEntity extends LivingEntity {
                 itemStack2.writeNbt(nbtCompound3);
             }
 
-            nbtList2.addElement(nbtCompound3);
+            nbtList2.add(nbtCompound3);
         }
 
         nbtCompound.put("HandItems", nbtList2);
         NbtList nbtList3 = new NbtList();
 
         for (float f : this.armorDropChances) {
-            nbtList3.addElement(new NbtFloat(f));
+            nbtList3.add(new NbtFloat(f));
         }
 
         nbtCompound.put("ArmorDropChances", nbtList3);
         NbtList nbtList4 = new NbtList();
 
         for (float g : this.handDropChances) {
-            nbtList4.addElement(new NbtFloat(g));
+            nbtList4.add(new NbtFloat(g));
         }
 
         nbtCompound.put("HandDropChances", nbtList4);
@@ -549,18 +542,7 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         if (bl && this.canHoldItem(itemStack)) {
-            double d;
-            switch (equipmentSlot.getType()) {
-                case HAND:
-                    d = this.handDropChances[equipmentSlot.getId()];
-                    break;
-                case ARMOR:
-                    d = this.armorDropChances[equipmentSlot.getId()];
-                    break;
-                default:
-                    d = 0.0;
-            }
-
+            double d = this.m_77872251(equipmentSlot);
             if (!itemStack2.isEmpty() && this.random.nextFloat() - 0.1F < d) {
                 this.dropItem(itemStack2);
             }
@@ -708,6 +690,10 @@ public abstract class MobEntity extends LivingEntity {
         return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && worldView.isUnobstructed(this, this.getShape());
     }
 
+    public boolean m_08099621(BlockState blockState) {
+        return false;
+    }
+
     public int getLimitPerChunk() {
         return 4;
     }
@@ -773,18 +759,7 @@ public abstract class MobEntity extends LivingEntity {
     protected void dropEquipment(boolean bl, int i) {
         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
             ItemStack itemStack = this.getEquipment(equipmentSlot);
-            double d;
-            switch (equipmentSlot.getType()) {
-                case HAND:
-                    d = this.handDropChances[equipmentSlot.getId()];
-                    break;
-                case ARMOR:
-                    d = this.armorDropChances[equipmentSlot.getId()];
-                    break;
-                default:
-                    d = 0.0;
-            }
-
+            double d = this.m_77872251(equipmentSlot);
             boolean bl2 = d > 1.0;
             if (!itemStack.isEmpty() && !EnchantmentHelper.getVanishingCurseLevel(itemStack) && (bl || bl2) && this.random.nextFloat() - i * 0.01F < d) {
                 if (!bl2 && itemStack.isDamageable()) {
@@ -794,6 +769,22 @@ public abstract class MobEntity extends LivingEntity {
                 this.dropItem(itemStack);
             }
         }
+    }
+
+    protected double m_77872251(EquipmentSlot equipmentSlot) {
+        double d;
+        switch (equipmentSlot.getType()) {
+            case HAND:
+                d = this.handDropChances[equipmentSlot.getId()];
+                break;
+            case ARMOR:
+                d = this.armorDropChances[equipmentSlot.getId()];
+                break;
+            default:
+                d = 0.0;
+        }
+
+        return d;
     }
 
     protected void addRandomEquipment(LocalDifficulty localDifficulty) {

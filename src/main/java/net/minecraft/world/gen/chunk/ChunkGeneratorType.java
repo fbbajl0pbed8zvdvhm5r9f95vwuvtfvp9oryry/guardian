@@ -23,13 +23,13 @@ public class ChunkGeneratorType<C extends ChunkGeneratorSettings, T extends Chun
     private final boolean isPublic;
     private final ChunkGeneratorType.C_87219727<C> settingsFactory;
     public static final ChunkGeneratorType<OverworldGeneratorSettings, OverworldChunkGenerator> SURFACE = register(
-        "overworld", OverworldChunkGenerator::new, ChunkGeneratorType.C_87219727.OVERWORLD, true
+        "surface", OverworldChunkGenerator::new, ChunkGeneratorType.C_87219727.SURFACE, true
     );
     public static final ChunkGeneratorType<NetherGeneratorSettings, NetherChunkGenerator> CAVES = register(
-        "nether", NetherChunkGenerator::new, ChunkGeneratorType.C_87219727.NETHER, false
+        "caves", NetherChunkGenerator::new, ChunkGeneratorType.C_87219727.CAVES, true
     );
     public static final ChunkGeneratorType<TheEndGeneratorSettings, TheEndChunkGenerator> FLOATING_ISLANDS = register(
-        "the_end", TheEndChunkGenerator::new, ChunkGeneratorType.C_87219727.THE_END, true
+        "floating_islands", TheEndChunkGenerator::new, ChunkGeneratorType.C_87219727.FLOATING_ISLANDS, true
     );
     public static final ChunkGeneratorType<DebugGeneratorSettings, DebugChunkGenerator> DEBUG = register(
         "debug", DebugChunkGenerator::new, ChunkGeneratorType.C_87219727.DEBUG, false
@@ -75,9 +75,11 @@ public class ChunkGeneratorType<C extends ChunkGeneratorSettings, T extends Chun
     static final class C_87219727<C extends ChunkGeneratorSettings> {
         public static final IdRegistry<Identifier, ChunkGeneratorType.C_87219727<?>> f_43232316 = new IdRegistry<>();
         private final Supplier<C> f_88298068;
-        public static final ChunkGeneratorType.C_87219727<OverworldGeneratorSettings> OVERWORLD = m_23481597("overworld", OverworldGeneratorSettings::new);
-        public static final ChunkGeneratorType.C_87219727<NetherGeneratorSettings> NETHER = m_23481597("nether", NetherGeneratorSettings::new);
-        public static final ChunkGeneratorType.C_87219727<TheEndGeneratorSettings> THE_END = m_23481597("the_end", TheEndGeneratorSettings::new);
+        public static final ChunkGeneratorType.C_87219727<OverworldGeneratorSettings> SURFACE = m_23481597("surface", OverworldGeneratorSettings::new);
+        public static final ChunkGeneratorType.C_87219727<NetherGeneratorSettings> CAVES = m_23481597("caves", NetherGeneratorSettings::new);
+        public static final ChunkGeneratorType.C_87219727<TheEndGeneratorSettings> FLOATING_ISLANDS = m_23481597(
+            "floating_islands", TheEndGeneratorSettings::new
+        );
         public static final ChunkGeneratorType.C_87219727<DebugGeneratorSettings> DEBUG = m_23481597("debug", DebugGeneratorSettings::new);
         public static final ChunkGeneratorType.C_87219727<FlatChunkGeneratorSettings> FLAT = m_23481597("flat", FlatChunkGeneratorSettings::new);
 

@@ -32,7 +32,7 @@ public class EntityAttributes {
         NbtList nbtList = new NbtList();
 
         for (EntityAttributeInstance entityAttributeInstance : abstractEntityAttributeContainer.getAll()) {
-            nbtList.addElement(toNbt(entityAttributeInstance));
+            nbtList.add(toNbt(entityAttributeInstance));
         }
 
         return nbtList;
@@ -49,7 +49,7 @@ public class EntityAttributes {
 
             for (AttributeModifier attributeModifier : collection) {
                 if (attributeModifier.isSerialized()) {
-                    nbtList.addElement(toNbt(attributeModifier));
+                    nbtList.add(toNbt(attributeModifier));
                 }
             }
 

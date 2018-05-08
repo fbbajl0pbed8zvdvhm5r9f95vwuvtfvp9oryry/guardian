@@ -22,13 +22,17 @@ public class Long2ObjectCache<T> extends Long2ObjectOpenHashMap<T> {
 
         while (objectIterator.hasNext()) {
             Long2LongMap.Entry entry = objectIterator.next();
-            if (m - entry.getLongValue() <= this.lifespan) {
+            if (m - entry.getLongValue() <= this.lifespan || this.expires((T)super.get(entry.getLongKey()))) {
                 break;
             }
 
             super.remove(entry.getLongKey());
             objectIterator.remove();
         }
+    }
+
+    protected boolean expires(T object) {
+        return false;
     }
 
     @Override

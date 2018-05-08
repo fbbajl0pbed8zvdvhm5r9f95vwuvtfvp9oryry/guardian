@@ -3,11 +3,11 @@ package net.minecraft.block;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.state.StateDefinition;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -37,7 +37,7 @@ public class IronBarsBlock extends PaneBlock {
             .set(SOUTH, this.shouldConnectTo(blockState2, blockState2.getFaceShape(blockView, blockPos3, Direction.NORTH)))
             .set(WEST, this.shouldConnectTo(blockState3, blockState3.getFaceShape(blockView, blockPos4, Direction.EAST)))
             .set(EAST, this.shouldConnectTo(blockState4, blockState4.getFaceShape(blockView, blockPos5, Direction.WEST)))
-            .set(WATERLOGGED, fluidState.isFalling() && fluidState.getFluid() == Fluids.EMPTY);
+            .set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
     @Override
@@ -45,7 +45,7 @@ public class IronBarsBlock extends PaneBlock {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (blockState.get(WATERLOGGED)) {
-            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         }
 
         return direction.getAxis().isHorizontal()
@@ -146,8 +146,8 @@ public class IronBarsBlock extends PaneBlock {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, NORTH, EAST, WEST, SOUTH, WATERLOGGED);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(NORTH, EAST, WEST, SOUTH, WATERLOGGED);
     }
 
     @Override

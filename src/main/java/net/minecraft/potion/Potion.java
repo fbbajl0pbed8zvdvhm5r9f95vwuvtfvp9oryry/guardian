@@ -55,18 +55,18 @@ public class Potion {
         register("strong_swiftness", new Potion("swiftness", new StatusEffectInstance(StatusEffects.SPEED, 1800, 1)));
         register("slowness", new Potion(new StatusEffectInstance(StatusEffects.SLOWNESS, 1800)));
         register("long_slowness", new Potion("slowness", new StatusEffectInstance(StatusEffects.SLOWNESS, 4800)));
-        register("strong_slowness", new Potion("slowness", new StatusEffectInstance(StatusEffects.SLOWNESS, 200, 4)));
+        register("strong_slowness", new Potion("slowness", new StatusEffectInstance(StatusEffects.SLOWNESS, 400, 3)));
         register(
             "turtle_master",
-            new Potion("turtle_master", new StatusEffectInstance(StatusEffects.SLOWNESS, 1200, 3), new StatusEffectInstance(StatusEffects.RESISTANCE, 1200, 2))
+            new Potion("turtle_master", new StatusEffectInstance(StatusEffects.SLOWNESS, 400, 3), new StatusEffectInstance(StatusEffects.RESISTANCE, 400, 2))
         );
         register(
             "long_turtle_master",
-            new Potion("turtle_master", new StatusEffectInstance(StatusEffects.SLOWNESS, 3600, 3), new StatusEffectInstance(StatusEffects.RESISTANCE, 3600, 2))
+            new Potion("turtle_master", new StatusEffectInstance(StatusEffects.SLOWNESS, 800, 3), new StatusEffectInstance(StatusEffects.RESISTANCE, 800, 2))
         );
         register(
             "strong_turtle_master",
-            new Potion("turtle_master", new StatusEffectInstance(StatusEffects.SLOWNESS, 1200, 5), new StatusEffectInstance(StatusEffects.RESISTANCE, 1200, 3))
+            new Potion("turtle_master", new StatusEffectInstance(StatusEffects.SLOWNESS, 400, 5), new StatusEffectInstance(StatusEffects.RESISTANCE, 400, 3))
         );
         register("water_breathing", new Potion(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 3600)));
         register("long_water_breathing", new Potion("water_breathing", new StatusEffectInstance(StatusEffects.WATER_BREATHING, 9600)));

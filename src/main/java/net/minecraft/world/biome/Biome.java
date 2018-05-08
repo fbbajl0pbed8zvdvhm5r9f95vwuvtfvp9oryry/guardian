@@ -19,9 +19,9 @@ import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_86737639;
@@ -55,6 +55,8 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FlowerConfiguration;
 import net.minecraft.world.gen.feature.FlowerFeature;
 import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
+import net.minecraft.world.gen.feature.decorator.CarvingMaskDecorator;
+import net.minecraft.world.gen.feature.decorator.CarvingMaskDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.ChanceHeightMapDecorator;
 import net.minecraft.world.gen.feature.decorator.ChanceHeightMapDoubleDecorator;
@@ -174,6 +176,7 @@ public abstract class Biome {
     public static final FeatureDecorator<NoneDecoratorConfiguration> TOP_SOLID_HEIGHT_MAP_DECORATOR = new TopSolidHeightMapDecorator();
     public static final FeatureDecorator<RangeDecoratorConfiguration> TOP_SOLID_HEIGHT_MAP_RANGE_DECORATOR = new TopSolidHeightMapRangeDecorator();
     public static final FeatureDecorator<NoiseCountDecoratorConfiguration> TOP_SOLID_HEIGHT_MAP_NOISE_BIASED_DECORATOR = new TopSolidHeightMapNoiseBiasedDecorator();
+    public static final FeatureDecorator<CarvingMaskDecoratorConfiguration> CARVING_MASK_DECORATOR = new CarvingMaskDecorator();
     public static final FeatureDecorator<CountDecoratorConfiguration> FOREST_ROCK_DECORATOR = new ForestRockDecorator();
     public static final FeatureDecorator<CountDecoratorConfiguration> NETHER_FIRE_DECORATOR = new NetherFireDecorator();
     public static final FeatureDecorator<CountDecoratorConfiguration> MAGMA_DECORATOR = new MagmaDecorator();
@@ -422,8 +425,8 @@ public abstract class Biome {
 
         if (blockPos.getY() >= 0 && blockPos.getY() < 256 && worldView.getLight(LightType.BLOCK, blockPos) < 10) {
             BlockState blockState = worldView.getBlockState(blockPos);
-            FluidState fluidState = blockState.getFluidState();
-            if (fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling() && blockState.getBlock() instanceof LiquidBlock) {
+            FluidState fluidState = worldView.getFluidState(blockPos);
+            if (fluidState.is(FluidTags.WATER) && blockState.getBlock() instanceof LiquidBlock) {
                 if (!bl) {
                     return true;
                 }
@@ -524,9 +527,11 @@ public abstract class Biome {
         return FoliageColors.get(d, e);
     }
 
-    public void buildSurfaces(Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, int l, long m) {
+    public void buildSurfaces(
+        Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m
+    ) {
         this.surfaceBuilder.prepare(m);
-        this.surfaceBuilder.build(random, chunkAccess, this, i, j, k, d, l, m, EMPTY_SURFACE_BUILDER_CONFIG);
+        this.surfaceBuilder.build(random, chunkAccess, this, i, j, k, d, blockState, blockState2, l, m, EMPTY_SURFACE_BUILDER_CONFIG);
     }
 
     public Biome.TemperatureCategory getTemperatureCategory() {
@@ -549,20 +554,12 @@ public abstract class Biome {
         return biome2 == null ? biome : biome2;
     }
 
-    public boolean isValidSpawnBiome() {
-        return false;
-    }
-
     public final float getDepth() {
         return this.depth;
     }
 
     public final float getDownfall() {
         return this.downfall;
-    }
-
-    public final float getScale() {
-        return this.scale;
     }
 
     @Environment(EnvType.CLIENT)
@@ -572,6 +569,10 @@ public abstract class Biome {
         }
 
         return new TranslatableText(this.key);
+    }
+
+    public final float getScale() {
+        return this.scale;
     }
 
     public final float getTemperature() {
@@ -651,10 +652,10 @@ public abstract class Biome {
         register(44, "warm_ocean", new WarmOceanBiome());
         register(45, "lukewarm_ocean", new LukewarmOceanBiome());
         register(46, "cold_ocean", new ColdOceanBiome());
-        register(47, "warm_deep_ocean", new DeepWarmOceanBiome());
-        register(48, "lukewarm_deep_ocean", new DeepLukewarmOceanBiome());
-        register(49, "cold_deep_ocean", new DeepColdOceanBiome());
-        register(50, "frozen_deep_ocean", new DeepFrozenOceanBiome());
+        register(47, "deep_warm_ocean", new DeepWarmOceanBiome());
+        register(48, "deep_lukewarm_ocean", new DeepLukewarmOceanBiome());
+        register(49, "deep_cold_ocean", new DeepColdOceanBiome());
+        register(50, "deep_frozen_ocean", new DeepFrozenOceanBiome());
         register(127, "void", new VoidBiome());
         register(129, "mutated_plains", new SunflowerPlainsBiome());
         register(130, "mutated_desert", new DesertLakesBiome());

@@ -21,9 +21,9 @@ public class DungeonsDecorator extends FeatureDecorator<DungeonsDecoratorConfigu
         int i = dungeonsDecoratorConfiguration.chance;
 
         for (int j = 0; j < i; j++) {
-            int k = random.nextInt(16) + 8;
+            int k = random.nextInt(16);
             int l = random.nextInt(256);
-            int m = random.nextInt(16) + 8;
+            int m = random.nextInt(16);
             feature.place(worldAccess, chunkGenerator, random, blockPos.add(k, l, m), configuration);
         }
 

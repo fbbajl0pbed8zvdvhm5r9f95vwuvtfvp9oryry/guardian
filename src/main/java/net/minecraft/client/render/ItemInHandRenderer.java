@@ -431,7 +431,7 @@ public class ItemInHandRenderer {
         }
 
         if (!this.minecraft.player.isSpectator()) {
-            if (this.minecraft.player.isSubmergedIn(Fluids.EMPTY)) {
+            if (this.minecraft.player.isSubmergedIn(Fluids.WATER)) {
                 this.renderInWaterEffect(f);
             }
 

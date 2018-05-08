@@ -47,9 +47,10 @@ public class DeOpCommand {
 
         if (i == 0) {
             throw PLAYER_IS_NOT_OP_EXCEPTION.create();
-        } else {
-            return i;
         }
+
+        commandSourceStack.getServer().kickNotWhitelistedPlayers(commandSourceStack);
+        return i;
     }
 }
 

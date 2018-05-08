@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -12,15 +13,17 @@ import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.SpawnPlacement;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.server.ChunkHolder;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 
 public final class NaturalSpawner {
@@ -106,8 +109,7 @@ public final class NaturalSpawner {
                                             ab = spawnEntry.minGroupSize + serverWorld.random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
                                         }
 
-                                        if (serverWorld.isValidSpawnEntry(mobCategory, spawnEntry, mutable)
-                                            && isValidSpawnPos(SpawnPlacement.getEnvironment(spawnEntry.type), serverWorld, mutable)) {
+                                        if (serverWorld.isValidSpawnEntry(mobCategory, spawnEntry, mutable)) {
                                             MobEntity mobEntity;
                                             try {
                                                 mobEntity = spawnEntry.type.create(serverWorld);
@@ -116,27 +118,29 @@ public final class NaturalSpawner {
                                                 return o;
                                             }
 
-                                            mobEntity.setPositionAndAngles(f, x, g, serverWorld.random.nextFloat() * 360.0F, 0.0F);
-                                            if (mobEntity.m_36557022() && mobEntity.isUnobstructed(serverWorld)) {
-                                                entityData = mobEntity.initialize(serverWorld.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
-                                                if (mobEntity.isUnobstructed(serverWorld)) {
-                                                    u++;
-                                                    bb++;
-                                                    serverWorld.addEntity(mobEntity);
-                                                } else {
-                                                    mobEntity.remove();
+                                            if (isValidSpawnPos(SpawnPlacement.getEnvironment(spawnEntry.type), serverWorld, mutable, mobEntity)) {
+                                                mobEntity.setPositionAndAngles(f, x, g, serverWorld.random.nextFloat() * 360.0F, 0.0F);
+                                                if (mobEntity.m_36557022() && mobEntity.isUnobstructed(serverWorld)) {
+                                                    entityData = mobEntity.initialize(serverWorld.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
+                                                    if (mobEntity.isUnobstructed(serverWorld)) {
+                                                        u++;
+                                                        bb++;
+                                                        serverWorld.addEntity(mobEntity);
+                                                    } else {
+                                                        mobEntity.remove();
+                                                    }
+
+                                                    if (u >= mobEntity.getLimitPerChunk()) {
+                                                        continue label140;
+                                                    }
+
+                                                    if (mobEntity.m_47978575(bb)) {
+                                                        break;
+                                                    }
                                                 }
 
-                                                if (u >= mobEntity.getLimitPerChunk()) {
-                                                    continue label140;
-                                                }
-
-                                                if (mobEntity.m_47978575(bb)) {
-                                                    break;
-                                                }
+                                                o += u;
                                             }
-
-                                            o += u;
                                         }
                                     }
                                 }
@@ -154,43 +158,52 @@ public final class NaturalSpawner {
         WorldChunk worldChunk = world.getChunkAt(i, j);
         int k = i * 16 + world.random.nextInt(16);
         int l = j * 16 + world.random.nextInt(16);
-        int m = MathHelper.roundUp(worldChunk.getHeight(new BlockPos(k, 0, l)) + 1, 16);
+        int m = MathHelper.roundUp(worldChunk.getHeight(HeightMap.Type.LIGHT_BLOCKING, k, l) + 1, 16);
         int n = world.random.nextInt(m > 0 ? m : worldChunk.getHighestSectionOffset() + 16 - 1);
         return new BlockPos(k, n, l);
     }
 
-    public static boolean canSpawnInside(BlockState blockState) {
+    public static boolean canSpawnInside(BlockState blockState, FluidState fluidState) {
         if (blockState.blocksAmbientLight()) {
             return false;
         } else if (blockState.isSignalSource()) {
             return false;
         } else {
-            return !blockState.getFluidState().isEmpty() ? false : !blockState.is(BlockTags.RAILS);
+            return !fluidState.isEmpty() ? false : !blockState.is(BlockTags.RAILS);
         }
     }
 
-    public static boolean isValidSpawnPos(MobEntity.SpawnEnvironment spawnEnvironment, WorldView worldView, BlockPos blockPos) {
+    public static boolean isValidSpawnPos(MobEntity.SpawnEnvironment spawnEnvironment, WorldView worldView, BlockPos blockPos, @Nullable MobEntity mobEntity) {
         if (!worldView.getWorldBorder().contains(blockPos)) {
             return false;
         }
 
         BlockState blockState = worldView.getBlockState(blockPos);
+        FluidState fluidState = worldView.getFluidState(blockPos);
         switch (spawnEnvironment) {
             case IN_WATER:
-                return blockState.getFluidState().getFluid() == Fluids.EMPTY
-                    && worldView.getFluidState(blockPos.down()).getFluid() == Fluids.EMPTY
+                return fluidState.is(FluidTags.WATER)
+                    && worldView.getFluidState(blockPos.down()).is(FluidTags.WATER)
                     && !worldView.getBlockState(blockPos.up()).isSolid();
             case ON_GROUND:
             default:
                 BlockPos blockPos2 = blockPos.down();
                 BlockState blockState2 = worldView.getBlockState(blockPos2);
-                if (!blockState2.isFullBlock() && blockState2.getBlock() != Blocks.ICE) {
-                    return false;
-                } else {
-                    Block block = blockState2.getBlock();
-                    boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
-                    return bl && canSpawnInside(blockState) && canSpawnInside(worldView.getBlockState(blockPos.up()));
+                if (!blockState2.isFullBlock()) {
+                    if (mobEntity == null) {
+                        return false;
+                    }
+
+                    if (!mobEntity.m_08099621(blockState2)) {
+                        return false;
+                    }
                 }
+
+                Block block = blockState2.getBlock();
+                boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
+                return bl
+                    && canSpawnInside(blockState, fluidState)
+                    && canSpawnInside(worldView.getBlockState(blockPos.up()), worldView.getFluidState(blockPos.up()));
         }
     }
 
@@ -210,16 +223,17 @@ public final class NaturalSpawner {
                     boolean bl = false;
 
                     for (int s = 0; !bl && s < 4; s++) {
-                        BlockPos blockPos = worldAccess.getSurfaceHeight(new BlockPos(n, 0, o));
-                        if (isValidSpawnPos(MobEntity.SpawnEnvironment.ON_GROUND, worldAccess, blockPos)) {
-                            MobEntity mobEntity;
-                            try {
-                                mobEntity = spawnEntry.type.create(worldAccess.getWorld());
-                            } catch (Exception exception) {
-                                exception.printStackTrace();
-                                continue;
-                            }
+                        BlockPos blockPos = getSpawnPos(worldAccess, n, 0, o);
 
+                        MobEntity mobEntity;
+                        try {
+                            mobEntity = spawnEntry.type.create(worldAccess.getWorld());
+                        } catch (Exception exception) {
+                            exception.printStackTrace();
+                            continue;
+                        }
+
+                        if (isValidSpawnPos(MobEntity.SpawnEnvironment.ON_GROUND, worldAccess, blockPos, mobEntity)) {
                             mobEntity.setPositionAndAngles(n + 0.5F, blockPos.getY(), o + 0.5F, random.nextFloat() * 360.0F, 0.0F);
                             if (mobEntity.m_73413713(worldAccess) && mobEntity.isUnobstructed(worldAccess)) {
                                 entityData = mobEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
@@ -240,6 +254,16 @@ public final class NaturalSpawner {
                 }
             }
         }
+    }
+
+    private static BlockPos getSpawnPos(WorldAccess worldAccess, int i, int j, int k) {
+        BlockPos blockPos = worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(i, 0, k));
+        BlockPos blockPos2 = blockPos.down();
+        if (worldAccess.getBlockState(blockPos2).canWalkThrough(worldAccess, blockPos2)) {
+            blockPos = blockPos2;
+        }
+
+        return blockPos;
     }
 }
 

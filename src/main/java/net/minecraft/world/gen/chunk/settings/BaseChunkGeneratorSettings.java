@@ -73,10 +73,12 @@ public class BaseChunkGeneratorSettings implements ChunkGeneratorSettings {
         return this.woodlandMansionSpacing;
     }
 
+    @Override
     public BlockState getDefaultBlock() {
         return this.defaultBlock;
     }
 
+    @Override
     public BlockState getDefaultFluid() {
         return this.defaultFluid;
     }

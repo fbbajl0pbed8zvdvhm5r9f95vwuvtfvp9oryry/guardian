@@ -44,7 +44,7 @@ public class DebugChunkGenerator extends AbstractChunkGenerator<DebugGeneratorSe
         int j = chunkPos.z;
         Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
         chunkAccess.setBiomes(biomes);
-        chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
+        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
         chunkAccess.setStatus(ChunkStatus.BASE);
     }
 

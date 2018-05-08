@@ -20,7 +20,6 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
-import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
@@ -44,7 +43,6 @@ import net.minecraft.server.world.ServerBossEvent;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BossEvent;
@@ -86,7 +84,6 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     protected void initGoals() {
         this.goalSelector.addGoal(0, new WitherEntity.DescendAtHalfHealthGoal());
-        this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 40, 20.0F));
         this.goalSelector.addGoal(5, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
@@ -102,10 +99,6 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         this.syncedData.register(TRACKED_ENTITY_ID_2, 0);
         this.syncedData.register(TRACKED_ENTITY_ID_3, 0);
         this.syncedData.register(INVUL_TIMER, 0);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "wither");
     }
 
     @Override

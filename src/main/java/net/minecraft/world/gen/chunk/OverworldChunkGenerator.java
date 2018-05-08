@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.chunk;
 
 import java.util.List;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.math.BlockPos;
@@ -30,7 +29,6 @@ import org.apache.logging.log4j.Logger;
 
 public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGeneratorSettings> {
     private static final Logger LOGGER = LogManager.getLogger();
-    protected static final BlockState STONE = Blocks.STONE.defaultState();
     private final PerlinNoise minLimitPerlinNoise;
     private final PerlinNoise maxLimitPerlinNoise;
     private final PerlinNoise perlinNoise1;
@@ -78,10 +76,10 @@ public class OverworldChunkGenerator extends AbstractChunkGenerator<OverworldGen
         Biome[] biomes = this.biomeSource.getBiomes(i * 16, j * 16, 16, 16);
         chunkAccess.setBiomes(biomes);
         this.buildTerrain(i, j, chunkAccess);
-        chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
+        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
         this.buildSurfaces(chunkAccess, biomes, worldGenRandom, this.world.getSeaLevel());
         this.placeBedrock(chunkAccess, worldGenRandom);
-        chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
+        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
         chunkAccess.setStatus(ChunkStatus.BASE);
     }
 

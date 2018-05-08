@@ -155,7 +155,7 @@ public class NetherChunkGenerator extends AbstractChunkGenerator<NetherGenerator
         this.buildTerrain(i, j, chunkAccess);
         this.buildSurfaces(chunkAccess, biomes, worldGenRandom, this.world.getSeaLevel());
         this.placeBedrock(chunkAccess, worldGenRandom);
-        chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
+        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
         chunkAccess.setStatus(ChunkStatus.BASE);
     }
 

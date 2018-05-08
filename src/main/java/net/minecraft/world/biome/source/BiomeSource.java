@@ -2,11 +2,13 @@ package net.minecraft.world.biome.source;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
@@ -18,6 +20,7 @@ public abstract class BiomeSource implements Tickable {
         Biomes.FOREST, Biomes.PLAINS, Biomes.TAIGA, Biomes.TAIGA_HILLS, Biomes.FOREST_HILLS, Biomes.JUNGLE, Biomes.JUNGLE_HILLS
     );
     protected final Map<StructureFeature<?>, Boolean> allowedStructures = Maps.newHashMap();
+    protected final Set<BlockState> surfaceBlocks = Sets.newHashSet();
 
     protected BiomeSource() {
     }
@@ -51,5 +54,7 @@ public abstract class BiomeSource implements Tickable {
     }
 
     public abstract boolean canGenerateStructure(StructureFeature<?> structureFeature);
+
+    public abstract Set<BlockState> getSurfaceBlocks();
 }
 

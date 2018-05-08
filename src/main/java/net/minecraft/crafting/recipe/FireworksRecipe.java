@@ -66,7 +66,7 @@ public class FireworksRecipe extends CustomRecipe {
                 } else if (FIREWORKS_CHARGE.test(itemStack2)) {
                     NbtCompound nbtCompound2 = itemStack2.getNbt("Explosion");
                     if (nbtCompound2 != null) {
-                        nbtList.addElement(nbtCompound2);
+                        nbtList.add(nbtCompound2);
                     }
                 }
             }

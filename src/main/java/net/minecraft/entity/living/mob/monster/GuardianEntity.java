@@ -24,15 +24,13 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -90,10 +88,6 @@ public class GuardianEntity extends MonsterEntity {
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.5);
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(16.0);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(30.0);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "guardian");
     }
 
     @Override
@@ -202,7 +196,7 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
-        return worldView.getFluidState(blockPos).getFluid() == Fluids.EMPTY
+        return worldView.getFluidState(blockPos).is(FluidTags.WATER)
             ? 10.0F + worldView.getBrightness(blockPos) - 0.5F
             : super.getPathfindingFavor(blockPos, worldView);
     }

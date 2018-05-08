@@ -2,10 +2,16 @@ package net.minecraft.block.entity;
 
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_50967849;
+import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.registry.IdRegistry;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class BlockEntityType<T extends BlockEntity> {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final IdRegistry<Identifier, BlockEntityType<?>> REGISTRY = new IdRegistry<>();
     public static final BlockEntityType<FurnaceBlockEntity> FURNACE = register("furnace", BlockEntityType.Builder.of(FurnaceBlockEntity::new));
     public static final BlockEntityType<ChestBlockEntity> CHEST = register("chest", BlockEntityType.Builder.of(ChestBlockEntity::new));
@@ -45,6 +51,7 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<BedBlockEntity> BED = register("bed", BlockEntityType.Builder.of(BedBlockEntity::new));
     public static final BlockEntityType<ConduitBlockEntity> CONDUIT = register("conduit", BlockEntityType.Builder.of(ConduitBlockEntity::new));
     private final Supplier<? extends T> factory;
+    private final C_50967849<?> type;
 
     @Nullable
     public static Identifier getKey(BlockEntityType<?> blockEntityType) {
@@ -52,13 +59,26 @@ public class BlockEntityType<T extends BlockEntity> {
     }
 
     public static <T extends BlockEntity> BlockEntityType<T> register(String string, BlockEntityType.Builder<T> builder) {
-        BlockEntityType<T> blockEntityType = builder.build();
+        C_50967849<?> c_50967849 = null;
+
+        try {
+            c_50967849 = DataFixes.m_90405696(14840).m_74803327(string);
+        } catch (IllegalStateException illegalStateException) {
+            if (SharedConstants.isDevelopment) {
+                throw illegalStateException;
+            }
+
+            LOGGER.warn("No data fixer registered for block entity {}", string);
+        }
+
+        BlockEntityType<T> blockEntityType = builder.build(c_50967849);
         REGISTRY.put(new Identifier(string), blockEntityType);
         return blockEntityType;
     }
 
-    public BlockEntityType(Supplier<? extends T> supplier) {
+    public BlockEntityType(Supplier<? extends T> supplier, C_50967849<?> c_50967849) {
         this.factory = supplier;
+        this.type = c_50967849;
     }
 
     @Nullable
@@ -83,8 +103,8 @@ public class BlockEntityType<T extends BlockEntity> {
             return new BlockEntityType.Builder<>(supplier);
         }
 
-        public BlockEntityType<T> build() {
-            return new BlockEntityType<>(this.factory);
+        public BlockEntityType<T> build(C_50967849<?> c_50967849) {
+            return new BlockEntityType<>(this.factory, c_50967849);
         }
     }
 }

@@ -687,8 +687,8 @@ public class Blocks {
         GRASS = getOrThrow("grass");
         FERN = getOrThrow("fern");
         DEADBUSH = getOrThrow("dead_bush");
-        SEA_GRASS = getOrThrow("sea_grass");
-        TALL_SEAGRASS = getOrThrow("tall_sea_grass");
+        SEA_GRASS = getOrThrow("seagrass");
+        TALL_SEAGRASS = getOrThrow("tall_seagrass");
         PISTON = getOrThrow("piston");
         PISTON_HEAD = getOrThrow("piston_head");
         WHITE_WOOL = getOrThrow("white_wool");

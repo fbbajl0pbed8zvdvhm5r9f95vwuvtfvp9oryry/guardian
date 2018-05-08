@@ -32,6 +32,7 @@ public class CloudParticle extends Particle {
         this.baseScale = this.size;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.3));
         this.lifetime = (int)(this.lifetime * 2.5F);
+        this.lifetime = Math.max(this.lifetime, 1);
     }
 
     @Override

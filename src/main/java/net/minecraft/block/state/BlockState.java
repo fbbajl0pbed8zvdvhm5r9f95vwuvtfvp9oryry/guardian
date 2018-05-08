@@ -1,7 +1,5 @@
 package net.minecraft.block.state;
 
-import com.google.common.collect.ImmutableMap;
-import java.util.Collection;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,12 +11,12 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.state.State;
 import net.minecraft.tag.Tag;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -30,19 +28,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public interface BlockState {
-    Collection<Property<?>> properties();
-
-    <T extends Comparable<T>> boolean has(Property<T> property);
-
-    <T extends Comparable<T>> T get(Property<T> property);
-
-    <T extends Comparable<T>, V extends T> BlockState set(Property<T> property, V comparable);
-
-    <T extends Comparable<T>> BlockState next(Property<T> property);
-
-    ImmutableMap<Property<?>, Comparable<?>> values();
-
+public interface BlockState extends State<BlockState> {
     Block getBlock();
 
     default Material getMaterial() {

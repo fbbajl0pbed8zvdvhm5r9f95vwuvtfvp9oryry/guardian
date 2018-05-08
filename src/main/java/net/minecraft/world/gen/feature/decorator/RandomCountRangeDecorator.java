@@ -21,10 +21,10 @@ public class RandomCountRangeDecorator extends FeatureDecorator<CountRangeDecora
         int i = random.nextInt(Math.max(countRangeDecoratorConfiguration.count, 1));
 
         for (int j = 0; j < i; j++) {
-            int k = random.nextInt(16) + 8;
+            int k = random.nextInt(16);
             int l = random.nextInt(countRangeDecoratorConfiguration.max - countRangeDecoratorConfiguration.topOffset)
                 + countRangeDecoratorConfiguration.bottomOffset;
-            int m = random.nextInt(16) + 8;
+            int m = random.nextInt(16);
             feature.place(worldAccess, chunkGenerator, random, blockPos.add(k, l, m), configuration);
         }
 

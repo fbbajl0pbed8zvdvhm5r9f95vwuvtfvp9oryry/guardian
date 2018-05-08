@@ -15,8 +15,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -402,10 +402,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         if (!(block instanceof FenceBlock) && !(block instanceof WallBlock) && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
-            FluidState fluidState = blockState.getFluidState();
-            if (fluidState.getFluid() == Fluids.EMPTY) {
+            FluidState fluidState = blockView.getFluidState(blockPos);
+            if (fluidState.is(FluidTags.WATER)) {
                 return PathBlockingType.WATER;
-            } else if (fluidState.getFluid() == Fluids.WATER) {
+            } else if (fluidState.is(FluidTags.LAVA)) {
                 return PathBlockingType.LAVA;
             } else {
                 return blockState.canWalkThrough(blockView, blockPos) ? PathBlockingType.OPEN : PathBlockingType.BLOCKED;

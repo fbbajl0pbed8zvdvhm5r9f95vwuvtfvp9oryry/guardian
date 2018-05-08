@@ -306,7 +306,7 @@ public class SoundEngine {
                         }
                     } else {
                         float f = soundInstance.getVolume();
-                        float g = 16.0F;
+                        float g = sound.getAttenuationDistance();
                         if (f > 1.0F) {
                             g *= f;
                         }

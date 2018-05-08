@@ -29,6 +29,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
@@ -1499,7 +1500,7 @@ public class VillagePieces {
                 for (int j = this.bounds.minZ; j <= this.bounds.maxZ; j++) {
                     mutable.set(i, 64, j);
                     if (structureBox.contains(mutable)) {
-                        mutable.set(worldAccess.getSurfaceHeight(mutable)).move(Direction.DOWN);
+                        mutable.set(worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, mutable)).move(Direction.DOWN);
                         if (mutable.getY() < worldAccess.getSeaLevel()) {
                             mutable.setY(worldAccess.getSeaLevel() - 1);
                         }
@@ -1831,7 +1832,10 @@ public class VillagePieces {
                 for (int l = this.bounds.minX; l <= this.bounds.maxX; l++) {
                     mutable.set(l, 64, k);
                     if (structureBox.contains(mutable)) {
-                        i += Math.max(worldAccess.getSurfaceHeight(mutable).getY(), worldAccess.getChunkSource().getGenerator().getSpawnHeight() - 1);
+                        i += Math.max(
+                            worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, mutable).getY(),
+                            worldAccess.getChunkSource().getGenerator().getSpawnHeight() - 1
+                        );
                         j++;
                     }
                 }

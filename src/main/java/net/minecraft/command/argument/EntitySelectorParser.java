@@ -424,10 +424,10 @@ public class EntitySelectorParser {
     private CompletableFuture<Suggestions> suggestSelectorOrName(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
         consumer.accept(suggestionsBuilder);
         suggestionsBuilder.suggest("@p", new TranslatableText("argument.entity.selector.nearestPlayer"));
-        suggestionsBuilder.suggest("@a", new TranslatableText("argument.entity.selector.randomPlayer"));
-        suggestionsBuilder.suggest("@r", new TranslatableText("argument.entity.selector.allPlayers"));
-        suggestionsBuilder.suggest("@s", new TranslatableText("argument.entity.selector.allEntities"));
-        suggestionsBuilder.suggest("@e", new TranslatableText("argument.entity.selector.self"));
+        suggestionsBuilder.suggest("@a", new TranslatableText("argument.entity.selector.allPlayers"));
+        suggestionsBuilder.suggest("@r", new TranslatableText("argument.entity.selector.randomPlayer"));
+        suggestionsBuilder.suggest("@s", new TranslatableText("argument.entity.selector.self"));
+        suggestionsBuilder.suggest("@e", new TranslatableText("argument.entity.selector.allEntities"));
         return suggestionsBuilder.buildFuture();
     }
 
@@ -440,10 +440,10 @@ public class EntitySelectorParser {
     private CompletableFuture<Suggestions> suggestSelector(SuggestionsBuilder suggestionsBuilder, Consumer<SuggestionsBuilder> consumer) {
         SuggestionsBuilder suggestionsBuilder2 = suggestionsBuilder.createOffset(suggestionsBuilder.getStart() - 1);
         suggestionsBuilder2.suggest("@p", new TranslatableText("argument.entity.selector.nearestPlayer"));
-        suggestionsBuilder2.suggest("@a", new TranslatableText("argument.entity.selector.randomPlayer"));
-        suggestionsBuilder2.suggest("@r", new TranslatableText("argument.entity.selector.allPlayers"));
-        suggestionsBuilder2.suggest("@s", new TranslatableText("argument.entity.selector.allEntities"));
-        suggestionsBuilder2.suggest("@e", new TranslatableText("argument.entity.selector.self"));
+        suggestionsBuilder2.suggest("@a", new TranslatableText("argument.entity.selector.allPlayers"));
+        suggestionsBuilder2.suggest("@r", new TranslatableText("argument.entity.selector.randomPlayer"));
+        suggestionsBuilder2.suggest("@s", new TranslatableText("argument.entity.selector.self"));
+        suggestionsBuilder2.suggest("@e", new TranslatableText("argument.entity.selector.allEntities"));
         suggestionsBuilder.add(suggestionsBuilder2);
         return suggestionsBuilder.buildFuture();
     }

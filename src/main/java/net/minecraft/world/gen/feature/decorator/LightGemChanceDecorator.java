@@ -19,9 +19,9 @@ public class LightGemChanceDecorator extends FeatureDecorator<CountDecoratorConf
         C configuration
     ) {
         for (int i = 0; i < random.nextInt(random.nextInt(countDecoratorConfiguration.count) + 1); i++) {
-            int j = random.nextInt(16) + 8;
+            int j = random.nextInt(16);
             int k = random.nextInt(120) + 4;
-            int l = random.nextInt(16) + 8;
+            int l = random.nextInt(16);
             feature.place(worldAccess, chunkGenerator, random, blockPos.add(j, k, l), configuration);
         }
 

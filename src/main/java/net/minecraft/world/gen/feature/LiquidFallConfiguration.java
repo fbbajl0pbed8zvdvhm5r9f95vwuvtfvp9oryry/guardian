@@ -1,13 +1,13 @@
 package net.minecraft.world.gen.feature;
 
-import net.minecraft.block.Block;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.world.gen.Configuration;
 
 public class LiquidFallConfiguration implements Configuration {
-    public final Block liquid;
+    public final Fluid liquid;
 
-    public LiquidFallConfiguration(Block block) {
-        this.liquid = block;
+    public LiquidFallConfiguration(Fluid fluid) {
+        this.liquid = fluid;
     }
 }
 

@@ -16,15 +16,12 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.tag.BlockTags;
-import net.minecraft.unmapped.C_70811337;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -118,12 +115,12 @@ public class FallingBlockEntity extends Entity {
             if (!this.world.isClient) {
                 BlockPos blockPos2 = new BlockPos(this);
                 boolean bl = this.state.getBlock() instanceof ConcretePowderBlock;
-                boolean bl2 = bl && this.world.getFluidState(blockPos2).getFluid() == Fluids.EMPTY;
+                boolean bl2 = bl && this.world.getFluidState(blockPos2).is(FluidTags.WATER);
                 double d = this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ;
                 if (bl && d > 1.0) {
                     HitResult hitResult = this.world
                         .rayTrace(new Vec3d(this.lastX, this.lastY, this.lastZ), new Vec3d(this.x, this.y, this.z), RayTraceFluidContext.SOURCE_ONLY);
-                    if (hitResult != null && this.world.getFluidState(hitResult.getPos()).getFluid() == Fluids.EMPTY) {
+                    if (hitResult != null && this.world.getFluidState(hitResult.getPos()).is(FluidTags.WATER)) {
                         blockPos2 = hitResult.getPos();
                         bl2 = true;
                     }
@@ -214,10 +211,6 @@ public class FallingBlockEntity extends Entity {
         }
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new C_70811337("falling_block", "BlockState"));
-    }
-
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
         nbtCompound.put("BlockState", NbtUtils.writeBlockState(this.state));
@@ -256,25 +249,25 @@ public class FallingBlockEntity extends Entity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public World getWorld() {
-        return this.world;
-    }
-
     public void setHurtingEntities(boolean bl) {
         this.hurtingEntities = bl;
     }
 
-    @Override
-    public void populateCrashReport(CrashReportCategory crashReportCategory) {
-        super.populateCrashReport(crashReportCategory);
-        crashReportCategory.add("Immitating BlockState", this.state.toString());
+    @Environment(EnvType.CLIENT)
+    public World getWorld() {
+        return this.world;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderOnFire() {
         return false;
+    }
+
+    @Override
+    public void populateCrashReport(CrashReportCategory crashReportCategory) {
+        super.populateCrashReport(crashReportCategory);
+        crashReportCategory.add("Immitating BlockState", this.state.toString());
     }
 
     public BlockState getBlock() {

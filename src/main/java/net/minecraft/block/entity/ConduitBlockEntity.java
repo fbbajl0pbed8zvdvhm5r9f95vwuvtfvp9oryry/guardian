@@ -20,6 +20,9 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -30,11 +33,11 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
     private static final Block[] VALID_EFFECT_BLOCKS = new Block[]{Blocks.PRISMARINE, Blocks.PRISMARINE_BRICKS, Blocks.SEA_LANTERN};
     public int age;
     private float rotation;
-    private int f_38489909;
     private boolean active;
     private final List<BlockPos> effectBlocks = new ArrayList<>();
     private LivingEntity target;
     private UUID targetUuid;
+    private long nextSoundTime;
 
     public ConduitBlockEntity() {
         this(BlockEntityType.CONDUIT);
@@ -78,20 +81,28 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
     @Override
     public void tick() {
         this.age++;
-        this.f_38489909--;
-        if (this.f_38489909 <= 0) {
-            this.f_38489909 = 40;
-            this.active = this.updateShape();
-            if (!this.world.isClient && this.active) {
+        long l = this.world.getTime();
+        if (l % 40L == 0L) {
+            this.setActive(this.updateShape());
+            if (!this.world.isClient && this.isActive()) {
                 this.applyEffects();
                 this.updateTarget();
             }
         }
 
+        if (l % 80L == 0L && this.isActive()) {
+            this.playSound(SoundEvents.BLOCK_CONDUIT_AMBIENT);
+        }
+
+        if (l > this.nextSoundTime && this.isActive()) {
+            this.nextSoundTime = l + 60L + this.world.getRandom().nextInt(40);
+            this.playSound(SoundEvents.BLOCK_CONDUIT_AMBIENT_SHORT);
+        }
+
         if (this.world.isClient) {
             this.updateClientTarget();
             this.animationTick();
-            if (this.active) {
+            if (this.isActive()) {
                 this.rotation++;
             }
         }
@@ -174,6 +185,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         }
 
         if (this.target != null) {
+            this.world.playSound(null, this.target.x, this.target.y, this.target.z, SoundEvents.BLOCK_CONDUIT_ATTACK_TARGET, SoundCategory.BLOCKS, 1.0F, 1.0F);
             this.target.takeDamage(DamageSource.MAGIC, 4.0F);
         }
 
@@ -235,14 +247,25 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isActive() {
         return this.active;
+    }
+
+    private void setActive(boolean bl) {
+        if (bl != this.active) {
+            this.playSound(bl ? SoundEvents.BLOCK_CONDUIT_ACTIVATE : SoundEvents.BLOCK_CONDUIT_DEACTIVATE);
+        }
+
+        this.active = bl;
     }
 
     @Environment(EnvType.CLIENT)
     public float getRotation(float f) {
         return (this.rotation + f) * -0.0375F;
+    }
+
+    public void playSound(SoundEvent soundEvent) {
+        this.world.playSound(null, this.pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 }
 

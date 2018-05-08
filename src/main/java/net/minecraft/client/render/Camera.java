@@ -62,7 +62,7 @@ public class Camera {
         Vec3d vec3d = getPos(entity, f);
         BlockPos blockPos = new BlockPos(vec3d);
         BlockState blockState = blockView.getBlockState(blockPos);
-        FluidState fluidState = blockState.getFluidState();
+        FluidState fluidState = blockView.getFluidState(blockPos);
         if (!fluidState.isEmpty()) {
             float g = blockPos.getY() + fluidState.getHeight() + 0.11111111F;
             if (vec3d.y >= g) {
@@ -71,6 +71,20 @@ public class Camera {
         }
 
         return blockState;
+    }
+
+    public static FluidState getFluidInside(BlockView blockView, Entity entity, float f) {
+        Vec3d vec3d = getPos(entity, f);
+        BlockPos blockPos = new BlockPos(vec3d);
+        FluidState fluidState = blockView.getFluidState(blockPos);
+        if (!fluidState.isEmpty()) {
+            float g = blockPos.getY() + fluidState.getHeight() + 0.11111111F;
+            if (vec3d.y >= g) {
+                fluidState = blockView.getFluidState(blockPos.up());
+            }
+        }
+
+        return fluidState;
     }
 
     public static float dx() {

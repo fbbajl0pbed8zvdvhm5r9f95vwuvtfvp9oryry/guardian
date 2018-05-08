@@ -21,13 +21,13 @@ public class TopSolidHeightMapNoiseBiasedDecorator extends FeatureDecorator<Nois
         C configuration
     ) {
         double d = Biome.FOLIAGE_NOISE
-            .getValue((blockPos.getX() + 8) / noiseCountDecoratorConfiguration.noise, (blockPos.getZ() + 8) / noiseCountDecoratorConfiguration.noise);
+            .getValue(blockPos.getX() / noiseCountDecoratorConfiguration.noise, blockPos.getZ() / noiseCountDecoratorConfiguration.noise);
         int i = (int)Math.ceil(d * noiseCountDecoratorConfiguration.ratio);
 
         for (int j = 0; j < i; j++) {
-            int k = random.nextInt(16) + 8;
-            int l = random.nextInt(16) + 8;
-            int m = worldAccess.getHeight(HeightMap.Type.SOLID, blockPos.getX() + k, blockPos.getZ() + l) + 1;
+            int k = random.nextInt(16);
+            int l = random.nextInt(16);
+            int m = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, blockPos.getX() + k, blockPos.getZ() + l);
             feature.place(worldAccess, chunkGenerator, random, new BlockPos(blockPos.getX() + k, m, blockPos.getZ() + l), configuration);
         }
 

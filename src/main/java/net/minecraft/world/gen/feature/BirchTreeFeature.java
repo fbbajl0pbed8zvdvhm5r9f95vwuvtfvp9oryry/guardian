@@ -4,8 +4,8 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -78,7 +78,7 @@ public class BirchTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
                             if (Math.abs(r) != p || Math.abs(t) != p || random.nextInt(2) != 0 && o != 0) {
                                 BlockPos blockPos2 = new BlockPos(q, n, s);
                                 BlockState blockState = worldAccess.getBlockState(blockPos2);
-                                if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
+                                if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
                                     this.setBlockState(worldAccess, blockPos2, LEAVES);
                                 }
                             }
@@ -88,7 +88,7 @@ public class BirchTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
 
                 for (int u = 0; u < i; u++) {
                     BlockState blockState2 = worldAccess.getBlockState(blockPos.up(u));
-                    if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES) {
+                    if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES)) {
                         this.setBlockState(worldAccess, blockPos.up(u), LOG);
                     }
                 }

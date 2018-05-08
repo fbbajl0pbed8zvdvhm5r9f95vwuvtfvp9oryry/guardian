@@ -4,22 +4,29 @@ import com.google.common.collect.Iterables;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.tree.CommandNode;
+import java.util.Map;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.LiteralText;
 
 public class HelpCommand {
+    private static final SimpleCommandExceptionType NO_SUCH_COMMAND_EXCEPTION = new SimpleCommandExceptionType(
+        "commands.help.failed", "Unknown command or insufficient permissions"
+    );
+
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             CommandManager.literal("help")
                 .executes(commandContext -> {
-                    String[] strings = commandDispatcher.getAllUsage(commandDispatcher.getRoot(), commandContext.getSource(), false);
+                    Map<CommandNode<CommandSourceStack>, String> map = commandDispatcher.getSmartUsage(commandDispatcher.getRoot(), commandContext.getSource());
 
-                    for (String string : strings) {
-                        commandContext.getSource().sendSuccess(new LiteralText(string), false);
+                    for (String string : map.values()) {
+                        commandContext.getSource().sendSuccess(new LiteralText("/" + string), false);
                     }
 
-                    return strings.length;
+                    return map.size();
                 })
                 .then(
                     CommandManager.argument("command", StringArgumentType.greedyString())
@@ -28,15 +35,19 @@ public class HelpCommand {
                                 ParseResults<CommandSourceStack> parseResults = commandDispatcher.parse(
                                     StringArgumentType.getString(commandContext, "command"), commandContext.getSource()
                                 );
-                                String[] strings = commandDispatcher.getAllUsage(
-                                    Iterables.getLast(parseResults.getContext().getNodes().keySet()), commandContext.getSource(), false
-                                );
-
-                                for (String string : strings) {
-                                    commandContext.getSource().sendSuccess(new LiteralText(string), false);
+                                if (parseResults.getContext().getNodes().isEmpty()) {
+                                    throw NO_SUCH_COMMAND_EXCEPTION.create();
                                 }
 
-                                return strings.length;
+                                Map<CommandNode<CommandSourceStack>, String> map = commandDispatcher.getSmartUsage(
+                                    Iterables.getLast(parseResults.getContext().getNodes().keySet()), commandContext.getSource()
+                                );
+
+                                for (String string : map.values()) {
+                                    commandContext.getSource().sendSuccess(new LiteralText("/" + parseResults.getReader().getString() + " " + string), false);
+                                }
+
+                                return map.size();
                             }
                         )
                 )

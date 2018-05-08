@@ -6,7 +6,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
-import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingWanderAroundGoal;
 import net.minecraft.entity.ai.goal.ZombieAttackGoal;
 import net.minecraft.entity.damage.DamageSource;
@@ -14,7 +13,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -23,7 +21,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
@@ -55,7 +52,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     protected void initMoveGoals() {
-        this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ZombieAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(7, new WaterAvoidingWanderAroundGoal(this, 1.0));
         this.targetSelector.addGoal(1, new ZombiePigmanEntity.RevengeGoal(this));
@@ -112,10 +108,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
     @Override
     public boolean isUnobstructed(WorldView worldView) {
         return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && !worldView.containsFluid(this.getShape());
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "zombie_pigman");
     }
 
     @Override
@@ -210,11 +202,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
     @Override
     public boolean isAngryAt(PlayerEntity playerEntity) {
         return this.isAngry();
-    }
-
-    @Override
-    public boolean canBreatheUnderwater() {
-        return false;
     }
 
     static class RevengeGoal extends net.minecraft.entity.ai.goal.RevengeGoal {

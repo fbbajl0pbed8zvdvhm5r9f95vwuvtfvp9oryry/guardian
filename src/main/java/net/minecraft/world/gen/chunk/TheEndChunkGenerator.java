@@ -121,7 +121,7 @@ public class TheEndChunkGenerator extends AbstractChunkGenerator<TheEndGenerator
         chunkAccess.setBiomes(biomes);
         this.buildTerrain(i, j, chunkAccess);
         this.buildSurfaces(chunkAccess, biomes, worldGenRandom, 0);
-        chunkAccess.addHeightMaps(HeightMap.Type.LIQUID, HeightMap.Type.SOLID);
+        chunkAccess.addHeightMaps(HeightMap.Type.WORLD_SURFACE_WORLDGEN, HeightMap.Type.OCEAN_FLOOR_WORLDGEN);
         chunkAccess.setStatus(ChunkStatus.BASE);
     }
 

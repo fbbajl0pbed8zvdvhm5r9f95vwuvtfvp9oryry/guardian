@@ -95,7 +95,7 @@ public class HashMapPalette<T> implements Palette<T> {
 
     public void write(NbtList nbtList) {
         for (int i = 0; i < this.getSize(); i++) {
-            nbtList.addElement(this.writer.apply(this.values.get(i)));
+            nbtList.add(this.writer.apply(this.values.get(i)));
         }
     }
 }

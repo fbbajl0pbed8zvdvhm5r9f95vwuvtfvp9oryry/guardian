@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.settings.FixedBiomeSourceSettings;
@@ -44,6 +45,15 @@ public class FixedBiomeSource extends BiomeSource {
     @Override
     public boolean canGenerateStructure(StructureFeature<?> structureFeature) {
         return this.allowedStructures.computeIfAbsent(structureFeature, this.biome::hasStructure);
+    }
+
+    @Override
+    public Set<BlockState> getSurfaceBlocks() {
+        if (this.surfaceBlocks.isEmpty()) {
+            this.surfaceBlocks.add(this.biome.getSurfaceBuilderConfig().getTopMaterial());
+        }
+
+        return this.surfaceBlocks;
     }
 
     @Override

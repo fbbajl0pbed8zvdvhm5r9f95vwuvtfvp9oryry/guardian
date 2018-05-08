@@ -77,14 +77,14 @@ public class ServerRecipeBook extends RecipeBook {
         NbtList nbtList = new NbtList();
 
         for (Recipe recipe : this.recipes) {
-            nbtList.addElement(new NbtString(recipe.getId().toString()));
+            nbtList.add(new NbtString(recipe.getId().toString()));
         }
 
         nbtCompound.put("recipes", nbtList);
         NbtList nbtList2 = new NbtList();
 
         for (Recipe recipe2 : this.highlight) {
-            nbtList2.addElement(new NbtString(recipe2.getId().toString()));
+            nbtList2.add(new NbtString(recipe2.getId().toString()));
         }
 
         nbtCompound.put("toBeDisplayed", nbtList2);

@@ -40,6 +40,10 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_BAT_HURT;
     public static final SoundEvent ENTITY_BAT_LOOP;
     public static final SoundEvent ENTITY_BAT_TAKEOFF;
+    public static final SoundEvent BLOCK_BEACON_ACTIVATE;
+    public static final SoundEvent BLOCK_BEACON_AMBIENT;
+    public static final SoundEvent BLOCK_BEACON_DEACTIVATE;
+    public static final SoundEvent BLOCK_BEACON_POWER_SELECT;
     public static final SoundEvent ENTITY_BLAZE_AMBIENT;
     public static final SoundEvent ENTITY_BLAZE_BURN;
     public static final SoundEvent ENTITY_BLAZE_DEATH;
@@ -90,6 +94,11 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_COD_FLOP;
     public static final SoundEvent ENTITY_COD_HURT;
     public static final SoundEvent BLOCK_COMPARATOR_CLICK;
+    public static final SoundEvent BLOCK_CONDUIT_ACTIVATE;
+    public static final SoundEvent BLOCK_CONDUIT_AMBIENT;
+    public static final SoundEvent BLOCK_CONDUIT_AMBIENT_SHORT;
+    public static final SoundEvent BLOCK_CONDUIT_ATTACK_TARGET;
+    public static final SoundEvent BLOCK_CONDUIT_DEACTIVATE;
     public static final SoundEvent ENTITY_COW_AMBIENT;
     public static final SoundEvent ENTITY_COW_DEATH;
     public static final SoundEvent ENTITY_COW_HURT;
@@ -341,6 +350,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_PARROT_HURT;
     public static final SoundEvent ENTITY_PARROT_IMITATE_BLAZE;
     public static final SoundEvent ENTITY_PARROT_IMITATE_CREEPER;
+    public static final SoundEvent ENTITY_ENTITY_PARROT_IMITATE_DROWNED;
     public static final SoundEvent ENTITY_PARROT_IMITATE_ELDER_GUARDIAN;
     public static final SoundEvent ENTITY_PARROT_IMITATE_ENDERDRAGON;
     public static final SoundEvent ENTITY_PARROT_IMITATE_ENDERMAN;
@@ -350,6 +360,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_PARROT_IMITATE_HUSK;
     public static final SoundEvent ENTITY_PARROT_IMITATE_ILLUSION_ILLAGER;
     public static final SoundEvent ENTITY_PARROT_IMITATE_MAGMACUBE;
+    public static final SoundEvent ENTITY_PARROT_IMITATE_PHANTOM;
     public static final SoundEvent ENTITY_PARROT_IMITATE_POLAR_BEAR;
     public static final SoundEvent ENTITY_PARROT_IMITATE_SHULKER;
     public static final SoundEvent ENTITY_PARROT_IMITATE_SILVERFISH;
@@ -370,6 +381,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_PHANTOM_AMBIENT;
     public static final SoundEvent ENTITY_PHANTOM_BITE;
     public static final SoundEvent ENTITY_PHANTOM_DEATH;
+    public static final SoundEvent ENTITY_PHANTOM_FLAP;
     public static final SoundEvent ENTITY_PHANTOM_HURT;
     public static final SoundEvent ENTITY_PHANTOM_SWOOP;
     public static final SoundEvent ENTITY_PIG_AMBIENT;
@@ -470,6 +482,11 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_SKELETON_HORSE_AMBIENT;
     public static final SoundEvent ENTITY_SKELETON_HORSE_DEATH;
     public static final SoundEvent ENTITY_SKELETON_HORSE_HURT;
+    public static final SoundEvent ENTITY_SKELETON_HORSE_SWIM;
+    public static final SoundEvent ENTITY_SKELETON_HORSE_AMBIENT_WATER;
+    public static final SoundEvent ENTITY_SKELETON_HORSE_GALLOP_WATER;
+    public static final SoundEvent ENTITY_SKELETON_HORSE_JUMP_WATER;
+    public static final SoundEvent ENTITY_SKELETON_HORSE_STEP_WATER;
     public static final SoundEvent ENTITY_SKELETON_HURT;
     public static final SoundEvent ENTITY_SKELETON_SHOOT;
     public static final SoundEvent ENTITY_SKELETON_STEP;
@@ -688,6 +705,10 @@ public class SoundEvents {
         ENTITY_BAT_HURT = getOrThrow("entity.bat.hurt");
         ENTITY_BAT_LOOP = getOrThrow("entity.bat.loop");
         ENTITY_BAT_TAKEOFF = getOrThrow("entity.bat.takeoff");
+        BLOCK_BEACON_ACTIVATE = getOrThrow("block.beacon.activate");
+        BLOCK_BEACON_AMBIENT = getOrThrow("block.beacon.ambient");
+        BLOCK_BEACON_DEACTIVATE = getOrThrow("block.beacon.deactivate");
+        BLOCK_BEACON_POWER_SELECT = getOrThrow("block.beacon.power_select");
         ENTITY_BLAZE_AMBIENT = getOrThrow("entity.blaze.ambient");
         ENTITY_BLAZE_BURN = getOrThrow("entity.blaze.burn");
         ENTITY_BLAZE_DEATH = getOrThrow("entity.blaze.death");
@@ -738,6 +759,11 @@ public class SoundEvents {
         ENTITY_COD_FLOP = getOrThrow("entity.cod.flop");
         ENTITY_COD_HURT = getOrThrow("entity.cod.hurt");
         BLOCK_COMPARATOR_CLICK = getOrThrow("block.comparator.click");
+        BLOCK_CONDUIT_ACTIVATE = getOrThrow("block.conduit.activate");
+        BLOCK_CONDUIT_AMBIENT = getOrThrow("block.conduit.ambient");
+        BLOCK_CONDUIT_AMBIENT_SHORT = getOrThrow("block.conduit.ambient.short");
+        BLOCK_CONDUIT_ATTACK_TARGET = getOrThrow("block.conduit.attack.target");
+        BLOCK_CONDUIT_DEACTIVATE = getOrThrow("block.conduit.deactivate");
         ENTITY_COW_AMBIENT = getOrThrow("entity.cow.ambient");
         ENTITY_COW_DEATH = getOrThrow("entity.cow.death");
         ENTITY_COW_HURT = getOrThrow("entity.cow.hurt");
@@ -989,6 +1015,7 @@ public class SoundEvents {
         ENTITY_PARROT_HURT = getOrThrow("entity.parrot.hurt");
         ENTITY_PARROT_IMITATE_BLAZE = getOrThrow("entity.parrot.imitate.blaze");
         ENTITY_PARROT_IMITATE_CREEPER = getOrThrow("entity.parrot.imitate.creeper");
+        ENTITY_ENTITY_PARROT_IMITATE_DROWNED = getOrThrow("entity.parrot.imitate.drowned");
         ENTITY_PARROT_IMITATE_ELDER_GUARDIAN = getOrThrow("entity.parrot.imitate.elder_guardian");
         ENTITY_PARROT_IMITATE_ENDERDRAGON = getOrThrow("entity.parrot.imitate.enderdragon");
         ENTITY_PARROT_IMITATE_ENDERMAN = getOrThrow("entity.parrot.imitate.enderman");
@@ -998,6 +1025,7 @@ public class SoundEvents {
         ENTITY_PARROT_IMITATE_HUSK = getOrThrow("entity.parrot.imitate.husk");
         ENTITY_PARROT_IMITATE_ILLUSION_ILLAGER = getOrThrow("entity.parrot.imitate.illusion_illager");
         ENTITY_PARROT_IMITATE_MAGMACUBE = getOrThrow("entity.parrot.imitate.magmacube");
+        ENTITY_PARROT_IMITATE_PHANTOM = getOrThrow("entity.parrot.imitate.phantom");
         ENTITY_PARROT_IMITATE_POLAR_BEAR = getOrThrow("entity.parrot.imitate.polar_bear");
         ENTITY_PARROT_IMITATE_SHULKER = getOrThrow("entity.parrot.imitate.shulker");
         ENTITY_PARROT_IMITATE_SILVERFISH = getOrThrow("entity.parrot.imitate.silverfish");
@@ -1018,6 +1046,7 @@ public class SoundEvents {
         ENTITY_PHANTOM_AMBIENT = getOrThrow("entity.phantom.ambient");
         ENTITY_PHANTOM_BITE = getOrThrow("entity.phantom.bite");
         ENTITY_PHANTOM_DEATH = getOrThrow("entity.phantom.death");
+        ENTITY_PHANTOM_FLAP = getOrThrow("entity.phantom.flap");
         ENTITY_PHANTOM_HURT = getOrThrow("entity.phantom.hurt");
         ENTITY_PHANTOM_SWOOP = getOrThrow("entity.phantom.swoop");
         ENTITY_PIG_AMBIENT = getOrThrow("entity.pig.ambient");
@@ -1118,6 +1147,11 @@ public class SoundEvents {
         ENTITY_SKELETON_HORSE_AMBIENT = getOrThrow("entity.skeleton_horse.ambient");
         ENTITY_SKELETON_HORSE_DEATH = getOrThrow("entity.skeleton_horse.death");
         ENTITY_SKELETON_HORSE_HURT = getOrThrow("entity.skeleton_horse.hurt");
+        ENTITY_SKELETON_HORSE_SWIM = getOrThrow("entity.skeleton_horse.swim");
+        ENTITY_SKELETON_HORSE_AMBIENT_WATER = getOrThrow("entity.skeleton_horse.water_ambient");
+        ENTITY_SKELETON_HORSE_GALLOP_WATER = getOrThrow("entity.skeleton_horse.water_gallop");
+        ENTITY_SKELETON_HORSE_JUMP_WATER = getOrThrow("entity.skeleton_horse.water_jump");
+        ENTITY_SKELETON_HORSE_STEP_WATER = getOrThrow("entity.skeleton_horse.water_step");
         ENTITY_SKELETON_HURT = getOrThrow("entity.skeleton.hurt");
         ENTITY_SKELETON_SHOOT = getOrThrow("entity.skeleton.shoot");
         ENTITY_SKELETON_STEP = getOrThrow("entity.skeleton.step");

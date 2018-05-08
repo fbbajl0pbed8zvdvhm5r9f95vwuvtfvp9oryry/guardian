@@ -19,9 +19,9 @@ public class CountHeight64Decorator extends FeatureDecorator<CountDecoratorConfi
         C configuration
     ) {
         for (int i = 0; i < countDecoratorConfiguration.count; i++) {
-            int j = random.nextInt(16) + 8;
+            int j = random.nextInt(16);
             int k = 64;
-            int l = random.nextInt(16) + 8;
+            int l = random.nextInt(16);
             feature.place(worldAccess, chunkGenerator, random, blockPos.add(j, 64, l), configuration);
         }
 

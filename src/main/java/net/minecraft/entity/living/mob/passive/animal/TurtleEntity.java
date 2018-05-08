@@ -12,6 +12,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.MobType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.control.MovementControl;
@@ -36,7 +37,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -47,6 +47,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -210,6 +211,11 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     @Override
+    public MobType getMobType() {
+        return MobType.WATER;
+    }
+
+    @Override
     public int getAmbientSoundInterval() {
         return 200;
     }
@@ -284,7 +290,7 @@ public class TurtleEntity extends AnimalEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos blockPos, WorldView worldView) {
-        return !this.isLandBound() && worldView.getFluidState(blockPos).getFluid() == Fluids.EMPTY ? 10.0F : super.getPathfindingFavor(blockPos, worldView);
+        return !this.isLandBound() && worldView.getFluidState(blockPos).is(FluidTags.WATER) ? 10.0F : super.getPathfindingFavor(blockPos, worldView);
     }
 
     @Override
@@ -448,7 +454,7 @@ public class TurtleEntity extends AnimalEntity {
         public void tick() {
             super.tick();
             BlockPos blockPos = new BlockPos(this.turtle);
-            if (!this.turtle.isInWater() && (this.hasReachedTarget() || this.turtle.world.getBlockState(blockPos.down()).getBlock() == Blocks.SAND)) {
+            if (!this.turtle.isInWater() && this.hasReachedTarget()) {
                 if (this.turtle.sandDiggingCounter < 1) {
                     this.turtle.setDiggingSand(true);
                 } else if (this.turtle.sandDiggingCounter > 200) {

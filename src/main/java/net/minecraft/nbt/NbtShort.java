@@ -17,12 +17,12 @@ public class NbtShort extends NbtNumber {
     }
 
     @Override
-    void write(DataOutput dataOutput) throws IOException {
+    public void write(DataOutput dataOutput) throws IOException {
         dataOutput.writeShort(this.value);
     }
 
     @Override
-    void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+    public void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
         nbtReadLimiter.read(80L);
         this.value = dataInput.readShort();
     }

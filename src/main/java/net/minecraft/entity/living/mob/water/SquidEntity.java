@@ -11,14 +11,13 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffects;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -47,10 +46,6 @@ public class SquidEntity extends WaterMobEntity {
         this.setSize(0.8F, 0.8F);
         this.random.setSeed(1 + this.getNetworkId());
         this.tentacleSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "squid");
     }
 
     @Override
@@ -244,7 +239,9 @@ public class SquidEntity extends WaterMobEntity {
                 Vec3d vec3d = new Vec3d(SquidEntity.this.x - livingEntity.x, SquidEntity.this.y - livingEntity.y, SquidEntity.this.z - livingEntity.z);
                 BlockState blockState = SquidEntity.this.world
                     .getBlockState(new BlockPos(SquidEntity.this.x + vec3d.x, SquidEntity.this.y + vec3d.y, SquidEntity.this.z + vec3d.z));
-                if (blockState.getFluidState().getFluid() == Fluids.EMPTY || blockState.isAir()) {
+                FluidState fluidState = SquidEntity.this.world
+                    .getFluidState(new BlockPos(SquidEntity.this.x + vec3d.x, SquidEntity.this.y + vec3d.y, SquidEntity.this.z + vec3d.z));
+                if (fluidState.is(FluidTags.WATER) || blockState.isAir()) {
                     double d = vec3d.length();
                     if (d > 0.0) {
                         vec3d.normalize();

@@ -10,10 +10,11 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.DrownedEntity;
-import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -273,7 +274,7 @@ public class OceanRuinPieces {
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
             this.settings.setIntegrity(this.integrity);
-            int i = worldAccess.getHeight(HeightMap.Type.SOLID, this.pos.getX(), this.pos.getZ());
+            int i = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, this.pos.getX(), this.pos.getZ());
             this.pos = new BlockPos(this.pos.getX(), i, this.pos.getZ());
             BlockPos blockPos = StructureTemplate.transform(
                     new BlockPos(this.template.getSize().getX() - 1, 0, this.template.getSize().getZ() - 1), BlockMirror.NONE, this.rotation
@@ -294,12 +295,14 @@ public class OceanRuinPieces {
                 int n = blockPos3.getZ();
                 int o = blockPos.getY() - 1;
                 BlockPos.Mutable mutable = new BlockPos.Mutable(m, o, n);
+                BlockState blockState = blockView.getBlockState(mutable);
 
-                for (BlockState blockState = blockView.getBlockState(mutable);
-                    (blockState.isAir() || blockState.getFluidState().getFluid() == Fluids.EMPTY || blockState.getBlock().is(BlockTags.ICE)) && o > 1;
-                    blockState = blockView.getBlockState(mutable)
+                for (FluidState fluidState = blockView.getFluidState(mutable);
+                    (blockState.isAir() || fluidState.is(FluidTags.WATER) || blockState.getBlock().is(BlockTags.ICE)) && o > 1;
+                    fluidState = blockView.getFluidState(mutable)
                 ) {
                     mutable.set(m, --o, n);
+                    blockState = blockView.getBlockState(mutable);
                 }
 
                 j = Math.min(j, o);

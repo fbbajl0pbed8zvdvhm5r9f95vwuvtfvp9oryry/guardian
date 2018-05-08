@@ -8,6 +8,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.chunk.UpgradeData;
 import net.minecraft.world.gen.WorldGenRandom;
@@ -78,10 +79,10 @@ public class EndCityStructure extends StructureFeature<EndCityConfiguration> {
             l = -5;
         }
 
-        int m = protoChunk.getPrecipitationHeight(7, 7);
-        int n = protoChunk.getPrecipitationHeight(7, 7 + l);
-        int o = protoChunk.getPrecipitationHeight(7 + k, 7);
-        int p = protoChunk.getPrecipitationHeight(7 + k, 7 + l);
+        int m = protoChunk.getHeight(HeightMap.Type.MOTION_BLOCKING, 7, 7);
+        int n = protoChunk.getHeight(HeightMap.Type.MOTION_BLOCKING, 7, 7 + l);
+        int o = protoChunk.getHeight(HeightMap.Type.MOTION_BLOCKING, 7 + k, 7);
+        int p = protoChunk.getHeight(HeightMap.Type.MOTION_BLOCKING, 7 + k, 7 + l);
         return Math.min(Math.min(m, n), Math.min(o, p));
     }
 

@@ -150,6 +150,7 @@ public class Team extends AbstractTeam {
 
     public void setColor(Formatting formatting) {
         this.color = formatting;
+        this.scoreboard.onTeamUpdated(this);
     }
 
     @Override

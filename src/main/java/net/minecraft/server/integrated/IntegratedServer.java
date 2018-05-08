@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
@@ -56,6 +57,7 @@ public class IntegratedServer extends MinecraftServer {
             new File(minecraft.gameDir, "saves"),
             minecraft.getNetworkProxy(),
             minecraft.getDataFixerUpper(),
+            new CommandManager(false),
             yggdrasilAuthenticationService,
             minecraftSessionService,
             gameProfileRepository,
@@ -127,7 +129,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 18w16a");
+        LOGGER.info("Starting integrated minecraft server version 18w19a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -358,7 +360,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public int getOpPermissionLevel() {
-        return 4;
+        return 2;
     }
 }
 

@@ -134,7 +134,9 @@ public class ShipwreckPieces {
             BlockPos blockPos = this.pos.add(this.template.getSize().getX() - 1, 0, this.template.getSize().getZ() - 1);
 
             for (BlockPos blockPos2 : BlockPos.iterateRegion(this.pos, blockPos)) {
-                int k = worldAccess.getHeight(this.beached ? HeightMap.Type.LIQUID : HeightMap.Type.SOLID, blockPos2.getX(), blockPos2.getZ());
+                int k = worldAccess.getHeight(
+                    this.beached ? HeightMap.Type.WORLD_SURFACE_WORLDGEN : HeightMap.Type.OCEAN_FLOOR_WORLDGEN, blockPos2.getX(), blockPos2.getZ()
+                );
                 j += k;
                 i = Math.min(i, k);
             }

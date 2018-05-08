@@ -94,7 +94,7 @@ public class BuiltInLootTables {
     public static final Identifier VINDICATION_ILLAGER = register("entities/vindication_illager");
     public static final Identifier LLAMA = register("entities/llama");
     public static final Identifier PARROT = register("entities/parrot");
-    public static final Identifier PUFFERFISH = register("entities/puffer_fish");
+    public static final Identifier PUFFERFISH = register("entities/pufferfish");
     public static final Identifier VEX = register("entities/vex");
     public static final Identifier ENDER_DRAGON = register("entities/ender_dragon");
     public static final Identifier TURTLE = register("entities/turtle");

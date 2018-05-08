@@ -85,7 +85,7 @@ public class BannerAddPatternRecipe extends CustomRecipe {
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound2.putString("Pattern", bannerPattern.getId());
             nbtCompound2.putInt("Color", dyeColor.getId());
-            nbtList.addElement(nbtCompound2);
+            nbtList.add(nbtCompound2);
         }
 
         return itemStack;

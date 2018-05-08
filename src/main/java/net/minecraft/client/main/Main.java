@@ -12,6 +12,7 @@ import java.net.Proxy;
 import java.net.Proxy.Type;
 import java.util.List;
 import java.util.Optional;
+import joptsimple.ArgumentAcceptingOptionSpec;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
@@ -19,6 +20,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.apache.logging.log4j.LogManager;
@@ -63,17 +65,17 @@ public class Main {
             System.out.println("Completely ignored arguments: " + list);
         }
 
-        String string = optionSet.valueOf(optionSpec6);
+        String string = parseOption(optionSet, optionSpec6);
         Proxy proxy = Proxy.NO_PROXY;
         if (string != null) {
             try {
-                proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, optionSet.valueOf(optionSpec7)));
+                proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, parseOption(optionSet, optionSpec7)));
             } catch (Exception var53) {
             }
         }
 
-        final String string2 = optionSet.valueOf(optionSpec8);
-        final String string3 = optionSet.valueOf(optionSpec9);
+        final String string2 = parseOption(optionSet, optionSpec8);
+        final String string3 = parseOption(optionSet, optionSpec9);
         if (!proxy.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(string2) && isNotNullOrEmpty(string3)) {
             Authenticator.setDefault(new Authenticator() {
                 @Override
@@ -83,25 +85,25 @@ public class Main {
             });
         }
 
-        int i = optionSet.valueOf(optionSpec14);
-        int j = optionSet.valueOf(optionSpec15);
-        Optional<Integer> optional = Optional.ofNullable(optionSet.valueOf(optionSpec16));
-        Optional<Integer> optional2 = Optional.ofNullable(optionSet.valueOf(optionSpec17));
+        int i = parseOption(optionSet, optionSpec14);
+        int j = parseOption(optionSet, optionSpec15);
+        Optional<Integer> optional = Optional.ofNullable(parseOption(optionSet, optionSpec16));
+        Optional<Integer> optional2 = Optional.ofNullable(parseOption(optionSet, optionSpec17));
         boolean bl = optionSet.has("fullscreen");
         boolean bl2 = optionSet.has("checkGlErrors");
         boolean bl3 = optionSet.has("demo");
-        String string4 = optionSet.valueOf(optionSpec13);
+        String string4 = parseOption(optionSet, optionSpec13);
         Gson gson = new GsonBuilder().registerTypeAdapter(PropertyMap.class, new Serializer()).create();
-        PropertyMap propertyMap = JsonUtils.fromJson(gson, optionSet.valueOf(optionSpec18), PropertyMap.class);
-        PropertyMap propertyMap2 = JsonUtils.fromJson(gson, optionSet.valueOf(optionSpec19), PropertyMap.class);
-        String string5 = optionSet.valueOf(optionSpec22);
-        File file = optionSet.valueOf(optionSpec3);
-        File file2 = optionSet.has(optionSpec4) ? optionSet.valueOf(optionSpec4) : new File(file, "assets/");
-        File file3 = optionSet.has(optionSpec5) ? optionSet.valueOf(optionSpec5) : new File(file, "resourcepacks/");
-        String string6 = optionSet.has(optionSpec11) ? optionSpec11.value(optionSet) : optionSpec10.value(optionSet);
+        PropertyMap propertyMap = JsonUtils.fromJson(gson, parseOption(optionSet, optionSpec18), PropertyMap.class);
+        PropertyMap propertyMap2 = JsonUtils.fromJson(gson, parseOption(optionSet, optionSpec19), PropertyMap.class);
+        String string5 = parseOption(optionSet, optionSpec22);
+        File file = parseOption(optionSet, optionSpec3);
+        File file2 = optionSet.has(optionSpec4) ? parseOption(optionSet, optionSpec4) : new File(file, "assets/");
+        File file3 = optionSet.has(optionSpec5) ? parseOption(optionSet, optionSpec5) : new File(file, "resourcepacks/");
+        String string6 = optionSet.has(optionSpec11) ? optionSpec11.value(optionSet) : PlayerEntity.getUuidForOffline(optionSpec10.value(optionSet)).toString();
         String string7 = optionSet.has(optionSpec20) ? optionSpec20.value(optionSet) : null;
-        String string8 = optionSet.valueOf(optionSpec);
-        Integer integer = optionSet.valueOf(optionSpec2);
+        String string8 = parseOption(optionSet, optionSpec);
+        Integer integer = parseOption(optionSet, optionSpec2);
         Session session = new Session(optionSpec10.value(optionSet), string6, optionSpec12.value(optionSet), optionSpec21.value(optionSet));
         RunArgs runArgs = new RunArgs(
             new RunArgs.User(session, propertyMap, propertyMap2, proxy),
@@ -120,6 +122,22 @@ public class Main {
         Runtime.getRuntime().addShutdownHook(thread);
         Thread.currentThread().setName("Client thread");
         new Minecraft(runArgs).run();
+    }
+
+    private static <T> T parseOption(OptionSet optionSet, OptionSpec<T> optionSpec) {
+        try {
+            return optionSet.valueOf(optionSpec);
+        } catch (Throwable throwable) {
+            if (optionSpec instanceof ArgumentAcceptingOptionSpec) {
+                ArgumentAcceptingOptionSpec<T> argumentAcceptingOptionSpec = (ArgumentAcceptingOptionSpec<T>)optionSpec;
+                List<T> list = argumentAcceptingOptionSpec.defaultValues();
+                if (list.size() > 0) {
+                    return list.get(0);
+                }
+            }
+
+            throw throwable;
+        }
     }
 
     private static boolean isNotNullOrEmpty(String string) {

@@ -8,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.FrameTimeLogger;
 import net.minecraft.client.Minecraft;
@@ -19,6 +18,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.state.property.Property;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -26,6 +26,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
 
 @Environment(EnvType.CLIENT)
@@ -95,7 +96,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w16a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w19a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -124,7 +125,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w16a ("
+            "Minecraft 18w19a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -154,7 +155,7 @@ public class DebugOverlay extends GuiElement {
             if (!this.minecraft.world.isChunkLoaded(blockPos) || blockPos.getY() < 0 || blockPos.getY() >= 256) {
                 list.add("Outside of world...");
             } else if (!worldChunk.isEmpty()) {
-                list.add("Biome: " + worldChunk.getBiome(blockPos).getName().getString());
+                list.add("Biome: " + Biome.REGISTRY.getKey(worldChunk.getBiome(blockPos)));
                 list.add(
                     "Light: "
                         + worldChunk.getLight(blockPos, 0, worldChunk.getWorld().dimension.hasSkyLight())

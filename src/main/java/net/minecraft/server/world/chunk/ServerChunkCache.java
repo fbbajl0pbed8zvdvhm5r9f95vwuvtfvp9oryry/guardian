@@ -144,7 +144,9 @@ public class ServerChunkCache implements ChunkSource {
 
         for (ChunkPos chunkPos : iterable) {
             WorldChunk worldChunk = this.getGeneratedChunk(chunkPos.x, chunkPos.z);
-            if (worldChunk == null) {
+            if (worldChunk != null) {
+                consumer.accept(worldChunk);
+            } else {
                 this.taskManager.addToBatch(chunkPos).thenApply(this::finalizeChunk).thenAccept(consumer);
             }
         }

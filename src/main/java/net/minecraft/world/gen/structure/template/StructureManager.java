@@ -91,7 +91,7 @@ public class StructureManager implements ResourceReloadListener {
         }
 
         StructureTemplate structureTemplate = new StructureTemplate();
-        structureTemplate.readNbt(this.dfu.run(References.STRUCTURE, nbtCompound));
+        structureTemplate.readNbt(this.dfu.m_19773155(References.STRUCTURE, nbtCompound));
         this.templates.put(identifier, structureTemplate);
     }
 

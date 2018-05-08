@@ -164,11 +164,11 @@ public class SavedScoreboardData extends SavedData {
             NbtList nbtList2 = new NbtList();
 
             for (String string : team.getMembers()) {
-                nbtList2.addElement(new NbtString(string));
+                nbtList2.add(new NbtString(string));
             }
 
             nbtCompound.put("Players", nbtList2);
-            nbtList.addElement(nbtCompound);
+            nbtList.add(nbtCompound);
         }
 
         return nbtList;
@@ -200,7 +200,7 @@ public class SavedScoreboardData extends SavedData {
                 nbtCompound.putString("Name", scoreboardObjective.getName());
                 nbtCompound.putString("CriteriaName", scoreboardObjective.getCriterion().getName());
                 nbtCompound.putString("DisplayName", scoreboardObjective.getDisplayName());
-                nbtList.addElement(nbtCompound);
+                nbtList.add(nbtCompound);
             }
         }
 

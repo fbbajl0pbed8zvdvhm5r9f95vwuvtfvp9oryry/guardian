@@ -19,10 +19,10 @@ public class CountRangeDecorator extends FeatureDecorator<CountRangeDecoratorCon
         C configuration
     ) {
         for (int i = 0; i < countRangeDecoratorConfiguration.count; i++) {
-            int j = random.nextInt(16) + 8;
+            int j = random.nextInt(16);
             int k = random.nextInt(countRangeDecoratorConfiguration.max - countRangeDecoratorConfiguration.topOffset)
                 + countRangeDecoratorConfiguration.bottomOffset;
-            int l = random.nextInt(16) + 8;
+            int l = random.nextInt(16);
             feature.place(worldAccess, chunkGenerator, random, blockPos.add(j, k, l), configuration);
         }
 

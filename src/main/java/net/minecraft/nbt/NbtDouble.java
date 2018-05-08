@@ -18,12 +18,12 @@ public class NbtDouble extends NbtNumber {
     }
 
     @Override
-    void write(DataOutput dataOutput) throws IOException {
+    public void write(DataOutput dataOutput) throws IOException {
         dataOutput.writeDouble(this.value);
     }
 
     @Override
-    void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+    public void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
         nbtReadLimiter.read(128L);
         this.value = dataInput.readDouble();
     }

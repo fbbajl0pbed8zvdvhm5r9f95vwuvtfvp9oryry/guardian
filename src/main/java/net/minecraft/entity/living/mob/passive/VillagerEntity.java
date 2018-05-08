@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.mob.passive;
 
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -73,12 +72,6 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Pair;
-import net.minecraft.util.datafix.DataFixer;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.DataFixes;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.Schema;
-import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -449,32 +442,6 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         this.syncedData.register(VILLAGER_DATA, 0);
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "villager");
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("villager", "Inventory"));
-        dataFixerUpper.register(References.ENTITY, new Schema() {
-            @Override
-            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if (Objects.equals("minecraft:villager", new Identifier(nbtCompound.getString("id")).toString()) && nbtCompound.contains("Offers", 10)) {
-                    NbtCompound nbtCompound2 = nbtCompound.getCompound("Offers");
-                    if (nbtCompound2.contains("Recipes", 9)) {
-                        NbtList nbtList = nbtCompound2.getList("Recipes", 10);
-
-                        for (int j = 0; j < nbtList.size(); j++) {
-                            NbtCompound nbtCompound3 = nbtList.getCompound(j);
-                            DataFixes.runCompound(dataFixer, nbtCompound3, i, "buy");
-                            DataFixes.runCompound(dataFixer, nbtCompound3, i, "buyB");
-                            DataFixes.runCompound(dataFixer, nbtCompound3, i, "sell");
-                            nbtList.setElement(j, nbtCompound3);
-                        }
-                    }
-                }
-
-                return nbtCompound;
-            }
-        });
-    }
-
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
@@ -492,7 +459,7 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
         for (int i = 0; i < this.inventory.getSize(); i++) {
             ItemStack itemStack = this.inventory.getItem(i);
             if (!itemStack.isEmpty()) {
-                nbtList.addElement(itemStack.writeNbt(new NbtCompound()));
+                nbtList.add(itemStack.writeNbt(new NbtCompound()));
             }
         }
 

@@ -12,6 +12,9 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -20,7 +23,15 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public abstract class FlowingFluid implements Fluid {
+public abstract class FlowingFluid extends Fluid {
+    public static final BooleanProperty FALLING = BooleanProperty.of("falling");
+    public static final IntegerProperty LEVEL = IntegerProperty.of("level", 1, 8);
+
+    @Override
+    protected void buildStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
+        builder.add(FALLING);
+    }
+
     @Override
     public Vec3d getFlow(WorldView worldView, BlockPos blockPos, FluidState fluidState) {
         double d = 0.0;
@@ -29,11 +40,10 @@ public abstract class FlowingFluid implements Fluid {
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             pooledMutable.set(blockPos).move(direction);
-            BlockState blockState = worldView.getBlockState(pooledMutable);
-            float f = blockState.getFluidState().getHeight();
+            float f = worldView.getFluidState(pooledMutable).getHeight();
             float g = 0.0F;
             if (f == 0.0F) {
-                if (!blockState.getMaterial().blocksMovement()) {
+                if (!worldView.getBlockState(pooledMutable).getMaterial().blocksMovement()) {
                     f = worldView.getFluidState(pooledMutable.down()).getHeight();
                     if (f > 0.0F) {
                         g = f - fluidState.getHeight();
@@ -50,7 +60,7 @@ public abstract class FlowingFluid implements Fluid {
         }
 
         Vec3d vec3d = new Vec3d(d, 0.0, e);
-        if (fluidState.isSource()) {
+        if (fluidState.get(FALLING)) {
             for (Direction direction2 : Direction.Plane.HORIZONTAL) {
                 pooledMutable.set(blockPos).move(direction2);
                 if (this.isSolidFace(worldView, pooledMutable, direction2) || this.isSolidFace(worldView, pooledMutable.up(), direction2)) {
@@ -67,8 +77,8 @@ public abstract class FlowingFluid implements Fluid {
     protected boolean isSolidFace(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockState blockState = blockView.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        FluidState fluidState = blockState.getFluidState();
-        if (fluidState.getFluid() == this) {
+        FluidState fluidState = blockView.getFluidState(blockPos);
+        if (fluidState.getFluid().is(this)) {
             return false;
         }
 
@@ -89,12 +99,12 @@ public abstract class FlowingFluid implements Fluid {
             BlockState blockState = worldAccess.getBlockState(blockPos);
             BlockPos blockPos2 = blockPos.down();
             BlockState blockState2 = worldAccess.getBlockState(blockPos2);
-            if (this.canSpreadTo(worldAccess, blockPos, blockState, Direction.DOWN, blockPos2, blockState2)) {
+            if (this.canSpreadTo(worldAccess, blockPos, blockState, Direction.DOWN, blockPos2, blockState2, worldAccess.getFluidState(blockPos2))) {
                 this.spreadTo(worldAccess, blockPos2, blockState2, Direction.DOWN);
-            } else if (fluidState.isFalling() || !this.canHoldFluid(worldAccess, blockPos, blockState, Direction.DOWN, blockPos2, blockState2)) {
+            } else if (fluidState.isSource() || !this.canHoldFluid(worldAccess, blockPos, blockState, Direction.DOWN, blockPos2, blockState2)) {
                 Set<Direction> set = this.getSpread(worldAccess, blockPos, blockState);
                 int i = fluidState.getLevel() - this.getLevelDrop(worldAccess);
-                if (fluidState.isSource()) {
+                if (fluidState.get(FALLING)) {
                     i = 7;
                 }
 
@@ -105,7 +115,7 @@ public abstract class FlowingFluid implements Fluid {
                 for (Direction direction : set) {
                     BlockPos blockPos3 = blockPos.offset(direction);
                     BlockState blockState3 = worldAccess.getBlockState(blockPos3);
-                    if (this.canSpreadTo(worldAccess, blockPos, blockState, direction, blockPos3, blockState3)) {
+                    if (this.canSpreadTo(worldAccess, blockPos, blockState, direction, blockPos3, blockState3, worldAccess.getFluidState(blockPos3))) {
                         this.spreadTo(worldAccess, blockPos3, blockState3, direction);
                     }
                 }
@@ -120,12 +130,12 @@ public abstract class FlowingFluid implements Fluid {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
             BlockState blockState2 = worldView.getBlockState(blockPos2);
-            FluidState fluidState = blockState2.getFluidState();
-            if (fluidState.getFluid() == this
+            FluidState fluidState = worldView.getFluidState(blockPos2);
+            if (fluidState.getFluid().is(this)
                 && !VoxelShapes.adjacentSidesCoverSquare(
                     blockState.getCollisionShape(worldView, blockPos), blockState2.getCollisionShape(worldView, blockPos2), direction
                 )) {
-                if (fluidState.isFalling()) {
+                if (fluidState.isSource()) {
                     j++;
                 }
 
@@ -135,25 +145,30 @@ public abstract class FlowingFluid implements Fluid {
 
         if (this.canConvertToSource() && j >= 2) {
             BlockState blockState3 = worldView.getBlockState(blockPos.down());
-            if (blockState3.getMaterial().isSolid() || blockState3.getFluidState().getFluid() == this && blockState3.getFluidState().isFalling()) {
-                return this.createState(8, false, true);
+            FluidState fluidState2 = worldView.getFluidState(blockPos.down());
+            if (blockState3.getMaterial().isSolid() || fluidState2.getFluid().is(this) && fluidState2.isSource()) {
+                return this.asSource(false);
             }
         }
 
-        FluidState fluidState2 = worldView.getFluidState(blockPos.up());
-        if (!fluidState2.isEmpty()
-            && fluidState2.getFluid() == this
+        FluidState fluidState3 = worldView.getFluidState(blockPos.up());
+        if (!fluidState3.isEmpty()
+            && fluidState3.getFluid().is(this)
             && !VoxelShapes.adjacentSidesCoverSquare(
                 blockState.getCollisionShape(worldView, blockPos),
                 worldView.getBlockState(blockPos.up()).getCollisionShape(worldView, blockPos.up()),
                 Direction.UP
             )) {
-            return this.createState(8, true, false);
+            return this.asFlowing(8, true);
         }
 
         int k = i - this.getLevelDrop(worldView);
-        return k <= 0 ? FluidState.EMPTY : this.createState(k, fluidState2.getFluid() == this, false);
+        return k <= 0 ? Fluids.EMPTY.defaultState() : this.asFlowing(k, fluidState3.getFluid().is(this));
     }
+
+    public abstract FluidState asFlowing(int i, boolean bl);
+
+    public abstract FluidState asSource(boolean bl);
 
     protected abstract boolean canConvertToSource();
 
@@ -166,7 +181,7 @@ public abstract class FlowingFluid implements Fluid {
                 this.beforeBreakBlock(worldAccess, blockPos, blockState);
             }
 
-            worldAccess.setBlockState(blockPos, this.getLegacyBlockState(fluidState), 3);
+            worldAccess.setBlockState(blockPos, fluidState.getLegacyBlockState(), 3);
         }
     }
 
@@ -179,9 +194,9 @@ public abstract class FlowingFluid implements Fluid {
             if (direction2 != direction) {
                 BlockPos blockPos2 = blockPos.offset(direction2);
                 BlockState blockState2 = worldView.getBlockState(blockPos2);
-                FluidState fluidState = blockState2.getFluidState();
+                FluidState fluidState = worldView.getFluidState(blockPos2);
                 if (this.canHoldFluid(worldView, blockPos, blockState, direction2, blockPos2, blockState2)
-                    && (fluidState.getFluid() != this || !fluidState.isFalling())) {
+                    && (fluidState.getFluid() != this || !fluidState.isSource())) {
                     if (this.canHoldFluid(worldView, blockPos2, blockState2, Direction.DOWN, blockPos2.down(), worldView.getBlockState(blockPos2.down()))) {
                         return i;
                     }
@@ -208,9 +223,9 @@ public abstract class FlowingFluid implements Fluid {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
             BlockState blockState2 = worldView.getBlockState(blockPos2);
-            FluidState fluidState = blockState2.getFluidState();
+            FluidState fluidState = worldView.getFluidState(blockPos2);
             if (this.canHoldFluid(worldView, blockPos, blockState, direction, blockPos2, blockState2)
-                && (fluidState.getFluid() != this || !fluidState.isFalling())) {
+                && (fluidState.getFluid() != this || !fluidState.isSource())) {
                 int j;
                 if (!this.canHoldFluid(worldView, blockPos2, blockState2, Direction.DOWN, blockPos2.down(), worldView.getBlockState(blockPos2.down()))) {
                     j = this.findDistanceToSlope(worldView, blockPos2, 1, direction.getOpposite(), blockState2);
@@ -260,10 +275,9 @@ public abstract class FlowingFluid implements Fluid {
     }
 
     protected boolean canSpreadTo(
-        BlockView blockView, BlockPos blockPos, BlockState blockState, Direction direction, BlockPos blockPos2, BlockState blockState2
+        BlockView blockView, BlockPos blockPos, BlockState blockState, Direction direction, BlockPos blockPos2, BlockState blockState2, FluidState fluidState
     ) {
-        return blockState2.getFluidState().getFluid().canBeReplaced(this, direction)
-            && this.canHoldFluid(blockView, blockPos, blockState, direction, blockPos2, blockState2);
+        return fluidState.getFluid().canBeReplaced(this, direction) && this.canHoldFluid(blockView, blockPos, blockState, direction, blockPos2, blockState2);
     }
 
     protected abstract int getLevelDrop(WorldView worldView);
@@ -274,7 +288,7 @@ public abstract class FlowingFluid implements Fluid {
 
     @Override
     public void tick(World world, BlockPos blockPos, FluidState fluidState) {
-        if (!fluidState.isFalling()) {
+        if (!fluidState.isSource()) {
             FluidState fluidState2 = this.getSpreadFluid(world, blockPos, world.getBlockState(blockPos));
             int i = this.getSpreadDelay(world, fluidState, fluidState2);
             if (fluidState2.isEmpty()) {
@@ -282,14 +296,23 @@ public abstract class FlowingFluid implements Fluid {
                 world.setBlockState(blockPos, Blocks.AIR.defaultState(), 3);
             } else if (!fluidState2.equals(fluidState)) {
                 fluidState = fluidState2;
-                BlockState blockState = this.getLegacyBlockState(fluidState);
+                BlockState blockState = fluidState.getLegacyBlockState();
                 world.setBlockState(blockPos, blockState, 2);
-                world.getFluidTicks().scheduleTick(blockPos, this, i);
+                world.getFluidTicks().scheduleTick(blockPos, fluidState.getFluid(), i);
                 world.updateNeighbors(blockPos, blockState.getBlock());
             }
         }
 
         this.spread(world, blockPos, fluidState);
+    }
+
+    protected static int getLegacyLevel(FluidState fluidState) {
+        return fluidState.isSource() ? 0 : 8 - Math.min(fluidState.getLevel(), 8) + (fluidState.get(FALLING) ? 8 : 0);
+    }
+
+    @Override
+    public float getHeight(FluidState fluidState) {
+        return fluidState.getLevel() / 9.0F;
     }
 }
 

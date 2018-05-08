@@ -388,7 +388,7 @@ public class AreaEffectCloudEntity extends Entity {
             NbtList nbtList = new NbtList();
 
             for (StatusEffectInstance statusEffectInstance : this.effects) {
-                nbtList.addElement(statusEffectInstance.toNbt(new NbtCompound()));
+                nbtList.add(statusEffectInstance.toNbt(new NbtCompound()));
             }
 
             nbtCompound.put("Effects", nbtList);

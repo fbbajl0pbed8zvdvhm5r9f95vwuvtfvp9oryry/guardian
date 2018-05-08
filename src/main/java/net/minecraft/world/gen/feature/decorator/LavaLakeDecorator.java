@@ -19,9 +19,9 @@ public class LavaLakeDecorator extends FeatureDecorator<LakeChanceDecoratorConfi
         C configuration
     ) {
         if (random.nextInt(lakeChanceDecoratorConfiguration.chance / 10) == 0) {
-            int i = random.nextInt(16) + 8;
+            int i = random.nextInt(16);
             int j = random.nextInt(random.nextInt(248) + 8);
-            int k = random.nextInt(16) + 8;
+            int k = random.nextInt(16);
             if (j < worldAccess.getSeaLevel() || random.nextInt(lakeChanceDecoratorConfiguration.chance / 8) == 0) {
                 feature.place(worldAccess, chunkGenerator, random, blockPos.add(i, j, k), configuration);
             }

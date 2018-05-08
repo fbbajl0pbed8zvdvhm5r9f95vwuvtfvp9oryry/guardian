@@ -799,11 +799,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.knockDownwards();
         }
 
-        if (this.isSubmergedIn(Fluids.EMPTY)) {
+        if (this.isSubmergedIn(Fluids.WATER)) {
             int i = this.isSpectator() ? 10 : 1;
             this.underwaterVisibilityTicks = MathHelper.clamp(this.underwaterVisibilityTicks + i, 0, 600);
         } else if (this.underwaterVisibilityTicks > 0) {
-            this.isSubmergedIn(Fluids.EMPTY);
+            this.isSubmergedIn(Fluids.WATER);
             this.underwaterVisibilityTicks = MathHelper.clamp(this.underwaterVisibilityTicks - 10, 0, 600);
         }
 
@@ -1001,7 +1001,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     public float getUnderwaterVisibility() {
-        if (!this.isSubmergedIn(Fluids.EMPTY)) {
+        if (!this.isSubmergedIn(Fluids.WATER)) {
             return 0.0F;
         }
 

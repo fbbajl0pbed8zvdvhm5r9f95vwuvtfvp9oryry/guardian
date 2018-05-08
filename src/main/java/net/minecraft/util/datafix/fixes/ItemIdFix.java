@@ -1,14 +1,19 @@
 package net.minecraft.util.datafix.fixes;
 
 import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFix;
+import net.minecraft.unmapped.C_16692459;
+import net.minecraft.unmapped.C_17592268;
+import net.minecraft.unmapped.C_24124181;
+import net.minecraft.unmapped.C_43273078;
+import net.minecraft.unmapped.C_50967849;
+import net.minecraft.unmapped.C_78351241;
+import net.minecraft.unmapped.C_82644596;
 
-public class ItemIdFix extends DataFix {
+public class ItemIdFix extends C_78351241 {
     private static final String[] IDS = new String[2268];
 
-    public ItemIdFix(int i) {
-        super(i);
+    public ItemIdFix(int i, boolean bl) {
+        super(i, bl);
     }
 
     @Nullable
@@ -17,15 +22,17 @@ public class ItemIdFix extends DataFix {
     }
 
     @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("id", 99)) {
-            String string = m_54831254(nbtCompound.getShort("id"));
-            if (string != null) {
-                nbtCompound.putString("id", string);
-            }
-        }
-
-        return nbtCompound;
+    public C_43273078 m_01806794() {
+        C_82644596<C_24124181<Integer, C_16692459<String, String>>> c_82644596 = C_17592268.m_30143339(
+            "id", C_17592268.m_06571352(C_17592268.m_79412863(), C_17592268.m_65684056("item_name", C_17592268.m_73240577()))
+        );
+        C_50967849<C_16692459<String, String>> c_50967849 = C_17592268.m_65684056("item_name", C_17592268.m_73240577());
+        C_50967849<?> c_509678492 = this.m_72622138().m_12844247(C_17592268.f_31537164);
+        C_50967849<?> c_509678493 = this.m_25473915().m_12844247(C_17592268.f_31537164);
+        return this.m_17688254("ItemIdFix", c_509678492, c_509678493, c_32811432 -> c_32811432.m_91467847(c_82644596, c_50967849, c_24124181 -> {
+            String string = c_24124181.m_85412209(ItemIdFix::m_54831254, C_16692459::m_43755248);
+            return C_16692459.m_80240729("id", string);
+        }, false));
     }
 
     static {

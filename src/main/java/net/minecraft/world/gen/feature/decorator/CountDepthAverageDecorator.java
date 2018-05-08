@@ -23,9 +23,9 @@ public class CountDepthAverageDecorator extends FeatureDecorator<CountDepthDecor
         int k = countDepthDecoratorConfiguration.spread;
 
         for (int l = 0; l < i; l++) {
-            int m = random.nextInt(16) + 8;
+            int m = random.nextInt(16);
             int n = random.nextInt(k) + random.nextInt(k) - k + j;
-            int o = random.nextInt(16) + 8;
+            int o = random.nextInt(16);
             BlockPos blockPos2 = blockPos.add(m, n, o);
             feature.place(worldAccess, chunkGenerator, random, blockPos2, configuration);
         }

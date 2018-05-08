@@ -348,7 +348,7 @@ public class Scoreboard {
             nbtCompound.putString("Objective", scoreboardScore.getObjective().getName());
             nbtCompound.putInt("Score", scoreboardScore.get());
             nbtCompound.putBoolean("Locked", scoreboardScore.isLocked());
-            nbtList.addElement(nbtCompound);
+            nbtList.add(nbtCompound);
         }));
         return nbtList;
     }

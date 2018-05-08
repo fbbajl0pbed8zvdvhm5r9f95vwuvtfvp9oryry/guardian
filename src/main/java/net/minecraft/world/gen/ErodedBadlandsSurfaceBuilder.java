@@ -24,6 +24,8 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         int j,
         int k,
         double d,
+        BlockState blockState,
+        BlockState blockState2,
         int l,
         long m,
         BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
@@ -44,8 +46,8 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
 
         int o = i & 15;
         int p = j & 15;
-        BlockState blockState = WHITE_TERRACOTTA;
-        BlockState blockState2 = biome.getSurfaceBuilderConfig().getUnderMaterial();
+        BlockState blockState3 = WHITE_TERRACOTTA;
+        BlockState blockState4 = biome.getSurfaceBuilderConfig().getUnderMaterial();
         int q = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
         int r = -1;
@@ -55,47 +57,47 @@ public class ErodedBadlandsSurfaceBuilder extends BadlandsSurfaceBuilder {
         for (int s = Math.max(k, (int)e + 1); s >= 0; s--) {
             mutable.set(o, s, p);
             if (chunkAccess.getBlockState(mutable).isAir() && s < (int)e) {
-                chunkAccess.setBlockState(mutable, Blocks.STONE.defaultState());
+                chunkAccess.setBlockState(mutable, blockState);
             }
 
-            BlockState blockState3 = chunkAccess.getBlockState(mutable);
-            if (blockState3.isAir()) {
+            BlockState blockState5 = chunkAccess.getBlockState(mutable);
+            if (blockState5.isAir()) {
                 r = -1;
-            } else if (blockState3.getBlock() == Blocks.STONE) {
+            } else if (blockState5.getBlock() == blockState.getBlock()) {
                 if (r == -1) {
                     bl2 = false;
                     if (q <= 0) {
-                        blockState = Blocks.AIR.defaultState();
-                        blockState2 = Blocks.STONE.defaultState();
+                        blockState3 = Blocks.AIR.defaultState();
+                        blockState4 = blockState;
                     } else if (s >= l - 4 && s <= l + 1) {
-                        blockState = WHITE_TERRACOTTA;
-                        blockState2 = biome.getSurfaceBuilderConfig().getUnderMaterial();
+                        blockState3 = WHITE_TERRACOTTA;
+                        blockState4 = biome.getSurfaceBuilderConfig().getUnderMaterial();
                     }
 
-                    if (s < l && (blockState == null || blockState.isAir())) {
-                        blockState = Blocks.WATER.defaultState();
+                    if (s < l && (blockState3 == null || blockState3.isAir())) {
+                        blockState3 = blockState2;
                     }
 
                     r = q + Math.max(0, s - l);
                     if (s >= l - 1) {
                         if (s > l + 3 + q) {
-                            BlockState blockState4;
+                            BlockState blockState6;
                             if (s < 64 || s > 127) {
-                                blockState4 = ORANGE_TERRACOTTA;
+                                blockState6 = ORANGE_TERRACOTTA;
                             } else if (bl) {
-                                blockState4 = HARDENED_CLAY;
+                                blockState6 = HARDENED_CLAY;
                             } else {
-                                blockState4 = this.getBand(i, s, j);
+                                blockState6 = this.getBand(i, s, j);
                             }
 
-                            chunkAccess.setBlockState(mutable, blockState4);
+                            chunkAccess.setBlockState(mutable, blockState6);
                         } else {
                             chunkAccess.setBlockState(mutable, biome.getSurfaceBuilderConfig().getTopMaterial());
                             bl2 = true;
                         }
                     } else {
-                        chunkAccess.setBlockState(mutable, blockState2);
-                        Block block = blockState2.getBlock();
+                        chunkAccess.setBlockState(mutable, blockState4);
+                        Block block = blockState4.getBlock();
                         if (block == Blocks.WHITE_TERRACOTTA
                             || block == Blocks.ORANGE_TERRACOTTA
                             || block == Blocks.MAGENTA_TERRACOTTA

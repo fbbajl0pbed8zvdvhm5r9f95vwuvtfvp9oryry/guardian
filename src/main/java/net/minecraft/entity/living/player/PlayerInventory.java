@@ -433,7 +433,7 @@ public class PlayerInventory implements Inventory {
                 NbtCompound nbtCompound = new NbtCompound();
                 nbtCompound.putByte("Slot", (byte)i);
                 this.items.get(i).writeNbt(nbtCompound);
-                nbtList.addElement(nbtCompound);
+                nbtList.add(nbtCompound);
             }
         }
 
@@ -442,7 +442,7 @@ public class PlayerInventory implements Inventory {
                 NbtCompound nbtCompound2 = new NbtCompound();
                 nbtCompound2.putByte("Slot", (byte)(j + 100));
                 this.armor.get(j).writeNbt(nbtCompound2);
-                nbtList.addElement(nbtCompound2);
+                nbtList.add(nbtCompound2);
             }
         }
 
@@ -451,7 +451,7 @@ public class PlayerInventory implements Inventory {
                 NbtCompound nbtCompound3 = new NbtCompound();
                 nbtCompound3.putByte("Slot", (byte)(k + 150));
                 this.offhand.get(k).writeNbt(nbtCompound3);
-                nbtList.addElement(nbtCompound3);
+                nbtList.add(nbtCompound3);
             }
         }
 

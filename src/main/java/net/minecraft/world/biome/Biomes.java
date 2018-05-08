@@ -141,10 +141,10 @@ public abstract class Biomes {
         WARM_OCEAN = getOrThrow("warm_ocean");
         LUKEWARM_OCEAN = getOrThrow("lukewarm_ocean");
         COLD_OCEAN = getOrThrow("cold_ocean");
-        DEEP_WARM_OCEAN = getOrThrow("warm_deep_ocean");
-        DEEP_LUKEWARM_OCEAN = getOrThrow("lukewarm_deep_ocean");
-        DEEP_COLD_OCEAN = getOrThrow("cold_deep_ocean");
-        DEEP_FROZEN_OCEAN = getOrThrow("frozen_deep_ocean");
+        DEEP_WARM_OCEAN = getOrThrow("deep_warm_ocean");
+        DEEP_LUKEWARM_OCEAN = getOrThrow("deep_lukewarm_ocean");
+        DEEP_COLD_OCEAN = getOrThrow("deep_cold_ocean");
+        DEEP_FROZEN_OCEAN = getOrThrow("deep_frozen_ocean");
         VOID = getOrThrow("void");
         MUTATED_PLAINS = getOrThrow("mutated_plains");
         MUTATED_DESERT = getOrThrow("mutated_desert");

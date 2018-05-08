@@ -51,9 +51,6 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.LiteralText;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
@@ -94,7 +91,6 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     @Override
     protected void initGoals() {
-        this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.2));
         this.goalSelector.addGoal(1, new HorseBondWithPlayerGoal(this, 1.2));
         this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0, HorseBaseEntity.class));
@@ -102,6 +98,11 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         this.goalSelector.addGoal(6, new WaterAvoidingWanderAroundGoal(this, 0.7));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
+        this.initCustomGoals();
+    }
+
+    protected void initCustomGoals() {
+        this.goalSelector.addGoal(0, new SwimGoal(this));
     }
 
     @Override
@@ -734,7 +735,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
                     float j = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0));
                     this.velocityX = this.velocityX + -0.4F * i * this.jumpStrength;
                     this.velocityZ = this.velocityZ + 0.4F * j * this.jumpStrength;
-                    this.playSound(SoundEvents.ENTITY_HORSE_JUMP, 0.4F, 1.0F);
+                    this.getJumpSound();
                 }
 
                 this.jumpStrength = 0.0F;
@@ -771,9 +772,8 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
         }
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
-        MobEntity.registerSchema(dataFixerUpper, string);
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix(string, "SaddleItem"));
+    protected void getJumpSound() {
+        this.playSound(SoundEvents.ENTITY_HORSE_JUMP, 0.4F, 1.0F);
     }
 
     @Override

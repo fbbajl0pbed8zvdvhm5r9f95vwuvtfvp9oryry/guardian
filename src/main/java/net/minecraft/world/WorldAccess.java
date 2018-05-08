@@ -12,8 +12,8 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkSource;
-import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.saveddata.SavedData;
 import net.minecraft.world.storage.WorldStorage;
@@ -39,6 +39,12 @@ public interface WorldAccess extends WorldView, ModifiableWorld {
 
     TickList<Fluid> getFluidTicks();
 
+    default ChunkAccess getChunk(BlockPos blockPos) {
+        return this.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+    }
+
+    ChunkAccess getChunkAt(int i, int j);
+
     World getWorld();
 
     WorldData getData();
@@ -63,10 +69,6 @@ public interface WorldAccess extends WorldView, ModifiableWorld {
     void onBlockChanged(BlockPos blockPos, Block block);
 
     BlockPos getSpawnPoint();
-
-    int getHeight(HeightMap.Type type, int i, int j);
-
-    int getHeight(int i, int j);
 
     void playSound(@Nullable PlayerEntity playerEntity, BlockPos blockPos, SoundEvent soundEvent, SoundCategory soundCategory, float f, float g);
 

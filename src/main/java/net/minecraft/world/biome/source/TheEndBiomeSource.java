@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
@@ -154,6 +155,17 @@ public class TheEndBiomeSource extends BiomeSource {
 
             return false;
         });
+    }
+
+    @Override
+    public Set<BlockState> getSurfaceBlocks() {
+        if (this.surfaceBlocks.isEmpty()) {
+            for (Biome biome : this.possibleBiomes) {
+                this.surfaceBlocks.add(biome.getSurfaceBuilderConfig().getTopMaterial());
+            }
+        }
+
+        return this.surfaceBlocks;
     }
 }
 

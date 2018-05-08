@@ -8,6 +8,8 @@ import net.minecraft.command.argument.IdentifierArgument;
 import net.minecraft.command.argument.NbtCompoundArgument;
 import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -70,17 +72,24 @@ public class SummonCommand {
     private static int summon(CommandSourceStack commandSourceStack, Identifier identifier, Vec3d vec3d, NbtCompound nbtCompound, boolean bl) throws CommandSyntaxException {
         NbtCompound nbtCompound2 = nbtCompound.copy();
         nbtCompound2.putString("id", identifier.toString());
-        Entity entity = AnvilChunkStorage.loadEntity(nbtCompound2, commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, true);
-        if (entity == null) {
+        if (EntityType.getKey(EntityType.LIGHTNING_BOLT).equals(identifier)) {
+            Entity entity = new LightningBoltEntity(commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, false);
+            commandSourceStack.getWorld().addGlobalEntity(entity);
+            commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", entity.getDisplayName()), true);
+            return 1;
+        }
+
+        Entity entity2 = AnvilChunkStorage.loadEntity(nbtCompound2, commandSourceStack.getWorld(), vec3d.x, vec3d.y, vec3d.z, true);
+        if (entity2 == null) {
             throw COULD_NOT_SUMMON_EXCEPTION.create();
         }
 
-        entity.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entity.yaw, entity.pitch);
-        if (bl && entity instanceof MobEntity) {
-            ((MobEntity)entity).initialize(commandSourceStack.getWorld().getLocalDifficulty(new BlockPos(entity)), null, null);
+        entity2.setPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entity2.yaw, entity2.pitch);
+        if (bl && entity2 instanceof MobEntity) {
+            ((MobEntity)entity2).initialize(commandSourceStack.getWorld().getLocalDifficulty(new BlockPos(entity2)), null, null);
         }
 
-        commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", entity.getDisplayName()), true);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.summon.success", entity2.getDisplayName()), true);
         return 1;
     }
 }

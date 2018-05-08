@@ -7,7 +7,7 @@ import java.util.Objects;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
-public class NbtString extends NbtElement {
+public class NbtString implements NbtElement {
     private String value;
 
     public NbtString() {
@@ -20,12 +20,12 @@ public class NbtString extends NbtElement {
     }
 
     @Override
-    void write(DataOutput dataOutput) throws IOException {
+    public void write(DataOutput dataOutput) throws IOException {
         dataOutput.writeUTF(this.value);
     }
 
     @Override
-    void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+    public void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
         nbtReadLimiter.read(288L);
         this.value = dataInput.readUTF();
         nbtReadLimiter.read(16 * this.value.length());
@@ -43,11 +43,6 @@ public class NbtString extends NbtElement {
 
     public NbtString copy() {
         return new NbtString(this.value);
-    }
-
-    @Override
-    public boolean isEmpty() {
-        return this.value.isEmpty();
     }
 
     @Override

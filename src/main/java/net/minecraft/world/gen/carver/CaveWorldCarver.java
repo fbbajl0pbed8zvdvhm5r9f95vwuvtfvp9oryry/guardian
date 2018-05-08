@@ -15,7 +15,7 @@ import net.minecraft.world.gen.feature.ProbabilityFeatureConfiguration;
 
 public class CaveWorldCarver extends AbstractWorldCarver<ProbabilityFeatureConfiguration> {
     public CaveWorldCarver() {
-        this.liquids = Sets.newHashSet(Fluids.EMPTY);
+        this.liquids = Sets.newHashSet(Fluids.WATER);
     }
 
     public boolean isStartChunk(BlockView blockView, Random random, int i, int j, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
@@ -152,7 +152,7 @@ public class CaveWorldCarver extends AbstractWorldCarver<ProbabilityFeatureConfi
 
                                     if (this.canReplace(blockState, blockState2)) {
                                         if (z < 11) {
-                                            worldAccess.setBlockState(mutable, LAVA, 2);
+                                            worldAccess.setBlockState(mutable, LAVA.getLegacyBlockState(), 2);
                                         } else {
                                             worldAccess.setBlockState(mutable, CAVE_AIR, 2);
                                             if (bl2) {

@@ -1,12 +1,25 @@
 package net.minecraft.nbt;
 
-public interface NbtCollection<T extends NbtElement> {
-    int size();
+import java.util.AbstractList;
 
-    T get(int i);
+public abstract class NbtCollection<T extends NbtElement> extends AbstractList<T> implements NbtElement {
+    @Override
+    public abstract int size();
 
-    void set(int i, NbtElement nbtElement);
+    public T get(int i) {
+        return this.getUnchecked(i);
+    }
 
-    void remove(int i);
+    public T set(int i, T nbtElement) {
+        T nbtElement2 = this.get(i);
+        this.setUnchecked(i, nbtElement);
+        return nbtElement2;
+    }
+
+    public abstract T getUnchecked(int i);
+
+    public abstract void setUnchecked(int i, NbtElement nbtElement);
+
+    public abstract void removeUnchecked(int i);
 }
 

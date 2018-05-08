@@ -17,10 +17,6 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
-import net.minecraft.util.datafix.DataFixer;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.Schema;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -73,19 +69,6 @@ public class WorldData {
 
     protected WorldData() {
         this.setGeneratorOptions(new JsonObject());
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.LEVEL, new Schema() {
-            @Override
-            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if (nbtCompound.contains("Player", 10)) {
-                    nbtCompound.put("Player", dataFixer.run(References.PLAYER, nbtCompound.getCompound("Player"), i));
-                }
-
-                return nbtCompound;
-            }
-        });
     }
 
     public WorldData(NbtCompound nbtCompound) {
@@ -310,16 +293,18 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "18w16a");
-        nbtCompound3.putInt("Id", 1483);
+        nbtCompound3.putString("Name", "18w19a");
+        nbtCompound3.putInt("Id", 1484);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1483);
+        nbtCompound.putInt("DataVersion", 1484);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
         if (this.generatorType == WorldGeneratorType.FLAT) {
-            nbtCompound.putString("generatorOptions", this.generatorOptions.getAsJsonObject().get("flat_world_options").getAsString());
+            JsonObject jsonObject = this.generatorOptions.getAsJsonObject();
+            String string = jsonObject.has("flat_world_options") ? jsonObject.get("flat_world_options").getAsString() : "";
+            nbtCompound.putString("generatorOptions", string);
         } else {
             nbtCompound.putString("generatorOptions", this.generatorOptions.toString());
         }
@@ -372,15 +357,15 @@ public class WorldData {
         NbtCompound nbtCompound5 = new NbtCompound();
         NbtList nbtList = new NbtList();
 
-        for (String string : this.enabledDataPacks) {
-            nbtList.addElement(new NbtString(string));
+        for (String string2 : this.enabledDataPacks) {
+            nbtList.add(new NbtString(string2));
         }
 
         nbtCompound5.put("Enabled", nbtList);
         NbtList nbtList2 = new NbtList();
 
-        for (String string2 : this.disabledDataPacks) {
-            nbtList2.addElement(new NbtString(string2));
+        for (String string3 : this.disabledDataPacks) {
+            nbtList2.add(new NbtString(string3));
         }
 
         nbtCompound5.put("Disabled", nbtList2);

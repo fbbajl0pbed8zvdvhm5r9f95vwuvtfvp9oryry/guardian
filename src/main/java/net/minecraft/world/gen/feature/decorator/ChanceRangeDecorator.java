@@ -19,10 +19,10 @@ public class ChanceRangeDecorator extends FeatureDecorator<ChanceRangeDecoratorC
         C configuration
     ) {
         if (random.nextFloat() < chanceRangeDecoratorConfiguration.chance) {
-            int i = random.nextInt(16) + 8;
+            int i = random.nextInt(16);
             int j = random.nextInt(chanceRangeDecoratorConfiguration.top - chanceRangeDecoratorConfiguration.bottomOffset)
                 + chanceRangeDecoratorConfiguration.topOffset;
-            int k = random.nextInt(16) + 8;
+            int k = random.nextInt(16);
             feature.place(worldAccess, chunkGenerator, random, blockPos.add(i, j, k), configuration);
         }
 

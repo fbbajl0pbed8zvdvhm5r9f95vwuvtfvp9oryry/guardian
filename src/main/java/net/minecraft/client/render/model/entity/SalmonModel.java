@@ -21,15 +21,16 @@ public class SalmonModel extends Model {
     public SalmonModel() {
         this.textureWidth = 32;
         this.textureHeight = 32;
+        int i = 20;
         this.frontBody = new ModelPart(this, 0, 0);
         this.frontBody.addBox(-1.5F, -2.5F, 0.0F, 3, 5, 8);
-        this.frontBody.setPos(0.0F, 16.0F, 0.0F);
+        this.frontBody.setPos(0.0F, 20.0F, 0.0F);
         this.rearBody = new ModelPart(this, 0, 13);
         this.rearBody.addBox(-1.5F, -2.5F, 0.0F, 3, 5, 8);
-        this.rearBody.setPos(0.0F, 16.0F, 8.0F);
+        this.rearBody.setPos(0.0F, 20.0F, 8.0F);
         this.head = new ModelPart(this, 22, 0);
         this.head.addBox(-1.0F, -2.0F, -3.0F, 2, 4, 3);
-        this.head.setPos(0.0F, 16.0F, 0.0F);
+        this.head.setPos(0.0F, 20.0F, 0.0F);
         this.rearFin = new ModelPart(this, 20, 10);
         this.rearFin.addBox(0.0F, -2.5F, 0.0F, 0, 5, 6);
         this.rearFin.setPos(0.0F, 0.0F, 8.0F);
@@ -44,11 +45,11 @@ public class SalmonModel extends Model {
         this.rearBody.addChild(this.topRearFin);
         this.leftSideFin = new ModelPart(this, -4, 0);
         this.leftSideFin.addBox(-2.0F, 0.0F, 0.0F, 2, 0, 2);
-        this.leftSideFin.setPos(-1.5F, 17.5F, 0.0F);
+        this.leftSideFin.setPos(-1.5F, 21.5F, 0.0F);
         this.leftSideFin.rotationZ = (float) (-Math.PI / 4);
         this.rightSideFin = new ModelPart(this, 0, 0);
         this.rightSideFin.addBox(0.0F, 0.0F, 0.0F, 2, 0, 2);
-        this.rightSideFin.setPos(1.5F, 17.5F, 0.0F);
+        this.rightSideFin.setPos(1.5F, 21.5F, 0.0F);
         this.rightSideFin.rotationZ = (float) (Math.PI / 4);
     }
 

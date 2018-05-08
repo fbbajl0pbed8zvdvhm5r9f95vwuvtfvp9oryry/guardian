@@ -9,7 +9,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import org.apache.commons.lang3.ArrayUtils;
 
-public class NbtByteArray extends NbtElement implements NbtCollection<NbtByte> {
+public class NbtByteArray extends NbtCollection<NbtByte> {
     private byte[] value;
 
     NbtByteArray() {
@@ -35,13 +35,13 @@ public class NbtByteArray extends NbtElement implements NbtCollection<NbtByte> {
     }
 
     @Override
-    void write(DataOutput dataOutput) throws IOException {
+    public void write(DataOutput dataOutput) throws IOException {
         dataOutput.writeInt(this.value.length);
         dataOutput.write(this.value);
     }
 
     @Override
-    void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+    public void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
         nbtReadLimiter.read(192L);
         int j = dataInput.readInt();
         nbtReadLimiter.read(8 * j);
@@ -118,17 +118,17 @@ public class NbtByteArray extends NbtElement implements NbtCollection<NbtByte> {
         return this.value.length;
     }
 
-    public NbtByte get(int i) {
+    public NbtByte getUnchecked(int i) {
         return new NbtByte(this.value[i]);
     }
 
     @Override
-    public void set(int i, NbtElement nbtElement) {
+    public void setUnchecked(int i, NbtElement nbtElement) {
         this.value[i] = ((NbtNumber)nbtElement).getByte();
     }
 
     @Override
-    public void remove(int i) {
+    public void removeUnchecked(int i) {
         this.value = ArrayUtils.remove(this.value, i);
     }
 }

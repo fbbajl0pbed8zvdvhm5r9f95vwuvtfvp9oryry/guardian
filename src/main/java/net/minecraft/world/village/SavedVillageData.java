@@ -216,7 +216,7 @@ public class SavedVillageData extends SavedData {
         for (Village village : this.villages) {
             NbtCompound nbtCompound2 = new NbtCompound();
             village.writeNbt(nbtCompound2);
-            nbtList.addElement(nbtCompound2);
+            nbtList.add(nbtCompound2);
         }
 
         nbtCompound.put("Villages", nbtList);

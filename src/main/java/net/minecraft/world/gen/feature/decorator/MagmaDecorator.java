@@ -21,9 +21,9 @@ public class MagmaDecorator extends FeatureDecorator<CountDecoratorConfiguration
         int i = worldAccess.getSeaLevel() / 2 + 1;
 
         for (int j = 0; j < countDecoratorConfiguration.count; j++) {
-            int k = random.nextInt(16) + 8;
+            int k = random.nextInt(16);
             int l = i - 5 + random.nextInt(10);
-            int m = random.nextInt(16) + 8;
+            int m = random.nextInt(16);
             feature.place(worldAccess, chunkGenerator, random, blockPos.add(k, l, m), configuration);
         }
 

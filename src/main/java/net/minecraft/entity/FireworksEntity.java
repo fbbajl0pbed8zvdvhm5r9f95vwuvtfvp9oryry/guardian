@@ -13,9 +13,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
@@ -222,8 +219,14 @@ public class FireworksEntity extends Entity {
         return this.syncedData.get(ATTACHED_ENTITY_ID) > 0;
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("fireworks_rocket", "FireworksItem"));
+    @Override
+    public void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putInt("Life", this.age);
+        nbtCompound.putInt("LifeTime", this.maxAge);
+        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
+        if (!itemStack.isEmpty()) {
+            nbtCompound.put("FireworksItem", itemStack.writeNbt(new NbtCompound()));
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -236,16 +239,6 @@ public class FireworksEntity extends Entity {
         }
 
         super.doEvent(b);
-    }
-
-    @Override
-    public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putInt("Life", this.age);
-        nbtCompound.putInt("LifeTime", this.maxAge);
-        ItemStack itemStack = this.syncedData.get(FIREWORKS_ITEM);
-        if (!itemStack.isEmpty()) {
-            nbtCompound.put("FireworksItem", itemStack.writeNbt(new NbtCompound()));
-        }
     }
 
     @Override

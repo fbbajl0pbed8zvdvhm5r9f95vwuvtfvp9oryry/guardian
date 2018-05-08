@@ -13,8 +13,9 @@ public class Sound implements SoundContainer<Sound> {
     private final Sound.Type type;
     private final boolean stream;
     private final boolean preload;
+    private final int attenuationDistance;
 
-    public Sound(String string, float f, float g, int i, Sound.Type type, boolean bl, boolean bl2) {
+    public Sound(String string, float f, float g, int i, Sound.Type type, boolean bl, boolean bl2, int j) {
         this.location = new Identifier(string);
         this.volume = f;
         this.pitch = g;
@@ -22,6 +23,7 @@ public class Sound implements SoundContainer<Sound> {
         this.type = type;
         this.stream = bl;
         this.preload = bl2;
+        this.attenuationDistance = j;
     }
 
     public Identifier getLocation() {
@@ -59,6 +61,10 @@ public class Sound implements SoundContainer<Sound> {
 
     public boolean isPreload() {
         return this.preload;
+    }
+
+    public int getAttenuationDistance() {
+        return this.attenuationDistance;
     }
 
     @Environment(EnvType.CLIENT)

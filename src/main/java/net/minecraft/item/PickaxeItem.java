@@ -26,6 +26,7 @@ public class PickaxeItem extends MinerItem {
         Blocks.MOSSY_COBBLESTONE,
         Blocks.NETHERRACK,
         Blocks.PACKED_ICE,
+        Blocks.BLUE_ICE,
         Blocks.RAIL,
         Blocks.REDSTONE_ORE,
         Blocks.SANDSTONE,

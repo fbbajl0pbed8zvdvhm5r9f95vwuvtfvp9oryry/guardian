@@ -6,6 +6,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class SnowAndFreezeFeature extends Feature<FeatureConfiguration> {
@@ -18,7 +19,7 @@ public class SnowAndFreezeFeature extends Feature<FeatureConfiguration> {
     ) {
         for (int i = 0; i < 16; i++) {
             for (int j = 0; j < 16; j++) {
-                BlockPos blockPos2 = worldAccess.getPrecipitationHeight(blockPos.add(i, 0, j));
+                BlockPos blockPos2 = worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING, blockPos.add(i, 0, j));
                 BlockPos blockPos3 = blockPos2.down();
                 Biome biome = worldAccess.getBiome(blockPos2);
                 if (biome.isFreezing(worldAccess, blockPos3, false)) {

@@ -23,7 +23,7 @@ public class Hotbar extends ForwardingList<ItemStack> {
         NbtList nbtList = new NbtList();
 
         for (ItemStack itemStack : this.delegate()) {
-            nbtList.addElement(itemStack.writeNbt(new NbtCompound()));
+            nbtList.add(itemStack.writeNbt(new NbtCompound()));
         }
 
         return nbtList;

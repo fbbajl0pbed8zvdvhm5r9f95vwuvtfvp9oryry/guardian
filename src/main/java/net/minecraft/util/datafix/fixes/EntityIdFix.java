@@ -2,24 +2,29 @@ package net.minecraft.util.datafix.fixes;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFix;
+import net.minecraft.unmapped.C_17592268;
+import net.minecraft.unmapped.C_43273078;
+import net.minecraft.unmapped.C_50967849;
+import net.minecraft.unmapped.C_57879492;
+import net.minecraft.unmapped.C_78351241;
 
-public class EntityIdFix extends DataFix {
+public class EntityIdFix extends C_78351241 {
     private static final Map<String, String> IDS = Maps.newHashMap();
 
-    public EntityIdFix(int i) {
-        super(i);
+    public EntityIdFix(int i, boolean bl) {
+        super(i, bl);
     }
 
     @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
-        String string = IDS.get(nbtCompound.getString("id"));
-        if (string != null) {
-            nbtCompound.putString("id", string);
-        }
-
-        return nbtCompound;
+    public C_43273078 m_01806794() {
+        C_57879492.C_86853855<String> c_86853855 = (C_57879492.C_86853855<String>)this.m_72622138().m_86566201(C_17592268.f_06849254);
+        C_57879492.C_86853855<String> c_868538552 = (C_57879492.C_86853855<String>)this.m_25473915().m_86566201(C_17592268.f_06849254);
+        C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_31537164);
+        C_50967849<?> c_509678492 = this.m_25473915().m_12844247(C_17592268.f_31537164);
+        return C_43273078.m_66561194(
+            this.m_88144890("item stack entity name hook converter", c_50967849, c_509678492),
+            this.m_18511858("EntityIdFix", c_86853855, c_868538552, c_16692459 -> c_16692459.m_27341386(string -> IDS.getOrDefault(string, string)))
+        );
     }
 
     static {

@@ -10,12 +10,14 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.border.WorldBorder;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.Dimension;
 
@@ -154,17 +156,12 @@ public class WorldRegion implements BlockLightView {
     }
 
     @Override
-    public BlockPos getHeight(BlockPos blockPos) {
+    public int getHeight(HeightMap.Type type, int i, int j) {
         throw new RuntimeException("NOT IMPLEMENTED!");
     }
 
     @Override
-    public BlockPos getSurfaceHeight(BlockPos blockPos) {
-        throw new RuntimeException("NOT IMPLEMENTED!");
-    }
-
-    @Override
-    public BlockPos getPrecipitationHeight(BlockPos blockPos) {
+    public BlockPos getHeight(HeightMap.Type type, BlockPos blockPos) {
         throw new RuntimeException("NOT IMPLEMENTED!");
     }
 
@@ -207,7 +204,18 @@ public class WorldRegion implements BlockLightView {
 
     @Override
     public FluidState getFluidState(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getFluidState();
+        if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
+            int i = (blockPos.getX() >> 4) - this.chunkX;
+            int j = (blockPos.getZ() >> 4) - this.chunkZ;
+            if (i >= 0 && i < this.chunks.length && j >= 0 && j < this.chunks[i].length) {
+                WorldChunk worldChunk = this.chunks[i][j];
+                if (worldChunk != null) {
+                    return worldChunk.getFluidState(blockPos);
+                }
+            }
+        }
+
+        return Fluids.EMPTY.defaultState();
     }
 
     @Override
@@ -220,6 +228,11 @@ public class WorldRegion implements BlockLightView {
         int i = (blockPos.getX() >> 4) - this.chunkX;
         int j = (blockPos.getZ() >> 4) - this.chunkZ;
         return this.chunks[i][j].getBiome(blockPos);
+    }
+
+    @Override
+    public boolean isAir(BlockPos blockPos) {
+        return this.getBlockState(blockPos).isAir();
     }
 
     @Environment(EnvType.CLIENT)
@@ -252,11 +265,6 @@ public class WorldRegion implements BlockLightView {
         } else {
             return lightType.defaultValue;
         }
-    }
-
-    @Override
-    public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).isAir();
     }
 
     @Override

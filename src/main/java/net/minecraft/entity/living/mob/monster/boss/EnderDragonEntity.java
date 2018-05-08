@@ -36,12 +36,12 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.dimension.end.DragonFight;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
@@ -612,7 +612,9 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                     m = (int)(20.0F * MathHelper.sin(2.0F * ((float) -Math.PI + (float) (Math.PI / 4) * k)));
                 }
 
-                int r = Math.max(this.world.getSeaLevel() + 10, this.world.getSurfaceHeight(new BlockPos(l, 0, m)).getY() + j);
+                int r = Math.max(
+                    this.world.getSeaLevel() + 10, this.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(l, 0, m)).getY() + j
+                );
                 this.pathNodes[i] = new PathNode(l, r, m);
             }
 
@@ -768,10 +770,6 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         return new Path(pathNodes);
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "ender_dragon");
-    }
-
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
@@ -837,7 +835,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         EnderDragonPhase<? extends EnderDragonPhaseInstance> enderDragonPhase = enderDragonPhaseInstance.getPhase();
         double d;
         if (enderDragonPhase == EnderDragonPhase.LANDING || enderDragonPhase == EnderDragonPhase.TAKEOFF) {
-            BlockPos blockPos = this.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS);
+            BlockPos blockPos = this.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, EndExitPortalFeature.PORTAL_POS);
             float f = Math.max(MathHelper.sqrt(this.getSquaredDistanceToCenter(blockPos)) / 4.0F, 1.0F);
             d = i / f;
         } else if (enderDragonPhaseInstance.isSitting()) {
@@ -856,7 +854,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         EnderDragonPhase<? extends EnderDragonPhaseInstance> enderDragonPhase = enderDragonPhaseInstance.getPhase();
         Vec3d vec3d;
         if (enderDragonPhase == EnderDragonPhase.LANDING || enderDragonPhase == EnderDragonPhase.TAKEOFF) {
-            BlockPos blockPos = this.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS);
+            BlockPos blockPos = this.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, EndExitPortalFeature.PORTAL_POS);
             float g = Math.max(MathHelper.sqrt(this.getSquaredDistanceToCenter(blockPos)) / 4.0F, 1.0F);
             float h = 6.0F / g;
             float i = this.pitch;

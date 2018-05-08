@@ -23,9 +23,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntitySlotFix;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -65,11 +62,6 @@ public class HorseEntity extends HorseBaseEntity {
         super.registerSyncedData();
         this.syncedData.register(HORSE_VARIANT, 0);
         this.syncedData.register(HORSE_ARMOR, HorseArmorTier.NONE.getId());
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        HorseBaseEntity.registerSchema(dataFixerUpper, "horse");
-        dataFixerUpper.register(References.ENTITY, new EntitySlotFix("horse", "ArmorItem"));
     }
 
     @Override

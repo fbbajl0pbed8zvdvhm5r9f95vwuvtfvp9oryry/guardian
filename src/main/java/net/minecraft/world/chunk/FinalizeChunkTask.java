@@ -7,7 +7,9 @@ public class FinalizeChunkTask extends ChunkTask {
     protected ChunkAccess run(ChunkStatus chunkStatus, World world, ChunkGenerator<?> chunkGenerator, ChunkAccess[] chunkAccesss, int i, int j) {
         ChunkAccess chunkAccess = chunkAccesss[chunkAccesss.length / 2];
         chunkAccess.setStatus(ChunkStatus.FINALIZED);
-        chunkAccess.addHeightMaps(HeightMap.Type.RAIN, HeightMap.Type.LIGHT);
+        chunkAccess.addHeightMaps(
+            HeightMap.Type.MOTION_BLOCKING, HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, HeightMap.Type.LIGHT_BLOCKING, HeightMap.Type.OCEAN_FLOOR
+        );
         return chunkAccess;
     }
 }

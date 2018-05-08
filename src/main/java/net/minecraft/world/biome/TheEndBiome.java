@@ -14,7 +14,7 @@ public final class TheEndBiome extends Biome {
     public TheEndBiome() {
         super(
             new Biome.Builder()
-                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(NOPE_SURFACE_BUILDER, THE_END_SURFACE_BUILDER_CONFIG))
+                .setSurfaceBuilder(new ConfiguredSurfaceBuilder<>(DEFAULT_SURFACE_BUILDER, THE_END_SURFACE_BUILDER_CONFIG))
                 .setPrecipitation(Biome.Precipitation.NONE)
                 .setBiomeCategory(Biome.BiomeCategory.END)
                 .setDepth(0.1F)

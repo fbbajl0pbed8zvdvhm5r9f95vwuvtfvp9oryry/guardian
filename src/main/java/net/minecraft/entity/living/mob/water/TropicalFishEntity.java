@@ -74,7 +74,7 @@ public class TropicalFishEntity extends FishEntity {
 
     public TropicalFishEntity(World world) {
         super(EntityType.TROPICAL_FISH, world);
-        this.setSize(0.6F, 0.6F);
+        this.setSize(0.5F, 0.4F);
     }
 
     @Override
@@ -174,12 +174,12 @@ public class TropicalFishEntity extends FishEntity {
 
     @Environment(EnvType.CLIENT)
     public int m_35086981() {
-        return this.getVariant() & 0xFF;
+        return Math.min(this.getVariant() & 0xFF, 1);
     }
 
     @Environment(EnvType.CLIENT)
     private int m_49061658() {
-        return (this.getVariant() & 0xFF00) >> 8;
+        return Math.min((this.getVariant() & 0xFF00) >> 8, 5);
     }
 
     @Environment(EnvType.CLIENT)

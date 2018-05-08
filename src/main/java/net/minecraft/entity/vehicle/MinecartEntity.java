@@ -28,9 +28,6 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.BlockTags;
-import net.minecraft.unmapped.C_70811337;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -636,10 +633,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         return this.hasCustomDisplayBlock() ? box.expand(Math.abs(this.getDisplayBlockOffset()) / 16.0) : box;
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
-        dataFixerUpper.register(References.ENTITY, new C_70811337(string, "DisplayState"));
-    }
-
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
         if (nbtCompound.getBoolean("CustomDisplayTile")) {
@@ -731,6 +724,10 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         }
     }
 
+    public void setDamage(float f) {
+        this.syncedData.set(DAMAGE_WOBBLE_STRENGTH, f);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -754,10 +751,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.lerpVelocityX = this.velocityX;
         this.lerpVelocityY = this.velocityY;
         this.lerpVelocityZ = this.velocityZ;
-    }
-
-    public void setDamage(float f) {
-        this.syncedData.set(DAMAGE_WOBBLE_STRENGTH, f);
     }
 
     public float getDamage() {

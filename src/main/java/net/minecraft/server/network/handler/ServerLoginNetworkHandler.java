@@ -8,7 +8,6 @@ import java.math.BigInteger;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
-import java.nio.charset.StandardCharsets;
 import java.security.PrivateKey;
 import java.util.Arrays;
 import java.util.Random;
@@ -16,6 +15,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import javax.crypto.SecretKey;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.Connection;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
@@ -87,9 +87,9 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
             this.profile = this.createFakeProfile(this.profile);
         }
 
-        String string = this.server.getPlayerManager().canLogin(this.connection.getAddress(), this.profile);
-        if (string != null) {
-            this.disconnect(new TranslatableText(string));
+        Text text = this.server.getPlayerManager().canLogin(this.connection.getAddress(), this.profile);
+        if (text != null) {
+            this.disconnect(text);
         } else {
             this.stage = ServerLoginNetworkHandler.Stage.ACCEPTED;
             if (this.server.getNetworkCompressionThreshold() >= 0 && !this.connection.isLocal()) {
@@ -198,7 +198,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler, Tick
     }
 
     protected GameProfile createFakeProfile(GameProfile gameProfile) {
-        UUID uUID = UUID.nameUUIDFromBytes(("OfflinePlayer:" + gameProfile.getName()).getBytes(StandardCharsets.UTF_8));
+        UUID uUID = PlayerEntity.getUuidForOffline(gameProfile.getName());
         return new GameProfile(uUID, gameProfile.getName());
     }
 

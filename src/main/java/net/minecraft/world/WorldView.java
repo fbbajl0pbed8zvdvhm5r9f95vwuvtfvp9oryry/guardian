@@ -12,14 +12,14 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
-import net.minecraft.fluid.state.FluidState;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.border.WorldBorder;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.gen.structure.StructureBox;
 
@@ -56,17 +56,11 @@ public interface WorldView extends BlockView {
 
     boolean hasSkyAccess(BlockPos blockPos);
 
-    BlockPos getHeight(BlockPos blockPos);
-
-    BlockPos getSurfaceHeight(BlockPos blockPos);
-
-    BlockPos getPrecipitationHeight(BlockPos blockPos);
+    BlockPos getHeight(HeightMap.Type type, BlockPos blockPos);
 
     default float getBrightness(BlockPos blockPos) {
         return this.getDimension().getBrightnessTable()[this.getRawBrightness(blockPos)];
     }
-
-    FluidState getFluidState(BlockPos blockPos);
 
     @Nullable
     default PlayerEntity getNearestPlayer(Entity entity, double d) {
@@ -268,7 +262,7 @@ public interface WorldView extends BlockView {
     }
 
     default boolean isWater(BlockPos blockPos) {
-        return this.getFluidState(blockPos).getFluid() == Fluids.EMPTY;
+        return this.getFluidState(blockPos).is(FluidTags.WATER);
     }
 
     default boolean containsFluid(Box box) {
@@ -389,5 +383,7 @@ public interface WorldView extends BlockView {
     }
 
     Dimension getDimension();
+
+    int getHeight(HeightMap.Type type, int i, int j);
 }
 

@@ -12,18 +12,13 @@ import net.minecraft.item.SpawnEggItem;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombieHorseEntity extends HorseBaseEntity {
     public ZombieHorseEntity(World world) {
-        super(EntityType.ZOMBIE, world);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        HorseBaseEntity.registerSchema(dataFixerUpper, "zombie_horse");
+        super(EntityType.ZOMBIE_HORSE, world);
     }
 
     @Override

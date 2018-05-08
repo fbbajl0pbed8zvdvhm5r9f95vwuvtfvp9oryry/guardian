@@ -36,8 +36,8 @@ public class BuriedTreasurePieces {
 
         @Override
         public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
-            int i = worldAccess.getHeight(HeightMap.Type.SOLID, this.bounds.minX, this.bounds.minZ);
-            BlockPos.Mutable mutable = new BlockPos.Mutable(this.bounds.minX, i + 1, this.bounds.minZ);
+            int i = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, this.bounds.minX, this.bounds.minZ);
+            BlockPos.Mutable mutable = new BlockPos.Mutable(this.bounds.minX, i, this.bounds.minZ);
 
             while (mutable.getY() > 0) {
                 BlockState blockState = worldAccess.getBlockState(mutable);

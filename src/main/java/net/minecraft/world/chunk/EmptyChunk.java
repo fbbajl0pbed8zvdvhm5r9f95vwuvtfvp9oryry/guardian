@@ -32,11 +32,6 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public int getHeight(int i, int j) {
-        return 0;
-    }
-
-    @Override
     public void populateHeightMapOnly() {
     }
 

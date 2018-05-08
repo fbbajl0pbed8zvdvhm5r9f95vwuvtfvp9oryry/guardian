@@ -4,10 +4,11 @@ import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
-import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.state.FluidState;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -76,7 +77,8 @@ public class SugarCaneBlock extends Block {
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 BlockState blockState2 = worldView.getBlockState(blockPos2.offset(direction));
-                if (blockState2.getFluidState().getFluid() == Fluids.EMPTY || blockState2.getBlock() == Blocks.FROSTED_ICE) {
+                FluidState fluidState = worldView.getFluidState(blockPos2.offset(direction));
+                if (fluidState.is(FluidTags.WATER) || blockState2.getBlock() == Blocks.FROSTED_ICE) {
                     return true;
                 }
             }
@@ -96,8 +98,8 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, AGE);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(AGE);
     }
 
     @Override

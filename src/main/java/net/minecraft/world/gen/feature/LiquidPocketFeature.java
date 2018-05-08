@@ -71,7 +71,7 @@ public class LiquidPocketFeature extends Feature<LiquidPocketConfiguration> {
 
         if (!liquidPocketConfiguration.avoidAir && i == 4 && j == 1 || i == 5) {
             worldAccess.setBlockState(blockPos, Blocks.LAVA.defaultState(), 2);
-            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, 0);
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.LAVA, 0);
         }
 
         return true;

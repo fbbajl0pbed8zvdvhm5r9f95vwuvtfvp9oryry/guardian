@@ -24,7 +24,7 @@ public class ChunkSkyLighting extends ChunkLighting {
         try {
             for (int k = 0; k < 16; k++) {
                 for (int l = 0; l < 16; l++) {
-                    int m = chunkAccess.getHeight(HeightMap.Type.LIGHT, k, l) + 1;
+                    int m = chunkAccess.getHeight(HeightMap.Type.LIGHT_BLOCKING, k, l) + 1;
                     int n = k + i;
                     int o = l + j;
 
@@ -36,7 +36,7 @@ public class ChunkSkyLighting extends ChunkLighting {
                     this.m_07132541(chunkAccess.getPos(), n, m, o, 15);
 
                     for (Direction direction : CARDINAL_DIRECTIONS) {
-                        int q = worldGenRegion.getHeight(HeightMap.Type.LIGHT, n + direction.getOffsetX(), o + direction.getOffsetZ()) + 1;
+                        int q = worldGenRegion.getHeight(HeightMap.Type.LIGHT_BLOCKING, n + direction.getOffsetX(), o + direction.getOffsetZ());
                         if (q - m >= 2) {
                             for (int r = m; r <= q; r++) {
                                 pooledMutable2.set(n + direction.getOffsetX(), r, o + direction.getOffsetZ());

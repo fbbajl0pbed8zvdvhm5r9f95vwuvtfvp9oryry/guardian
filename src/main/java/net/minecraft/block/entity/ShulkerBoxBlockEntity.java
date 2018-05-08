@@ -28,9 +28,6 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 
@@ -233,10 +230,6 @@ public class ShulkerBoxBlockEntity extends LootInventoryBlockEntity implements S
     public Text getName() {
         Text text = this.getCustomName();
         return text != null ? text : new TranslatableText("container.shulkerBox");
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("shulker_box", "Items"));
     }
 
     @Override

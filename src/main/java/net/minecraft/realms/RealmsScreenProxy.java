@@ -1,10 +1,12 @@
 package net.minecraft.realms;
 
 import com.google.common.collect.Lists;
+import java.util.HashSet;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
@@ -121,6 +123,13 @@ public class RealmsScreenProxy extends Screen {
         this.children.add(realmsGuiEventListener.m_87241611());
     }
 
+    public void m_20500301(RealmsGuiEventListener realmsGuiEventListener) {
+        boolean bl = this.children.remove(realmsGuiEventListener.m_87241611());
+        if (!bl) {
+            throw new IllegalStateException("Child not present in child list:" + realmsGuiEventListener);
+        }
+    }
+
     public void removeButton(RealmsButton realmsButton) {
         this.addButton(realmsButton.getProxy());
     }
@@ -135,9 +144,20 @@ public class RealmsScreenProxy extends Screen {
         return list;
     }
 
+    public void m_98170196() {
+        HashSet<GuiEventListener> hashSet = new HashSet<>(this.buttons);
+        this.children.removeIf(hashSet::contains);
+        this.buttons.clear();
+    }
+
+    public void m_69647422(RealmsButton realmsButton) {
+        this.children.remove(realmsButton.getProxy());
+        this.buttons.remove(realmsButton.getProxy());
+    }
+
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        return this.delegate.m_10802945(d, e, i);
+        return this.delegate.m_10802945(d, e, i) ? true : m_61340052(this, d, e, i);
     }
 
     @Override
@@ -152,12 +172,12 @@ public class RealmsScreenProxy extends Screen {
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        return this.delegate.m_56852870(i, j, k);
+        return this.delegate.m_56852870(i, j, k) ? true : super.keyPressed(i, j, k);
     }
 
     @Override
     public boolean charTyped(char c, int i) {
-        return this.delegate.m_19448828(c, i);
+        return this.delegate.m_19448828(c, i) ? true : super.charTyped(c, i);
     }
 
     @Override

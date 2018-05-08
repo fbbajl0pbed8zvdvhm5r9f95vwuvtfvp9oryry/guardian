@@ -8,14 +8,17 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
+import java.util.function.Function;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_17592268;
+import net.minecraft.unmapped.C_32811432;
+import net.minecraft.unmapped.C_44893374;
 import net.minecraft.util.JsonUtils;
-import net.minecraft.util.datafix.DataFix;
 
-public class SignTextStrictJsonFix extends DataFix {
+public class SignTextStrictJsonFix extends C_44893374 {
     public static final Gson GSON = new GsonBuilder().registerTypeAdapter(Text.class, new JsonDeserializer<Text>() {
         public Text deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             if (jsonElement.isJsonPrimitive()) {
@@ -42,20 +45,8 @@ public class SignTextStrictJsonFix extends DataFix {
         }
     }).create();
 
-    public SignTextStrictJsonFix(int i) {
-        super(i);
-    }
-
-    @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
-        if ("Sign".equals(nbtCompound.getString("id"))) {
-            this.fixLine(nbtCompound, "Text1");
-            this.fixLine(nbtCompound, "Text2");
-            this.fixLine(nbtCompound, "Text3");
-            this.fixLine(nbtCompound, "Text4");
-        }
-
-        return nbtCompound;
+    public SignTextStrictJsonFix(int i, boolean bl) {
+        super(i, bl, "BlockEntitySignTextStrictJsonFix", C_17592268.f_52617100, "Sign");
     }
 
     private void fixLine(NbtCompound nbtCompound, String string) {
@@ -97,6 +88,21 @@ public class SignTextStrictJsonFix extends DataFix {
         }
 
         nbtCompound.putString(string, Text.Serializer.toJson(text));
+    }
+
+    @Override
+    protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
+        return this.m_48005154(c_32811432, nbtCompound -> {
+            this.fixLine(nbtCompound, "Text1");
+            this.fixLine(nbtCompound, "Text2");
+            this.fixLine(nbtCompound, "Text3");
+            this.fixLine(nbtCompound, "Text4");
+            return nbtCompound;
+        });
+    }
+
+    private C_32811432<?> m_48005154(C_32811432<?> c_32811432, Function<NbtCompound, NbtCompound> function) {
+        return c_32811432.m_21880976(C_17592268.m_30097819().m_83153719(), function, false);
     }
 }
 
