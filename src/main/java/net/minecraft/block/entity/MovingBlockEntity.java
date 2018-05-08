@@ -15,10 +15,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.MoverType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.unmapped.C_9103438;
 import net.minecraft.util.Tickable;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -295,10 +292,6 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
                 this.progress = 1.0F;
             }
         }
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new C_9103438("piston", "blockState"));
     }
 
     @Override

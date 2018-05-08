@@ -12,12 +12,14 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.state.StateDefinition;
 
 @Environment(EnvType.CLIENT)
 public class MultiPart {
     private final List<Selector> selectors;
-    private StateDefinition definition;
+    private StateDefinition<Block, BlockState> definition;
 
     public MultiPart(List<Selector> list) {
         this.selectors = list;
@@ -37,11 +39,11 @@ public class MultiPart {
         return set;
     }
 
-    public void setDefinition(StateDefinition stateDefinition) {
+    public void setDefinition(StateDefinition<Block, BlockState> stateDefinition) {
         this.definition = stateDefinition;
     }
 
-    public StateDefinition getDefinition() {
+    public StateDefinition<Block, BlockState> getDefinition() {
         return this.definition;
     }
 

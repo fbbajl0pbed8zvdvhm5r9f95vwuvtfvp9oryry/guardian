@@ -68,7 +68,7 @@ public class C_3470630 extends Model {
 
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
-        float l = h * 0.13F;
+        float l = (entity.getNetworkId() * 3 + h) * 0.13F;
         float m = 16.0F;
         this.f_5857534.rotationZ = (0.0F + MathHelper.cos(l) * 16.0F) * (float) (Math.PI / 180.0);
         this.f_4227500.rotationZ = (0.0F + MathHelper.cos(l) * 16.0F) * (float) (Math.PI / 180.0);

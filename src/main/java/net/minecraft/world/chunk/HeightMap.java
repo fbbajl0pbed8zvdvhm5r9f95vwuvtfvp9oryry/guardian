@@ -5,9 +5,11 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockPredicate;
+import net.minecraft.world.BlockTagPredicate;
 import net.minecraft.world.NotLiquidPredicate;
 import net.minecraft.world.NotMotionBlockingPredicate;
 import net.minecraft.world.NotOpaquePredicate;
@@ -83,10 +85,14 @@ public class HeightMap {
     }
 
     public enum Type {
-        LIQUID("LIQUID", BlockPredicate.of(Blocks.AIR)),
-        SOLID("SOLID", BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance()),
-        LIGHT("LIGHT", BlockPredicate.of(Blocks.AIR), NotOpaquePredicate.getInstance()),
-        RAIN("RAIN", BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance());
+        WORLD_SURFACE_WORLDGEN("WORLD_SURFACE_WG", BlockPredicate.of(Blocks.AIR)),
+        OCEAN_FLOOR_WORLDGEN("OCEAN_FLOOR_WG", BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance()),
+        LIGHT_BLOCKING("LIGHT_BLOCKING", BlockPredicate.of(Blocks.AIR), NotOpaquePredicate.getInstance()),
+        MOTION_BLOCKING("MOTION_BLOCKING", BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance()),
+        MOTION_BLOCKING_NO_LEAVES(
+            "MOTION_BLOCKING_NO_LEAVES", BlockPredicate.of(Blocks.AIR), BlockTagPredicate.of(BlockTags.LEAVES), NotMotionBlockingPredicate.getInstance()
+        ),
+        OCEAN_FLOOR("OCEAN_FLOOR", BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance(), NotMotionBlockingPredicate.getInstance());
 
         private final Predicate<BlockState>[] isOpaque;
         private final String id;

@@ -137,7 +137,7 @@ public class StepAndDestroyBlockGoal extends GoToBlockGoal {
     @Override
     protected boolean isValidTarget(WorldView worldView, BlockPos blockPos) {
         Block block = worldView.getBlockState(blockPos).getBlock();
-        return block == this.f_2402327;
+        return block == this.f_2402327 && worldView.getBlockState(blockPos.up()).isAir() && worldView.getBlockState(blockPos.up(2)).isAir();
     }
 }
 

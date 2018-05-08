@@ -47,7 +47,7 @@ public class TeamCommand {
         "commands.team.option.seeFriendlyInvisibles.alreadyEnabled", "Nothing changed, that team can already see invisible teammates"
     );
     private static final SimpleCommandExceptionType SHOW_FRIENDLY_INVISIBLES_ALREADY_DISABLED = new SimpleCommandExceptionType(
-        "commands.team.option.seeFriendlyInvisibles.alreadyDisabled", "Nothing changed, that team can not already see invisible teammates"
+        "commands.team.option.seeFriendlyInvisibles.alreadyDisabled", "Nothing changed, that team can already not see invisible teammates"
     );
     private static final SimpleCommandExceptionType NAME_TAG_VISIBILITY_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
         "commands.team.option.nametagVisibility.unchanged", "Nothing changed, nametag visibility is already that value"

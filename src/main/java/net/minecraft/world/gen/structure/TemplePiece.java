@@ -5,6 +5,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.structure.template.StructureManager;
 
 public abstract class TemplePiece extends StructurePiece {
@@ -58,7 +59,10 @@ public abstract class TemplePiece extends StructurePiece {
             for (int m = this.bounds.minX; m <= this.bounds.maxX; m++) {
                 mutable.set(m, 64, l);
                 if (structureBox.contains(mutable)) {
-                    j += Math.max(worldAccess.getSurfaceHeight(mutable).getY(), worldAccess.getChunkSource().getGenerator().getSpawnHeight());
+                    j += Math.max(
+                        worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, mutable).getY(),
+                        worldAccess.getChunkSource().getGenerator().getSpawnHeight()
+                    );
                     k++;
                 }
             }

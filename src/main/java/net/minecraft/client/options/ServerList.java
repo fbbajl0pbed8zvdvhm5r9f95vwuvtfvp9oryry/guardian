@@ -46,7 +46,7 @@ public class ServerList {
             NbtList nbtList = new NbtList();
 
             for (ServerListEntry serverListEntry : this.entries) {
-                nbtList.addElement(serverListEntry.toNbt());
+                nbtList.add(serverListEntry.toNbt());
             }
 
             NbtCompound nbtCompound = new NbtCompound();

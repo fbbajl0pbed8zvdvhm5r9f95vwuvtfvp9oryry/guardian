@@ -28,7 +28,6 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
@@ -43,7 +42,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -243,10 +241,6 @@ public class RabbitEntity extends AnimalEntity {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(3.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.3F);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "rabbit");
     }
 
     @Override

@@ -7,15 +7,15 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.Property;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.Property;
 
 public class BlockStatePredicate implements Predicate<BlockState> {
     public static final Predicate<BlockState> ALWAYS = blockState -> true;
-    private final StateDefinition stateDefinition;
+    private final StateDefinition<Block, BlockState> stateDefinition;
     private final Map<Property<?>, Predicate<Object>> properties = Maps.newHashMap();
 
-    private BlockStatePredicate(StateDefinition stateDefinition) {
+    private BlockStatePredicate(StateDefinition<Block, BlockState> stateDefinition) {
         this.stateDefinition = stateDefinition;
     }
 
@@ -24,7 +24,7 @@ public class BlockStatePredicate implements Predicate<BlockState> {
     }
 
     public boolean test(@Nullable BlockState blockState) {
-        if (blockState != null && blockState.getBlock().equals(this.stateDefinition.getBlock())) {
+        if (blockState != null && blockState.getBlock().equals(this.stateDefinition.owner())) {
             if (this.properties.isEmpty()) {
                 return true;
             }

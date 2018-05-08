@@ -8,15 +8,15 @@ import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.pattern.BlockPatternBuilder;
 import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.predicate.BlockStatePredicate;
 import net.minecraft.block.state.predicate.MaterialPredicate;
-import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -122,8 +122,8 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
     }
 
     protected BlockPattern getSnowGolemBodyPattern() {

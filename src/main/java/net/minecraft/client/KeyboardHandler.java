@@ -121,6 +121,7 @@ public class KeyboardHandler {
                 ChatGui chatGui = this.minecraft.gui.getChat();
                 chatGui.addMessage(new TranslatableText("debug.reload_chunks.help"));
                 chatGui.addMessage(new TranslatableText("debug.show_hitboxes.help"));
+                chatGui.addMessage(new TranslatableText("debug.copy_location.help"));
                 chatGui.addMessage(new TranslatableText("debug.clear_chat.help"));
                 chatGui.addMessage(new TranslatableText("debug.cycle_renderdistance.help"));
                 chatGui.addMessage(new TranslatableText("debug.chunk_boundaries.help"));
@@ -129,18 +130,18 @@ public class KeyboardHandler {
                 chatGui.addMessage(new TranslatableText("debug.pause_focus.help"));
                 chatGui.addMessage(new TranslatableText("debug.help.help"));
                 chatGui.addMessage(new TranslatableText("debug.reload_resourcepacks.help"));
-                chatGui.addMessage(new TranslatableText("debug.copy_location.help"));
                 return true;
             } else if (i == 84) {
                 this.sendDebugInfo("debug.reload_resourcepacks.message");
                 this.minecraft.reloadResources();
                 return true;
-            } else if (i == 67) {
+            } else if (i == 67 && !this.minecraft.player.hasReducedDebugInfo()) {
                 this.sendDebugInfo("debug.copy_location.message");
                 this.setClipboard(
                     String.format(
                         Locale.ROOT,
-                        "/tp @s %.2f %.2f %.2f %.2f %.2f",
+                        "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f",
+                        this.minecraft.player.world.dimension.getType().getKey(),
                         this.minecraft.player.x,
                         this.minecraft.player.y,
                         this.minecraft.player.z,

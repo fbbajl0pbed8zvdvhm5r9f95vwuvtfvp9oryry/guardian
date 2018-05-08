@@ -33,6 +33,7 @@ public class SmokeParticle extends Particle {
         this.initialSize = this.size;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
         this.lifetime = (int)(this.lifetime * j);
+        this.lifetime = Math.max(this.lifetime, 1);
     }
 
     @Override

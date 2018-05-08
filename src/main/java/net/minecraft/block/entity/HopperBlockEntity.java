@@ -27,9 +27,6 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -42,10 +39,6 @@ public class HopperBlockEntity extends LootInventoryBlockEntity implements Hoppe
 
     public HopperBlockEntity() {
         super(BlockEntityType.HOPPER);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("hopper", "Items"));
     }
 
     @Override

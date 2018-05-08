@@ -34,6 +34,10 @@ public class SoundEvent {
         register("block.anvil.place");
         register("block.anvil.step");
         register("block.anvil.use");
+        register("block.beacon.activate");
+        register("block.beacon.ambient");
+        register("block.beacon.deactivate");
+        register("block.beacon.power_select");
         register("block.brewing_stand.brew");
         register("block.bubble_column.bubble_column_upwards_ambient");
         register("block.bubble_column.bubble_pop");
@@ -51,6 +55,11 @@ public class SoundEvent {
         register("block.cloth.place");
         register("block.cloth.step");
         register("block.comparator.click");
+        register("block.conduit.activate");
+        register("block.conduit.ambient");
+        register("block.conduit.ambient.short");
+        register("block.conduit.attack.target");
+        register("block.conduit.deactivate");
         register("block.dispenser.dispense");
         register("block.dispenser.fail");
         register("block.dispenser.launch");
@@ -381,6 +390,7 @@ public class SoundEvent {
         register("entity.parrot.hurt");
         register("entity.parrot.imitate.blaze");
         register("entity.parrot.imitate.creeper");
+        register("entity.parrot.imitate.drowned");
         register("entity.parrot.imitate.elder_guardian");
         register("entity.parrot.imitate.enderdragon");
         register("entity.parrot.imitate.enderman");
@@ -390,6 +400,7 @@ public class SoundEvent {
         register("entity.parrot.imitate.husk");
         register("entity.parrot.imitate.illusion_illager");
         register("entity.parrot.imitate.magmacube");
+        register("entity.parrot.imitate.phantom");
         register("entity.parrot.imitate.polar_bear");
         register("entity.parrot.imitate.shulker");
         register("entity.parrot.imitate.silverfish");
@@ -410,6 +421,7 @@ public class SoundEvent {
         register("entity.phantom.ambient");
         register("entity.phantom.bite");
         register("entity.phantom.death");
+        register("entity.phantom.flap");
         register("entity.phantom.hurt");
         register("entity.phantom.swoop");
         register("entity.pig.ambient");
@@ -484,6 +496,11 @@ public class SoundEvent {
         register("entity.skeleton_horse.ambient");
         register("entity.skeleton_horse.death");
         register("entity.skeleton_horse.hurt");
+        register("entity.skeleton_horse.swim");
+        register("entity.skeleton_horse.water_ambient");
+        register("entity.skeleton_horse.water_gallop");
+        register("entity.skeleton_horse.water_jump");
+        register("entity.skeleton_horse.water_step");
         register("entity.slime.attack");
         register("entity.slime.death");
         register("entity.slime.hurt");

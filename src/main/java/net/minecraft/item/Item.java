@@ -25,9 +25,11 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
@@ -860,12 +862,12 @@ public class Item implements ItemLike {
             new EnchantedGoldenAppleItem(4, 1.2F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)).setAlwaysEdible()
         );
         register("sign", new SignItem(new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.DECORATIONS)));
-        Item item = new BucketItem(Blocks.AIR, new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.MISC));
+        Item item = new BucketItem(Fluids.EMPTY, new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.MISC));
         register("bucket", item);
         register(
-            "water_bucket", new BucketItem(Blocks.WATER, new Item.Properties().recipeRemainder(item).maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            "water_bucket", new BucketItem(Fluids.WATER, new Item.Properties().recipeRemainder(item).maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
         );
-        register("lava_bucket", new BucketItem(Blocks.LAVA, new Item.Properties().recipeRemainder(item).maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
+        register("lava_bucket", new BucketItem(Fluids.LAVA, new Item.Properties().recipeRemainder(item).maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register(
             "minecart", new MinecartItem(MinecartEntity.Type.RIDEABLE, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.TRANSPORTATION))
         );
@@ -877,15 +879,15 @@ public class Item implements ItemLike {
         register("milk_bucket", new MilkBucketItem(new Item.Properties().recipeRemainder(item).maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register(
             "pufferfish_bucket",
-            new FishBucketItem(EntityType.PUFFERFISH, Blocks.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            new FishBucketItem(EntityType.PUFFERFISH, Fluids.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
         );
         register(
-            "salmon_bucket", new FishBucketItem(EntityType.SALMON, Blocks.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            "salmon_bucket", new FishBucketItem(EntityType.SALMON, Fluids.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
         );
-        register("cod_bucket", new FishBucketItem(EntityType.COD, Blocks.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
+        register("cod_bucket", new FishBucketItem(EntityType.COD, Fluids.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register(
             "clownfish_bucket",
-            new FishBucketItem(EntityType.TROPICAL_FISH, Blocks.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            new FishBucketItem(EntityType.TROPICAL_FISH, Fluids.WATER, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
         );
         register("brick", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("clay_ball", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
@@ -1024,12 +1026,12 @@ public class Item implements ItemLike {
         register("ocelot_spawn_egg", new SpawnEggItem(EntityType.OCELOT, 15720061, 5653556, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("parrot_spawn_egg", new SpawnEggItem(EntityType.PARROT, 894731, 16711680, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("pig_spawn_egg", new SpawnEggItem(EntityType.PIG, 15771042, 14377823, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
-        register("phantom_spawn_egg", new SpawnEggItem(EntityType.PHANTOM, 3485763, 7978566, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
+        register("phantom_spawn_egg", new SpawnEggItem(EntityType.PHANTOM, 4411786, 8978176, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register(
             "polar_bear_spawn_egg", new SpawnEggItem(EntityType.POLAR_BEAR, 15921906, 9803152, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
         );
         register(
-            "puffer_fish_spawn_egg", new SpawnEggItem(EntityType.PUFFERFISH, 16167425, 3654642, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
+            "pufferfish_spawn_egg", new SpawnEggItem(EntityType.PUFFERFISH, 16167425, 3654642, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
         );
         register("rabbit_spawn_egg", new SpawnEggItem(EntityType.RABBIT, 10051392, 7555121, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("salmon_mob_spawn_egg", new SpawnEggItem(EntityType.SALMON, 10489616, 951412, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
@@ -1282,6 +1284,10 @@ public class Item implements ItemLike {
     @Environment(EnvType.CLIENT)
     public ItemStack defaultItem() {
         return new ItemStack(this);
+    }
+
+    public boolean is(Tag<Item> tag) {
+        return tag.contains(this);
     }
 
     public static class Properties {

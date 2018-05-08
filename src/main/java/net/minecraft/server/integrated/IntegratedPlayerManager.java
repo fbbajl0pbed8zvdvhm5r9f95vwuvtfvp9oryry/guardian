@@ -7,6 +7,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedPlayerManager extends PlayerManager {
@@ -27,9 +29,9 @@ public class IntegratedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public String canLogin(SocketAddress socketAddress, GameProfile gameProfile) {
+    public Text canLogin(SocketAddress socketAddress, GameProfile gameProfile) {
         return gameProfile.getName().equalsIgnoreCase(this.getServer().getUsername()) && this.get(gameProfile.getName()) != null
-            ? "That name is already taken."
+            ? new TranslatableText("multiplayer.disconnect.name_taken")
             : super.canLogin(socketAddress, gameProfile);
     }
 

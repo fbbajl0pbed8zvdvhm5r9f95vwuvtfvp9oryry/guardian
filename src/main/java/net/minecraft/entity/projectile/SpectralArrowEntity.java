@@ -8,7 +8,6 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.World;
 
 public class SpectralArrowEntity extends AbstractArrowEntity {
@@ -44,10 +43,6 @@ public class SpectralArrowEntity extends AbstractArrowEntity {
         super.onHit(livingEntity);
         StatusEffectInstance statusEffectInstance = new StatusEffectInstance(StatusEffects.GLOWING, this.duration, 0);
         livingEntity.addStatusEffect(statusEffectInstance);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        AbstractArrowEntity.registerSchema(dataFixerUpper, "spectral_arrow");
     }
 
     @Override

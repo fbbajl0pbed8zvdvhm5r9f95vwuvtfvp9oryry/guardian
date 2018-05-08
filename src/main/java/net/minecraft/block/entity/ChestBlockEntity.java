@@ -23,9 +23,6 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Tickable;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -67,10 +64,6 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
     public Text getName() {
         Text text = this.getCustomName();
         return text != null ? text : new TranslatableText("container.chest");
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("chest", "Items"));
     }
 
     @Override

@@ -11,12 +11,12 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.resource.Identifier;
+import net.minecraft.state.property.Property;
 import net.minecraft.tag.ItemTags;
 
 public class ItemParser {

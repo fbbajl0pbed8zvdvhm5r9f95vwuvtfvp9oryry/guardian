@@ -29,9 +29,6 @@ import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.unmapped.C_9103438;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -442,10 +439,6 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         return entity;
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
-        dataFixerUpper.register(References.ENTITY, new C_9103438(string, "inBlockState"));
     }
 
     @Override

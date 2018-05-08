@@ -14,7 +14,6 @@ public class NetherSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderCo
     private static final BlockState NETHERRACK = Blocks.NETHERRACK.defaultState();
     private static final BlockState GRAVEL = Blocks.GRAVEL.defaultState();
     private static final BlockState SOUL_SAND = Blocks.SOUL_SAND.defaultState();
-    private static final BlockState f_4619068 = Blocks.LAVA.defaultState();
     protected long seed;
     protected PerlinNoise decorationNoise;
 
@@ -26,6 +25,8 @@ public class NetherSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderCo
         int j,
         int k,
         double d,
+        BlockState blockState,
+        BlockState blockState2,
         int l,
         long m,
         BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
@@ -39,45 +40,45 @@ public class NetherSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderCo
         int q = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         int r = -1;
-        BlockState blockState = NETHERRACK;
-        BlockState blockState2 = NETHERRACK;
+        BlockState blockState3 = NETHERRACK;
+        BlockState blockState4 = NETHERRACK;
 
         for (int s = 127; s >= 0; s--) {
             mutable.set(o, s, p);
-            BlockState blockState3 = chunkAccess.getBlockState(mutable);
-            if (blockState3.getBlock() != null && !blockState3.isAir()) {
-                if (blockState3.getBlock() == Blocks.NETHERRACK) {
+            BlockState blockState5 = chunkAccess.getBlockState(mutable);
+            if (blockState5.getBlock() != null && !blockState5.isAir()) {
+                if (blockState5.getBlock() == blockState.getBlock()) {
                     if (r == -1) {
                         if (q <= 0) {
-                            blockState = AIR;
-                            blockState2 = NETHERRACK;
+                            blockState3 = AIR;
+                            blockState4 = NETHERRACK;
                         } else if (s >= n - 4 && s <= n + 1) {
-                            blockState = NETHERRACK;
-                            blockState2 = NETHERRACK;
+                            blockState3 = NETHERRACK;
+                            blockState4 = NETHERRACK;
                             if (bl2) {
-                                blockState = GRAVEL;
-                                blockState2 = NETHERRACK;
+                                blockState3 = GRAVEL;
+                                blockState4 = NETHERRACK;
                             }
 
                             if (bl) {
-                                blockState = SOUL_SAND;
-                                blockState2 = SOUL_SAND;
+                                blockState3 = SOUL_SAND;
+                                blockState4 = SOUL_SAND;
                             }
                         }
 
-                        if (s < n && (blockState == null || blockState.isAir())) {
-                            blockState = f_4619068;
+                        if (s < n && (blockState3 == null || blockState3.isAir())) {
+                            blockState3 = blockState2;
                         }
 
                         r = q;
                         if (s >= n - 1) {
-                            chunkAccess.setBlockState(mutable, blockState);
+                            chunkAccess.setBlockState(mutable, blockState3);
                         } else {
-                            chunkAccess.setBlockState(mutable, blockState2);
+                            chunkAccess.setBlockState(mutable, blockState4);
                         }
                     } else if (r > 0) {
                         r--;
-                        chunkAccess.setBlockState(mutable, blockState2);
+                        chunkAccess.setBlockState(mutable, blockState4);
                     }
                 }
             } else {

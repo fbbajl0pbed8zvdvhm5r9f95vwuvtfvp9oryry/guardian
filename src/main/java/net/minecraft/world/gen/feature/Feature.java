@@ -132,6 +132,7 @@ public abstract class Feature<C extends Configuration> {
     public static final Feature<FeatureConfiguration> CORAL_MUSHROOM = new CoralMushroomFeature();
     public static final Feature<FeatureConfiguration> CORAL_CLAW = new CoralClawFeature();
     public static final Feature<SeaPicleConfiguration> SEA_PICKLE = new SeaPicleFeature();
+    public static final Feature<SimpleBlockConfiguration> SIMPLE_BLOCK = new SimpleBlockFeature();
     public static final Map<String, StructureFeature<?>> STRUCTURES = Utils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("Village".toLowerCase(Locale.ROOT), VILLAGE);
         hashMap.put("Mineshaft".toLowerCase(Locale.ROOT), MINESHAFT);

@@ -1,5 +1,7 @@
 package net.minecraft.world.gen.chunk.settings;
 
+import net.minecraft.block.state.BlockState;
+
 public interface ChunkGeneratorSettings {
     int getVillagesSpacing();
 
@@ -22,5 +24,9 @@ public interface ChunkGeneratorSettings {
     int getEndCitySpacing();
 
     int getWoodlandMansionSpacing();
+
+    BlockState getDefaultBlock();
+
+    BlockState getDefaultFluid();
 }
 

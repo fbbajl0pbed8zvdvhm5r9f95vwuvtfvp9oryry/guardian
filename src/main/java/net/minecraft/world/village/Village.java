@@ -424,7 +424,7 @@ public class Village {
             nbtCompound2.putInt("IDX", villageDoor.getIndoorsOffsetX());
             nbtCompound2.putInt("IDZ", villageDoor.getIndoorsOffsetZ());
             nbtCompound2.putInt("TS", villageDoor.getLastUpdateTick());
-            nbtList.addElement(nbtCompound2);
+            nbtList.add(nbtCompound2);
         }
 
         nbtCompound.put("Doors", nbtList);
@@ -439,7 +439,7 @@ public class Village {
                 if (gameProfile != null) {
                     nbtCompound3.putString("UUID", gameProfile.getId().toString());
                     nbtCompound3.putInt("S", this.playerReputations.get(string));
-                    nbtList2.addElement(nbtCompound3);
+                    nbtList2.add(nbtCompound3);
                 }
             } catch (RuntimeException var9) {
             }

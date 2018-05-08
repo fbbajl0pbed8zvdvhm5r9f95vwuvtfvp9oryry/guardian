@@ -3,7 +3,6 @@ package net.minecraft.entity.living.mob.passive.animal.tameable;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
@@ -26,7 +25,6 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
@@ -38,10 +36,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
@@ -120,10 +118,6 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public void takeFallDamage(float f, float g) {
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "ocelot");
     }
 
     @Override
@@ -279,7 +273,7 @@ public class OcelotEntity extends TameableEntity {
 
             BlockState blockState = worldView.getBlockState(blockPos.down());
             Block block = blockState.getBlock();
-            if (block == Blocks.GRASS_BLOCK || blockState.getMaterial() == Material.LEAVES) {
+            if (block == Blocks.GRASS_BLOCK || blockState.is(BlockTags.LEAVES)) {
                 return true;
             }
         }

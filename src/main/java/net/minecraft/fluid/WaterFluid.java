@@ -14,21 +14,24 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.StateDefinition;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class WaterFluid extends FlowingFluid {
-    private static final Identifier KEY = new Identifier("minecraft:water");
+public abstract class WaterFluid extends FlowingFluid {
+    @Override
+    public FluidState asFlowing(int i, boolean bl) {
+        return Fluids.FLOWING_WATER.defaultState().set(LEVEL, i).set(FALLING, bl);
+    }
 
     @Override
-    public FluidState createState(int i, boolean bl, boolean bl2) {
-        return new FluidState(this, i, bl, bl2);
+    public FluidState asSource(boolean bl) {
+        return Fluids.WATER.defaultState().set(FALLING, bl);
     }
 
     @Environment(EnvType.CLIENT)
@@ -50,7 +53,7 @@ public class WaterFluid extends FlowingFluid {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
-        if (!fluidState.isFalling() && !fluidState.isSource()) {
+        if (!fluidState.isSource() && !fluidState.get(FALLING)) {
             if (random.nextInt(64) == 0) {
                 world.playSound(
                     blockPos.getX() + 0.5,
@@ -118,7 +121,12 @@ public class WaterFluid extends FlowingFluid {
 
     @Override
     public BlockState getLegacyBlockState(FluidState fluidState) {
-        return Blocks.WATER.defaultState().set(LiquidBlock.LEVEL, LiquidBlock.getLiquidState(fluidState));
+        return Blocks.WATER.defaultState().set(LiquidBlock.LEVEL, getLegacyLevel(fluidState));
+    }
+
+    @Override
+    public boolean is(Fluid fluid) {
+        return fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER;
     }
 
     @Override
@@ -132,13 +140,38 @@ public class WaterFluid extends FlowingFluid {
     }
 
     @Override
-    public Identifier getKey() {
-        return KEY;
-    }
-
-    @Override
     public int getTickRate(WorldView worldView) {
         return 5;
+    }
+
+    public static class Flowing extends WaterFluid {
+        @Override
+        protected void buildStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
+            super.buildStateDefinition(builder);
+            builder.add(LEVEL);
+        }
+
+        @Override
+        public int getLevel(FluidState fluidState) {
+            return fluidState.get(LEVEL);
+        }
+
+        @Override
+        public boolean isSource(FluidState fluidState) {
+            return false;
+        }
+    }
+
+    public static class Source extends WaterFluid {
+        @Override
+        public int getLevel(FluidState fluidState) {
+            return 8;
+        }
+
+        @Override
+        public boolean isSource(FluidState fluidState) {
+            return true;
+        }
     }
 }
 

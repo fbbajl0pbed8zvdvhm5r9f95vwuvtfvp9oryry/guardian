@@ -44,6 +44,15 @@ public class C_2770879 {
         }
     }
 
+    public static String m_4899528(int i) {
+        if (i >= 0 && i < f_4753005.length) {
+            NbtCompound nbtCompound = f_4753005[i];
+            return nbtCompound == null ? "minecraft:air" : nbtCompound.getString("Name");
+        } else {
+            return "minecraft:air";
+        }
+    }
+
     public static NbtCompound m_1514295(String string) {
         try {
             return SnbtParser.parse(string.replace('\'', '"'));
@@ -63,6 +72,8 @@ public class C_2770879 {
     }
 
     static {
+        f_7457642.defaultReturnValue(-1);
+        f_8861281.defaultReturnValue(-1);
         f_7457642.defaultReturnValue(-1);
         m_1188500(0, "{Name:'minecraft:air'}", "{Name:'minecraft:air'}");
         m_1188500(16, "{Name:'minecraft:stone'}", "{Name:'minecraft:stone',Properties:{variant:'stone'}}");

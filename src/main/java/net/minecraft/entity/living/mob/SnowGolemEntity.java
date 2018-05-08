@@ -25,7 +25,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -38,10 +37,6 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     public SnowGolemEntity(World world) {
         super(EntityType.SNOWMAN, world);
         this.setSize(0.7F, 1.9F);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "snowman");
     }
 
     @Override

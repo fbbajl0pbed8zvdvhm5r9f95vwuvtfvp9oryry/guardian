@@ -937,7 +937,7 @@ public class MineshaftPieces {
             NbtList nbtList = new NbtList();
 
             for (StructureBox structureBox : this.entrances) {
-                nbtList.addElement(structureBox.toNbt());
+                nbtList.add(structureBox.toNbt());
             }
 
             nbtCompound.put("Entrances", nbtList);

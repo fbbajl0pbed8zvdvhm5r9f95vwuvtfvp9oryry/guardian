@@ -8,46 +8,120 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.fluid.state.FluidStateImpl;
 import net.minecraft.item.Item;
 import net.minecraft.resource.Identifier;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.tag.Tag;
+import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.registry.DefaultedIdRegistry;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public interface Fluid {
-    FluidState createState(int i, boolean bl, boolean bl2);
+public abstract class Fluid {
+    private static final Identifier EMPTY_KEY = new Identifier("empty");
+    public static final DefaultedIdRegistry<Identifier, Fluid> REGISTRY = new DefaultedIdRegistry<>(EMPTY_KEY);
+    public static final Id2ObjectBiMap<FluidState> STATE_REGISTRY = new Id2ObjectBiMap<>();
+    protected final StateDefinition<Fluid, FluidState> stateDefinition;
+    private FluidState defaultState;
 
-    @Environment(EnvType.CLIENT)
-    BlockLayer getRenderLayer();
+    protected Fluid() {
+        StateDefinition.Builder<Fluid, FluidState> builder = new StateDefinition.Builder<>(this);
+        this.buildStateDefinition(builder);
+        this.stateDefinition = builder.build(FluidStateImpl::new);
+        this.setDefaultState(this.stateDefinition.any());
+    }
 
-    Item asItem();
+    protected void buildStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
+    }
 
-    default void tick(World world, BlockPos blockPos, FluidState fluidState) {
+    public StateDefinition<Fluid, FluidState> stateDefinition() {
+        return this.stateDefinition;
+    }
+
+    protected final void setDefaultState(FluidState fluidState) {
+        this.defaultState = fluidState;
+    }
+
+    public final FluidState defaultState() {
+        return this.defaultState;
     }
 
     @Environment(EnvType.CLIENT)
-    default void randomDisplayTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
+    protected abstract BlockLayer getRenderLayer();
+
+    public abstract Item asItem();
+
+    protected void tick(World world, BlockPos blockPos, FluidState fluidState) {
     }
 
-    default void randomTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
+    @Environment(EnvType.CLIENT)
+    protected void randomDisplayTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
     }
 
-    BlockState getLegacyBlockState(FluidState fluidState);
+    protected void randomTick(World world, BlockPos blockPos, FluidState fluidState, Random random) {
+    }
+
+    protected abstract boolean canBeReplaced(Fluid fluid, Direction direction);
 
     @Nullable
     @Environment(EnvType.CLIENT)
-    default ParticleOptions getDripParticle() {
+    protected ParticleOptions getDripParticle() {
         return null;
     }
 
-    boolean canBeReplaced(Fluid fluid, Direction direction);
+    protected abstract Vec3d getFlow(WorldView worldView, BlockPos blockPos, FluidState fluidState);
 
-    Identifier getKey();
+    public abstract int getTickRate(WorldView worldView);
 
-    Vec3d getFlow(WorldView worldView, BlockPos blockPos, FluidState fluidState);
+    protected boolean ticksRandomly() {
+        return false;
+    }
 
-    int getTickRate(WorldView worldView);
+    protected boolean isEmpty() {
+        return false;
+    }
+
+    public abstract float getHeight(FluidState fluidState);
+
+    protected abstract BlockState getLegacyBlockState(FluidState fluidState);
+
+    public abstract boolean isSource(FluidState fluidState);
+
+    public abstract int getLevel(FluidState fluidState);
+
+    public boolean is(Fluid fluid) {
+        return fluid == this;
+    }
+
+    public boolean is(Tag<Fluid> tag) {
+        return tag.contains(this);
+    }
+
+    public static void init() {
+        register(EMPTY_KEY, new EmptyFluid());
+        register("flowing_water", new WaterFluid.Flowing());
+        register("water", new WaterFluid.Source());
+        register("flowing_lava", new LavaFluid.Flowing());
+        register("lava", new LavaFluid.Source());
+        REGISTRY.validate();
+
+        for (Fluid fluid : REGISTRY) {
+            for (FluidState fluidState : fluid.stateDefinition().all()) {
+                STATE_REGISTRY.put(fluidState);
+            }
+        }
+    }
+
+    private static void register(String string, Fluid fluid) {
+        register(new Identifier(string), fluid);
+    }
+
+    private static void register(Identifier identifier, Fluid fluid) {
+        REGISTRY.put(identifier, fluid);
+    }
 }
 

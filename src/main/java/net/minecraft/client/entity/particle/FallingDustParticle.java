@@ -33,6 +33,7 @@ public class FallingDustParticle extends Particle {
         this.baseScale = this.size;
         this.lifetime = (int)(32.0 / (Math.random() * 0.8 + 0.2));
         this.lifetime = (int)(this.lifetime * 0.9F);
+        this.lifetime = Math.max(this.lifetime, 1);
         this.rotation = ((float)Math.random() - 0.5F) * 0.1F;
         this.roll = (float)Math.random() * (float) (Math.PI * 2);
     }

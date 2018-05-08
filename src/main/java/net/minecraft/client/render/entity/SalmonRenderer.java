@@ -35,6 +35,7 @@ public class SalmonRenderer extends MobRenderer<SalmonEntity> {
         GlStateManager.rotatef(k, 0.0F, 1.0F, 0.0F);
         if (!salmonEntity.isInWater()) {
             GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.translatef(0.0F, -0.3F, 0.0F);
         }
     }
 }

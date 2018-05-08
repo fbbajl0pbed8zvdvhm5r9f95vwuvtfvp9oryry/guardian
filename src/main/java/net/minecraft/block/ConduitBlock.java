@@ -39,7 +39,7 @@ public class ConduitBlock extends BlockWithBlockEntity {
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
-        return Fluids.EMPTY.createState(8, false, true);
+        return Fluids.WATER.asSource(false);
     }
 
     @Override
@@ -48,7 +48,7 @@ public class ConduitBlock extends BlockWithBlockEntity {
     ) {
         BlockState blockState3 = super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         if (!blockState3.isAir()) {
-            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         }
 
         return blockState3;

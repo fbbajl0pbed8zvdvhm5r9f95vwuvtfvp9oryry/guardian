@@ -2,96 +2,112 @@ package net.minecraft.util.datafix.fixes;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.resource.Identifier;
-import net.minecraft.util.datafix.DataFixer;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.Schema;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.unmapped.C_1585647;
+import net.minecraft.unmapped.C_2367458;
+import net.minecraft.unmapped.C_3580359;
+import net.minecraft.unmapped.C_4932706;
+import net.minecraft.unmapped.C_7684347;
+import net.minecraft.unmapped.C_9475358;
+import net.minecraft.unmapped.C_9587901;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ItemBlockEntityTagFix implements Schema {
+public class ItemBlockEntityTagFix extends C_2367458 {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<String, String> OLD_IDS = Maps.newHashMap();
-    private static final Map<String, String> NEW_IDS = Maps.newHashMap();
+    protected static final Map<String, String> OLD_IDS = Maps.newHashMap();
+    protected static final Function<NbtElement, NbtElement> NEW_IDS = nbtElement -> C_1585647.m_3020681(nbtElement, OLD_IDS, "ArmorStand");
 
-    @Nullable
-    private static String convert(int i, String string) {
-        return i < 515 ? OLD_IDS.get(new Identifier(string).toString()) : NEW_IDS.get(new Identifier(string).toString());
+    public ItemBlockEntityTagFix() {
+        super("V704");
     }
 
     @Override
-    public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-        if (!nbtCompound.contains("tag", 10)) {
-            return nbtCompound;
-        }
+    protected void m_9493160() {
+        m_3751555(this, C_9587901.m_6968685(this), m_3905499(this));
+    }
 
-        NbtCompound nbtCompound2 = nbtCompound.getCompound("tag");
-        if (nbtCompound2.contains("BlockEntityTag", 10)) {
-            NbtCompound nbtCompound3 = nbtCompound2.getCompound("BlockEntityTag");
-            String string = nbtCompound.getString("id");
-            String string2 = convert(i, string);
-            boolean bl;
-            if (string2 == null) {
-                LOGGER.warn("Unable to resolve BlockEntity for ItemStack: {}", string);
-                bl = false;
-            } else {
-                bl = !nbtCompound3.contains("id");
-                nbtCompound3.putString("id", string2);
-            }
+    protected static void m_0325533(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, String string) {
+        c_2367458.m_4735297(map, string, () -> C_3580359.m_6105835("Items", C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458))));
+    }
 
-            dataFixer.run(References.BLOCK_ENTITY, nbtCompound3, i);
-            if (bl) {
-                nbtCompound3.remove("id");
-            }
-        }
+    @Override
+    public C_9475358<?> m_6278252(C_3580359.C_4939535 c_4939535, String string) {
+        return Objects.equals(c_4939535.typeName(), C_3580359.f_2715054.typeName())
+            ? super.m_6278252(c_4939535, m_3583339(string))
+            : super.m_6278252(c_4939535, string);
+    }
 
-        return nbtCompound;
+    protected static Map<String, Supplier<C_4932706>> m_3905499(C_2367458 c_2367458) {
+        Map<String, Supplier<C_4932706>> map = Maps.newHashMap();
+        m_0325533(c_2367458, map, "minecraft:furnace");
+        m_0325533(c_2367458, map, "minecraft:chest");
+        c_2367458.m_6828827(map, "minecraft:ender_chest");
+        c_2367458.m_1827204(map, "minecraft:jukebox", string -> C_3580359.m_6105835("RecordItem", C_3580359.f_3739301.m_5264018(c_2367458)));
+        m_0325533(c_2367458, map, "minecraft:dispenser");
+        m_0325533(c_2367458, map, "minecraft:dropper");
+        c_2367458.m_6828827(map, "minecraft:sign");
+        c_2367458.m_1827204(map, "minecraft:mob_spawner", string -> C_3580359.f_4822976.m_5264018(c_2367458));
+        c_2367458.m_6828827(map, "minecraft:noteblock");
+        c_2367458.m_6828827(map, "minecraft:piston");
+        m_0325533(c_2367458, map, "minecraft:brewing_stand");
+        c_2367458.m_6828827(map, "minecraft:enchanting_table");
+        c_2367458.m_6828827(map, "minecraft:end_portal");
+        c_2367458.m_6828827(map, "minecraft:beacon");
+        c_2367458.m_6828827(map, "minecraft:skull");
+        c_2367458.m_6828827(map, "minecraft:daylight_detector");
+        m_0325533(c_2367458, map, "minecraft:hopper");
+        c_2367458.m_6828827(map, "minecraft:comparator");
+        c_2367458.m_1827204(
+            map,
+            "minecraft:flower_pot",
+            string -> C_3580359.m_6105835("Item", C_3580359.m_8327565(C_3580359.m_7181426(C_3580359.m_2631574()), C_3580359.f_6399317.m_5264018(c_2367458)))
+        );
+        c_2367458.m_6828827(map, "minecraft:banner");
+        c_2367458.m_6828827(map, "minecraft:structure_block");
+        c_2367458.m_6828827(map, "minecraft:end_gateway");
+        c_2367458.m_6828827(map, "minecraft:command_block");
+        return map;
+    }
+
+    public static void m_3751555(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
+        C_7684347.m_7887164(c_2367458, map, map2);
+        c_2367458.m_7997887(false, "block_entity", () -> C_3580359.m_3071852("id", C_3580359.m_0433448(), map2));
+        c_2367458.m_7997887(
+            true,
+            "item_stack",
+            () -> C_3580359.m_3073695(
+                C_3580359.m_5084778(
+                    "id",
+                    C_3580359.f_6399317.m_5264018(c_2367458),
+                    "tag",
+                    C_3580359.m_1135012(
+                        "EntityTag",
+                        C_3580359.f_5351318.m_5264018(c_2367458),
+                        "BlockEntityTag",
+                        C_3580359.f_2715054.m_5264018(c_2367458),
+                        "CanDestroy",
+                        C_3580359.m_7051433(C_3580359.f_8006064.m_5264018(c_2367458)),
+                        "CanPlaceOn",
+                        C_3580359.m_7051433(C_3580359.f_8006064.m_5264018(c_2367458))
+                    )
+                ),
+                NEW_IDS,
+                Function.identity()
+            )
+        );
     }
 
     static {
         Map<String, String> map = OLD_IDS;
-        map.put("minecraft:furnace", "Furnace");
-        map.put("minecraft:lit_furnace", "Furnace");
-        map.put("minecraft:chest", "Chest");
-        map.put("minecraft:trapped_chest", "Chest");
-        map.put("minecraft:ender_chest", "EnderChest");
-        map.put("minecraft:jukebox", "RecordPlayer");
-        map.put("minecraft:dispenser", "Trap");
-        map.put("minecraft:dropper", "Dropper");
-        map.put("minecraft:sign", "Sign");
-        map.put("minecraft:mob_spawner", "MobSpawner");
-        map.put("minecraft:noteblock", "Music");
-        map.put("minecraft:brewing_stand", "Cauldron");
-        map.put("minecraft:enhanting_table", "EnchantTable");
-        map.put("minecraft:command_block", "CommandBlock");
-        map.put("minecraft:beacon", "Beacon");
-        map.put("minecraft:skull", "Skull");
-        map.put("minecraft:daylight_detector", "DLDetector");
-        map.put("minecraft:hopper", "Hopper");
-        map.put("minecraft:banner", "Banner");
-        map.put("minecraft:flower_pot", "FlowerPot");
-        map.put("minecraft:repeating_command_block", "CommandBlock");
-        map.put("minecraft:chain_command_block", "CommandBlock");
-        map.put("minecraft:standing_sign", "Sign");
-        map.put("minecraft:wall_sign", "Sign");
-        map.put("minecraft:piston_head", "Piston");
-        map.put("minecraft:daylight_detector_inverted", "DLDetector");
-        map.put("minecraft:unpowered_comparator", "Comparator");
-        map.put("minecraft:powered_comparator", "Comparator");
-        map.put("minecraft:wall_banner", "Banner");
-        map.put("minecraft:standing_banner", "Banner");
-        map.put("minecraft:structure_block", "Structure");
-        map.put("minecraft:end_portal", "Airportal");
-        map.put("minecraft:end_gateway", "EndGateway");
-        map.put("minecraft:shield", "Shield");
-        map = NEW_IDS;
         map.put("minecraft:furnace", "minecraft:furnace");
         map.put("minecraft:lit_furnace", "minecraft:furnace");
         map.put("minecraft:chest", "minecraft:chest");
         map.put("minecraft:trapped_chest", "minecraft:chest");
-        map.put("minecraft:ender_chest", "minecraft:enderchest");
+        map.put("minecraft:ender_chest", "minecraft:ender_chest");
         map.put("minecraft:jukebox", "minecraft:jukebox");
         map.put("minecraft:dispenser", "minecraft:dispenser");
         map.put("minecraft:dropper", "minecraft:dropper");
@@ -157,7 +173,7 @@ public class ItemBlockEntityTagFix implements Schema {
         map.put("minecraft:end_portal", "minecraft:end_portal");
         map.put("minecraft:end_gateway", "minecraft:end_gateway");
         map.put("minecraft:sign", "minecraft:sign");
-        map.put("minecraft:shield", "minecraft:shield");
+        map.put("minecraft:shield", "minecraft:banner");
     }
 }
 

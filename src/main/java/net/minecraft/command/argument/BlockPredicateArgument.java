@@ -19,12 +19,13 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.state.property.Property;
 import net.minecraft.tag.Tag;
+import net.minecraft.tag.TagManager;
 
 public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "#stone", "#stone[foo=bar]{baz=nbt}");
@@ -42,11 +43,11 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
             BlockPredicateArgument.BlockPredicate blockPredicate = new BlockPredicateArgument.BlockPredicate(
                 blockStateParser.getState(), blockStateParser.getProperties().keySet(), blockStateParser.getNbt()
             );
-            return commandContext -> blockPredicate;
+            return tagManager -> blockPredicate;
         } else {
             Identifier identifier = blockStateParser.getTag();
-            return commandContext -> {
-                Tag<Block> tag = commandContext.getSource().getServer().getTags().getBlockTags().get(identifier);
+            return tagManager -> {
+                Tag<Block> tag = tagManager.getBlockTags().get(identifier);
                 if (tag == null) {
                     throw UNKNOWN_TAG_EXCEPTION.create(identifier.toString());
                 } else {
@@ -57,7 +58,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
     }
 
     public static Predicate<BlockPointer> getBlockPredicate(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return commandContext.getArgument(string, BlockPredicateArgument.Result.class).create(commandContext);
+        return commandContext.getArgument(string, BlockPredicateArgument.Result.class).create(commandContext.getSource().getServer().getTags());
     }
 
     @Override
@@ -113,7 +114,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
     }
 
     public interface Result {
-        Predicate<BlockPointer> create(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
+        Predicate<BlockPointer> create(TagManager tagManager) throws CommandSyntaxException;
     }
 
     static class TagPredicate implements Predicate<BlockPointer> {

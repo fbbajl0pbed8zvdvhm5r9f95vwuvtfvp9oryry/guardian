@@ -50,6 +50,8 @@ import net.minecraft.server.scoreboard.ServerScoreboard;
 import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.server.world.tick.ScheduledTick;
 import net.minecraft.server.world.tick.ServerTickList;
+import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.TagManager;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.ProgressListener;
@@ -59,6 +61,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
@@ -73,6 +76,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.chunk.storage.ChunkStorage;
@@ -107,7 +111,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this, block -> block == null || block.defaultState().isAir(), Block.REGISTRY::getKey, Block.REGISTRY::get, this::tickBlock
     );
     private final ServerTickList<Fluid> fluidTicks = new ServerTickList<>(
-        this, fluid -> fluid == null || fluid == Fluids.LAVA, Fluids.REGISTRY::getKey, Fluids.REGISTRY::get, this::tickFluid
+        this, fluid -> fluid == null || fluid == Fluids.EMPTY, Fluid.REGISTRY::getKey, Fluid.REGISTRY::get, this::tickFluid
     );
     protected final VillageSiege villageSiege = new VillageSiege(this);
     private final ServerWorld.BlockEventQueue[] blockEvents = new ServerWorld.BlockEventQueue[]{
@@ -374,7 +378,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 if (this.random.nextInt(16) == 0) {
                     this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
                     int m = this.randomTickLCG >> 2;
-                    BlockPos blockPos2 = this.getPrecipitationHeight(new BlockPos(j + (m & 15), 0, k + (m >> 8 & 15)));
+                    BlockPos blockPos2 = this.getHeight(HeightMap.Type.MOTION_BLOCKING, new BlockPos(j + (m & 15), 0, k + (m >> 8 & 15)));
                     BlockPos blockPos3 = blockPos2.down();
                     Biome biome = this.getBiome(blockPos2);
                     if (biome.isFreezing(this, blockPos3)) {
@@ -393,7 +397,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 this.profiler.swap("tickBlocks");
                 if (i > 0) {
                     for (WorldChunkSection worldChunkSection : worldChunk.getSections()) {
-                        if (worldChunkSection != WorldChunk.EMPTY && worldChunkSection.hasRandomTickingBlocks()) {
+                        if (worldChunkSection != WorldChunk.EMPTY && worldChunkSection.isRandomlyTicking()) {
                             for (int n = 0; n < i; n++) {
                                 this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
                                 int o = this.randomTickLCG >> 2;
@@ -401,9 +405,14 @@ public class ServerWorld extends World implements BlockableEventLoop {
                                 int q = o >> 8 & 15;
                                 int r = o >> 16 & 15;
                                 BlockState blockState = worldChunkSection.getBlockState(p, r, q);
+                                FluidState fluidState = worldChunkSection.getFluidState(p, r, q);
                                 this.profiler.push("randomTick");
                                 if (blockState.ticksRandomly()) {
                                     blockState.randomTick(this, new BlockPos(p + j, r + worldChunkSection.getOffsetY(), q + k), this.random);
+                                }
+
+                                if (fluidState.ticksRandomly()) {
+                                    fluidState.randomTick(this, new BlockPos(p + j, r + worldChunkSection.getOffsetY(), q + k), this.random);
                                 }
 
                                 this.profiler.pop();
@@ -418,7 +427,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     protected BlockPos findLightningTarget(BlockPos blockPos) {
-        BlockPos blockPos2 = this.getPrecipitationHeight(blockPos);
+        BlockPos blockPos2 = this.getHeight(HeightMap.Type.MOTION_BLOCKING, blockPos);
         Box box = new Box(blockPos2, new BlockPos(blockPos2.getX(), this.getHeight(), blockPos2.getZ())).expand(3.0);
         List<LivingEntity> list = this.getEntitiesOfType(LivingEntity.class, box, new Predicate<LivingEntity>() {
             public boolean test(@Nullable LivingEntity livingEntity) {
@@ -597,33 +606,50 @@ public class ServerWorld extends World implements BlockableEventLoop {
         } else if (this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             this.data.setSpawnPoint(BlockPos.ORIGIN.up());
         } else {
-            this.searchingSpawnPoint = true;
             BiomeSource biomeSource = this.chunkSource.getGenerator().getBiomeSource();
             List<Biome> list = biomeSource.getBiomesForSpawnPoint();
             Random random = new Random(this.getSeed());
             BlockPos blockPos = biomeSource.findBiome(0, 0, 256, list, random);
-            int i = 8;
-            int j = this.chunkSource.getGenerator().getSpawnHeight();
-            int k = 8;
-            if (blockPos != null) {
-                i = blockPos.getX();
-                k = blockPos.getZ();
-            } else {
+            ChunkPos chunkPos = blockPos == null ? new ChunkPos(0, 0) : new ChunkPos(blockPos);
+            if (blockPos == null) {
                 LOGGER.warn("Unable to find spawn biome");
             }
 
-            int l = 0;
+            boolean bl = false;
 
-            while (!this.dimension.isValidSpawnPoint(i, k)) {
-                i += random.nextInt(64) - random.nextInt(64);
-                k += random.nextInt(64) - random.nextInt(64);
-                if (++l == 1000) {
+            for (Block block : BlockTags.VALID_SPAWN.values()) {
+                if (biomeSource.getSurfaceBlocks().contains(block.defaultState())) {
+                    bl = true;
                     break;
                 }
             }
 
-            this.data.setSpawnPoint(new BlockPos(i, j, k));
-            this.searchingSpawnPoint = false;
+            this.data.setSpawnPoint(chunkPos.getBlockPos().add(8, this.chunkSource.getGenerator().getSpawnHeight(), 8));
+            int i = 0;
+            int j = 0;
+            int k = 0;
+            int l = -1;
+            int m = 32;
+
+            for (int n = 0; n < 1024; n++) {
+                if (i > -16 && i <= 16 && j > -16 && j <= 16) {
+                    BlockPos blockPos2 = this.dimension.findValidSpawnPoint(new ChunkPos(chunkPos.x + i, chunkPos.z + j), bl);
+                    if (blockPos2 != null) {
+                        this.data.setSpawnPoint(blockPos2);
+                        break;
+                    }
+                }
+
+                if (i == j || i < 0 && i == -j || i > 0 && i == 1 - j) {
+                    int o = k;
+                    k = -l;
+                    l = o;
+                }
+
+                i += k;
+                j += l;
+            }
+
             if (worldSettings.generateBonusChest()) {
                 this.placeBonusChest();
             }
@@ -636,7 +662,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         for (int i = 0; i < 10; i++) {
             int j = this.data.getSpawnX() + this.random.nextInt(6) - this.random.nextInt(6);
             int k = this.data.getSpawnZ() + this.random.nextInt(6) - this.random.nextInt(6);
-            BlockPos blockPos = this.getSurfaceHeight(new BlockPos(j, 0, k)).up();
+            BlockPos blockPos = this.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(j, 0, k)).up();
             if (bonusChestFeature.place(
                 this, (ChunkGenerator<? extends ChunkGeneratorSettings>)this.chunkSource.getGenerator(), this.random, blockPos, Configuration.NONE
             )) {
@@ -939,6 +965,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     private boolean sendParticlePacket(ServerPlayerEntity serverPlayerEntity, boolean bl, double d, double e, double f, Packet<?> packet) {
+        if (serverPlayerEntity.getServerWorld() != this) {
+            return false;
+        }
+
         BlockPos blockPos = serverPlayerEntity.getSourceBlockPos();
         double g = blockPos.squaredDistanceTo(d, e, f);
         if (!(g <= 1024.0) && (!bl || !(g <= 262144.0))) {
@@ -973,6 +1003,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     public CraftingManager getCraftingManager() {
         return this.server.getCraftingManager();
+    }
+
+    @Override
+    public TagManager getTagManager() {
+        return this.server.getTags();
     }
 
     static class BlockEventQueue extends ArrayList<BlockEvent> {

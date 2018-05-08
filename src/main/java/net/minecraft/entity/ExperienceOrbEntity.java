@@ -10,6 +10,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -74,11 +75,13 @@ public class ExperienceOrbEntity extends Entity {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        if (!this.isNoGravity()) {
+        if (this.isSubmergedIn(Fluids.WATER)) {
+            this.m_2049290();
+        } else if (!this.isNoGravity()) {
             this.velocityY -= 0.03F;
         }
 
-        if (this.world.getFluidState(new BlockPos(this)).getFluid() == Fluids.WATER) {
+        if (this.world.getFluidState(new BlockPos(this)).is(FluidTags.LAVA)) {
             this.velocityY = 0.2F;
             this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
             this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
@@ -137,9 +140,16 @@ public class ExperienceOrbEntity extends Entity {
         }
     }
 
+    private void m_2049290() {
+        this.velocityY += 5.0E-4F;
+        this.velocityY = Math.min(this.velocityY, 0.06F);
+        this.velocityX *= 0.99F;
+        this.velocityZ *= 0.99F;
+    }
+
     @Override
     public boolean checkWaterCollisions() {
-        return this.world.applyLiquidDrag(this.getShape(), Fluids.EMPTY, this);
+        return this.world.applyLiquidDrag(this.getShape(), FluidTags.WATER, this);
     }
 
     @Override
@@ -210,6 +220,30 @@ public class ExperienceOrbEntity extends Entity {
         return this.xp;
     }
 
+    public static int roundSize(int i) {
+        if (i >= 2477) {
+            return 2477;
+        } else if (i >= 1237) {
+            return 1237;
+        } else if (i >= 617) {
+            return 617;
+        } else if (i >= 307) {
+            return 307;
+        } else if (i >= 149) {
+            return 149;
+        } else if (i >= 73) {
+            return 73;
+        } else if (i >= 37) {
+            return 37;
+        } else if (i >= 17) {
+            return 17;
+        } else if (i >= 7) {
+            return 7;
+        } else {
+            return i >= 3 ? 3 : 1;
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public int getSize() {
         if (this.xp >= 2477) {
@@ -232,30 +266,6 @@ public class ExperienceOrbEntity extends Entity {
             return 2;
         } else {
             return this.xp >= 3 ? 1 : 0;
-        }
-    }
-
-    public static int roundSize(int i) {
-        if (i >= 2477) {
-            return 2477;
-        } else if (i >= 1237) {
-            return 1237;
-        } else if (i >= 617) {
-            return 617;
-        } else if (i >= 307) {
-            return 307;
-        } else if (i >= 149) {
-            return 149;
-        } else if (i >= 73) {
-            return 73;
-        } else if (i >= 37) {
-            return 37;
-        } else if (i >= 17) {
-            return 17;
-        } else if (i >= 7) {
-            return 7;
-        } else {
-            return i >= 3 ? 3 : 1;
         }
     }
 

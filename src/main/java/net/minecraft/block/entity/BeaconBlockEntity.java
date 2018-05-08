@@ -28,6 +28,9 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Tickable;
@@ -49,6 +52,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
     @Environment(EnvType.CLIENT)
     private float beamAngle;
     private boolean active;
+    private boolean wasActive;
     private int levels = -1;
     @Nullable
     private StatusEffect primaryEffect;
@@ -65,6 +69,14 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
     public void tick() {
         if (this.world.getTime() % 80L == 0L) {
             this.update();
+            if (this.active) {
+                this.playSound(SoundEvents.BLOCK_BEACON_AMBIENT);
+            }
+        }
+
+        if (!this.world.isClient && this.active != this.wasActive) {
+            this.wasActive = this.active;
+            this.playSound(this.active ? SoundEvents.BLOCK_BEACON_ACTIVATE : SoundEvents.BLOCK_BEACON_DEACTIVATE);
         }
     }
 
@@ -73,6 +85,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
             this.updateLevels();
             this.spreadEffects();
         }
+    }
+
+    public void playSound(SoundEvent soundEvent) {
+        this.world.playSound(null, this.pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 
     private void spreadEffects() {
@@ -390,6 +406,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements SidedInve
                 break;
             case 2:
                 this.secondaryEffect = getBeaconEffect(j);
+        }
+
+        if (!this.world.isClient && i == 1 && this.active) {
+            this.playSound(SoundEvents.BLOCK_BEACON_POWER_SELECT);
         }
     }
 

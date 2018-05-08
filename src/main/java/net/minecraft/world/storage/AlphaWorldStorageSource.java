@@ -93,7 +93,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
         try {
             NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file));
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
-            return new WorldData(dataFixerUpper.run(References.LEVEL, nbtCompound2));
+            return new WorldData(dataFixerUpper.m_4743218(References.LEVEL, nbtCompound2));
         } catch (Exception exception) {
             LOGGER.error("Exception reading {}", file, exception);
             return null;

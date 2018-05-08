@@ -11,7 +11,6 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -28,10 +27,6 @@ public class DragonFireballEntity extends ProjectileEntity {
 
     public DragonFireballEntity(World world, LivingEntity livingEntity, double d, double e, double f) {
         super(EntityType.DRAGON_FIREBALL, livingEntity, d, e, f, world, 1.0F, 1.0F);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        ProjectileEntity.registerSchema(dataFixerUpper, "DragonFireball");
     }
 
     @Override

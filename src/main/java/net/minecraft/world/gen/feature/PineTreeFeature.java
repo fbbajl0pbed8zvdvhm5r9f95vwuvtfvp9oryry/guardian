@@ -4,8 +4,8 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -87,7 +87,7 @@ public class PineTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
 
                 for (int w = 0; w < i - 1; w++) {
                     BlockState blockState = worldAccess.getBlockState(blockPos.up(w));
-                    if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
+                    if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
                         this.setBlockState(worldAccess, blockPos.up(w), LOG);
                     }
                 }

@@ -2,12 +2,10 @@ package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.unmapped.C_6131253;
+import net.minecraft.client.gui.GuiEventListener;
 
 @Environment(EnvType.CLIENT)
-public class RealmsGuiEventListener {
-    private final C_6131253 proxy = new C_6131253(this);
-
+public abstract class RealmsGuiEventListener {
     public boolean mouseClicked(double d, double e, int i) {
         return false;
     }
@@ -36,8 +34,6 @@ public class RealmsGuiEventListener {
         return false;
     }
 
-    public C_6131253 getEventProxy() {
-        return this.proxy;
-    }
+    public abstract GuiEventListener getProxy();
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import net.minecraft.block.state.BlockState;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemLike;
@@ -9,9 +10,10 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class TallSeaGrassBlock extends DoublePlantBlock {
+public class TallSeaGrassBlock extends DoublePlantBlock implements LiquidBlockContainer {
     public TallSeaGrassBlock(Block block, Block.Properties properties) {
         super(block, properties);
     }
@@ -33,18 +35,29 @@ public class TallSeaGrassBlock extends DoublePlantBlock {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        if (blockState.get(HALF) != BushBlock.Half.UPPER) {
-            BlockPos blockPos2 = blockPos.down();
-            return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2);
-        } else {
+        if (blockState.get(HALF) == BushBlock.Half.UPPER) {
             BlockState blockState2 = worldView.getBlockState(blockPos.down());
             return blockState2.getBlock() == this && blockState2.get(HALF) == BushBlock.Half.LOWER;
+        } else {
+            BlockPos blockPos2 = blockPos.down();
+            Block block = worldView.getBlockState(blockPos).getBlock();
+            return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2) && (block == Blocks.WATER || block == this);
         }
     }
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
-        return Fluids.EMPTY.createState(8, false, true);
+        return Fluids.WATER.asSource(false);
+    }
+
+    @Override
+    public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+        return false;
+    }
+
+    @Override
+    public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+        return false;
     }
 }
 

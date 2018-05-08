@@ -78,6 +78,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -225,7 +226,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     public boolean canBreatheUnderwater() {
-        return false;
+        return this.getMobType() == MobType.UNDEAD;
     }
 
     @Environment(EnvType.CLIENT)
@@ -264,7 +265,7 @@ public abstract class LivingEntity extends Entity {
 
         boolean bl2 = bl && ((PlayerEntity)this).abilities.invulnerable;
         if (this.isAlive()) {
-            if (this.isSubmergedIn(Fluids.EMPTY)
+            if (this.isSubmergedIn(Fluids.WATER)
                 && this.world.getBlockState(new BlockPos(this.x, this.y + this.getEyeHeight(), this.z)).getBlock() != Blocks.BUBBLE_COLUMN) {
                 if (!this.canBreatheUnderwater() && !StatusEffectUtils.hasWaterBreathing(this) && !bl2) {
                     this.setBreath(this.updateBreathUnderwater(this.getBreath()));
@@ -282,7 +283,7 @@ public abstract class LivingEntity extends Entity {
                     }
                 }
 
-                if (!this.world.isClient && this.isRiding() && this.getMount() instanceof LivingEntity) {
+                if (!this.world.isClient && this.isRiding() && this.getMount() != null && !this.getMount().isRideableUnderwater()) {
                     this.stopRiding();
                 }
             } else if (this.getBreath() < this.getMaxBreath()) {
@@ -350,6 +351,11 @@ public abstract class LivingEntity extends Entity {
     }
 
     public boolean isBaby() {
+        return false;
+    }
+
+    @Override
+    public boolean isRideableUnderwater() {
         return false;
     }
 
@@ -486,7 +492,7 @@ public abstract class LivingEntity extends Entity {
             NbtList nbtList = new NbtList();
 
             for (StatusEffectInstance statusEffectInstance : this.statusEffects.values()) {
-                nbtList.addElement(statusEffectInstance.toNbt(new NbtCompound()));
+                nbtList.add(statusEffectInstance.toNbt(new NbtCompound()));
             }
 
             nbtCompound.put("ActiveEffects", nbtList);
@@ -1080,17 +1086,17 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    public int getArmorProtection() {
+        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.ARMOR);
+        return MathHelper.floor(entityAttributeInstance.get());
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void animateDamage() {
         this.damagedTime = 10;
         this.damagedTimer = this.damagedTime;
         this.damagedSwingDir = 0.0F;
-    }
-
-    public int getArmorProtection() {
-        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.ARMOR);
-        return MathHelper.floor(entityAttributeInstance.get());
     }
 
     protected void damageArmor(float f) {
@@ -1196,11 +1202,6 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    @Override
-    protected void voidTick() {
-        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -1247,6 +1248,11 @@ public abstract class LivingEntity extends Entity {
         } else {
             super.doEvent(b);
         }
+    }
+
+    @Override
+    protected void voidTick() {
+        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     protected void updateArmSwing() {
@@ -1377,7 +1383,7 @@ public abstract class LivingEntity extends Entity {
                         }
 
                         BlockPos blockPos = new BlockPos(u, this.y - 1.0, v);
-                        if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getFluidState(blockPos).getFluid() == Fluids.EMPTY) {
+                        if (this.world.getBlockState(blockPos).isFullBlock() || this.world.getFluidState(blockPos).is(FluidTags.WATER)) {
                             l = u;
                             m = this.y + 1.0;
                             n = v;
@@ -1416,14 +1422,14 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    protected float getJumpStrength() {
-        return 0.42F;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    protected float getJumpStrength() {
+        return 0.42F;
     }
 
     protected void jump() {
@@ -1445,13 +1451,13 @@ public abstract class LivingEntity extends Entity {
         this.velocityY += 0.04F;
     }
 
+    protected void jumpInLava() {
+        this.velocityY += 0.04F;
+    }
+
     @Environment(EnvType.CLIENT)
     protected void knockDownwards() {
         this.velocityY -= 0.04F;
-    }
-
-    protected void jumpInLava() {
-        this.velocityY += 0.04F;
     }
 
     protected float getBaseMovementSpeedMultiplier() {
@@ -1611,6 +1617,10 @@ public abstract class LivingEntity extends Entity {
                 if (k > 0.0F) {
                     i += (0.54600006F - i) * k / 3.0F;
                     j += (this.getSpeed() - j) * k / 3.0F;
+                }
+
+                if (this.hasStatusEffect(StatusEffects.DOLPHINS_GRACE)) {
+                    i = 0.96F;
                 }
 
                 this.updateVelocity(f, g, h, j);
@@ -2009,6 +2019,10 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
+    public void setJumping(boolean bl) {
+        this.jumping = bl;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -2018,10 +2032,6 @@ public abstract class LivingEntity extends Entity {
         this.lerpYaw = g;
         this.lerpPitch = h;
         this.lerpSteps = i;
-    }
-
-    public void setJumping(boolean bl) {
-        this.jumping = bl;
     }
 
     public void sendPickup(Entity entity, int i) {
@@ -2050,6 +2060,10 @@ public abstract class LivingEntity extends Entity {
         return f == 1.0F ? this.headYaw : this.lastHeadYaw + (this.headYaw - this.lastHeadYaw) * f;
     }
 
+    public boolean isLocallyControlled() {
+        return !this.world.isClient;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float f) {
         float g = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -2058,10 +2072,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.lastAttackAnimationProgress + g * f;
-    }
-
-    public boolean isLocallyControlled() {
-        return !this.world.isClient;
     }
 
     @Override
@@ -2106,10 +2116,10 @@ public abstract class LivingEntity extends Entity {
         this.absorption = f;
     }
 
-    public void enterCombat() {
+    public void endCombat() {
     }
 
-    public void endCombat() {
+    public void enterCombat() {
     }
 
     protected void markEffects() {
@@ -2277,6 +2287,11 @@ public abstract class LivingEntity extends Entity {
         return this.getFlag(7);
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getFlyingTicks() {
+        return this.flyingTicks;
+    }
+
     public boolean tryTeleport(double d, double e, double f) {
         double g = this.x;
         double h = this.y;
@@ -2333,11 +2348,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getFlyingTicks() {
-        return this.flyingTicks;
     }
 
     public boolean isAffectedBySplashPotions() {

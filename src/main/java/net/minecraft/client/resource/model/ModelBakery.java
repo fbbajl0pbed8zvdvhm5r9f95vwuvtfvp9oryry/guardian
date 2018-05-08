@@ -386,7 +386,7 @@ public class ModelBakery {
         for (Entry<BlockModelDefinition, Collection<ModelIdentifier>> entry : this.f_5550162.entrySet()) {
             BlockModelDefinition blockModelDefinition = entry.getKey();
             MultiPart multiPart = blockModelDefinition.getMultiPart();
-            String string = Block.REGISTRY.getKey(multiPart.getDefinition().getBlock()).toString();
+            String string = Block.REGISTRY.getKey(multiPart.getDefinition().owner()).toString();
             MultiPartBakedModel.Builder builder = new MultiPartBakedModel.Builder();
 
             for (Selector selector : multiPart.getSelectors()) {
@@ -489,7 +489,7 @@ public class ModelBakery {
                 for (Variant variant2 : multiVariant2.getVariants()) {
                     BlockModel blockModel2 = this.blockModels.get(variant2.getLocation());
                     if (blockModel2 == null) {
-                        LOGGER.warn("Missing model for: {}", Block.REGISTRY.getKey(blockModelDefinition.getMultiPart().getDefinition().getBlock()));
+                        LOGGER.warn("Missing model for: {}", Block.REGISTRY.getKey(blockModelDefinition.getMultiPart().getDefinition().owner()));
                     } else {
                         set.addAll(this.getTextures(blockModel2));
                     }

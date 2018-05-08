@@ -36,6 +36,7 @@ public class DedicatedServerGui extends JComponent {
     private static final Font FONT_MONOSPACE = new Font("Monospaced", 0, 12);
     private static final Logger LOGGER = LogManager.getLogger();
     private final DedicatedServer server;
+    private Thread consoleUpdateThread;
 
     public static void create(final DedicatedServer dedicatedServer) {
         try {
@@ -65,6 +66,7 @@ public class DedicatedServerGui extends JComponent {
                 System.exit(0);
             }
         });
+        dedicatedServerGui.start();
     }
 
     public DedicatedServerGui(DedicatedServer dedicatedServer) {
@@ -121,7 +123,7 @@ public class DedicatedServerGui extends JComponent {
         jPanel.add(jScrollPane, "Center");
         jPanel.add(jTextField, "South");
         jPanel.setBorder(new TitledBorder(new EtchedBorder(), "Log and chat"));
-        Thread thread = new Thread(new Runnable() {
+        this.consoleUpdateThread = new Thread(new Runnable() {
             @Override
             public void run() {
                 String string;
@@ -130,10 +132,13 @@ public class DedicatedServerGui extends JComponent {
                 }
             }
         });
-        thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
-        thread.setDaemon(true);
-        thread.start();
+        this.consoleUpdateThread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
+        this.consoleUpdateThread.setDaemon(true);
         return jPanel;
+    }
+
+    public void start() {
+        this.consoleUpdateThread.start();
     }
 
     public void appendToConsole(final JTextArea jTextArea, final JScrollPane jScrollPane, final String string) {

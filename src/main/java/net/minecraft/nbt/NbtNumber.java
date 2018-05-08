@@ -1,6 +1,6 @@
 package net.minecraft.nbt;
 
-public abstract class NbtNumber extends NbtElement {
+public abstract class NbtNumber implements NbtElement {
     protected NbtNumber() {
     }
 

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.BushConfiguration;
@@ -236,7 +237,7 @@ public class LukewarmOceanBiome extends Biome {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Blocks.WATER),
+                new LiquidFallConfiguration(Fluids.WATER),
                 COUNT_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(50, 8, 8, 256)
             )
@@ -245,7 +246,7 @@ public class LukewarmOceanBiome extends Biome {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Blocks.LAVA),
+                new LiquidFallConfiguration(Fluids.LAVA),
                 COUNT_VERY_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(20, 8, 16, 256)
             )
@@ -262,7 +263,7 @@ public class LukewarmOceanBiome extends Biome {
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
             configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_7396959, DecoratorConfiguration.NONE)
         );
-        this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
+        this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 1, 2));
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.COD, 15, 3, 6));
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.PUFFERFISH, 5, 1, 3));
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.TROPICAL_FISH, 25, 8, 8));

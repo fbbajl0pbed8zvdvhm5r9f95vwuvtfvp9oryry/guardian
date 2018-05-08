@@ -6,28 +6,23 @@ import java.io.IOException;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 
-public abstract class NbtElement {
-    public static final String[] TYPE_NAMES = new String[]{
-        "END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE", "BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]", "LONG[]"
-    };
-    protected static final Formatting SYNTAX_HIGHLIGHT_KEY = Formatting.AQUA;
-    protected static final Formatting SYNTAX_HIGHLIGHT_STRING = Formatting.GREEN;
-    protected static final Formatting SYNTAX_HIGHLIGHT_NUMBER = Formatting.GOLD;
-    protected static final Formatting SYNTAX_HIGHLIGHT_NUMBER_TYPE = Formatting.RED;
+public interface NbtElement {
+    String[] TYPE_NAMES = new String[]{"END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE", "BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]", "LONG[]"};
+    Formatting SYNTAX_HIGHLIGHT_KEY = Formatting.AQUA;
+    Formatting SYNTAX_HIGHLIGHT_STRING = Formatting.GREEN;
+    Formatting SYNTAX_HIGHLIGHT_NUMBER = Formatting.GOLD;
+    Formatting SYNTAX_HIGHLIGHT_NUMBER_TYPE = Formatting.RED;
 
-    abstract void write(DataOutput dataOutput) throws IOException;
+    void write(DataOutput dataOutput) throws IOException;
 
-    abstract void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException;
+    void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException;
 
     @Override
-    public abstract String toString();
+    String toString();
 
-    public abstract byte getType();
+    byte getType();
 
-    protected NbtElement() {
-    }
-
-    public static NbtElement create(byte b) {
+    static NbtElement create(byte b) {
         switch (b) {
             case 0:
                 return new NbtEnd();
@@ -60,7 +55,7 @@ public abstract class NbtElement {
         }
     }
 
-    public static String getName(int i) {
+    static String getName(int i) {
         switch (i) {
             case 0:
                 return "TAG_End";
@@ -95,30 +90,16 @@ public abstract class NbtElement {
         }
     }
 
-    public abstract NbtElement copy();
+    NbtElement copy();
 
-    public boolean isEmpty() {
-        return false;
-    }
-
-    @Override
-    public boolean equals(Object object) {
-        return object instanceof NbtElement && this.getType() == ((NbtElement)object).getType();
-    }
-
-    @Override
-    public int hashCode() {
-        return this.getType();
-    }
-
-    protected String asString() {
+    default String asString() {
         return this.toString();
     }
 
-    public Text getDisplayText() {
+    default Text getDisplayText() {
         return this.getDisplayText("", 0);
     }
 
-    public abstract Text getDisplayText(String string, int i);
+    Text getDisplayText(String string, int i);
 }
 

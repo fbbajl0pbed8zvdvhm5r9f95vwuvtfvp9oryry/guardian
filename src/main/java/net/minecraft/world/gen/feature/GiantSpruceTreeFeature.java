@@ -4,8 +4,8 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
@@ -39,23 +39,23 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature<FeatureConfiguratio
 
         for (int j = 0; j < i; j++) {
             BlockState blockState = worldAccess.getBlockState(blockPos.up(j));
-            if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
+            if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
                 this.setBlockState(worldAccess, blockPos.up(j), this.log);
             }
 
             if (j < i - 1) {
                 blockState = worldAccess.getBlockState(blockPos.add(1, j, 0));
-                if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
+                if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
                     this.setBlockState(worldAccess, blockPos.add(1, j, 0), this.log);
                 }
 
                 blockState = worldAccess.getBlockState(blockPos.add(1, j, 1));
-                if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
+                if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
                     this.setBlockState(worldAccess, blockPos.add(1, j, 1), this.log);
                 }
 
                 blockState = worldAccess.getBlockState(blockPos.add(0, j, 1));
-                if (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) {
+                if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
                     this.setBlockState(worldAccess, blockPos.add(0, j, 1), this.log);
                 }
             }

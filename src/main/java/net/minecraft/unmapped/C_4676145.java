@@ -2,29 +2,39 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFix;
+import java.util.Objects;
+import java.util.Optional;
 
-public class C_4676145 extends DataFix {
+public class C_4676145 extends C_2182729 {
     private static final Map<String, String> f_6393703 = Maps.newHashMap();
 
-    public C_4676145(int i) {
-        super(i);
+    public C_4676145(int i, boolean bl) {
+        super(i, bl);
     }
 
     @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
-        String string = nbtCompound.getString("id");
-        if ("minecraft:spawn_egg".equals(string) && nbtCompound.contains("tag", 10)) {
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("tag");
-            NbtCompound nbtCompound3 = nbtCompound2.getCompound("EntityTag");
-            if (nbtCompound3.contains("id", 8)) {
-                nbtCompound.putString("id", f_6393703.getOrDefault(nbtCompound3.getString("id"), "pig_spawn_egg"));
-                nbtCompound3.remove("id");
+    public C_6383824 m_2569017() {
+        C_2367458 c_2367458 = this.m_6724949();
+        C_9475358<?> c_9475358 = c_2367458.m_2073957(C_3580359.f_3739301);
+        C_9475358<?> c_94753582 = c_9475358.m_7960740("tag");
+        C_4742812<C_3327223<String, String>> c_4742812 = C_3580359.m_8534045("id", C_3580359.m_5125751("item_name", C_3580359.m_0433448()));
+        C_4742812<String> c_47428122 = C_3580359.m_8534045("id", C_3580359.m_0433448());
+        C_4742812<?> c_47428123 = C_3580359.m_8534045("tag", c_94753582);
+        C_9475358<?> c_94753583 = c_94753582.m_7960740("EntityTag");
+        C_4742812<?> c_47428124 = C_3580359.m_8534045("EntityTag", c_94753583);
+        return this.m_2540837("ItemInstanceSpawnEggFix", c_9475358, c_2062529 -> {
+            Optional<C_3327223<String, String>> optional = c_2062529.m_3064709(c_4742812);
+            if (optional.isPresent() && Objects.equals(optional.get().m_2074969(), "minecraft:spawn_egg")) {
+                C_2062529<?> c_20625292 = c_2062529.m_2355268(c_47428123);
+                C_2062529<?> c_20625293 = c_20625292.m_2355268(c_47428124);
+                Optional<String> optional2 = c_20625293.m_3064709(c_47428122);
+                if (optional2.isPresent()) {
+                    return c_2062529.m_1112527(c_4742812, C_3327223.m_4516495("id", f_6393703.getOrDefault(optional2.get(), "pig_spawn_egg")));
+                }
             }
-        }
 
-        return nbtCompound;
+            return c_2062529;
+        });
     }
 
     static {
@@ -48,7 +58,7 @@ public class C_4676145 extends DataFix {
         f_6393703.put("minecraft:mooshroom", "mooshroom_spawn_egg");
         f_6393703.put("minecraft:mule", "mule_spawn_egg");
         f_6393703.put("minecraft:ocelot", "ocelot_spawn_egg");
-        f_6393703.put("minecraft:puffer_fish", "puffer_fish_spawn_egg");
+        f_6393703.put("minecraft:pufferfish", "pufferfish_spawn_egg");
         f_6393703.put("minecraft:parrot", "parrot_spawn_egg");
         f_6393703.put("minecraft:pig", "pig_spawn_egg");
         f_6393703.put("minecraft:polar_bear", "polar_bear_spawn_egg");

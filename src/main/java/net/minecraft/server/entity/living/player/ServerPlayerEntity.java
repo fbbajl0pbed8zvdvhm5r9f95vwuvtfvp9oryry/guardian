@@ -6,6 +6,7 @@ import io.netty.buffer.Unpooled;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.advancement.criterion.CriterionTriggers;
@@ -99,10 +100,6 @@ import net.minecraft.util.DefaultedList;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.datafix.DataFixer;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.Schema;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -158,9 +155,18 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         super(serverWorld, gameProfile);
         serverPlayerInteractionManager.player = this;
         this.interactionManager = serverPlayerInteractionManager;
+        this.server = minecraftServer;
+        this.recipeBook = new ServerRecipeBook(minecraftServer.getCraftingManager());
+        this.stats = minecraftServer.getPlayerManager().getStats(this);
+        this.advancements = minecraftServer.getPlayerManager().getAdvancements(this);
+        this.stepHeight = 1.0F;
+        this.moveToSpawn(serverWorld);
+    }
+
+    private void moveToSpawn(ServerWorld serverWorld) {
         BlockPos blockPos = serverWorld.getSpawnPoint();
         if (serverWorld.dimension.hasSkyLight() && serverWorld.getData().getDefaultGameMode() != GameMode.ADVENTURE) {
-            int i = Math.max(0, minecraftServer.getSpawnRadius(serverWorld));
+            int i = Math.max(0, this.server.getSpawnRadius(serverWorld));
             int j = MathHelper.floor(serverWorld.getWorldBorder().getDistanceFrom(blockPos.getX(), blockPos.getZ()));
             if (j < i) {
                 i = j;
@@ -170,19 +176,34 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 i = 1;
             }
 
-            blockPos = serverWorld.getSurfaceHeight(blockPos.add(this.random.nextInt(i * 2 + 1) - i, 0, this.random.nextInt(i * 2 + 1) - i));
-        }
+            int k = (i * 2 + 1) * (i * 2 + 1);
+            int l = this.calculateSpawnOffsetMultiplier(k);
+            int m = new Random().nextInt(k);
 
-        this.server = minecraftServer;
-        this.recipeBook = new ServerRecipeBook(minecraftServer.getCraftingManager());
-        this.stats = minecraftServer.getPlayerManager().getStats(this);
-        this.advancements = minecraftServer.getPlayerManager().getAdvancements(this);
-        this.stepHeight = 1.0F;
-        this.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
+            for (int n = 0; n < k; n++) {
+                int o = (m + l * n) % k;
+                int p = o % (i * 2 + 1);
+                int q = o / (i * 2 + 1);
+                BlockPos blockPos2 = serverWorld.getDimension().findValidSpawnPos(blockPos.getX() + p - i, blockPos.getZ() + q - i, false);
+                if (blockPos2 != null) {
+                    this.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
+                    if (serverWorld.hasNoCollisions(this, this.getShape())) {
+                        System.out.println(blockPos2);
+                        break;
+                    }
+                }
+            }
+        } else {
+            this.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
 
-        while (!serverWorld.hasNoCollisions(this, this.getShape()) && this.y < 255.0) {
-            this.setPosition(this.x, this.y + 1.0, this.z);
+            while (!serverWorld.hasNoCollisions(this, this.getShape()) && this.y < 255.0) {
+                this.setPosition(this.x, this.y + 1.0, this.z);
+            }
         }
+    }
+
+    private int calculateSpawnOffsetMultiplier(int i) {
+        return i <= 16 ? i - 1 : 17;
     }
 
     @Override
@@ -205,22 +226,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         if (nbtCompound.contains("recipeBook", 10)) {
             this.recipeBook.readNbt(nbtCompound.getCompound("recipeBook"));
         }
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.PLAYER, new Schema() {
-            @Override
-            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if (nbtCompound.contains("RootVehicle", 10)) {
-                    NbtCompound nbtCompound2 = nbtCompound.getCompound("RootVehicle");
-                    if (nbtCompound2.contains("Entity", 10)) {
-                        nbtCompound2.put("Entity", dataFixer.run(References.ENTITY, nbtCompound2.getCompound("Entity"), i));
-                    }
-                }
-
-                return nbtCompound;
-            }
-        });
     }
 
     @Override
@@ -279,14 +284,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void enterCombat() {
-        super.enterCombat();
+    public void endCombat() {
+        super.endCombat();
         this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.ENTER_COMBAT));
     }
 
     @Override
-    public void endCombat() {
-        super.endCombat();
+    public void enterCombat() {
+        super.enterCombat();
         this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.END_COMBAT));
     }
 
@@ -558,11 +563,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.lastHungerLevel = -1;
             return this;
         }
-    }
-
-    @Override
-    public String getScoreboardName() {
-        return this.getGameProfile().getName();
     }
 
     @Override
@@ -1093,7 +1093,19 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     protected int getPermissions() {
         if (this.server.getPlayerManager().isOp(this.getGameProfile())) {
             OpEntry opEntry = this.server.getPlayerManager().getOps().get(this.getGameProfile());
-            return opEntry != null ? opEntry.getPermissionLevel() : this.server.getOpPermissionLevel();
+            if (opEntry != null) {
+                return opEntry.getPermissionLevel();
+            }
+
+            if (this.server.isSingleplayer()) {
+                if (this.server.getUsername().equals(this.getGameProfile().getName())) {
+                    return 4;
+                } else {
+                    return this.server.getPlayerManager().allowCommands() ? 4 : 0;
+                }
+            } else {
+                return this.server.getOpPermissionLevel();
+            }
         } else {
             return 0;
         }

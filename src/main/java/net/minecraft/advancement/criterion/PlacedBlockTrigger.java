@@ -16,12 +16,12 @@ import javax.annotation.Nullable;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.Property;
 import net.minecraft.util.JsonUtils;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
@@ -79,7 +79,7 @@ public class PlacedBlockTrigger implements CriterionTrigger<PlacedBlockTrigger.I
                 throw new JsonSyntaxException("Can't define block state without a specific block type");
             }
 
-            StateDefinition stateDefinition = block.stateDefinition();
+            StateDefinition<Block, BlockState> stateDefinition = block.stateDefinition();
 
             for (Entry<String, JsonElement> entry : JsonUtils.getJsonObject(jsonObject, "state").entrySet()) {
                 Property<?> property = stateDefinition.getProperty(entry.getKey());

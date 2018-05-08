@@ -53,7 +53,7 @@ public class RainSplashParticle extends Particle {
         BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
         BlockState blockState = this.world.getBlockState(blockPos);
         Material material = blockState.getMaterial();
-        FluidState fluidState = blockState.getFluidState();
+        FluidState fluidState = this.world.getFluidState(blockPos);
         if (!fluidState.isEmpty() || material.isSolid()) {
             double d;
             if (fluidState.getHeight() > 0.0F) {

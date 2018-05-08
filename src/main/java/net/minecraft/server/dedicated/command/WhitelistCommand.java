@@ -74,6 +74,7 @@ public class WhitelistCommand {
     private static int reload(CommandSourceStack commandSourceStack) {
         commandSourceStack.getServer().getPlayerManager().reloadWhitelist();
         commandSourceStack.sendSuccess(new TranslatableText("commands.whitelist.reloaded"), true);
+        commandSourceStack.getServer().kickNotWhitelistedPlayers(commandSourceStack);
         return 1;
     }
 
@@ -112,9 +113,10 @@ public class WhitelistCommand {
 
         if (i == 0) {
             throw NOT_WHITELISTED_EXCEPTION.create();
-        } else {
-            return i;
         }
+
+        commandSourceStack.getServer().kickNotWhitelistedPlayers(commandSourceStack);
+        return i;
     }
 
     private static int enable(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
@@ -125,6 +127,7 @@ public class WhitelistCommand {
 
         playerManager.setEnforceWhitelist(true);
         commandSourceStack.sendSuccess(new TranslatableText("commands.whitelist.enabled"), true);
+        commandSourceStack.getServer().kickNotWhitelistedPlayers(commandSourceStack);
         return 1;
     }
 

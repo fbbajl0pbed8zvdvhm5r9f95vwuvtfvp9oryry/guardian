@@ -1,11 +1,11 @@
 package net.minecraft.item;
 
 import javax.annotation.Nullable;
-import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.water.FishEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -15,8 +15,8 @@ import net.minecraft.world.WorldAccess;
 public class FishBucketItem extends BucketItem {
     private final EntityType<?> type;
 
-    public FishBucketItem(EntityType<?> entityType, Block block, Item.Properties properties) {
-        super(block, properties);
+    public FishBucketItem(EntityType<?> entityType, Fluid fluid, Item.Properties properties) {
+        super(fluid, properties);
         this.type = entityType;
     }
 

@@ -14,6 +14,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
@@ -24,8 +25,8 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.resource.Identifier;
+import net.minecraft.state.property.Property;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -128,6 +129,18 @@ public class Utils {
         return object;
     }
 
+    public static <U> U m_3498235(Optional<? extends U> optional, U object) {
+        return (U)(optional.isPresent() ? optional.get() : object);
+    }
+
+    public static <U> U m_8479842(Optional<? extends U> optional, Supplier<? extends U> supplier) {
+        return (U)(optional.isPresent() ? optional.get() : supplier.get());
+    }
+
+    public static <U> Optional<U> m_6928282(Optional<? extends U> optional, Supplier<? extends Optional<? extends U>> supplier) {
+        return optional.isPresent() ? optional.map(object -> (U)object) : supplier.get().map(object -> (U)object);
+    }
+
     public enum OperatingSystem {
         LINUX,
         SOLARIS,
@@ -167,7 +180,7 @@ public class Utils {
                 process.getErrorStream().close();
                 process.getOutputStream().close();
             } catch (PrivilegedActionException | IOException exception) {
-                Utils.LOGGER.error("Couldn't open file", exception);
+                Utils.LOGGER.error("Couldn't open url '" + uRL + "'", exception);
             }
         }
 
@@ -176,7 +189,7 @@ public class Utils {
             try {
                 this.openUrl(uRI.toURL());
             } catch (MalformedURLException malformedURLException) {
-                Utils.LOGGER.error("Couldn't open file", malformedURLException);
+                Utils.LOGGER.error("Couldn't open uri '" + uRI + "'", malformedURLException);
             }
         }
 
@@ -185,7 +198,7 @@ public class Utils {
             try {
                 this.openUrl(file.toURI().toURL());
             } catch (MalformedURLException malformedURLException) {
-                Utils.LOGGER.error("Couldn't open file", malformedURLException);
+                Utils.LOGGER.error("Couldn't open file '" + file + "'", malformedURLException);
             }
         }
 
@@ -203,8 +216,8 @@ public class Utils {
         public void openUri(String string) {
             try {
                 this.openUrl(new URI(string).toURL());
-            } catch (URISyntaxException | MalformedURLException exception) {
-                Utils.LOGGER.error("Couldn't open file", exception);
+            } catch (URISyntaxException | MalformedURLException | IllegalArgumentException exception) {
+                Utils.LOGGER.error("Couldn't open uri '" + string + "'", exception);
             }
         }
     }

@@ -23,7 +23,7 @@ public class HumanoidModel extends Model {
     public HumanoidModel.ArmPose leftArmPose = HumanoidModel.ArmPose.EMPTY;
     public HumanoidModel.ArmPose rightArmPose = HumanoidModel.ArmPose.EMPTY;
     public boolean sneaking;
-    private float swimAmount;
+    public float swimAmount;
 
     public HumanoidModel() {
         this(0.0F);

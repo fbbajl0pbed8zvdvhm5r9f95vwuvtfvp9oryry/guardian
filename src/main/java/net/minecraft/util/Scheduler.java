@@ -93,6 +93,10 @@ public abstract class Scheduler<K, T extends Task<K, T>, R> {
         return completableFuture.thenApply(object -> (R)object);
     }
 
+    protected abstract void release(K object, Scheduler.Tasks tasks);
+
+    protected abstract Scheduler.Tasks retain(K object, Scheduler.Tasks tasks);
+
     public final class Tasks {
         private final Map<T, CompletableFuture<R>> futures = Scheduler.this.futuresMaps.get();
         private final K key;
@@ -122,9 +126,14 @@ public abstract class Scheduler<K, T extends Task<K, T>, R> {
                             return CompletableFuture.completedFuture(this.result);
                         }
 
-                        task.prepare(this.key, (object, taskxx) -> {
-                            CompletableFuture var10000 = map.put(object, Scheduler.this.getTasks(object).getFuture(completableFuture, (T)taskxx));
-                        });
+                        task.prepare(
+                            this.key,
+                            (object, taskxx) -> {
+                                CompletableFuture var10000 = map.put(
+                                    object, Scheduler.this.retain(object, Scheduler.this.getTasks(object)).getFuture(completableFuture, (T)taskxx)
+                                );
+                            }
+                        );
                         CompletableFuture<?>[] completableFutures = Streams.concat(Stream.of(completableFuture), map.values().stream())
                             .toArray(CompletableFuture[]::new);
                         CompletableFuture<R> completableFuture2 = CompletableFuture.allOf(completableFutures)
@@ -134,7 +143,14 @@ public abstract class Scheduler<K, T extends Task<K, T>, R> {
                                 } catch (InterruptedException | ExecutionException exception) {
                                     throw new RuntimeException(exception);
                                 }
-                            })), Scheduler.this.worker);
+                            })), Scheduler.this.worker)
+                            .thenApplyAsync(object -> {
+                                for (K object2 : map.keySet()) {
+                                    Scheduler.this.release(object2, Scheduler.this.getTasks(object2));
+                                }
+
+                                return (R)object;
+                            }, Scheduler.this.scheduler);
                         this.futures.put(task, completableFuture2);
                         return completableFuture2;
                     }

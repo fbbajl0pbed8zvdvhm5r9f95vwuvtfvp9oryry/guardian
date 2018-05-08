@@ -10,8 +10,6 @@ import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -25,6 +23,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.TooltipFlag;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.Stats;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -123,8 +123,8 @@ public class ShulkerBoxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
     }
 
     @Override

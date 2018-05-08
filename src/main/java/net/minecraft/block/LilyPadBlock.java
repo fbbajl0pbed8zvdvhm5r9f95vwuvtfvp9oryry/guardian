@@ -34,8 +34,8 @@ public class LilyPadBlock extends PlantBlock {
 
     @Override
     protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        FluidState fluidState = blockState.getFluidState();
-        return fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling() || blockState.getMaterial() == Material.ICE;
+        FluidState fluidState = blockView.getFluidState(blockPos);
+        return fluidState.getFluid() == Fluids.WATER || blockState.getMaterial() == Material.ICE;
     }
 }
 

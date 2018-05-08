@@ -20,9 +20,9 @@ public class ChanceTopSolidHeightMapDecorator extends FeatureDecorator<ChanceDec
         C configuration
     ) {
         if (random.nextFloat() < 1.0F / chanceDecoratorConfiguration.chance) {
-            int i = random.nextInt(16) + 8;
-            int j = random.nextInt(16) + 8;
-            int k = worldAccess.getHeight(HeightMap.Type.SOLID, blockPos.getX() + i, blockPos.getZ() + j) + 1;
+            int i = random.nextInt(16);
+            int j = random.nextInt(16);
+            int k = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, blockPos.getX() + i, blockPos.getZ() + j);
             feature.place(worldAccess, chunkGenerator, random, new BlockPos(blockPos.getX() + i, k, blockPos.getZ() + j), configuration);
         }
 

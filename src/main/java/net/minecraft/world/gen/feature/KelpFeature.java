@@ -19,7 +19,7 @@ public class KelpFeature extends Feature<FeatureConfiguration> {
         FeatureConfiguration featureConfiguration
     ) {
         int i = 0;
-        int j = worldAccess.getHeight(HeightMap.Type.SOLID, blockPos.getX(), blockPos.getZ()) + 1;
+        int j = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR, blockPos.getX(), blockPos.getZ());
         BlockPos blockPos2 = new BlockPos(blockPos.getX(), j, blockPos.getZ());
         if (worldAccess.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
             BlockState blockState = Blocks.KELP_PLANT.defaultState();

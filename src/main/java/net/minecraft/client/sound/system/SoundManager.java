@@ -40,7 +40,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SoundManager implements Tickable, ResourceReloadListener {
-    public static final Sound MISSING_SOUND = new Sound("meta:missing_sound", 1.0F, 1.0F, 1, Sound.Type.FILE, false, false);
+    public static final Sound MISSING_SOUND = new Sound("meta:missing_sound", 1.0F, 1.0F, 1, Sound.Type.FILE, false, false, 16);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder()
         .registerTypeHierarchyAdapter(Text.class, new Text.Serializer())
@@ -165,7 +165,8 @@ public class SoundManager implements Tickable, ResourceReloadListener {
                                 sound.getWeight(),
                                 Sound.Type.FILE,
                                 soundx.isStream() || sound.isStream(),
-                                soundx.isPreload()
+                                soundx.isPreload(),
+                                soundx.getAttenuationDistance()
                             );
                         }
                     };

@@ -7,6 +7,7 @@ import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
 
 public class LandingApproachPhase extends AbstractEnderDragonPhaseInstance {
@@ -45,7 +46,7 @@ public class LandingApproachPhase extends AbstractEnderDragonPhaseInstance {
     private void findTarget() {
         if (this.path == null || this.path.isDone()) {
             int i = this.dragon.getNearestPathNodeIndex();
-            BlockPos blockPos = this.dragon.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS);
+            BlockPos blockPos = this.dragon.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, EndExitPortalFeature.PORTAL_POS);
             PlayerEntity playerEntity = this.dragon.world.getNearestPlayer(blockPos, 128.0, 128.0);
             int j;
             if (playerEntity != null) {

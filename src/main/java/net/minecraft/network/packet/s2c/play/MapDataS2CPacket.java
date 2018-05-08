@@ -50,12 +50,12 @@ public class MapDataS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.decorations = new MapDecoration[packetByteBuf.readVarInt()];
 
         for (int i = 0; i < this.decorations.length; i++) {
-            short s = packetByteBuf.readByte();
+            MapDecoration.Type type = packetByteBuf.readEnum(MapDecoration.Type.class);
             this.decorations[i] = new MapDecoration(
-                MapDecoration.Type.byId((byte)(s >> 4 & 15)),
+                type,
                 packetByteBuf.readByte(),
                 packetByteBuf.readByte(),
-                (byte)(s & 15),
+                (byte)(packetByteBuf.readByte() & 15),
                 packetByteBuf.readBoolean() ? packetByteBuf.readText() : null
             );
         }
@@ -77,9 +77,10 @@ public class MapDataS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeVarInt(this.decorations.length);
 
         for (MapDecoration mapDecoration : this.decorations) {
-            packetByteBuf.writeByte((mapDecoration.getType() & 15) << 4 | mapDecoration.getRotation() & 15);
+            packetByteBuf.writeEnum(mapDecoration.getDecorationType());
             packetByteBuf.writeByte(mapDecoration.getX());
             packetByteBuf.writeByte(mapDecoration.getY());
+            packetByteBuf.writeByte(mapDecoration.getRotation() & 15);
             if (mapDecoration.getName() != null) {
                 packetByteBuf.writeBoolean(true);
                 packetByteBuf.writeText(mapDecoration.getName());

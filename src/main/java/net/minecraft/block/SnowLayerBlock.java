@@ -3,12 +3,9 @@ package net.minecraft.block;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -17,6 +14,9 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -75,7 +75,7 @@ public class SnowLayerBlock extends Block {
         Block block = blockState2.getBlock();
         if (block != Blocks.ICE && block != Blocks.PACKED_ICE && block != Blocks.BARRIER) {
             FaceShape faceShape = blockState2.getFaceShape(worldView, blockPos.down(), Direction.UP);
-            return faceShape == FaceShape.SOLID || blockState2.getMaterial() == Material.LEAVES || block == this && blockState2.get(LAYERS) == 8;
+            return faceShape == FaceShape.SOLID || blockState2.is(BlockTags.LEAVES) || block == this && blockState2.get(LAYERS) == 8;
         } else {
             return false;
         }
@@ -149,8 +149,8 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, LAYERS);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LAYERS);
     }
 
     @Override

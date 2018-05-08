@@ -1,9 +1,9 @@
 package net.minecraft.block;
 
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.math.Direction;
 
 public class AxisBlock extends Block {
@@ -33,8 +33,8 @@ public class AxisBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, AXIS);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(AXIS);
     }
 
     @Override

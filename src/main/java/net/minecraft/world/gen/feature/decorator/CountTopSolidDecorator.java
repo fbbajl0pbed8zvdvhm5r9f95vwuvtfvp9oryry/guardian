@@ -20,9 +20,11 @@ public class CountTopSolidDecorator extends FeatureDecorator<CountDecoratorConfi
         C configuration
     ) {
         for (int i = 0; i < countDecoratorConfiguration.count; i++) {
-            int j = random.nextInt(16) + 8 + blockPos.getX();
-            int k = random.nextInt(16) + 8 + blockPos.getZ();
-            feature.place(worldAccess, chunkGenerator, random, new BlockPos(j, worldAccess.getHeight(HeightMap.Type.SOLID, j, k) + 1, k), configuration);
+            int j = random.nextInt(16) + blockPos.getX();
+            int k = random.nextInt(16) + blockPos.getZ();
+            feature.place(
+                worldAccess, chunkGenerator, random, new BlockPos(j, worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, j, k), k), configuration
+            );
         }
 
         return true;

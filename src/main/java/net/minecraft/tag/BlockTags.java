@@ -37,6 +37,7 @@ public class BlockTags {
     public static final Tag<Block> CORAL_BLOCKS = register("coral_blocks");
     public static final Tag<Block> CORALS = register("corals");
     public static final Tag<Block> WALL_CORALS = register("coral_fans");
+    public static final Tag<Block> LEAVES = register("leaves");
     public static final Tag<Block> FLOWER_POTS = register("flower_pots");
     public static final Tag<Block> ENDERMAN_HOLDABLE = register("enderman_holdable");
     public static final Tag<Block> ICE = register("ice");

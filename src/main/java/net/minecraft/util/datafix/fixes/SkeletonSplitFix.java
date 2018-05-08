@@ -1,28 +1,33 @@
 package net.minecraft.util.datafix.fixes;
 
+import java.util.Objects;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFix;
+import net.minecraft.unmapped.C_1743393;
 
-public class SkeletonSplitFix extends DataFix {
-    public SkeletonSplitFix(int i) {
-        super(i);
+public class SkeletonSplitFix extends C_1743393 {
+    public SkeletonSplitFix(int i, boolean bl) {
+        super(i, bl);
     }
 
     @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
-        String string = nbtCompound.getString("id");
-        if ("Skeleton".equals(string)) {
+    protected String m_3451345() {
+        return "EntitySkeletonSplitFix";
+    }
+
+    @Override
+    protected String m_1505701(String string, NbtCompound nbtCompound) {
+        if (Objects.equals(string, "Skeleton")) {
             int i = nbtCompound.getInt("SkeletonType");
             if (i == 1) {
-                nbtCompound.putString("id", "WitherSkeleton");
-            } else if (i == 2) {
-                nbtCompound.putString("id", "Stray");
+                return "WitherSkeleton";
             }
 
-            nbtCompound.remove("SkeletonType");
+            if (i == 2) {
+                return "Stray";
+            }
         }
 
-        return nbtCompound;
+        return string;
     }
 }
 

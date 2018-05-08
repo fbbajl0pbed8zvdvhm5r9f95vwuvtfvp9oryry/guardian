@@ -6,8 +6,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
@@ -18,6 +16,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.IntegerProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -25,7 +25,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class TurtleEggBlock extends Block {
-    private static final VoxelShape ONE_SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 0.4375, 0.75);
+    private static final VoxelShape ONE_SHAPE = VoxelShapes.block(0.1875, 0.0, 0.1875, 0.75, 0.4375, 0.75);
+    private static final VoxelShape MULTIPLE_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.4375, 0.9375);
     public static final IntegerProperty HATCH = IntegerProperty.of("hatch", 0, 2);
     public static final IntegerProperty EGGS = IntegerProperty.of("eggs", 1, 4);
 
@@ -142,19 +143,17 @@ public class TurtleEggBlock extends Block {
         float h
     ) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (itemStack.getItem() == Blocks.TURTLE_EGG.asItem()) {
+        if (itemStack.getItem() == Blocks.TURTLE_EGG.asItem() && !world.isClient) {
             int i = blockState.get(EGGS);
             if (i < 4) {
                 world.setBlockState(blockPos, blockState.set(EGGS, i + 1).set(HATCH, 0), 2);
                 if (!playerEntity.abilities.creativeMode) {
                     itemStack.decrease(1);
                 }
-
-                return true;
             }
         }
 
-        return false;
+        return true;
     }
 
     @Override
@@ -169,7 +168,7 @@ public class TurtleEggBlock extends Block {
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return ONE_SHAPE;
+        return blockState.get(EGGS) > 1 ? MULTIPLE_SHAPE : ONE_SHAPE;
     }
 
     @Override
@@ -178,8 +177,8 @@ public class TurtleEggBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, HATCH, EGGS);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(HATCH, EGGS);
     }
 }
 

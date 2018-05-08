@@ -3,8 +3,8 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -28,7 +28,7 @@ public class GroundBushFeature extends AbstractTreeFeature<FeatureConfiguration>
         FeatureConfiguration featureConfiguration
     ) {
         for (BlockState blockState = worldAccess.getBlockState(blockPos);
-            (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 0;
+            (blockState.isAir() || blockState.is(BlockTags.LEAVES)) && blockPos.getY() > 0;
             blockState = worldAccess.getBlockState(blockPos)
         ) {
             blockPos = blockPos.down();
@@ -51,7 +51,7 @@ public class GroundBushFeature extends AbstractTreeFeature<FeatureConfiguration>
                         if (Math.abs(m) != k || Math.abs(o) != k || random.nextInt(2) != 0) {
                             BlockPos blockPos2 = new BlockPos(l, i, n);
                             BlockState blockState2 = worldAccess.getBlockState(blockPos2);
-                            if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES) {
+                            if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES)) {
                                 this.setBlockState(worldAccess, blockPos2, this.leaves);
                             }
                         }

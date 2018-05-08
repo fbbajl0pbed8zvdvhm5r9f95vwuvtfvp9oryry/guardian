@@ -30,9 +30,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.DefaultedList;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Rotation;
 import net.minecraft.util.math.Vec3d;
@@ -172,10 +169,6 @@ public class ArmorStandEntity extends LivingEntity {
         return true;
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EntityInventoryFix("armor_stand", "ArmorItems", "HandItems"));
-    }
-
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
@@ -187,7 +180,7 @@ public class ArmorStandEntity extends LivingEntity {
                 itemStack.writeNbt(nbtCompound2);
             }
 
-            nbtList.addElement(nbtCompound2);
+            nbtList.add(nbtCompound2);
         }
 
         nbtCompound.put("ArmorItems", nbtList);
@@ -199,7 +192,7 @@ public class ArmorStandEntity extends LivingEntity {
                 itemStack2.writeNbt(nbtCompound3);
             }
 
-            nbtList2.addElement(nbtCompound3);
+            nbtList2.add(nbtCompound3);
         }
 
         nbtCompound.put("HandItems", nbtList2);

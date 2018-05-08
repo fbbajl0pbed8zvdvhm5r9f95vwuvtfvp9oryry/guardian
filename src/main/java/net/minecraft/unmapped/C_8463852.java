@@ -2,11 +2,9 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFix;
 
 public class C_8463852 {
-    private static final Map<String, String> f_9537256 = ImmutableMap.<String, String>builder()
+    public static final Map<String, String> f_9537256 = ImmutableMap.<String, String>builder()
         .put("minecraft:blue_coral", "minecraft:tube_coral_block")
         .put("minecraft:pink_coral", "minecraft:brain_coral_block")
         .put("minecraft:purple_coral", "minecraft:bubble_coral_block")
@@ -28,37 +26,5 @@ public class C_8463852 {
         .put("minecraft:red_dead_coral", "minecraft:dead_fire_coral")
         .put("minecraft:yellow_dead_coral", "minecraft:dead_horn_coral")
         .build();
-
-    public static class C_0894704 extends DataFix {
-        public C_0894704(int i) {
-            super(i);
-        }
-
-        @Override
-        public NbtCompound run(NbtCompound nbtCompound) {
-            String string = nbtCompound.getString("id");
-            if (C_8463852.f_9537256.containsKey(string)) {
-                nbtCompound.putString("id", C_8463852.f_9537256.get(string));
-            }
-
-            return nbtCompound;
-        }
-    }
-
-    public static class C_7453213 extends DataFix {
-        public C_7453213(int i) {
-            super(i);
-        }
-
-        @Override
-        public NbtCompound run(NbtCompound nbtCompound) {
-            String string = nbtCompound.getString("Name");
-            if (C_8463852.f_9537256.containsKey(string)) {
-                nbtCompound.putString("Name", C_8463852.f_9537256.get(string));
-            }
-
-            return nbtCompound;
-        }
-    }
 }
 

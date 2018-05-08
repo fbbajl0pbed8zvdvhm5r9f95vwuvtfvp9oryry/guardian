@@ -7,17 +7,12 @@ import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class DonkeyEntity extends ChestedHorseEntity {
     public DonkeyEntity(World world) {
         super(EntityType.DONKEY, world);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        ChestedHorseEntity.registerSchema(dataFixerUpper, "donkey");
     }
 
     @Nullable

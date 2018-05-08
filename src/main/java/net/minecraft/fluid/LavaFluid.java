@@ -13,21 +13,25 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class LavaFluid extends FlowingFluid {
-    private static final Identifier f_0724718 = new Identifier("minecraft:lava");
+public abstract class LavaFluid extends FlowingFluid {
+    @Override
+    public FluidState asFlowing(int i, boolean bl) {
+        return Fluids.FLOWING_LAVA.defaultState().set(LEVEL, i).set(FALLING, bl);
+    }
 
     @Override
-    public FluidState createState(int i, boolean bl, boolean bl2) {
-        return new FluidState(this, i, bl, bl2);
+    public FluidState asSource(boolean bl) {
+        return Fluids.LAVA.defaultState().set(FALLING, bl);
     }
 
     @Environment(EnvType.CLIENT)
@@ -144,7 +148,12 @@ public class LavaFluid extends FlowingFluid {
 
     @Override
     public BlockState getLegacyBlockState(FluidState fluidState) {
-        return Blocks.LAVA.defaultState().set(LiquidBlock.LEVEL, LiquidBlock.getLiquidState(fluidState));
+        return Blocks.LAVA.defaultState().set(LiquidBlock.LEVEL, getLegacyLevel(fluidState));
+    }
+
+    @Override
+    public boolean is(Fluid fluid) {
+        return fluid == Fluids.LAVA || fluid == Fluids.FLOWING_LAVA;
     }
 
     @Override
@@ -154,12 +163,7 @@ public class LavaFluid extends FlowingFluid {
 
     @Override
     public boolean canBeReplaced(Fluid fluid, Direction direction) {
-        return fluid == Fluids.EMPTY;
-    }
-
-    @Override
-    public Identifier getKey() {
-        return f_0724718;
+        return fluid.is(FluidTags.WATER);
     }
 
     @Override
@@ -170,7 +174,12 @@ public class LavaFluid extends FlowingFluid {
     @Override
     public int getSpreadDelay(World world, FluidState fluidState, FluidState fluidState2) {
         int i = this.getTickRate(world);
-        if (!fluidState.isSource() && !fluidState2.isSource() && fluidState2.getLevel() > fluidState.getLevel() && world.getRandom().nextInt(4) != 0) {
+        if (!fluidState.isEmpty()
+            && !fluidState2.isEmpty()
+            && !fluidState.get(FALLING)
+            && !fluidState2.get(FALLING)
+            && fluidState2.getHeight() > fluidState.getHeight()
+            && world.getRandom().nextInt(4) != 0) {
             i *= 4;
         }
 
@@ -204,7 +213,7 @@ public class LavaFluid extends FlowingFluid {
     protected void spreadTo(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, Direction direction) {
         if (direction == Direction.DOWN) {
             FluidState fluidState = worldAccess.getFluidState(blockPos);
-            if (this == Fluids.WATER && fluidState.getFluid() == Fluids.EMPTY) {
+            if (this.is(FluidTags.LAVA) && fluidState.is(FluidTags.WATER)) {
                 if (blockState.getBlock() instanceof LiquidBlock) {
                     worldAccess.setBlockState(blockPos, Blocks.STONE.defaultState(), 3);
                 }
@@ -215,6 +224,41 @@ public class LavaFluid extends FlowingFluid {
         }
 
         super.spreadTo(worldAccess, blockPos, blockState, direction);
+    }
+
+    @Override
+    protected boolean ticksRandomly() {
+        return true;
+    }
+
+    public static class Flowing extends LavaFluid {
+        @Override
+        protected void buildStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
+            super.buildStateDefinition(builder);
+            builder.add(LEVEL);
+        }
+
+        @Override
+        public int getLevel(FluidState fluidState) {
+            return fluidState.get(LEVEL);
+        }
+
+        @Override
+        public boolean isSource(FluidState fluidState) {
+            return false;
+        }
+    }
+
+    public static class Source extends LavaFluid {
+        @Override
+        public int getLevel(FluidState fluidState) {
+            return 8;
+        }
+
+        @Override
+        public boolean isSource(FluidState fluidState) {
+            return true;
+        }
     }
 }
 

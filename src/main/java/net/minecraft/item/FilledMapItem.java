@@ -24,6 +24,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.map.SavedMapData;
 
@@ -119,7 +120,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
                                     for (int y = 0; y < i; y++) {
                                         for (int z = 0; z < i; z++) {
-                                            int ab = worldChunk.getHeight(y + u, z + v) + 1;
+                                            int ab = worldChunk.getHeight(HeightMap.Type.LIGHT_BLOCKING, y + u, z + v) + 1;
                                             BlockState blockState3;
                                             if (ab <= 1) {
                                                 blockState3 = Blocks.BEDROCK.defaultState();

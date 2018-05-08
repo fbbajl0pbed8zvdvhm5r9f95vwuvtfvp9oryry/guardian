@@ -44,7 +44,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
     protected final GhostRecipe ghostRecipe = new GhostRecipe();
     private final List<RecipeBookTabButton> tabButtons = Lists.newArrayList();
     private RecipeBookTabButton selectedTabButton;
-    private ToggleButton filterButton;
+    protected ToggleButton filterButton;
     protected AbstractRecipeMenu menu;
     protected Minecraft minecraft;
     private TextFieldWidget searchField;
@@ -84,7 +84,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.page.init(this.minecraft, i, j);
         this.page.addListener(this);
         this.filterButton = new ToggleButton(0, i + 110, j + 12, 26, 16, this.recipeBook.isFilteringCraftable(this.menu));
-        this.filterButton.setTexture(152, 41, 28, 18, RECIPE_BOOK_LOCATION);
+        this.m_9069774();
         this.tabButtons.clear();
 
         for (RecipeBookGroup recipeBookGroup : ClientRecipeBook.getTabs(this.menu)) {
@@ -95,6 +95,10 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         this.selectedTabButton.setToggled(true);
         this.updateCollections(false);
         this.updateTabs();
+    }
+
+    protected void m_9069774() {
+        this.filterButton.setTexture(152, 41, 28, 18, RECIPE_BOOK_LOCATION);
     }
 
     public void removed() {
@@ -225,7 +229,7 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
         if (this.isGuiOpen()) {
             this.page.renderTooltip(k, l);
             if (this.filterButton.isHovered()) {
-                String string = I18n.translate(this.filterButton.isToggled() ? "gui.recipebook.toggleRecipes.craftable" : "gui.recipebook.toggleRecipes.all");
+                String string = this.m_1667444();
                 if (this.minecraft.screen != null) {
                     this.minecraft.screen.renderTooltip(string, k, l);
                 }
@@ -233,6 +237,10 @@ public class RecipeBookGui extends GuiElement implements GuiEventListener, Recip
 
             this.renderGhostRecipeTooltip(i, j, k, l);
         }
+    }
+
+    protected String m_1667444() {
+        return I18n.translate(this.filterButton.isToggled() ? "gui.recipebook.toggleRecipes.craftable" : "gui.recipebook.toggleRecipes.all");
     }
 
     private void renderGhostRecipeTooltip(int i, int j, int k, int l) {

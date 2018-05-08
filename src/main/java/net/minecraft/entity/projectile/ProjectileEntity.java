@@ -10,7 +10,6 @@ import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -136,9 +135,6 @@ public abstract class ProjectileEntity extends Entity {
     }
 
     protected abstract void onHit(HitResult hitResult);
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper, String string) {
-    }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {

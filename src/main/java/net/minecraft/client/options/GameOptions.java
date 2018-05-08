@@ -923,7 +923,7 @@ public class GameOptions {
         } catch (RuntimeException var4) {
         }
 
-        return this.minecraft.getDataFixerUpper().run(References.OPTIONS, nbtCompound, i);
+        return this.minecraft.getDataFixerUpper().m_0634300(References.OPTIONS, nbtCompound, i);
     }
 
     private float parseFloat(String string) {
@@ -939,7 +939,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1483");
+            printWriter.println("version:1484");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0) / 40.0);

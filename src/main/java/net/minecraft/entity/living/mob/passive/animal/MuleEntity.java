@@ -6,17 +6,12 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class MuleEntity extends ChestedHorseEntity {
     public MuleEntity(World world) {
         super(EntityType.MULE, world);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        ChestedHorseEntity.registerSchema(dataFixerUpper, "mule");
     }
 
     @Nullable

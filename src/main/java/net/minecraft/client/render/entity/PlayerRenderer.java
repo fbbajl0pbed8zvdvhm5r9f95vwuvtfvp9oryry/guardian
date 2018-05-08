@@ -152,6 +152,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         GlStateManager.enableBlend();
         playerModel.attackAnimationProgress = 0.0F;
         playerModel.sneaking = false;
+        playerModel.swimAmount = 0.0F;
         playerModel.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, clientPlayerEntity);
         playerModel.rightArm.rotationX = 0.0F;
         playerModel.rightArm.render(0.0625F);
@@ -169,6 +170,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         GlStateManager.enableBlend();
         playerModel.sneaking = false;
         playerModel.attackAnimationProgress = 0.0F;
+        playerModel.swimAmount = 0.0F;
         playerModel.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, clientPlayerEntity);
         playerModel.leftArm.rotationX = 0.0F;
         playerModel.leftArm.render(0.0625F);
@@ -222,7 +224,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             GlStateManager.rotatef(n, 1.0F, 0.0F, 0.0F);
             if (clientPlayerEntity.isSwimming()) {
                 this.bodyRotation = n;
-                GlStateManager.translatef(0.0F, -1.0F, 0.5F);
+                GlStateManager.translatef(0.0F, -1.0F, 0.3F);
             }
         } else {
             super.applyRotation(clientPlayerEntity, f, g, h);

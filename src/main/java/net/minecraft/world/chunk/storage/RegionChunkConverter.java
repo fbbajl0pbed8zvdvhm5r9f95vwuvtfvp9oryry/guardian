@@ -87,7 +87,7 @@ public class RegionChunkConverter {
                 nbtCompound2.putByteArray("Data", chunkNibbleStorage.getData());
                 nbtCompound2.putByteArray("SkyLight", chunkNibbleStorage2.getData());
                 nbtCompound2.putByteArray("BlockLight", chunkNibbleStorage3.getData());
-                nbtList.addElement(nbtCompound2);
+                nbtList.add(nbtCompound2);
             }
         }
 

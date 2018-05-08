@@ -5,6 +5,7 @@ import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
 
 public class DyingPhase extends AbstractEnderDragonPhaseInstance {
@@ -29,7 +30,7 @@ public class DyingPhase extends AbstractEnderDragonPhaseInstance {
     public void serverTick() {
         this.dyingTime++;
         if (this.target == null) {
-            BlockPos blockPos = this.dragon.world.getHeight(EndExitPortalFeature.PORTAL_POS);
+            BlockPos blockPos = this.dragon.world.getHeight(HeightMap.Type.MOTION_BLOCKING, EndExitPortalFeature.PORTAL_POS);
             this.target = new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ());
         }
 

@@ -5,6 +5,7 @@ import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
 
 public class LandingPhase extends AbstractEnderDragonPhaseInstance {
@@ -44,7 +45,7 @@ public class LandingPhase extends AbstractEnderDragonPhaseInstance {
     @Override
     public void serverTick() {
         if (this.target == null) {
-            this.target = new Vec3d(this.dragon.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS));
+            this.target = new Vec3d(this.dragon.world.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, EndExitPortalFeature.PORTAL_POS));
         }
 
         if (this.target.squaredDistanceTo(this.dragon.x, this.dragon.y, this.dragon.z) < 1.0) {

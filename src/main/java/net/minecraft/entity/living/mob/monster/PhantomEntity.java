@@ -32,8 +32,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class PhantomEntity extends FlyingMobEntity implements Monster {
@@ -44,6 +46,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
 
     public PhantomEntity(World world) {
         super(EntityType.PHANTOM, world);
+        this.xpDrop = 5;
         this.setSize(0.9F, 0.5F);
         this.movementControl = new PhantomEntity.PhantomMoveControl(this);
         this.lookControl = new PhantomEntity.PhantomLookControl(this);
@@ -77,6 +80,8 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     public void setPhantomSize(int i) {
         if (i < 0) {
             i = 0;
+        } else if (i > 64) {
+            i = 64;
         }
 
         this.syncedData.set(SIZE, i);
@@ -111,13 +116,32 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     public void tick() {
         super.tick();
         if (this.world.isClient) {
-            float f = MathHelper.cos(this.ticks * 0.13F + (float) Math.PI);
+            float f = MathHelper.cos((this.getNetworkId() * 3 + this.ticks) * 0.13F + (float) Math.PI);
+            float g = MathHelper.cos((this.getNetworkId() * 3 + this.ticks + 1) * 0.13F + (float) Math.PI);
+            if (f > 0.0F && g <= 0.0F) {
+                this.world
+                    .playSound(
+                        this.x,
+                        this.y,
+                        this.z,
+                        SoundEvents.ENTITY_PHANTOM_FLAP,
+                        this.getSoundCategory(),
+                        0.95F + this.random.nextFloat() * 0.05F,
+                        0.95F + this.random.nextFloat() * 0.05F,
+                        false
+                    );
+            }
+
             int i = this.getPhantomSize();
-            float g = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
-            float h = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
-            float j = (0.3F + f * 0.45F) * (i * 0.2F + 1.0F);
-            this.world.addParticle(ParticleTypes.MYCELIUM, this.x + g, this.y + j, this.z + h, 0.0, 0.0, 0.0);
-            this.world.addParticle(ParticleTypes.MYCELIUM, this.x - g, this.y + j, this.z - h, 0.0, 0.0, 0.0);
+            float h = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
+            float j = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
+            float k = (0.3F + f * 0.45F) * (i * 0.2F + 1.0F);
+            this.world.addParticle(ParticleTypes.MYCELIUM, this.x + h, this.y + k, this.z + j, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.MYCELIUM, this.x - h, this.y + k, this.z - j, 0.0, 0.0, 0.0);
+        }
+
+        if (!this.world.isClient && this.world.getDifficulty() == Difficulty.PEACEFUL) {
+            this.remove();
         }
     }
 
@@ -416,7 +440,7 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
         @Override
         public void stop() {
             PhantomEntity.this.circlingCenter = PhantomEntity.this.world
-                .getHeight(PhantomEntity.this.circlingCenter)
+                .getHeight(HeightMap.Type.MOTION_BLOCKING, PhantomEntity.this.circlingCenter)
                 .up(10 + PhantomEntity.this.random.nextInt(20));
         }
 

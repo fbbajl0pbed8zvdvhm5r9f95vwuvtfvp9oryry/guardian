@@ -8,20 +8,12 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldView;
 
-public class EmptyFluid implements Fluid {
-    private static final Identifier KEY = new Identifier("minecraft:empty");
-
-    @Override
-    public FluidState createState(int i, boolean bl, boolean bl2) {
-        return FluidState.EMPTY;
-    }
-
+public class EmptyFluid extends Fluid {
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
@@ -34,18 +26,8 @@ public class EmptyFluid implements Fluid {
     }
 
     @Override
-    public BlockState getLegacyBlockState(FluidState fluidState) {
-        return Blocks.AIR.defaultState();
-    }
-
-    @Override
     public boolean canBeReplaced(Fluid fluid, Direction direction) {
         return true;
-    }
-
-    @Override
-    public Identifier getKey() {
-        return KEY;
     }
 
     @Override
@@ -55,6 +37,31 @@ public class EmptyFluid implements Fluid {
 
     @Override
     public int getTickRate(WorldView worldView) {
+        return 0;
+    }
+
+    @Override
+    protected boolean isEmpty() {
+        return true;
+    }
+
+    @Override
+    public float getHeight(FluidState fluidState) {
+        return 0.0F;
+    }
+
+    @Override
+    protected BlockState getLegacyBlockState(FluidState fluidState) {
+        return Blocks.AIR.defaultState();
+    }
+
+    @Override
+    public boolean isSource(FluidState fluidState) {
+        return false;
+    }
+
+    @Override
+    public int getLevel(FluidState fluidState) {
         return 0;
     }
 }

@@ -538,7 +538,7 @@ public class Items {
         PIG_SPAWN_EGG = getOrThrow("pig_spawn_egg");
         PHANTOM_SPAWN_EGG = getOrThrow("phantom_spawn_egg");
         POLAR_BEAR_SPAWN_EGG = getOrThrow("polar_bear_spawn_egg");
-        PUFFERFISH_SPAWN_EGG = getOrThrow("puffer_fish_spawn_egg");
+        PUFFERFISH_SPAWN_EGG = getOrThrow("pufferfish_spawn_egg");
         RABBIT_SPAWN_EGG = getOrThrow("rabbit_spawn_egg");
         SALMON_SPAWN_EGG = getOrThrow("salmon_mob_spawn_egg");
         SHEEP_SPAWN_EGG = getOrThrow("sheep_spawn_egg");

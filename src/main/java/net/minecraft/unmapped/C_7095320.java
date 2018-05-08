@@ -12,6 +12,7 @@ import net.minecraft.client.gui.recipebook.RecipeBookGui;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -47,6 +48,16 @@ public class C_7095320 extends RecipeBookGui {
         }
 
         this.sendUpdate();
+    }
+
+    @Override
+    protected void m_9069774() {
+        this.filterButton.setTexture(152, 182, 28, 18, RECIPE_BOOK_LOCATION);
+    }
+
+    @Override
+    protected String m_1667444() {
+        return I18n.translate(this.filterButton.isToggled() ? "gui.recipebook.toggleRecipes.smeltable" : "gui.recipebook.toggleRecipes.all");
     }
 
     @Override

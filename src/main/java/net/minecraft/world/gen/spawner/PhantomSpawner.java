@@ -1,15 +1,18 @@
 package net.minecraft.world.gen.spawner;
 
 import java.util.Random;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.mob.monster.PhantomEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.stat.ServerPlayerStats;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 
 public class PhantomSpawner {
@@ -44,17 +47,21 @@ public class PhantomSpawner {
                         int k = 24000;
                         if (random.nextInt(j) >= 72000) {
                             BlockPos blockPos2 = blockPos.up(20 + random.nextInt(15)).east(-10 + random.nextInt(21)).south(-10 + random.nextInt(21));
-                            EntityData entityData = null;
-                            int l = 1 + random.nextInt(localDifficulty.getBase().getId() + 1);
+                            BlockState blockState = world.getBlockState(blockPos2);
+                            FluidState fluidState = world.getFluidState(blockPos2);
+                            if (NaturalSpawner.canSpawnInside(blockState, fluidState)) {
+                                EntityData entityData = null;
+                                int l = 1 + random.nextInt(localDifficulty.getBase().getId() + 1);
 
-                            for (int m = 0; m < l; m++) {
-                                PhantomEntity phantomEntity = new PhantomEntity(world);
-                                phantomEntity.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
-                                entityData = phantomEntity.initialize(localDifficulty, entityData, null);
-                                world.addEntity(phantomEntity);
+                                for (int m = 0; m < l; m++) {
+                                    PhantomEntity phantomEntity = new PhantomEntity(world);
+                                    phantomEntity.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
+                                    entityData = phantomEntity.initialize(localDifficulty, entityData, null);
+                                    world.addEntity(phantomEntity);
+                                }
+
+                                i += l;
                             }
-
-                            i += l;
                         }
                     }
                 }

@@ -171,7 +171,7 @@ public class ServerTickList<T> implements TickList<T> {
             nbtCompound.putInt("z", scheduledTick.pos.getZ());
             nbtCompound.putInt("t", (int)(scheduledTick.time - l));
             nbtCompound.putInt("p", scheduledTick.priority.getId());
-            nbtList.addElement(nbtCompound);
+            nbtList.add(nbtCompound);
         }
 
         return nbtList;

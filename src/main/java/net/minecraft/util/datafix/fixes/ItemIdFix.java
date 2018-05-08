@@ -1,14 +1,19 @@
 package net.minecraft.util.datafix.fixes;
 
 import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFix;
+import net.minecraft.unmapped.C_2182729;
+import net.minecraft.unmapped.C_3327223;
+import net.minecraft.unmapped.C_3580359;
+import net.minecraft.unmapped.C_4742812;
+import net.minecraft.unmapped.C_6158535;
+import net.minecraft.unmapped.C_6383824;
+import net.minecraft.unmapped.C_9475358;
 
-public class ItemIdFix extends DataFix {
+public class ItemIdFix extends C_2182729 {
     private static final String[] IDS = new String[2268];
 
-    public ItemIdFix(int i) {
-        super(i);
+    public ItemIdFix(int i, boolean bl) {
+        super(i, bl);
     }
 
     @Nullable
@@ -17,15 +22,17 @@ public class ItemIdFix extends DataFix {
     }
 
     @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("id", 99)) {
-            String string = m_5214377(nbtCompound.getShort("id"));
-            if (string != null) {
-                nbtCompound.putString("id", string);
-            }
-        }
-
-        return nbtCompound;
+    public C_6383824 m_2569017() {
+        C_4742812<C_6158535<Integer, C_3327223<String, String>>> c_4742812 = C_3580359.m_8534045(
+            "id", C_3580359.m_4619582(C_3580359.m_2631574(), C_3580359.m_5125751("item_name", C_3580359.m_0433448()))
+        );
+        C_9475358<C_3327223<String, String>> c_9475358 = C_3580359.m_5125751("item_name", C_3580359.m_0433448());
+        C_9475358<?> c_94753582 = this.m_6724949().m_2073957(C_3580359.f_3739301);
+        C_9475358<?> c_94753583 = this.m_5723448().m_2073957(C_3580359.f_3739301);
+        return this.m_0921830("ItemIdFix", c_94753582, c_94753583, c_2062529 -> c_2062529.m_5404462(c_4742812, c_9475358, c_6158535 -> {
+            String string = c_6158535.m_5023407(ItemIdFix::m_5214377, C_3327223::m_2074969);
+            return C_3327223.m_4516495("id", string);
+        }, false));
     }
 
     static {

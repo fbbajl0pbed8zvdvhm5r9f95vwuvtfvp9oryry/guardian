@@ -25,7 +25,13 @@ public class WorldGenScheduler extends Scheduler<ChunkPos, ChunkStatus, ChunkAcc
     private final ChunkGenerator<?> generator;
     private final ChunkStorage storage;
     private final BlockableEventLoop runner;
-    private final Long2ObjectMap<Scheduler<ChunkPos, ChunkStatus, ChunkAccess>.a> chunkTasks = new Long2ObjectCache<>(8192, 10000);
+    private final Long2ObjectMap<Scheduler<ChunkPos, ChunkStatus, ChunkAccess>.a> chunkTasks = new Long2ObjectCache<Scheduler<ChunkPos, ChunkStatus, ChunkAccess>.a>(
+        8192, 10000
+    ) {
+        protected boolean expires(Scheduler.Tasks tasks) {
+            return ((ChunkAccess)tasks.getResult()).hasRunningWorldGenTasks();
+        }
+    };
 
     public WorldGenScheduler(int i, World world, ChunkGenerator<?> chunkGenerator, ChunkStorage chunkStorage, BlockableEventLoop blockableEventLoop) {
         super("WorldGen", i, ChunkStatus.FINALIZED, () -> new EnumMap<>(ChunkStatus.class), () -> new EnumMap<>(ChunkStatus.class));
@@ -63,6 +69,15 @@ public class WorldGenScheduler extends Scheduler<ChunkPos, ChunkStatus, ChunkAcc
             LOGGER.error("Couldn't load protochunk", exception);
             return null;
         }
+    }
+
+    protected Scheduler.Tasks retain(ChunkPos chunkPos, Scheduler.Tasks tasks) {
+        ((ChunkAccess)tasks.getResult()).addRunningWorldGenTasks(1);
+        return tasks;
+    }
+
+    protected void release(ChunkPos chunkPos, Scheduler.Tasks tasks) {
+        ((ChunkAccess)tasks.getResult()).addRunningWorldGenTasks(-1);
     }
 }
 

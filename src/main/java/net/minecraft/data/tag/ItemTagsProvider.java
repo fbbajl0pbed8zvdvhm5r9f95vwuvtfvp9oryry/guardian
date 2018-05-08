@@ -53,6 +53,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.CORAL_BLOCKS, ItemTags.f_1646881);
         this.copy(BlockTags.CORALS, ItemTags.f_1413205);
         this.copy(BlockTags.WALL_CORALS, ItemTags.f_7125223);
+        this.copy(BlockTags.LEAVES, ItemTags.LEAVES);
         this.getBuilder(ItemTags.BANNERS)
             .add(
                 Items.WHITE_BANNER,
@@ -73,6 +74,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
                 Items.BLACK_BANNER
             );
         this.getBuilder(ItemTags.BOATS).add(Items.OAK_BOAT, Items.SPRUCE_BOAT, Items.BIRCH_BOAT, Items.JUNGLE_BOAT, Items.ACACIA_BOAT, Items.DARK_OAK_BOAT);
+        this.getBuilder(ItemTags.FISHES).add(Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH);
     }
 
     protected void copy(Tag<Block> tag, Tag<Item> tag2) {

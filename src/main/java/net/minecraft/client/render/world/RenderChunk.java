@@ -150,9 +150,9 @@ public class RenderChunk {
                     }
                 }
 
-                FluidState fluidState = blockState.getFluidState();
+                FluidState fluidState = this.region.getFluidState(mutable);
                 if (!fluidState.isEmpty()) {
-                    BlockLayer blockLayer = fluidState.getFluid().getRenderLayer();
+                    BlockLayer blockLayer = fluidState.getRenderLayer();
                     int j = blockLayer.ordinal();
                     BufferBuilder bufferBuilder = chunkCompileTask.getBuffers().get(j);
                     if (!compiledChunk.hasLayer(blockLayer)) {

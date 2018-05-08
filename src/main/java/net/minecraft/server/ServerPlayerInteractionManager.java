@@ -6,6 +6,7 @@ import net.minecraft.block.CommandBlock;
 import net.minecraft.block.StructureBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
@@ -113,7 +114,6 @@ public class ServerPlayerInteractionManager {
                 this.tryMineBlock(blockPos);
             }
         } else {
-            BlockState blockState = this.world.getBlockState(blockPos);
             if (this.gameMode.restrictsWorldModification()) {
                 if (this.gameMode == GameMode.SPECTATOR) {
                     return;
@@ -125,7 +125,8 @@ public class ServerPlayerInteractionManager {
                         return;
                     }
 
-                    if (!itemStack.hasMineBlockOverride(blockState.getBlock())) {
+                    BlockPointer blockPointer = new BlockPointer(this.world, blockPos, false);
+                    if (!itemStack.hasMineBlockOverride(this.world.getTagManager(), blockPointer)) {
                         return;
                     }
                 }
@@ -134,6 +135,7 @@ public class ServerPlayerInteractionManager {
             this.world.extinguishFire(null, blockPos, direction);
             this.miningStartTime = this.ticks;
             float f = 1.0F;
+            BlockState blockState = this.world.getBlockState(blockPos);
             if (!blockState.isAir()) {
                 blockState.startMining(this.world, blockPos, this.player);
                 f = blockState.getMiningSpeed(this.player, this.player.world, blockPos);
@@ -212,7 +214,8 @@ public class ServerPlayerInteractionManager {
                     return false;
                 }
 
-                if (!itemStack.hasMineBlockOverride(block)) {
+                BlockPointer blockPointer = new BlockPointer(this.world, blockPos, false);
+                if (!itemStack.hasMineBlockOverride(this.world.getTagManager(), blockPointer)) {
                     return false;
                 }
             }

@@ -6,10 +6,10 @@ import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Property;
 import net.minecraft.util.math.BlockPos;
 
 public class BlockInput implements Predicate<BlockPointer> {

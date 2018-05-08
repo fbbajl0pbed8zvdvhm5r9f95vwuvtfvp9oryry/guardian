@@ -136,7 +136,7 @@ public class FireworksStarRecipe extends CustomRecipe {
     static {
         SHAPES.put(Items.FIRE_CHARGE, FireworksItem.Shape.LARGE_BALL);
         SHAPES.put(Items.FEATHER, FireworksItem.Shape.BURST);
-        SHAPES.put(Items.GOLD_INGOT, FireworksItem.Shape.STAR);
+        SHAPES.put(Items.GOLD_NUGGET, FireworksItem.Shape.STAR);
         SHAPES.put(Items.SKELETON_SKULL, FireworksItem.Shape.CREEPER);
         SHAPES.put(Items.WITHER_SKELETON_SKULL, FireworksItem.Shape.CREEPER);
         SHAPES.put(Items.CREEPER_HEAD, FireworksItem.Shape.CREEPER);

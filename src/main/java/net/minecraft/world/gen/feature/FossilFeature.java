@@ -8,6 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
@@ -62,7 +63,7 @@ public class FossilFeature extends Feature<FeatureConfiguration> {
 
         for (int m = 0; m < blockPos2.getX(); m++) {
             for (int n = 0; n < blockPos2.getX(); n++) {
-                l = Math.min(l, worldAccess.getHeight(blockPos.getX() + m + j, blockPos.getZ() + n + k));
+                l = Math.min(l, worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, blockPos.getX() + m + j, blockPos.getZ() + n + k));
             }
         }
 

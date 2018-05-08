@@ -3,6 +3,7 @@ package net.minecraft.realms;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 
 @Environment(EnvType.CLIENT)
@@ -21,10 +22,6 @@ public class RealmsEditBox extends RealmsGuiEventListener {
         this.editBox.tick();
     }
 
-    public void setFocus(boolean bl) {
-        this.editBox.setFocused(bl);
-    }
-
     public void setValue(String string) {
         this.editBox.setText(string);
     }
@@ -32,6 +29,11 @@ public class RealmsEditBox extends RealmsGuiEventListener {
     @Override
     public boolean charTyped(char c, int i) {
         return this.editBox.charTyped(c, i);
+    }
+
+    @Override
+    public GuiEventListener getProxy() {
+        return this.editBox;
     }
 
     @Override

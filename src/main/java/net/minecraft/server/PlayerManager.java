@@ -52,6 +52,7 @@ import net.minecraft.server.stat.ServerPlayerStats;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -284,7 +285,7 @@ public abstract class PlayerManager {
     public NbtCompound load(ServerPlayerEntity serverPlayerEntity) {
         NbtCompound nbtCompound = this.server.worlds[0].getData().getPlayerData();
         NbtCompound nbtCompound2;
-        if (serverPlayerEntity.getName().equals(this.server.getUsername()) && nbtCompound != null) {
+        if (serverPlayerEntity.getName().equals(new LiteralText(this.server.getUsername())) && nbtCompound != null) {
             nbtCompound2 = nbtCompound;
             serverPlayerEntity.readNbt(nbtCompound2);
             LOGGER.debug("loading single player");
@@ -362,30 +363,33 @@ public abstract class PlayerManager {
         this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.REMOVE_PLAYER, serverPlayerEntity));
     }
 
-    public String canLogin(SocketAddress socketAddress, GameProfile gameProfile) {
+    @Nullable
+    public Text canLogin(SocketAddress socketAddress, GameProfile gameProfile) {
         if (this.bans.isBanned(gameProfile)) {
             PlayerBanEntry playerBanEntry = this.bans.get(gameProfile);
-            String string = "You are banned from this server!\nReason: " + playerBanEntry.getReason();
+            Text text = new TranslatableText("multiplayer.disconnect.banned.reason", playerBanEntry.getReason());
             if (playerBanEntry.getExpirationDate() != null) {
-                string = string + "\nYour ban will be removed on " + DATE_FORMAT.format(playerBanEntry.getExpirationDate());
+                text.append(new TranslatableText("multiplayer.disconnect.banned.expiration", DATE_FORMAT.format(playerBanEntry.getExpirationDate())));
             }
 
-            return string;
+            return text;
         } else {
             if (!this.isWhitelisted(gameProfile)) {
-                return "You are not white-listed on this server!";
+                return new TranslatableText("multiplayer.disconnect.not_whitelisted");
             }
 
             if (this.ipBans.isBanned(socketAddress)) {
                 IpBanEntry ipBanEntry = this.ipBans.get(socketAddress);
-                String string2 = "Your IP address is banned from this server!\nReason: " + ipBanEntry.getReason();
+                Text text2 = new TranslatableText("multiplayer.disconnect.banned_ip.reason", ipBanEntry.getReason());
                 if (ipBanEntry.getExpirationDate() != null) {
-                    string2 = string2 + "\nYour ban will be removed on " + DATE_FORMAT.format(ipBanEntry.getExpirationDate());
+                    text2.append(new TranslatableText("multiplayer.disconnect.banned_ip.expiration", DATE_FORMAT.format(ipBanEntry.getExpirationDate())));
                 }
 
-                return string2;
+                return text2;
             } else {
-                return this.players.size() >= this.maxPlayerCount && !this.canBypassPlayerLimit(gameProfile) ? "The server is full!" : null;
+                return this.players.size() >= this.maxPlayerCount && !this.canBypassPlayerLimit(gameProfile)
+                    ? new TranslatableText("multiplayer.disconnect.server_full")
+                    : null;
             }
         }
     }
@@ -495,8 +499,11 @@ public abstract class PlayerManager {
     public void updatePermissions(ServerPlayerEntity serverPlayerEntity) {
         GameProfile gameProfile = serverPlayerEntity.getGameProfile();
         int i = this.isOp(gameProfile) ? this.ops.getOpPermissionLevel(gameProfile) : 0;
-        i = this.server.isSingleplayer() && this.server.worlds[0].getData().allowCommands() ? 4 : i;
-        i = this.allowCommands ? 4 : i;
+        boolean bl = this.server.isSingleplayer();
+        boolean bl2 = bl && this.server.getUsername().equalsIgnoreCase(serverPlayerEntity.getGameProfile().getName());
+        int j = bl2 ? 4 : 2;
+        i = bl && this.server.worlds[0].getData().allowCommands() ? j : i;
+        i = this.allowCommands ? j : i;
         this.updatePermissions(serverPlayerEntity, i);
     }
 
@@ -919,6 +926,10 @@ public abstract class PlayerManager {
             serverPlayerEntity.networkHandler.sendPacket(recipesS2CPacket);
             serverPlayerEntity.getRecipeBook().sendInitRecipes(serverPlayerEntity);
         }
+    }
+
+    public boolean allowCommands() {
+        return this.allowCommands;
     }
 }
 

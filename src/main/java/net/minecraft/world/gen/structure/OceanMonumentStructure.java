@@ -93,8 +93,8 @@ public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfig
         }
 
         private void init(BlockView blockView, Random random, int i, int j) {
-            int k = i * 16 + 8 - 29;
-            int l = j * 16 + 8 - 29;
+            int k = i * 16 - 29;
+            int l = j * 16 - 29;
             Direction direction = Direction.Plane.HORIZONTAL.pick(random);
             this.pieces.add(new OceanMonumentPieces.OceanMonument(random, k, l, direction));
             this.findBounds(blockView);
@@ -126,7 +126,7 @@ public class OceanMonumentStructure extends StructureFeature<OceanMonumentConfig
                 NbtCompound nbtCompound2 = new NbtCompound();
                 nbtCompound2.putInt("X", chunkPos.x);
                 nbtCompound2.putInt("Z", chunkPos.z);
-                nbtList.addElement(nbtCompound2);
+                nbtList.add(nbtCompound2);
             }
 
             nbtCompound.put("Processed", nbtList);

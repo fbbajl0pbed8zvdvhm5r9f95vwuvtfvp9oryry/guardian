@@ -11,9 +11,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DefaultedList;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 
 public class DispenserBlockEntity extends LootInventoryBlockEntity {
     private static final Random RANDOM = new Random();
@@ -72,10 +69,6 @@ public class DispenserBlockEntity extends LootInventoryBlockEntity {
     public Text getName() {
         Text text = this.getCustomName();
         return text != null ? text : new TranslatableText("container.dispenser");
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntityInventoryFix("dispenser", "Items"));
     }
 
     @Override

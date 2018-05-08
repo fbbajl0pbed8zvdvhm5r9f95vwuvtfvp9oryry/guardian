@@ -2,19 +2,12 @@ package net.minecraft.block.entity;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.EntitySlotFix;
 
 public class JukeboxBlockEntity extends BlockEntity {
     private ItemStack record = ItemStack.EMPTY;
 
     public JukeboxBlockEntity() {
         super(BlockEntityType.JUKEBOX);
-    }
-
-    public static void m_3303022(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.BLOCK_ENTITY, new EntitySlotFix("jukebox", "RecordItem"));
     }
 
     @Override

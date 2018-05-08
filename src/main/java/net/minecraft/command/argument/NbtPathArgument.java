@@ -101,7 +101,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
             if (nbtElement instanceof NbtCollection) {
                 NbtCollection<?> nbtCollection = (NbtCollection<?>)nbtElement;
                 if (nbtCollection.size() > this.index) {
-                    return nbtCollection.get(this.index);
+                    return nbtCollection.getUnchecked(this.index);
                 }
             }
 
@@ -123,7 +123,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
             if (nbtElement instanceof NbtCollection) {
                 NbtCollection<?> nbtCollection = (NbtCollection<?>)nbtElement;
                 if (nbtCollection.size() > this.index) {
-                    nbtCollection.set(this.index, nbtElement2);
+                    nbtCollection.setUnchecked(this.index, nbtElement2);
                     return;
                 }
             }
@@ -136,7 +136,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
             if (nbtElement instanceof NbtCollection) {
                 NbtCollection<?> nbtCollection = (NbtCollection<?>)nbtElement;
                 if (nbtCollection.size() > this.index) {
-                    nbtCollection.remove(this.index);
+                    nbtCollection.removeUnchecked(this.index);
                     return;
                 }
             }

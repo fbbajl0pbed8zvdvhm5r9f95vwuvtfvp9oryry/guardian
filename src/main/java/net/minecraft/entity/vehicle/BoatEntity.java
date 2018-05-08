@@ -33,6 +33,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.c2s.play.BoatPaddleC2SPacket;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -350,8 +351,9 @@ public class BoatEntity extends Entity {
                     this.setBubbleWobbleTicks(0);
                     if (this.bubbleColumnIsDrag) {
                         this.velocityY -= 0.7;
+                        this.yeetPassengers();
                     } else {
-                        this.velocityY += 1.7;
+                        this.velocityY = this.hasPassenger(PlayerEntity.class) ? 2.7 : 0.6;
                     }
                 }
 
@@ -436,7 +438,7 @@ public class BoatEntity extends Entity {
                     for (int q = m; q < n; q++) {
                         pooledMutable.set(p, o, q);
                         FluidState fluidState = this.world.getFluidState(pooledMutable);
-                        if (fluidState.getFluid() == Fluids.EMPTY) {
+                        if (fluidState.is(FluidTags.WATER)) {
                             f = Math.max(f, o + fluidState.getHeight());
                         }
 
@@ -515,7 +517,7 @@ public class BoatEntity extends Entity {
                     for (int q = m; q < n; q++) {
                         pooledMutable.set(o, p, q);
                         FluidState fluidState = this.world.getFluidState(pooledMutable);
-                        if (fluidState.getFluid() == Fluids.EMPTY) {
+                        if (fluidState.is(FluidTags.WATER)) {
                             float f = p + fluidState.getHeight();
                             this.waterLevel = Math.max(f, this.waterLevel);
                             bl |= box.minY < f;
@@ -549,8 +551,8 @@ public class BoatEntity extends Entity {
                     for (int q = m; q < n; q++) {
                         pooledMutable.set(o, p, q);
                         FluidState fluidState = this.world.getFluidState(pooledMutable);
-                        if (fluidState.getFluid() == Fluids.EMPTY && d < pooledMutable.getY() + fluidState.getHeight()) {
-                            if (!fluidState.isFalling()) {
+                        if (fluidState.is(FluidTags.WATER) && d < pooledMutable.getY() + fluidState.getHeight()) {
+                            if (!fluidState.isSource()) {
                                 return BoatEntity.Status.UNDER_FLOWING_WATER;
                             }
 
@@ -737,7 +739,7 @@ public class BoatEntity extends Entity {
                 }
 
                 this.fallDistance = 0.0F;
-            } else if (this.world.getFluidState(new BlockPos(this).down()).getFluid() != Fluids.EMPTY && d < 0.0) {
+            } else if (!this.world.getFluidState(new BlockPos(this).down()).is(FluidTags.WATER) && d < 0.0) {
                 this.fallDistance = (float)(this.fallDistance - d);
             }
         }
@@ -794,7 +796,7 @@ public class BoatEntity extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity entity) {
-        return this.getPassengers().size() < 2;
+        return this.getPassengers().size() < 2 && !this.isSubmergedIn(Fluids.WATER);
     }
 
     @Nullable

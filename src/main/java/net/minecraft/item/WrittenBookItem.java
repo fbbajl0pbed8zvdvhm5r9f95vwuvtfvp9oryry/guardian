@@ -106,7 +106,7 @@ public class WrittenBookItem extends Item {
                         text2 = new LiteralText(string);
                     }
 
-                    nbtList.setElement(i, new NbtString(Text.Serializer.toJson(text2)));
+                    nbtList.set(i, new NbtString(Text.Serializer.toJson(text2)));
                 }
 
                 nbtCompound.put("pages", nbtList);

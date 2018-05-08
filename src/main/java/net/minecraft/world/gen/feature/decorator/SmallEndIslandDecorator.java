@@ -21,11 +21,11 @@ public class SmallEndIslandDecorator extends FeatureDecorator<NoneDecoratorConfi
         boolean bl = false;
         if (random.nextInt(14) == 0) {
             bl |= feature.place(
-                worldAccess, chunkGenerator, random, blockPos.add(random.nextInt(16) + 8, 55 + random.nextInt(16), random.nextInt(16) + 8), configuration
+                worldAccess, chunkGenerator, random, blockPos.add(random.nextInt(16), 55 + random.nextInt(16), random.nextInt(16)), configuration
             );
             if (random.nextInt(4) == 0) {
                 bl |= feature.place(
-                    worldAccess, chunkGenerator, random, blockPos.add(random.nextInt(16) + 8, 55 + random.nextInt(16), random.nextInt(16) + 8), configuration
+                    worldAccess, chunkGenerator, random, blockPos.add(random.nextInt(16), 55 + random.nextInt(16), random.nextInt(16)), configuration
                 );
             }
         }

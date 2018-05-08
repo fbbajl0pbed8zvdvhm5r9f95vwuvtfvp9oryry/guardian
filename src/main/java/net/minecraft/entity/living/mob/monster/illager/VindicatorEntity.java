@@ -29,7 +29,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -45,10 +44,6 @@ public class VindicatorEntity extends IllagerEntity {
     public VindicatorEntity(World world) {
         super(EntityType.VINDICATION_ILLAGER, world);
         this.setSize(0.6F, 1.95F);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "vindication_illager");
     }
 
     @Override

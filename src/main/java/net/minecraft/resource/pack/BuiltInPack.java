@@ -25,6 +25,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.client.resource.metadata.serializer.ResourceMetadataSerializer;
 import net.minecraft.resource.Identifier;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -147,7 +148,10 @@ public class BuiltInPack implements Pack {
 
     @Override
     public boolean hasResource(PackType packType, Identifier identifier) {
-        return this.openResource(packType, identifier) != null;
+        InputStream inputStream = this.openResource(packType, identifier);
+        boolean bl = inputStream != null;
+        IOUtils.closeQuietly(inputStream);
+        return bl;
     }
 
     @Override

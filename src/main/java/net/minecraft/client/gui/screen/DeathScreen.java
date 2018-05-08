@@ -7,6 +7,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 
@@ -76,7 +77,9 @@ public class DeathScreen extends Screen {
 
     @Override
     public void confirmResult(boolean bl, int i) {
-        if (bl) {
+        if (i == 31102009) {
+            super.confirmResult(bl, i);
+        } else if (bl) {
             if (this.minecraft.world != null) {
                 this.minecraft.world.disconnect();
             }
@@ -136,6 +139,19 @@ public class DeathScreen extends Screen {
         } else {
             return null;
         }
+    }
+
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        if (this.text != null && e > 85.0 && e < 85 + this.textRenderer.fontHeight) {
+            Text text = this.getHoverText((int)d);
+            if (text != null && text.getStyle().getClickEvent() != null && text.getStyle().getClickEvent().getAction() == ClickEvent.Action.OPEN_URL) {
+                this.handleClickEvent(text);
+                return false;
+            }
+        }
+
+        return super.mouseClicked(d, e, i);
     }
 
     @Override

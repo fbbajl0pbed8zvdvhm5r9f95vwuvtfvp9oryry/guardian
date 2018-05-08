@@ -4,16 +4,26 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
 import com.google.gson.JsonParseException;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.text.DecimalFormat;
+import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Map.Entry;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Block;
+import net.minecraft.block.pattern.BlockPointer;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.command.argument.BlockPredicateArgument;
+import net.minecraft.command.argument.BlockStateParser;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
@@ -32,16 +42,14 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
+import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.TagManager;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.fixes.ItemBlockEntityTagFix;
-import net.minecraft.util.datafix.fixes.ItemSpawnFix;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -60,9 +68,9 @@ public final class ItemStack {
     private NbtCompound nbt;
     private boolean cachedIsEmpty;
     private ItemFrameEntity itemFrame;
-    private Block cachedMineBlockOverride;
+    private BlockPointer cachedMineBlockOverride;
     private boolean cachedMineBlockOverrideResult;
-    private Block cachedPlaceOnBlockOverride;
+    private BlockPointer cachedPlaceOnBlockOverride;
     private boolean cachedPlaceOnBlockOverrideResult;
 
     public ItemStack(ItemLike itemLike) {
@@ -112,11 +120,6 @@ public final class ItemStack {
         }
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.f_0969557, new ItemBlockEntityTagFix());
-        dataFixerUpper.register(References.f_0969557, new ItemSpawnFix());
-    }
-
     public ItemStack split(int i) {
         int j = Math.min(i, this.size);
         ItemStack itemStack = this.copy();
@@ -130,9 +133,12 @@ public final class ItemStack {
     }
 
     public InteractionResult useOn(ItemUseContext itemUseContext) {
-        BlockState blockState = itemUseContext.getWorld().getBlockState(itemUseContext.getPos());
         PlayerEntity playerEntity = itemUseContext.getPlayer();
-        if (playerEntity != null && !playerEntity.abilities.canModifyWorld && !this.hasPlaceOnBlockOverride(blockState.getBlock())) {
+        BlockPos blockPos = itemUseContext.getPos();
+        BlockPointer blockPointer = new BlockPointer(itemUseContext.getWorld(), blockPos, false);
+        if (playerEntity != null
+            && !playerEntity.abilities.canModifyWorld
+            && !this.hasPlaceOnBlockOverride(itemUseContext.getWorld().getTagManager(), blockPointer)) {
             return InteractionResult.FAIL;
         }
 
@@ -595,10 +601,7 @@ public final class ItemStack {
                 list.add(text6);
 
                 for (int n = 0; n < nbtList3.size(); n++) {
-                    Block block = Block.byKey(nbtList3.getString(n));
-                    Text text7 = block != null ? block.getName() : new LiteralText("missingno");
-                    text7.getStyle().setColor(Formatting.DARK_GRAY);
-                    list.add(text7);
+                    list.addAll(expandBlockState(nbtList3.getString(n)));
                 }
             }
         }
@@ -607,15 +610,12 @@ public final class ItemStack {
             NbtList nbtList4 = this.nbt.getList("CanPlaceOn", 8);
             if (!nbtList4.isEmpty()) {
                 list.add(new LiteralText(""));
-                Text text8 = new TranslatableText("item.canPlace");
-                text8.getStyle().setColor(Formatting.GRAY);
-                list.add(text8);
+                Text text7 = new TranslatableText("item.canPlace");
+                text7.getStyle().setColor(Formatting.GRAY);
+                list.add(text7);
 
                 for (int o = 0; o < nbtList4.size(); o++) {
-                    Block block2 = Block.byKey(nbtList4.getString(o));
-                    Text text9 = block2 != null ? block2.getName() : new LiteralText("missingno");
-                    text9.getStyle().setColor(Formatting.DARK_GRAY);
-                    list.add(text9);
+                    list.addAll(expandBlockState(nbtList4.getString(o)));
                 }
             }
         }
@@ -625,14 +625,59 @@ public final class ItemStack {
                 list.add(new TranslatableText("item.durability", this.getMaxDamage() - this.getDamage(), this.getMaxDamage()));
             }
 
-            Text text10 = new LiteralText(Item.REGISTRY.getKey(this.item).toString());
-            text10.getStyle().setColor(Formatting.DARK_GRAY);
-            list.add(text10);
+            Text text8 = new LiteralText(Item.REGISTRY.getKey(this.item).toString());
+            text8.getStyle().setColor(Formatting.DARK_GRAY);
+            list.add(text8);
             if (this.hasNbt()) {
-                Text text11 = new TranslatableText("item.nbt_tags", this.getNbt().getKeys().size());
-                text11.getStyle().setColor(Formatting.DARK_GRAY);
-                list.add(text11);
+                Text text9 = new TranslatableText("item.nbt_tags", this.getNbt().getKeys().size());
+                text9.getStyle().setColor(Formatting.DARK_GRAY);
+                list.add(text9);
             }
+        }
+
+        return list;
+    }
+
+    @Nonnull
+    @Environment(EnvType.CLIENT)
+    private static Collection<Text> expandBlockState(String string) {
+        List<Text> list = Lists.newArrayList();
+        Text text = null;
+
+        try {
+            BlockStateParser blockStateParser = new BlockStateParser(new StringReader(string), true).parse(true);
+            if (blockStateParser.getState() == null) {
+                Identifier identifier = blockStateParser.getTag();
+                if (identifier == null) {
+                    text = new LiteralText("missingno");
+                    list.add(text);
+                } else {
+                    Collection<Block> collection = BlockTags.getAll().get(identifier).values();
+                    List<Text> list2 = collection.stream().map(Block::getName).collect(Collectors.toList());
+                    if (list2.size() > 0) {
+                        for (Text text2 : list2) {
+                            text = text2;
+                            text.getStyle().setColor(Formatting.DARK_GRAY);
+                            list.add(text);
+                        }
+
+                        text = null;
+                    } else {
+                        text = new LiteralText("missingno");
+                        list.add(text);
+                    }
+                }
+            } else {
+                text = blockStateParser.getState().getBlock().getName();
+                list.add(text);
+            }
+        } catch (CommandSyntaxException commandSyntaxException) {
+            text = new LiteralText("missingno");
+            list.add(text);
+        }
+
+        if (text != null) {
+            text.getStyle().setColor(Formatting.DARK_GRAY);
         }
 
         return list;
@@ -661,7 +706,7 @@ public final class ItemStack {
         NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.putShort("id", (short)Enchantment.getId(enchantment));
         nbtCompound.putShort("lvl", (byte)i);
-        nbtList.addElement(nbtCompound);
+        nbtList.add(nbtCompound);
     }
 
     public boolean hasEnchantments() {
@@ -729,7 +774,7 @@ public final class ItemStack {
             nbtCompound.putString("Slot", equipmentSlot.getKey());
         }
 
-        nbtList.addElement(nbtCompound);
+        nbtList.add(nbtCompound);
     }
 
     public Text getDisplayName() {
@@ -748,20 +793,37 @@ public final class ItemStack {
         return text2;
     }
 
-    public boolean hasMineBlockOverride(Block block) {
-        if (block == this.cachedMineBlockOverride) {
+    private static boolean areBlocksEqual(BlockPointer blockPointer, @Nullable BlockPointer blockPointer2) {
+        if (blockPointer2 == null || blockPointer.getState() != blockPointer2.getState()) {
+            return false;
+        } else if (blockPointer.getBlockEntity() == null && blockPointer2.getBlockEntity() == null) {
+            return true;
+        } else {
+            return blockPointer.getBlockEntity() != null && blockPointer2.getBlockEntity() != null
+                ? Objects.equals(blockPointer.getBlockEntity().writeNbt(new NbtCompound()), blockPointer2.getBlockEntity().writeNbt(new NbtCompound()))
+                : false;
+        }
+    }
+
+    public boolean hasMineBlockOverride(TagManager tagManager, BlockPointer blockPointer) {
+        if (areBlocksEqual(blockPointer, this.cachedMineBlockOverride)) {
             return this.cachedMineBlockOverrideResult;
         }
 
-        this.cachedMineBlockOverride = block;
+        this.cachedMineBlockOverride = blockPointer;
         if (this.hasNbt() && this.nbt.contains("CanDestroy", 9)) {
             NbtList nbtList = this.nbt.getList("CanDestroy", 8);
 
             for (int i = 0; i < nbtList.size(); i++) {
-                Block block2 = Block.byKey(nbtList.getString(i));
-                if (block2 == block) {
-                    this.cachedMineBlockOverrideResult = true;
-                    return true;
+                String string = nbtList.getString(i);
+
+                try {
+                    Predicate<BlockPointer> predicate = BlockPredicateArgument.blockPredicate().parse(new StringReader(string)).create(tagManager);
+                    if (predicate.test(blockPointer)) {
+                        this.cachedMineBlockOverrideResult = true;
+                        return true;
+                    }
+                } catch (CommandSyntaxException var7) {
                 }
             }
         }
@@ -770,20 +832,25 @@ public final class ItemStack {
         return false;
     }
 
-    public boolean hasPlaceOnBlockOverride(Block block) {
-        if (block == this.cachedPlaceOnBlockOverride) {
+    public boolean hasPlaceOnBlockOverride(TagManager tagManager, BlockPointer blockPointer) {
+        if (areBlocksEqual(blockPointer, this.cachedPlaceOnBlockOverride)) {
             return this.cachedPlaceOnBlockOverrideResult;
         }
 
-        this.cachedPlaceOnBlockOverride = block;
+        this.cachedPlaceOnBlockOverride = blockPointer;
         if (this.hasNbt() && this.nbt.contains("CanPlaceOn", 9)) {
             NbtList nbtList = this.nbt.getList("CanPlaceOn", 8);
 
             for (int i = 0; i < nbtList.size(); i++) {
-                Block block2 = Block.byKey(nbtList.getString(i));
-                if (block2 == block) {
-                    this.cachedPlaceOnBlockOverrideResult = true;
-                    return true;
+                String string = nbtList.getString(i);
+
+                try {
+                    Predicate<BlockPointer> predicate = BlockPredicateArgument.blockPredicate().parse(new StringReader(string)).create(tagManager);
+                    if (predicate.test(blockPointer)) {
+                        this.cachedPlaceOnBlockOverrideResult = true;
+                        return true;
+                    }
+                } catch (CommandSyntaxException var7) {
                 }
             }
         }

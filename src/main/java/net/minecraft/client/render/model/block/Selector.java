@@ -15,8 +15,9 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
+import net.minecraft.state.StateDefinition;
 import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)
@@ -41,7 +42,7 @@ public class Selector {
         return this.variant;
     }
 
-    public Predicate<BlockState> getPredicate(StateDefinition stateDefinition) {
+    public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> stateDefinition) {
         return this.condition.getPredicate(stateDefinition);
     }
 

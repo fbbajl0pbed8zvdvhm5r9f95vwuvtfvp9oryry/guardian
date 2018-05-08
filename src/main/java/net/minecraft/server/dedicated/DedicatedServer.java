@@ -30,6 +30,7 @@ import net.minecraft.server.Eula;
 import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.UserConverter;
+import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.rcon.QueryResponseHandler;
@@ -71,7 +72,16 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         GameProfileRepository gameProfileRepository,
         GameProfileCache gameProfileCache
     ) {
-        super(file, Proxy.NO_PROXY, dataFixerUpper, yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache);
+        super(
+            file,
+            Proxy.NO_PROXY,
+            dataFixerUpper,
+            new CommandManager(true),
+            yggdrasilAuthenticationService,
+            minecraftSessionService,
+            gameProfileRepository,
+            gameProfileCache
+        );
         new Thread("Server Infinisleeper") {
             {
                 this.setDaemon(true);
@@ -111,7 +121,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version 18w16a");
+        LOGGER.info("Starting minecraft server version 18w19a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -141,6 +151,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.setMotd(this.properties.getString("motd", "A Minecraft Server"));
         this.setForceGameMode(this.properties.getBoolean("force-gamemode", false));
         this.setPlayerIdleTimeout(this.properties.getInt("player-idle-timeout", 0));
+        this.setEnforceWhitelist(this.properties.getBoolean("enforce-whitelist", false));
         if (this.properties.getInt("difficulty", 1) < 0) {
             this.properties.set("difficulty", 0);
         } else if (this.properties.getInt("difficulty", 1) > 3) {
@@ -238,7 +249,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), m, worldGeneratorType, jsonObject);
         long o = System.nanoTime() - l;
         String string4 = String.format("%.3fs", o / 1.0E9);
-        LOGGER.info("Done ({})! For help, type \"help\" or \"?\"", string4);
+        LOGGER.info("Done ({})! For help, type \"help\"", string4);
         if (this.properties.has("announce-player-achievements")) {
             this.getGameRules().set("announceAdvancements", this.properties.getBoolean("announce-player-achievements", true) ? "true" : "false", this);
             this.properties.remove("announce-player-achievements");

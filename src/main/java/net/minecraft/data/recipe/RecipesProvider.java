@@ -2000,7 +2000,7 @@ public class RecipesProvider implements DataProvider {
             .m_4915488('B', Blocks.TORCH)
             .m_9416427("A")
             .m_9416427("B")
-            .m_9422627("has_pumpkin", this.m_6256906(Blocks.PUMPKIN))
+            .m_9422627("has_carved_pumpkin", this.m_6256906(Blocks.CARVED_PUMPKIN))
             .m_5257642(consumer);
         C_3944992.m_5320595(Items.MAGENTA_BANNER)
             .m_4915488('#', Blocks.MAGENTA_WOOL)

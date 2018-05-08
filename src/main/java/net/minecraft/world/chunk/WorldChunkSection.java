@@ -3,6 +3,7 @@ package net.minecraft.world.chunk;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtUtils;
 
 public class WorldChunkSection {
@@ -10,6 +11,7 @@ public class WorldChunkSection {
     private final int offsetY;
     private int nonAirBlockCount;
     private int randomTickingBlockCount;
+    private int randomTickingFluidCount;
     private final PalettedContainer<BlockState> blockStates;
     private ChunkNibbleStorage blockLight;
     private ChunkNibbleStorage skyLight;
@@ -29,13 +31,23 @@ public class WorldChunkSection {
         return this.blockStates.get(i, j, k);
     }
 
+    public FluidState getFluidState(int i, int j, int k) {
+        return this.blockStates.get(i, j, k).getFluidState();
+    }
+
     public void setBlockState(int i, int j, int k, BlockState blockState) {
         BlockState blockState2 = this.getBlockState(i, j, k);
+        FluidState fluidState = this.getFluidState(i, j, k);
+        FluidState fluidState2 = blockState.getFluidState();
         if (!blockState2.isAir()) {
             this.nonAirBlockCount--;
             if (blockState2.ticksRandomly()) {
                 this.randomTickingBlockCount--;
             }
+        }
+
+        if (!fluidState.isEmpty()) {
+            this.randomTickingFluidCount--;
         }
 
         if (!blockState.isAir()) {
@@ -45,6 +57,10 @@ public class WorldChunkSection {
             }
         }
 
+        if (!fluidState2.isEmpty()) {
+            this.randomTickingFluidCount--;
+        }
+
         this.blockStates.set(i, j, k, blockState);
     }
 
@@ -52,8 +68,16 @@ public class WorldChunkSection {
         return this.nonAirBlockCount == 0;
     }
 
+    public boolean isRandomlyTicking() {
+        return this.hasRandomTickingBlocks() || this.hasRandomTickingFluids();
+    }
+
     public boolean hasRandomTickingBlocks() {
         return this.randomTickingBlockCount > 0;
+    }
+
+    public boolean hasRandomTickingFluids() {
+        return this.randomTickingFluidCount > 0;
     }
 
     public int getOffsetY() {
@@ -79,15 +103,24 @@ public class WorldChunkSection {
     public void validateBlockCounters() {
         this.nonAirBlockCount = 0;
         this.randomTickingBlockCount = 0;
+        this.randomTickingFluidCount = 0;
 
         for (int i = 0; i < 16; i++) {
             for (int j = 0; j < 16; j++) {
                 for (int k = 0; k < 16; k++) {
                     BlockState blockState = this.getBlockState(i, j, k);
+                    FluidState fluidState = this.getFluidState(i, j, k);
                     if (!blockState.isAir()) {
                         this.nonAirBlockCount++;
                         if (blockState.ticksRandomly()) {
                             this.randomTickingBlockCount++;
+                        }
+                    }
+
+                    if (!fluidState.isEmpty()) {
+                        this.nonAirBlockCount++;
+                        if (fluidState.ticksRandomly()) {
+                            this.randomTickingFluidCount++;
                         }
                     }
                 }

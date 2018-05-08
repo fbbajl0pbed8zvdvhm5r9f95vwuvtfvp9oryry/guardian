@@ -13,7 +13,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.Difficulty;
@@ -35,10 +34,6 @@ public class WitherSkullEntity extends ProjectileEntity {
     @Environment(EnvType.CLIENT)
     public WitherSkullEntity(World world, double d, double e, double f, double g, double h, double i) {
         super(EntityType.WITHER_SKULL, d, e, f, g, h, i, world, 0.3125F, 0.3125F);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        ProjectileEntity.registerSchema(dataFixerUpper, "WitherSkull");
     }
 
     @Override

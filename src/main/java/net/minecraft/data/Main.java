@@ -18,6 +18,7 @@ import net.minecraft.data.report.ItemListReport;
 import net.minecraft.data.structure.NbtToSnbt;
 import net.minecraft.data.structure.SnbtToNbt;
 import net.minecraft.data.tag.BlockTagsProvider;
+import net.minecraft.data.tag.FluidTagsProvider;
 import net.minecraft.data.tag.ItemTagsProvider;
 
 public class Main {
@@ -58,6 +59,7 @@ public class Main {
         DataGenerator dataGenerator = new DataGenerator(path, collection);
         if (bl2) {
             dataGenerator.addProvider(new SnbtToNbt(dataGenerator));
+            dataGenerator.addProvider(new FluidTagsProvider(dataGenerator));
             dataGenerator.addProvider(new BlockTagsProvider(dataGenerator));
             dataGenerator.addProvider(new ItemTagsProvider(dataGenerator));
             dataGenerator.addProvider(new RecipesProvider(dataGenerator));

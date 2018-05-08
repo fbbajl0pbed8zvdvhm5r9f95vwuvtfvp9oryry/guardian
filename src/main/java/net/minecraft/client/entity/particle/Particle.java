@@ -128,6 +128,10 @@ public class Particle {
         this.lifetime = i;
     }
 
+    public int getLifetime() {
+        return this.lifetime;
+    }
+
     public void tick() {
         this.lastX = this.x;
         this.lastY = this.y;

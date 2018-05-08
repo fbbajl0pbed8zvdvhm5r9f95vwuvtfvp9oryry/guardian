@@ -65,14 +65,14 @@ public class BookEditScreen extends Screen {
             this.pagesNbt = nbtCompound.getList("pages", 8).copy();
             this.verticalMargin = this.pagesNbt.size();
             if (this.verticalMargin < 1) {
-                this.pagesNbt.addElement(new NbtString(""));
+                this.pagesNbt.add(new NbtString(""));
                 this.verticalMargin = 1;
             }
         }
 
         if (this.pagesNbt == null && bl) {
             this.pagesNbt = new NbtList();
-            this.pagesNbt.addElement(new NbtString(""));
+            this.pagesNbt.add(new NbtString(""));
             this.verticalMargin = 1;
         }
     }
@@ -186,7 +186,7 @@ public class BookEditScreen extends Screen {
                         break;
                     }
 
-                    this.pagesNbt.removeElement(this.pagesNbt.size() - 1);
+                    this.pagesNbt.remove(this.pagesNbt.size() - 1);
                 }
 
                 this.book.addToNbt("pages", this.pagesNbt);
@@ -206,7 +206,7 @@ public class BookEditScreen extends Screen {
 
     private void appendNewPage() {
         if (this.pagesNbt != null && this.pagesNbt.size() < 50) {
-            this.pagesNbt.addElement(new NbtString(""));
+            this.pagesNbt.add(new NbtString(""));
             this.verticalMargin++;
             this.dirty = true;
         }
@@ -301,7 +301,7 @@ public class BookEditScreen extends Screen {
 
     private void setPageContent(String string) {
         if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-            this.pagesNbt.setElement(this.currentPage, new NbtString(string));
+            this.pagesNbt.set(this.currentPage, new NbtString(string));
             this.dirty = true;
         }
     }
@@ -337,7 +337,7 @@ public class BookEditScreen extends Screen {
             this.textRenderer.draw(string2, k + 36 + (116 - m) / 2, 34, 0);
             int n = this.textRenderer.getWidth(string);
             this.textRenderer.draw(string, k + 36 + (116 - n) / 2, 50, 0);
-            String string3 = I18n.translate("book.byAuthor", this.reader.getName());
+            String string3 = I18n.translate("book.byAuthor", this.reader.getName().getString());
             int o = this.textRenderer.getWidth(string3);
             this.textRenderer.draw(Formatting.DARK_GRAY + string3, k + 36 + (116 - o) / 2, 60, 0);
             String string4 = I18n.translate("book.finalizeWarning");

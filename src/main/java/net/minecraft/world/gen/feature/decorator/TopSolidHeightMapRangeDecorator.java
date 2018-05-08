@@ -22,9 +22,9 @@ public class TopSolidHeightMapRangeDecorator extends FeatureDecorator<RangeDecor
         int i = random.nextInt(rangeDecoratorConfiguration.max - rangeDecoratorConfiguration.min) + rangeDecoratorConfiguration.min;
 
         for (int j = 0; j < i; j++) {
-            int k = random.nextInt(16) + 8;
-            int l = random.nextInt(16) + 8;
-            int m = worldAccess.getHeight(HeightMap.Type.SOLID, blockPos.getX() + k, blockPos.getZ() + l) + 1;
+            int k = random.nextInt(16);
+            int l = random.nextInt(16);
+            int m = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, blockPos.getX() + k, blockPos.getZ() + l);
             feature.place(worldAccess, chunkGenerator, random, new BlockPos(blockPos.getX() + k, m, blockPos.getZ() + l), configuration);
         }
 

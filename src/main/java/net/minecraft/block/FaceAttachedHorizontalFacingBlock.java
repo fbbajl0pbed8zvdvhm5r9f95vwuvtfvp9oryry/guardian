@@ -2,8 +2,8 @@ package net.minecraft.block;
 
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.item.BlockPlaceContext;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;

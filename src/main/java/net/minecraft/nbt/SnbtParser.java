@@ -185,7 +185,7 @@ public class SnbtParser {
                 throw MIXED_LIST_TYPE_EXCEPTION.createWithContext(this.reader, NbtElement.getName(k), NbtElement.getName(i));
             }
 
-            nbtList.addElement(nbtElement);
+            nbtList.add(nbtElement);
             if (!this.hasSeparator()) {
                 break;
             }

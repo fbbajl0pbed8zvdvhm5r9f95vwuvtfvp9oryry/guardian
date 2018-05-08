@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemLike;
@@ -18,7 +19,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class SeaGrassBlock extends PlantBlock implements Fertilizable {
+public class SeaGrassBlock extends PlantBlock implements Fertilizable, LiquidBlockContainer {
     protected SeaGrassBlock(Block.Properties properties) {
         super(properties);
     }
@@ -41,7 +42,7 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
     ) {
         BlockState blockState3 = super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         if (!blockState3.isAir()) {
-            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         }
 
         return blockState3;
@@ -76,7 +77,7 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
-        return Fluids.EMPTY.createState(8, false, true);
+        return Fluids.WATER.asSource(false);
     }
 
     @Override
@@ -88,6 +89,16 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable {
             world.setBlockState(blockPos, blockState2, 2);
             world.setBlockState(blockPos2, blockState3, 2);
         }
+    }
+
+    @Override
+    public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+        return false;
+    }
+
+    @Override
+    public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+        return false;
     }
 }
 

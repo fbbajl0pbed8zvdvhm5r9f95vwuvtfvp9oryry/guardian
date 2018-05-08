@@ -66,6 +66,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -75,10 +76,6 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
-import net.minecraft.util.datafix.DataFixer;
-import net.minecraft.util.datafix.DataFixerUpper;
-import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.Schema;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -92,6 +89,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import org.apache.logging.log4j.LogManager;
@@ -970,7 +968,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     public boolean checkWaterState() {
-        return this.world.applyLiquidDrag(this.getShape().grown(0.0, -20.0, 0.0).contract(0.001), Fluids.EMPTY, this);
+        return this.world.applyLiquidDrag(this.getShape().grown(0.0, -20.0, 0.0).contract(0.001), FluidTags.WATER, this);
     }
 
     private void m_8392735() {
@@ -990,7 +988,7 @@ public abstract class Entity implements Nameable, CommandSource {
     public boolean checkWaterCollisions() {
         if (this.getMount() instanceof BoatEntity) {
             this.inWater = false;
-        } else if (this.world.applyLiquidDrag(this.getShape().grown(0.0, -0.4F, 0.0).contract(0.001), Fluids.EMPTY, this)) {
+        } else if (this.world.applyLiquidDrag(this.getShape().grown(0.0, -0.4F, 0.0).contract(0.001), FluidTags.WATER, this)) {
             if (!this.inWater && !this.firstTick) {
                 this.doSplashEffect();
             }
@@ -1006,7 +1004,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     private void m_7331127() {
-        this.submergedInWater = this.isSubmergedIn(Fluids.EMPTY);
+        this.submergedInWater = this.isSubmergedIn(Fluids.WATER);
     }
 
     protected void doSplashEffect() {
@@ -1075,8 +1073,7 @@ public abstract class Entity implements Nameable, CommandSource {
 
         double d = this.y + this.getEyeHeight();
         BlockPos blockPos = new BlockPos(this.x, d, this.z);
-        BlockState blockState = this.world.getBlockState(blockPos);
-        FluidState fluidState = blockState.getFluidState();
+        FluidState fluidState = this.world.getFluidState(blockPos);
         return fluidState.getFluid() == fluid && d < blockPos.getY() + (fluidState.getHeight() + 0.11111111F);
     }
 
@@ -1358,23 +1355,6 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.isRiding() ? false : this.writeNbt(nbtCompound);
     }
 
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new Schema() {
-            @Override
-            public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
-                if (nbtCompound.contains("Passengers", 9)) {
-                    NbtList nbtList = nbtCompound.getList("Passengers", 10);
-
-                    for (int j = 0; j < nbtList.size(); j++) {
-                        nbtList.setElement(j, dataFixer.run(References.ENTITY, nbtList.getCompound(j), i));
-                    }
-                }
-
-                return nbtCompound;
-            }
-        });
-    }
-
     public NbtCompound writeNbtWithoutId(NbtCompound nbtCompound) {
         try {
             nbtCompound.put("Pos", this.toNbtList(this.x, this.y, this.z));
@@ -1413,7 +1393,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 NbtList nbtList = new NbtList();
 
                 for (String string : this.commandTags) {
-                    nbtList.addElement(new NbtString(string));
+                    nbtList.add(new NbtString(string));
                 }
 
                 nbtCompound.put("Tags", nbtList);
@@ -1426,7 +1406,7 @@ public abstract class Entity implements Nameable, CommandSource {
                 for (Entity entity : this.getPassengers()) {
                     NbtCompound nbtCompound2 = new NbtCompound();
                     if (entity.writeNbt(nbtCompound2)) {
-                        nbtList2.addElement(nbtCompound2);
+                        nbtList2.add(nbtCompound2);
                     }
                 }
 
@@ -1545,7 +1525,7 @@ public abstract class Entity implements Nameable, CommandSource {
         NbtList nbtList = new NbtList();
 
         for (double d : ds) {
-            nbtList.addElement(new NbtDouble(d));
+            nbtList.add(new NbtDouble(d));
         }
 
         return nbtList;
@@ -1555,7 +1535,7 @@ public abstract class Entity implements Nameable, CommandSource {
         NbtList nbtList = new NbtList();
 
         for (float f : fs) {
-            nbtList.addElement(new NbtFloat(f));
+            nbtList.add(new NbtFloat(f));
         }
 
         return nbtList;
@@ -1646,12 +1626,12 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void onPassengerLookAround(Entity entity) {
-    }
-
     public double getRideHeight() {
         return 0.0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void onPassengerLookAround(Entity entity) {
     }
 
     public double getMountHeight() {
@@ -1660,6 +1640,11 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public boolean startRiding(Entity entity) {
         return this.startRiding(entity, false);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isLiving() {
+        return this instanceof LivingEntity;
     }
 
     public boolean startRiding(Entity entity, boolean bl) {
@@ -1680,11 +1665,6 @@ public abstract class Entity implements Nameable, CommandSource {
         } else {
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isLiving() {
-        return this instanceof LivingEntity;
     }
 
     protected boolean canRide(Entity entity) {
@@ -1730,14 +1710,14 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.getPassengers().size() < 1;
     }
 
+    public float getPickRadius() {
+        return 0.0F;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPosition(d, e, f);
         this.setRotation(g, h);
-    }
-
-    public float getPickRadius() {
-        return 0.0F;
     }
 
     public Vec3d getLookVector() {
@@ -1746,6 +1726,11 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public Vec2f getRotation() {
         return new Vec2f(this.pitch, this.yaw);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getRotation3d() {
+        return Vec3d.fromRotation(this.getRotation());
     }
 
     public void onPortalCollision(BlockPos blockPos) {
@@ -1771,17 +1756,8 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public Vec3d getRotation3d() {
-        return Vec3d.fromRotation(this.getRotation());
-    }
-
     public int getPortalCooldown() {
         return 300;
-    }
-
-    public Iterable<ItemStack> getItemsInHands() {
-        return EMPTY_LIST;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1797,6 +1773,10 @@ public abstract class Entity implements Nameable, CommandSource {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
+    }
+
+    public Iterable<ItemStack> getItemsInHands() {
+        return EMPTY_LIST;
     }
 
     public Iterable<ItemStack> getArmor() {
@@ -1821,6 +1801,10 @@ public abstract class Entity implements Nameable, CommandSource {
 
     public boolean hasPassengers() {
         return !this.getPassengers().isEmpty();
+    }
+
+    public boolean isRideableUnderwater() {
+        return true;
     }
 
     public boolean isSneaking() {
@@ -2133,7 +2117,7 @@ public abstract class Entity implements Nameable, CommandSource {
             if (entity != null) {
                 entity.copyNbtFrom(this);
                 if (j == 1 && i == 1) {
-                    BlockPos blockPos3 = serverWorld2.getSurfaceHeight(serverWorld2.getSpawnPoint());
+                    BlockPos blockPos3 = serverWorld2.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, serverWorld2.getSpawnPoint());
                     entity.refreshPositionAndAngles(blockPos3, entity.yaw, entity.pitch);
                 } else {
                     entity.refreshPositionAndAngles(blockPos, entity.yaw, entity.pitch);
@@ -2439,6 +2423,16 @@ public abstract class Entity implements Nameable, CommandSource {
     public boolean hasPassenger(Entity entity) {
         for (Entity entity2 : this.getPassengers()) {
             if (entity2.equals(entity)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public boolean hasPassenger(Class<? extends Entity> class_) {
+        for (Entity entity : this.getPassengers()) {
+            if (class_.isAssignableFrom(entity.getClass())) {
                 return true;
             }
         }

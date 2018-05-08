@@ -1,9 +1,9 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.mob.water.DolphinEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -28,7 +28,7 @@ public class DolphinJumpGoal extends Goal {
         boolean bl = true;
 
         for (int i = 1; i < 6; i++) {
-            if (this.dolphin.world.getFluidState(blockPos.offset(direction, i)).getFluid() != Fluids.EMPTY) {
+            if (!this.dolphin.world.getFluidState(blockPos.offset(direction, i)).is(FluidTags.WATER)) {
                 bl = false;
             }
         }
@@ -39,11 +39,10 @@ public class DolphinJumpGoal extends Goal {
     public boolean m_8519588() {
         Direction direction = this.dolphin.getMovementDirection();
         return this.dolphin.world.getBlockState(new BlockPos(this.dolphin).add(direction.getOffsetX() * 2, 0, direction.getOffsetZ() * 2)).blocksAmbientLight()
-            && this.dolphin.world.getFluidState(new BlockPos(this.dolphin).add(direction.getOffsetX(), 0, direction.getOffsetZ())).getFluid() == Fluids.EMPTY
+            && this.dolphin.world.getFluidState(new BlockPos(this.dolphin).add(direction.getOffsetX(), 0, direction.getOffsetZ())).is(FluidTags.WATER)
             && this.dolphin.world.getBlockState(new BlockPos(this.dolphin).add(direction.getOffsetX(), 1, direction.getOffsetZ())).isAir()
             && this.dolphin.world.getBlockState(new BlockPos(this.dolphin).add(direction.getOffsetX(), 2, direction.getOffsetZ())).isAir()
-            && this.dolphin.world.getFluidState(new BlockPos(this.dolphin).add(direction.getOffsetX() * 4, 0, direction.getOffsetZ() * 4)).getFluid()
-                == Fluids.EMPTY;
+            && this.dolphin.world.getFluidState(new BlockPos(this.dolphin).add(direction.getOffsetX() * 4, 0, direction.getOffsetZ() * 4)).is(FluidTags.WATER);
     }
 
     @Override
@@ -81,7 +80,7 @@ public class DolphinJumpGoal extends Goal {
         boolean bl = this.breached;
         if (!bl) {
             FluidState fluidState = this.dolphin.world.getFluidState(new BlockPos(this.dolphin));
-            this.breached = fluidState.getFluid() == Fluids.EMPTY;
+            this.breached = fluidState.is(FluidTags.WATER);
         }
 
         if (this.breached && !bl) {

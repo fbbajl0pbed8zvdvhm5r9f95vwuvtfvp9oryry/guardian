@@ -4,6 +4,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -92,6 +93,8 @@ import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.unmapped.C_9475358;
+import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.registry.IdRegistry;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
@@ -188,7 +191,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<PaintingEntity> PAINTING = register("painting", EntityType.Builder.of(PaintingEntity.class, PaintingEntity::new));
     public static final EntityType<ParrotEntity> PARROT = register("parrot", EntityType.Builder.of(ParrotEntity.class, ParrotEntity::new));
     public static final EntityType<PigEntity> PIG = register("pig", EntityType.Builder.of(PigEntity.class, PigEntity::new));
-    public static final EntityType<PufferfishEntity> PUFFERFISH = register("puffer_fish", EntityType.Builder.of(PufferfishEntity.class, PufferfishEntity::new));
+    public static final EntityType<PufferfishEntity> PUFFERFISH = register("pufferfish", EntityType.Builder.of(PufferfishEntity.class, PufferfishEntity::new));
     public static final EntityType<ZombiePigmanEntity> ZOMBIE_PIGMAN = register(
         "zombie_pigman", EntityType.Builder.of(ZombiePigmanEntity.class, ZombiePigmanEntity::new)
     );
@@ -263,9 +266,11 @@ public class EntityType<T extends Entity> {
     private final Function<? super World, ? extends T> factory;
     private final boolean serializable;
     private final boolean summonable;
+    @Nullable
+    private final C_9475358<?> f_5975445;
 
     public static <T extends Entity> EntityType<T> register(String string, EntityType.Builder<T> builder) {
-        EntityType<T> entityType = builder.build();
+        EntityType<T> entityType = builder.build(string);
         REGISTRY.put(new Identifier(string), entityType);
         return entityType;
     }
@@ -280,11 +285,12 @@ public class EntityType<T extends Entity> {
         return REGISTRY.get(new Identifier(string));
     }
 
-    public EntityType(Class<? extends T> class_, Function<? super World, ? extends T> function, boolean bl, boolean bl2) {
+    public EntityType(Class<? extends T> class_, Function<? super World, ? extends T> function, boolean bl, boolean bl2, @Nullable C_9475358<?> c_9475358) {
         this.type = class_;
         this.factory = function;
         this.serializable = bl;
         this.summonable = bl2;
+        this.f_5975445 = c_9475358;
     }
 
     public boolean isSerializable() {
@@ -362,8 +368,21 @@ public class EntityType<T extends Entity> {
             return this;
         }
 
-        public EntityType<T> build() {
-            return new EntityType<>(this.type, this.factory, this.serializable, this.summonable);
+        public EntityType<T> build(String string) {
+            C_9475358<?> c_9475358 = null;
+            if (this.serializable) {
+                try {
+                    c_9475358 = DataFixes.m_8155768(14840).m_4010981(string);
+                } catch (IllegalStateException illegalStateException) {
+                    if (SharedConstants.isDevelopment) {
+                        throw illegalStateException;
+                    }
+
+                    EntityType.LOGGER.warn("No data fixer registered for entity {}", string);
+                }
+            }
+
+            return new EntityType<>(this.type, this.factory, this.serializable, this.summonable, c_9475358);
         }
     }
 }

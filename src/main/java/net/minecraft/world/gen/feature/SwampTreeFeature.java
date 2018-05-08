@@ -5,10 +5,10 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.VineBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.property.BooleanProperty;
-import net.minecraft.fluid.Fluids;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -31,7 +31,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
     ) {
         int i = random.nextInt(4) + 5;
 
-        while (worldAccess.getFluidState(blockPos.down()).getFluid() == Fluids.EMPTY) {
+        while (worldAccess.getFluidState(blockPos.down()).is(FluidTags.WATER)) {
             blockPos = blockPos.down();
         }
 
@@ -54,7 +54,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
                         if (j >= 0 && j < 256) {
                             BlockState blockState = worldAccess.getBlockState(mutable.set(l, j, m));
                             Block block = blockState.getBlock();
-                            if (!blockState.isAir() && blockState.getMaterial() != Material.LEAVES) {
+                            if (!blockState.isAir() && !blockState.is(BlockTags.LEAVES)) {
                                 if (block == Blocks.WATER) {
                                     if (j > blockPos.getY()) {
                                         bl = false;
@@ -100,7 +100,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
                 for (int u = 0; u < i; u++) {
                     BlockState blockState2 = worldAccess.getBlockState(blockPos.up(u));
                     Block block3 = blockState2.getBlock();
-                    if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES || block3 == Blocks.WATER) {
+                    if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES) || block3 == Blocks.WATER) {
                         this.setBlockState(worldAccess, blockPos.up(u), LOG);
                     }
                 }
@@ -113,7 +113,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
                     for (int y = blockPos.getX() - x; y <= blockPos.getX() + x; y++) {
                         for (int z = blockPos.getZ() - x; z <= blockPos.getZ() + x; z++) {
                             mutable2.set(y, v, z);
-                            if (worldAccess.getBlockState(mutable2).getMaterial() == Material.LEAVES) {
+                            if (worldAccess.getBlockState(mutable2).is(BlockTags.LEAVES)) {
                                 BlockPos blockPos3 = mutable2.west();
                                 BlockPos blockPos4 = mutable2.east();
                                 BlockPos blockPos5 = mutable2.north();

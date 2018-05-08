@@ -23,7 +23,7 @@ public class SeaGrassFeature extends Feature<SeaGrassConfiguration> {
         for (int j = 0; j < seaGrassConfiguration.count; j++) {
             int k = random.nextInt(8) - random.nextInt(8);
             int l = random.nextInt(8) - random.nextInt(8);
-            int m = worldAccess.getHeight(HeightMap.Type.SOLID, blockPos.getX() + k, blockPos.getZ() + l) + 1;
+            int m = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR, blockPos.getX() + k, blockPos.getZ() + l);
             BlockPos blockPos2 = new BlockPos(blockPos.getX() + k, m, blockPos.getZ() + l);
             if (worldAccess.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
                 boolean bl = random.nextDouble() < seaGrassConfiguration.tallProbability;

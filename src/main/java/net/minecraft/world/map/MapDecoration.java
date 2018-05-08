@@ -22,6 +22,7 @@ public class MapDecoration {
         this.name = text;
     }
 
+    @Environment(EnvType.CLIENT)
     public byte getType() {
         return this.type.getId();
     }

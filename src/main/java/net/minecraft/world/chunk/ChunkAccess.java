@@ -1,6 +1,7 @@
 package net.minecraft.world.chunk;
 
 import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.BitSet;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -14,10 +15,12 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.chunk.WorldGenTasksTracker;
 import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.tick.TickList;
 
-public interface ChunkAccess extends BlockView {
+public interface ChunkAccess extends BlockView, WorldGenTasksTracker {
     @Nullable
     BlockState setBlockState(BlockPos blockPos, BlockState blockState);
 
@@ -34,8 +37,6 @@ public interface ChunkAccess extends BlockView {
     int getLight(BlockPos blockPos, int i, boolean bl);
 
     boolean hasSkyAccess(BlockPos blockPos);
-
-    int getPrecipitationHeight(int i, int j);
 
     int getHeight(HeightMap.Type type, int i, int j);
 
@@ -93,5 +94,7 @@ public interface ChunkAccess extends BlockView {
     TickList<Block> getBlockTicks();
 
     TickList<Fluid> getFluidTicks();
+
+    BitSet getCarvingMask(GenerationStep.Carving carving);
 }
 

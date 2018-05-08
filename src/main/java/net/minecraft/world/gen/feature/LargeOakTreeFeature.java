@@ -7,8 +7,8 @@ import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -73,7 +73,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature<FeatureConfiguratio
                 if (Math.pow(Math.abs(j) + 0.5, 2.0) + Math.pow(Math.abs(k) + 0.5, 2.0) <= f * f) {
                     BlockPos blockPos2 = blockPos.add(j, 0, k);
                     BlockState blockState2 = worldAccess.getBlockState(blockPos2);
-                    if (blockState2.isAir() || blockState2.getMaterial() == Material.LEAVES) {
+                    if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES)) {
                         this.setBlockState(worldAccess, blockPos2, blockState);
                     }
                 }

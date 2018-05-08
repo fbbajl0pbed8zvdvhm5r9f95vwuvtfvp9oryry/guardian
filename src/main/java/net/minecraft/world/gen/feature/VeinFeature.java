@@ -35,7 +35,7 @@ public class VeinFeature extends Feature<VeinConfiguration> {
 
         for (int s = n; s <= n + q; s++) {
             for (int t = p; t <= p + q; t++) {
-                if (o <= worldAccess.getHeight(HeightMap.Type.SOLID, s, t)) {
+                if (o <= worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, s, t)) {
                     return this.placeVein(worldAccess, random, blockPos, veinConfiguration, d, e, g, h, l, m, n, o, p, q, r);
                 }
             }

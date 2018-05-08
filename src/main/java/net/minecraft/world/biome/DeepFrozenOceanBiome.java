@@ -1,9 +1,12 @@
 package net.minecraft.world.biome;
 
 import com.google.common.collect.Lists;
+import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.BushConfiguration;
@@ -24,6 +27,7 @@ import net.minecraft.world.gen.feature.decorator.CountWithExtraChanceDecoratorCo
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.DungeonsDecoratorConfiguration;
 import net.minecraft.world.gen.feature.decorator.LakeChanceDecoratorConfiguration;
+import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 import net.minecraft.world.gen.structure.MineshaftConfiguration;
 import net.minecraft.world.gen.structure.MineshaftStructure;
 import net.minecraft.world.gen.structure.OceanMonumentConfiguration;
@@ -33,6 +37,8 @@ import net.minecraft.world.gen.structure.ShipwreckConfiguration;
 import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public class DeepFrozenOceanBiome extends Biome {
+    protected static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(3456L), 3);
+
     public DeepFrozenOceanBiome() {
         super(
             new Biome.Builder()
@@ -253,7 +259,7 @@ public class DeepFrozenOceanBiome extends Biome {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Blocks.WATER),
+                new LiquidFallConfiguration(Fluids.WATER),
                 COUNT_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(50, 8, 8, 256)
             )
@@ -262,7 +268,7 @@ public class DeepFrozenOceanBiome extends Biome {
             GenerationStep.Decoration.VEGETAL_DECORATION,
             configureFeature(
                 Feature.LIQUID_FALL,
-                new LiquidFallConfiguration(Blocks.LAVA),
+                new LiquidFallConfiguration(Fluids.LAVA),
                 COUNT_VERY_BIASED_RANGE_DECORATOR,
                 new CountRangeDecoratorConfiguration(20, 8, 16, 256)
             )
@@ -271,7 +277,7 @@ public class DeepFrozenOceanBiome extends Biome {
             GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
             configureFeature(Feature.FREEZE_TOP_LAYER, Configuration.NONE, f_7396959, DecoratorConfiguration.NONE)
         );
-        this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 10, 4, 4));
+        this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SQUID, 1, 1, 4));
         this.addSpawnEntry(MobCategory.WATER_CREATURE, new Biome.SpawnEntry(EntityType.SALMON, 15, 1, 5));
         this.addSpawnEntry(MobCategory.CREATURE, new Biome.SpawnEntry(EntityType.POLAR_BEAR, 1, 1, 2));
         this.addSpawnEntry(MobCategory.AMBIENT, new Biome.SpawnEntry(EntityType.BAT, 10, 8, 8));
@@ -284,6 +290,27 @@ public class DeepFrozenOceanBiome extends Biome {
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.SLIME, 100, 4, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 1, 4));
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.WITCH, 5, 1, 1));
+    }
+
+    @Override
+    public float getTemperature(BlockPos blockPos) {
+        float f = this.getTemperature();
+        double d = FROZEN_TEMPERATURE_NOISE.getValue(blockPos.getX() * 0.05, blockPos.getZ() * 0.05);
+        double e = FOLIAGE_NOISE.getValue(blockPos.getX() * 0.2, blockPos.getZ() * 0.2);
+        double g = d + e;
+        if (g < 0.3) {
+            double h = FOLIAGE_NOISE.getValue(blockPos.getX() * 0.09, blockPos.getZ() * 0.09);
+            if (h < 0.8) {
+                f = 0.2F;
+            }
+        }
+
+        if (blockPos.getY() > 64) {
+            float i = (float)(TEMPERATURE_NOISE.getValue(blockPos.getX() / 8.0F, blockPos.getZ() / 8.0F) * 4.0);
+            return f - (i + blockPos.getY() - 64.0F) * 0.05F / 30.0F;
+        } else {
+            return f;
+        }
     }
 }
 

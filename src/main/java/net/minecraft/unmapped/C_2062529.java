@@ -1,0 +1,130 @@
+package net.minecraft.unmapped;
+
+import com.google.common.reflect.TypeToken;
+import java.util.Optional;
+import java.util.function.Function;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.util.Utils;
+import net.minecraft.util.datafix.optics.Forget;
+import net.minecraft.util.datafix.optics.ForgetOpt;
+import net.minecraft.util.datafix.optics.Optics;
+import net.minecraft.util.datafix.optics.ReForgetC;
+import net.minecraft.util.datafix.optics.Traversal;
+import net.minecraft.util.datafix.optics.profunctors.TraversalP;
+
+public final class C_2062529<A> {
+    protected final C_9475358<A> f_8939958;
+    protected final A f_2584072;
+
+    public C_2062529(C_9475358<A> c_9475358, A object) {
+        this.f_8939958 = c_9475358;
+        this.f_2584072 = object;
+    }
+
+    @Override
+    public String toString() {
+        return "Any[" + this.f_2584072 + "]";
+    }
+
+    public <FT> FT m_9099615(C_4742812<FT> c_4742812) {
+        return Forget.unbox(
+                c_4742812.m_2921832(this.f_8939958, false)
+                    .m_6870341()
+                    .m_2245045(new TypeToken<Forget.Instance.Mu<FT>>() {}, new Forget.Instance(), Optics.forget(Function.identity()))
+            )
+            .run(this.f_2584072);
+    }
+
+    public <FT> C_2062529<FT> m_9870675(C_4742812<FT> c_4742812) {
+        C_5119210<A, ?, FT, FT> c_5119210 = c_4742812.m_2921832(this.f_8939958, false).m_6870341();
+        return new C_2062529<>(
+            c_5119210.m_2183758(),
+            Forget.unbox(c_5119210.m_2245045(new TypeToken<Forget.Instance.Mu<FT>>() {}, new Forget.Instance(), Optics.forget(Function.identity())))
+                .run(this.f_2584072)
+        );
+    }
+
+    public <FT> Optional<FT> m_3064709(C_4742812<FT> c_4742812) {
+        C_5119210<A, ?, FT, FT> c_5119210 = c_4742812.m_2921832(this.f_8939958, false).m_6870341();
+        return ForgetOpt.unbox(c_5119210.m_2245045(new TypeToken<ForgetOpt.Instance.Mu<FT>>() {}, new ForgetOpt.Instance(), Optics.forgetOpt(Optional::of)))
+            .run(this.f_2584072);
+    }
+
+    public <FT> FT m_9891260(C_4742812<FT> c_4742812) {
+        return Utils.m_6928282(this.m_3064709(c_4742812), c_4742812.m_3528141()::m_3233261)
+            .orElseThrow(() -> new IllegalStateException("Could not create default value for type: " + c_4742812.m_3528141()));
+    }
+
+    public <FT> Optional<C_2062529<FT>> m_9067389(C_4742812<FT> c_4742812) {
+        C_5119210<A, ?, FT, FT> c_5119210 = c_4742812.m_2921832(this.f_8939958, false).m_6870341();
+        return ForgetOpt.unbox(c_5119210.m_2245045(new TypeToken<ForgetOpt.Instance.Mu<FT>>() {}, new ForgetOpt.Instance(), Optics.forgetOpt(Optional::of)))
+            .run(this.f_2584072)
+            .map(object -> new C_2062529<>(c_5119210.m_2183758(), (FT)object));
+    }
+
+    public <FT> C_2062529<FT> m_2355268(C_4742812<FT> c_4742812) {
+        return Utils.m_6928282(this.m_9067389(c_4742812), c_4742812.m_3528141()::m_2938451)
+            .orElseThrow(() -> new IllegalStateException("Could not create default value for type: " + c_4742812.m_3528141()));
+    }
+
+    public <FT> C_2062529<?> m_1112527(C_4742812<FT> c_4742812, FT object) {
+        return this.m_2792316(c_4742812, new C_2062529<>(c_4742812.m_3528141(), object));
+    }
+
+    public <FT, FR> C_2062529<?> m_2178435(C_4742812<FT> c_4742812, C_9475358<FR> c_9475358, FR object) {
+        return this.m_2792316(c_4742812, new C_2062529<>(c_9475358, object));
+    }
+
+    public <FT, FR> C_2062529<?> m_2792316(C_4742812<FT> c_4742812, C_2062529<FR> c_2062529) {
+        C_5119210<A, ?, FT, FR> c_5119210 = c_4742812.m_3696590(this.f_8939958, c_2062529.f_8939958, false).m_6870341();
+        return this.m_2519588(c_5119210, c_2062529);
+    }
+
+    private <B, FT, FR> C_2062529<B> m_2519588(C_5119210<A, B, FT, FR> c_5119210, C_2062529<FR> c_2062529) {
+        B object = (B)ReForgetC.<FR, A, B>unbox(
+                c_5119210.m_2245045(
+                    new TypeToken<ReForgetC.Instance.Mu<FR>>() {}, new ReForgetC.Instance(), Optics.reForgetC("set", C_6158535.m_2008699(Function.identity()))
+                )
+            )
+            .run(this.f_2584072, c_2062529.f_2584072);
+        return new C_2062529<>(c_5119210.m_4240683(), object);
+    }
+
+    public <FT, FR> C_2062529<?> m_3081775(C_4742812<FT> c_4742812, C_9475358<FR> c_9475358, Function<C_2062529<?>, C_2062529<?>> function, boolean bl) {
+        C_5119210<A, ?, FT, FR> c_5119210 = c_4742812.m_3696590(this.f_8939958, c_9475358, bl).m_6870341();
+        return this.m_4588652(c_5119210, object -> {
+            C_2062529<?> c_2062529 = function.apply(new C_2062529<>(c_4742812.m_3528141(), object));
+            return c_5119210.m_1702592().m_5168118(c_2062529).orElseThrow(() -> new IllegalArgumentException("Function didn't update to the expected type"));
+        });
+    }
+
+    public <FT> C_2062529<?> m_9613191(C_4742812<FT> c_4742812, Function<FT, FT> function, boolean bl) {
+        return this.m_5404462(c_4742812, c_4742812.m_3528141(), function, bl);
+    }
+
+    public <FT, FR> C_2062529<?> m_5404462(C_4742812<FT> c_4742812, C_9475358<FR> c_9475358, Function<FT, FR> function, boolean bl) {
+        C_5119210<A, ?, FT, FR> c_5119210 = c_4742812.m_3696590(this.f_8939958, c_9475358, bl).m_6870341();
+        return this.m_4588652(c_5119210, function);
+    }
+
+    private <B, FT, FR> C_2062529<B> m_4588652(C_5119210<A, B, FT, FR> c_5119210, Function<FT, FR> function) {
+        Traversal<A, B, FT, FR> traversal = Optics.toTraversal(c_5119210.m_3990808(TraversalP.Mu.TYPE_TOKEN).orElseThrow(IllegalArgumentException::new));
+        B object = C_4343832.m_1011137(
+            traversal.<Object>wander(C_4343832.C_9813972.f_1966991, objectx -> C_4343832.m_2901792(function.apply((FT)objectx))).apply(this.f_2584072)
+        );
+        return new C_2062529<>(c_5119210.m_4240683(), object);
+    }
+
+    public C_9475358<A> m_0644306() {
+        return this.f_8939958;
+    }
+
+    public A m_1371192() {
+        return this.f_2584072;
+    }
+
+    public NbtElement m_0909115(NbtElement nbtElement) {
+        return this.f_8939958.m_7349089(nbtElement, this.f_2584072);
+    }
+}
+

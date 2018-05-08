@@ -52,7 +52,7 @@ public class DamageTracker {
             this.inCombatWithMob = true;
             this.ageOfLastDamage = this.entity.ticks;
             this.lastStatusChangeAge = this.ageOfLastDamage;
-            this.entity.enterCombat();
+            this.entity.endCombat();
         }
     }
 
@@ -172,7 +172,7 @@ public class DamageTracker {
             this.inCombatWithMob = false;
             this.lastStatusChangeAge = this.entity.ticks;
             if (bl) {
-                this.entity.endCombat();
+                this.entity.enterCombat();
             }
 
             this.records.clear();

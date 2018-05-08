@@ -8,6 +8,8 @@ import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.MobType;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.ai.goal.BreatheAirGoal;
 import net.minecraft.entity.ai.goal.DolphinJumpGoal;
@@ -24,6 +26,8 @@ import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.WaterPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -36,6 +40,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.unmapped.LookControl;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -66,6 +71,7 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
 
     @Override
     protected void initGoals() {
+        this.goalSelector.addGoal(0, new DolphinEntity.SwimWithPlayerGoal(this, 4.0));
         this.goalSelector.addGoal(1, new SwimAroundGoal(this, 1.0, 10));
         this.goalSelector.addGoal(1, new LookAroundGoal(this));
         this.goalSelector.addGoal(2, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -140,15 +146,36 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
     }
 
     @Override
+    public MobType getMobType() {
+        return MobType.WATER;
+    }
+
+    @Override
     public void tick() {
         super.tick();
-        if (!this.isInWaterOrRain()) {
-            this.f_8229339--;
-            if (this.f_8229339 <= 0) {
-                this.takeDamage(DamageSource.DRYOUT, 1.0F);
+        if (!this.isNoAi()) {
+            if (!this.isInWaterOrRain()) {
+                this.f_8229339--;
+                if (this.f_8229339 <= 0) {
+                    this.takeDamage(DamageSource.DRYOUT, 1.0F);
+                }
+            } else {
+                this.f_8229339 = 200;
             }
-        } else {
-            this.f_8229339 = 200;
+
+            if (this.world.isClient
+                && this.isInWater()
+                && this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ > 0.03) {
+                Vec3d vec3d = this.getRotationVec(0.0F);
+                float f = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)) * 0.3F;
+                float g = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)) * 0.3F;
+                float h = 1.2F - this.random.nextFloat() * 0.7F;
+
+                for (int i = 0; i < 2; i++) {
+                    this.world.addParticle(ParticleTypes.DOLPHIN, this.x - vec3d.x * h + f, this.y - vec3d.y, this.z - vec3d.z * h + g, 0.0, 0.0, 0.0);
+                    this.world.addParticle(ParticleTypes.DOLPHIN, this.x - vec3d.x * h - f, this.y - vec3d.y, this.z - vec3d.z * h - g, 0.0, 0.0, 0.0);
+                }
+            }
         }
     }
 
@@ -257,6 +284,22 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
         return BuiltInLootTables.DOLPHIN;
     }
 
+    @Override
+    public void moveRelative(float f, float g, float h) {
+        if (this.isLocallyControlled() && this.isInWater()) {
+            this.updateVelocity(f, g, h, this.getSpeed());
+            this.move(MoverType.SELF, this.velocityX, this.velocityY, this.velocityZ);
+            this.velocityX *= 0.9F;
+            this.velocityY *= 0.9F;
+            this.velocityZ *= 0.9F;
+            if (this.getAttackTarget() == null) {
+                this.velocityY -= 0.005;
+            }
+        } else {
+            super.moveRelative(f, g, h);
+        }
+    }
+
     static class MovementControl extends net.minecraft.entity.ai.control.MovementControl {
         private final DolphinEntity dolphin;
 
@@ -285,7 +328,7 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
                     this.dolphin.headYaw = this.dolphin.yaw;
                     float i = (float)(this.speed * this.dolphin.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
                     if (this.dolphin.isInWater()) {
-                        this.dolphin.setSpeed(i);
+                        this.dolphin.setSpeed(i * 0.02F);
                         float j = -((float)(MathHelper.fastAtan2(e, MathHelper.sqrt(d * d + f * f)) * 180.0F / (float)Math.PI));
                         j = MathHelper.clamp(MathHelper.wrapDegrees(j), -85.0F, 85.0F);
                         this.dolphin.pitch = this.clampAndWrapAngle(this.dolphin.pitch, j, 5.0F);
@@ -355,6 +398,62 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
                 DolphinEntity.this.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.EMPTY);
             } else if (!list.isEmpty()) {
                 DolphinEntity.this.getNavigation().moveTo(list.get(0), 1.2F);
+            }
+        }
+    }
+
+    static class SwimWithPlayerGoal extends Goal {
+        private final DolphinEntity dolphin;
+        private final double speed;
+        private PlayerEntity player;
+        private int f_8892246;
+
+        SwimWithPlayerGoal(DolphinEntity dolphinEntity, double d) {
+            this.dolphin = dolphinEntity;
+            this.speed = d;
+            this.setControls(3);
+        }
+
+        @Override
+        public boolean canStart() {
+            if (this.f_8892246 > 0) {
+                this.f_8892246--;
+                return false;
+            } else {
+                this.player = this.dolphin.world.getNearestPlayer(this.dolphin, 10.0);
+                return this.player == null ? false : this.player.isSwimming();
+            }
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            return this.canStart();
+        }
+
+        @Override
+        public void start() {
+            super.start();
+            this.player.addStatusEffect(new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 100));
+        }
+
+        @Override
+        public void stop() {
+            this.player = null;
+            this.dolphin.getNavigation().stop();
+            this.f_8892246 = 50;
+        }
+
+        @Override
+        public void tick() {
+            this.dolphin.getLookControl().setLookatValues(this.player, this.dolphin.getMaxHeadRotation() + 20, this.dolphin.getLookPitchSpeed());
+            if (this.dolphin.squaredDistanceTo(this.player) < 6.25) {
+                this.dolphin.getNavigation().stop();
+            } else {
+                this.dolphin.getNavigation().moveTo(this.player, this.speed);
+            }
+
+            if (this.player.isSwimming() && this.player.world.random.nextInt(6) == 0) {
+                this.player.addStatusEffect(new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 100));
             }
         }
     }

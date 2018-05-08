@@ -820,7 +820,7 @@ public class GameGui extends GuiElement {
 
             this.minecraft.profiler.swap("air");
             int kb = this.minecraft.player.getBreath();
-            if (playerEntity.isSubmergedIn(Fluids.EMPTY) || kb < 300) {
+            if (playerEntity.isSubmergedIn(Fluids.WATER) || kb < 300) {
                 int lb = MathHelper.ceil((kb - 2) * 10.0 / 300.0);
                 int mb = MathHelper.ceil(kb * 10.0 / 300.0) - lb;
 

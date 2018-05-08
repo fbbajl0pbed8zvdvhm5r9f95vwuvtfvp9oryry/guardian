@@ -22,7 +22,7 @@ public class BiomeSourceType<C extends BiomeSourceSettings, T extends BiomeSourc
         "fixed", FixedBiomeSource::new, BiomeSourceType.SettingsFactory.FIXED
     );
     public static final BiomeSourceType<LayeredBiomeSourceSettings, OverworldBiomeSource> VANILLA_LAYERED = register(
-        "overworld", OverworldBiomeSource::new, BiomeSourceType.SettingsFactory.VANILLA_LAYERED
+        "vanilla_layered", OverworldBiomeSource::new, BiomeSourceType.SettingsFactory.VANILLA_LAYERED
     );
     public static final BiomeSourceType<TheEndBiomeSourceSettings, TheEndBiomeSource> THE_END = register(
         "the_end", TheEndBiomeSource::new, BiomeSourceType.SettingsFactory.THE_END
@@ -51,6 +51,10 @@ public class BiomeSourceType<C extends BiomeSourceSettings, T extends BiomeSourc
         return this.settingsFactory.create();
     }
 
+    public Identifier getKey() {
+        return this.key;
+    }
+
     static final class SettingsFactory<C extends BiomeSourceSettings> {
         public static final IdRegistry<Identifier, BiomeSourceType.SettingsFactory<?>> REGISTRY = new IdRegistry<>();
         private final Supplier<C> delegate;
@@ -58,7 +62,9 @@ public class BiomeSourceType<C extends BiomeSourceSettings, T extends BiomeSourc
             "checkerboard", CheckerboardBiomeSourceSettings::new
         );
         public static final BiomeSourceType.SettingsFactory<FixedBiomeSourceSettings> FIXED = register("fixed", FixedBiomeSourceSettings::new);
-        public static final BiomeSourceType.SettingsFactory<LayeredBiomeSourceSettings> VANILLA_LAYERED = register("overworld", LayeredBiomeSourceSettings::new);
+        public static final BiomeSourceType.SettingsFactory<LayeredBiomeSourceSettings> VANILLA_LAYERED = register(
+            "vanilla_layered", LayeredBiomeSourceSettings::new
+        );
         public static final BiomeSourceType.SettingsFactory<TheEndBiomeSourceSettings> THE_END = register("the_end", TheEndBiomeSourceSettings::new);
 
         private SettingsFactory(Supplier<C> supplier) {

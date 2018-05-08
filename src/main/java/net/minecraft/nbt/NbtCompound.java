@@ -25,13 +25,13 @@ import net.minecraft.util.crash.CrashReportDetail;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class NbtCompound extends NbtElement {
+public class NbtCompound implements NbtElement {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern SIMPLE_VALUE_PATTERN = Pattern.compile("[A-Za-z0-9._+-]+");
     private final Map<String, NbtElement> elements = Maps.newHashMap();
 
     @Override
-    void write(DataOutput dataOutput) throws IOException {
+    public void write(DataOutput dataOutput) throws IOException {
         for (String string : this.elements.keySet()) {
             NbtElement nbtElement = this.elements.get(string);
             writeElement(string, nbtElement, dataOutput);
@@ -41,7 +41,7 @@ public class NbtCompound extends NbtElement {
     }
 
     @Override
-    void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+    public void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
         nbtReadLimiter.read(384L);
         if (i > 512) {
             throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
@@ -336,7 +336,6 @@ public class NbtCompound extends NbtElement {
         return stringBuilder.append('}').toString();
     }
 
-    @Override
     public boolean isEmpty() {
         return this.elements.isEmpty();
     }

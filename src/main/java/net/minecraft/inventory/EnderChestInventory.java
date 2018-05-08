@@ -41,7 +41,7 @@ public class EnderChestInventory extends SimpleInventory {
                 NbtCompound nbtCompound = new NbtCompound();
                 nbtCompound.putByte("Slot", (byte)i);
                 itemStack.writeNbt(nbtCompound);
-                nbtList.addElement(nbtCompound);
+                nbtList.add(nbtCompound);
             }
         }
 

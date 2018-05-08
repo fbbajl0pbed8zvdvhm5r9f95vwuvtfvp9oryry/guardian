@@ -2,7 +2,6 @@ package net.minecraft.item;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.tag.BlockTags;
@@ -21,7 +20,7 @@ public class ShearsItem extends Item {
         }
 
         Block block = blockState.getBlock();
-        return blockState.getMaterial() != Material.LEAVES
+        return !blockState.is(BlockTags.LEAVES)
                 && block != Blocks.WEB
                 && block != Blocks.GRASS
                 && block != Blocks.FERN
@@ -42,7 +41,7 @@ public class ShearsItem extends Item {
     @Override
     public float getMiningSpeed(ItemStack itemStack, BlockState blockState) {
         Block block = blockState.getBlock();
-        if (block == Blocks.WEB || blockState.getMaterial() == Material.LEAVES) {
+        if (block == Blocks.WEB || blockState.is(BlockTags.LEAVES)) {
             return 15.0F;
         } else {
             return block.is(BlockTags.WOOL) ? 5.0F : super.getMiningSpeed(itemStack, blockState);

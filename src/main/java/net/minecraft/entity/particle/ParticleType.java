@@ -68,6 +68,7 @@ public class ParticleType<T extends ParticleOptions> {
         register("current_down", false);
         register("bubble_column_up", false);
         register("nautilus", false);
+        register("dolphin", false);
     }
 
     public Identifier getKey() {

@@ -1,10 +1,12 @@
 package net.minecraft.realms;
 
 import com.google.common.collect.Lists;
+import java.util.HashSet;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
@@ -118,7 +120,14 @@ public class RealmsScreenProxy extends Screen {
     }
 
     public void addButton(RealmsGuiEventListener realmsGuiEventListener) {
-        this.children.add(realmsGuiEventListener.getEventProxy());
+        this.children.add(realmsGuiEventListener.getProxy());
+    }
+
+    public void m_8281497(RealmsGuiEventListener realmsGuiEventListener) {
+        boolean bl = this.children.remove(realmsGuiEventListener.getProxy());
+        if (!bl) {
+            throw new IllegalStateException("Child not present in child list:" + realmsGuiEventListener);
+        }
     }
 
     public void removeButton(RealmsButton realmsButton) {
@@ -135,9 +144,20 @@ public class RealmsScreenProxy extends Screen {
         return list;
     }
 
+    public void m_0783975() {
+        HashSet<GuiEventListener> hashSet = new HashSet<>(this.buttons);
+        this.children.removeIf(hashSet::contains);
+        this.buttons.clear();
+    }
+
+    public void m_5933675(RealmsButton realmsButton) {
+        this.children.remove(realmsButton.getProxy());
+        this.buttons.remove(realmsButton.getProxy());
+    }
+
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        return this.delegate.mouseClicked(d, e, i);
+        return this.delegate.mouseClicked(d, e, i) ? true : m_7690805(this, d, e, i);
     }
 
     @Override
@@ -152,12 +172,12 @@ public class RealmsScreenProxy extends Screen {
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        return this.delegate.keyPressed(i, j, k);
+        return this.delegate.keyPressed(i, j, k) ? true : super.keyPressed(i, j, k);
     }
 
     @Override
     public boolean charTyped(char c, int i) {
-        return this.delegate.charTyped(c, i);
+        return this.delegate.charTyped(c, i) ? true : super.charTyped(c, i);
     }
 
     @Override

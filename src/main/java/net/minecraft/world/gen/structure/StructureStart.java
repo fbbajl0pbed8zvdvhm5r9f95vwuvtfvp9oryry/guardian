@@ -75,7 +75,7 @@ public abstract class StructureStart {
             NbtList nbtList = new NbtList();
             synchronized (this.pieces) {
                 for (StructurePiece structurePiece : this.pieces) {
-                    nbtList.addElement(structurePiece.toNbt());
+                    nbtList.add(structurePiece.toNbt());
                 }
             }
 

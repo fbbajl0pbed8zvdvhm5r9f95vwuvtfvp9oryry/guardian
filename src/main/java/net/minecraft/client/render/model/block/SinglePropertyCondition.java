@@ -7,9 +7,10 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.Property;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.Property;
 
 @Environment(EnvType.CLIENT)
 public class SinglePropertyCondition implements Condition {
@@ -23,7 +24,7 @@ public class SinglePropertyCondition implements Condition {
     }
 
     @Override
-    public Predicate<BlockState> getPredicate(StateDefinition stateDefinition) {
+    public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> stateDefinition) {
         Property<?> property = stateDefinition.getProperty(this.key);
         if (property == null) {
             throw new RuntimeException(this.toString() + ": Definition: " + stateDefinition + " has no property: " + this.key);

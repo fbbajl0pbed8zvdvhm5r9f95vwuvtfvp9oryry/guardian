@@ -22,7 +22,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.BlockStateImpl;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -45,6 +45,7 @@ import net.minecraft.item.Items;
 import net.minecraft.item.TooltipFlag;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
+import net.minecraft.state.StateDefinition;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -90,7 +91,7 @@ public class Block implements ItemLike {
     protected final Material material;
     protected final MapColor mapColor;
     public final float slipperiness;
-    protected final StateDefinition stateDefinition = this.createStateDefinition();
+    protected final StateDefinition<Block, BlockState> stateDefinition;
     private BlockState defaultState;
     protected final boolean hasCollision;
     public String key;
@@ -236,6 +237,9 @@ public class Block implements ItemLike {
     }
 
     public Block(Block.Properties properties) {
+        StateDefinition.Builder<Block, BlockState> builder = new StateDefinition.Builder<>(this);
+        this.buildStateDefinition(builder);
+        this.stateDefinition = builder.build(BlockStateImpl::new);
         this.setDefaultState(this.stateDefinition.any());
         this.material = properties.material;
         this.mapColor = properties.color;
@@ -675,7 +679,7 @@ public class Block implements ItemLike {
 
     @Deprecated
     public FluidState getFluidState(BlockState blockState) {
-        return FluidState.EMPTY;
+        return Fluids.EMPTY.defaultState();
     }
 
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
@@ -699,11 +703,10 @@ public class Block implements ItemLike {
         return 0;
     }
 
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
     }
 
-    public StateDefinition stateDefinition() {
+    public StateDefinition<Block, BlockState> stateDefinition() {
         return this.stateDefinition;
     }
 
@@ -814,8 +817,8 @@ public class Block implements ItemLike {
         register("acacia_sapling", block14);
         register("dark_oak_sapling", block15);
         register("bedrock", new BedrockBlock(Block.Properties.of(Material.STONE).strength(-1.0F, 3600000.0F)));
-        register("water", new LiquidBlock(Fluids.EMPTY, Block.Properties.of(Material.WATER).noCollision().strength(100.0F)));
-        register("lava", new LiquidBlock(Fluids.WATER, Block.Properties.of(Material.LAVA).noCollision().ticksRandomly().strength(100.0F).lightLevel(15)));
+        register("water", new LiquidBlock(Fluids.WATER, Block.Properties.of(Material.WATER).noCollision().strength(100.0F)));
+        register("lava", new LiquidBlock(Fluids.LAVA, Block.Properties.of(Material.LAVA).noCollision().ticksRandomly().strength(100.0F).lightLevel(15)));
         register("sand", new SandBlock(-2370656, Block.Properties.of(Material.SAND, MapColor.SAND).strength(0.5F).sounds(BlockSounds.SAND)));
         register("red_sand", new SandBlock(-5679071, Block.Properties.of(Material.SAND, MapColor.ORANGE).strength(0.5F).sounds(BlockSounds.SAND)));
         register("gravel", new GravelBlock(Block.Properties.of(Material.SAND, MapColor.STONE).strength(0.6F).sounds(BlockSounds.GRAVEL)));
@@ -912,9 +915,9 @@ public class Block implements ItemLike {
         register("fern", block18);
         register("dead_bush", block19);
         Block block20 = new SeaGrassBlock(Block.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS));
-        register("sea_grass", block20);
+        register("seagrass", block20);
         register(
-            "tall_sea_grass",
+            "tall_seagrass",
             new TallSeaGrassBlock(block20, Block.Properties.of(Material.REPLACEABLE_WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS))
         );
         register("piston", new PistonBaseBlock(false, Block.Properties.of(Material.PISTON).strength(0.5F)));

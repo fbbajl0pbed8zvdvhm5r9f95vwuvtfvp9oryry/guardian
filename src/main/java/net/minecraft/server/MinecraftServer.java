@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
+import com.google.common.collect.Sets;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
@@ -31,6 +32,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Queue;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
@@ -39,7 +41,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
@@ -60,6 +61,7 @@ import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.dedicated.DedicatedServer;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.resource.pack.DataPacks;
 import net.minecraft.server.scoreboard.ServerScoreboard;
@@ -106,7 +108,7 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class MinecraftServer implements SnooperPopulator, CommandSource, Runnable, BlockableEventLoop {
+public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopulator, CommandSource, Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final File USER_CACHE_FILE = new File("usercache.json");
     private final WorldStorageSource worldStorageSource;
@@ -166,7 +168,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
     private boolean hasIcon;
     private final PackRepository<UnopenedPack> packRepository = new PackRepository<>(UnopenedPack::new);
     private DirectoryRepositorySource packSource;
-    private final CommandManager commandHandler = new CommandManager();
+    private final CommandManager commandHandler;
     private final CraftingManager craftingManager = new CraftingManager();
     private final TagManager tags = new TagManager();
     private final ServerScoreboard scoreboard = new ServerScoreboard(this);
@@ -174,24 +176,27 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
     private final LootTables lootTables = new LootTables();
     private final AdvancementManager advancements = new AdvancementManager();
     private final FunctionManager functions = new FunctionManager(this);
+    private boolean enforceWhitelist = false;
 
     public MinecraftServer(
-        File file,
+        @Nullable File file,
         Proxy proxy,
         DataFixerUpper dataFixerUpper,
+        CommandManager commandManager,
         YggdrasilAuthenticationService yggdrasilAuthenticationService,
         MinecraftSessionService minecraftSessionService,
         GameProfileRepository gameProfileRepository,
         GameProfileCache gameProfileCache
     ) {
         this.proxy = proxy;
+        this.commandHandler = commandManager;
         this.authService = yggdrasilAuthenticationService;
         this.sessionService = minecraftSessionService;
         this.gameProfileRepository = gameProfileRepository;
         this.gameProfileCache = gameProfileCache;
         this.gameDirectory = file;
-        this.connection = new ConnectionListener(this);
-        this.worldStorageSource = new AnvilWorldStorageSource(file.toPath(), file.toPath().resolve("../backups"), dataFixerUpper);
+        this.connection = file == null ? null : new ConnectionListener(this);
+        this.worldStorageSource = file == null ? null : new AnvilWorldStorageSource(file.toPath(), file.toPath().resolve("../backups"), dataFixerUpper);
         this.dfu = dataFixerUpper;
         this.resourceManager.addListener(this.tags);
         this.resourceManager.addListener(this.craftingManager);
@@ -339,20 +344,20 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
         int k = 12;
         int l = 192;
         int m = 625;
-        AtomicInteger atomicInteger = new AtomicInteger(0);
         this.setLoadingStage(new TranslatableText("menu.generatingTerrain"));
         int n = 0;
         LOGGER.info("Preparing start region for level 0");
         ServerWorld serverWorld = this.worlds[0];
         BlockPos blockPos = serverWorld.getSpawnPoint();
         List<ChunkPos> list = Lists.newArrayList();
+        Set<ChunkPos> set = Sets.newConcurrentHashSet();
 
         for (int o = -192; o <= 192 && this.isRunning(); o += 16) {
             for (int p = -192; p <= 192 && this.isRunning(); p += 16) {
                 list.add(new ChunkPos(blockPos.getX() + o >> 4, blockPos.getZ() + p >> 4));
             }
 
-            CompletableFuture<?> completableFuture = serverWorld.getChunkSource().generateChunks(list, worldChunk -> atomicInteger.incrementAndGet());
+            CompletableFuture<?> completableFuture = serverWorld.getChunkSource().generateChunks(list, worldChunk -> set.add(worldChunk.getPos()));
 
             while (!completableFuture.isDone()) {
                 try {
@@ -360,11 +365,11 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
                 } catch (InterruptedException | ExecutionException exception) {
                     throw new RuntimeException(exception);
                 } catch (TimeoutException timeoutException) {
-                    this.logProgress(new LiteralText("Preparing spawn area"), atomicInteger.get() * 100 / 625);
+                    this.logProgress(new LiteralText("Preparing spawn area"), set.size() * 100 / 625);
                 }
             }
 
-            this.logProgress(new LiteralText("Preparing spawn area"), atomicInteger.get() * 100 / 625);
+            this.logProgress(new LiteralText("Preparing spawn area"), set.size() * 100 / 625);
         }
 
         this.clearProgress();
@@ -478,7 +483,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w16a", 372));
+                this.status.setVersion(new ServerStatus.Version("18w19a", 373));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -846,7 +851,7 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
     }
 
     public String getGameVersion() {
-        return "18w16a";
+        return "18w19a";
     }
 
     public int getPlayerCount() {
@@ -1338,16 +1343,26 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
         });
     }
 
+    public void kickNotWhitelistedPlayers(CommandSourceStack commandSourceStack) {
+        if (this.shouldEnforceWhitelist()) {
+            PlayerManager playerManager = commandSourceStack.getServer().getPlayerManager();
+            Whitelist whitelist = playerManager.getWhitelist();
+            if (whitelist.isEnabled()) {
+                for (ServerPlayerEntity serverPlayerEntity : Lists.newArrayList(playerManager.getAll())) {
+                    if (!whitelist.isWhitelisted(serverPlayerEntity.getGameProfile())) {
+                        serverPlayerEntity.networkHandler.sendDisconnect(new TranslatableText("multiplayer.disconnect.not_whitelisted"));
+                    }
+                }
+            }
+        }
+    }
+
     public ReloadableResourceManager getResourceManager() {
         return this.resourceManager;
     }
 
     public PackRepository<UnopenedPack> getDataPackManager() {
         return this.packRepository;
-    }
-
-    public CommandManager getCommandHandler() {
-        return this.commandHandler;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1358,6 +1373,10 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
     @Environment(EnvType.CLIENT)
     public int getProgress() {
         return this.progress;
+    }
+
+    public CommandManager getCommandHandler() {
+        return this.commandHandler;
     }
 
     public CommandSourceStack createCommandSourceStack() {
@@ -1406,6 +1425,14 @@ public abstract class MinecraftServer implements SnooperPopulator, CommandSource
 
     public CustomBossEvents getCustomBossEvents() {
         return this.customBossEvents;
+    }
+
+    public boolean shouldEnforceWhitelist() {
+        return this.enforceWhitelist;
+    }
+
+    public void setEnforceWhitelist(boolean bl) {
+        this.enforceWhitelist = bl;
     }
 }
 

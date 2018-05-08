@@ -1,9 +1,9 @@
 package net.minecraft.block;
 
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.EnumProperty;
-import net.minecraft.block.state.property.Property;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.state.property.Property;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -149,8 +149,8 @@ public class RailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, SHAPE);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(SHAPE);
     }
 }
 

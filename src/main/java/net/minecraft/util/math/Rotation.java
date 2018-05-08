@@ -20,9 +20,9 @@ public class Rotation {
 
     public NbtList toNbt() {
         NbtList nbtList = new NbtList();
-        nbtList.addElement(new NbtFloat(this.pitch));
-        nbtList.addElement(new NbtFloat(this.yaw));
-        nbtList.addElement(new NbtFloat(this.roll));
+        nbtList.add(new NbtFloat(this.pitch));
+        nbtList.add(new NbtFloat(this.yaw));
+        nbtList.add(new NbtFloat(this.roll));
         return nbtList;
     }
 

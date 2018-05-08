@@ -3,15 +3,13 @@ package net.minecraft.unmapped;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtString;
-import net.minecraft.util.datafix.DataFix;
 
-public class C_4434994 extends DataFix {
+public class C_4434994 extends C_2182729 {
     private static final Map<String, String> f_1782531 = Maps.newHashMap();
     private static final Set<String> f_5750909 = f_1782531.keySet().stream().map(string -> string.substring(0, string.indexOf(46))).collect(Collectors.toSet());
     private static final Set<String> f_1470466 = Sets.newHashSet(
@@ -69,44 +67,42 @@ public class C_4434994 extends DataFix {
         "minecraft:wooden_sword"
     );
 
-    public C_4434994(int i) {
-        super(i);
+    public C_4434994(int i, boolean bl) {
+        super(i, bl);
     }
 
     @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
-        String string = nbtCompound.getString("id");
-        int i = nbtCompound.getInt("Damage");
-        String string2 = m_9043352(string, i);
-        if (string2 != null) {
-            nbtCompound.putString("id", string2);
-        }
-
-        if (f_1470466.contains(string)) {
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("tag");
-            nbtCompound2.putInt("Damage", i);
-            nbtCompound.put("tag", nbtCompound2);
-        }
-
-        nbtCompound.remove("Damage");
-        if (nbtCompound.contains("tag", 10)) {
-            NbtCompound nbtCompound3 = nbtCompound.getCompound("tag");
-            m_3679694(nbtCompound3, "CanDestroy");
-            m_3679694(nbtCompound3, "CanPlaceOn");
-        }
-
-        return nbtCompound;
-    }
-
-    private static void m_3679694(NbtCompound nbtCompound, String string) {
-        if (nbtCompound.contains(string, 9)) {
-            NbtList nbtList = nbtCompound.getList(string, 8);
-
-            for (int i = 0; i < nbtList.size(); i++) {
-                String string2 = nbtList.getString(i);
-                nbtList.setElement(i, new NbtString(C_2770879.m_2852143(string2.indexOf(58) >= 0 ? string2 : "minecraft:" + string2)));
+    public C_6383824 m_2569017() {
+        C_2367458 c_2367458 = this.m_6724949();
+        C_9475358<?> c_9475358 = c_2367458.m_2073957(C_3580359.f_3739301);
+        C_9475358<?> c_94753582 = c_9475358.m_7960740("tag");
+        C_4742812<NbtCompound> c_4742812 = C_3580359.m_3300846().m_5629522();
+        C_4742812<C_3327223<String, String>> c_47428122 = C_3580359.m_8534045("id", C_3580359.m_5125751("item_name", C_3580359.m_0433448()));
+        C_4742812<?> c_47428123 = C_3580359.m_8534045("tag", c_94753582);
+        return this.m_2540837("ItemInstanceTheFlatteningFix", c_9475358, c_2062529 -> {
+            Optional<C_3327223<String, String>> optional = c_2062529.m_3064709(c_47428122);
+            if (!optional.isPresent()) {
+                return c_2062529;
             }
-        }
+
+            C_2062529<?> c_20625292 = c_2062529;
+            NbtCompound nbtCompound = c_2062529.m_9099615(c_4742812);
+            int i = nbtCompound.getInt("Damage");
+            String string = m_9043352(optional.get().m_2074969(), i);
+            if (string != null) {
+                c_20625292 = c_20625292.m_1112527(c_47428122, C_3327223.m_4516495("id", string));
+            }
+
+            if (f_1470466.contains(optional.get().m_2074969())) {
+                C_2062529<?> c_20625293 = c_2062529.m_2355268(c_47428123);
+                NbtCompound nbtCompound2 = c_20625293.m_9099615(c_4742812);
+                nbtCompound2.putInt("Damage", i);
+                c_20625292 = c_20625292.m_2792316(c_47428123, c_20625293.m_1112527(c_4742812, nbtCompound2));
+            }
+
+            nbtCompound.remove("Damage");
+            return c_20625292.m_1112527(c_4742812, nbtCompound);
+        });
     }
 
     @Nullable

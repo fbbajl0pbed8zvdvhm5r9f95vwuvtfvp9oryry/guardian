@@ -2,14 +2,13 @@ package net.minecraft.item;
 
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.Bucketable;
 import net.minecraft.block.LiquidBlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.FlowingFluid;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -17,6 +16,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
@@ -26,18 +26,17 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class BucketItem extends Item {
-    private final Block liquid;
+    private final Fluid liquid;
 
-    public BucketItem(Block block, Item.Properties properties) {
+    public BucketItem(Fluid fluid, Item.Properties properties) {
         super(properties);
-        this.liquid = block;
+        this.liquid = fluid;
     }
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        Fluid fluid = this.liquid.defaultState().getFluidState().getFluid();
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        HitResult hitResult = this.getUseTarget(world, playerEntity, fluid == Fluids.LAVA);
+        HitResult hitResult = this.getUseTarget(world, playerEntity, this.liquid == Fluids.EMPTY);
         if (hitResult == null) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
@@ -48,16 +47,16 @@ public class BucketItem extends Item {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             }
 
-            if (fluid == Fluids.LAVA) {
+            if (this.liquid == Fluids.EMPTY) {
                 BlockState blockState = world.getBlockState(blockPos);
                 if (blockState.getBlock() instanceof Bucketable) {
-                    Fluid fluid2 = ((Bucketable)blockState.getBlock()).takeLiquid(world, blockPos, blockState);
-                    if (fluid2 != Fluids.LAVA) {
+                    Fluid fluid = ((Bucketable)blockState.getBlock()).takeLiquid(world, blockPos, blockState);
+                    if (fluid != Fluids.EMPTY) {
                         playerEntity.incrementStat(Stats.USED.get(this));
                         playerEntity.playSound(SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
-                        ItemStack itemStack2 = this.fill(itemStack, playerEntity, fluid2.asItem());
+                        ItemStack itemStack2 = this.fill(itemStack, playerEntity, fluid.asItem());
                         if (!world.isClient) {
-                            CriterionTriggers.FILLED_BUCKET.run((ServerPlayerEntity)playerEntity, new ItemStack(fluid2.asItem()));
+                            CriterionTriggers.FILLED_BUCKET.run((ServerPlayerEntity)playerEntity, new ItemStack(fluid.asItem()));
                         }
 
                         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack2);
@@ -110,8 +109,7 @@ public class BucketItem extends Item {
     }
 
     public boolean place(@Nullable PlayerEntity playerEntity, World world, BlockPos blockPos) {
-        Fluid fluid = this.liquid.defaultState().getFluidState().getFluid();
-        if (fluid == Fluids.LAVA) {
+        if (!(this.liquid instanceof FlowingFluid)) {
             return false;
         }
 
@@ -123,8 +121,8 @@ public class BucketItem extends Item {
             || bl
             || bl2
             || blockState.getBlock() instanceof LiquidBlockContainer
-                && ((LiquidBlockContainer)blockState.getBlock()).canPlaceLiquid(world, blockPos, blockState, fluid)) {
-            if (world.dimension.yeetsWater() && this.liquid == Blocks.WATER) {
+                && ((LiquidBlockContainer)blockState.getBlock()).canPlaceLiquid(world, blockPos, blockState, this.liquid)) {
+            if (world.dimension.yeetsWater() && this.liquid.is(FluidTags.WATER)) {
                 int i = blockPos.getX();
                 int j = blockPos.getY();
                 int k = blockPos.getZ();
@@ -141,7 +139,7 @@ public class BucketItem extends Item {
                     world.addParticle(ParticleTypes.LARGE_SMOKE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
                 }
             } else if (blockState.getBlock() instanceof LiquidBlockContainer) {
-                if (((LiquidBlockContainer)blockState.getBlock()).placeLiquid(world, blockPos, blockState, fluid.createState(8, false, true))) {
+                if (((LiquidBlockContainer)blockState.getBlock()).placeLiquid(world, blockPos, blockState, ((FlowingFluid)this.liquid).asSource(false))) {
                     this.playEmptySound(playerEntity, world, blockPos);
                 }
             } else {
@@ -150,7 +148,7 @@ public class BucketItem extends Item {
                 }
 
                 this.playEmptySound(playerEntity, world, blockPos);
-                world.setBlockState(blockPos, this.liquid.defaultState(), 11);
+                world.setBlockState(blockPos, this.liquid.defaultState().getLegacyBlockState(), 11);
             }
 
             return true;
@@ -160,7 +158,7 @@ public class BucketItem extends Item {
     }
 
     protected void playEmptySound(@Nullable PlayerEntity playerEntity, WorldAccess worldAccess, BlockPos blockPos) {
-        SoundEvent soundEvent = this.liquid == Blocks.LAVA ? SoundEvents.ITEM_BUCKET_EMPTY_LAVA : SoundEvents.ITEM_BUCKET_EMPTY;
+        SoundEvent soundEvent = this.liquid.is(FluidTags.LAVA) ? SoundEvents.ITEM_BUCKET_EMPTY_LAVA : SoundEvents.ITEM_BUCKET_EMPTY;
         worldAccess.playSound(playerEntity, blockPos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 }

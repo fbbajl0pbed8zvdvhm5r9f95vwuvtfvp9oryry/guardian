@@ -1,8 +1,8 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -24,7 +24,7 @@ public class AbstractLogBlock extends AxisBlock {
             if (world.isAreaLoaded(blockPos.add(-5, -5, -5), blockPos.add(5, 5, 5))) {
                 for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-4, -4, -4), blockPos.add(4, 4, 4))) {
                     BlockState blockState3 = world.getBlockState(blockPos2);
-                    if (blockState3.getMaterial() == Material.LEAVES && !blockState3.get(LeavesBlock.CHECK_DECAY)) {
+                    if (blockState3.is(BlockTags.LEAVES) && !blockState3.get(LeavesBlock.CHECK_DECAY)) {
                         world.setBlockState(blockPos2, blockState3.set(LeavesBlock.CHECK_DECAY, true), 4);
                     }
                 }

@@ -1,5 +1,6 @@
 package net.minecraft.world.dimension;
 
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.source.BiomeSourceType;
@@ -84,9 +86,12 @@ public class TheEndDimension extends Dimension {
         return 8.0F;
     }
 
+    @Nullable
     @Override
-    public boolean isValidSpawnPoint(int i, int j) {
-        return this.world.getTopBlockState(new BlockPos(i, 0, j)).getMaterial().blocksMovement();
+    public BlockPos findValidSpawnPoint(ChunkPos chunkPos, boolean bl) {
+        Random random = new Random(this.world.getSeed());
+        BlockPos blockPos = new BlockPos(chunkPos.getMinBlockPosX() + random.nextInt(15), 0, chunkPos.getMaxBlockPosZ() + random.nextInt(15));
+        return this.world.getTopBlockState(blockPos).getMaterial().blocksMovement() ? blockPos : null;
     }
 
     @Override
@@ -94,15 +99,21 @@ public class TheEndDimension extends Dimension {
         return new BlockPos(100, 50, 0);
     }
 
-    @Environment(EnvType.CLIENT)
+    @Nullable
     @Override
-    public boolean isFogThick(int i, int j) {
-        return false;
+    public BlockPos findValidSpawnPos(int i, int j, boolean bl) {
+        return this.findValidSpawnPoint(new ChunkPos(i >> 4, j >> 4), bl);
     }
 
     @Override
     public DimensionType getType() {
         return DimensionType.THE_END;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isFogThick(int i, int j) {
+        return false;
     }
 
     @Override

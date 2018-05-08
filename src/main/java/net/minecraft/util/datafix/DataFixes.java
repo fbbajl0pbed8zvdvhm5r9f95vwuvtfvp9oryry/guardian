@@ -1,114 +1,81 @@
 package net.minecraft.util.datafix;
 
-import net.minecraft.block.entity.BrewingStandBlockEntity;
-import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.block.entity.DispenserBlockEntity;
-import net.minecraft.block.entity.DropperBlockEntity;
-import net.minecraft.block.entity.FurnaceBlockEntity;
-import net.minecraft.block.entity.HopperBlockEntity;
-import net.minecraft.block.entity.JukeboxBlockEntity;
-import net.minecraft.block.entity.MobSpawnerBlockEntity;
-import net.minecraft.block.entity.MovingBlockEntity;
-import net.minecraft.block.entity.ShulkerBoxBlockEntity;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.FallingBlockEntity;
-import net.minecraft.entity.FireworksEntity;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.decoration.ItemFrameEntity;
-import net.minecraft.entity.living.ArmorStandEntity;
-import net.minecraft.entity.living.mob.IronGolemEntity;
-import net.minecraft.entity.living.mob.SnowGolemEntity;
-import net.minecraft.entity.living.mob.ambient.BatEntity;
-import net.minecraft.entity.living.mob.monster.BlazeEntity;
-import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
-import net.minecraft.entity.living.mob.monster.CreeperEntity;
-import net.minecraft.entity.living.mob.monster.ElderGuardianEntity;
-import net.minecraft.entity.living.mob.monster.EndermanEntity;
-import net.minecraft.entity.living.mob.monster.EndermiteEntity;
-import net.minecraft.entity.living.mob.monster.GhastEntity;
-import net.minecraft.entity.living.mob.monster.GiantEntity;
-import net.minecraft.entity.living.mob.monster.GuardianEntity;
-import net.minecraft.entity.living.mob.monster.HuskEntity;
-import net.minecraft.entity.living.mob.monster.MagmaCubeEntity;
-import net.minecraft.entity.living.mob.monster.ShulkerEntity;
-import net.minecraft.entity.living.mob.monster.SilverfishEntity;
-import net.minecraft.entity.living.mob.monster.SkeletonEntity;
-import net.minecraft.entity.living.mob.monster.SlimeEntity;
-import net.minecraft.entity.living.mob.monster.SpiderEntity;
-import net.minecraft.entity.living.mob.monster.StrayEntity;
-import net.minecraft.entity.living.mob.monster.WitchEntity;
-import net.minecraft.entity.living.mob.monster.WitherSkeletonEntity;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
-import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
-import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
-import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
-import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
-import net.minecraft.entity.living.mob.monster.illager.EvokerEntity;
-import net.minecraft.entity.living.mob.monster.illager.VexEntity;
-import net.minecraft.entity.living.mob.monster.illager.VindicatorEntity;
-import net.minecraft.entity.living.mob.passive.VillagerEntity;
-import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
-import net.minecraft.entity.living.mob.passive.animal.CowEntity;
-import net.minecraft.entity.living.mob.passive.animal.DonkeyEntity;
-import net.minecraft.entity.living.mob.passive.animal.HorseEntity;
-import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
-import net.minecraft.entity.living.mob.passive.animal.MuleEntity;
-import net.minecraft.entity.living.mob.passive.animal.PigEntity;
-import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
-import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
-import net.minecraft.entity.living.mob.passive.animal.SkeletonHorseEntity;
-import net.minecraft.entity.living.mob.passive.animal.ZombieHorseEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
-import net.minecraft.entity.living.mob.water.SquidEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.entity.projectile.DragonFireballEntity;
-import net.minecraft.entity.projectile.FireballEntity;
-import net.minecraft.entity.projectile.PotionEntity;
-import net.minecraft.entity.projectile.SmallFireballEntity;
-import net.minecraft.entity.projectile.SpectralArrowEntity;
-import net.minecraft.entity.projectile.WitherSkullEntity;
-import net.minecraft.entity.vehicle.ChestMinecartEntity;
-import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
-import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
-import net.minecraft.entity.vehicle.HopperMinecartEntity;
-import net.minecraft.entity.vehicle.RideableMinecartEntity;
-import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
-import net.minecraft.entity.vehicle.TntMinecartEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectSortedMap;
+import it.unimi.dsi.fastutil.ints.IntBidirectionalIterator;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import net.minecraft.unmapped.C_0029341;
+import net.minecraft.unmapped.C_0555610;
 import net.minecraft.unmapped.C_0949143;
+import net.minecraft.unmapped.C_1015599;
 import net.minecraft.unmapped.C_1104906;
+import net.minecraft.unmapped.C_1141128;
 import net.minecraft.unmapped.C_1234609;
+import net.minecraft.unmapped.C_1585647;
+import net.minecraft.unmapped.C_1688157;
+import net.minecraft.unmapped.C_2182729;
+import net.minecraft.unmapped.C_2367458;
+import net.minecraft.unmapped.C_2371978;
+import net.minecraft.unmapped.C_2428791;
+import net.minecraft.unmapped.C_2512127;
+import net.minecraft.unmapped.C_2825543;
+import net.minecraft.unmapped.C_2984396;
+import net.minecraft.unmapped.C_3173200;
+import net.minecraft.unmapped.C_3271582;
+import net.minecraft.unmapped.C_3374861;
+import net.minecraft.unmapped.C_3486144;
+import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_3668844;
+import net.minecraft.unmapped.C_3683466;
+import net.minecraft.unmapped.C_3933389;
 import net.minecraft.unmapped.C_3989423;
+import net.minecraft.unmapped.C_4416677;
 import net.minecraft.unmapped.C_4434994;
 import net.minecraft.unmapped.C_4676145;
 import net.minecraft.unmapped.C_5323928;
 import net.minecraft.unmapped.C_5420043;
+import net.minecraft.unmapped.C_5494818;
+import net.minecraft.unmapped.C_5756237;
+import net.minecraft.unmapped.C_5803947;
+import net.minecraft.unmapped.C_5836214;
 import net.minecraft.unmapped.C_6106848;
 import net.minecraft.unmapped.C_6120550;
 import net.minecraft.unmapped.C_6267884;
+import net.minecraft.unmapped.C_6383824;
+import net.minecraft.unmapped.C_6679075;
 import net.minecraft.unmapped.C_6797747;
 import net.minecraft.unmapped.C_6984930;
 import net.minecraft.unmapped.C_7316932;
 import net.minecraft.unmapped.C_7347232;
+import net.minecraft.unmapped.C_7659113;
+import net.minecraft.unmapped.C_7684347;
+import net.minecraft.unmapped.C_8037344;
 import net.minecraft.unmapped.C_8280138;
+import net.minecraft.unmapped.C_8294997;
 import net.minecraft.unmapped.C_8463852;
+import net.minecraft.unmapped.C_8473338;
+import net.minecraft.unmapped.C_8627378;
+import net.minecraft.unmapped.C_8761757;
 import net.minecraft.unmapped.C_9034910;
+import net.minecraft.unmapped.C_9154427;
+import net.minecraft.unmapped.C_9327245;
+import net.minecraft.unmapped.C_9364822;
 import net.minecraft.unmapped.C_9441909;
+import net.minecraft.unmapped.C_9475358;
+import net.minecraft.unmapped.C_9500687;
 import net.minecraft.unmapped.C_9548373;
-import net.minecraft.unmapped.C_9736608;
+import net.minecraft.unmapped.C_9587901;
+import net.minecraft.unmapped.C_9930848;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
 import net.minecraft.util.datafix.fixes.BannerColorFix;
 import net.minecraft.util.datafix.fixes.BedBlockEntityFix;
 import net.minecraft.util.datafix.fixes.BedColorFix;
 import net.minecraft.util.datafix.fixes.BlockEntityIdFix;
-import net.minecraft.util.datafix.fixes.CookedFishedIdFix;
 import net.minecraft.util.datafix.fixes.ElderGuardianSplitFix;
 import net.minecraft.util.datafix.fixes.EntityHealthFix;
 import net.minecraft.util.datafix.fixes.EntityIdFix;
@@ -116,6 +83,7 @@ import net.minecraft.util.datafix.fixes.EntityRidingToPassengersFix;
 import net.minecraft.util.datafix.fixes.EquipmentToArmorAndHandFix;
 import net.minecraft.util.datafix.fixes.HorseSaddleFix;
 import net.minecraft.util.datafix.fixes.HorseSplitFix;
+import net.minecraft.util.datafix.fixes.ItemBlockEntityTagFix;
 import net.minecraft.util.datafix.fixes.ItemIdFix;
 import net.minecraft.util.datafix.fixes.LowerCaseLanguageFix;
 import net.minecraft.util.datafix.fixes.MinecartIdFix;
@@ -130,182 +98,192 @@ import net.minecraft.util.datafix.fixes.SignTextStrictJsonFix;
 import net.minecraft.util.datafix.fixes.SkeletonSplitFix;
 import net.minecraft.util.datafix.fixes.SpawnEggFix;
 import net.minecraft.util.datafix.fixes.StringUuidFix;
-import net.minecraft.util.datafix.fixes.TotemIdFix;
 import net.minecraft.util.datafix.fixes.WaterPotionFix;
 import net.minecraft.util.datafix.fixes.WrittenBookPagesStrictJsonFix;
 import net.minecraft.util.datafix.fixes.ZombieSplitFix;
 import net.minecraft.util.datafix.fixes.ZombieVillagerTypeFix;
-import net.minecraft.world.WorldData;
-import net.minecraft.world.chunk.storage.AnvilChunkStorage;
-import net.minecraft.world.gen.structure.template.StructureTemplate;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class DataFixes {
-    private static void addFixes(DataFixerUpper dataFixerUpper) {
-        dataFixerUpper.register(References.ENTITY, new EquipmentToArmorAndHandFix(100));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new SignTextStrictJsonFix(101));
-        dataFixerUpper.register(References.f_0969557, new ItemIdFix(102));
-        dataFixerUpper.register(References.f_0969557, new PotionIdFix(102));
-        dataFixerUpper.register(References.f_0969557, new SpawnEggFix(105));
-        dataFixerUpper.register(References.ENTITY, new MinecartIdFix(106));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new MobSpawnerEntityIdFix(107));
-        dataFixerUpper.register(References.ENTITY, new StringUuidFix(108));
-        dataFixerUpper.register(References.ENTITY, new EntityHealthFix(109));
-        dataFixerUpper.register(References.ENTITY, new HorseSaddleFix(110));
-        dataFixerUpper.register(References.ENTITY, new PaintingItemFrameDirectionFix(111));
-        dataFixerUpper.register(References.ENTITY, new RedundantChanceNbtFix(113));
-        dataFixerUpper.register(References.ENTITY, new EntityRidingToPassengersFix(135));
-        dataFixerUpper.register(References.ENTITY, new ArmorStandSilentFix(147));
-        dataFixerUpper.register(References.f_0969557, new WrittenBookPagesStrictJsonFix(165));
-        dataFixerUpper.register(References.f_0969557, new CookedFishedIdFix(502));
-        dataFixerUpper.register(References.ENTITY, new ZombieVillagerTypeFix(502));
-        dataFixerUpper.register(References.OPTIONS, new OptionsForceVboFix(505));
-        dataFixerUpper.register(References.ENTITY, new ElderGuardianSplitFix(700));
-        dataFixerUpper.register(References.ENTITY, new SkeletonSplitFix(701));
-        dataFixerUpper.register(References.ENTITY, new ZombieSplitFix(702));
-        dataFixerUpper.register(References.ENTITY, new HorseSplitFix(703));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new BlockEntityIdFix(704));
-        dataFixerUpper.register(References.ENTITY, new EntityIdFix(704));
-        dataFixerUpper.register(References.f_0969557, new BannerColorFix(804));
-        dataFixerUpper.register(References.f_0969557, new WaterPotionFix(806));
-        dataFixerUpper.register(References.ENTITY, new ShulkerColorFix(808));
-        dataFixerUpper.register(References.f_0969557, new ShulkerBoxFix(813));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new ShulkerBoxColorFix(813));
-        dataFixerUpper.register(References.OPTIONS, new LowerCaseLanguageFix(816));
-        dataFixerUpper.register(References.f_0969557, new TotemIdFix(820));
-        dataFixerUpper.register(References.CHUNK, new BedBlockEntityFix(1125));
-        dataFixerUpper.register(References.f_0969557, new BedColorFix(1125));
-        dataFixerUpper.register(References.OPTIONS, new C_6267884(1344));
-        dataFixerUpper.register(References.OPTIONS, new C_7316932(1446));
-        dataFixerUpper.register(References.f_0671132, new C_5323928(1450));
-        dataFixerUpper.register(References.CHUNK, new C_3989423(1451));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new C_6106848(1451));
-        dataFixerUpper.register(References.ENTITY, new C_0029341(1451));
-        dataFixerUpper.register(References.f_0969557, new C_1104906(1451));
-        dataFixerUpper.register(References.f_0969557, new C_4434994(1451));
-        dataFixerUpper.register(References.f_0969557, new C_4676145(1451));
-        dataFixerUpper.register(References.ENTITY, new C_5420043(1451));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new C_9441909(1451));
-        dataFixerUpper.register(References.LEVEL, new C_3668844(1451));
-        dataFixerUpper.register(References.f_3309528, new C_6797747(1451));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new C_9548373(1451));
-        dataFixerUpper.register(References.f_7725569, new C_7347232(1451));
-        dataFixerUpper.register(References.ENTITY, new C_6120550(1456));
-        dataFixerUpper.register(References.ENTITY, new C_8280138(1458));
-        dataFixerUpper.register(References.f_0969557, new C_6984930(1458));
-        dataFixerUpper.register(References.BLOCK_ENTITY, new C_0949143(1458));
-        dataFixerUpper.register(References.ENTITY, new C_1234609(1460));
-        dataFixerUpper.register(References.CHUNK, new C_9034910(1466));
-        dataFixerUpper.register(References.f_2488839, new C_9736608(1475));
-        dataFixerUpper.register(References.f_2488839, new C_8463852.C_7453213(1480));
-        dataFixerUpper.register(References.f_0969557, new C_8463852.C_0894704(1480));
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Int2ObjectSortedMap<C_2367458> f_4496137 = new Int2ObjectAVLTreeMap<>();
+    protected static final C_1141128 f_3940588;
+    private static final CompletableFuture<Void> f_0620723 = new CompletableFuture<>();
+
+    public static void m_8902677() {
+        Executors.newSingleThreadExecutor(new ThreadFactoryBuilder().setUncaughtExceptionHandler((thread, throwable) -> {
+            LOGGER.error("Unable to bootstrap datafixers", throwable);
+            Runtime.getRuntime().exit(1);
+        }).setNameFormat("Bootstrap %d").build()).execute(() -> {
+            int i = 1484;
+            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1484);
+            IntBidirectionalIterator intBidirectionalIterator = dataFixerUpper.m_0841677().iterator();
+
+            while (intBidirectionalIterator.hasNext()) {
+                int j = intBidirectionalIterator.nextInt();
+                C_2367458 c_2367458 = m_8155768(j);
+
+                for (String string : c_2367458.m_0990183()) {
+                    C_9475358<?> c_9475358 = c_2367458.m_2073957(() -> string);
+                    C_6383824 c_6383824 = dataFixerUpper.m_1797381(j / 10, 1484);
+                    c_9475358.m_9657302(c_6383824, f_3940588);
+                }
+            }
+
+            f_0620723.complete(null);
+        });
+    }
+
+    public static C_2367458 m_8155768(int i) {
+        return f_4496137.get(m_2226655(i));
+    }
+
+    private static int m_2226655(int i) {
+        return i < f_4496137.firstIntKey() ? f_4496137.firstIntKey() : f_4496137.subMap(0, i + 1).lastIntKey();
+    }
+
+    private static void addFixes(Consumer<C_2182729> consumer) {
+        consumer.accept(new EquipmentToArmorAndHandFix(1000, true));
+        consumer.accept(new SignTextStrictJsonFix(1010, false));
+        consumer.accept(new ItemIdFix(1020, true));
+        consumer.accept(new PotionIdFix(1020, false));
+        consumer.accept(new SpawnEggFix(1050, true));
+        consumer.accept(new MobSpawnerEntityIdFix(1060, true));
+        consumer.accept(new MinecartIdFix(1070, true));
+        consumer.accept(new StringUuidFix(1080, true));
+        consumer.accept(new EntityHealthFix(1090, true));
+        consumer.accept(new HorseSaddleFix(1100, true));
+        consumer.accept(new PaintingItemFrameDirectionFix(1110, true));
+        consumer.accept(new RedundantChanceNbtFix(1130, true));
+        consumer.accept(new EntityRidingToPassengersFix(1350, true));
+        consumer.accept(new C_8627378(1430, true));
+        consumer.accept(new ArmorStandSilentFix(1470, true));
+        consumer.accept(new WrittenBookPagesStrictJsonFix(1650, true));
+        consumer.accept(
+            C_9500687.m_4073060(
+                5020,
+                "cooked_fished item renamer",
+                string -> Objects.equals(C_2367458.m_3583339(string), "minecraft:cooked_fished") ? "minecraft:cooked_fish" : string
+            )
+        );
+        consumer.accept(new ZombieVillagerTypeFix(5020, false));
+        consumer.accept(new OptionsForceVboFix(5050, true));
+        consumer.accept(new ElderGuardianSplitFix(7000, true));
+        consumer.accept(new SkeletonSplitFix(7010, true));
+        consumer.accept(new ZombieSplitFix(7020, true));
+        consumer.accept(new HorseSplitFix(7030, true));
+        consumer.accept(new BlockEntityIdFix(7040, true));
+        consumer.accept(new EntityIdFix(7050, true));
+        consumer.accept(new BannerColorFix(8040, true));
+        consumer.accept(new WaterPotionFix(8060, false));
+        consumer.accept(new C_5756237(8080, "added shulker box", C_3580359.f_2715054));
+        consumer.accept(new ShulkerColorFix(8081, false));
+        consumer.accept(new ShulkerBoxFix(8130, false));
+        consumer.accept(new ShulkerBoxColorFix(8130, false));
+        consumer.accept(new LowerCaseLanguageFix(8160, false));
+        consumer.accept(
+            C_9500687.m_4073060(8200, "totem item renamer", string -> Objects.equals(string, "minecraft:totem") ? "minecraft:totem_of_undying" : string)
+        );
+        consumer.accept(new C_5494818(10220, true));
+        consumer.accept(new BedBlockEntityFix(11250, true));
+        consumer.accept(new BedColorFix(11250, false));
+        consumer.accept(new C_6267884(13440, false));
+        consumer.accept(new C_7316932(14460, false));
+        consumer.accept(new C_2371978(14500, false));
+        consumer.accept(new C_5756237(14510, "AddTrappedChestFix", C_3580359.f_2715054));
+        consumer.accept(new C_3989423(14511, true));
+        consumer.accept(new C_6106848(14512, true));
+        consumer.accept(new C_0029341(14513, true));
+        consumer.accept(new C_1104906(14513, false));
+        consumer.accept(new C_5323928(14514, true));
+        consumer.accept(new C_4434994(14514, false));
+        consumer.accept(new C_5756237(14515, "RemoveNoteBlockFlowerPotFix", C_3580359.f_2715054));
+        consumer.accept(new C_4676145(14515, false));
+        consumer.accept(new C_5420043(14515, false));
+        consumer.accept(new C_9441909(14515, false));
+        consumer.accept(new C_3668844(14515, false));
+        consumer.accept(new C_6797747(14515, false));
+        consumer.accept(new C_9548373(14515, false));
+        consumer.accept(new C_7347232(14516, true));
+        consumer.accept(new C_6120550(14560, false));
+        consumer.accept(new C_8280138(14580, false));
+        consumer.accept(new C_6984930(14580, false));
+        consumer.accept(new C_0949143(14580, false));
+        consumer.accept(new C_1234609(14600, false));
+        consumer.accept(new C_9034910(14660, true));
+        consumer.accept(new C_5756237(14700, "Add 1.13 entities fix", C_3580359.f_1648932));
+        consumer.accept(
+            C_8473338.m_7519824(
+                14740,
+                "Colorless shulker block fixer",
+                string -> Objects.equals(C_2367458.m_3583339(string), "minecraft:purple_shulker_box") ? "minecraft:shulker_box" : string
+            )
+        );
+        consumer.accept(
+            C_9500687.m_4073060(
+                14740,
+                "Colorless shulker item fixer",
+                string -> Objects.equals(C_2367458.m_3583339(string), "minecraft:purple_shulker_box") ? "minecraft:shulker_box" : string
+            )
+        );
+        consumer.accept(
+            C_8473338.m_7519824(
+                14750,
+                "Flowing fixer",
+                string -> ImmutableMap.of("minecraft:flowing_water", "minecraft:water", "minecraft:flowing_lava", "minecraft:lava")
+                    .getOrDefault(string, string)
+            )
+        );
+        consumer.accept(C_8473338.m_7519824(14800, "Rename coral blocks", string -> C_8463852.f_9537256.getOrDefault(string, string)));
+        consumer.accept(C_9500687.m_4073060(14800, "Rename coral items", string -> C_8463852.f_9537256.getOrDefault(string, string)));
+        consumer.accept(new C_5756237(14810, "Add conduit", C_3580359.f_2715054));
+        consumer.accept(new C_8294997(14830, true));
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(1483);
-        WorldData.registerSchema(dataFixerUpper);
-        ServerPlayerEntity.registerSchema(dataFixerUpper);
-        PlayerEntity.registerSchema(dataFixerUpper);
-        AnvilChunkStorage.registerSchema(dataFixerUpper);
-        ItemStack.registerSchema(dataFixerUpper);
-        StructureTemplate.registerSchema(dataFixerUpper);
-        Entity.registerSchema(dataFixerUpper);
-        ArmorStandEntity.registerSchema(dataFixerUpper);
-        ArrowEntity.registerSchema(dataFixerUpper);
-        BatEntity.registerSchema(dataFixerUpper);
-        BlazeEntity.registerSchema(dataFixerUpper);
-        CaveSpiderEntity.registerSchema(dataFixerUpper);
-        ChickenEntity.registerSchema(dataFixerUpper);
-        CowEntity.registerSchema(dataFixerUpper);
-        CreeperEntity.registerSchema(dataFixerUpper);
-        DonkeyEntity.registerSchema(dataFixerUpper);
-        DragonFireballEntity.registerSchema(dataFixerUpper);
-        ElderGuardianEntity.registerSchema(dataFixerUpper);
-        EnderDragonEntity.registerSchema(dataFixerUpper);
-        EndermanEntity.registerSchema(dataFixerUpper);
-        EndermiteEntity.registerSchema(dataFixerUpper);
-        EvokerEntity.registerSchema(dataFixerUpper);
-        FallingBlockEntity.registerSchema(dataFixerUpper);
-        FireworksEntity.registerSchema(dataFixerUpper);
-        GhastEntity.registerSchema(dataFixerUpper);
-        GiantEntity.registerSchema(dataFixerUpper);
-        GuardianEntity.registerSchema(dataFixerUpper);
-        HorseEntity.registerSchema(dataFixerUpper);
-        HuskEntity.registerSchema(dataFixerUpper);
-        ItemEntity.registerSchema(dataFixerUpper);
-        ItemFrameEntity.registerSchema(dataFixerUpper);
-        FireballEntity.registerSchema(dataFixerUpper);
-        MagmaCubeEntity.registerSchema(dataFixerUpper);
-        ChestMinecartEntity.registerSchema(dataFixerUpper);
-        CommandBlockMinecartEntity.registerSchema(dataFixerUpper);
-        FurnaceMinecartEntity.registerSchema(dataFixerUpper);
-        HopperMinecartEntity.registerSchema(dataFixerUpper);
-        RideableMinecartEntity.registerSchema(dataFixerUpper);
-        SpawnerMinecartEntity.registerSchema(dataFixerUpper);
-        TntMinecartEntity.registerSchema(dataFixerUpper);
-        MuleEntity.registerSchema(dataFixerUpper);
-        MooshroomEntity.registerSchema(dataFixerUpper);
-        OcelotEntity.registerSchema(dataFixerUpper);
-        PigEntity.registerSchema(dataFixerUpper);
-        ZombiePigmanEntity.registerSchema(dataFixerUpper);
-        RabbitEntity.registerSchema(dataFixerUpper);
-        SheepEntity.registerSchema(dataFixerUpper);
-        ShulkerEntity.registerSchema(dataFixerUpper);
-        SilverfishEntity.registerSchema(dataFixerUpper);
-        SkeletonEntity.registerSchema(dataFixerUpper);
-        SkeletonHorseEntity.registerSchema(dataFixerUpper);
-        SlimeEntity.registerSchema(dataFixerUpper);
-        SmallFireballEntity.registerSchema(dataFixerUpper);
-        SnowGolemEntity.registerSchema(dataFixerUpper);
-        SpectralArrowEntity.registerSchema(dataFixerUpper);
-        SpiderEntity.registerSchema(dataFixerUpper);
-        SquidEntity.registerSchema(dataFixerUpper);
-        StrayEntity.registerSchema(dataFixerUpper);
-        PotionEntity.registerSchema(dataFixerUpper);
-        ArrowEntity.registerSchema(dataFixerUpper);
-        VexEntity.registerSchema(dataFixerUpper);
-        VillagerEntity.registerSchema(dataFixerUpper);
-        IronGolemEntity.registerSchema(dataFixerUpper);
-        VindicatorEntity.registerSchema(dataFixerUpper);
-        WitchEntity.registerSchema(dataFixerUpper);
-        WitherEntity.registerSchema(dataFixerUpper);
-        WitherSkeletonEntity.registerSchema(dataFixerUpper);
-        WitherSkullEntity.registerSchema(dataFixerUpper);
-        WolfEntity.registerSchema(dataFixerUpper);
-        ZombieEntity.registerSchema(dataFixerUpper);
-        ZombieHorseEntity.registerSchema(dataFixerUpper);
-        ZombieVillagerEntity.registerSchema(dataFixerUpper);
-        MovingBlockEntity.registerSchema(dataFixerUpper);
-        FurnaceBlockEntity.registerSchema(dataFixerUpper);
-        ChestBlockEntity.registerSchema(dataFixerUpper);
-        DispenserBlockEntity.registerSchema(dataFixerUpper);
-        DropperBlockEntity.registerSchema(dataFixerUpper);
-        BrewingStandBlockEntity.registerSchema(dataFixerUpper);
-        HopperBlockEntity.registerSchema(dataFixerUpper);
-        JukeboxBlockEntity.m_3303022(dataFixerUpper);
-        MobSpawnerBlockEntity.registerSchema(dataFixerUpper);
-        ShulkerBoxBlockEntity.registerSchema(dataFixerUpper);
-        addFixes(dataFixerUpper);
-        return dataFixerUpper;
+        return new DataFixerUpper(DataFixes::addFixes, 1484);
     }
 
-    public static NbtCompound runCompound(DataFixer dataFixer, NbtCompound nbtCompound, int i, String string) {
-        if (nbtCompound.contains(string, 10)) {
-            nbtCompound.put(string, dataFixer.run(References.f_0969557, nbtCompound.getCompound(string), i));
-        }
-
-        return nbtCompound;
-    }
-
-    public static NbtCompound runList(DataFixer dataFixer, NbtCompound nbtCompound, int i, String string) {
-        if (nbtCompound.contains(string, 9)) {
-            NbtList nbtList = nbtCompound.getList(string, 10);
-
-            for (int j = 0; j < nbtList.size(); j++) {
-                nbtList.setElement(j, dataFixer.run(References.f_0969557, nbtList.getCompound(j), i));
-            }
-        }
-
-        return nbtCompound;
+    static {
+        f_4496137.put(990, new C_1585647());
+        f_4496137.put(1000, new C_0555610());
+        f_4496137.put(1020, new C_6679075());
+        f_4496137.put(1060, new C_8037344());
+        f_4496137.put(1070, new C_3271582());
+        f_4496137.put(1350, new C_7684347());
+        f_4496137.put(1430, new C_5803947());
+        f_4496137.put(7000, new C_9364822());
+        f_4496137.put(7010, new C_1015599());
+        f_4496137.put(7020, new C_8761757());
+        f_4496137.put(7030, new C_9587901());
+        f_4496137.put(7040, new ItemBlockEntityTagFix());
+        f_4496137.put(7050, new C_3683466());
+        f_4496137.put(8080, new C_1688157());
+        f_4496137.put(10220, new C_9327245());
+        f_4496137.put(11250, new C_3173200());
+        f_4496137.put(14510, new C_9154427());
+        f_4496137.put(14511, new C_3486144());
+        f_4496137.put(14512, new C_2512127());
+        f_4496137.put(14513, new C_2984396());
+        f_4496137.put(14514, new C_3374861());
+        f_4496137.put(14515, new C_2825543());
+        f_4496137.put(14516, new C_2428791());
+        f_4496137.put(14600, new C_9930848());
+        f_4496137.put(14660, new C_5836214());
+        f_4496137.put(14700, new C_3933389());
+        f_4496137.put(14810, new C_7659113());
+        f_4496137.put(14830, new C_4416677());
+        C_1141128 c_1141128 = C_1141128.m_2318459(
+            C_1141128.m_2318459(C_1141128.C_2983608.f_8855898, C_1141128.C_2697131.f_9486745),
+            C_1141128.m_2318459(C_1141128.C_9927061.f_3328014, C_1141128.m_2318459(C_1141128.C_5881127.f_4045655, C_1141128.C_3796585.f_4693188))
+        );
+        C_1141128 c_11411282 = C_1141128.m_2133069(C_1141128.m_0142575(C_1141128.m_2318459(c_1141128, C_1141128.C_8054877.f_6196824)));
+        C_1141128 c_11411283 = C_1141128.m_2133069(C_1141128.m_0142575(C_1141128.m_2318459(C_1141128.C_6957510.f_5163099, C_1141128.C_9332480.f_8629380)));
+        C_1141128 c_11411284 = C_1141128.m_2133069(C_1141128.m_0142575(C_1141128.m_2318459(c_1141128, C_1141128.C_3576784.f_0935417)));
+        f_3940588 = C_1141128.m_7064984(
+            c_11411282, () -> C_1141128.m_7064984(c_11411283, () -> C_1141128.m_7064984(c_11411284, () -> C_1141128.m_7064984(c_11411282, () -> c_11411284)))
+        );
     }
 }
 

@@ -115,7 +115,7 @@ public class TradeOffers extends ArrayList<TradeOffer> {
 
         for (int i = 0; i < this.size(); i++) {
             TradeOffer tradeOffer = this.get(i);
-            nbtList.addElement(tradeOffer.toNbt());
+            nbtList.add(tradeOffer.toNbt());
         }
 
         nbtCompound.put("Recipes", nbtList);

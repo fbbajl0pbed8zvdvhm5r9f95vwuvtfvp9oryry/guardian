@@ -10,11 +10,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.Property;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.resource.Identifier;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.Property;
 import net.minecraft.util.Utils;
 
 public class BlockListReport implements DataProvider {
@@ -31,7 +31,7 @@ public class BlockListReport implements DataProvider {
         for (Block block : Block.REGISTRY) {
             Identifier identifier = Block.REGISTRY.getKey(block);
             JsonObject jsonObject2 = new JsonObject();
-            StateDefinition stateDefinition = block.stateDefinition();
+            StateDefinition<Block, BlockState> stateDefinition = block.stateDefinition();
             if (!stateDefinition.properties().isEmpty()) {
                 JsonObject jsonObject3 = new JsonObject();
 

@@ -114,8 +114,8 @@ public class UnderwaterRavineWorldCarver extends RavineWorldCarver {
                                                         mutable.set(u + direction.getOffsetX(), z, x + direction.getOffsetZ())
                                                     );
                                                     if (blockState2.isAir()) {
-                                                        worldAccess.setBlockState(mutable, WATER, 2);
-                                                        worldAccess.getFluidTicks().scheduleTick(mutable, WATER.getFluidState().getFluid(), 0);
+                                                        worldAccess.setBlockState(mutable, WATER.getLegacyBlockState(), 2);
+                                                        worldAccess.getFluidTicks().scheduleTick(mutable, WATER.getFluid(), 0);
                                                         bl = true;
                                                         bl2 = true;
                                                         break;
@@ -124,7 +124,7 @@ public class UnderwaterRavineWorldCarver extends RavineWorldCarver {
 
                                                 mutable.set(u, z, x);
                                                 if (!bl2) {
-                                                    worldAccess.setBlockState(mutable, WATER, 2);
+                                                    worldAccess.setBlockState(mutable, WATER.getLegacyBlockState(), 2);
                                                     bl = true;
                                                 }
                                             }

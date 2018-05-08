@@ -1,35 +1,47 @@
 package net.minecraft.util.datafix;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.ints.IntAVLTreeSet;
+import it.unimi.dsi.fastutil.ints.IntSortedSet;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.Utils;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.unmapped.C_2182729;
+import net.minecraft.unmapped.C_4191290;
+import net.minecraft.unmapped.C_6383824;
+import net.minecraft.unmapped.C_9475358;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class DataFixerUpper implements DataFixer {
+public class DataFixerUpper implements C_4191290 {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map<TypeReference, List<Schema>> schemas = Maps.newHashMap();
-    private final Map<TypeReference, List<DataFix>> fixes = Maps.newHashMap();
+    private final List<C_2182729> f_8869452 = Lists.newArrayList();
+    private final IntSortedSet f_5311168 = new IntAVLTreeSet();
+    private final Long2ObjectMap<C_6383824> f_5315687 = new Long2ObjectOpenHashMap<>();
     private final int version;
 
-    public DataFixerUpper(int i) {
+    public DataFixerUpper(Consumer<Consumer<C_2182729>> consumer, int i) {
         this.version = i;
-    }
-
-    public NbtCompound run(TypeReference typeReference, NbtCompound nbtCompound) {
-        int i = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : -1;
-        return i >= 1483 ? nbtCompound : this.run(typeReference, nbtCompound, i);
+        consumer.accept(this::m_0142049);
     }
 
     @Override
-    public NbtCompound run(TypeReference typeReference, NbtCompound nbtCompound, int i) {
+    public NbtCompound m_0634300(Schema schema, NbtCompound nbtCompound, int i) {
         try {
             if (i < this.version) {
-                nbtCompound = this.runFixes(typeReference, nbtCompound, i);
-                nbtCompound = this.runSchemas(typeReference, nbtCompound, i);
+                C_9475358<?> c_9475358 = schema.m_5800113(i);
+                Optional<NbtElement> optional = c_9475358.m_5496294(
+                    schema.m_5800113(this.version), this.m_1797381(i, this.version), DataFixes.f_3940588, nbtCompound
+                );
+                if (optional.isPresent() && optional.get() instanceof NbtCompound) {
+                    return (NbtCompound)optional.get();
+                }
+
+                throw new IllegalStateException("Could not parse for fixing " + c_9475358);
             }
         } catch (Throwable throwable) {
             LOGGER.error("Something went wrong upgrading!", throwable);
@@ -38,66 +50,53 @@ public class DataFixerUpper implements DataFixer {
         return nbtCompound;
     }
 
-    private NbtCompound runFixes(TypeReference typeReference, NbtCompound nbtCompound, int i) {
-        List<DataFix> list = this.fixes.get(typeReference);
-        if (list != null) {
-            for (int j = 0; j < list.size(); j++) {
-                DataFix dataFix = list.get(j);
-                if (dataFix.getVersion() > i) {
-                    nbtCompound = dataFix.run(nbtCompound);
+    private int m_2584486(int i) {
+        return i < this.f_5311168.firstInt() ? this.m_0841677().firstInt() - 1 : this.f_5311168.subSet(0, i + 1).lastInt();
+    }
+
+    protected C_6383824 m_1797381(int i, int j) {
+        if (i >= j) {
+            return C_6383824.m_3935686();
+        }
+
+        int k = this.m_2584486(i * 10);
+        int l = j * 10;
+        long m = (long)k << 32 | l;
+        if (!this.f_5315687.containsKey(m)) {
+            C_6383824 c_6383824 = C_6383824.m_3935686();
+
+            for (C_2182729 c_2182729 : this.f_8869452) {
+                int n = c_2182729.m_1801684();
+                if (n > k && n <= l) {
+                    C_6383824 c_63838242 = c_2182729.m_8929370();
+                    if (c_63838242 != C_6383824.m_3935686()) {
+                        if (c_6383824 == C_6383824.m_3935686()) {
+                            c_6383824 = c_63838242;
+                        } else {
+                            c_6383824 = C_6383824.m_1918997(c_63838242, c_6383824);
+                        }
+                    }
                 }
             }
+
+            this.f_5315687.put(m, c_6383824);
         }
 
-        return nbtCompound;
+        return this.f_5315687.get(m);
     }
 
-    private NbtCompound runSchemas(TypeReference typeReference, NbtCompound nbtCompound, int i) {
-        List<Schema> list = this.schemas.get(typeReference);
-        if (list != null) {
-            for (int j = 0; j < list.size(); j++) {
-                nbtCompound = list.get(j).run(this, nbtCompound, i);
-            }
-        }
-
-        return nbtCompound;
-    }
-
-    public void register(References references, Schema schema) {
-        this.register((TypeReference)references, schema);
-    }
-
-    public void register(TypeReference typeReference, Schema schema) {
-        this.getList(this.schemas, typeReference).add(schema);
-    }
-
-    public void register(TypeReference typeReference, DataFix dataFix) {
-        List<DataFix> list = this.getList(this.fixes, typeReference);
-        int i = dataFix.getVersion();
+    private void m_0142049(C_2182729 c_2182729) {
+        int i = c_2182729.m_1801684() / 10;
         if (i > this.version) {
             LOGGER.warn("Ignored fix registered for version: {} as the DataVersion of the game is: {}", i, this.version);
         } else {
-            if (!list.isEmpty() && Utils.getLast(list).getVersion() > i) {
-                for (int j = 0; j < list.size(); j++) {
-                    if (list.get(j).getVersion() > i) {
-                        list.add(j, dataFix);
-                        break;
-                    }
-                }
-            } else {
-                list.add(dataFix);
-            }
+            this.f_8869452.add(0, c_2182729);
+            this.f_5311168.add(c_2182729.m_1801684());
         }
     }
 
-    private <V> List<V> getList(Map<TypeReference, List<V>> map, TypeReference typeReference) {
-        List<V> list = map.get(typeReference);
-        if (list == null) {
-            list = Lists.newArrayList();
-            map.put(typeReference, list);
-        }
-
-        return list;
+    protected IntSortedSet m_0841677() {
+        return this.f_5311168;
     }
 }
 

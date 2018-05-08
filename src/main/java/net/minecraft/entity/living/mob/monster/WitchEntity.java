@@ -24,7 +24,6 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.PotionEntity;
@@ -37,7 +36,6 @@ import net.minecraft.potion.Potions;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -52,10 +50,6 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     public WitchEntity(World world) {
         super(EntityType.WITCH, world);
         this.setSize(0.6F, 1.95F);
-    }
-
-    public static void registerSchema(DataFixerUpper dataFixerUpper) {
-        MobEntity.registerSchema(dataFixerUpper, "witch");
     }
 
     @Override
@@ -126,7 +120,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                 }
             } else {
                 Potion potion = null;
-                if (this.random.nextFloat() < 0.15F && this.isSubmergedIn(Fluids.EMPTY) && !this.hasStatusEffect(StatusEffects.WATER_BREATHING)) {
+                if (this.random.nextFloat() < 0.15F && this.isSubmergedIn(Fluids.WATER) && !this.hasStatusEffect(StatusEffects.WATER_BREATHING)) {
                     potion = Potions.WATER_BREATHING;
                 } else if (this.random.nextFloat() < 0.15F
                     && (this.isOnFire() || this.getLastDamageSource() != null && this.getLastDamageSource().isFire())

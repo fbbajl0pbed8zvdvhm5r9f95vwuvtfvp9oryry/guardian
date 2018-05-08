@@ -3,6 +3,11 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
 
 public class SeedCommand {
@@ -12,7 +17,11 @@ public class SeedCommand {
                 .requires(commandSourceStack -> commandSourceStack.getServer().isSingleplayer() || commandSourceStack.hasPermissions(2))
                 .executes(commandContext -> {
                     long l = commandContext.getSource().getWorld().getSeed();
-                    commandContext.getSource().sendSuccess(new TranslatableText("commands.seed.success", l), false);
+                    Text text = TextUtils.wrapInSquareBrackets(new LiteralText(String.valueOf(l)));
+                    text.getStyle().setColor(Formatting.GREEN);
+                    text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, String.valueOf(l)));
+                    text.getStyle().setInsertion(String.valueOf(l));
+                    commandContext.getSource().sendSuccess(new TranslatableText("commands.seed.success", text), false);
                     return (int)l;
                 })
         );

@@ -32,5 +32,12 @@ public interface GuiEventListener {
     default boolean charTyped(char c, int i) {
         return false;
     }
+
+    default void changeFocus(boolean bl) {
+    }
+
+    default boolean m_9259581() {
+        return false;
+    }
 }
 

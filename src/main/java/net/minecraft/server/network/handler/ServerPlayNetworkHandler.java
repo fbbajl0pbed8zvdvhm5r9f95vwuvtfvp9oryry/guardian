@@ -1207,7 +1207,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         String string2 = nbtList.getString(i);
                         Text text = new LiteralText(string2);
                         string2 = Text.Serializer.toJson(text);
-                        nbtList.setElement(i, new NbtString(string2));
+                        nbtList.set(i, new NbtString(string2));
                     }
 
                     itemStack5.addToNbt("pages", nbtList);

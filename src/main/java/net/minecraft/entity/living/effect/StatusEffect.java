@@ -310,8 +310,9 @@ public class StatusEffect {
                 .setIcon(6, 2)
                 .addModifier(EntityAttributes.LUCK, "CC5AF142-2BD2-4215-B636-2605AED11727", -1.0, 0)
         );
-        REGISTRY.register(28, new Identifier("slow_falling"), new StatusEffect(false, 13565951).setKey("effect.slow_falling").setIcon(8, 0));
-        REGISTRY.register(29, new Identifier("conduit_power"), new StatusEffect(false, 1950417).setKey("effect.conduit_power").setIcon(9, 0));
+        REGISTRY.register(28, new Identifier("slow_falling"), new StatusEffect(false, 16773073).setKey("effect.slow_falling").setIcon(8, 0).setUsable());
+        REGISTRY.register(29, new Identifier("conduit_power"), new StatusEffect(false, 1950417).setKey("effect.conduit_power").setIcon(9, 0).setUsable());
+        REGISTRY.register(30, new Identifier("dolphins_grace"), new StatusEffect(false, 8954814).setKey("effect.dolphins_grace").setIcon(10, 0).setUsable());
     }
 }
 

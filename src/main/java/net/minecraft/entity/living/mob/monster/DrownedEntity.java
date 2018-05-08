@@ -93,9 +93,14 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData, ItemStack itemStack) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
         entityData = super.initialize(localDifficulty, entityData, itemStack);
-        if (this.getEquipment(EquipmentSlot.OFF_HAND).isEmpty() && this.random.nextFloat() < 0.03F) {
+        boolean bl = false;
+        if (entityData instanceof ZombieEntity.Data) {
+            bl = ((ZombieEntity.Data)entityData).f_2052837;
+        }
+
+        if (!bl && this.getEquipment(EquipmentSlot.OFF_HAND).isEmpty() && this.random.nextFloat() < 0.03F) {
             this.setEquipment(EquipmentSlot.OFF_HAND, new ItemStack(Items.NAUTILUS_SHELL));
             this.handDropChances[EquipmentSlot.OFF_HAND.getId()] = 2.0F;
         }

@@ -18,7 +18,7 @@ public enum RecipeBookGroup {
     FURNACE_SEARCH(new ItemStack(Items.COMPASS)),
     FURNACE_FOOD(new ItemStack(Items.PORKCHOP)),
     FURNACE_BLOCKS(new ItemStack(Blocks.STONE)),
-    FURNACE_MISC(new ItemStack(Items.APPLE));
+    FURNACE_MISC(new ItemStack(Items.LAVA_BUCKET), new ItemStack(Items.EMERALD));
 
     private final List<ItemStack> icons;
 

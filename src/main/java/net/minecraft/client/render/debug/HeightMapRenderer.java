@@ -11,6 +11,7 @@ import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.HeightMap;
 
 @Environment(EnvType.CLIENT)
 public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -43,7 +44,7 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_COLOR);
 
         for (BlockPos blockPos2 : iterable) {
-            int i = worldAccess.getHeight(blockPos2.getX(), blockPos2.getZ());
+            int i = worldAccess.getHeight(HeightMap.Type.WORLD_SURFACE_WORLDGEN, blockPos2.getX(), blockPos2.getZ());
             if (worldAccess.getBlockState(blockPos2.add(0, i, 0).down()).isAir()) {
                 WorldRenderer.addVerticesForShape(
                     bufferBuilder,

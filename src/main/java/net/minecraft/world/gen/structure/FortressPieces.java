@@ -516,7 +516,7 @@ public class FortressPieces {
             this.setBlockState(worldAccess, Blocks.LAVA.defaultState(), 6, 5, 6, structureBox);
             BlockPos blockPos = new BlockPos(this.transformX(6, 6), this.transformY(5), this.transformZ(6, 6));
             if (structureBox.contains(blockPos)) {
-                worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, 0);
+                worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.LAVA, 0);
             }
 
             return true;

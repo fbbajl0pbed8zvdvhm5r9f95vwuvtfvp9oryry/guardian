@@ -1,39 +1,47 @@
 package net.minecraft.util.datafix.fixes;
 
+import java.util.Objects;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFix;
+import net.minecraft.unmapped.C_1743393;
 
-public class HorseSplitFix extends DataFix {
-    public HorseSplitFix(int i) {
-        super(i);
+public class HorseSplitFix extends C_1743393 {
+    public HorseSplitFix(int i, boolean bl) {
+        super(i, bl);
     }
 
     @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
-        if ("EntityHorse".equals(nbtCompound.getString("id"))) {
+    protected String m_3451345() {
+        return "EntityHorseSplitFix";
+    }
+
+    @Override
+    protected String m_1505701(String string, NbtCompound nbtCompound) {
+        if (Objects.equals("EntityHorse", string)) {
             int i = nbtCompound.getInt("Type");
+            String string2;
             switch (i) {
                 case 0:
                 default:
-                    nbtCompound.putString("id", "Horse");
+                    string2 = "Horse";
                     break;
                 case 1:
-                    nbtCompound.putString("id", "Donkey");
+                    string2 = "Donkey";
                     break;
                 case 2:
-                    nbtCompound.putString("id", "Mule");
+                    string2 = "Mule";
                     break;
                 case 3:
-                    nbtCompound.putString("id", "ZombieHorse");
+                    string2 = "ZombieHorse";
                     break;
                 case 4:
-                    nbtCompound.putString("id", "SkeletonHorse");
+                    string2 = "SkeletonHorse";
             }
 
             nbtCompound.remove("Type");
+            return string2;
+        } else {
+            return string;
         }
-
-        return nbtCompound;
     }
 }
 

@@ -10,7 +10,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import org.apache.commons.lang3.ArrayUtils;
 
-public class NbtLongArray extends NbtElement implements NbtCollection<NbtLong> {
+public class NbtLongArray extends NbtCollection<NbtLong> {
     private long[] value;
 
     NbtLongArray() {
@@ -40,7 +40,7 @@ public class NbtLongArray extends NbtElement implements NbtCollection<NbtLong> {
     }
 
     @Override
-    void write(DataOutput dataOutput) throws IOException {
+    public void write(DataOutput dataOutput) throws IOException {
         dataOutput.writeInt(this.value.length);
 
         for (long l : this.value) {
@@ -49,7 +49,7 @@ public class NbtLongArray extends NbtElement implements NbtCollection<NbtLong> {
     }
 
     @Override
-    void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+    public void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
         nbtReadLimiter.read(192L);
         int j = dataInput.readInt();
         nbtReadLimiter.read(64 * j);
@@ -128,17 +128,17 @@ public class NbtLongArray extends NbtElement implements NbtCollection<NbtLong> {
         return this.value.length;
     }
 
-    public NbtLong get(int i) {
+    public NbtLong getUnchecked(int i) {
         return new NbtLong(this.value[i]);
     }
 
     @Override
-    public void set(int i, NbtElement nbtElement) {
+    public void setUnchecked(int i, NbtElement nbtElement) {
         this.value[i] = ((NbtNumber)nbtElement).getLong();
     }
 
     @Override
-    public void remove(int i) {
+    public void removeUnchecked(int i) {
         this.value = ArrayUtils.remove(this.value, i);
     }
 }

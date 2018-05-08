@@ -40,8 +40,8 @@ import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.SpectralArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.fluid.FlowingFluid;
 import net.minecraft.fluid.Fluid;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.BlockPlaceContext;
@@ -58,8 +58,10 @@ import net.minecraft.potion.Potion;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.DebugPrintStreamLogger;
 import net.minecraft.util.PrintStreamLogger;
+import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.IPosition;
@@ -271,7 +273,7 @@ public class Bootstrap {
                 Block block = blockState.getBlock();
                 if (block instanceof Bucketable) {
                     Fluid fluid = ((Bucketable)block).takeLiquid(worldAccess, blockPos, blockState);
-                    if (fluid == Fluids.LAVA) {
+                    if (!(fluid instanceof FlowingFluid)) {
                         return super.dispenseItem(iBlockSource, itemStack);
                     }
 
@@ -420,6 +422,7 @@ public class Bootstrap {
             initialized = true;
             wrapPrintStreams();
             SoundEvent.init();
+            Fluid.init();
             Block.init();
             FireBlock.init();
             StatusEffect.init();
@@ -437,6 +440,7 @@ public class Bootstrap {
             registerDispenseBehaviors();
             ArgumentSerializers.init();
             Motive.init();
+            DataFixes.m_8902677();
         }
     }
 
@@ -471,12 +475,11 @@ public class Bootstrap {
             double e = iBlockSource.getY() + direction.getOffsetY() * 1.125F;
             double f = iBlockSource.getZ() + direction.getOffsetZ() * 1.125F;
             BlockPos blockPos = iBlockSource.getPos().offset(direction);
-            BlockState blockState = world.getBlockState(blockPos);
             double g;
-            if (blockState.getFluidState().getFluid() == Fluids.EMPTY) {
+            if (world.getFluidState(blockPos).is(FluidTags.WATER)) {
                 g = 1.0;
             } else {
-                if (!blockState.isAir() || world.getFluidState(blockPos.down()).getFluid() != Fluids.EMPTY) {
+                if (!world.getBlockState(blockPos).isAir() || !world.getFluidState(blockPos.down()).is(FluidTags.WATER)) {
                     return this.fallback.dispense(iBlockSource, itemStack);
                 }
 

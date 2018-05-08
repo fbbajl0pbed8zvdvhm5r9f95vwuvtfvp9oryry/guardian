@@ -2,8 +2,8 @@ package net.minecraft.entity.ai.pathing;
 
 import javax.annotation.Nullable;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -47,22 +47,22 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     @Override
     public PathBlockingType getBlockingType(BlockView blockView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2) {
         BlockPos blockPos = new BlockPos(i, j, k);
-        FluidState fluidState = blockView.getBlockState(blockPos).getFluidState();
-        if (fluidState.getFluid() == Fluids.LAVA && blockView.getBlockState(blockPos.down()).getFluidState().getFluid() == Fluids.EMPTY) {
+        FluidState fluidState = blockView.getFluidState(blockPos);
+        if (fluidState.isEmpty() && blockView.getFluidState(blockPos.down()).is(FluidTags.WATER)) {
             return PathBlockingType.f_7271151;
         } else {
-            return fluidState.getFluid() != Fluids.EMPTY ? PathBlockingType.BLOCKED : PathBlockingType.WATER;
+            return !fluidState.is(FluidTags.WATER) ? PathBlockingType.BLOCKED : PathBlockingType.WATER;
         }
     }
 
     @Override
     public PathBlockingType getBlockingType(BlockView blockView, int i, int j, int k) {
         BlockPos blockPos = new BlockPos(i, j, k);
-        FluidState fluidState = blockView.getBlockState(blockPos).getFluidState();
-        if (fluidState.getFluid() == Fluids.LAVA && blockView.getBlockState(blockPos.down()).getFluidState().getFluid() == Fluids.EMPTY) {
+        FluidState fluidState = blockView.getFluidState(blockPos);
+        if (fluidState.isEmpty() && blockView.getFluidState(blockPos.down()).is(FluidTags.WATER)) {
             return PathBlockingType.f_7271151;
         } else {
-            return fluidState.getFluid() != Fluids.EMPTY ? PathBlockingType.BLOCKED : PathBlockingType.WATER;
+            return !fluidState.is(FluidTags.WATER) ? PathBlockingType.BLOCKED : PathBlockingType.WATER;
         }
     }
 
@@ -82,7 +82,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
             pathNode = super.getNode(i, j, k);
             pathNode.type = pathBlockingType;
             pathNode.f_7376914 = Math.max(pathNode.f_7376914, f);
-            if (this.world.getBlockState(new BlockPos(i, j, k)).getFluidState().getFluid() == Fluids.LAVA) {
+            if (this.world.getFluidState(new BlockPos(i, j, k)).isEmpty()) {
                 pathNode.f_7376914 += 8.0F;
             }
         }
@@ -96,12 +96,12 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         for (int l = i; l < i + this.entityWidth; l++) {
             for (int m = j; m < j + this.entityHeight; m++) {
                 for (int n = k; n < k + this.entityDepth; n++) {
-                    FluidState fluidState = this.world.getBlockState(mutable.set(l, m, n)).getFluidState();
-                    if (fluidState.getFluid() == Fluids.LAVA && this.world.getBlockState(mutable.down()).getFluidState().getFluid() == Fluids.EMPTY) {
+                    FluidState fluidState = this.world.getFluidState(mutable.set(l, m, n));
+                    if (fluidState.isEmpty() && this.world.getFluidState(mutable.down()).is(FluidTags.WATER)) {
                         return PathBlockingType.f_7271151;
                     }
 
-                    if (fluidState.getFluid() != Fluids.EMPTY) {
+                    if (!fluidState.is(FluidTags.WATER)) {
                         return PathBlockingType.BLOCKED;
                     }
                 }

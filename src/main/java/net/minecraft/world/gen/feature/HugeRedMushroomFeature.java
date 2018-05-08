@@ -4,8 +4,8 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.MushroomBlock;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
@@ -45,7 +45,7 @@ public class HugeRedMushroomFeature extends Feature<FeatureConfiguration> {
                 for (int m = -l; m <= l; m++) {
                     for (int n = -l; n <= l; n++) {
                         BlockState blockState = worldAccess.getBlockState(mutable.set(blockPos).move(m, k, n));
-                        if (!blockState.isAir() && blockState.getMaterial() != Material.LEAVES) {
+                        if (!blockState.isAir() && !blockState.is(BlockTags.LEAVES)) {
                             return false;
                         }
                     }

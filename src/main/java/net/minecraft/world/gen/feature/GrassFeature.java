@@ -1,8 +1,8 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -17,7 +17,7 @@ public class GrassFeature extends Feature<GrassConfiguration> {
         GrassConfiguration grassConfiguration
     ) {
         for (BlockState blockState = worldAccess.getBlockState(blockPos);
-            (blockState.isAir() || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 0;
+            (blockState.isAir() || blockState.is(BlockTags.LEAVES)) && blockPos.getY() > 0;
             blockState = worldAccess.getBlockState(blockPos)
         ) {
             blockPos = blockPos.down();

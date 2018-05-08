@@ -148,12 +148,28 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
         this.proxy.addButton(realmsGuiEventListener);
     }
 
+    public void removeWidget(RealmsGuiEventListener realmsGuiEventListener) {
+        this.proxy.m_8281497(realmsGuiEventListener);
+    }
+
     public void buttonsAdd(RealmsButton realmsButton) {
         this.proxy.removeButton(realmsButton);
     }
 
     public List<RealmsButton> buttons() {
         return this.proxy.getButtons();
+    }
+
+    protected void buttonsClear() {
+        this.proxy.m_0783975();
+    }
+
+    protected void focusOn(RealmsGuiEventListener realmsGuiEventListener) {
+        this.proxy.m_3631247(realmsGuiEventListener.getProxy());
+    }
+
+    public void focusNext() {
+        this.proxy.m_1192498();
     }
 
     public RealmsEditBox newEditBox(int i, int j, int k, int l, int m) {
@@ -176,6 +192,10 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
     }
 
     public void removed() {
+    }
+
+    protected void removeButton(RealmsButton realmsButton) {
+        this.proxy.m_5933675(realmsButton);
     }
 }
 

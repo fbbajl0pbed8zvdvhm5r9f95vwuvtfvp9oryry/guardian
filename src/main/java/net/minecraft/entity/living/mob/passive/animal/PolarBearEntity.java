@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -94,6 +95,11 @@ public class PolarBearEntity extends AnimalEntity {
         return biome != Biomes.FROZEN_OCEAN && biome != Biomes.DEEP_FROZEN_OCEAN
             ? super.m_3712793(worldAccess)
             : worldAccess.getLight(blockPos, 0) > 8 && worldAccess.getBlockState(blockPos.down()).getBlock() == Blocks.ICE;
+    }
+
+    @Override
+    public boolean m_8845888(BlockState blockState) {
+        return blockState.getBlock() == Blocks.ICE || super.m_8845888(blockState);
     }
 
     @Override

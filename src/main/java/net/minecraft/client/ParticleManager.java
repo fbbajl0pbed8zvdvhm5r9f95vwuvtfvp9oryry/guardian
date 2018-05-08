@@ -116,6 +116,7 @@ public class ParticleManager {
         this.register(ParticleTypes.CURRENT_DOWN, new WaterCurrentDownParticle.Factory());
         this.register(ParticleTypes.DAMAGE_INDICATOR, new CriticalHitParticle.DamageFactory());
         this.register(ParticleTypes.DRAGON_BREATH, new DragonBreathParticle.Factory());
+        this.register(ParticleTypes.DOLPHIN, new DepthSuspendParticle.DolphinFactory());
         this.register(ParticleTypes.DRIPPING_LAVA, new LiquidDripParticle.LavaFactory());
         this.register(ParticleTypes.DRIPPING_WATER, new LiquidDripParticle.WaterFactory());
         this.register(ParticleTypes.DUST, new RedstoneParticle.Factory());

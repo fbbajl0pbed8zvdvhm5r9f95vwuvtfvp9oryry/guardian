@@ -8,7 +8,8 @@ import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.property.BooleanProperty;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
@@ -91,7 +92,7 @@ public class TreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
                                 BlockPos blockPos2 = new BlockPos(s, p, u);
                                 BlockState blockState = worldAccess.getBlockState(blockPos2);
                                 Material material = blockState.getMaterial();
-                                if (blockState.isAir() || material == Material.LEAVES || material == Material.REPLACEABLE_PLANT) {
+                                if (blockState.isAir() || blockState.is(BlockTags.LEAVES) || material == Material.REPLACEABLE_PLANT) {
                                     this.setBlockState(worldAccess, blockPos2, this.leaves);
                                 }
                             }
@@ -102,7 +103,7 @@ public class TreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
                 for (int w = 0; w < i; w++) {
                     BlockState blockState2 = worldAccess.getBlockState(blockPos.up(w));
                     Material material2 = blockState2.getMaterial();
-                    if (blockState2.isAir() || material2 == Material.LEAVES || material2 == Material.REPLACEABLE_PLANT) {
+                    if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES) || material2 == Material.REPLACEABLE_PLANT) {
                         this.setBlockState(worldAccess, blockPos.up(w), this.log);
                         if (this.placeVines && w > 0) {
                             if (random.nextInt(3) > 0 && worldAccess.isAir(blockPos.add(-1, w, 0))) {
@@ -133,7 +134,7 @@ public class TreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
                         for (int ab = blockPos.getX() - z; ab <= blockPos.getX() + z; ab++) {
                             for (int bb = blockPos.getZ() - z; bb <= blockPos.getZ() + z; bb++) {
                                 mutable2.set(ab, x, bb);
-                                if (worldAccess.getBlockState(mutable2).getMaterial() == Material.LEAVES) {
+                                if (worldAccess.getBlockState(mutable2).is(BlockTags.LEAVES)) {
                                     BlockPos blockPos3 = mutable2.west();
                                     BlockPos blockPos4 = mutable2.east();
                                     BlockPos blockPos5 = mutable2.north();

@@ -4,8 +4,6 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
@@ -15,6 +13,8 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -86,13 +86,13 @@ public class BubbleColumnBlock extends Block {
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
-        return Fluids.EMPTY.createState(8, false, true);
+        return Fluids.WATER.asSource(false);
     }
 
     public static boolean growColumn(WorldAccess worldAccess, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
         BlockState blockState = worldAccess.getBlockState(blockPos2);
-        if (blockState.getBlock() == Blocks.WATER && m_9045334(worldAccess, blockPos2)) {
+        if (blockState.getBlock() == Blocks.WATER && worldAccess.getFluidState(blockPos2).getLevel() > 7) {
             worldAccess.setBlockState(blockPos2, Blocks.BUBBLE_COLUMN.defaultState().set(DRAG, getDrag(worldAccess, blockPos)), 2);
             return true;
         } else {
@@ -165,7 +165,7 @@ public class BubbleColumnBlock extends Block {
             worldAccess.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(worldAccess));
         }
 
-        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
@@ -173,28 +173,7 @@ public class BubbleColumnBlock extends Block {
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
         Block block = worldView.getBlockState(blockPos2).getBlock();
-        return (block == Blocks.BUBBLE_COLUMN || block == Blocks.MAGMA || block == Blocks.SOUL_SAND) && m_9045334(worldView, blockPos);
-    }
-
-    private static boolean m_9045334(BlockView blockView, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.north();
-        BlockPos blockPos3 = blockPos.south();
-        BlockPos blockPos4 = blockPos.west();
-        BlockPos blockPos5 = blockPos.east();
-        BlockPos[] blockPoss = new BlockPos[]{blockPos2, blockPos3, blockPos4, blockPos5};
-        boolean bl = false;
-
-        for (BlockPos blockPos6 : blockPoss) {
-            if (blockView.getBlockState(blockPos6).isAir()) {
-                return false;
-            }
-
-            if (blockView.getBlockState(blockPos6).getBlock() == Blocks.WATER) {
-                bl = true;
-            }
-        }
-
-        return bl;
+        return block == Blocks.BUBBLE_COLUMN || block == Blocks.MAGMA || block == Blocks.SOUL_SAND;
     }
 
     @Override
@@ -228,8 +207,8 @@ public class BubbleColumnBlock extends Block {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, DRAG);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(DRAG);
     }
 }
 

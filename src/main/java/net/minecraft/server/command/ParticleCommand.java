@@ -152,7 +152,7 @@ public class ParticleCommand {
         int j = 0;
 
         for (ServerPlayerEntity serverPlayerEntity : collection) {
-            if (serverPlayerEntity.getServerWorld()
+            if (commandSourceStack.getWorld()
                 .addParticle(serverPlayerEntity, particleOptions, bl, vec3d.x, vec3d.y, vec3d.z, i, vec3d2.x, vec3d2.y, vec3d2.z, f)) {
                 j++;
             }

@@ -1,6 +1,7 @@
 package net.minecraft.tag;
 
 import net.minecraft.block.Block;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.item.Item;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.resource.manager.ResourceManager;
@@ -9,6 +10,7 @@ import net.minecraft.resource.manager.ResourceReloadListener;
 public class TagManager implements ResourceReloadListener {
     private final SerializableTagCollection<Block> blockTags = new SerializableTagCollection<>(Block.REGISTRY, "tags/blocks", "block");
     private final SerializableTagCollection<Item> itemTags = new SerializableTagCollection<>(Item.REGISTRY, "tags/items", "item");
+    private final SerializableTagCollection<Fluid> fluidTags = new SerializableTagCollection<>(Fluid.REGISTRY, "tags/fluids", "fluid");
 
     public SerializableTagCollection<Block> getBlockTags() {
         return this.blockTags;
@@ -18,9 +20,14 @@ public class TagManager implements ResourceReloadListener {
         return this.itemTags;
     }
 
+    public SerializableTagCollection<Fluid> getFluidTags() {
+        return this.fluidTags;
+    }
+
     public void clear() {
         this.blockTags.clear();
         this.itemTags.clear();
+        this.fluidTags.clear();
     }
 
     @Override
@@ -28,19 +35,23 @@ public class TagManager implements ResourceReloadListener {
         this.clear();
         this.blockTags.load(resourceManager);
         this.itemTags.load(resourceManager);
+        this.fluidTags.load(resourceManager);
         BlockTags.reset(this.blockTags);
         ItemTags.reset(this.itemTags);
+        FluidTags.reset(this.fluidTags);
     }
 
     public void serialize(PacketByteBuf packetByteBuf) {
         this.blockTags.serialize(packetByteBuf);
         this.itemTags.serialize(packetByteBuf);
+        this.fluidTags.serialize(packetByteBuf);
     }
 
     public static TagManager deserialize(PacketByteBuf packetByteBuf) {
         TagManager tagManager = new TagManager();
         tagManager.getBlockTags().deserialize(packetByteBuf);
         tagManager.getItemTags().deserialize(packetByteBuf);
+        tagManager.getFluidTags().deserialize(packetByteBuf);
         return tagManager;
     }
 }

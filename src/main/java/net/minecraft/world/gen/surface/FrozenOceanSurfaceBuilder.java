@@ -13,11 +13,9 @@ import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuilderConfiguration> {
     protected static final BlockState PACKED_ICE = Blocks.PACKED_ICE.defaultState();
     protected static final BlockState SNOW = Blocks.SNOW.defaultState();
-    private static final BlockState f_4678325 = Blocks.STONE.defaultState();
     private static final BlockState AIR = Blocks.AIR.defaultState();
     private static final BlockState GRAVEL = Blocks.GRAVEL.defaultState();
     private static final BlockState ICE = Blocks.ICE.defaultState();
-    private static final BlockState f_8643020 = Blocks.WATER.defaultState();
     private PerlinSimplexNoise icebergNoise;
     private PerlinSimplexNoise icebergRoofNoise;
     private long seed;
@@ -30,6 +28,8 @@ public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuil
         int j,
         int k,
         double d,
+        BlockState blockState,
+        BlockState blockState2,
         int l,
         long m,
         BaseSurfaceBuilderConfiguration baseSurfaceBuilderConfiguration
@@ -62,8 +62,8 @@ public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuil
 
         int q = i & 15;
         int r = j & 15;
-        BlockState blockState = biome.getSurfaceBuilderConfig().getUnderMaterial();
-        BlockState blockState2 = biome.getSurfaceBuilderConfig().getTopMaterial();
+        BlockState blockState3 = biome.getSurfaceBuilderConfig().getUnderMaterial();
+        BlockState blockState4 = biome.getSurfaceBuilderConfig().getTopMaterial();
         int s = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         int t = -1;
         int u = 0;
@@ -78,46 +78,46 @@ public class FrozenOceanSurfaceBuilder implements SurfaceBuilder<BaseSurfaceBuil
                 chunkAccess.setBlockState(mutable, PACKED_ICE);
             }
 
-            BlockState blockState3 = chunkAccess.getBlockState(mutable);
-            if (blockState3.isAir()) {
+            BlockState blockState5 = chunkAccess.getBlockState(mutable);
+            if (blockState5.isAir()) {
                 t = -1;
-            } else if (blockState3.getBlock() == Blocks.STONE) {
+            } else if (blockState5.getBlock() == blockState.getBlock()) {
                 if (t == -1) {
                     if (s <= 0) {
-                        blockState2 = AIR;
-                        blockState = f_4678325;
+                        blockState4 = AIR;
+                        blockState3 = blockState;
                     } else if (x >= l - 4 && x <= l + 1) {
-                        blockState2 = biome.getSurfaceBuilderConfig().getTopMaterial();
-                        blockState = biome.getSurfaceBuilderConfig().getUnderMaterial();
+                        blockState4 = biome.getSurfaceBuilderConfig().getTopMaterial();
+                        blockState3 = biome.getSurfaceBuilderConfig().getUnderMaterial();
                     }
 
-                    if (x < l && (blockState2 == null || blockState2.isAir())) {
+                    if (x < l && (blockState4 == null || blockState4.isAir())) {
                         if (biome.getTemperature(mutable.set(i, x, j)) < 0.15F) {
-                            blockState2 = ICE;
+                            blockState4 = ICE;
                         } else {
-                            blockState2 = f_8643020;
+                            blockState4 = blockState2;
                         }
                     }
 
                     t = s;
                     if (x >= l - 1) {
-                        chunkAccess.setBlockState(mutable, blockState2);
+                        chunkAccess.setBlockState(mutable, blockState4);
                     } else if (x < l - 7 - s) {
-                        blockState2 = AIR;
-                        blockState = f_4678325;
+                        blockState4 = AIR;
+                        blockState3 = blockState;
                         chunkAccess.setBlockState(mutable, GRAVEL);
                     } else {
-                        chunkAccess.setBlockState(mutable, blockState);
+                        chunkAccess.setBlockState(mutable, blockState3);
                     }
                 } else if (t > 0) {
                     t--;
-                    chunkAccess.setBlockState(mutable, blockState);
-                    if (t == 0 && blockState.getBlock() == Blocks.SAND && s > 1) {
+                    chunkAccess.setBlockState(mutable, blockState3);
+                    if (t == 0 && blockState3.getBlock() == Blocks.SAND && s > 1) {
                         t = random.nextInt(4) + Math.max(0, x - 63);
-                        blockState = blockState.getBlock() == Blocks.RED_SAND ? Blocks.RED_SANDSTONE.defaultState() : Blocks.SANDSTONE.defaultState();
+                        blockState3 = blockState3.getBlock() == Blocks.RED_SAND ? Blocks.RED_SANDSTONE.defaultState() : Blocks.SANDSTONE.defaultState();
                     }
                 }
-            } else if (blockState3.getBlock() == Blocks.PACKED_ICE && u <= v && x > w) {
+            } else if (blockState5.getBlock() == Blocks.PACKED_ICE && u <= v && x > w) {
                 chunkAccess.setBlockState(mutable, SNOW);
                 u++;
             }

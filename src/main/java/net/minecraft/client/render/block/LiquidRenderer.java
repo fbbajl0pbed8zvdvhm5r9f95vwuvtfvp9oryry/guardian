@@ -15,8 +15,8 @@ import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.world.color.BiomeColors;
 import net.minecraft.fluid.Fluid;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -47,8 +47,8 @@ public class LiquidRenderer {
     public static boolean isNeighborSameLiquid(BlockView blockView, BlockPos blockPos, Direction direction, FluidState fluidState) {
         BlockPos blockPos2 = blockPos.offset(direction);
         BlockState blockState = blockView.getBlockState(blockPos2);
-        FluidState fluidState2 = blockState.getFluidState();
-        if (fluidState2.getFluid() == fluidState.getFluid()) {
+        FluidState fluidState2 = blockView.getFluidState(blockPos2);
+        if (fluidState2.getFluid().is(fluidState.getFluid())) {
             return false;
         } else if (blockState.hasAmbientOcclusion()) {
             VoxelShape voxelShape = LiquidBlock.FULL_LIQUID_SHAPE;
@@ -60,7 +60,7 @@ public class LiquidRenderer {
     }
 
     public boolean render(BlockLightView blockLightView, BlockPos blockPos, BufferBuilder bufferBuilder, FluidState fluidState) {
-        boolean bl = fluidState.getFluid() == Fluids.WATER;
+        boolean bl = fluidState.is(FluidTags.LAVA);
         TextureAtlasSprite[] textureAtlasSprites = bl ? this.lavaSprites : this.waterSprites;
         int i = bl ? 16777215 : BiomeColors.getWaterColor(blockLightView, blockPos);
         float f = (i >> 16 & 0xFF) / 255.0F;
@@ -97,7 +97,7 @@ public class LiquidRenderer {
             o -= 0.001F;
             p -= 0.001F;
             q -= 0.001F;
-            Vec3d vec3d = fluidState.getFluid().getFlow(blockLightView, blockPos, fluidState);
+            Vec3d vec3d = fluidState.getFlow(blockLightView, blockPos);
             float t;
             float v;
             float x;
@@ -278,21 +278,20 @@ public class LiquidRenderer {
 
         for (int j = 0; j < 4; j++) {
             BlockPos blockPos2 = blockPos.add(-(j & 1), 0, -(j >> 1 & 1));
-            if (worldView.getFluidState(blockPos2.up()).getFluid() == fluid) {
+            if (worldView.getFluidState(blockPos2.up()).getFluid().is(fluid)) {
                 return 1.0F;
             }
 
-            BlockState blockState = worldView.getBlockState(blockPos2);
-            FluidState fluidState = blockState.getFluidState();
-            if (fluidState.getFluid() == fluid) {
-                if (!fluidState.isSource() && !(fluidState.getHeight() >= 0.8F)) {
-                    f += fluidState.getHeight();
-                    i++;
-                } else {
+            FluidState fluidState = worldView.getFluidState(blockPos2);
+            if (fluidState.getFluid().is(fluid)) {
+                if (fluidState.getHeight() >= 0.8F) {
                     f += fluidState.getHeight() * 10.0F;
                     i += 10;
+                } else {
+                    f += fluidState.getHeight();
+                    i++;
                 }
-            } else if (!blockState.getMaterial().isSolid()) {
+            } else if (!worldView.getBlockState(blockPos2).getMaterial().isSolid()) {
                 i++;
             }
         }

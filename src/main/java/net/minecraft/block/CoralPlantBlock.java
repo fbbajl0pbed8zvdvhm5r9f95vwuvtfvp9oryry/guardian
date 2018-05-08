@@ -21,11 +21,8 @@ public class CoralPlantBlock extends Block {
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockPos blockPos = blockPlaceContext.getPos();
         BlockView blockView = blockPlaceContext.getWorld();
-        BlockState blockState = blockView.getBlockState(blockPos);
-        FluidState fluidState = blockState.getFluidState();
-        return fluidState.getFluid() == Fluids.EMPTY && fluidState.isFalling() && blockView.getBlockState(blockPos.down()).isSolid()
-            ? super.getPlacementState(blockPlaceContext)
-            : null;
+        FluidState fluidState = blockView.getFluidState(blockPos);
+        return fluidState.getFluid() == Fluids.WATER && blockView.getBlockState(blockPos.down()).isSolid() ? super.getPlacementState(blockPlaceContext) : null;
     }
 
     @Override
@@ -35,7 +32,7 @@ public class CoralPlantBlock extends Block {
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
-        return Fluids.EMPTY.createState(8, false, true);
+        return Fluids.WATER.asSource(false);
     }
 
     @Override
@@ -44,7 +41,7 @@ public class CoralPlantBlock extends Block {
     ) {
         BlockState blockState3 = super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         if (!blockState3.isAir()) {
-            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.EMPTY, Fluids.EMPTY.getTickRate(worldAccess));
+            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         }
 
         return blockState3;

@@ -58,7 +58,7 @@ public class EnchantedBookItem extends Item {
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound2.putShort("id", (short)Enchantment.getId(enchantmentEntry.enchantment));
             nbtCompound2.putShort("lvl", (short)enchantmentEntry.level);
-            nbtList.addElement(nbtCompound2);
+            nbtList.add(nbtCompound2);
         }
 
         itemStack.getOrCreateNbt().put("StoredEnchantments", nbtList);

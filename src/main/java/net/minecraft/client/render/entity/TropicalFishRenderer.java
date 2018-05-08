@@ -39,6 +39,7 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFishEntity> {
         GlStateManager.rotatef(i, 0.0F, 1.0F, 0.0F);
         if (!tropicalFishEntity.isInWater()) {
             GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.translatef(0.0F, -0.3F, -0.2F);
         }
     }
 }

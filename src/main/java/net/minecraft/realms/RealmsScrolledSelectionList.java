@@ -2,6 +2,7 @@ package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiEventListener;
 
 @Environment(EnvType.CLIENT)
 public class RealmsScrolledSelectionList extends RealmsGuiEventListener {
@@ -61,23 +62,8 @@ public class RealmsScrolledSelectionList extends RealmsGuiEventListener {
     }
 
     @Override
-    public boolean mouseScrolled(double d) {
-        return this.proxy.mouseScrolled(d);
-    }
-
-    @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        return this.proxy.mouseClicked(d, e, i);
-    }
-
-    @Override
-    public boolean mouseReleased(double d, double e, int i) {
-        return this.proxy.mouseReleased(d, e, i);
-    }
-
-    @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        return this.proxy.mouseDragged(d, e, i, f, g);
+    public GuiEventListener getProxy() {
+        return this.proxy;
     }
 }
 

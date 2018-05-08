@@ -184,7 +184,7 @@ import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
-public class Minecraft implements SnooperPopulator, ContainerEventHandler, BlockableEventLoop {
+public class Minecraft implements BlockableEventLoop, SnooperPopulator, ContainerEventHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final boolean IS_MAC = Utils.getOS() == Utils.OperatingSystem.MAC_OS_X;
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
@@ -315,9 +315,7 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
     }
 
     private DataFixerUpper m_4209196() {
-        DataFixerUpper dataFixerUpper = DataFixes.createDataFixerUpper();
-        HotbarManager.m_8503792(dataFixerUpper);
-        return dataFixerUpper;
+        return DataFixes.createDataFixerUpper();
     }
 
     public void run() {
@@ -368,7 +366,7 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
 
     private void init() {
         this.options = new GameOptions(this, this.gameDir);
-        this.hotbarManager = new HotbarManager(this, this.gameDir);
+        this.hotbarManager = new HotbarManager(this.gameDir, this.dfu);
         this.initTimerHackThread();
         LOGGER.info("LWJGL Version: {}", Version.getVersion());
         RunArgs.Display display = this.display;
@@ -1601,7 +1599,7 @@ public class Minecraft implements SnooperPopulator, ContainerEventHandler, Block
             itemStack.addToNbt("BlockEntityTag", nbtCompound);
             NbtCompound nbtCompound3 = new NbtCompound();
             NbtList nbtList = new NbtList();
-            nbtList.addElement(new NbtString("(+NBT)"));
+            nbtList.add(new NbtString("(+NBT)"));
             nbtCompound3.put("Lore", nbtList);
             itemStack.addToNbt("display", nbtCompound3);
             return itemStack;

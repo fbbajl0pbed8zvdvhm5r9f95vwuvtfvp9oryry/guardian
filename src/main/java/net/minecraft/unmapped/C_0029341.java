@@ -3,13 +3,13 @@ package net.minecraft.unmapped;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.datafix.DataFix;
+import net.minecraft.nbt.NbtEnd;
 
-public class C_0029341 extends DataFix {
+public class C_0029341 extends C_2182729 {
     private static final Map<String, Integer> f_2585231 = Maps.newHashMap();
 
-    public C_0029341(int i) {
-        super(i);
+    public C_0029341(int i, boolean bl) {
+        super(i, bl);
     }
 
     public static int m_6113505(String string) {
@@ -17,8 +17,7 @@ public class C_0029341 extends DataFix {
         return integer == null ? 0 : integer;
     }
 
-    @Override
-    public NbtCompound run(NbtCompound nbtCompound) {
+    private NbtCompound m_4289616(NbtCompound nbtCompound) {
         String string = nbtCompound.getString("id");
         if ("minecraft:falling_block".equals(string)) {
             int i;
@@ -86,6 +85,20 @@ public class C_0029341 extends DataFix {
         }
 
         return nbtCompound;
+    }
+
+    @Override
+    public C_6383824 m_2569017() {
+        C_9475358<?> c_9475358 = this.m_6724949().m_2073957(C_3580359.f_1648932);
+        C_9475358<?> c_94753582 = this.m_5723448().m_2073957(C_3580359.f_1648932);
+        return this.m_0921830(
+            "EntityBlockStateFix",
+            c_9475358,
+            c_94753582,
+            c_2062529 -> c_94753582.m_9921340(this.m_4289616((NbtCompound)c_2062529.m_0909115(new NbtEnd())))
+                .m_2074969()
+                .orElseThrow(() -> new IllegalStateException("Could not parse new entity"))
+        );
     }
 
     static {

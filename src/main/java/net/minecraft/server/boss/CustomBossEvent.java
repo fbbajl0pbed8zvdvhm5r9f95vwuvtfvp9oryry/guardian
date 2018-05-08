@@ -147,7 +147,7 @@ public class CustomBossEvent extends ServerBossEvent {
         NbtList nbtList = new NbtList();
 
         for (UUID uUID : this.players) {
-            nbtList.addElement(NbtUtils.writeUuid(uUID));
+            nbtList.add(NbtUtils.writeUuid(uUID));
         }
 
         nbtCompound.put("Players", nbtList);

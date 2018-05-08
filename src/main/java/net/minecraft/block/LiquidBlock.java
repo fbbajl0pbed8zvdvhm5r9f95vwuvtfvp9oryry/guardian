@@ -6,11 +6,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.block.state.StateDefinition;
-import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.FlowingFluid;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
@@ -18,6 +17,9 @@ import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.StateDefinition;
+import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -29,32 +31,32 @@ import net.minecraft.world.WorldView;
 public class LiquidBlock extends Block implements Bucketable {
     public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 15);
     public static final VoxelShape FULL_LIQUID_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.8888889F, 1.0);
-    protected final Fluid liquid;
+    protected final FlowingFluid liquid;
 
-    protected LiquidBlock(Fluid fluid, Block.Properties properties) {
+    protected LiquidBlock(FlowingFluid flowingFluid, Block.Properties properties) {
         super(properties);
-        this.liquid = fluid;
+        this.liquid = flowingFluid;
         this.setDefaultState(this.stateDefinition.any().set(LEVEL, 0));
     }
 
     @Override
     public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        this.liquid.randomTick(world, blockPos, this.getFluidState(blockState), random);
+        world.getFluidState(blockPos).randomTick(world, blockPos, random);
     }
 
     @Override
     public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return this.liquid != Fluids.WATER;
+        return this.liquid.is(FluidTags.LAVA);
     }
 
     @Override
     public FluidState getFluidState(BlockState blockState) {
         int i = blockState.get(LEVEL);
-        return i >= 8 ? this.liquid.createState(8, true, false) : this.liquid.createState(8 - i, false, i == 0);
-    }
-
-    public static int getLiquidState(FluidState fluidState) {
-        return fluidState.isFalling() ? 0 : 8 - fluidState.getLevel() + (fluidState.isSource() ? 8 : 0);
+        if (i >= 8) {
+            return this.liquid.asFlowing(8, true);
+        } else {
+            return i == 0 ? this.liquid.asSource(false) : this.liquid.asFlowing(8 - i, false);
+        }
     }
 
     @Override
@@ -70,13 +72,13 @@ public class LiquidBlock extends Block implements Bucketable {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldNotRender(BlockState blockState, BlockState blockState2, Direction direction) {
-        return blockState2.getFluidState().getFluid() == this.liquid ? true : super.hasAmbientOcclusion(blockState);
+        return blockState2.getFluidState().getFluid().is(this.liquid) ? true : super.hasAmbientOcclusion(blockState);
     }
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        BlockState blockState2 = blockView.getBlockState(blockPos.up());
-        return blockState2.getFluidState().getFluid() == this.liquid ? VoxelShapes.block() : FULL_LIQUID_SHAPE;
+        FluidState fluidState = blockView.getFluidState(blockPos.up());
+        return fluidState.getFluid().is(this.liquid) ? VoxelShapes.block() : FULL_LIQUID_SHAPE;
     }
 
     @Override
@@ -91,7 +93,8 @@ public class LiquidBlock extends Block implements Bucketable {
 
     @Override
     public Vec3d applyMaterialDrag(WorldView worldView, BlockPos blockPos, Entity entity, Vec3d vec3d) {
-        return vec3d.add(worldView.getFluidState(blockPos).getFluid().getFlow(worldView, blockPos, worldView.getFluidState(blockPos)));
+        FluidState fluidState = worldView.getFluidState(blockPos);
+        return vec3d.add(fluidState.getFlow(worldView, blockPos));
     }
 
     @Override
@@ -102,37 +105,37 @@ public class LiquidBlock extends Block implements Bucketable {
     @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         if (this.checkSpreadCollisions(world, blockPos, blockState)) {
-            world.getFluidTicks().scheduleTick(blockPos, this.liquid, this.getTickRate(world));
+            world.getFluidTicks().scheduleTick(blockPos, blockState.getFluidState().getFluid(), this.getTickRate(world));
         }
     }
 
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         if (this.checkSpreadCollisions(world, blockPos, blockState)) {
-            world.getFluidTicks().scheduleTick(blockPos, this.liquid, this.getTickRate(world));
+            world.getFluidTicks().scheduleTick(blockPos, blockState.getFluidState().getFluid(), this.getTickRate(world));
         }
     }
 
     public boolean checkSpreadCollisions(World world, BlockPos blockPos, BlockState blockState) {
-        if (this.liquid == Fluids.WATER) {
+        if (this.liquid.is(FluidTags.LAVA)) {
             boolean bl = false;
 
             for (Direction direction : Direction.values()) {
-                if (direction != Direction.DOWN && world.getFluidState(blockPos.offset(direction)).getFluid() == Fluids.EMPTY) {
+                if (direction != Direction.DOWN && world.getFluidState(blockPos.offset(direction)).is(FluidTags.WATER)) {
                     bl = true;
                     break;
                 }
             }
 
             if (bl) {
-                FluidState fluidState = this.getFluidState(blockState);
-                if (fluidState.isFalling()) {
+                FluidState fluidState = world.getFluidState(blockPos);
+                if (fluidState.isSource()) {
                     world.setBlockState(blockPos, Blocks.OBSIDIAN.defaultState());
                     this.fizz(world, blockPos);
                     return false;
                 }
 
-                if (fluidState.getLevel() >= 4) {
+                if (fluidState.getHeight() >= 0.44444445F) {
                     world.setBlockState(blockPos, Blocks.COBBLESTONE.defaultState());
                     this.fizz(world, blockPos);
                     return false;
@@ -162,8 +165,8 @@ public class LiquidBlock extends Block implements Bucketable {
     }
 
     @Override
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, LEVEL);
+    protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LEVEL);
     }
 
     @Override
@@ -177,7 +180,7 @@ public class LiquidBlock extends Block implements Bucketable {
             worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
             return this.liquid;
         } else {
-            return Fluids.LAVA;
+            return Fluids.EMPTY;
         }
     }
 }

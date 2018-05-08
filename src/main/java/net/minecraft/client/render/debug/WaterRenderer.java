@@ -2,13 +2,13 @@ package net.minecraft.client.render.debug;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.state.FluidState;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.WorldView;
@@ -46,7 +46,7 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
             FluidState fluidState = worldView.getFluidState(blockPos2);
-            if (fluidState.getFluid() == Fluids.EMPTY) {
+            if (fluidState.is(FluidTags.WATER)) {
                 double d = blockPos2.getY() + fluidState.getHeight();
                 WorldRenderer.renderShape(
                     new Box(blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, d, blockPos2.getZ() + 0.99F)
@@ -60,20 +60,10 @@ public class WaterRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         for (BlockPos blockPos3 : BlockPos.iterateRegion(blockPos.add(-10, -10, -10), blockPos.add(10, 10, 10))) {
-            BlockState blockState = worldView.getBlockState(blockPos3);
-            FluidState fluidState2 = blockState.getFluidState();
-            if (fluidState2.getFluid() == Fluids.EMPTY) {
-                String string;
-                if (fluidState2.isFalling()) {
-                    string = "s";
-                } else if (fluidState2.isSource()) {
-                    string = "f";
-                } else {
-                    string = "l";
-                }
-
+            FluidState fluidState2 = worldView.getFluidState(blockPos3);
+            if (fluidState2.is(FluidTags.WATER)) {
                 DebugRenderer.renderText(
-                    string + " " + fluidState2.getHeight(),
+                    Fluid.REGISTRY.getKey(fluidState2.getFluid()).toString(),
                     blockPos3.getX() + 0.5,
                     blockPos3.getY() + fluidState2.getHeight(),
                     blockPos3.getZ() + 0.5,
