@@ -2,7 +2,7 @@ package net.minecraft.util.datafix.optics;
 
 class IdAdapter<S, T> implements Adapter<S, T, S, T> {
     @Override
-    public S from(S object) {
+    public S m_6061955(S object) {
         return object;
     }
 

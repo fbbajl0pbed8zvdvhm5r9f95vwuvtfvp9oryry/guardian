@@ -42,13 +42,13 @@ public final class C_7470289 implements C_4932706 {
         return C_5898693.familyOptic(i -> {
             C_5812354<A, B> c_5812354 = this.f_9451195.m_8351830(c_4820199, c_9475358, c_94753582).apply(i);
             HashSet hashSet = new HashSet<>(c_5812354.m_2788362());
-            hashSet.add(TraversalP.Mu.TYPE_TOKEN);
+            hashSet.add(TraversalP.Mu.f_4082553);
             return new C_5812354<>(hashSet, this.m_3913860(c_5812354.m_8946935()));
         });
     }
 
     private <S, T, A, B> Optic<?, ?, ?, A, B> m_3913860(Optic<?, S, T, A, B> optic) {
-        return new ListTraversal().composeUnchecked(optic);
+        return new ListTraversal().m_1898193(optic);
     }
 
     @Override

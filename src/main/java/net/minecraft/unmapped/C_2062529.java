@@ -30,7 +30,7 @@ public final class C_2062529<A> {
         return Forget.unbox(
                 c_4742812.m_2921832(this.f_8939958, false)
                     .m_6870341()
-                    .m_2245045(new TypeToken<Forget.Instance.Mu<FT>>() {}, new Forget.Instance(), Optics.forget(Function.identity()))
+                    .m_2245045(new TypeToken<Forget.Instance.Mu<FT>>() {}, new Forget.Instance(), Optics.m_0831297(Function.identity()))
             )
             .run(this.f_2584072);
     }
@@ -39,14 +39,14 @@ public final class C_2062529<A> {
         C_5119210<A, ?, FT, FT> c_5119210 = c_4742812.m_2921832(this.f_8939958, false).m_6870341();
         return new C_2062529<>(
             c_5119210.m_2183758(),
-            Forget.unbox(c_5119210.m_2245045(new TypeToken<Forget.Instance.Mu<FT>>() {}, new Forget.Instance(), Optics.forget(Function.identity())))
+            Forget.unbox(c_5119210.m_2245045(new TypeToken<Forget.Instance.Mu<FT>>() {}, new Forget.Instance(), Optics.m_0831297(Function.identity())))
                 .run(this.f_2584072)
         );
     }
 
     public <FT> Optional<FT> m_3064709(C_4742812<FT> c_4742812) {
         C_5119210<A, ?, FT, FT> c_5119210 = c_4742812.m_2921832(this.f_8939958, false).m_6870341();
-        return ForgetOpt.unbox(c_5119210.m_2245045(new TypeToken<ForgetOpt.Instance.Mu<FT>>() {}, new ForgetOpt.Instance(), Optics.forgetOpt(Optional::of)))
+        return ForgetOpt.unbox(c_5119210.m_2245045(new TypeToken<ForgetOpt.Instance.Mu<FT>>() {}, new ForgetOpt.Instance(), Optics.m_9935521(Optional::of)))
             .run(this.f_2584072);
     }
 
@@ -57,7 +57,7 @@ public final class C_2062529<A> {
 
     public <FT> Optional<C_2062529<FT>> m_9067389(C_4742812<FT> c_4742812) {
         C_5119210<A, ?, FT, FT> c_5119210 = c_4742812.m_2921832(this.f_8939958, false).m_6870341();
-        return ForgetOpt.unbox(c_5119210.m_2245045(new TypeToken<ForgetOpt.Instance.Mu<FT>>() {}, new ForgetOpt.Instance(), Optics.forgetOpt(Optional::of)))
+        return ForgetOpt.unbox(c_5119210.m_2245045(new TypeToken<ForgetOpt.Instance.Mu<FT>>() {}, new ForgetOpt.Instance(), Optics.m_9935521(Optional::of)))
             .run(this.f_2584072)
             .map(object -> new C_2062529<>(c_5119210.m_2183758(), (FT)object));
     }
@@ -81,12 +81,14 @@ public final class C_2062529<A> {
     }
 
     private <B, FT, FR> C_2062529<B> m_2519588(C_5119210<A, B, FT, FR> c_5119210, C_2062529<FR> c_2062529) {
-        B object = (B)ReForgetC.<FR, A, B>unbox(
+        B object = (B)ReForgetC.<FR, A, B>m_4471705(
                 c_5119210.m_2245045(
-                    new TypeToken<ReForgetC.Instance.Mu<FR>>() {}, new ReForgetC.Instance(), Optics.reForgetC("set", C_6158535.m_2008699(Function.identity()))
+                    new TypeToken<ReForgetC.Instance.C_1350021<FR>>() {},
+                    new ReForgetC.Instance(),
+                    Optics.m_9691286("set", C_6158535.m_2008699(Function.identity()))
                 )
             )
-            .run(this.f_2584072, c_2062529.f_2584072);
+            .m_4371984(this.f_2584072, c_2062529.f_2584072);
         return new C_2062529<>(c_5119210.m_4240683(), object);
     }
 
@@ -108,9 +110,9 @@ public final class C_2062529<A> {
     }
 
     private <B, FT, FR> C_2062529<B> m_4588652(C_5119210<A, B, FT, FR> c_5119210, Function<FT, FR> function) {
-        Traversal<A, B, FT, FR> traversal = Optics.toTraversal(c_5119210.m_3990808(TraversalP.Mu.TYPE_TOKEN).orElseThrow(IllegalArgumentException::new));
+        Traversal<A, B, FT, FR> traversal = Optics.m_2863695(c_5119210.m_3990808(TraversalP.Mu.f_4082553).orElseThrow(IllegalArgumentException::new));
         B object = C_4343832.m_1011137(
-            traversal.<Object>wander(C_4343832.C_9813972.f_1966991, objectx -> C_4343832.m_2901792(function.apply((FT)objectx))).apply(this.f_2584072)
+            traversal.<Object>m_8712408(C_4343832.C_9813972.f_1966991, objectx -> C_4343832.m_2901792(function.apply((FT)objectx))).apply(this.f_2584072)
         );
         return new C_2062529<>(c_5119210.m_4240683(), object);
     }

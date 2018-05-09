@@ -61,12 +61,8 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
-        BushBlock bushBlock = (BushBlock)Blocks.TALL_GRASS;
-        if (this == Blocks.FERN) {
-            bushBlock = (BushBlock)Blocks.LARGE_FERN;
-        }
-
-        if (bushBlock.defaultState().canSurvive(world, blockPos)) {
+        BushBlock bushBlock = (BushBlock)(this == Blocks.FERN ? Blocks.LARGE_FERN : Blocks.TALL_GRASS);
+        if (bushBlock.defaultState().canSurvive(world, blockPos) && world.isAir(blockPos.up())) {
             bushBlock.place(world, blockPos, 2);
         }
     }

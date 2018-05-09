@@ -11,17 +11,17 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsBridge extends RealmsScreen {
     private static final Logger LOGGER = LogManager.getLogger();
-    private Screen previousScreen;
+    private Screen parent;
 
-    public void switchToRealms(Screen screen) {
-        this.previousScreen = screen;
+    public void createMainMenuScreen(Screen screen) {
+        this.parent = screen;
 
         try {
             Class<?> class_ = Class.forName("com.mojang.realmsclient.RealmsMainScreen");
             Constructor<?> constructor = class_.getDeclaredConstructor(RealmsScreen.class);
             constructor.setAccessible(true);
             Object object = constructor.newInstance(this);
-            Minecraft.getInstance().openScreen(((RealmsScreen)object).getProxy());
+            Minecraft.getInstance().openScreen(((RealmsScreen)object).getWrapped());
         } catch (ClassNotFoundException classNotFoundException) {
             LOGGER.error("Realms module missing");
         } catch (Exception exception) {
@@ -29,14 +29,14 @@ public class RealmsBridge extends RealmsScreen {
         }
     }
 
-    public RealmsScreenProxy getNotificationScreen(Screen screen) {
+    public RealmsScreenProxy createNotificationScreen(Screen screen) {
         try {
-            this.previousScreen = screen;
+            this.parent = screen;
             Class<?> class_ = Class.forName("com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen");
             Constructor<?> constructor = class_.getDeclaredConstructor(RealmsScreen.class);
             constructor.setAccessible(true);
             Object object = constructor.newInstance(this);
-            return ((RealmsScreen)object).getProxy();
+            return ((RealmsScreen)object).getWrapped();
         } catch (ClassNotFoundException classNotFoundException) {
             LOGGER.error("Realms module missing");
         } catch (Exception exception) {
@@ -48,7 +48,7 @@ public class RealmsBridge extends RealmsScreen {
 
     @Override
     public void init() {
-        Minecraft.getInstance().openScreen(this.previousScreen);
+        Minecraft.getInstance().openScreen(this.parent);
     }
 }
 

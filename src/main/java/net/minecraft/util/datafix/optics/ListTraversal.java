@@ -9,7 +9,7 @@ import net.minecraft.unmapped.C_7644056;
 
 public final class ListTraversal<A, B> implements Traversal<List<A>, List<B>, A, B> {
     @Override
-    public <F> C_7644056<List<A>, C_5938125<F, List<B>>> wander(C_5045468<F, ?> c_5045468, C_7644056<A, C_5938125<F, B>> c_7644056) {
+    public <F> C_7644056<List<A>, C_5938125<F, List<B>>> m_8712408(C_5045468<F, ?> c_5045468, C_7644056<A, C_5938125<F, B>> c_7644056) {
         return list -> {
             C_5938125<F, List<B>> c_5938125 = c_5045468.m_4686877(ImmutableList.of());
 

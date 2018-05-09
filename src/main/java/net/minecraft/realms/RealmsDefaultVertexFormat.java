@@ -19,67 +19,67 @@ public class RealmsDefaultVertexFormat {
     public static final RealmsVertexFormat POSITION_TEX_NORMAL = new RealmsVertexFormat(new VertexFormat());
     public static final RealmsVertexFormat POSITION_TEX2_COLOR = new RealmsVertexFormat(new VertexFormat());
     public static final RealmsVertexFormat POSITION_TEX_COLOR_NORMAL = new RealmsVertexFormat(new VertexFormat());
-    public static final RealmsVertexFormatElement ELEMENT_POSITION = new RealmsVertexFormatElement(
+    public static final RealmsVertexFormatElement POSITION_ELEMENT = new RealmsVertexFormatElement(
         new VertexFormatElement(0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.POSITION, 3)
     );
-    public static final RealmsVertexFormatElement ELEMENT_COLOR = new RealmsVertexFormatElement(
+    public static final RealmsVertexFormatElement COLOR_ELEMENT = new RealmsVertexFormatElement(
         new VertexFormatElement(0, VertexFormatElement.Type.UBYTE, VertexFormatElement.Usage.COLOR, 4)
     );
-    public static final RealmsVertexFormatElement ELEMENT_UV0 = new RealmsVertexFormatElement(
+    public static final RealmsVertexFormatElement UV0_ELEMENT = new RealmsVertexFormatElement(
         new VertexFormatElement(0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.UV, 2)
     );
-    public static final RealmsVertexFormatElement ELEMENT_UV1 = new RealmsVertexFormatElement(
+    public static final RealmsVertexFormatElement UV1_ELEMENT = new RealmsVertexFormatElement(
         new VertexFormatElement(1, VertexFormatElement.Type.SHORT, VertexFormatElement.Usage.UV, 2)
     );
-    public static final RealmsVertexFormatElement ELEMENT_NORMAL = new RealmsVertexFormatElement(
+    public static final RealmsVertexFormatElement NORMAL_ELEMENT = new RealmsVertexFormatElement(
         new VertexFormatElement(0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.NORMAL, 3)
     );
-    public static final RealmsVertexFormatElement ELEMENT_PADDING = new RealmsVertexFormatElement(
+    public static final RealmsVertexFormatElement PADDING_ELEMENT = new RealmsVertexFormatElement(
         new VertexFormatElement(0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.PADDING, 1)
     );
 
     static {
-        BLOCK.addElement(ELEMENT_POSITION);
-        BLOCK.addElement(ELEMENT_COLOR);
-        BLOCK.addElement(ELEMENT_UV0);
-        BLOCK.addElement(ELEMENT_UV1);
-        BLOCK_NORMALS.addElement(ELEMENT_POSITION);
-        BLOCK_NORMALS.addElement(ELEMENT_COLOR);
-        BLOCK_NORMALS.addElement(ELEMENT_UV0);
-        BLOCK_NORMALS.addElement(ELEMENT_NORMAL);
-        BLOCK_NORMALS.addElement(ELEMENT_PADDING);
-        ENTITY.addElement(ELEMENT_POSITION);
-        ENTITY.addElement(ELEMENT_UV0);
-        ENTITY.addElement(ELEMENT_NORMAL);
-        ENTITY.addElement(ELEMENT_PADDING);
-        PARTICLE.addElement(ELEMENT_POSITION);
-        PARTICLE.addElement(ELEMENT_UV0);
-        PARTICLE.addElement(ELEMENT_COLOR);
-        PARTICLE.addElement(ELEMENT_UV1);
-        POSITION.addElement(ELEMENT_POSITION);
-        POSITION_COLOR.addElement(ELEMENT_POSITION);
-        POSITION_COLOR.addElement(ELEMENT_COLOR);
-        POSITION_TEX.addElement(ELEMENT_POSITION);
-        POSITION_TEX.addElement(ELEMENT_UV0);
-        POSITION_NORMAL.addElement(ELEMENT_POSITION);
-        POSITION_NORMAL.addElement(ELEMENT_NORMAL);
-        POSITION_NORMAL.addElement(ELEMENT_PADDING);
-        POSITION_TEX_COLOR.addElement(ELEMENT_POSITION);
-        POSITION_TEX_COLOR.addElement(ELEMENT_UV0);
-        POSITION_TEX_COLOR.addElement(ELEMENT_COLOR);
-        POSITION_TEX_NORMAL.addElement(ELEMENT_POSITION);
-        POSITION_TEX_NORMAL.addElement(ELEMENT_UV0);
-        POSITION_TEX_NORMAL.addElement(ELEMENT_NORMAL);
-        POSITION_TEX_NORMAL.addElement(ELEMENT_PADDING);
-        POSITION_TEX2_COLOR.addElement(ELEMENT_POSITION);
-        POSITION_TEX2_COLOR.addElement(ELEMENT_UV0);
-        POSITION_TEX2_COLOR.addElement(ELEMENT_UV1);
-        POSITION_TEX2_COLOR.addElement(ELEMENT_COLOR);
-        POSITION_TEX_COLOR_NORMAL.addElement(ELEMENT_POSITION);
-        POSITION_TEX_COLOR_NORMAL.addElement(ELEMENT_UV0);
-        POSITION_TEX_COLOR_NORMAL.addElement(ELEMENT_COLOR);
-        POSITION_TEX_COLOR_NORMAL.addElement(ELEMENT_NORMAL);
-        POSITION_TEX_COLOR_NORMAL.addElement(ELEMENT_PADDING);
+        BLOCK.m_8965696(POSITION_ELEMENT);
+        BLOCK.m_8965696(COLOR_ELEMENT);
+        BLOCK.m_8965696(UV0_ELEMENT);
+        BLOCK.m_8965696(UV1_ELEMENT);
+        BLOCK_NORMALS.m_8965696(POSITION_ELEMENT);
+        BLOCK_NORMALS.m_8965696(COLOR_ELEMENT);
+        BLOCK_NORMALS.m_8965696(UV0_ELEMENT);
+        BLOCK_NORMALS.m_8965696(NORMAL_ELEMENT);
+        BLOCK_NORMALS.m_8965696(PADDING_ELEMENT);
+        ENTITY.m_8965696(POSITION_ELEMENT);
+        ENTITY.m_8965696(UV0_ELEMENT);
+        ENTITY.m_8965696(NORMAL_ELEMENT);
+        ENTITY.m_8965696(PADDING_ELEMENT);
+        PARTICLE.m_8965696(POSITION_ELEMENT);
+        PARTICLE.m_8965696(UV0_ELEMENT);
+        PARTICLE.m_8965696(COLOR_ELEMENT);
+        PARTICLE.m_8965696(UV1_ELEMENT);
+        POSITION.m_8965696(POSITION_ELEMENT);
+        POSITION_COLOR.m_8965696(POSITION_ELEMENT);
+        POSITION_COLOR.m_8965696(COLOR_ELEMENT);
+        POSITION_TEX.m_8965696(POSITION_ELEMENT);
+        POSITION_TEX.m_8965696(UV0_ELEMENT);
+        POSITION_NORMAL.m_8965696(POSITION_ELEMENT);
+        POSITION_NORMAL.m_8965696(NORMAL_ELEMENT);
+        POSITION_NORMAL.m_8965696(PADDING_ELEMENT);
+        POSITION_TEX_COLOR.m_8965696(POSITION_ELEMENT);
+        POSITION_TEX_COLOR.m_8965696(UV0_ELEMENT);
+        POSITION_TEX_COLOR.m_8965696(COLOR_ELEMENT);
+        POSITION_TEX_NORMAL.m_8965696(POSITION_ELEMENT);
+        POSITION_TEX_NORMAL.m_8965696(UV0_ELEMENT);
+        POSITION_TEX_NORMAL.m_8965696(NORMAL_ELEMENT);
+        POSITION_TEX_NORMAL.m_8965696(PADDING_ELEMENT);
+        POSITION_TEX2_COLOR.m_8965696(POSITION_ELEMENT);
+        POSITION_TEX2_COLOR.m_8965696(UV0_ELEMENT);
+        POSITION_TEX2_COLOR.m_8965696(UV1_ELEMENT);
+        POSITION_TEX2_COLOR.m_8965696(COLOR_ELEMENT);
+        POSITION_TEX_COLOR_NORMAL.m_8965696(POSITION_ELEMENT);
+        POSITION_TEX_COLOR_NORMAL.m_8965696(UV0_ELEMENT);
+        POSITION_TEX_COLOR_NORMAL.m_8965696(COLOR_ELEMENT);
+        POSITION_TEX_COLOR_NORMAL.m_8965696(NORMAL_ELEMENT);
+        POSITION_TEX_COLOR_NORMAL.m_8965696(PADDING_ELEMENT);
     }
 }
 

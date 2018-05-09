@@ -88,12 +88,12 @@ public class NbtLongArray extends NbtCollection<NbtLong> {
 
     @Override
     public boolean equals(Object object) {
-        return super.equals(object) && Arrays.equals(this.value, ((NbtLongArray)object).value);
+        return this == object ? true : object instanceof NbtLongArray && Arrays.equals(this.value, ((NbtLongArray)object).value);
     }
 
     @Override
     public int hashCode() {
-        return super.hashCode() ^ Arrays.hashCode(this.value);
+        return Arrays.hashCode(this.value);
     }
 
     @Override

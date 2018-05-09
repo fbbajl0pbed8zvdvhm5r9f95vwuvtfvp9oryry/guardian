@@ -62,7 +62,7 @@ final class C_0752236<FT> implements C_4742812<FT> {
         public <S> C_6158535<C_5119210<S, ?, FT, FR>, C_9475358.C_6975227> m_1734890(C_9475358<S> c_9475358) {
             if (this.f_1124148 == null && Objects.equals(this.f_4940787, c_9475358)) {
                 return C_6158535.m_2008699(
-                    new C_5119210<>(Profunctor.Mu.TYPE_TOKEN, c_9475358, this.f_7456121, (C_9475358<FT>)c_9475358, this.f_7456121, Optics.m_5077650())
+                    new C_5119210<>(Profunctor.Mu.f_3218631, c_9475358, this.f_7456121, (C_9475358<FT>)c_9475358, this.f_7456121, Optics.m_5077650())
                 );
             }
 
@@ -81,7 +81,7 @@ final class C_0752236<FT> implements C_4742812<FT> {
                         )
                         : C_6158535.m_2008699(
                             new C_5119210<>(
-                                Profunctor.Mu.TYPE_TOKEN,
+                                Profunctor.Mu.f_3218631,
                                 c_2973896,
                                 C_3580359.m_6752539(c_2973896.m_5022255(), this.f_7456121),
                                 this.f_4940787,
@@ -120,7 +120,7 @@ final class C_0752236<FT> implements C_4742812<FT> {
         }
 
         private <V> C_5119210<C_3327223<FT, V>, ?, FT, FT> m_1561005(C_9475358<?> c_9475358) {
-            return new C_5119210<>(Cartesian.Mu.TYPE_TOKEN, (C_9475358<C_3327223<FT, V>>)c_9475358, c_9475358, this.f_4940787, this.f_4940787, new Proj1<>());
+            return new C_5119210<>(Cartesian.Mu.f_6357125, (C_9475358<C_3327223<FT, V>>)c_9475358, c_9475358, this.f_4940787, this.f_4940787, new Proj1<>());
         }
 
         @Override

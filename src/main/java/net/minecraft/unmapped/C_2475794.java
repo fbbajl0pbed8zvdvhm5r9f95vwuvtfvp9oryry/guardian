@@ -44,28 +44,28 @@ public final class C_2475794 implements C_4932706 {
     }
 
     private <A, B, LS, RS, LT, RT> C_5812354<A, B> m_5820199(C_4820199<A, B> c_4820199, C_4820199<A, B> c_48201992, int i) {
-        TypeToken<TraversalP.Mu> typeToken = TraversalP.Mu.TYPE_TOKEN;
+        TypeToken<TraversalP.Mu> typeToken = TraversalP.Mu.f_4082553;
         C_5812354<A, B> c_5812354 = c_4820199.apply(i);
         C_5812354<A, B> c_58123542 = c_48201992.apply(i);
         Optic<? super TraversalP.Mu, ?, ?, A, B> optic = c_5812354.m_8946935()
-            .upCast(c_5812354.m_2788362(), typeToken)
+            .m_3790192(c_5812354.m_2788362(), typeToken)
             .orElseThrow(IllegalArgumentException::new);
         Optic<? super TraversalP.Mu, ?, ?, A, B> optic2 = c_58123542.m_8946935()
-            .upCast(c_58123542.m_2788362(), typeToken)
+            .m_3790192(c_58123542.m_2788362(), typeToken)
             .orElseThrow(IllegalArgumentException::new);
-        final Traversal<LS, LT, A, B> traversal = Optics.toTraversal((Optic<? super TraversalP.Mu, LS, LT, A, B>)optic);
-        final Traversal<RS, RT, A, B> traversal2 = Optics.toTraversal((Optic<? super TraversalP.Mu, RS, RT, A, B>)optic2);
+        final Traversal<LS, LT, A, B> traversal = Optics.m_2863695((Optic<? super TraversalP.Mu, LS, LT, A, B>)optic);
+        final Traversal<RS, RT, A, B> traversal2 = Optics.m_2863695((Optic<? super TraversalP.Mu, RS, RT, A, B>)optic2);
         return new C_5812354<>(
             ImmutableSet.of(typeToken),
             new Traversal<C_3327223<LS, RS>, C_3327223<LT, RT>, A, B>() {
                 @Override
-                public <F> C_7644056<C_3327223<LS, RS>, C_5938125<F, C_3327223<LT, RT>>> wander(
+                public <F> C_7644056<C_3327223<LS, RS>, C_5938125<F, C_3327223<LT, RT>>> m_8712408(
                     C_5045468<F, ?> c_5045468, C_7644056<A, C_5938125<F, B>> c_7644056
                 ) {
                     return c_3327223 -> c_5045468.m_2312658(
                         C_3327223::m_4516495,
-                        (C_5938125<F, F>)traversal.wander(c_5045468, c_7644056).apply(c_3327223.m_1278000()),
-                        traversal2.wander(c_5045468, c_7644056).apply(c_3327223.m_2074969())
+                        (C_5938125<F, F>)traversal.m_8712408(c_5045468, c_7644056).apply(c_3327223.m_1278000()),
+                        traversal2.m_8712408(c_5045468, c_7644056).apply(c_3327223.m_2074969())
                     );
                 }
             }

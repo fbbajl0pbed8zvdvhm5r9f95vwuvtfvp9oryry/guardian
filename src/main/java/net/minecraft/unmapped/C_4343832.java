@@ -22,7 +22,7 @@ public final class C_4343832<A> implements C_5938125<Object, A> {
         f_1966991;
 
         @Override
-        public <T, R> C_5938125<Object, R> map(Function<? super T, ? extends R> function, C_5938125<Object, T> c_5938125) {
+        public <T, R> C_5938125<Object, R> m_7741184(Function<? super T, ? extends R> function, C_5938125<Object, T> c_5938125) {
             C_4343832<T> c_4343832 = (C_4343832<T>)c_5938125;
             return new C_4343832<>(function.apply(c_4343832.f_1633062));
         }

@@ -278,20 +278,20 @@ public final class C_9100291<K> implements C_4932706 {
             map.values().forEach(c_5119210 -> set.addAll(c_5119210.m_1043375()));
             Optic<?, C_3327223<K, ?>, C_3327223<K, ?>, FT, FR> optic;
             TypeToken typeToken;
-            if (C_5119210.m_1612411(set, Cartesian.Mu.TYPE_TOKEN) && map.size() == this.f_2237149.size()) {
-                typeToken = Cartesian.Mu.TYPE_TOKEN;
+            if (C_5119210.m_1612411(set, Cartesian.Mu.f_6357125) && map.size() == this.f_2237149.size()) {
+                typeToken = Cartesian.Mu.f_6357125;
                 optic = new Lens<C_3327223<K, ?>, C_3327223<K, ?>, FT, FR>() {
-                    public FT view(C_3327223<K, ?> c_3327223) {
+                    public FT m_3439948(C_3327223<K, ?> c_3327223) {
                         C_5119210<?, ?, FT, FR> c_5119210 = (C_5119210<?, ?, FT, FR>)map.get(c_3327223.m_1278000());
                         return (FT)this.m_2118647(c_3327223, c_5119210);
                     }
 
                     private <S, T> FT m_2118647(C_3327223<K, ?> c_3327223, C_5119210<S, T, FT, FR> c_5119210) {
-                        return Optics.toLens(c_5119210.m_3990808(Cartesian.Mu.TYPE_TOKEN).orElseThrow(IllegalArgumentException::new))
-                            .view((S)c_3327223.m_2074969());
+                        return Optics.m_0439067(c_5119210.m_3990808(Cartesian.Mu.f_6357125).orElseThrow(IllegalArgumentException::new))
+                            .m_3439948((S)c_3327223.m_2074969());
                     }
 
-                    public C_3327223<K, ?> update(FR object, C_3327223<K, ?> c_3327223) {
+                    public C_3327223<K, ?> m_0157002(FR object, C_3327223<K, ?> c_3327223) {
                         C_5119210<?, ?, FT, FR> c_5119210 = (C_5119210<?, ?, FT, FR>)map.get(c_3327223.m_1278000());
                         return this.m_1751736(object, c_3327223, c_5119210);
                     }
@@ -299,15 +299,15 @@ public final class C_9100291<K> implements C_4932706 {
                     private <S, T> C_3327223<K, ?> m_1751736(FR object, C_3327223<K, ?> c_3327223, C_5119210<S, T, FT, FR> c_5119210) {
                         return C_3327223.m_4516495(
                             c_3327223.m_1278000(),
-                            Optics.toLens(c_5119210.m_3990808(Cartesian.Mu.TYPE_TOKEN).orElseThrow(IllegalArgumentException::new))
-                                .update(object, (S)c_3327223.m_2074969())
+                            Optics.m_0439067(c_5119210.m_3990808(Cartesian.Mu.f_6357125).orElseThrow(IllegalArgumentException::new))
+                                .m_0157002(object, (S)c_3327223.m_2074969())
                         );
                     }
                 };
-            } else if (C_5119210.m_1612411(set, AffineP.Mu.TYPE_TOKEN)) {
-                typeToken = AffineP.Mu.TYPE_TOKEN;
+            } else if (C_5119210.m_1612411(set, AffineP.Mu.f_3634673)) {
+                typeToken = AffineP.Mu.f_3634673;
                 optic = new Affine<C_3327223<K, ?>, C_3327223<K, ?>, FT, FR>() {
-                    public C_6158535<C_3327223<K, ?>, FT> preview(C_3327223<K, ?> c_3327223) {
+                    public C_6158535<C_3327223<K, ?>, FT> m_7668423(C_3327223<K, ?> c_3327223) {
                         if (!map.containsKey(c_3327223.m_1278000())) {
                             return C_6158535.m_2008699(c_3327223);
                         }
@@ -317,12 +317,12 @@ public final class C_9100291<K> implements C_4932706 {
                     }
 
                     private <S, T> C_6158535<C_3327223<K, ?>, FT> m_9832974(C_3327223<K, ?> c_3327223, C_5119210<S, T, FT, FR> c_5119210) {
-                        return Optics.toAffine(c_5119210.m_3990808(AffineP.Mu.TYPE_TOKEN).orElseThrow(IllegalArgumentException::new))
-                            .preview((S)c_3327223.m_2074969())
+                        return Optics.m_0231014(c_5119210.m_3990808(AffineP.Mu.f_3634673).orElseThrow(IllegalArgumentException::new))
+                            .m_7668423((S)c_3327223.m_2074969())
                             .m_4062417(object -> C_3327223.m_4516495(c_3327223.m_1278000(), object));
                     }
 
-                    public C_3327223<K, ?> set(FR object, C_3327223<K, ?> c_3327223) {
+                    public C_3327223<K, ?> m_6192083(FR object, C_3327223<K, ?> c_3327223) {
                         if (!map.containsKey(c_3327223.m_1278000())) {
                             return c_3327223;
                         }
@@ -334,20 +334,20 @@ public final class C_9100291<K> implements C_4932706 {
                     private <S, T> C_3327223<K, ?> m_7582906(FR object, C_3327223<K, ?> c_3327223, C_5119210<S, T, FT, FR> c_5119210) {
                         return C_3327223.m_4516495(
                             c_3327223.m_1278000(),
-                            Optics.toAffine(c_5119210.m_3990808(AffineP.Mu.TYPE_TOKEN).orElseThrow(IllegalArgumentException::new))
-                                .set(object, (S)c_3327223.m_2074969())
+                            Optics.m_0231014(c_5119210.m_3990808(AffineP.Mu.f_3634673).orElseThrow(IllegalArgumentException::new))
+                                .m_6192083(object, (S)c_3327223.m_2074969())
                         );
                     }
                 };
             } else {
-                if (!C_5119210.m_1612411(set, TraversalP.Mu.TYPE_TOKEN)) {
+                if (!C_5119210.m_1612411(set, TraversalP.Mu.f_4082553)) {
                     throw new IllegalStateException("Could not merge TaggedChoiceType optics, unknown bound: " + Arrays.toString(set.toArray()));
                 }
 
-                typeToken = TraversalP.Mu.TYPE_TOKEN;
+                typeToken = TraversalP.Mu.f_4082553;
                 optic = new Traversal<C_3327223<K, ?>, C_3327223<K, ?>, FT, FR>() {
                     @Override
-                    public <F> C_7644056<C_3327223<K, ?>, C_5938125<F, C_3327223<K, ?>>> wander(
+                    public <F> C_7644056<C_3327223<K, ?>, C_5938125<F, C_3327223<K, ?>>> m_8712408(
                         C_5045468<F, ?> c_5045468, C_7644056<FT, C_5938125<F, FR>> c_7644056
                     ) {
                         return c_3327223 -> {
@@ -363,12 +363,12 @@ public final class C_9100291<K> implements C_4932706 {
                     private <S, T, F> C_5938125<F, C_3327223<K, ?>> m_7294982(
                         C_5045468<F, ?> c_5045468, C_7644056<FT, C_5938125<F, FR>> c_7644056, C_3327223<K, ?> c_3327223, C_5119210<S, T, FT, FR> c_5119210
                     ) {
-                        Traversal<S, T, FT, FR> traversal = Optics.toTraversal(
-                            c_5119210.m_3990808(TraversalP.Mu.TYPE_TOKEN).orElseThrow(IllegalArgumentException::new)
+                        Traversal<S, T, FT, FR> traversal = Optics.m_2863695(
+                            c_5119210.m_3990808(TraversalP.Mu.f_4082553).orElseThrow(IllegalArgumentException::new)
                         );
                         return c_5045468.m_7248180(
                             object -> C_3327223.m_4516495(c_3327223.m_1278000(), object),
-                            traversal.wander(c_5045468, c_7644056).apply((S)c_3327223.m_2074969())
+                            traversal.m_8712408(c_5045468, c_7644056).apply((S)c_3327223.m_2074969())
                         );
                     }
                 };
@@ -479,7 +479,7 @@ public final class C_9100291<K> implements C_4932706 {
             }
 
             private <A, B> C_3327223<K, B> m_7737828(C_3327223<K, ?> c_3327223, C_6024409<A, B> c_6024409) {
-                return c_3327223.m_2027688(object -> Optics.getFunc(c_6024409.m_3758623().m_7649838().m_7134918()).apply((A)object));
+                return c_3327223.m_2027688(object -> Optics.m_1666121(c_6024409.m_3758623().m_7649838().m_7134918()).apply((A)object));
             }
 
             @Override

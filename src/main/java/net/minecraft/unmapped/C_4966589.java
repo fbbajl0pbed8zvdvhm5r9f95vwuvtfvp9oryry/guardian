@@ -34,7 +34,7 @@ final class C_4966589<A, B> extends C_7869828<C_0991312<Object, A, B>> {
     }
 
     public C_0991312<Object, A, B> m_7134918() {
-        return Optics.func(
+        return Optics.m_9536761(
             object -> {
                 C_2647136 c_2647136 = this.f_2569669.m_9652614();
                 IntFunction<C_6024409<?, ?>> intFunction = f_2605979.computeIfAbsent(
@@ -45,7 +45,7 @@ final class C_4966589<A, B> extends C_7869828<C_0991312<Object, A, B>> {
                     C_3327223.m_4516495(intFunction, this.f_2185797), c_3327223 -> c_3327223.m_1278000().apply(c_3327223.m_2074969())
                 );
                 C_0991312 c_0991312 = this.m_1806016(this.f_4264787, c_6024409).m_7649838().m_7134918();
-                return Optics.<A, B>getFunc(c_0991312).apply(object);
+                return Optics.<A, B>m_1666121(c_0991312).apply(object);
             }
         );
     }

@@ -6,55 +6,25 @@ import net.minecraft.world.storage.WorldSaveInfo;
 
 @Environment(EnvType.CLIENT)
 public class RealmsLevelSummary implements Comparable<RealmsLevelSummary> {
-    private final WorldSaveInfo levelSummary;
+    private final WorldSaveInfo info;
 
     public RealmsLevelSummary(WorldSaveInfo worldSaveInfo) {
-        this.levelSummary = worldSaveInfo;
+        this.info = worldSaveInfo;
     }
 
-    public int getGameMode() {
-        return this.levelSummary.getGameMode().getId();
-    }
-
-    public String getLevelId() {
-        return this.levelSummary.getSaveName();
-    }
-
-    public boolean hasCheats() {
-        return this.levelSummary.areCheatsEnabled();
-    }
-
-    public boolean isHardcore() {
-        return this.levelSummary.isHardcore();
-    }
-
-    public boolean isRequiresConversion() {
-        return this.levelSummary.isSameVersion();
-    }
-
-    public String getLevelName() {
-        return this.levelSummary.getName();
+    public String getSaveName() {
+        return this.info.getSaveName();
     }
 
     public long getLastPlayed() {
-        return this.levelSummary.getLastPlayed();
-    }
-
-    public int compareTo(WorldSaveInfo worldSaveInfo) {
-        return this.levelSummary.compareTo(worldSaveInfo);
-    }
-
-    public long getSizeOnDisk() {
-        return this.levelSummary.getSize();
+        return this.info.getLastPlayed();
     }
 
     public int compareTo(RealmsLevelSummary realmsLevelSummary) {
-        if (this.levelSummary.getLastPlayed() < realmsLevelSummary.getLastPlayed()) {
+        if (this.info.getLastPlayed() < realmsLevelSummary.getLastPlayed()) {
             return 1;
         } else {
-            return this.levelSummary.getLastPlayed() > realmsLevelSummary.getLastPlayed()
-                ? -1
-                : this.levelSummary.getSaveName().compareTo(realmsLevelSummary.getLevelId());
+            return this.info.getLastPlayed() > realmsLevelSummary.getLastPlayed() ? -1 : this.info.getSaveName().compareTo(realmsLevelSummary.getSaveName());
         }
     }
 }

@@ -32,7 +32,7 @@ public class GameMenuScreen extends Screen {
                         GameMenuScreen.this.minecraft.openScreen(new TitleScreen());
                     } else if (bl2) {
                         RealmsBridge realmsBridge = new RealmsBridge();
-                        realmsBridge.switchToRealms(new TitleScreen());
+                        realmsBridge.createMainMenuScreen(new TitleScreen());
                     } else {
                         GameMenuScreen.this.minecraft.openScreen(new MultiplayerScreen(new TitleScreen()));
                     }

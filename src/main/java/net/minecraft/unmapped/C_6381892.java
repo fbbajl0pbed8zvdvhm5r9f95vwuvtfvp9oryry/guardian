@@ -17,7 +17,7 @@ final class C_6381892<A, B> extends C_7869828<B> {
 
     @Override
     public B m_7134918() {
-        return Optics.getFunc(this.f_9216886.m_7134918()).apply(this.f_4171541.m_7134918());
+        return Optics.m_1666121(this.f_9216886.m_7134918()).apply(this.f_4171541.m_7134918());
     }
 
     @Override

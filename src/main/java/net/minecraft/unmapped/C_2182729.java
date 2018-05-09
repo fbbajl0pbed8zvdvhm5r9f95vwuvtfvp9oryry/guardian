@@ -26,7 +26,7 @@ public abstract class C_2182729 {
     }
 
     protected <A, B> C_6383824 m_6175591(String string, C_9475358<A> c_9475358, C_9475358<B> c_94753582) {
-        return this.m_4159597(string, c_9475358, c_94753582, Optics.func((Function<A, B>)Function.identity()), new BitSet());
+        return this.m_4159597(string, c_9475358, c_94753582, Optics.m_9536761((Function<A, B>)Function.identity()), new BitSet());
     }
 
     protected <A, B> C_6383824 m_8592687(String string, C_9475358<A> c_9475358, C_9475358<B> c_94753582, C_7644056<A, B> c_7644056) {

@@ -18,8 +18,6 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -121,7 +119,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version 18w19a");
+        LOGGER.info("Starting minecraft server version 18w19b");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -456,15 +454,9 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         return this.getServerMotd();
     }
 
-    @Environment(EnvType.SERVER)
     public void createGui() {
         DedicatedServerGui.create(this);
         this.hasGui = true;
-    }
-
-    @Override
-    public boolean publish(GameMode gameMode, boolean bl, int i) {
-        return false;
     }
 
     @Override
@@ -473,8 +465,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public int getSpawnProtectionRadius() {
-        return this.properties.getInt("spawn-protection", super.getSpawnProtectionRadius());
+    public boolean publish(GameMode gameMode, boolean bl, int i) {
+        return false;
     }
 
     @Override
@@ -483,8 +475,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public int getOpPermissionLevel() {
-        return this.properties.getInt("op-permission-level", 4);
+    public int getSpawnProtectionRadius() {
+        return this.properties.getInt("spawn-protection", super.getSpawnProtectionRadius());
     }
 
     @Override
@@ -513,8 +505,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public boolean broadcastRconToOps() {
-        return this.properties.getBoolean("broadcast-rcon-to-ops", true);
+    public int getOpPermissionLevel() {
+        return this.properties.getInt("op-permission-level", 4);
     }
 
     @Override
@@ -522,6 +514,16 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         super.setPlayerIdleTimeout(i);
         this.properties.set("player-idle-timeout", i);
         this.saveProperties();
+    }
+
+    @Override
+    public boolean broadcastRconToOps() {
+        return this.properties.getBoolean("broadcast-rcon-to-ops", true);
+    }
+
+    @Override
+    public boolean sendCommandSuccessToOps() {
+        return this.properties.getBoolean("broadcast-console-to-ops", true);
     }
 
     @Override
@@ -537,8 +539,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public boolean sendCommandSuccessToOps() {
-        return this.properties.getBoolean("broadcast-console-to-ops", true);
+    public int getNetworkCompressionThreshold() {
+        return this.properties.getInt("network-compression-threshold", super.getNetworkCompressionThreshold());
     }
 
     protected boolean convertUsers() {
@@ -600,15 +602,6 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         return bl || bl2 || bl3 || bl4 || bl5;
     }
 
-    @Override
-    public int getNetworkCompressionThreshold() {
-        return this.properties.getInt("network-compression-threshold", super.getNetworkCompressionThreshold());
-    }
-
-    public long getMaxTickTime() {
-        return this.properties.getOrDefault("max-tick-time", TimeUnit.MINUTES.toMillis(1L));
-    }
-
     private void sleep() {
         try {
             Thread.sleep(5000L);
@@ -616,16 +609,20 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         }
     }
 
-    @Override
-    public String runRconCommand(String string) {
-        this.console.destroy();
-        this.getCommandHandler().run(this.console.createCommandSourceStack(), string);
-        return this.console.getTextAsString();
+    public long getMaxTickTime() {
+        return this.properties.getOrDefault("max-tick-time", TimeUnit.MINUTES.toMillis(1L));
     }
 
     @Override
     public String getPlugins() {
         return "";
+    }
+
+    @Override
+    public String runRconCommand(String string) {
+        this.console.destroy();
+        this.getCommandHandler().run(this.console.createCommandSourceStack(), string);
+        return this.console.getTextAsString();
     }
 }
 

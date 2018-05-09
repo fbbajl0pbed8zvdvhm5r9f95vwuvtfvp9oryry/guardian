@@ -2,12 +2,9 @@ package net.minecraft.server.dedicated.gui;
 
 import java.util.Vector;
 import javax.swing.JList;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tickable;
 
-@Environment(EnvType.SERVER)
 public class PlayerListGui extends JList<String> implements Tickable {
     private final MinecraftServer server;
     private int tick;

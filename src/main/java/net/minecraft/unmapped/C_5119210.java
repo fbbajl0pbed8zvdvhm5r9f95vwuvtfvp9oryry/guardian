@@ -76,7 +76,7 @@ public final class C_5119210<S, T, A, B> {
         builder.addAll(this.f_0604986);
         builder.addAll(c_5119210.f_0604986);
         return new C_5119210<>(
-            builder.build(), this.f_5582379, this.f_1087242, c_5119210.f_2521739, c_5119210.f_1224741, this.m_6143692().composeUnchecked(c_5119210.m_6143692())
+            builder.build(), this.f_5582379, this.f_1087242, c_5119210.f_2521739, c_5119210.f_1224741, this.m_6143692().m_1898193(c_5119210.m_6143692())
         );
     }
 

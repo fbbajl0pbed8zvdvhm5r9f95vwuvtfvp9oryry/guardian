@@ -262,7 +262,7 @@ public interface C_1141128 {
 
         private <R, P, Proof, X, Y, S, T, A, B> R m_4612167(C_1112474<?, ?, X, Y, ?, ?> c_1112474, C_1112474<P, Proof, S, T, A, B> c_11124742) {
             C_1112474<P, Proof, X, Y, S, T> c_11124743 = (C_1112474<P, Proof, X, Y, S, T>)c_1112474;
-            return (R)C_9972680.<P, Proof, X, Y, A, B>m_5373674(c_11124743.f_7127851.compose(c_11124742.f_7127851), c_11124742.f_8288672);
+            return (R)C_9972680.<P, Proof, X, Y, A, B>m_5373674(c_11124743.f_7127851.m_8115087(c_11124742.f_7127851), c_11124742.f_8288672);
         }
     }
 
@@ -387,16 +387,16 @@ public interface C_1141128 {
                     Optic<?, ?, ?, ?, ?> optic = c_1112474.f_7127851;
 
                     while (optic instanceof Optic.CompositionOptic) {
-                        optic = ((Optic.CompositionOptic)optic).outer();
+                        optic = ((Optic.CompositionOptic)optic).m_7178611();
                     }
 
                     Optic<?, ?, ?, ?, ?> optic2 = c_11124742.f_7127851;
 
                     while (optic2 instanceof Optic.CompositionOptic) {
-                        optic2 = ((Optic.CompositionOptic)optic2).outer();
+                        optic2 = ((Optic.CompositionOptic)optic2).m_7178611();
                     }
 
-                    if (Objects.equals(optic, Optics.inj2()) && Objects.equals(optic2, Optics.inj1())) {
+                    if (Objects.equals(optic, Optics.m_8856405()) && Objects.equals(optic2, Optics.m_9839867())) {
                         C_1052491<?, ?> c_1052491 = (C_1052491<?, ?>)c_6381892.f_9846794;
                         C_1052491<?, ?> c_10524912 = (C_1052491<?, ?>)c_63818922.f_9846794;
                         return Optional.of(this.m_4425932(c_1052491, c_10524912, c_6381892, c_63818922));
@@ -471,16 +471,16 @@ public interface C_1141128 {
                     Optic<?, ?, ?, ?, ?> optic = c_1112474.f_7127851;
 
                     while (optic instanceof Optic.CompositionOptic) {
-                        optic = ((Optic.CompositionOptic)optic).outer();
+                        optic = ((Optic.CompositionOptic)optic).m_7178611();
                     }
 
                     Optic<?, ?, ?, ?, ?> optic2 = c_11124742.f_7127851;
 
                     while (optic2 instanceof Optic.CompositionOptic) {
-                        optic2 = ((Optic.CompositionOptic)optic2).outer();
+                        optic2 = ((Optic.CompositionOptic)optic2).m_7178611();
                     }
 
-                    if (Objects.equals(optic, Optics.proj2()) && Objects.equals(optic2, Optics.proj1())) {
+                    if (Objects.equals(optic, Optics.m_8615093()) && Objects.equals(optic2, Optics.m_9153489())) {
                         C_1052491<?, ?> c_1052491 = (C_1052491<?, ?>)c_6381892.f_9846794;
                         C_1052491<?, ?> c_10524912 = (C_1052491<?, ?>)c_63818922.f_9846794;
                         return Optional.of(this.m_2936162(c_1052491, c_10524912, c_6381892, c_63818922));

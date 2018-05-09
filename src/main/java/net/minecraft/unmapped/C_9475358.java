@@ -86,7 +86,7 @@ public abstract class C_9475358<A> implements C_5938125<Object, A> {
         if (!c_9475358.m_4705506(c_2344460.m_5158306(), true)) {
             throw new IllegalStateException("Rewritten type doesn't match.");
         } else {
-            return c_2344460.m_5158306().m_7349089(nbtElement, Optics.getFunc(c_2344460.m_7649838().m_6517925()).apply(object));
+            return c_2344460.m_5158306().m_7349089(nbtElement, Optics.m_1666121(c_2344460.m_7649838().m_6517925()).apply(object));
         }
     }
 

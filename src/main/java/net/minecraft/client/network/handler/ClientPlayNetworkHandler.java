@@ -768,7 +768,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (this.callbackScreen != null) {
             if (this.callbackScreen instanceof RealmsScreenProxy) {
                 this.minecraft
-                    .openScreen(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.callbackScreen).getDelegate(), "disconnect.lost", text).getProxy());
+                    .openScreen(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.callbackScreen).getDelegate(), "disconnect.lost", text).getWrapped());
             } else {
                 this.minecraft.openScreen(new DisconnectedScreen(this.callbackScreen, "disconnect.lost", text));
             }

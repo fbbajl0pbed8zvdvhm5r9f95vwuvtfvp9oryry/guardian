@@ -32,7 +32,7 @@ public final class C_1104079 implements C_4932706 {
     @Override
     public <A, B> C_4820199<A, B> m_8351830(C_4820199<A, B> c_4820199, C_9475358<A> c_9475358, C_9475358<B> c_94753582) {
         if (Objects.equals(this.f_9025973, c_9475358)) {
-            return C_5898693.familyOptic(i -> new C_5812354<>(ImmutableSet.of(Profunctor.Mu.TYPE_TOKEN), Optics.m_5077650()));
+            return C_5898693.familyOptic(i -> new C_5812354<>(ImmutableSet.of(Profunctor.Mu.f_3218631), Optics.m_5077650()));
         }
 
         C_5119210<?, ?, A, B> c_5119210 = this.m_0212909(this.f_9025973, c_9475358, c_94753582);
@@ -41,7 +41,7 @@ public final class C_1104079 implements C_4932706 {
 
     private <T, A, B> C_5119210<T, T, A, B> m_0212909(C_9475358<T> c_9475358, C_9475358<A> c_94753582, C_9475358<B> c_94753583) {
         return new C_5119210<>(
-            AffineP.Mu.TYPE_TOKEN, c_9475358, c_9475358, c_94753582, c_94753583, Optics.affine(C_6158535::m_2008699, (object, object2) -> object2)
+            AffineP.Mu.f_3634673, c_9475358, c_9475358, c_94753582, c_94753583, Optics.m_9017431(C_6158535::m_2008699, (object, object2) -> object2)
         );
     }
 

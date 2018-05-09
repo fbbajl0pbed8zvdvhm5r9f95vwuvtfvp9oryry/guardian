@@ -17,7 +17,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         if (!super.canStart()) {
             return false;
         } else {
-            return !this.mob.world.getGameRules().getBoolean("mobGriefing") ? false : this.m_7526704();
+            return !this.mob.world.getGameRules().getBoolean("mobGriefing") ? false : !this.m_7526704();
         }
     }
 

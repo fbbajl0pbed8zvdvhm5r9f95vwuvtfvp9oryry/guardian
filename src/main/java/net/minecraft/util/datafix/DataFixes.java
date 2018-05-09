@@ -57,6 +57,7 @@ import net.minecraft.unmapped.C_7684347;
 import net.minecraft.unmapped.C_8037344;
 import net.minecraft.unmapped.C_8280138;
 import net.minecraft.unmapped.C_8294997;
+import net.minecraft.unmapped.C_8448670;
 import net.minecraft.unmapped.C_8463852;
 import net.minecraft.unmapped.C_8473338;
 import net.minecraft.unmapped.C_8627378;
@@ -116,8 +117,8 @@ public class DataFixes {
             LOGGER.error("Unable to bootstrap datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setNameFormat("Bootstrap %d").build()).execute(() -> {
-            int i = 1484;
-            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1484);
+            int i = 1485;
+            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1485);
             IntBidirectionalIterator intBidirectionalIterator = dataFixerUpper.m_0841677().iterator();
 
             while (intBidirectionalIterator.hasNext()) {
@@ -126,7 +127,7 @@ public class DataFixes {
 
                 for (String string : c_2367458.m_0990183()) {
                     C_9475358<?> c_9475358 = c_2367458.m_2073957(() -> string);
-                    C_6383824 c_6383824 = dataFixerUpper.m_1797381(j / 10, 1484);
+                    C_6383824 c_6383824 = dataFixerUpper.m_1797381(j / 10, 1485);
                     c_9475358.m_9657302(c_6383824, f_3940588);
                 }
             }
@@ -239,10 +240,11 @@ public class DataFixes {
         consumer.accept(C_9500687.m_4073060(14800, "Rename coral items", string -> C_8463852.f_9537256.getOrDefault(string, string)));
         consumer.accept(new C_5756237(14810, "Add conduit", C_3580359.f_2715054));
         consumer.accept(new C_8294997(14830, true));
+        consumer.accept(new C_8448670(14830, false));
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        return new DataFixerUpper(DataFixes::addFixes, 1484);
+        return new DataFixerUpper(DataFixes::addFixes, 1485);
     }
 
     static {

@@ -505,11 +505,6 @@ public class TextFieldWidget extends GuiElement implements GuiEventListener {
         this.setFocused(bl);
     }
 
-    @Override
-    public boolean m_9259581() {
-        return true;
-    }
-
     public void setFocused(boolean bl) {
         if (bl && !this.focused) {
             this.focusedTicks = 0;

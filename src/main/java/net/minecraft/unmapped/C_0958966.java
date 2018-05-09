@@ -44,32 +44,32 @@ public final class C_0958966 implements C_4932706 {
     }
 
     private <A, B, LS, RS, LT, RT> C_5812354<A, B> m_2767141(final C_4820199<A, B> c_4820199, final C_4820199<A, B> c_48201992, final int i) {
-        final TypeToken<TraversalP.Mu> typeToken = TraversalP.Mu.TYPE_TOKEN;
+        final TypeToken<TraversalP.Mu> typeToken = TraversalP.Mu.f_4082553;
         return new C_5812354<>(
             ImmutableSet.of(typeToken),
             new Traversal<C_6158535<LS, RS>, C_6158535<LT, RT>, A, B>() {
                 @Override
-                public <F> C_7644056<C_6158535<LS, RS>, C_5938125<F, C_6158535<LT, RT>>> wander(
+                public <F> C_7644056<C_6158535<LS, RS>, C_5938125<F, C_6158535<LT, RT>>> m_8712408(
                     C_5045468<F, ?> c_5045468, C_7644056<A, C_5938125<F, B>> c_7644056
                 ) {
                     return c_6158535 -> c_6158535.m_5023407(
                         object -> {
                             C_5812354<A, B> c_5812354 = c_4820199.apply(i);
-                            Traversal<LS, LT, A, B> traversal = Optics.toTraversal(
+                            Traversal<LS, LT, A, B> traversal = Optics.m_2863695(
                                 (Optic<? super TraversalP.Mu, LS, LT, A, B>)c_5812354.m_8946935()
-                                    .upCast(c_5812354.m_2788362(), typeToken)
+                                    .m_3790192(c_5812354.m_2788362(), typeToken)
                                     .orElseThrow(IllegalArgumentException::new)
                             );
-                            return c_5045468.m_7248180(C_6158535::m_2008699, traversal.wander(c_5045468, c_7644056).apply((LS)object));
+                            return c_5045468.m_7248180(C_6158535::m_2008699, traversal.m_8712408(c_5045468, c_7644056).apply((LS)object));
                         },
                         object -> {
                             C_5812354<A, B> c_5812354 = c_48201992.apply(i);
-                            Traversal<RS, RT, A, B> traversal = Optics.toTraversal(
+                            Traversal<RS, RT, A, B> traversal = Optics.m_2863695(
                                 (Optic<? super TraversalP.Mu, RS, RT, A, B>)c_5812354.m_8946935()
-                                    .upCast(c_5812354.m_2788362(), typeToken)
+                                    .m_3790192(c_5812354.m_2788362(), typeToken)
                                     .orElseThrow(IllegalArgumentException::new)
                             );
-                            return c_5045468.m_7248180(C_6158535::m_8444405, traversal.wander(c_5045468, c_7644056).apply((RS)object));
+                            return c_5045468.m_7248180(C_6158535::m_8444405, traversal.m_8712408(c_5045468, c_7644056).apply((RS)object));
                         }
                     );
                 }
@@ -211,7 +211,7 @@ public final class C_0958966 implements C_4932706 {
         private static <A, B, LS, RS, LT, RT> C_5119210<C_6158535<LS, RS>, C_6158535<LT, RT>, A, B> m_2524898(
             final C_5119210<LS, LT, A, B> c_5119210, final C_5119210<RS, RT, A, B> c_51192102
         ) {
-            final TypeToken<TraversalP.Mu> typeToken = TraversalP.Mu.TYPE_TOKEN;
+            final TypeToken<TraversalP.Mu> typeToken = TraversalP.Mu.f_4082553;
             return new C_5119210<>(
                 typeToken,
                 C_3580359.m_4619582(c_5119210.m_7823528(), c_51192102.m_7823528()),
@@ -220,21 +220,21 @@ public final class C_0958966 implements C_4932706 {
                 c_5119210.m_1702592(),
                 new Traversal<C_6158535<LS, RS>, C_6158535<LT, RT>, A, B>() {
                     @Override
-                    public <F> C_7644056<C_6158535<LS, RS>, C_5938125<F, C_6158535<LT, RT>>> wander(
+                    public <F> C_7644056<C_6158535<LS, RS>, C_5938125<F, C_6158535<LT, RT>>> m_8712408(
                         C_5045468<F, ?> c_5045468, C_7644056<A, C_5938125<F, B>> c_7644056
                     ) {
                         return c_6158535 -> c_6158535.m_5023407(
                             object -> {
-                                Traversal<LS, LT, A, B> traversal = Optics.toTraversal(
-                                    c_5119210.m_6143692().upCast(c_5119210.m_1043375(), typeToken).orElseThrow(IllegalArgumentException::new)
+                                Traversal<LS, LT, A, B> traversal = Optics.m_2863695(
+                                    c_5119210.m_6143692().m_3790192(c_5119210.m_1043375(), typeToken).orElseThrow(IllegalArgumentException::new)
                                 );
-                                return c_5045468.m_7248180(C_6158535::m_2008699, traversal.wander(c_5045468, c_7644056).apply((LS)object));
+                                return c_5045468.m_7248180(C_6158535::m_2008699, traversal.m_8712408(c_5045468, c_7644056).apply((LS)object));
                             },
                             object -> {
-                                Traversal<RS, RT, A, B> traversal = Optics.toTraversal(
-                                    c_51192102.m_6143692().upCast(c_51192102.m_1043375(), typeToken).orElseThrow(IllegalArgumentException::new)
+                                Traversal<RS, RT, A, B> traversal = Optics.m_2863695(
+                                    c_51192102.m_6143692().m_3790192(c_51192102.m_1043375(), typeToken).orElseThrow(IllegalArgumentException::new)
                                 );
-                                return c_5045468.m_7248180(C_6158535::m_8444405, traversal.wander(c_5045468, c_7644056).apply((RS)object));
+                                return c_5045468.m_7248180(C_6158535::m_8444405, traversal.m_8712408(c_5045468, c_7644056).apply((RS)object));
                             }
                         );
                     }

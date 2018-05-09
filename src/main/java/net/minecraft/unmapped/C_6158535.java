@@ -60,7 +60,7 @@ public abstract class C_6158535<L, R> implements C_5938125<Object<R>, L> {
         C_3924576<Object<R2>, R2, Object<R2>>,
         C_5190407<Object<R2>, Object<R2>> {
         @Override
-        public <T, R> C_5938125<Object<R2>, R> map(Function<? super T, ? extends R> function, C_5938125<Object<R2>, T> c_5938125) {
+        public <T, R> C_5938125<Object<R2>, R> m_7741184(Function<? super T, ? extends R> function, C_5938125<Object<R2>, T> c_5938125) {
             return C_6158535.m_1375336(c_5938125).m_4062417(function);
         }
 

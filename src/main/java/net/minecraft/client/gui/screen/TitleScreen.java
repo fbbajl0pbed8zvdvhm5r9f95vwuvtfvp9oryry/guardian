@@ -191,7 +191,7 @@ public class TitleScreen extends Screen {
         this.minecraft.setConnectedToRealms(false);
         if (Minecraft.getInstance().options.getBoolean(GameOptions.Option.REALMS_NOTIFICATIONS) && !this.realmsNotificationScreenCreated) {
             RealmsBridge realmsBridge = new RealmsBridge();
-            this.realmsNotifScreen = realmsBridge.getNotificationScreen(this);
+            this.realmsNotifScreen = realmsBridge.createNotificationScreen(this);
             this.realmsNotificationScreenCreated = true;
         }
 
@@ -259,7 +259,7 @@ public class TitleScreen extends Screen {
 
     private void switchToRealms() {
         RealmsBridge realmsBridge = new RealmsBridge();
-        realmsBridge.switchToRealms(this);
+        realmsBridge.createMainMenuScreen(this);
     }
 
     @Override
@@ -460,7 +460,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 18w19a";
+        String string = "Minecraft 18w19b";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {

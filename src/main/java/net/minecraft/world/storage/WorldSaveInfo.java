@@ -48,10 +48,6 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
         return this.name;
     }
 
-    public long getSize() {
-        return this.size;
-    }
-
     public boolean isSameVersion() {
         return this.sameVersion;
     }
@@ -89,7 +85,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean isTooNew() {
-        return this.versionId > 1484;
+        return this.versionId > 1485;
     }
 
     public boolean isOldCustomizedWorld() {
@@ -97,7 +93,7 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     }
 
     public boolean isOutdated() {
-        return this.versionId < 1484;
+        return this.versionId < 1485;
     }
 }
 

@@ -44,12 +44,12 @@ public class NbtFloat extends NbtNumber {
 
     @Override
     public boolean equals(Object object) {
-        return super.equals(object) && this.value == ((NbtFloat)object).value;
+        return this == object ? true : object instanceof NbtFloat && this.value == ((NbtFloat)object).value;
     }
 
     @Override
     public int hashCode() {
-        return super.hashCode() ^ Float.floatToIntBits(this.value);
+        return Float.floatToIntBits(this.value);
     }
 
     @Override

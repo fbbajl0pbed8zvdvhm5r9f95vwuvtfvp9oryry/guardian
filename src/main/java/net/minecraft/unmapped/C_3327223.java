@@ -24,10 +24,6 @@ public class C_3327223<F, S> implements C_5938125<Object<S>, F> {
         return this.f_1466329;
     }
 
-    public C_3327223<S, F> m_6942445() {
-        return m_4516495(this.f_1466329, this.f_6951496);
-    }
-
     @Override
     public String toString() {
         return "(" + this.f_6951496 + ", " + this.f_1466329 + ")";
@@ -62,7 +58,7 @@ public class C_3327223<F, S> implements C_5938125<Object<S>, F> {
 
     public static final class C_9653301<S2> implements C_6110476<Object<S2>, S2, Object<S2>>, C_5190407<Object<S2>, Object<S2>> {
         @Override
-        public <T, R> C_5938125<Object<S2>, R> map(Function<? super T, ? extends R> function, C_5938125<Object<S2>, T> c_5938125) {
+        public <T, R> C_5938125<Object<S2>, R> m_7741184(Function<? super T, ? extends R> function, C_5938125<Object<S2>, T> c_5938125) {
             return (C_5938125<Object<S2>, R>)C_3327223.m_1722972(c_5938125).m_6189214(function);
         }
 

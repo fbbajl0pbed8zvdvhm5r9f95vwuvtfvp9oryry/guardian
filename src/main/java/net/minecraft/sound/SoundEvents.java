@@ -257,6 +257,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_HOSTILE_SPLASH;
     public static final SoundEvent ENTITY_HOSTILE_SWIM;
     public static final SoundEvent ENTITY_HUSK_AMBIENT;
+    public static final SoundEvent ENTITY_HUSK_CONVERTED_TO_ZOMBIE;
     public static final SoundEvent ENTITY_HUSK_DEATH;
     public static final SoundEvent ENTITY_HUSK_HURT;
     public static final SoundEvent ENTITY_HUSK_STEP;
@@ -922,6 +923,7 @@ public class SoundEvents {
         ENTITY_HOSTILE_SPLASH = getOrThrow("entity.hostile.splash");
         ENTITY_HOSTILE_SWIM = getOrThrow("entity.hostile.swim");
         ENTITY_HUSK_AMBIENT = getOrThrow("entity.husk.ambient");
+        ENTITY_HUSK_CONVERTED_TO_ZOMBIE = getOrThrow("entity.husk.converted_to_zombie");
         ENTITY_HUSK_DEATH = getOrThrow("entity.husk.death");
         ENTITY_HUSK_HURT = getOrThrow("entity.husk.hurt");
         ENTITY_HUSK_STEP = getOrThrow("entity.husk.step");

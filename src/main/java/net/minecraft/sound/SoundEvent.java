@@ -335,6 +335,7 @@ public class SoundEvent {
         register("entity.hostile.splash");
         register("entity.hostile.swim");
         register("entity.husk.ambient");
+        register("entity.husk.converted_to_zombie");
         register("entity.husk.death");
         register("entity.husk.hurt");
         register("entity.husk.step");

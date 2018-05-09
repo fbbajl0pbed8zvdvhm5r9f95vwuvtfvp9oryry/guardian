@@ -71,17 +71,17 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
 
     @Override
     protected void initGoals() {
-        this.goalSelector.addGoal(0, new DolphinEntity.SwimWithPlayerGoal(this, 4.0));
-        this.goalSelector.addGoal(1, new SwimAroundGoal(this, 1.0, 10));
-        this.goalSelector.addGoal(1, new LookAroundGoal(this));
-        this.goalSelector.addGoal(2, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
-        this.goalSelector.addGoal(2, new DolphinJumpGoal(this, 10));
+        this.goalSelector.addGoal(0, new BreatheAirGoal(this));
+        this.goalSelector.addGoal(0, new TryFindWaterGoal(this));
+        this.goalSelector.addGoal(1, new DolphinEntity.SwimWithPlayerGoal(this, 4.0));
+        this.goalSelector.addGoal(2, new SwimAroundGoal(this, 1.0, 10));
+        this.goalSelector.addGoal(2, new LookAroundGoal(this));
+        this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
+        this.goalSelector.addGoal(3, new DolphinJumpGoal(this, 10));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.2F, true));
         this.goalSelector.addGoal(8, new DolphinEntity.PlayWithItemsGoal());
         this.goalSelector.addGoal(8, new FollowBoatGoal(this));
         this.goalSelector.addGoal(9, new FleeEntityGoal<>(this, GuardianEntity.class, 8.0F, 1.0, 1.0));
-        this.goalSelector.addGoal(10, new BreatheAirGoal(this));
-        this.goalSelector.addGoal(10, new TryFindWaterGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true, GuardianEntity.class));
     }
 
@@ -118,6 +118,11 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
     @Override
     public int getMaxBreath() {
         return 4800;
+    }
+
+    @Override
+    protected int increaseBreath(int i) {
+        return this.getMaxBreath();
     }
 
     @Override
@@ -282,6 +287,11 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.DOLPHIN;
+    }
+
+    @Override
+    protected int getXpDrop(PlayerEntity playerEntity) {
+        return 1 + this.world.random.nextInt(3);
     }
 
     @Override

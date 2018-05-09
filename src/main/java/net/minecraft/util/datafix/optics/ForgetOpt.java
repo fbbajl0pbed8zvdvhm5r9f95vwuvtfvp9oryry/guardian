@@ -9,46 +9,36 @@ import net.minecraft.unmapped.C_6158535;
 import net.minecraft.unmapped.C_7644056;
 import net.minecraft.util.datafix.optics.profunctors.AffineP;
 
-public interface ForgetOpt<R, A, B> extends C_0991312<ForgetOpt.Mu<R>, A, B> {
-    static <R, A, B> ForgetOpt<R, A, B> unbox(C_0991312<ForgetOpt.Mu<R>, A, B> c_0991312) {
+public interface ForgetOpt<R, A, B> extends C_0991312<Object<R>, A, B> {
+    static <R, A, B> ForgetOpt<R, A, B> unbox(C_0991312<Object<R>, A, B> c_0991312) {
         return (ForgetOpt<R, A, B>)c_0991312;
     }
 
     Optional<R> run(A object);
 
-    final class Instance<R> implements C_5938125<ForgetOpt.Instance.Mu<R>, ForgetOpt.Mu<R>>, AffineP<ForgetOpt.Mu<R>, ForgetOpt.Instance.Mu<R>> {
+    final class Instance<R> implements C_5938125<ForgetOpt.Instance.Mu<R>, Object<R>>, AffineP<Object<R>, ForgetOpt.Instance.Mu<R>> {
         @Override
-        public <A, B, C, D> C_7644056<C_0991312<ForgetOpt.Mu<R>, A, B>, C_0991312<ForgetOpt.Mu<R>, C, D>> dimap(
-            Function<C, A> function, Function<B, D> function2
-        ) {
-            return c_0991312 -> (C_0991312<ForgetOpt.Mu<R>, C, D>)Optics.forgetOpt(object -> ForgetOpt.<R, A, B>unbox(c_0991312).run(function.apply((C)object)));
+        public <A, B, C, D> C_7644056<C_0991312<Object<R>, A, B>, C_0991312<Object<R>, C, D>> m_9489558(Function<C, A> function, Function<B, D> function2) {
+            return c_0991312 -> (C_0991312<Object<R>, C, D>)Optics.m_9935521(object -> ForgetOpt.<R, A, B>unbox(c_0991312).run(function.apply((C)object)));
         }
 
         @Override
-        public <A, B, C> C_0991312<ForgetOpt.Mu<R>, C_3327223<A, C>, C_3327223<B, C>> first(C_0991312<ForgetOpt.Mu<R>, A, B> c_0991312) {
-            return Optics.forgetOpt(c_3327223 -> ForgetOpt.unbox(c_0991312).run(c_3327223.m_1278000()));
+        public <A, B, C> C_0991312<Object<R>, C_3327223<A, C>, C_3327223<B, C>> m_6743002(C_0991312<Object<R>, A, B> c_0991312) {
+            return Optics.m_9935521(c_3327223 -> ForgetOpt.<R, A, B>unbox(c_0991312).run(c_3327223.m_1278000()));
         }
 
         @Override
-        public <A, B, C> C_0991312<ForgetOpt.Mu<R>, C_3327223<C, A>, C_3327223<C, B>> second(C_0991312<ForgetOpt.Mu<R>, A, B> c_0991312) {
-            return Optics.forgetOpt(c_3327223 -> ForgetOpt.unbox(c_0991312).run(c_3327223.m_2074969()));
+        public <A, B, C> C_0991312<Object<R>, C_6158535<A, C>, C_6158535<B, C>> m_3253031(C_0991312<Object<R>, A, B> c_0991312) {
+            return Optics.m_9935521(c_6158535 -> c_6158535.m_7921583().flatMap(ForgetOpt.unbox(c_0991312)::run));
         }
 
         @Override
-        public <A, B, C> C_0991312<ForgetOpt.Mu<R>, C_6158535<A, C>, C_6158535<B, C>> left(C_0991312<ForgetOpt.Mu<R>, A, B> c_0991312) {
-            return Optics.forgetOpt(c_6158535 -> c_6158535.m_7921583().flatMap(ForgetOpt.unbox(c_0991312)::run));
-        }
-
-        @Override
-        public <A, B, C> C_0991312<ForgetOpt.Mu<R>, C_6158535<C, A>, C_6158535<C, B>> right(C_0991312<ForgetOpt.Mu<R>, A, B> c_0991312) {
-            return Optics.forgetOpt(c_6158535 -> c_6158535.m_4358563().flatMap(ForgetOpt.unbox(c_0991312)::run));
+        public <A, B, C> C_0991312<Object<R>, C_6158535<C, A>, C_6158535<C, B>> m_7624308(C_0991312<Object<R>, A, B> c_0991312) {
+            return Optics.m_9935521(c_6158535 -> c_6158535.m_4358563().flatMap(ForgetOpt.unbox(c_0991312)::run));
         }
 
         public static final class Mu<R> implements AffineP.Mu {
         }
-    }
-
-    final class Mu<R> {
     }
 }
 

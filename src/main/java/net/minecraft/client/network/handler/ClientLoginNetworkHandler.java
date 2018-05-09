@@ -97,7 +97,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     @Override
     public void onDisconnect(Text text) {
         if (this.screen != null && this.screen instanceof RealmsScreenProxy) {
-            this.minecraft.openScreen(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.screen).getDelegate(), "connect.failed", text).getProxy());
+            this.minecraft.openScreen(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.screen).getDelegate(), "connect.failed", text).getWrapped());
         } else {
             this.minecraft.openScreen(new DisconnectedScreen(this.screen, "connect.failed", text));
         }

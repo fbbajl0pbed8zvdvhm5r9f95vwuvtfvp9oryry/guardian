@@ -47,17 +47,12 @@ public class NbtString implements NbtElement {
 
     @Override
     public boolean equals(Object object) {
-        if (!super.equals(object)) {
-            return false;
-        }
-
-        NbtString nbtString = (NbtString)object;
-        return this.value == null && nbtString.value == null || Objects.equals(this.value, nbtString.value);
+        return this == object ? true : object instanceof NbtString && Objects.equals(this.value, ((NbtString)object).value);
     }
 
     @Override
     public int hashCode() {
-        return super.hashCode() ^ this.value.hashCode();
+        return this.value.hashCode();
     }
 
     @Override

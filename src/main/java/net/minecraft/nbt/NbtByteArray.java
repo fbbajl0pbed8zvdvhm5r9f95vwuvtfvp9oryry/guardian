@@ -78,12 +78,12 @@ public class NbtByteArray extends NbtCollection<NbtByte> {
 
     @Override
     public boolean equals(Object object) {
-        return super.equals(object) && Arrays.equals(this.value, ((NbtByteArray)object).value);
+        return this == object ? true : object instanceof NbtByteArray && Arrays.equals(this.value, ((NbtByteArray)object).value);
     }
 
     @Override
     public int hashCode() {
-        return super.hashCode() ^ Arrays.hashCode(this.value);
+        return Arrays.hashCode(this.value);
     }
 
     @Override
