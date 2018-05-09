@@ -8,11 +8,8 @@ import java.awt.event.ActionListener;
 import java.text.DecimalFormat;
 import javax.swing.JComponent;
 import javax.swing.Timer;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;
 
-@Environment(EnvType.SERVER)
 public class PlayerStatsGui extends JComponent {
     private static final DecimalFormat AVG_TICK_FORMAT = new DecimalFormat("########0.000");
     private final int[] memoryUsePercentage = new int[256];

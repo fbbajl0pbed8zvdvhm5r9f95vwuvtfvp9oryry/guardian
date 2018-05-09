@@ -3,10 +3,6 @@ package net.minecraft.unmapped;
 import java.util.function.Function;
 
 public interface C_83067201<T, C, Mu> extends C_53536894<T, Mu>, C_09239106<T, Mu> {
-    static <F, C, Mu> C_83067201<F, C, Mu> m_43197859(C_79245188<Mu, F> c_79245188) {
-        return (C_83067201<F, C, Mu>)c_79245188;
-    }
-
     <A> C_79245188<Object<C>, A> m_39774221(C_79245188<T, A> c_79245188);
 
     <A> C_79245188<T, A> m_78114866(C_79245188<Object<C>, A> c_79245188);

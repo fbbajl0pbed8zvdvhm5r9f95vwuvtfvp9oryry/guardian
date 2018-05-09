@@ -47,7 +47,7 @@ public final class C_32811432<A> {
     public <FT> Optional<FT> m_76937684(C_82644596<FT> c_82644596) {
         C_77493202<A, ?, FT, FT> c_77493202 = c_82644596.m_94884925(this.f_57686392, false).m_35073090();
         return ForgetOpt.m_42208359(
-                c_77493202.m_94272939(new TypeToken<ForgetOpt.Instance.Mu<FT>>() {}, new ForgetOpt.Instance(), Optics.m_49439305(Optional::of))
+                c_77493202.m_94272939(new TypeToken<ForgetOpt.Instance.Mu<FT>>() {}, new ForgetOpt.Instance(), Optics.m_53968379(Optional::of))
             )
             .m_21066361(this.f_18342237);
     }
@@ -60,7 +60,7 @@ public final class C_32811432<A> {
     public <FT> Optional<C_32811432<FT>> m_17268687(C_82644596<FT> c_82644596) {
         C_77493202<A, ?, FT, FT> c_77493202 = c_82644596.m_94884925(this.f_57686392, false).m_35073090();
         return ForgetOpt.m_42208359(
-                c_77493202.m_94272939(new TypeToken<ForgetOpt.Instance.Mu<FT>>() {}, new ForgetOpt.Instance(), Optics.m_49439305(Optional::of))
+                c_77493202.m_94272939(new TypeToken<ForgetOpt.Instance.Mu<FT>>() {}, new ForgetOpt.Instance(), Optics.m_53968379(Optional::of))
             )
             .m_21066361(this.f_18342237)
             .map(object -> new C_32811432<>(c_77493202.m_15019532(), (FT)object));
@@ -87,7 +87,7 @@ public final class C_32811432<A> {
     private <B, FT, FR> C_32811432<B> m_32663103(C_77493202<A, B, FT, FR> c_77493202, C_32811432<FR> c_32811432) {
         B object = (B)ReForgetC.<FR, A, B>m_26395266(
                 c_77493202.m_94272939(
-                    new TypeToken<ReForgetC.Instance.Mu<FR>>() {},
+                    new TypeToken<ReForgetC.Instance.C_69331570<FR>>() {},
                     new ReForgetC.Instance(),
                     Optics.m_61247991("set", C_24124181.m_30981803(Function.identity()))
                 )

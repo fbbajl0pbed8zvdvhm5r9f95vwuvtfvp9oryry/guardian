@@ -2,7 +2,6 @@ package net.minecraft.util.datafix.optics.profunctors;
 
 import com.google.common.reflect.TypeToken;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.unmapped.C_33132821;
 import net.minecraft.unmapped.C_69684735;
 import net.minecraft.unmapped.C_79245188;
@@ -17,10 +16,6 @@ public interface Profunctor<P, Mu extends Profunctor.Mu> extends C_69684735<P, M
 
     default <A, B, C, D> C_33132821<P, C, D> m_65897059(C_33132821<P, A, B> c_33132821, Function<C, A> function, Function<B, D> function2) {
         return this.m_55557483(function, function2).apply(c_33132821);
-    }
-
-    default <A, B, C, D> C_33132821<P, C, D> m_23209630(Supplier<C_33132821<P, A, B>> supplier, Function<C, A> function, Function<B, D> function2) {
-        return this.m_55557483(function, function2).apply(supplier.get());
     }
 
     default <A, B, C> C_33132821<P, C, B> m_11236537(C_33132821<P, A, B> c_33132821, Function<C, A> function) {

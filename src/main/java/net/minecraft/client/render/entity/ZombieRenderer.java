@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
+import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.resource.Identifier;
@@ -11,8 +12,8 @@ import net.minecraft.resource.Identifier;
 public class ZombieRenderer extends UndeadMobRenderer<ZombieEntity> {
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
 
-    public ZombieRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new ZombieModel(), 0.5F);
+    public ZombieRenderer(EntityRenderDispatcher entityRenderDispatcher, HumanoidModel humanoidModel) {
+        super(entityRenderDispatcher, humanoidModel, 0.5F);
         ArmorLayer armorLayer = new ArmorLayer(this) {
             @Override
             protected void hideAll() {
@@ -21,6 +22,10 @@ public class ZombieRenderer extends UndeadMobRenderer<ZombieEntity> {
             }
         };
         this.addLayer(armorLayer);
+    }
+
+    public ZombieRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        this(entityRenderDispatcher, new ZombieModel());
     }
 
     protected Identifier getTextureLocation(ZombieEntity zombieEntity) {

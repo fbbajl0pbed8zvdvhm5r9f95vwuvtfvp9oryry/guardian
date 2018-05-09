@@ -2248,6 +2248,17 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                         false
                     );
                 break;
+            case 1041:
+                this.world
+                    .playSound(
+                        blockPos,
+                        SoundEvents.ENTITY_HUSK_CONVERTED_TO_ZOMBIE,
+                        SoundCategory.ANIMALS,
+                        2.0F,
+                        (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
+                        false
+                    );
+                break;
             case 2000:
                 int k = j % 3 - 1;
                 int l = j / 3 % 3 - 1;

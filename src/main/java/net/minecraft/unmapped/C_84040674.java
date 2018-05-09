@@ -2,14 +2,9 @@ package net.minecraft.unmapped;
 
 import com.google.common.reflect.TypeToken;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import javax.annotation.Nonnull;
 import net.minecraft.util.datafix.optics.Optics;
-import net.minecraft.util.datafix.optics.Procompose;
 import net.minecraft.util.datafix.optics.Wander;
-import net.minecraft.util.datafix.optics.profunctors.Mapping;
-import net.minecraft.util.datafix.optics.profunctors.MonoidProfunctor;
-import net.minecraft.util.datafix.optics.profunctors.Monoidal;
 import net.minecraft.util.datafix.optics.profunctors.TraversalP;
 
 public interface C_84040674<A, B> extends C_79245188<Object<A>, B>, C_33132821<Object, A, B>, Function<A, B> {
@@ -31,9 +26,9 @@ public interface C_84040674<A, B> extends C_79245188<Object<A>, B>, C_33132821<O
 
     enum C_02564549
         implements C_79245188<C_84040674.C_02564549.C_08227661, Object>,
-        Mapping<Object, C_84040674.C_02564549.C_08227661>,
-        MonoidProfunctor<Object, C_84040674.C_02564549.C_08227661>,
-        Monoidal<Object, C_84040674.C_02564549.C_08227661>,
+        C_55909027<Object, C_84040674.C_02564549.C_08227661>,
+        C_63663626<Object, C_84040674.C_02564549.C_08227661>,
+        C_63237417<Object, C_84040674.C_02564549.C_08227661>,
         TraversalP<Object, C_84040674.C_02564549.C_08227661> {
         INSTANCE;
 
@@ -50,13 +45,6 @@ public interface C_84040674<A, B> extends C_79245188<Object<A>, B>, C_33132821<O
         public <A, B, C> C_33132821<Object, C_16692459<A, C>, C_16692459<B, C>> m_96082902(C_33132821<Object, A, B> c_33132821) {
             return Optics.m_57778263(
                 c_16692459 -> C_16692459.m_80240729(Optics.<A, B>m_12628033(c_33132821).apply(c_16692459.m_91473050()), c_16692459.m_43755248())
-            );
-        }
-
-        @Override
-        public <A, B, C> C_33132821<Object, C_16692459<C, A>, C_16692459<C, B>> m_87047176(C_33132821<Object, A, B> c_33132821) {
-            return Optics.m_57778263(
-                c_16692459 -> C_16692459.m_80240729(c_16692459.m_91473050(), Optics.<A, B>m_12628033(c_33132821).apply(c_16692459.m_43755248()))
             );
         }
 
@@ -82,47 +70,7 @@ public interface C_84040674<A, B> extends C_79245188<Object<A>, B>, C_33132821<O
             return Optics.m_57778263(c_24124181 -> c_24124181.m_38297500(Optics.m_12628033(c_33132821)));
         }
 
-        @Override
-        public <A, B, C, D> C_33132821<Object, C_16692459<A, C>, C_16692459<B, D>> m_30115627(
-            C_33132821<Object, A, B> c_33132821, Supplier<C_33132821<Object, C, D>> supplier
-        ) {
-            return Optics.m_57778263(
-                c_16692459 -> C_16692459.m_80240729(
-                    Optics.<A, B>m_12628033(c_33132821).apply(c_16692459.m_91473050()),
-                    (D)Optics.m_12628033((C_33132821<Object, A, B>)supplier.get()).apply(c_16692459.m_43755248())
-                )
-            );
-        }
-
-        @Override
-        public C_33132821<Object, Void, Void> m_47708261() {
-            return Optics.m_57778263(Function.identity());
-        }
-
-        @Override
-        public <A, B> C_33132821<Object, A, B> m_43004939(C_33132821<Object, A, B> c_33132821) {
-            return c_33132821;
-        }
-
-        @Override
-        public <A, B> C_33132821<Object, A, B> m_80004595(C_33132821<Procompose.Mu<Object, Object>, A, B> c_33132821) {
-            Procompose procompose = Procompose.m_43697859(c_33132821);
-            return this.m_97209924(procompose);
-        }
-
-        private <A, B, C> C_33132821<Object, A, B> m_97209924(Procompose<Object, Object, A, B, C> procompose) {
-            return Optics.m_57778263(
-                Optics.<A, B>m_12628033(procompose.m_65976882())
-                    .compose(Optics.m_12628033((C_33132821<Object, ? super A, ? extends A>)procompose.m_66892540().get()))
-            );
-        }
-
-        @Override
-        public <A, B, F> C_33132821<Object, C_79245188<F, A>, C_79245188<F, B>> m_42771802(C_53536894<F, ?> c_53536894, C_33132821<Object, A, B> c_33132821) {
-            return Optics.m_57778263(c_79245188 -> c_53536894.m_10360939(Optics.m_12628033(c_33132821), c_79245188));
-        }
-
-        public static final class C_08227661 implements Mapping.Mu, MonoidProfunctor.Mu, Monoidal.Mu, TraversalP.Mu {
+        public static final class C_08227661 implements C_55909027.C_11493988, C_63663626.C_70017167, C_63237417.C_48518278, TraversalP.Mu {
             public static final TypeToken<C_84040674.C_02564549.C_08227661> f_27992379 = new TypeToken<C_84040674.C_02564549.C_08227661>() {};
         }
     }

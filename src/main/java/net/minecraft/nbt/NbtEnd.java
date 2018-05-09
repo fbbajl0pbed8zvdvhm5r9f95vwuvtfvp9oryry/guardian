@@ -37,7 +37,7 @@ public class NbtEnd implements NbtElement {
 
     @Override
     public boolean equals(Object object) {
-        return object instanceof NbtElement && this.getType() == ((NbtElement)object).getType();
+        return object instanceof NbtEnd;
     }
 
     @Override

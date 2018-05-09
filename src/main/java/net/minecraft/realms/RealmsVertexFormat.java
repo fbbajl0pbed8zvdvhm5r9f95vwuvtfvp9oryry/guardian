@@ -1,104 +1,39 @@
 package net.minecraft.realms;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.VertexFormat;
-import net.minecraft.client.render.vertex.VertexFormatElement;
 
 @Environment(EnvType.CLIENT)
 public class RealmsVertexFormat {
-    private VertexFormat inner;
+    private VertexFormat f_75750165;
 
     public RealmsVertexFormat(VertexFormat vertexFormat) {
-        this.inner = vertexFormat;
+        this.f_75750165 = vertexFormat;
     }
 
-    public RealmsVertexFormat of(VertexFormat vertexFormat) {
-        this.inner = vertexFormat;
+    public RealmsVertexFormat m_79965290(VertexFormat vertexFormat) {
+        this.f_75750165 = vertexFormat;
         return this;
     }
 
-    public VertexFormat getVertexFormat() {
-        return this.inner;
-    }
-
-    public void clear() {
-        this.inner.clear();
-    }
-
-    public int getUvOffset(int i) {
-        return this.inner.getUvOffset(i);
-    }
-
-    public int getElementCount() {
-        return this.inner.getElementCount();
-    }
-
-    public boolean hasColor() {
-        return this.inner.hasColor();
-    }
-
-    public boolean hasUv(int i) {
-        return this.inner.hasUv(i);
-    }
-
-    public RealmsVertexFormatElement getElement(int i) {
-        return new RealmsVertexFormatElement(this.inner.getElement(i));
-    }
-
-    public RealmsVertexFormat addElement(RealmsVertexFormatElement realmsVertexFormatElement) {
-        return this.of(this.inner.addElement(realmsVertexFormatElement.getInner()));
-    }
-
-    public int getColorOffset() {
-        return this.inner.getColorOffset();
-    }
-
-    public List<RealmsVertexFormatElement> copy() {
-        List<RealmsVertexFormatElement> list = Lists.newArrayList();
-
-        for (VertexFormatElement vertexFormatElement : this.inner.getElements()) {
-            list.add(new RealmsVertexFormatElement(vertexFormatElement));
-        }
-
-        return list;
-    }
-
-    public boolean hasNormal() {
-        return this.inner.hasNormal();
-    }
-
-    public int getVertexSize() {
-        return this.inner.getVertexSize();
-    }
-
-    public int getOffset(int i) {
-        return this.inner.getOffset(i);
-    }
-
-    public int getNormalOffset() {
-        return this.inner.getNormalOffset();
-    }
-
-    public int getIntSize() {
-        return this.inner.getIntSize();
+    public RealmsVertexFormat m_05115759(RealmsVertexFormatElement realmsVertexFormatElement) {
+        return this.m_79965290(this.f_75750165.addElement(realmsVertexFormatElement.getInner()));
     }
 
     @Override
     public boolean equals(Object object) {
-        return this.inner.equals(object);
+        return this.f_75750165.equals(object);
     }
 
     @Override
     public int hashCode() {
-        return this.inner.hashCode();
+        return this.f_75750165.hashCode();
     }
 
     @Override
     public String toString() {
-        return this.inner.toString();
+        return this.f_75750165.toString();
     }
 }
 

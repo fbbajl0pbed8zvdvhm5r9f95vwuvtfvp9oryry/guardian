@@ -249,17 +249,12 @@ public class NbtList extends NbtCollection<NbtElement> {
 
     @Override
     public boolean equals(Object object) {
-        if (!super.equals(object)) {
-            return false;
-        }
-
-        NbtList nbtList = (NbtList)object;
-        return this.type == nbtList.type && Objects.equals(this.elements, nbtList.elements);
+        return this == object ? true : object instanceof NbtList && Objects.equals(this.elements, ((NbtList)object).elements);
     }
 
     @Override
     public int hashCode() {
-        return super.hashCode() ^ this.elements.hashCode();
+        return this.elements.hashCode();
     }
 
     @Override

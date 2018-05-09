@@ -43,12 +43,12 @@ public class NbtLong extends NbtNumber {
 
     @Override
     public boolean equals(Object object) {
-        return super.equals(object) && this.value == ((NbtLong)object).value;
+        return this == object ? true : object instanceof NbtLong && this.value == ((NbtLong)object).value;
     }
 
     @Override
     public int hashCode() {
-        return super.hashCode() ^ (int)(this.value ^ this.value >>> 32);
+        return (int)(this.value ^ this.value >>> 32);
     }
 
     @Override

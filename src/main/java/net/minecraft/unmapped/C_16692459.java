@@ -24,10 +24,6 @@ public class C_16692459<F, S> implements C_79245188<Object<S>, F> {
         return this.f_58746028;
     }
 
-    public C_16692459<S, F> m_45052852() {
-        return m_80240729(this.f_58746028, this.f_68011275);
-    }
-
     @Override
     public String toString() {
         return "(" + this.f_68011275 + ", " + this.f_58746028 + ")";

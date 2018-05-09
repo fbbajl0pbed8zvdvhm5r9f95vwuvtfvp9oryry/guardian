@@ -369,12 +369,12 @@ public class NbtCompound implements NbtElement {
 
     @Override
     public boolean equals(Object object) {
-        return super.equals(object) && Objects.equals(this.elements.entrySet(), ((NbtCompound)object).elements.entrySet());
+        return this == object ? true : object instanceof NbtCompound && Objects.equals(this.elements, ((NbtCompound)object).elements);
     }
 
     @Override
     public int hashCode() {
-        return super.hashCode() ^ this.elements.hashCode();
+        return this.elements.hashCode();
     }
 
     private static void writeElement(String string, NbtElement nbtElement, DataOutput dataOutput) throws IOException {

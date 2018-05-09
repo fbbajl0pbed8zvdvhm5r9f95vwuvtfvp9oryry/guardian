@@ -62,10 +62,6 @@ public interface Optic<Proof, S, T, A, B> {
         public Optic<? super Proof, S, T, A, B> m_59016441() {
             return this.f_35551290;
         }
-
-        public Optic<? super Proof, A, B, A1, B1> m_28799652() {
-            return this.f_35080482;
-        }
     }
 }
 

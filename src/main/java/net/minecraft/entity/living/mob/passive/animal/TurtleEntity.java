@@ -442,12 +442,12 @@ public class TurtleEntity extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            return this.turtle.hasEgg() && this.turtle.getSquaredDistanceTo(this.turtle.getHomePos()) < 49.0 ? super.canStart() : false;
+            return this.turtle.hasEgg() && this.turtle.getSquaredDistanceTo(this.turtle.getHomePos()) < 81.0 ? super.canStart() : false;
         }
 
         @Override
         public boolean shouldContinue() {
-            return super.shouldContinue() && this.turtle.hasEgg() && this.turtle.getSquaredDistanceTo(this.turtle.getHomePos()) < 49.0;
+            return super.shouldContinue() && this.turtle.hasEgg() && this.turtle.getSquaredDistanceTo(this.turtle.getHomePos()) < 81.0;
         }
 
         @Override

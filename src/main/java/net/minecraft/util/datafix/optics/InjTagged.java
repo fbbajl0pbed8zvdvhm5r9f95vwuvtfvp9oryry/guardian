@@ -3,8 +3,9 @@ package net.minecraft.util.datafix.optics;
 import java.util.Objects;
 import net.minecraft.unmapped.C_16692459;
 import net.minecraft.unmapped.C_24124181;
+import net.minecraft.unmapped.C_82747669;
 
-public final class InjTagged<K, A, B> implements Prism<C_16692459<K, ?>, C_16692459<K, ?>, A, B> {
+public final class InjTagged<K, A, B> implements C_82747669<C_16692459<K, ?>, C_16692459<K, ?>, A, B> {
     private final K f_80023784;
 
     public InjTagged(K object) {

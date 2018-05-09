@@ -12,40 +12,12 @@ public class RealmsLevelSummary implements Comparable<RealmsLevelSummary> {
         this.info = worldSaveInfo;
     }
 
-    public int getGamemodeId() {
-        return this.info.getGameMode().getId();
-    }
-
     public String getSaveName() {
         return this.info.getSaveName();
     }
 
-    public boolean areCheatsEnabled() {
-        return this.info.areCheatsEnabled();
-    }
-
-    public boolean isHardcore() {
-        return this.info.isHardcore();
-    }
-
-    public boolean isSameVersion() {
-        return this.info.isSameVersion();
-    }
-
-    public String getName() {
-        return this.info.getName();
-    }
-
     public long getLastPlayed() {
         return this.info.getLastPlayed();
-    }
-
-    public int compareTo(WorldSaveInfo worldSaveInfo) {
-        return this.info.compareTo(worldSaveInfo);
-    }
-
-    public long getSize() {
-        return this.info.getSize();
     }
 
     public int compareTo(RealmsLevelSummary realmsLevelSummary) {

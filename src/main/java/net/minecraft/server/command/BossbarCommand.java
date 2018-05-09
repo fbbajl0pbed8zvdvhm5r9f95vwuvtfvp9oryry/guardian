@@ -65,7 +65,7 @@ public class BossbarCommand {
             CommandManager.literal("bossbar")
                 .requires(commandSourceStack -> commandSourceStack.hasPermissions(2))
                 .then(
-                    CommandManager.literal("create")
+                    CommandManager.literal("add")
                         .then(
                             CommandManager.argument("id", IdentifierArgument.identifier())
                                 .then(

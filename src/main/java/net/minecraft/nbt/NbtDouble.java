@@ -44,13 +44,13 @@ public class NbtDouble extends NbtNumber {
 
     @Override
     public boolean equals(Object object) {
-        return super.equals(object) && this.value == ((NbtDouble)object).value;
+        return this == object ? true : object instanceof NbtDouble && this.value == ((NbtDouble)object).value;
     }
 
     @Override
     public int hashCode() {
         long l = Double.doubleToLongBits(this.value);
-        return super.hashCode() ^ (int)(l ^ l >>> 32);
+        return (int)(l ^ l >>> 32);
     }
 
     @Override

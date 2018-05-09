@@ -253,37 +253,30 @@ public class ZombieEntity extends MonsterEntity {
         this.getSyncedData().set(CONVERTING_IN_WATER, true);
     }
 
-    private void convertInWater() {
-        if (!this.world.isClient && !this.removed) {
-            DrownedEntity drownedEntity = new DrownedEntity(this.world);
-            this.m_74676071();
-            drownedEntity.copyPositionAndRotationFrom(this);
-            drownedEntity.initialize(this.world.getLocalDifficulty(new BlockPos(drownedEntity)), new ZombieEntity.Data(this.isBaby(), true), null);
-            drownedEntity.setBaby(this.isBaby());
-            drownedEntity.setNoAi(this.isNoAi());
-            if (this.hasCustomName()) {
-                drownedEntity.setCustomName(this.getCustomName());
-                drownedEntity.setCustomNameVisible(this.isCustomNameVisible());
-            }
-
-            this.world.addEntity(drownedEntity);
-            this.remove();
-            this.world.doEvent(null, 1040, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
-        }
+    protected void convertInWater() {
+        this.convertTo(new DrownedEntity(this.world));
+        this.world.doEvent(null, 1040, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }
 
-    private void m_74676071() {
-        for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
-            ItemStack itemStack = this.getEquipment(equipmentSlot);
-            double d = this.m_77872251(equipmentSlot);
-            boolean bl = d > 1.0;
-            if (!itemStack.isEmpty() && this.random.nextFloat() - 0.1F < d) {
-                if (!bl && itemStack.isDamageable()) {
-                    itemStack.setDamage(itemStack.getMaxDamage() - this.random.nextInt(1 + this.random.nextInt(Math.max(itemStack.getMaxDamage() - 3, 1))));
-                }
+    protected void convertTo(ZombieEntity zombieEntity) {
+        if (!this.world.isClient && !this.removed) {
+            zombieEntity.copyPositionAndRotationFrom(this);
+            zombieEntity.copy(this.canPickupLoot(), this.canBreakDoors(), this.isBaby(), this.isNoAi());
 
-                this.dropItem(itemStack);
+            for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
+                ItemStack itemStack = this.getEquipment(equipmentSlot);
+                if (!itemStack.isEmpty()) {
+                    zombieEntity.setEquipment(equipmentSlot, itemStack);
+                }
             }
+
+            if (this.hasCustomName()) {
+                zombieEntity.setCustomName(this.getCustomName());
+                zombieEntity.setCustomNameVisible(this.isCustomNameVisible());
+            }
+
+            this.world.addEntity(zombieEntity);
+            this.remove();
         }
     }
 
@@ -496,10 +489,8 @@ public class ZombieEntity extends MonsterEntity {
             }
 
             this.setCanBreakDoors(this.shouldBreakDoors() && this.random.nextFloat() < f * 0.1F);
-            if (!data.f_07202989) {
-                this.addRandomEquipment(localDifficulty);
-                this.enchantEquipment(localDifficulty);
-            }
+            this.addRandomEquipment(localDifficulty);
+            this.enchantEquipment(localDifficulty);
         }
 
         if (this.getEquipment(EquipmentSlot.HEAD).isEmpty()) {
@@ -512,6 +503,19 @@ public class ZombieEntity extends MonsterEntity {
             }
         }
 
+        this.applyAttributeModifiers(f);
+        return entityData;
+    }
+
+    protected void copy(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+        this.setCanPickupLoot(bl);
+        this.setCanBreakDoors(this.shouldBreakDoors() && bl2);
+        this.applyAttributeModifiers(this.world.getLocalDifficulty(new BlockPos(this)).getMultiplier());
+        this.setBaby(bl3);
+        this.setNoAi(bl4);
+    }
+
+    protected void applyAttributeModifiers(float f) {
         this.getAttribute(EntityAttributes.KNOCKBACK_RESISTANCE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextDouble() * 0.05F, 0));
         double d = this.random.nextDouble() * 1.5 * f;
         if (d > 1.0) {
@@ -523,8 +527,6 @@ public class ZombieEntity extends MonsterEntity {
             this.getAttribute(EntityAttributes.MAX_HEALTH).addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 3.0 + 1.0, 2));
             this.setCanBreakDoors(this.shouldBreakDoors());
         }
-
-        return entityData;
     }
 
     public void updateDimensions(boolean bl) {
@@ -571,15 +573,9 @@ public class ZombieEntity extends MonsterEntity {
 
     public class Data implements EntityData {
         public boolean baby;
-        public boolean f_07202989;
-
-        private Data(boolean bl, boolean bl2) {
-            this.baby = bl;
-            this.f_07202989 = bl2;
-        }
 
         private Data(boolean bl) {
-            this(bl, false);
+            this.baby = bl;
         }
     }
 

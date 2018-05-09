@@ -16,22 +16,6 @@ public class RealmsVertexFormatElement {
         return this.inner;
     }
 
-    public boolean isPosition() {
-        return this.inner.isPosition();
-    }
-
-    public int getIndex() {
-        return this.inner.getIndex();
-    }
-
-    public int getByteSize() {
-        return this.inner.getByteSize();
-    }
-
-    public int getCount() {
-        return this.inner.getCount();
-    }
-
     @Override
     public int hashCode() {
         return this.inner.hashCode();

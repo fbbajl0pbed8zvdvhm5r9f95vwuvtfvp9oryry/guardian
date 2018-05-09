@@ -1,8 +1,9 @@
 package net.minecraft.util.datafix.optics;
 
 import net.minecraft.unmapped.C_24124181;
+import net.minecraft.unmapped.C_82747669;
 
-public final class Inj2<F, G, G2> implements Prism<C_24124181<F, G>, C_24124181<F, G2>, G, G2> {
+public final class Inj2<F, G, G2> implements C_82747669<C_24124181<F, G>, C_24124181<F, G2>, G, G2> {
     public C_24124181<C_24124181<F, G2>, G> m_73974775(C_24124181<F, G> c_24124181) {
         return c_24124181.m_85412209(object -> C_24124181.m_30981803(C_24124181.m_30981803((F)object)), C_24124181::m_35805582);
     }

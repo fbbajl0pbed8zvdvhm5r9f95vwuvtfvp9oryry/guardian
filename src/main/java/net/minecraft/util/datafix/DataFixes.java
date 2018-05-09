@@ -61,6 +61,7 @@ import net.minecraft.unmapped.C_69176614;
 import net.minecraft.unmapped.C_70518450;
 import net.minecraft.unmapped.C_72373308;
 import net.minecraft.unmapped.C_74171665;
+import net.minecraft.unmapped.C_76710664;
 import net.minecraft.unmapped.C_78351241;
 import net.minecraft.unmapped.C_81127337;
 import net.minecraft.unmapped.C_81767953;
@@ -116,8 +117,8 @@ public class DataFixes {
             LOGGER.error("Unable to bootstrap datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setNameFormat("Bootstrap %d").build()).execute(() -> {
-            int i = 1484;
-            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1484);
+            int i = 1485;
+            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1485);
             IntBidirectionalIterator intBidirectionalIterator = dataFixerUpper.m_18893319().iterator();
 
             while (intBidirectionalIterator.hasNext()) {
@@ -126,7 +127,7 @@ public class DataFixes {
 
                 for (String string : c_16776919.m_27707196()) {
                     C_50967849<?> c_50967849 = c_16776919.m_12844247(() -> string);
-                    C_43273078 c_43273078 = dataFixerUpper.m_36651090(j / 10, 1484);
+                    C_43273078 c_43273078 = dataFixerUpper.m_36651090(j / 10, 1485);
                     c_50967849.m_69103296(c_43273078, f_66045656);
                 }
             }
@@ -239,10 +240,11 @@ public class DataFixes {
         consumer.accept(C_88295388.m_25520958(14800, "Rename coral items", string -> C_33433138.f_13769836.getOrDefault(string, string)));
         consumer.accept(new C_08277653(14810, "Add conduit", C_17592268.f_52617100));
         consumer.accept(new C_99289359(14830, true));
+        consumer.accept(new C_76710664(14830, false));
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        return new DataFixerUpper(DataFixes::addFixes, 1484);
+        return new DataFixerUpper(DataFixes::addFixes, 1485);
     }
 
     static {

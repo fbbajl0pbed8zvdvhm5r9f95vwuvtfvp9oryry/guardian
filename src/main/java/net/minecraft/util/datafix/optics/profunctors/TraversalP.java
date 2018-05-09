@@ -41,17 +41,6 @@ public interface TraversalP<P, Mu extends TraversalP.Mu> extends AffineP<P, Mu> 
         return this.m_65897059(this.m_41080505(new C_24124181.C_17080526(), c_33132821), c_24124181 -> c_24124181, C_24124181::m_36759376);
     }
 
-    default FunctorProfunctor<Object, P, FunctorProfunctor.Mu<Object>> m_77229959() {
-        return new FunctorProfunctor<Object, P, FunctorProfunctor.Mu<Object>>() {
-            @Override
-            public <A, B, F> C_33132821<P, C_79245188<F, A>, C_79245188<F, B>> m_20076849(
-                C_79245188<? extends Object, F> c_79245188, C_33132821<P, A, B> c_33132821
-            ) {
-                return TraversalP.this.m_41080505(C_09239106.m_18756520(c_79245188), c_33132821);
-            }
-        };
-    }
-
     interface Mu extends AffineP.Mu {
         TypeToken<TraversalP.Mu> f_62211163 = new TypeToken<TraversalP.Mu>() {};
     }
