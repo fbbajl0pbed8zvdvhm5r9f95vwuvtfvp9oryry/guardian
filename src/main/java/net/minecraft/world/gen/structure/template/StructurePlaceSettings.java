@@ -14,6 +14,7 @@ import net.minecraft.world.gen.structure.StructureBox;
 public class StructurePlaceSettings {
     private BlockMirror mirror = BlockMirror.NONE;
     private BlockRotation rotation = BlockRotation.NONE;
+    private BlockPos pivot = new BlockPos(0, 0, 0);
     private boolean ignoreEntities;
     @Nullable
     private Block ignoredBlock;
@@ -36,6 +37,7 @@ public class StructurePlaceSettings {
         StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings();
         structurePlaceSettings.mirror = this.mirror;
         structurePlaceSettings.rotation = this.rotation;
+        structurePlaceSettings.pivot = this.pivot;
         structurePlaceSettings.ignoreEntities = this.ignoreEntities;
         structurePlaceSettings.ignoredBlock = this.ignoredBlock;
         structurePlaceSettings.pos = this.pos;
@@ -57,6 +59,11 @@ public class StructurePlaceSettings {
 
     public StructurePlaceSettings setRotation(BlockRotation blockRotation) {
         this.rotation = blockRotation;
+        return this;
+    }
+
+    public StructurePlaceSettings setPivot(BlockPos blockPos) {
+        this.pivot = blockPos;
         return this;
     }
 
@@ -106,6 +113,10 @@ public class StructurePlaceSettings {
 
     public BlockRotation getRotation() {
         return this.rotation;
+    }
+
+    public BlockPos getPivot() {
+        return this.pivot;
     }
 
     public Random getRandom(@Nullable BlockPos blockPos) {

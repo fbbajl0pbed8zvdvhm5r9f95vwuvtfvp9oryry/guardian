@@ -88,7 +88,7 @@ public class SimpleResource implements Resource {
         }
 
         String string = resourceMetadataSerializer.getName();
-        return resourceMetadataSerializer.deserialize(JsonUtils.getJsonObject(this.metadataJson, string));
+        return this.metadataJson.has(string) ? resourceMetadataSerializer.deserialize(JsonUtils.getJsonObject(this.metadataJson, string)) : null;
     }
 
     @Override

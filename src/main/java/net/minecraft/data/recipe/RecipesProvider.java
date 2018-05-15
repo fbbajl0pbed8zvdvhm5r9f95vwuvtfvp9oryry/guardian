@@ -3391,8 +3391,8 @@ public class RecipesProvider implements DataProvider {
             .m_39716207("has_chicken", this.m_04657628(Items.CHICKEN))
             .m_10647447(consumer);
         C_23548635.m_99865122(Ingredient.of(Items.COD), Items.COOKED_COD, 0.35F, 200).m_39716207("has_cod", this.m_04657628(Items.COD)).m_10647447(consumer);
-        C_23548635.m_99865122(Ingredient.of(Blocks.KELP_PLANT), Items.DRIED_KELP, 0.1F, 200)
-            .m_39716207("has_kelp", this.m_04657628(Blocks.KELP_PLANT))
+        C_23548635.m_99865122(Ingredient.of(Blocks.KELP), Items.DRIED_KELP, 0.1F, 200)
+            .m_39716207("has_kelp", this.m_04657628(Blocks.KELP))
             .m_46466647(consumer, "dried_kelp_from_smelting");
         C_23548635.m_99865122(Ingredient.of(Items.SALMON), Items.COOKED_SALMON, 0.35F, 200)
             .m_39716207("has_salmon", this.m_04657628(Items.SALMON))

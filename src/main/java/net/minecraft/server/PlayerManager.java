@@ -52,7 +52,6 @@ import net.minecraft.server.stat.ServerPlayerStats;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -285,7 +284,7 @@ public abstract class PlayerManager {
     public NbtCompound load(ServerPlayerEntity serverPlayerEntity) {
         NbtCompound nbtCompound = this.server.worlds[0].getData().getPlayerData();
         NbtCompound nbtCompound2;
-        if (serverPlayerEntity.getName().equals(new LiteralText(this.server.getUsername())) && nbtCompound != null) {
+        if (serverPlayerEntity.getName().getString().equals(this.server.getUsername()) && nbtCompound != null) {
             nbtCompound2 = nbtCompound;
             serverPlayerEntity.readNbt(nbtCompound2);
             LOGGER.debug("loading single player");
@@ -862,7 +861,7 @@ public abstract class PlayerManager {
             File file = new File(this.server.getWorld(DimensionType.OVERWORLD).getStorage().getDirectory(), "stats");
             File file2 = new File(file, uUID + ".json");
             if (!file2.exists()) {
-                File file3 = new File(file, playerEntity.getName() + ".json");
+                File file3 = new File(file, playerEntity.getName().getString() + ".json");
                 if (file3.exists() && file3.isFile()) {
                     file3.renameTo(file2);
                 }

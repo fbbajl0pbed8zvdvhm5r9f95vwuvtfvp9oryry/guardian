@@ -64,12 +64,12 @@ public class TranslatableText extends BaseText {
     }
 
     protected void setTranslation(String string) {
-        boolean bl = false;
         Matcher matcher = ARG_FORMAT.matcher(string);
-        int i = 0;
-        int j = 0;
 
         try {
+            int i = 0;
+            int j = 0;
+
             while (matcher.find(j)) {
                 int k = matcher.start();
                 int l = matcher.end();

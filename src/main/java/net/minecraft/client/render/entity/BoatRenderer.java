@@ -13,12 +13,12 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class BoatRenderer extends EntityRenderer<BoatEntity> {
     private static final Identifier[] LOCATIONS = new Identifier[]{
-        new Identifier("textures/entity/boat/boat_oak.png"),
-        new Identifier("textures/entity/boat/boat_spruce.png"),
-        new Identifier("textures/entity/boat/boat_birch.png"),
-        new Identifier("textures/entity/boat/boat_jungle.png"),
-        new Identifier("textures/entity/boat/boat_acacia.png"),
-        new Identifier("textures/entity/boat/boat_darkoak.png")
+        new Identifier("textures/entity/boat/oak.png"),
+        new Identifier("textures/entity/boat/spruce.png"),
+        new Identifier("textures/entity/boat/birch.png"),
+        new Identifier("textures/entity/boat/jungle.png"),
+        new Identifier("textures/entity/boat/acacia.png"),
+        new Identifier("textures/entity/boat/dark_oak.png")
     };
     protected Model model = new BoatModel();
 

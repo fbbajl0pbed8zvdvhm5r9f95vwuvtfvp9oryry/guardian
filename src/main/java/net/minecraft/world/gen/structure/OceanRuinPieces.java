@@ -28,70 +28,58 @@ import net.minecraft.world.gen.structure.template.StructureTemplate;
 import net.minecraft.world.gen.structure.template.TemplateStructurePiece;
 
 public class OceanRuinPieces {
-    private static final Identifier f_58241569 = new Identifier("ruin/ruin_warm1");
-    private static final Identifier f_97649589 = new Identifier("ruin/ruin_warm2");
-    private static final Identifier f_11614239 = new Identifier("ruin/ruin_warm3");
-    private static final Identifier f_54933358 = new Identifier("ruin/ruin_warm4");
-    private static final Identifier f_68227290 = new Identifier("ruin/ruin_warm5");
-    private static final Identifier f_52857363 = new Identifier("ruin/ruin_warm6");
-    private static final Identifier f_16698434 = new Identifier("ruin/ruin_warm7");
-    private static final Identifier f_98601603 = new Identifier("ruin/ruin_warm8");
-    private static final Identifier f_82685412 = new Identifier("ruin/ruin1_brick");
-    private static final Identifier f_09991711 = new Identifier("ruin/ruin1_cracked");
-    private static final Identifier f_70158479 = new Identifier("ruin/ruin1_mossy");
-    private static final Identifier f_65962838 = new Identifier("ruin/ruin2_brick");
-    private static final Identifier f_18559741 = new Identifier("ruin/ruin2_cracked");
-    private static final Identifier f_30725142 = new Identifier("ruin/ruin2_mossy");
-    private static final Identifier f_65739905 = new Identifier("ruin/ruin3_brick");
-    private static final Identifier f_05591100 = new Identifier("ruin/ruin3_cracked");
-    private static final Identifier f_04510438 = new Identifier("ruin/ruin3_mossy");
-    private static final Identifier f_91738638 = new Identifier("ruin/ruin4_brick");
-    private static final Identifier f_33752107 = new Identifier("ruin/ruin4_cracked");
-    private static final Identifier f_73422508 = new Identifier("ruin/ruin4_mossy");
-    private static final Identifier f_86004547 = new Identifier("ruin/ruin5_brick");
-    private static final Identifier f_09885832 = new Identifier("ruin/ruin5_cracked");
-    private static final Identifier f_27097887 = new Identifier("ruin/ruin5_mossy");
-    private static final Identifier f_40479937 = new Identifier("ruin/ruin6_brick");
-    private static final Identifier f_58030212 = new Identifier("ruin/ruin6_cracked");
-    private static final Identifier f_84239947 = new Identifier("ruin/ruin6_mossy");
-    private static final Identifier f_11118177 = new Identifier("ruin/ruin7_brick");
-    private static final Identifier f_37002649 = new Identifier("ruin/ruin7_cracked");
-    private static final Identifier f_68176918 = new Identifier("ruin/ruin7_mossy");
-    private static final Identifier f_97457692 = new Identifier("ruin/ruin8_brick");
-    private static final Identifier f_07265249 = new Identifier("ruin/ruin8_cracked");
-    private static final Identifier f_87555958 = new Identifier("ruin/ruin8_mossy");
     private static final Identifier[] WARM_LOCATIONS = new Identifier[]{
-        f_58241569, f_97649589, f_11614239, f_54933358, f_68227290, f_52857363, f_16698434, f_98601603
+        new Identifier("underwater_ruin/warm_1"),
+        new Identifier("underwater_ruin/warm_2"),
+        new Identifier("underwater_ruin/warm_3"),
+        new Identifier("underwater_ruin/warm_4"),
+        new Identifier("underwater_ruin/warm_5"),
+        new Identifier("underwater_ruin/warm_6"),
+        new Identifier("underwater_ruin/warm_7"),
+        new Identifier("underwater_ruin/warm_8")
     };
     private static final Identifier[] BRICK_LOCATIONS = new Identifier[]{
-        f_82685412, f_65962838, f_65739905, f_91738638, f_86004547, f_40479937, f_11118177, f_97457692
+        new Identifier("underwater_ruin/brick_1"),
+        new Identifier("underwater_ruin/brick_2"),
+        new Identifier("underwater_ruin/brick_3"),
+        new Identifier("underwater_ruin/brick_4"),
+        new Identifier("underwater_ruin/brick_5"),
+        new Identifier("underwater_ruin/brick_6"),
+        new Identifier("underwater_ruin/brick_7"),
+        new Identifier("underwater_ruin/brick_8")
     };
     private static final Identifier[] CRACKED_LOCATIONS = new Identifier[]{
-        f_09991711, f_18559741, f_05591100, f_33752107, f_09885832, f_58030212, f_37002649, f_07265249
+        new Identifier("underwater_ruin/cracked_1"),
+        new Identifier("underwater_ruin/cracked_2"),
+        new Identifier("underwater_ruin/cracked_3"),
+        new Identifier("underwater_ruin/cracked_4"),
+        new Identifier("underwater_ruin/cracked_5"),
+        new Identifier("underwater_ruin/cracked_6"),
+        new Identifier("underwater_ruin/cracked_7"),
+        new Identifier("underwater_ruin/cracked_8")
     };
     private static final Identifier[] MOSSY_LOCATION = new Identifier[]{
-        f_70158479, f_30725142, f_04510438, f_73422508, f_27097887, f_84239947, f_68176918, f_87555958
+        new Identifier("underwater_ruin/mossy_1"),
+        new Identifier("underwater_ruin/mossy_2"),
+        new Identifier("underwater_ruin/mossy_3"),
+        new Identifier("underwater_ruin/mossy_4"),
+        new Identifier("underwater_ruin/mossy_5"),
+        new Identifier("underwater_ruin/mossy_6"),
+        new Identifier("underwater_ruin/mossy_7"),
+        new Identifier("underwater_ruin/mossy_8")
     };
-    private static final Identifier f_65822690 = new Identifier("ruin/big_ruin1_brick");
-    private static final Identifier f_45436383 = new Identifier("ruin/big_ruin2_brick");
-    private static final Identifier f_00033508 = new Identifier("ruin/big_ruin3_brick");
-    private static final Identifier f_42881998 = new Identifier("ruin/big_ruin8_brick");
-    private static final Identifier f_44679280 = new Identifier("ruin/big_ruin1_mossy");
-    private static final Identifier f_47444811 = new Identifier("ruin/big_ruin2_mossy");
-    private static final Identifier f_38633581 = new Identifier("ruin/big_ruin3_mossy");
-    private static final Identifier f_30977482 = new Identifier("ruin/big_ruin8_mossy");
-    private static final Identifier f_46465131 = new Identifier("ruin/big_ruin1_cracked");
-    private static final Identifier f_04287983 = new Identifier("ruin/big_ruin2_cracked");
-    private static final Identifier f_03562542 = new Identifier("ruin/big_ruin3_cracked");
-    private static final Identifier f_19646584 = new Identifier("ruin/big_ruin8_cracked");
-    private static final Identifier f_05419704 = new Identifier("ruin/big_ruin_warm4");
-    private static final Identifier f_62824045 = new Identifier("ruin/big_ruin_warm5");
-    private static final Identifier f_70503077 = new Identifier("ruin/big_ruin_warm6");
-    private static final Identifier f_69133297 = new Identifier("ruin/big_ruin_warm7");
-    private static final Identifier[] BIG_BRICK_LOCATION = new Identifier[]{f_65822690, f_45436383, f_00033508, f_42881998};
-    private static final Identifier[] BIG_MOSSY_LOCATIONS = new Identifier[]{f_44679280, f_47444811, f_38633581, f_30977482};
-    private static final Identifier[] BIG_CRACKED_LOCATIONS = new Identifier[]{f_46465131, f_04287983, f_03562542, f_19646584};
-    private static final Identifier[] BIG_WARM_LOCATIONS = new Identifier[]{f_05419704, f_62824045, f_70503077, f_69133297};
+    private static final Identifier[] BIG_BRICK_LOCATION = new Identifier[]{
+        new Identifier("ruin/big_brick_1"), new Identifier("ruin/big_brick_2"), new Identifier("ruin/big_brick_3"), new Identifier("ruin/big_brick_8")
+    };
+    private static final Identifier[] BIG_MOSSY_LOCATIONS = new Identifier[]{
+        new Identifier("ruin/big_mossy_1"), new Identifier("ruin/big_mossy_2"), new Identifier("ruin/big_mossy_3"), new Identifier("ruin/big_mossy_8")
+    };
+    private static final Identifier[] BIG_CRACKED_LOCATIONS = new Identifier[]{
+        new Identifier("ruin/big_cracked_1"), new Identifier("ruin/big_cracked_2"), new Identifier("ruin/big_cracked_3"), new Identifier("ruin/big_cracked_8")
+    };
+    private static final Identifier[] BIG_WARM_LOCATIONS = new Identifier[]{
+        new Identifier("ruin/big_warm_4"), new Identifier("ruin/big_warm_5"), new Identifier("ruin/big_warm_6"), new Identifier("ruin/big_warm_7")
+    };
 
     public static void register() {
         StructureRegistry.registerPiece(OceanRuinPieces.OceanRuin.class, "ORP");
@@ -131,7 +119,7 @@ public class OceanRuinPieces {
     ) {
         int i = blockPos.getX();
         int j = blockPos.getZ();
-        BlockPos blockPos2 = StructureTemplate.transform(new BlockPos(15, 0, 15), BlockMirror.NONE, blockRotation).add(i, 0, j);
+        BlockPos blockPos2 = StructureTemplate.transform(new BlockPos(15, 0, 15), BlockMirror.NONE, blockRotation, new BlockPos(0, 0, 0)).add(i, 0, j);
         StructureBox structureBox = StructureBox.of(i, 0, j, blockPos2.getX(), 0, blockPos2.getZ());
         BlockPos blockPos3 = new BlockPos(Math.min(i, blockPos2.getX()), 0, Math.min(j, blockPos2.getZ()));
         List<BlockPos> list2 = allPositions(random, blockPos3.getX(), blockPos3.getZ());
@@ -144,7 +132,7 @@ public class OceanRuinPieces {
                 int n = blockPos4.getX();
                 int o = blockPos4.getZ();
                 BlockRotation blockRotation2 = BlockRotation.values()[random.nextInt(BlockRotation.values().length)];
-                BlockPos blockPos5 = StructureTemplate.transform(new BlockPos(5, 0, 6), BlockMirror.NONE, blockRotation2).add(n, 0, o);
+                BlockPos blockPos5 = StructureTemplate.transform(new BlockPos(5, 0, 6), BlockMirror.NONE, blockRotation2, new BlockPos(0, 0, 0)).add(n, 0, o);
                 StructureBox structureBox2 = StructureBox.of(n, 0, o, blockPos5.getX(), 0, blockPos5.getZ());
                 if (!structureBox2.intersects(structureBox)) {
                     addPieces(structureManager, blockPos4, blockRotation2, list, random, oceanRuinConfiguration, false, 0.8F);
@@ -251,14 +239,14 @@ public class OceanRuinPieces {
 
         @Override
         protected void handleDataMarker(String string, BlockPos blockPos, WorldAccess worldAccess, Random random, StructureBox structureBox) {
-            if (string.equals("chest")) {
+            if ("chest".equals(string)) {
                 worldAccess.setBlockState(blockPos, Blocks.CHEST.defaultState(), 2);
                 BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
                 if (blockEntity instanceof ChestBlockEntity) {
                     ((ChestBlockEntity)blockEntity)
                         .setLootTable(this.large ? BuiltInLootTables.UNDERWATER_RUIN_BIG : BuiltInLootTables.UNDERWATER_RUIN_SMALL, random.nextLong());
                 }
-            } else if (string.equals("drowned")) {
+            } else if ("drowned".equals(string)) {
                 DrownedEntity drownedEntity = new DrownedEntity(worldAccess.getWorld());
                 drownedEntity.setPersistent();
                 drownedEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
@@ -277,7 +265,10 @@ public class OceanRuinPieces {
             int i = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, this.pos.getX(), this.pos.getZ());
             this.pos = new BlockPos(this.pos.getX(), i, this.pos.getZ());
             BlockPos blockPos = StructureTemplate.transform(
-                    new BlockPos(this.template.getSize().getX() - 1, 0, this.template.getSize().getZ() - 1), BlockMirror.NONE, this.rotation
+                    new BlockPos(this.template.getSize().getX() - 1, 0, this.template.getSize().getZ() - 1),
+                    BlockMirror.NONE,
+                    this.rotation,
+                    new BlockPos(0, 0, 0)
                 )
                 .add(this.pos);
             this.pos = new BlockPos(this.pos.getX(), this.getHeight(this.pos, worldAccess, blockPos), this.pos.getZ());

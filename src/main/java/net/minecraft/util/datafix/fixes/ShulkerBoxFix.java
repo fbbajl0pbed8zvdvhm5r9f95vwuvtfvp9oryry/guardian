@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_16692459;
+import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
 import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_43273078;
@@ -31,19 +32,18 @@ public class ShulkerBoxFix extends C_78351241 {
         "minecraft:black_shulker_box"
     };
 
-    public ShulkerBoxFix(int i, boolean bl) {
-        super(i, bl);
+    public ShulkerBoxFix(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl);
     }
 
     @Override
     public C_43273078 m_01806794() {
         C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_31537164);
-        C_50967849<?> c_509678492 = this.m_72622138().m_12844247(C_17592268.f_52617100);
-        C_50967849<?> c_509678493 = c_50967849.m_14105428("tag");
-        C_82644596<C_16692459<String, String>> c_82644596 = C_17592268.m_30143339("id", C_17592268.m_65684056("item_name", C_17592268.m_73240577()));
-        C_82644596<?> c_826445962 = C_17592268.m_30143339("tag", c_509678493);
-        C_82644596<NbtCompound> c_826445963 = C_17592268.m_30097819().m_83153719();
-        C_82644596<?> c_826445964 = C_17592268.m_30143339("BlockEntityTag", c_509678492);
+        C_82644596<C_16692459<String, String>> c_82644596 = C_17592268.m_30143339(
+            "id", C_17592268.m_65684056(C_17592268.f_88183208.m_39296074(), C_17592268.m_73240577())
+        );
+        C_82644596<?> c_826445962 = c_50967849.m_75424284("tag");
+        C_82644596<?> c_826445963 = c_826445962.m_45374451().m_75424284("BlockEntityTag");
         return this.m_72574737(
             "ItemShulkerBoxColorFix",
             c_50967849,
@@ -53,13 +53,15 @@ public class ShulkerBoxFix extends C_78351241 {
                     Optional<? extends C_32811432<?>> optional2 = c_32811432.m_17268687(c_826445962);
                     if (optional2.isPresent()) {
                         C_32811432<?> c_328114322 = (C_32811432<?>)optional2.get();
-                        Optional<? extends C_32811432<?>> optional3 = c_328114322.m_17268687(c_826445964);
+                        Optional<? extends C_32811432<?>> optional3 = c_328114322.m_17268687(c_826445963);
                         if (optional3.isPresent()) {
                             C_32811432<?> c_328114323 = (C_32811432<?>)optional3.get();
-                            NbtCompound nbtCompound = c_328114323.m_13619890(c_826445963);
+                            NbtCompound nbtCompound = c_328114323.m_13619890(C_17592268.m_72489512());
                             int i = nbtCompound.getInt("Color");
                             nbtCompound.remove("Color");
-                            return c_32811432.m_95699255(c_826445962, c_328114322.m_95699255(c_826445964, c_328114323.m_57521111(c_826445963, nbtCompound)))
+                            return c_32811432.m_95699255(
+                                    c_826445962, c_328114322.m_95699255(c_826445963, c_328114323.m_57521111(C_17592268.m_72489512(), nbtCompound))
+                                )
                                 .m_57521111(c_82644596, C_16692459.m_80240729("id", IDS[i % 16]));
                         }
                     }

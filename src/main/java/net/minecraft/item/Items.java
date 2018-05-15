@@ -516,7 +516,7 @@ public class Items {
         BLAZE_SPAWN_EGG = getOrThrow("blaze_spawn_egg");
         CAVE_SPIDER_SPAWN_EGG = getOrThrow("cave_spider_spawn_egg");
         CHICKEN_SPAWN_EGG = getOrThrow("chicken_spawn_egg");
-        COD_SPAWN_EGG = getOrThrow("cod_mob_spawn_egg");
+        COD_SPAWN_EGG = getOrThrow("cod_spawn_egg");
         COW_SPAWN_EGG = getOrThrow("cow_spawn_egg");
         CREEPER_SPAWN_EGG = getOrThrow("creeper_spawn_egg");
         DOLPHIN_SPAWN_EGG = getOrThrow("dolphin_spawn_egg");
@@ -540,7 +540,7 @@ public class Items {
         POLAR_BEAR_SPAWN_EGG = getOrThrow("polar_bear_spawn_egg");
         PUFFERFISH_SPAWN_EGG = getOrThrow("pufferfish_spawn_egg");
         RABBIT_SPAWN_EGG = getOrThrow("rabbit_spawn_egg");
-        SALMON_SPAWN_EGG = getOrThrow("salmon_mob_spawn_egg");
+        SALMON_SPAWN_EGG = getOrThrow("salmon_spawn_egg");
         SHEEP_SPAWN_EGG = getOrThrow("sheep_spawn_egg");
         SHULKER_SPAWN_EGG = getOrThrow("shulker_spawn_egg");
         SILVERFISH_SPAWN_EGG = getOrThrow("silverfish_spawn_egg");

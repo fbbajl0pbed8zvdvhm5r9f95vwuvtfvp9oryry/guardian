@@ -415,14 +415,10 @@ public class ArmorStandEntity extends LivingEntity {
                 return false;
             }
 
-            boolean bl = "arrow".equals(damageSource.getName());
+            boolean bl = damageSource.getSource() instanceof AbstractArrowEntity;
             boolean bl2 = "player".equals(damageSource.getName());
             if (!bl2 && !bl) {
                 return false;
-            }
-
-            if (damageSource.getSource() instanceof AbstractArrowEntity) {
-                damageSource.getSource().remove();
             }
 
             if (damageSource.getAttacker() instanceof PlayerEntity && !((PlayerEntity)damageSource.getAttacker()).abilities.canModifyWorld) {
@@ -446,7 +442,7 @@ public class ArmorStandEntity extends LivingEntity {
                 this.remove();
             }
 
-            return false;
+            return true;
         }
     }
 

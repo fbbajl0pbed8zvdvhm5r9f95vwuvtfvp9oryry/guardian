@@ -2,16 +2,16 @@ package net.minecraft.util.datafix.fixes;
 
 import java.util.Random;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
 import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_44893374;
-import net.minecraft.unmapped.C_82644596;
 
 public class ZombieVillagerTypeFix extends C_44893374 {
     private static final Random RANDOM = new Random();
 
-    public ZombieVillagerTypeFix(int i, boolean bl) {
-        super(i, bl, "EntityZombieVillagerTypeFix", C_17592268.f_06849254, "Zombie");
+    public ZombieVillagerTypeFix(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl, "EntityZombieVillagerTypeFix", C_17592268.f_06849254, "Zombie");
     }
 
     public NbtCompound m_94317550(NbtCompound nbtCompound) {
@@ -44,9 +44,7 @@ public class ZombieVillagerTypeFix extends C_44893374 {
 
     @Override
     protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
-        NbtCompound nbtCompound = c_32811432.m_13619890(c_82644596);
-        return c_32811432.m_57521111(c_82644596, this.m_94317550(nbtCompound));
+        return c_32811432.m_21880976(C_17592268.m_72489512(), this::m_94317550);
     }
 }
 

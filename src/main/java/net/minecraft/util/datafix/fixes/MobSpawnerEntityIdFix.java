@@ -5,16 +5,16 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.unmapped.C_16692459;
+import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
 import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_43273078;
 import net.minecraft.unmapped.C_50967849;
 import net.minecraft.unmapped.C_78351241;
-import net.minecraft.unmapped.C_82644596;
 
 public class MobSpawnerEntityIdFix extends C_78351241 {
-    public MobSpawnerEntityIdFix(int i, boolean bl) {
-        super(i, bl);
+    public MobSpawnerEntityIdFix(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl);
     }
 
     private NbtCompound m_75042083(NbtCompound nbtCompound) {
@@ -51,9 +51,8 @@ public class MobSpawnerEntityIdFix extends C_78351241 {
     @Override
     public C_43273078 m_01806794() {
         C_50967849<?> c_50967849 = this.m_25473915().m_12844247(C_17592268.f_72103131);
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
         return this.m_17688254("MobSpawnerEntityIdentifiersFix", this.m_72622138().m_12844247(C_17592268.f_72103131), c_50967849, c_32811432 -> {
-            NbtCompound nbtCompound = c_32811432.m_13619890(c_82644596);
+            NbtCompound nbtCompound = c_32811432.m_13619890(C_17592268.m_72489512());
             nbtCompound.putString("id", "MobSpawner");
             C_16692459<NbtElement, ? extends Optional<? extends C_32811432<?>>> c_16692459 = c_50967849.m_85950793(this.m_75042083(nbtCompound));
             return !c_16692459.m_43755248().isPresent() ? c_32811432 : c_16692459.m_43755248().get();

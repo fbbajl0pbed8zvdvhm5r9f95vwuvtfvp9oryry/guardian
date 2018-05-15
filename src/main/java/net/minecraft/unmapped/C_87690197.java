@@ -14,8 +14,8 @@ public class C_87690197 extends C_44893374 {
         hashMap.put("skullandroses", "skull_and_roses");
     });
 
-    public C_87690197(int i, boolean bl) {
-        super(i, bl, "EntityPaintingMotiveFix", C_17592268.f_06849254, "minecraft:painting");
+    public C_87690197(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl, "EntityPaintingMotiveFix", C_17592268.f_06849254, "minecraft:painting");
     }
 
     public NbtCompound m_52354982(NbtCompound nbtCompound) {
@@ -29,9 +29,7 @@ public class C_87690197 extends C_44893374 {
 
     @Override
     protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
-        NbtCompound nbtCompound = c_32811432.m_13619890(c_82644596);
-        return c_32811432.m_57521111(c_82644596, this.m_52354982(nbtCompound));
+        return c_32811432.m_21880976(C_17592268.m_72489512(), this::m_52354982);
     }
 }
 

@@ -11,16 +11,22 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.datafix.DataFixes;
 
-public abstract class C_16776919 {
+public class C_16776919 {
     protected final Object2IntMap<String> f_67018764 = new Object2IntOpenHashMap<>();
     private final Map<String, Supplier<C_00455740>> f_36217620 = Maps.newHashMap();
     private final Map<String, C_50967849<?>> f_33219877;
+    private final int f_91583238;
     private final String f_26932686;
+    protected final C_16776919 f_52940904;
 
-    protected C_16776919(String string) {
-        this.f_26932686 = string;
-        this.m_38279574();
+    public C_16776919(int i, C_16776919 c_16776919) {
+        this.f_91583238 = i;
+        int j = DataFixes.m_83470939(i);
+        this.f_26932686 = "V" + DataFixes.m_68753081(i) + (j == 0 ? "" : "." + j);
+        this.f_52940904 = c_16776919;
+        this.m_08817192(this, this.m_96755247(this), this.m_41376092(this));
         this.f_33219877 = this.m_89408898();
     }
 
@@ -33,14 +39,14 @@ public abstract class C_16776919 {
         }
 
         C_00455740 c_00455740 = list.stream().reduce(C_17592268::m_88431945).get();
-        C_07618270 c_07618270 = new C_07618270(this.f_26932686, c_00455740);
+        C_97844159 c_97844159 = new C_07618270(this.f_26932686, c_00455740);
 
         for (String string : this.f_36217620.keySet()) {
             C_50967849<?> c_50967849;
             if (this.f_67018764.containsKey(string)) {
-                c_50967849 = c_07618270.m_80659540(this.f_67018764.getInt(string));
+                c_50967849 = c_97844159.m_44626138(this.f_67018764.getInt(string));
             } else {
-                c_50967849 = this.m_06657174(string).m_32019652(c_07618270).m_44626138(-1);
+                c_50967849 = this.m_06657174(string).m_32019652(c_97844159).m_44626138(-1);
             }
 
             map.put(string, c_50967849);
@@ -105,7 +111,17 @@ public abstract class C_16776919 {
         return this.m_12844247(c_73437414).m_16225006("id", -1).orElseThrow(() -> new IllegalArgumentException("Not a choice type"));
     }
 
-    protected abstract void m_38279574();
+    protected void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
+        this.f_52940904.m_08817192(c_16776919, map, map2);
+    }
+
+    protected Map<String, Supplier<C_00455740>> m_96755247(C_16776919 c_16776919) {
+        return this.f_52940904.m_96755247(c_16776919);
+    }
+
+    protected Map<String, Supplier<C_00455740>> m_41376092(C_16776919 c_16776919) {
+        return this.f_52940904.m_41376092(c_16776919);
+    }
 
     protected void m_79700567(Map<String, Supplier<C_00455740>> map, String string) {
         this.m_49239632(map, string, C_17592268::m_49224253);
@@ -119,15 +135,19 @@ public abstract class C_16776919 {
         map.put(string, supplier);
     }
 
-    protected void m_36778807(boolean bl, String string, Supplier<C_00455740> supplier) {
-        this.f_36217620.put(string, supplier);
-        if (bl && !this.f_67018764.containsKey(string)) {
-            this.f_67018764.put(string, this.f_67018764.size());
+    protected void m_36778807(boolean bl, C_17592268.C_73437414 c_73437414, Supplier<C_00455740> supplier) {
+        this.f_36217620.put(c_73437414.m_39296074(), supplier);
+        if (bl && !this.f_67018764.containsKey(c_73437414.m_39296074())) {
+            this.f_67018764.put(c_73437414.m_39296074(), this.f_67018764.size());
         }
     }
 
     public static String m_37335615(String string) {
         return new Identifier(string).toString();
+    }
+
+    public int m_89077914() {
+        return this.f_91583238;
     }
 }
 

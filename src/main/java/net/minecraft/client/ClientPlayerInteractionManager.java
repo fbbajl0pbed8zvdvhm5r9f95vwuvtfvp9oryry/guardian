@@ -76,10 +76,6 @@ public class ClientPlayerInteractionManager {
         this.gameMode.apply(playerEntity.abilities);
     }
 
-    public boolean hidesGui() {
-        return this.gameMode == GameMode.SPECTATOR;
-    }
-
     public void setGameMode(GameMode gameMode) {
         this.gameMode = gameMode;
         this.gameMode.apply(this.minecraft.player.abilities);

@@ -1633,7 +1633,11 @@ public abstract class LivingEntity extends Entity {
                 this.velocityY *= 0.8F;
                 this.velocityZ *= i;
                 if (!this.isNoGravity() && !this.isSprinting()) {
-                    this.velocityY -= d / 16.0;
+                    if (this.velocityY <= 0.0 && Math.abs(this.velocityY - 0.005) >= 0.003 && Math.abs(this.velocityY - d / 16.0) < 0.003) {
+                        this.velocityY = -0.003;
+                    } else {
+                        this.velocityY -= d / 16.0;
+                    }
                 }
 
                 if (this.collidingHorizontally && this.canMove(this.velocityX, this.velocityY + 0.6F - this.y + e, this.velocityZ)) {

@@ -68,11 +68,11 @@ public class SavedScoreboardData extends SavedData {
             }
 
             if (nbtCompound.contains("AllowFriendlyFire", 99)) {
-                team.setAllowFriendlyFire(nbtCompound.getBoolean("AllowFriendlyFire"));
+                team.setShowFriendlyInvisibles(nbtCompound.getBoolean("AllowFriendlyFire"));
             }
 
             if (nbtCompound.contains("SeeFriendlyInvisibles", 99)) {
-                team.setShowFriendlyInvisibles(nbtCompound.getBoolean("SeeFriendlyInvisibles"));
+                team.setAllowFriendlyFire(nbtCompound.getBoolean("SeeFriendlyInvisibles"));
             }
 
             if (nbtCompound.contains("NameTagVisibility", 8)) {

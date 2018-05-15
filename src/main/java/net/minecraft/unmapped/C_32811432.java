@@ -23,7 +23,7 @@ public final class C_32811432<A> {
 
     @Override
     public String toString() {
-        return "Any[" + this.f_18342237 + "]";
+        return "Typed[" + this.f_18342237 + "]";
     }
 
     public <FT> FT m_13619890(C_82644596<FT> c_82644596) {
@@ -96,8 +96,12 @@ public final class C_32811432<A> {
         return new C_32811432<>(c_77493202.m_21889140(), object);
     }
 
-    public <FT, FR> C_32811432<?> m_80759990(C_82644596<FT> c_82644596, C_50967849<FR> c_50967849, Function<C_32811432<?>, C_32811432<?>> function, boolean bl) {
-        C_77493202<A, ?, FT, FR> c_77493202 = c_82644596.m_80423992(this.f_57686392, c_50967849, bl).m_35073090();
+    public <FT> C_32811432<?> m_93288156(C_82644596<FT> c_82644596, Function<C_32811432<?>, C_32811432<?>> function) {
+        return this.m_80759990(c_82644596, c_82644596.m_45374451(), function);
+    }
+
+    public <FT, FR> C_32811432<?> m_80759990(C_82644596<FT> c_82644596, C_50967849<FR> c_50967849, Function<C_32811432<?>, C_32811432<?>> function) {
+        C_77493202<A, ?, FT, FR> c_77493202 = c_82644596.m_80423992(this.f_57686392, c_50967849, false).m_35073090();
         return this.m_02891931(
             c_77493202,
             object -> {
@@ -109,12 +113,12 @@ public final class C_32811432<A> {
         );
     }
 
-    public <FT> C_32811432<?> m_21880976(C_82644596<FT> c_82644596, Function<FT, FT> function, boolean bl) {
-        return this.m_91467847(c_82644596, c_82644596.m_45374451(), function, bl);
+    public <FT> C_32811432<?> m_21880976(C_82644596<FT> c_82644596, Function<FT, FT> function) {
+        return this.m_91467847(c_82644596, c_82644596.m_45374451(), function);
     }
 
-    public <FT, FR> C_32811432<?> m_91467847(C_82644596<FT> c_82644596, C_50967849<FR> c_50967849, Function<FT, FR> function, boolean bl) {
-        C_77493202<A, ?, FT, FR> c_77493202 = c_82644596.m_80423992(this.f_57686392, c_50967849, bl).m_35073090();
+    public <FT, FR> C_32811432<?> m_91467847(C_82644596<FT> c_82644596, C_50967849<FR> c_50967849, Function<FT, FR> function) {
+        C_77493202<A, ?, FT, FR> c_77493202 = c_82644596.m_80423992(this.f_57686392, c_50967849, false).m_35073090();
         return this.m_02891931(c_77493202, function);
     }
 

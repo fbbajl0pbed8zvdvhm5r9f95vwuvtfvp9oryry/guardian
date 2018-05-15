@@ -225,6 +225,7 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
                         .and(StatusEffects.WEAKNESS)
                         .and(StatusEffects.POISON)
                         .and(StatusEffects.SLOW_FALLING)
+                        .and(StatusEffects.RESISTANCE)
                 )
             )
             .build(consumer, "nether/all_potions");

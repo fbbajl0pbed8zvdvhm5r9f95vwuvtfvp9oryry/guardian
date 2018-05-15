@@ -5,8 +5,8 @@ public abstract class C_44893374 extends C_78351241 {
     private final String f_74071043;
     private final C_17592268.C_73437414 f_07669000;
 
-    public C_44893374(int i, boolean bl, String string, C_17592268.C_73437414 c_73437414, String string2) {
-        super(i, bl);
+    public C_44893374(C_16776919 c_16776919, boolean bl, String string, C_17592268.C_73437414 c_73437414, String string2) {
+        super(c_16776919, bl);
         this.f_36238813 = string;
         this.f_07669000 = c_73437414;
         this.f_74071043 = string2;
@@ -19,7 +19,7 @@ public abstract class C_44893374 extends C_78351241 {
             this.f_36238813,
             this.m_72622138().m_12844247(this.f_07669000),
             this.m_25473915().m_12844247(this.f_07669000),
-            c_32811432 -> c_32811432.m_80759990(c_82644596, this.m_25473915().m_93744930(this.f_07669000, this.f_74071043), this::m_25970257, false)
+            c_32811432 -> c_32811432.m_80759990(c_82644596, this.m_25473915().m_93744930(this.f_07669000, this.f_74071043), this::m_25970257)
         );
     }
 

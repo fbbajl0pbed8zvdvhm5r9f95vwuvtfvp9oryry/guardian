@@ -86,71 +86,71 @@ public class BlockModelShaper {
                     }
 
                     if (block == Blocks.SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_box_top");
                     }
 
                     if (block == Blocks.WHITE_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_white");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/white_shulker_box_top");
                     }
 
                     if (block == Blocks.ORANGE_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_orange");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/orange_shulker_box_top");
                     }
 
                     if (block == Blocks.MAGENTA_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_magenta");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/magenta_shulker_box_top");
                     }
 
                     if (block == Blocks.LIGHT_BLUE_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_light_blue");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/light_blue_shulker_box_top");
                     }
 
                     if (block == Blocks.YELLOW_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_yellow");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/yellow_shulker_box_top");
                     }
 
                     if (block == Blocks.LIME_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_lime");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/lime_shulker_box_top");
                     }
 
                     if (block == Blocks.PINK_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_pink");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/pink_shulker_box_top");
                     }
 
                     if (block == Blocks.GRAY_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_gray");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/gray_shulker_box_top");
                     }
 
                     if (block == Blocks.SILVER_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_light_gray");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/light_gray_shulker_box_top");
                     }
 
                     if (block == Blocks.CYAN_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_cyan");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/cyan_shulker_box_top");
                     }
 
                     if (block == Blocks.PURPLE_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_purple");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/purple_shulker_box_top");
                     }
 
                     if (block == Blocks.BLUE_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_blue");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/blue_shulker_box_top");
                     }
 
                     if (block == Blocks.BROWN_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_brown");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/brown_shulker_box_top");
                     }
 
                     if (block == Blocks.GREEN_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_green");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/green_shulker_box_top");
                     }
 
                     if (block == Blocks.RED_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_red");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/red_shulker_box_top");
                     }
 
                     if (block == Blocks.BLACK_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_top_black");
+                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/black_shulker_box_top");
                     }
                 }
             }
@@ -191,6 +191,7 @@ public class BlockModelShaper {
     private void init() {
         this.register(
             Blocks.AIR,
+            Blocks.BUBBLE_COLUMN,
             Blocks.WATER,
             Blocks.LAVA,
             Blocks.MOVING_BLOCK,
@@ -294,7 +295,7 @@ public class BlockModelShaper {
         );
         this.register(Blocks.CACTUS, new VariantBlockModelProvider.Builder().setUnusedProperties(CactusBlock.AGE).build());
         this.register(Blocks.REEDS, new VariantBlockModelProvider.Builder().setUnusedProperties(SugarCaneBlock.AGE).build());
-        this.register(Blocks.KELP_PLANT, new VariantBlockModelProvider.Builder().setUnusedProperties(KelpBlock.AGE).build());
+        this.register(Blocks.KELP, new VariantBlockModelProvider.Builder().setUnusedProperties(KelpBlock.AGE).build());
         this.register(Blocks.JUKEBOX, new VariantBlockModelProvider.Builder().setUnusedProperties(JukeboxBlock.HAS_RECORD).build());
         this.register(Blocks.FENCE_GATE, new VariantBlockModelProvider.Builder().setUnusedProperties(FenceGateBlock.POWERED).build());
         this.register(Blocks.SPRUCE_FENCE_GATE, new VariantBlockModelProvider.Builder().setUnusedProperties(FenceGateBlock.POWERED).build());

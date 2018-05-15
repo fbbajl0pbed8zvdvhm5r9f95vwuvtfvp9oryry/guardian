@@ -7,27 +7,17 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.unmapped.C_00455740;
-import net.minecraft.unmapped.C_04470497;
 import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
 import net.minecraft.unmapped.C_50967849;
 import net.minecraft.unmapped.C_69176614;
-import net.minecraft.unmapped.C_90432826;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class ItemBlockEntityTagFix extends C_16776919 {
-    private static final Logger LOGGER = LogManager.getLogger();
     protected static final Map<String, String> OLD_IDS = Maps.newHashMap();
     protected static final Function<NbtElement, NbtElement> NEW_IDS = nbtElement -> C_69176614.m_47229947(nbtElement, OLD_IDS, "ArmorStand");
 
-    public ItemBlockEntityTagFix() {
-        super("V704");
-    }
-
-    @Override
-    protected void m_38279574() {
-        m_67382275(this, C_90432826.m_38821119(this), m_07415094(this));
+    public ItemBlockEntityTagFix(int i, C_16776919 c_16776919) {
+        super(i, c_16776919);
     }
 
     protected static void m_99232085(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, String string) {
@@ -41,7 +31,8 @@ public class ItemBlockEntityTagFix extends C_16776919 {
             : super.m_93744930(c_73437414, string);
     }
 
-    protected static Map<String, Supplier<C_00455740>> m_07415094(C_16776919 c_16776919) {
+    @Override
+    protected Map<String, Supplier<C_00455740>> m_41376092(C_16776919 c_16776919) {
         Map<String, Supplier<C_00455740>> map = Maps.newHashMap();
         m_99232085(c_16776919, map, "minecraft:furnace");
         m_99232085(c_16776919, map, "minecraft:chest");
@@ -75,12 +66,13 @@ public class ItemBlockEntityTagFix extends C_16776919 {
         return map;
     }
 
-    public static void m_67382275(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
-        C_04470497.m_28321566(c_16776919, map, map2);
-        c_16776919.m_36778807(false, "block_entity", () -> C_17592268.m_07507935("id", C_17592268.m_73240577(), map2));
+    @Override
+    public void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
+        super.m_08817192(c_16776919, map, map2);
+        c_16776919.m_36778807(false, C_17592268.f_52617100, () -> C_17592268.m_07507935("id", C_17592268.m_73240577(), map2));
         c_16776919.m_36778807(
             true,
-            "item_stack",
+            C_17592268.f_31537164,
             () -> C_17592268.m_85802030(
                 C_17592268.m_60011126(
                     "id",

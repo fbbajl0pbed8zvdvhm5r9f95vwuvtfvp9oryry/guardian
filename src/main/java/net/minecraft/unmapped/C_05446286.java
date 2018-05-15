@@ -7,13 +7,8 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_05446286 extends NamespacedSchema {
-    public C_05446286() {
-        super("V1460");
-    }
-
-    @Override
-    protected void m_38279574() {
-        m_78557530(this, m_99716082(this), m_45237837(this));
+    public C_05446286(int i, C_16776919 c_16776919) {
+        super(i, c_16776919);
     }
 
     protected static void m_70603429(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, String string) {
@@ -24,7 +19,8 @@ public class C_05446286 extends NamespacedSchema {
         c_16776919.m_49239632(map, string, () -> C_17592268.m_52596825("Items", C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919))));
     }
 
-    protected static Map<String, Supplier<C_00455740>> m_99716082(C_16776919 c_16776919) {
+    @Override
+    protected Map<String, Supplier<C_00455740>> m_96755247(C_16776919 c_16776919) {
         Map<String, Supplier<C_00455740>> map = Maps.newHashMap();
         c_16776919.m_79700567(map, "minecraft:area_effect_cloud");
         m_70603429(c_16776919, map, "minecraft:armor_stand");
@@ -128,7 +124,7 @@ public class C_05446286 extends NamespacedSchema {
         c_16776919.m_79700567(map, "minecraft:painting");
         c_16776919.m_79700567(map, "minecraft:parrot");
         m_70603429(c_16776919, map, "minecraft:pig");
-        c_16776919.m_79700567(map, "minecraft:polar_bear");
+        m_70603429(c_16776919, map, "minecraft:polar_bear");
         c_16776919.m_22822763(map, "minecraft:potion", string -> C_17592268.m_52596825("Potion", C_17592268.f_31537164.m_97104800(c_16776919)));
         m_70603429(c_16776919, map, "minecraft:rabbit");
         m_70603429(c_16776919, map, "minecraft:sheep");
@@ -200,7 +196,8 @@ public class C_05446286 extends NamespacedSchema {
         return map;
     }
 
-    protected static Map<String, Supplier<C_00455740>> m_45237837(C_16776919 c_16776919) {
+    @Override
+    protected Map<String, Supplier<C_00455740>> m_41376092(C_16776919 c_16776919) {
         Map<String, Supplier<C_00455740>> map = Maps.newHashMap();
         m_37084274(c_16776919, map, "minecraft:furnace");
         m_37084274(c_16776919, map, "minecraft:chest");
@@ -229,11 +226,12 @@ public class C_05446286 extends NamespacedSchema {
         return map;
     }
 
-    public static void m_78557530(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
-        c_16776919.m_36778807(false, "level", () -> C_17592268.m_52596825("Player", C_17592268.f_67382933.m_97104800(c_16776919)));
+    @Override
+    public void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
+        c_16776919.m_36778807(false, C_17592268.f_47653574, () -> C_17592268.m_52596825("Player", C_17592268.f_67382933.m_97104800(c_16776919)));
         c_16776919.m_36778807(
             false,
-            "player",
+            C_17592268.f_67382933,
             () -> C_17592268.m_28286194(
                 "RootVehicle",
                 C_17592268.m_52596825("Entity", C_17592268.f_56349174.m_97104800(c_16776919)),
@@ -249,7 +247,7 @@ public class C_05446286 extends NamespacedSchema {
         );
         c_16776919.m_36778807(
             false,
-            "chunk",
+            C_17592268.f_90491188,
             () -> C_17592268.m_95104174(
                 "Level",
                 C_17592268.m_01880754(
@@ -264,18 +262,18 @@ public class C_05446286 extends NamespacedSchema {
                 )
             )
         );
-        c_16776919.m_36778807(true, "block_entity", () -> C_17592268.m_07507935("id", C_17592268.m_73240577(), map2));
+        c_16776919.m_36778807(true, C_17592268.f_52617100, () -> C_17592268.m_07507935("id", C_17592268.m_73240577(), map2));
         c_16776919.m_36778807(
             true,
-            "entity",
+            C_17592268.f_56349174,
             () -> C_17592268.m_63771250(
                 "Passengers", C_17592268.m_99867739(C_17592268.f_56349174.m_97104800(c_16776919)), C_17592268.f_06849254.m_97104800(c_16776919)
             )
         );
-        c_16776919.m_36778807(true, "entity_choice", () -> C_17592268.m_07507935("id", C_17592268.m_73240577(), map));
+        c_16776919.m_36778807(true, C_17592268.f_06849254, () -> C_17592268.m_07507935("id", C_17592268.m_73240577(), map));
         c_16776919.m_36778807(
             true,
-            "item_stack",
+            C_17592268.f_31537164,
             () -> C_17592268.m_85802030(
                 C_17592268.m_60011126(
                     "id",
@@ -296,11 +294,11 @@ public class C_05446286 extends NamespacedSchema {
                 Function.identity()
             )
         );
-        c_16776919.m_36778807(false, "hotbar", () -> C_17592268.m_46942576(C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919))));
-        c_16776919.m_36778807(false, "options", C_17592268::m_49224253);
+        c_16776919.m_36778807(false, C_17592268.f_29083242, () -> C_17592268.m_46942576(C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919))));
+        c_16776919.m_36778807(false, C_17592268.f_45007476, C_17592268::m_49224253);
         c_16776919.m_36778807(
             false,
-            "structure",
+            C_17592268.f_12525506,
             () -> C_17592268.m_43979844(
                 "entities",
                 C_17592268.m_99867739(C_17592268.m_52596825("nbt", C_17592268.f_56349174.m_97104800(c_16776919))),
@@ -310,13 +308,13 @@ public class C_05446286 extends NamespacedSchema {
                 C_17592268.m_99867739(C_17592268.f_38658452.m_97104800(c_16776919))
             )
         );
-        c_16776919.m_36778807(false, "block_name", () -> C_17592268.m_55339833(C_17592268.m_73240577()));
-        c_16776919.m_36778807(false, "item_name", () -> C_17592268.m_55339833(C_17592268.m_73240577()));
-        c_16776919.m_36778807(false, "block_state", C_17592268::m_49224253);
-        c_16776919.m_36778807(false, "stats", C_17592268::m_49224253);
+        c_16776919.m_36778807(false, C_17592268.f_92231324, () -> C_17592268.m_55339833(C_17592268.m_73240577()));
+        c_16776919.m_36778807(false, C_17592268.f_88183208, () -> C_17592268.m_55339833(C_17592268.m_73240577()));
+        c_16776919.m_36778807(false, C_17592268.f_38658452, C_17592268::m_49224253);
+        c_16776919.m_36778807(false, C_17592268.f_35772802, C_17592268::m_49224253);
         c_16776919.m_36778807(
             false,
-            "saved_data",
+            C_17592268.f_73426393,
             () -> C_17592268.m_52596825(
                 "data",
                 C_17592268.m_52596825(
@@ -343,7 +341,7 @@ public class C_05446286 extends NamespacedSchema {
         );
         c_16776919.m_36778807(
             true,
-            "untagged_spawner",
+            C_17592268.f_72103131,
             () -> C_17592268.m_60011126(
                 "SpawnPotentials",
                 C_17592268.m_99867739(C_17592268.m_95104174("Entity", C_17592268.f_56349174.m_97104800(c_16776919))),

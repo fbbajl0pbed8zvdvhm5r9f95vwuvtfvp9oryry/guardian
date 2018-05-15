@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.ints.IntBidirectionalIterator;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import net.minecraft.unmapped.C_04040474;
 import net.minecraft.unmapped.C_04409523;
@@ -33,10 +34,12 @@ import net.minecraft.unmapped.C_20331851;
 import net.minecraft.unmapped.C_23055273;
 import net.minecraft.unmapped.C_23347079;
 import net.minecraft.unmapped.C_23486015;
+import net.minecraft.unmapped.C_25682980;
 import net.minecraft.unmapped.C_25934614;
 import net.minecraft.unmapped.C_26584199;
 import net.minecraft.unmapped.C_27908529;
 import net.minecraft.unmapped.C_27997083;
+import net.minecraft.unmapped.C_28035445;
 import net.minecraft.unmapped.C_28155456;
 import net.minecraft.unmapped.C_29689164;
 import net.minecraft.unmapped.C_31866512;
@@ -53,6 +56,7 @@ import net.minecraft.unmapped.C_51231156;
 import net.minecraft.unmapped.C_59179484;
 import net.minecraft.unmapped.C_60650826;
 import net.minecraft.unmapped.C_60660911;
+import net.minecraft.unmapped.C_62426931;
 import net.minecraft.unmapped.C_62969989;
 import net.minecraft.unmapped.C_64696993;
 import net.minecraft.unmapped.C_66595058;
@@ -65,9 +69,11 @@ import net.minecraft.unmapped.C_76710664;
 import net.minecraft.unmapped.C_78351241;
 import net.minecraft.unmapped.C_81127337;
 import net.minecraft.unmapped.C_81767953;
+import net.minecraft.unmapped.C_87149428;
 import net.minecraft.unmapped.C_87690197;
 import net.minecraft.unmapped.C_88295388;
 import net.minecraft.unmapped.C_90432826;
+import net.minecraft.unmapped.C_95186084;
 import net.minecraft.unmapped.C_95290265;
 import net.minecraft.unmapped.C_98469557;
 import net.minecraft.unmapped.C_99180863;
@@ -111,14 +117,86 @@ public class DataFixes {
     private static final Int2ObjectSortedMap<C_16776919> f_86782316 = new Int2ObjectAVLTreeMap<>();
     protected static final C_09727929 f_66045656;
     private static final CompletableFuture<Void> f_89380320 = new CompletableFuture<>();
+    private static final BiFunction<Integer, C_16776919, C_16776919> SCHEMA_FACTORY = C_16776919::new;
+    private static final BiFunction<Integer, C_16776919, C_16776919> NAMESPACED_SCHEMA_FACTORY = NamespacedSchema::new;
+    private static final C_16776919 f_75084456 = m_48042742(99, C_69176614::new);
+    private static final C_16776919 f_43103333 = m_48042742(100, C_35606293::new);
+    private static final C_16776919 f_92936938 = m_48042742(101, SCHEMA_FACTORY);
+    private static final C_16776919 f_81603329 = m_48042742(102, C_60660911::new);
+    private static final C_16776919 f_16902978 = m_48042742(105, SCHEMA_FACTORY);
+    private static final C_16776919 f_79638392 = m_48042742(106, C_07284136::new);
+    private static final C_16776919 f_30485164 = m_48042742(107, C_04040474::new);
+    private static final C_16776919 f_96000455 = m_48042742(108, SCHEMA_FACTORY);
+    private static final C_16776919 f_71564312 = m_48042742(109, SCHEMA_FACTORY);
+    private static final C_16776919 f_64828998 = m_48042742(110, SCHEMA_FACTORY);
+    private static final C_16776919 f_65181220 = m_48042742(111, SCHEMA_FACTORY);
+    private static final C_16776919 f_06808923 = m_48042742(113, SCHEMA_FACTORY);
+    private static final C_16776919 f_92567077 = m_48042742(135, C_04470497::new);
+    private static final C_16776919 f_63583509 = m_48042742(143, C_25934614::new);
+    private static final C_16776919 f_28391984 = m_48042742(147, SCHEMA_FACTORY);
+    private static final C_16776919 f_26306867 = m_48042742(165, SCHEMA_FACTORY);
+    private static final C_16776919 f_80411170 = m_48042742(501, C_87149428::new);
+    private static final C_16776919 f_34997751 = m_48042742(502, SCHEMA_FACTORY);
+    private static final C_16776919 f_87811645 = m_48042742(505, SCHEMA_FACTORY);
+    private static final C_16776919 f_08594937 = m_48042742(700, C_14633379::new);
+    private static final C_16776919 f_64710324 = m_48042742(701, C_13499916::new);
+    private static final C_16776919 f_59679589 = m_48042742(702, C_28155456::new);
+    private static final C_16776919 f_76190209 = m_48042742(703, C_90432826::new);
+    private static final C_16776919 f_47709338 = m_48042742(704, ItemBlockEntityTagFix::new);
+    private static final C_16776919 f_18354013 = m_48042742(705, C_13445011::new);
+    private static final C_16776919 f_85115374 = m_48042742(804, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_40243304 = m_48042742(806, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_77585662 = m_48042742(808, C_07048070::new);
+    private static final C_16776919 f_04363480 = m_08544379(808, 1, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_87832859 = m_48042742(813, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_81900319 = m_48042742(816, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_41571079 = m_48042742(820, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_41840714 = m_48042742(1022, C_99180863::new);
+    private static final C_16776919 f_20542741 = m_48042742(1125, C_67935498::new);
+    private static final C_16776919 f_24449932 = m_48042742(1344, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_10757890 = m_48042742(1446, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_91799983 = m_48042742(1450, C_28035445::new);
+    private static final C_16776919 f_72677595 = m_48042742(1451, C_74171665::new);
+    private static final C_16776919 f_87222486 = m_08544379(1451, 1, C_18704686::new);
+    private static final C_16776919 f_53651469 = m_08544379(1451, 2, C_27908529::new);
+    private static final C_16776919 f_80734745 = m_08544379(1451, 3, C_23055273::new);
+    private static final C_16776919 f_36503951 = m_08544379(1451, 4, C_72373308::new);
+    private static final C_16776919 f_90185962 = m_08544379(1451, 5, C_37350404::new);
+    private static final C_16776919 f_92472203 = m_08544379(1451, 6, C_06708521::new);
+    private static final C_16776919 f_87814918 = m_48042742(1456, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_02435251 = m_48042742(1458, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_53605414 = m_48042742(1460, C_05446286::new);
+    private static final C_16776919 f_04078189 = m_48042742(1466, C_27997083::new);
+    private static final C_16776919 f_84079279 = m_48042742(1470, C_04409523::new);
+    private static final C_16776919 f_08048656 = m_48042742(1474, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_70234600 = m_48042742(1475, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_98824021 = m_48042742(1480, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_84345386 = m_48042742(1481, C_15042954::new);
+    private static final C_16776919 f_01119354 = m_48042742(1483, C_39700046::new);
+    private static final C_16776919 f_60656702 = m_48042742(1484, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_60247829 = m_48042742(1486, C_62426931::new);
+    private static final C_16776919 f_88668532 = m_48042742(1487, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_20737617 = m_48042742(1488, NAMESPACED_SCHEMA_FACTORY);
+
+    private static C_16776919 m_48042742(int i, BiFunction<Integer, C_16776919, C_16776919> biFunction) {
+        return m_08544379(i, 0, biFunction);
+    }
+
+    private static C_16776919 m_08544379(int i, int j, BiFunction<Integer, C_16776919, C_16776919> biFunction) {
+        int k = m_40887800(i, j);
+        C_16776919 c_16776919 = f_86782316.isEmpty() ? null : m_90405696(k - 1);
+        C_16776919 c_167769192 = biFunction.apply(m_40887800(i, j), c_16776919);
+        f_86782316.put(k, c_167769192);
+        return c_167769192;
+    }
 
     public static void m_06644267() {
         Executors.newSingleThreadExecutor(new ThreadFactoryBuilder().setUncaughtExceptionHandler((thread, throwable) -> {
             LOGGER.error("Unable to bootstrap datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setNameFormat("Bootstrap %d").build()).execute(() -> {
-            int i = 1485;
-            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1485);
+            int i = 1489;
+            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1489);
             IntBidirectionalIterator intBidirectionalIterator = dataFixerUpper.m_18893319().iterator();
 
             while (intBidirectionalIterator.hasNext()) {
@@ -127,7 +205,7 @@ public class DataFixes {
 
                 for (String string : c_16776919.m_27707196()) {
                     C_50967849<?> c_50967849 = c_16776919.m_12844247(() -> string);
-                    C_43273078 c_43273078 = dataFixerUpper.m_36651090(j / 10, 1485);
+                    C_43273078 c_43273078 = dataFixerUpper.m_36651090(m_68753081(j), 1489);
                     c_50967849.m_69103296(c_43273078, f_66045656);
                 }
             }
@@ -144,138 +222,165 @@ public class DataFixes {
         return i < f_86782316.firstIntKey() ? f_86782316.firstIntKey() : f_86782316.subMap(0, i + 1).lastIntKey();
     }
 
+    public static int m_82267464(int i) {
+        return m_40887800(i, 0);
+    }
+
+    public static int m_40887800(int i, int j) {
+        return i * 10 + j;
+    }
+
+    public static int m_68753081(int i) {
+        return i / 10;
+    }
+
+    public static int m_83470939(int i) {
+        return i % 10;
+    }
+
     private static void addFixes(Consumer<C_78351241> consumer) {
-        consumer.accept(new EquipmentToArmorAndHandFix(1000, true));
-        consumer.accept(new SignTextStrictJsonFix(1010, false));
-        consumer.accept(new ItemIdFix(1020, true));
-        consumer.accept(new PotionIdFix(1020, false));
-        consumer.accept(new SpawnEggFix(1050, true));
-        consumer.accept(new MobSpawnerEntityIdFix(1060, true));
-        consumer.accept(new MinecartIdFix(1070, true));
-        consumer.accept(new StringUuidFix(1080, true));
-        consumer.accept(new EntityHealthFix(1090, true));
-        consumer.accept(new HorseSaddleFix(1100, true));
-        consumer.accept(new PaintingItemFrameDirectionFix(1110, true));
-        consumer.accept(new RedundantChanceNbtFix(1130, true));
-        consumer.accept(new EntityRidingToPassengersFix(1350, true));
-        consumer.accept(new C_98469557(1430, true));
-        consumer.accept(new ArmorStandSilentFix(1470, true));
-        consumer.accept(new WrittenBookPagesStrictJsonFix(1650, true));
+        consumer.accept(new EquipmentToArmorAndHandFix(f_43103333, true));
+        consumer.accept(new SignTextStrictJsonFix(f_92936938, false));
+        consumer.accept(new ItemIdFix(f_81603329, true));
+        consumer.accept(new PotionIdFix(f_81603329, false));
+        consumer.accept(new SpawnEggFix(f_16902978, true));
+        consumer.accept(new MobSpawnerEntityIdFix(f_79638392, true));
+        consumer.accept(new MinecartIdFix(f_30485164, true));
+        consumer.accept(new StringUuidFix(f_96000455, true));
+        consumer.accept(new EntityHealthFix(f_71564312, true));
+        consumer.accept(new HorseSaddleFix(f_64828998, true));
+        consumer.accept(new PaintingItemFrameDirectionFix(f_65181220, true));
+        consumer.accept(new RedundantChanceNbtFix(f_06808923, true));
+        consumer.accept(new EntityRidingToPassengersFix(f_92567077, true));
+        consumer.accept(new C_98469557(f_63583509, true));
+        consumer.accept(new ArmorStandSilentFix(f_28391984, true));
+        consumer.accept(new WrittenBookPagesStrictJsonFix(f_26306867, true));
+        consumer.accept(new C_08277653(f_80411170, "Add 1.10 entities fix", C_17592268.f_06849254));
         consumer.accept(
             C_88295388.m_25520958(
-                5020,
+                f_34997751,
                 "cooked_fished item renamer",
                 string -> Objects.equals(C_16776919.m_37335615(string), "minecraft:cooked_fished") ? "minecraft:cooked_fish" : string
             )
         );
-        consumer.accept(new ZombieVillagerTypeFix(5020, false));
-        consumer.accept(new OptionsForceVboFix(5050, true));
-        consumer.accept(new ElderGuardianSplitFix(7000, true));
-        consumer.accept(new SkeletonSplitFix(7010, true));
-        consumer.accept(new ZombieSplitFix(7020, true));
-        consumer.accept(new HorseSplitFix(7030, true));
-        consumer.accept(new BlockEntityIdFix(7040, true));
-        consumer.accept(new EntityIdFix(7050, true));
-        consumer.accept(new BannerColorFix(8040, true));
-        consumer.accept(new WaterPotionFix(8060, false));
-        consumer.accept(new C_08277653(8080, "added shulker box", C_17592268.f_52617100));
-        consumer.accept(new ShulkerColorFix(8081, false));
-        consumer.accept(new ShulkerBoxFix(8130, false));
-        consumer.accept(new ShulkerBoxColorFix(8130, false));
-        consumer.accept(new LowerCaseLanguageFix(8160, false));
+        consumer.accept(new ZombieVillagerTypeFix(f_34997751, false));
+        consumer.accept(new OptionsForceVboFix(f_87811645, false));
+        consumer.accept(new ElderGuardianSplitFix(f_08594937, true));
+        consumer.accept(new SkeletonSplitFix(f_64710324, true));
+        consumer.accept(new ZombieSplitFix(f_59679589, true));
+        consumer.accept(new HorseSplitFix(f_76190209, true));
+        consumer.accept(new BlockEntityIdFix(f_47709338, true));
+        consumer.accept(new EntityIdFix(f_18354013, true));
+        consumer.accept(new BannerColorFix(f_85115374, true));
+        consumer.accept(new WaterPotionFix(f_40243304, false));
+        consumer.accept(new C_08277653(f_77585662, "added shulker box", C_17592268.f_52617100));
+        consumer.accept(new ShulkerColorFix(f_04363480, false));
+        consumer.accept(new ShulkerBoxFix(f_87832859, false));
+        consumer.accept(new ShulkerBoxColorFix(f_87832859, false));
+        consumer.accept(new LowerCaseLanguageFix(f_81900319, false));
         consumer.accept(
-            C_88295388.m_25520958(8200, "totem item renamer", string -> Objects.equals(string, "minecraft:totem") ? "minecraft:totem_of_undying" : string)
+            C_88295388.m_25520958(f_41571079, "totem item renamer", string -> Objects.equals(string, "minecraft:totem") ? "minecraft:totem_of_undying" : string)
         );
-        consumer.accept(new C_59179484(10220, true));
-        consumer.accept(new BedBlockEntityFix(11250, true));
-        consumer.accept(new BedColorFix(11250, false));
-        consumer.accept(new C_70518450(13440, false));
-        consumer.accept(new C_31866512(14460, false));
-        consumer.accept(new C_15874933(14500, false));
-        consumer.accept(new C_08277653(14510, "AddTrappedChestFix", C_17592268.f_52617100));
-        consumer.accept(new C_36170522(14511, true));
-        consumer.accept(new C_81127337(14512, true));
-        consumer.accept(new C_29689164(14513, true));
-        consumer.accept(new C_07669841(14513, false));
-        consumer.accept(new C_66595058(14514, true));
-        consumer.accept(new C_37931705(14514, false));
-        consumer.accept(new C_08277653(14515, "RemoveNoteBlockFlowerPotFix", C_17592268.f_52617100));
-        consumer.accept(new C_11045438(14515, false));
-        consumer.accept(new C_37872322(14515, false));
-        consumer.accept(new C_23486015(14515, false));
-        consumer.accept(new C_95290265(14515, false));
-        consumer.accept(new C_60650826(14515, false));
-        consumer.accept(new C_26584199(14515, false));
-        consumer.accept(new C_20331851(14516, true));
-        consumer.accept(new C_12380576(14560, false));
-        consumer.accept(new C_62969989(14580, false));
-        consumer.accept(new C_64696993(14580, false));
-        consumer.accept(new C_23347079(14580, false));
-        consumer.accept(new C_87690197(14600, false));
-        consumer.accept(new C_51231156(14660, true));
-        consumer.accept(new C_08277653(14700, "Add 1.13 entities fix", C_17592268.f_06849254));
+        consumer.accept(new C_59179484(f_41840714, true));
+        consumer.accept(new BedBlockEntityFix(f_20542741, true));
+        consumer.accept(new BedColorFix(f_20542741, false));
+        consumer.accept(new C_70518450(f_24449932, false));
+        consumer.accept(new C_31866512(f_10757890, false));
+        consumer.accept(new C_15874933(f_91799983, false));
+        consumer.accept(new C_08277653(f_72677595, "AddTrappedChestFix", C_17592268.f_52617100));
+        consumer.accept(new C_36170522(f_87222486, true));
+        consumer.accept(new C_81127337(f_53651469, true));
+        consumer.accept(new C_29689164(f_80734745, true));
+        consumer.accept(new C_07669841(f_80734745, false));
+        consumer.accept(new C_66595058(f_36503951, true));
+        consumer.accept(new C_37931705(f_36503951, false));
+        consumer.accept(new C_08277653(f_90185962, "RemoveNoteBlockFlowerPotFix", C_17592268.f_52617100));
+        consumer.accept(new C_11045438(f_90185962, false));
+        consumer.accept(new C_37872322(f_90185962, false));
+        consumer.accept(new C_23486015(f_90185962, false));
+        consumer.accept(new C_95290265(f_90185962, false));
+        consumer.accept(new C_60650826(f_90185962, false));
+        consumer.accept(new C_26584199(f_90185962, false));
+        consumer.accept(new C_20331851(f_92472203, true));
+        consumer.accept(new C_12380576(f_87814918, false));
+        consumer.accept(new C_62969989(f_02435251, false));
+        consumer.accept(new C_64696993(f_02435251, false));
+        consumer.accept(new C_23347079(f_02435251, false));
+        consumer.accept(new C_87690197(f_53605414, false));
+        consumer.accept(new C_51231156(f_04078189, true));
+        consumer.accept(new C_08277653(f_84079279, "Add 1.13 entities fix", C_17592268.f_06849254));
+        consumer.accept(new C_25682980(f_08048656, false));
         consumer.accept(
             C_81767953.m_33050437(
-                14740,
+                f_08048656,
                 "Colorless shulker block fixer",
                 string -> Objects.equals(C_16776919.m_37335615(string), "minecraft:purple_shulker_box") ? "minecraft:shulker_box" : string
             )
         );
         consumer.accept(
             C_88295388.m_25520958(
-                14740,
+                f_08048656,
                 "Colorless shulker item fixer",
                 string -> Objects.equals(C_16776919.m_37335615(string), "minecraft:purple_shulker_box") ? "minecraft:shulker_box" : string
             )
         );
         consumer.accept(
             C_81767953.m_33050437(
-                14750,
+                f_70234600,
                 "Flowing fixer",
                 string -> ImmutableMap.of("minecraft:flowing_water", "minecraft:water", "minecraft:flowing_lava", "minecraft:lava")
                     .getOrDefault(string, string)
             )
         );
-        consumer.accept(C_81767953.m_33050437(14800, "Rename coral blocks", string -> C_33433138.f_13769836.getOrDefault(string, string)));
-        consumer.accept(C_88295388.m_25520958(14800, "Rename coral items", string -> C_33433138.f_13769836.getOrDefault(string, string)));
-        consumer.accept(new C_08277653(14810, "Add conduit", C_17592268.f_52617100));
-        consumer.accept(new C_99289359(14830, true));
-        consumer.accept(new C_76710664(14830, false));
+        consumer.accept(C_81767953.m_33050437(f_98824021, "Rename coral blocks", string -> C_33433138.f_13769836.getOrDefault(string, string)));
+        consumer.accept(C_88295388.m_25520958(f_98824021, "Rename coral items", string -> C_33433138.f_13769836.getOrDefault(string, string)));
+        consumer.accept(new C_08277653(f_84345386, "Add conduit", C_17592268.f_52617100));
+        consumer.accept(new C_99289359(f_01119354, true));
+        consumer.accept(C_88295388.m_25520958(f_01119354, "Rename pufferfish egg item", string -> C_99289359.f_92121447.getOrDefault(string, string)));
+        consumer.accept(new C_76710664(f_60656702, false));
+        consumer.accept(new C_95186084(f_60247829, true));
+        consumer.accept(C_88295388.m_25520958(f_60247829, "Rename cod/salmon egg items", string -> C_95186084.f_28038712.getOrDefault(string, string)));
+        consumer.accept(
+            C_88295388.m_25520958(
+                f_88668532,
+                "Rename prismarine_brick(s)_* blocks",
+                string -> ImmutableMap.of(
+                        "minecraft:prismarine_bricks_slab",
+                        "minecraft:prismarine_brick_slab",
+                        "minecraft:prismarine_bricks_stairs",
+                        "minecraft:prismarine_brick_stairs"
+                    )
+                    .getOrDefault(string, string)
+            )
+        );
+        consumer.accept(
+            C_81767953.m_33050437(
+                f_88668532,
+                "Rename prismarine_brick(s)_* items",
+                string -> ImmutableMap.of(
+                        "minecraft:prismarine_bricks_slab",
+                        "minecraft:prismarine_brick_slab",
+                        "minecraft:prismarine_bricks_stairs",
+                        "minecraft:prismarine_brick_stairs"
+                    )
+                    .getOrDefault(string, string)
+            )
+        );
+        consumer.accept(
+            C_81767953.m_33050437(
+                f_20737617,
+                "Rename kelp/kelptop",
+                string -> ImmutableMap.of("minecraft:kelp_top", "minecraft:kelp", "minecraft:kelp", "minecraft:kelp_plant").getOrDefault(string, string)
+            )
+        );
+        consumer.accept(C_88295388.m_25520958(f_20737617, "Rename kelptop", string -> Objects.equals(string, "minecraft:kelp_top") ? "minecraft:kelp" : string));
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        return new DataFixerUpper(DataFixes::addFixes, 1485);
+        return new DataFixerUpper(DataFixes::addFixes, 1489);
     }
 
     static {
-        f_86782316.put(990, new C_69176614());
-        f_86782316.put(1000, new C_35606293());
-        f_86782316.put(1020, new C_60660911());
-        f_86782316.put(1060, new C_07284136());
-        f_86782316.put(1070, new C_04040474());
-        f_86782316.put(1350, new C_04470497());
-        f_86782316.put(1430, new C_25934614());
-        f_86782316.put(7000, new C_14633379());
-        f_86782316.put(7010, new C_13499916());
-        f_86782316.put(7020, new C_28155456());
-        f_86782316.put(7030, new C_90432826());
-        f_86782316.put(7040, new ItemBlockEntityTagFix());
-        f_86782316.put(7050, new C_13445011());
-        f_86782316.put(8080, new C_07048070());
-        f_86782316.put(10220, new C_99180863());
-        f_86782316.put(11250, new C_67935498());
-        f_86782316.put(14510, new C_74171665());
-        f_86782316.put(14511, new C_18704686());
-        f_86782316.put(14512, new C_27908529());
-        f_86782316.put(14513, new C_23055273());
-        f_86782316.put(14514, new C_72373308());
-        f_86782316.put(14515, new C_37350404());
-        f_86782316.put(14516, new C_06708521());
-        f_86782316.put(14600, new C_05446286());
-        f_86782316.put(14660, new C_27997083());
-        f_86782316.put(14700, new C_04409523());
-        f_86782316.put(14810, new C_15042954());
-        f_86782316.put(14830, new C_39700046());
         C_09727929 c_09727929 = C_09727929.m_57312181(
             C_09727929.m_57312181(C_09727929.C_23280831.INSTANCE, C_09727929.C_64987748.INSTANCE),
             C_09727929.m_57312181(C_09727929.C_88105718.INSTANCE, C_09727929.m_57312181(C_09727929.C_08565901.INSTANCE, C_09727929.C_26374926.INSTANCE))

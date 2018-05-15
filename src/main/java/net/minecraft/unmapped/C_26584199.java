@@ -4,8 +4,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.datafix.fixes.ItemIdFix;
 
 public class C_26584199 extends C_44893374 {
-    public C_26584199(int i, boolean bl) {
-        super(i, bl, "BlockEntityJukeboxFix", C_17592268.f_52617100, "minecraft:jukebox");
+    public C_26584199(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl, "BlockEntityJukeboxFix", C_17592268.f_52617100, "minecraft:jukebox");
     }
 
     @Override
@@ -13,8 +13,7 @@ public class C_26584199 extends C_44893374 {
         C_50967849<?> c_50967849 = this.m_72622138().m_74803327("minecraft:jukebox");
         C_50967849<?> c_509678492 = c_50967849.m_14105428("RecordItem");
         C_82644596<?> c_82644596 = C_17592268.m_30143339("RecordItem", c_509678492);
-        C_82644596<NbtCompound> c_826445962 = C_17592268.m_30097819().m_83153719();
-        NbtCompound nbtCompound = c_32811432.m_13619890(c_826445962);
+        NbtCompound nbtCompound = c_32811432.m_13619890(C_17592268.m_72489512());
         int i = nbtCompound.getInt("Record");
         if (i > 0) {
             nbtCompound.remove("Record");
@@ -27,7 +26,7 @@ public class C_26584199 extends C_44893374 {
                         c_82644596,
                         c_509678492.m_85950793(nbtCompound2).m_43755248().orElseThrow(() -> new IllegalStateException("Could not create record item stack."))
                     )
-                    .m_57521111(c_826445962, nbtCompound);
+                    .m_57521111(C_17592268.m_72489512(), nbtCompound);
             }
         }
 

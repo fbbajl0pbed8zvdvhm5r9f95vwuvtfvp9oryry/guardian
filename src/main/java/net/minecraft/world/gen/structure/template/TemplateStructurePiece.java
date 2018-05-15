@@ -65,21 +65,26 @@ public abstract class TemplateStructurePiece extends StructurePiece {
 
     private void setup() {
         BlockRotation blockRotation = this.settings.getRotation();
-        BlockPos blockPos = this.template.getSize(blockRotation);
+        BlockPos blockPos = this.settings.getPivot();
+        BlockPos blockPos2 = this.template.getSize(blockRotation);
         BlockMirror blockMirror = this.settings.getMirror();
-        this.bounds = new StructureBox(0, 0, 0, blockPos.getX(), blockPos.getY() - 1, blockPos.getZ());
+        int i = blockPos.getX();
+        int j = blockPos.getZ();
+        int k = blockPos2.getX() - 1;
+        int l = blockPos2.getY() - 1;
+        int m = blockPos2.getZ() - 1;
         switch (blockRotation) {
             case NONE:
-            default:
-                break;
-            case CLOCKWISE_90:
-                this.bounds.move(-blockPos.getX(), 0, 0);
-                break;
-            case COUNTERCLOCKWISE_90:
-                this.bounds.move(0, 0, -blockPos.getZ());
+                this.bounds = new StructureBox(0, 0, 0, k, l, m);
                 break;
             case CLOCKWISE_180:
-                this.bounds.move(-blockPos.getX(), 0, -blockPos.getZ());
+                this.bounds = new StructureBox(i + i - k, 0, j + j - m, i + i, l, j + j);
+                break;
+            case COUNTERCLOCKWISE_90:
+                this.bounds = new StructureBox(i - j, 0, i + j - m, i - j + k, l, i + j);
+                break;
+            case CLOCKWISE_90:
+                this.bounds = new StructureBox(i + j - k, 0, j - i, i + j, l, j - i + m);
         }
 
         switch (blockMirror) {
@@ -87,28 +92,28 @@ public abstract class TemplateStructurePiece extends StructurePiece {
             default:
                 break;
             case FRONT_BACK:
-                BlockPos blockPos2 = BlockPos.ORIGIN;
-                if (blockRotation == BlockRotation.CLOCKWISE_90 || blockRotation == BlockRotation.COUNTERCLOCKWISE_90) {
-                    blockPos2 = blockPos2.offset(blockRotation.apply(Direction.WEST), blockPos.getZ());
-                } else if (blockRotation == BlockRotation.CLOCKWISE_180) {
-                    blockPos2 = blockPos2.offset(Direction.EAST, blockPos.getX());
-                } else {
-                    blockPos2 = blockPos2.offset(Direction.WEST, blockPos.getX());
-                }
-
-                this.bounds.move(blockPos2.getX(), 0, blockPos2.getZ());
-                break;
-            case LEFT_RIGHT:
                 BlockPos blockPos3 = BlockPos.ORIGIN;
                 if (blockRotation == BlockRotation.CLOCKWISE_90 || blockRotation == BlockRotation.COUNTERCLOCKWISE_90) {
-                    blockPos3 = blockPos3.offset(blockRotation.apply(Direction.NORTH), blockPos.getX());
+                    blockPos3 = blockPos3.offset(blockRotation.apply(Direction.WEST), m);
                 } else if (blockRotation == BlockRotation.CLOCKWISE_180) {
-                    blockPos3 = blockPos3.offset(Direction.SOUTH, blockPos.getZ());
+                    blockPos3 = blockPos3.offset(Direction.EAST, k);
                 } else {
-                    blockPos3 = blockPos3.offset(Direction.NORTH, blockPos.getZ());
+                    blockPos3 = blockPos3.offset(Direction.WEST, k);
                 }
 
                 this.bounds.move(blockPos3.getX(), 0, blockPos3.getZ());
+                break;
+            case LEFT_RIGHT:
+                BlockPos blockPos4 = BlockPos.ORIGIN;
+                if (blockRotation == BlockRotation.CLOCKWISE_90 || blockRotation == BlockRotation.COUNTERCLOCKWISE_90) {
+                    blockPos4 = blockPos4.offset(blockRotation.apply(Direction.NORTH), k);
+                } else if (blockRotation == BlockRotation.CLOCKWISE_180) {
+                    blockPos4 = blockPos4.offset(Direction.SOUTH, m);
+                } else {
+                    blockPos4 = blockPos4.offset(Direction.NORTH, m);
+                }
+
+                this.bounds.move(blockPos4.getX(), 0, blockPos4.getZ());
         }
 
         this.bounds.move(this.pos.getX(), this.pos.getY(), this.pos.getZ());

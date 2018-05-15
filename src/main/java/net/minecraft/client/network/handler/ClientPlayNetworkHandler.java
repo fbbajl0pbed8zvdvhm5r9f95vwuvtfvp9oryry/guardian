@@ -252,6 +252,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.Text;
@@ -1472,6 +1473,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (!this.connection.isLocal()) {
             BlockTags.reset(this.tags.getBlockTags());
             ItemTags.reset(this.tags.getItemTags());
+            FluidTags.reset(this.tags.getFluidTags());
         }
     }
 
@@ -1956,6 +1958,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             if (collisionRule != null) {
                 team.setCollisionRule(collisionRule);
             }
+
+            team.setPrefix(teamS2CPacket.getPrefix());
+            team.setSuffix(teamS2CPacket.getSuffix());
         }
 
         if (teamS2CPacket.getAction() == 0 || teamS2CPacket.getAction() == 3) {

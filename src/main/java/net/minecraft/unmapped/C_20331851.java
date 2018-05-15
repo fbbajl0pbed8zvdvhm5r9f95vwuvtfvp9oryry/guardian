@@ -4,16 +4,15 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
 public class C_20331851 extends C_78351241 {
-    public C_20331851(int i, boolean bl) {
-        super(i, bl);
+    public C_20331851(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl);
     }
 
     @Override
     public C_43273078 m_01806794() {
         C_50967849<?> c_50967849 = this.m_25473915().m_12844247(C_17592268.f_73426393);
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
         return this.m_17688254("SavedDataVillageCropFix", this.m_72622138().m_12844247(C_17592268.f_73426393), c_50967849, c_32811432 -> {
-            NbtCompound nbtCompound = this.m_33769027(c_32811432.m_13619890(c_82644596));
+            NbtCompound nbtCompound = this.m_33769027(c_32811432.m_13619890(C_17592268.m_72489512()));
             return c_50967849.m_85950793(nbtCompound).m_43755248().orElseThrow(() -> new IllegalStateException("Could not parse new village data."));
         });
     }

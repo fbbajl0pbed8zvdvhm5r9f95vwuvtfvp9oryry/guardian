@@ -1,22 +1,21 @@
 package net.minecraft.util.datafix.fixes;
 
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
 import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_44893374;
-import net.minecraft.unmapped.C_82644596;
 
 public class ShulkerBoxColorFix extends C_44893374 {
-    public ShulkerBoxColorFix(int i, boolean bl) {
-        super(i, bl, "BlockEntityShulkerBoxColorFix", C_17592268.f_52617100, "minecraft:shulker_box");
+    public ShulkerBoxColorFix(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl, "BlockEntityShulkerBoxColorFix", C_17592268.f_52617100, "minecraft:shulker_box");
     }
 
     @Override
     protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
-        NbtCompound nbtCompound = c_32811432.m_13619890(c_82644596);
-        nbtCompound.remove("Color");
-        return c_32811432.m_57521111(c_82644596, nbtCompound);
+        return c_32811432.m_21880976(C_17592268.m_72489512(), nbtCompound -> {
+            nbtCompound.remove("Color");
+            return nbtCompound;
+        });
     }
 }
 

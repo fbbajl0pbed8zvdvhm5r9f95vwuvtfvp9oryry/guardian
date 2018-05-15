@@ -92,7 +92,8 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
         EntityType.WITHER_SKELETON,
         EntityType.ZOMBIE,
         EntityType.ZOMBIE_VILLAGER,
-        EntityType.PHANTOM
+        EntityType.PHANTOM,
+        EntityType.DROWNED
     };
 
     public void accept(Consumer<Advancement> consumer) {

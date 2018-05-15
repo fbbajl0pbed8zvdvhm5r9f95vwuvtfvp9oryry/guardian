@@ -60,7 +60,7 @@ public class EndCityStructure extends StructureFeature<EndCityConfiguration> {
 
     @Override
     protected int getLookupRange() {
-        return 4;
+        return 9;
     }
 
     private static int getY(int i, int j, ChunkGenerator<?> chunkGenerator) {

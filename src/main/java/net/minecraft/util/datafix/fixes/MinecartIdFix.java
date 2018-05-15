@@ -4,26 +4,24 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtEnd;
 import net.minecraft.unmapped.C_16692459;
+import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
 import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_43273078;
 import net.minecraft.unmapped.C_57879492;
 import net.minecraft.unmapped.C_78351241;
-import net.minecraft.unmapped.C_82644596;
 
 public class MinecartIdFix extends C_78351241 {
-    private static final List<String> IDS = Lists.newArrayList(
-        "MinecartRideable", "MinecartChest", "MinecartFurnace", "MinecartTNT", "MinecartSpawner", "MinecartHopper", "MinecartCommandBlock"
-    );
+    private static final List<String> IDS = Lists.newArrayList("MinecartRideable", "MinecartChest", "MinecartFurnace");
 
-    public MinecartIdFix(int i, boolean bl) {
-        super(i, bl);
+    public MinecartIdFix(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl);
     }
 
     @Override
     public C_43273078 m_01806794() {
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
         C_57879492.C_86853855<String> c_86853855 = (C_57879492.C_86853855<String>)this.m_72622138().m_86566201(C_17592268.f_06849254);
         C_57879492.C_86853855<String> c_868538552 = (C_57879492.C_86853855<String>)this.m_25473915().m_86566201(C_17592268.f_06849254);
         return this.m_18511858(
@@ -37,7 +35,7 @@ public class MinecartIdFix extends C_78351241 {
 
                 C_32811432<? extends C_16692459<String, ?>> c_32811432 = c_86853855.m_02252145("Minecart", c_16692459.m_43755248())
                     .orElseThrow(IllegalStateException::new);
-                NbtCompound nbtCompound = c_32811432.m_44889027(c_82644596);
+                NbtCompound nbtCompound = c_32811432.m_44889027(C_17592268.m_72489512());
                 int i = nbtCompound.getInt("Type");
                 String string;
                 if (i > 0 && i < IDS.size()) {
@@ -46,7 +44,14 @@ public class MinecartIdFix extends C_78351241 {
                     string = "MinecartRideable";
                 }
 
-                return C_16692459.m_80240729(string, c_16692459.m_43755248());
+                return C_16692459.m_80240729(
+                    string,
+                    c_868538552.m_49908730()
+                        .get(string)
+                        .m_84768565(c_32811432.m_48961936(new NbtEnd()))
+                        .m_43755248()
+                        .orElseThrow(() -> new IllegalStateException("Could not read the new minecart."))
+                );
             }
         );
     }

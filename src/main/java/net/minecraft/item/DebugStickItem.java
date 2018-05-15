@@ -11,9 +11,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.Property;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -35,7 +35,7 @@ public class DebugStickItem extends Item {
     @Override
     public boolean canMineBlock(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity) {
         if (!world.isClient) {
-            handleInteraction(playerEntity, blockState, world, blockPos, false, playerEntity.getItemInHand(InteractionHand.MAIN_HAND));
+            this.handleInteraction(playerEntity, blockState, world, blockPos, false, playerEntity.getItemInHand(InteractionHand.MAIN_HAND));
         }
 
         return false;
@@ -47,13 +47,13 @@ public class DebugStickItem extends Item {
         World world = itemUseContext.getWorld();
         if (!world.isClient && playerEntity != null) {
             BlockPos blockPos = itemUseContext.getPos();
-            handleInteraction(playerEntity, world.getBlockState(blockPos), world, blockPos, true, itemUseContext.getItem());
+            this.handleInteraction(playerEntity, world.getBlockState(blockPos), world, blockPos, true, itemUseContext.getItem());
         }
 
         return InteractionResult.SUCCESS;
     }
 
-    private static void handleInteraction(
+    private void handleInteraction(
         PlayerEntity playerEntity, BlockState blockState, WorldAccess worldAccess, BlockPos blockPos, boolean bl, ItemStack itemStack
     ) {
         if (playerEntity.canUseMasterBlocks()) {
@@ -62,7 +62,7 @@ public class DebugStickItem extends Item {
             Collection<Property<?>> collection = stateDefinition.properties();
             String string = Block.REGISTRY.getKey(block).toString();
             if (collection.isEmpty()) {
-                sendMessage(playerEntity, new LiteralText(string + " has no properties"));
+                sendMessage(playerEntity, new TranslatableText(this.getTranslationKey() + ".empty", string));
             } else {
                 NbtCompound nbtCompound = itemStack.getOrCreateNbt("DebugProperty");
                 String string2 = nbtCompound.getString(string);
@@ -74,12 +74,14 @@ public class DebugStickItem extends Item {
 
                     BlockState blockState2 = cycleValue(blockState, property, playerEntity.isSneaking());
                     worldAccess.setBlockState(blockPos, blockState2, 18);
-                    sendMessage(playerEntity, new LiteralText("\"" + property.getName() + "\" to " + getValueName(blockState2, property)));
+                    sendMessage(
+                        playerEntity, new TranslatableText(this.getTranslationKey() + ".update", property.getName(), getValueName(blockState2, property))
+                    );
                 } else {
                     property = cycleValue(collection, property, playerEntity.isSneaking());
                     String string3 = property.getName();
                     nbtCompound.putString(string, string3);
-                    sendMessage(playerEntity, new LiteralText("selected \"" + string3 + "\" (" + getValueName(blockState, property) + ")"));
+                    sendMessage(playerEntity, new TranslatableText(this.getTranslationKey() + ".select", string3, getValueName(blockState, property)));
                 }
             }
         }

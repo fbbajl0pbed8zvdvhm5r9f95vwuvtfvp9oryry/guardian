@@ -4,20 +4,18 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
 public class C_76710664 extends C_78351241 {
-    public C_76710664(int i, boolean bl) {
-        super(i, bl);
+    public C_76710664(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl);
     }
 
     @Override
     protected C_43273078 m_01806794() {
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
         C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_90491188);
-        C_50967849<?> c_509678492 = c_50967849.m_14105428("Level");
-        C_82644596<?> c_826445962 = C_17592268.m_30143339("Level", c_509678492);
+        C_82644596<?> c_82644596 = c_50967849.m_75424284("Level");
         return this.m_72574737(
             "HeightmapRenamingFix",
             c_50967849,
-            c_32811432 -> c_32811432.m_80759990(c_826445962, c_509678492, c_32811432x -> c_32811432x.m_21880976(c_82644596, this::m_22498019, false), false)
+            c_32811432 -> c_32811432.m_93288156(c_82644596, c_32811432x -> c_32811432x.m_21880976(C_17592268.m_72489512(), this::m_22498019))
         );
     }
 

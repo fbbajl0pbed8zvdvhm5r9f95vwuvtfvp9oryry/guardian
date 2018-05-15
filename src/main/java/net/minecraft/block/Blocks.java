@@ -550,8 +550,8 @@ public class Blocks {
     public static final Block GREEN_CONCRETE_POWDER;
     public static final Block RED_CONCRETE_POWDER;
     public static final Block BLACK_CONCRETE_POWDER;
-    public static final Block KELP;
     public static final Block KELP_PLANT;
+    public static final Block KELP;
     public static final Block DRIED_KELP_BLOCK;
     public static final Block TURTLE_EGG;
     public static final Block VOID_AIR;
@@ -739,7 +739,7 @@ public class Blocks {
         RED_SANDSTONE_SLAB = getOrThrow("red_sandstone_slab");
         PURPUR_SLAB = getOrThrow("purpur_slab");
         PRISMARINE_SLAB = getOrThrow("prismarine_slab");
-        PRISMARINE_BRICK_SLAB = getOrThrow("prismarine_bricks_slab");
+        PRISMARINE_BRICK_SLAB = getOrThrow("prismarine_brick_slab");
         DARK_PRISMARINE_SLAB = getOrThrow("dark_prismarine_slab");
         SMOOTH_STONE = getOrThrow("smooth_stone");
         SMOOTH_SANDSTONE = getOrThrow("smooth_sandstone");
@@ -1015,7 +1015,7 @@ public class Blocks {
         PRISMARINE_BRICKS = getOrThrow("prismarine_bricks");
         DARK_PRISMARINE = getOrThrow("dark_prismarine");
         PRISMARINE_STAIRS = getOrThrow("prismarine_stairs");
-        PRISMARINE_BRICK_STAIRS = getOrThrow("prismarine_bricks_stairs");
+        PRISMARINE_BRICK_STAIRS = getOrThrow("prismarine_brick_stairs");
         DARK_PRISMARINE_STAIRS = getOrThrow("dark_prismarine_stairs");
         SEA_LANTERN = getOrThrow("sea_lantern");
         WHITE_BANNER = getOrThrow("white_banner");
@@ -1138,8 +1138,8 @@ public class Blocks {
         GREEN_CONCRETE_POWDER = getOrThrow("green_concrete_powder");
         RED_CONCRETE_POWDER = getOrThrow("red_concrete_powder");
         BLACK_CONCRETE_POWDER = getOrThrow("black_concrete_powder");
+        KELP_PLANT = getOrThrow("kelp_plant");
         KELP = getOrThrow("kelp");
-        KELP_PLANT = getOrThrow("kelp_top");
         DRIED_KELP_BLOCK = getOrThrow("dried_kelp_block");
         TURTLE_EGG = getOrThrow("turtle_egg");
         VOID_AIR = getOrThrow("void_air");

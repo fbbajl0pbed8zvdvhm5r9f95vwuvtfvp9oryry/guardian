@@ -2137,7 +2137,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     public PlayerEntity getPlayer(String string) {
         for (int i = 0; i < this.players.size(); i++) {
             PlayerEntity playerEntity = this.players.get(i);
-            if (string.equals(playerEntity.getName())) {
+            if (string.equals(playerEntity.getName().getString())) {
                 return playerEntity;
             }
         }
@@ -2272,7 +2272,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     }
 
     public boolean isThundering() {
-        return this.getThunder(1.0F) > 0.9;
+        return this.dimension.hasSkyLight() && !this.dimension.hasCeiling() ? this.getThunder(1.0F) > 0.9 : false;
     }
 
     public boolean isRaining() {

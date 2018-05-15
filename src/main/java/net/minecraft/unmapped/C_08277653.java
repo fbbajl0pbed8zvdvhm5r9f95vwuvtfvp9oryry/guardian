@@ -4,8 +4,8 @@ public class C_08277653 extends C_78351241 {
     private final String f_32715690;
     private final C_17592268.C_73437414 f_30441918;
 
-    public C_08277653(int i, String string, C_17592268.C_73437414 c_73437414) {
-        super(i, true);
+    public C_08277653(C_16776919 c_16776919, String string, C_17592268.C_73437414 c_73437414) {
+        super(c_16776919, true);
         this.f_32715690 = string;
         this.f_30441918 = c_73437414;
     }

@@ -42,6 +42,7 @@ public class PufferfishRenderer extends MobRenderer<PufferfishEntity> {
         }
 
         this.puffState = i;
+        this.shadowSize = 0.1F + 0.1F * i;
         super.render(pufferfishEntity, d, e, f, g, h);
     }
 

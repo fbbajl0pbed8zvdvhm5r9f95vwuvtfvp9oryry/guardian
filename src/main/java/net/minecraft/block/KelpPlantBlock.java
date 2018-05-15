@@ -49,7 +49,7 @@ public class KelpPlantBlock extends Block implements LiquidBlockContainer {
         }
 
         Block block = worldAccess.getBlockState(blockPos.up()).getBlock();
-        if (block != Blocks.KELP_PLANT && block != Blocks.KELP) {
+        if (block != Blocks.KELP && block != Blocks.KELP_PLANT) {
             worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
@@ -67,19 +67,19 @@ public class KelpPlantBlock extends Block implements LiquidBlockContainer {
     @Override
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         Block block = world.getBlockState(blockPos.up()).getBlock();
-        if (block != Blocks.KELP_PLANT && block != Blocks.KELP) {
+        if (block != Blocks.KELP && block != Blocks.KELP_PLANT) {
             world.setBlockState(blockPos, KelpBlock.m_71271314(world.random), 2);
         }
     }
 
     @Override
     public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return Blocks.KELP_PLANT;
+        return Blocks.KELP;
     }
 
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Blocks.KELP_PLANT);
+        return new ItemStack(Blocks.KELP);
     }
 
     @Override

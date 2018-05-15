@@ -47,7 +47,7 @@ import net.minecraft.world.gen.structure.WitchHutConfiguration;
 import net.minecraft.world.gen.structure.WithHutStructure;
 
 public abstract class Feature<C extends Configuration> {
-    public static final List<Biome.SpawnEntry> DEFAULT_SPAWN_ENTRIES = Lists.newArrayList();
+    private static final List<Biome.SpawnEntry> DEFAULT_SPAWN_ENTRIES = Lists.newArrayList();
     public static final StructureFeature<VillageConfiguration> VILLAGE = new VillageStructure();
     public static final StructureFeature<MineshaftConfiguration> MINESHAFT = new MineshaftStructure();
     public static final StructureFeature<MansionConfiguration> MANSION = new MansionStructure();
@@ -173,11 +173,6 @@ public abstract class Feature<C extends Configuration> {
 
     public List<Biome.SpawnEntry> getSpawnEntries() {
         return DEFAULT_SPAWN_ENTRIES;
-    }
-
-    @Override
-    public String toString() {
-        return this.getClass().getSimpleName() + "@" + Integer.toHexString(this.hashCode());
     }
 
     public static boolean isStructureValid(WorldAccess worldAccess, String string, BlockPos blockPos) {

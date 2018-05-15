@@ -4,8 +4,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
 public class C_23486015 extends C_44893374 {
-    public C_23486015(int i, boolean bl) {
-        super(i, bl, "BlockEntityBannerColorFix", C_17592268.f_52617100, "minecraft:banner");
+    public C_23486015(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl, "BlockEntityBannerColorFix", C_17592268.f_52617100, "minecraft:banner");
     }
 
     public NbtCompound m_67329639(NbtCompound nbtCompound) {
@@ -27,8 +27,7 @@ public class C_23486015 extends C_44893374 {
 
     @Override
     protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
-        return c_32811432.m_57521111(c_82644596, this.m_67329639(c_32811432.m_13619890(c_82644596)));
+        return c_32811432.m_21880976(C_17592268.m_72489512(), this::m_67329639);
     }
 }
 

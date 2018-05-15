@@ -11,17 +11,17 @@ public class C_60650826 extends C_78351241 {
     private static final Map<String, Pair<String, String>> f_97260200 = Maps.newHashMap();
     private static final Map<String, String> f_37926738 = Maps.newHashMap();
 
-    public C_60650826(int i, boolean bl) {
-        super(i, bl);
+    public C_60650826(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl);
     }
 
     @Override
     public C_43273078 m_01806794() {
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
-        return this.m_72574737("StatsCounterFix", this.m_72622138().m_12844247(C_17592268.f_35772802), c_32811432 -> {
-            NbtCompound nbtCompound = c_32811432.m_13619890(c_82644596);
-            return c_32811432.m_57521111(c_82644596, this.m_36850868(nbtCompound));
-        });
+        return this.m_72574737(
+            "StatsCounterFix",
+            this.m_72622138().m_12844247(C_17592268.f_35772802),
+            c_32811432 -> c_32811432.m_21880976(C_17592268.m_72489512(), this::m_36850868)
+        );
     }
 
     protected NbtCompound m_36850868(NbtCompound nbtCompound) {

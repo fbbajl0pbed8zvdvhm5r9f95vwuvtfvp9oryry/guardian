@@ -408,7 +408,7 @@ public class MansionPieces {
         }
 
         private void load(StructureManager structureManager) {
-            StructureTemplate structureTemplate = structureManager.getOrCreate(new Identifier("mansion/" + this.name));
+            StructureTemplate structureTemplate = structureManager.getOrCreate(new Identifier("woodland_mansion/" + this.name));
             StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
                 .setIgnoreEntities(true)
                 .setRotation(this.rotation)
@@ -529,8 +529,8 @@ public class MansionPieces {
                 BlockPos blockPos2 = blockPos.up(8 * m + (m == 2 ? 3 : 0));
                 MansionPieces.SimpleGrid simpleGrid3 = mansionGrid.floorRooms[m];
                 MansionPieces.SimpleGrid simpleGrid4 = m == 2 ? simpleGrid2 : simpleGrid;
-                String string = m == 0 ? "carpet_south" : "carpet_south_2";
-                String string2 = m == 0 ? "carpet_west" : "carpet_west_2";
+                String string = m == 0 ? "carpet_south_1" : "carpet_south_2";
+                String string2 = m == 0 ? "carpet_west_1" : "carpet_west_2";
 
                 for (int n = 0; n < simpleGrid4.height; n++) {
                     for (int o = 0; o < simpleGrid4.width; o++) {
@@ -582,8 +582,8 @@ public class MansionPieces {
                     }
                 }
 
-                String string3 = m == 0 ? "indoors_wall" : "indoors_wall_2";
-                String string4 = m == 0 ? "indoors_door" : "indoors_door_2";
+                String string3 = m == 0 ? "indoors_wall_1" : "indoors_wall_2";
+                String string4 = m == 0 ? "indoors_door_1" : "indoors_door_2";
                 List<Direction> list2 = Lists.newArrayList();
 
                 for (int p = 0; p < simpleGrid4.height; p++) {

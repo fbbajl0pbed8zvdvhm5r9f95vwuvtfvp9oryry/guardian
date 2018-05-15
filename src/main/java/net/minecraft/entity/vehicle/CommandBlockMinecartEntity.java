@@ -55,7 +55,7 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
                 CommandBlockMinecartEntity.this.getRotation(),
                 this.getWorld(),
                 2,
-                this.getName(),
+                this.getName().getString(),
                 CommandBlockMinecartEntity.this.getDisplayName(),
                 this.getWorld().getServer(),
                 CommandBlockMinecartEntity.this

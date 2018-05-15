@@ -7,20 +7,20 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
 import net.minecraft.unmapped.C_43273078;
 import net.minecraft.unmapped.C_50967849;
 import net.minecraft.unmapped.C_78351241;
 import net.minecraft.unmapped.C_82644596;
 import net.minecraft.util.JsonUtils;
-import net.minecraft.util.Utils;
 
 public class WrittenBookPagesStrictJsonFix extends C_78351241 {
-    public WrittenBookPagesStrictJsonFix(int i, boolean bl) {
-        super(i, bl);
+    public WrittenBookPagesStrictJsonFix(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl);
     }
 
-    public void m_74681398(NbtCompound nbtCompound) {
+    public NbtCompound m_74681398(NbtCompound nbtCompound) {
         if (nbtCompound.contains("pages", 9)) {
             NbtList nbtList = nbtCompound.getList("pages", 8);
 
@@ -67,20 +67,18 @@ public class WrittenBookPagesStrictJsonFix extends C_78351241 {
 
             nbtCompound.put("pages", nbtList);
         }
+
+        return nbtCompound;
     }
 
     @Override
     public C_43273078 m_01806794() {
         C_50967849<?> c_50967849 = this.m_72622138().m_12844247(C_17592268.f_31537164);
-        C_50967849<?> c_509678492 = c_50967849.m_14105428("tag");
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
-        C_82644596<?> c_826445962 = C_17592268.m_30143339("tag", c_509678492);
+        C_82644596<?> c_82644596 = c_50967849.m_75424284("tag");
         return this.m_72574737(
-            "ItemWrittenBookPagesStrictJsonFix", c_50967849, c_32811432 -> Utils.m_35906685(c_32811432.m_17268687(c_826445962).map(c_328114322 -> {
-                NbtCompound nbtCompound = c_328114322.m_13619890(c_82644596);
-                this.m_74681398(nbtCompound);
-                return c_32811432.m_57521111(c_82644596, nbtCompound);
-            }), c_32811432)
+            "ItemWrittenBookPagesStrictJsonFix",
+            c_50967849,
+            c_32811432 -> c_32811432.m_93288156(c_82644596, c_32811432x -> c_32811432x.m_21880976(C_17592268.m_72489512(), this::m_74681398))
         );
     }
 }

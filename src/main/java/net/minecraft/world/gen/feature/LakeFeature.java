@@ -22,8 +22,6 @@ public class LakeFeature extends Feature<LakeConfiguration> {
         BlockPos blockPos,
         LakeConfiguration lakeConfiguration
     ) {
-        blockPos = blockPos.add(-8, 0, -8);
-
         while (blockPos.getY() > 5 && worldAccess.isAir(blockPos)) {
             blockPos = blockPos.down();
         }
@@ -88,7 +86,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
         for (int v = 0; v < 16; v++) {
             for (int w = 0; w < 16; w++) {
                 for (int x = 0; x < 8; x++) {
-                    if (bls[(v * 16 + w) * 8 + x] && worldAccess.getBlockState(blockPos.add(v, x, w)) != Blocks.BEDROCK.defaultState()) {
+                    if (bls[(v * 16 + w) * 8 + x]) {
                         worldAccess.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : lakeConfiguration.liquid.defaultState(), 2);
                     }
                 }
@@ -126,11 +124,8 @@ public class LakeFeature extends Feature<LakeConfiguration> {
                                     || db < 7 && bls[(bb * 16 + cb) * 8 + db + 1]
                                     || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
                             );
-                        if (bl2) {
-                            BlockState blockState = worldAccess.getBlockState(blockPos.add(bb, db, cb));
-                            if ((db < 4 || random.nextInt(2) != 0) && blockState.getMaterial().isSolid() && blockState != Blocks.BEDROCK.defaultState()) {
-                                worldAccess.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.defaultState(), 2);
-                            }
+                        if (bl2 && (db < 4 || random.nextInt(2) != 0) && worldAccess.getBlockState(blockPos.add(bb, db, cb)).getMaterial().isSolid()) {
+                            worldAccess.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.defaultState(), 2);
                         }
                     }
                 }
@@ -142,8 +137,7 @@ public class LakeFeature extends Feature<LakeConfiguration> {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;
                     BlockPos blockPos3 = blockPos.add(eb, 4, fb);
-                    if (worldAccess.getBiome(blockPos3).isFreezing(worldAccess, blockPos3, false)
-                        && worldAccess.getBlockState(blockPos.add(blockPos3)) != Blocks.BEDROCK.defaultState()) {
+                    if (worldAccess.getBiome(blockPos3).isFreezing(worldAccess, blockPos3, false)) {
                         worldAccess.setBlockState(blockPos3, Blocks.ICE.defaultState(), 2);
                     }
                 }

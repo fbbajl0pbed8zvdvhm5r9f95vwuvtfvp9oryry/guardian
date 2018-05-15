@@ -216,7 +216,7 @@ public class TrackedEntity {
                     }
                 }
 
-                boolean bl4 = this.syncVelocity;
+                boolean bl4 = this.syncVelocity || this.entity.velocityDirty;
                 if (this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isFallFlying()) {
                     bl4 = true;
                 }

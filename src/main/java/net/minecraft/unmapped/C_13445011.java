@@ -7,22 +7,14 @@ import java.util.function.Supplier;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.datafix.NamespacedSchema;
 import net.minecraft.util.datafix.fixes.ItemBlockEntityTagFix;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class C_13445011 extends NamespacedSchema {
-    private static final Logger f_33492599 = LogManager.getLogger();
     protected static final Function<NbtElement, NbtElement> f_24321312 = nbtElement -> C_69176614.m_47229947(
         nbtElement, ItemBlockEntityTagFix.OLD_IDS, "minecraft:armor_stand"
     );
 
-    public C_13445011() {
-        super("V705");
-    }
-
-    @Override
-    protected void m_38279574() {
-        m_04104334(this, m_92318873(this), ItemBlockEntityTagFix.m_07415094(this));
+    public C_13445011(int i, C_16776919 c_16776919) {
+        super(i, c_16776919);
     }
 
     protected static void m_44718058(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, String string) {
@@ -33,7 +25,8 @@ public class C_13445011 extends NamespacedSchema {
         c_16776919.m_49239632(map, string, () -> C_17592268.m_52596825("inTile", C_17592268.f_92231324.m_97104800(c_16776919)));
     }
 
-    protected static Map<String, Supplier<C_00455740>> m_92318873(C_16776919 c_16776919) {
+    @Override
+    protected Map<String, Supplier<C_00455740>> m_96755247(C_16776919 c_16776919) {
         Map<String, Supplier<C_00455740>> map = Maps.newHashMap();
         c_16776919.m_79700567(map, "minecraft:area_effect_cloud");
         m_44718058(c_16776919, map, "minecraft:armor_stand");
@@ -46,7 +39,7 @@ public class C_13445011 extends NamespacedSchema {
             map,
             "minecraft:chest_minecart",
             string -> C_17592268.m_60011126(
-                "Items", C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919)), "DisplayTile", C_17592268.f_92231324.m_97104800(c_16776919)
+                "DisplayTile", C_17592268.f_92231324.m_97104800(c_16776919), "Items", C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919))
             )
         );
         m_44718058(c_16776919, map, "minecraft:chicken");
@@ -96,7 +89,7 @@ public class C_13445011 extends NamespacedSchema {
             map,
             "minecraft:hopper_minecart",
             string -> C_17592268.m_60011126(
-                "Items", C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919)), "DisplayTile", C_17592268.f_92231324.m_97104800(c_16776919)
+                "DisplayTile", C_17592268.f_92231324.m_97104800(c_16776919), "Items", C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919))
             )
         );
         c_16776919.m_22822763(
@@ -132,7 +125,7 @@ public class C_13445011 extends NamespacedSchema {
         c_16776919.m_79700567(map, "minecraft:painting");
         c_16776919.m_79700567(map, "minecraft:parrot");
         m_44718058(c_16776919, map, "minecraft:pig");
-        c_16776919.m_79700567(map, "minecraft:polar_bear");
+        m_44718058(c_16776919, map, "minecraft:polar_bear");
         c_16776919.m_22822763(
             map,
             "minecraft:potion",
@@ -213,12 +206,13 @@ public class C_13445011 extends NamespacedSchema {
         return map;
     }
 
-    public static void m_04104334(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
-        ItemBlockEntityTagFix.m_67382275(c_16776919, map, map2);
-        c_16776919.m_36778807(true, "entity_choice", () -> C_17592268.m_07507935("id", C_17592268.m_73240577(), map));
+    @Override
+    public void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
+        super.m_08817192(c_16776919, map, map2);
+        c_16776919.m_36778807(true, C_17592268.f_06849254, () -> C_17592268.m_07507935("id", C_17592268.m_73240577(), map));
         c_16776919.m_36778807(
             true,
-            "item_stack",
+            C_17592268.f_31537164,
             () -> {
                 C_00455740 c_00455740 = C_17592268.f_88183208.m_97104800(c_16776919);
                 return C_17592268.m_85802030(

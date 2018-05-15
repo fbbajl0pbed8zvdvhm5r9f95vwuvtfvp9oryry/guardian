@@ -8,6 +8,7 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
 import java.util.Collection;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -87,7 +88,9 @@ public class SpreadPlayersCommand {
         spreadPlayers(vec2f, f, commandSourceStack.getWorld(), random, d, e, h, i, piles, bl);
         double j = teleportPlayers(collection, commandSourceStack.getWorld(), piles, bl);
         commandSourceStack.sendSuccess(
-            new TranslatableText("commands.spreadplayers.success." + (bl ? "teams" : "entities"), piles.length, vec2f.x, vec2f.y, String.format("%.2f", j)),
+            new TranslatableText(
+                "commands.spreadplayers.success." + (bl ? "teams" : "entities"), piles.length, vec2f.x, vec2f.y, String.format(Locale.ROOT, "%.2f", j)
+            ),
             true
         );
         return piles.length;
@@ -167,9 +170,9 @@ public class SpreadPlayersCommand {
 
         if (j >= 10000) {
             if (bl) {
-                throw COULD_NOT_SPREAD_TEAMS_EXCEPTION.create(piles.length, vec2f.x, vec2f.y, String.format("%.2f", i));
+                throw COULD_NOT_SPREAD_TEAMS_EXCEPTION.create(piles.length, vec2f.x, vec2f.y, String.format(Locale.ROOT, "%.2f", i));
             } else {
-                throw COULD_NOT_SPREAD_ENTITIES_EXCEPTION.create(piles.length, vec2f.x, vec2f.y, String.format("%.2f", i));
+                throw COULD_NOT_SPREAD_ENTITIES_EXCEPTION.create(piles.length, vec2f.x, vec2f.y, String.format(Locale.ROOT, "%.2f", i));
             }
         }
     }
@@ -205,7 +208,7 @@ public class SpreadPlayersCommand {
             d += e;
         }
 
-        return d / collection.size();
+        return collection.size() < 2 ? 0.0 : d / collection.size();
     }
 
     private static SpreadPlayersCommand.Pile[] makePiles(Random random, int i, double d, double e, double f, double g) {

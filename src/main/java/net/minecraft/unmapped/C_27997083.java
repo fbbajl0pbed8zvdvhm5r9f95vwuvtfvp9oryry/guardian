@@ -5,17 +5,13 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.NamespacedSchema;
 
 public class C_27997083 extends NamespacedSchema {
-    public C_27997083() {
-        super("V1466");
+    public C_27997083(int i, C_16776919 c_16776919) {
+        super(i, c_16776919);
     }
 
     @Override
-    protected void m_38279574() {
-        m_66203678(this, C_05446286.m_99716082(this), C_05446286.m_45237837(this));
-    }
-
-    public static void m_66203678(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
-        C_05446286.m_78557530(c_16776919, map, map2);
+    public void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
+        super.m_08817192(c_16776919, map, map2);
     }
 }
 

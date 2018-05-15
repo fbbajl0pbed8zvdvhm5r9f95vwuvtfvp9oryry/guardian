@@ -136,7 +136,9 @@ public class WorldChunk implements ChunkAccess {
         this.setStructureReferences(protoChunk.getStructureReferences());
 
         for (HeightMap.Type type : protoChunk.getHeightMapTypes()) {
-            this.heightMaps.computeIfAbsent(type, typex -> new HeightMap(this, typex)).setRawData(protoChunk.getHeightMap(type).getRawData());
+            if (type.getUsage() == HeightMap.Usage.LIVE_WORLD) {
+                this.heightMaps.computeIfAbsent(type, typex -> new HeightMap(this, typex)).setRawData(protoChunk.getHeightMap(type).getRawData());
+            }
         }
 
         this.dirty = true;
@@ -177,10 +179,10 @@ public class WorldChunk implements ChunkAccess {
     public void populateHeightMap() {
         int i = this.getHighestSectionOffset();
         this.lowestHeight = Integer.MAX_VALUE;
-        this.heightMaps.get(HeightMap.Type.LIGHT_BLOCKING).populate(i + 16);
-        this.heightMaps.get(HeightMap.Type.MOTION_BLOCKING).populate(i + 16);
-        this.heightMaps.get(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES).populate(i + 16);
-        this.heightMaps.get(HeightMap.Type.OCEAN_FLOOR).populate(i + 16);
+
+        for (HeightMap heightMap : this.heightMaps.values()) {
+            heightMap.populate(i + 16);
+        }
 
         for (int j = 0; j < 16; j++) {
             for (int k = 0; k < 16; k++) {
@@ -217,10 +219,11 @@ public class WorldChunk implements ChunkAccess {
     @Environment(EnvType.CLIENT)
     protected void populateHeightMapOnly() {
         int i = this.getHighestSectionOffset();
-        this.heightMaps.get(HeightMap.Type.LIGHT_BLOCKING).populate(i + 16);
-        this.heightMaps.get(HeightMap.Type.MOTION_BLOCKING).populate(i + 16);
-        this.heightMaps.get(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES).populate(i + 16);
-        this.heightMaps.get(HeightMap.Type.OCEAN_FLOOR).populate(i + 16);
+
+        for (HeightMap heightMap : this.heightMaps.values()) {
+            heightMap.populate(i + 16);
+        }
+
         this.dirty = true;
     }
 
@@ -1085,7 +1088,8 @@ public class WorldChunk implements ChunkAccess {
                         throw new RuntimeException(String.format("Tried to load a block entity at a wrong location. %s", blockPos2));
                     }
 
-                    this.setBlockEntity(blockPos2, blockEntity);
+                    blockEntity.setPos(blockPos2);
+                    this.addBlockEntity(blockEntity);
                 }
             }
 

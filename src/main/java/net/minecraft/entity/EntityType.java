@@ -113,7 +113,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<BoatEntity> BOAT = register("boat", EntityType.Builder.of(BoatEntity.class, BoatEntity::new));
     public static final EntityType<CaveSpiderEntity> CAVE_SPIDER = register("cave_spider", EntityType.Builder.of(CaveSpiderEntity.class, CaveSpiderEntity::new));
     public static final EntityType<ChickenEntity> CHICKEN = register("chicken", EntityType.Builder.of(ChickenEntity.class, ChickenEntity::new));
-    public static final EntityType<CodEntity> COD = register("cod_mob", EntityType.Builder.of(CodEntity.class, CodEntity::new));
+    public static final EntityType<CodEntity> COD = register("cod", EntityType.Builder.of(CodEntity.class, CodEntity::new));
     public static final EntityType<CowEntity> COW = register("cow", EntityType.Builder.of(CowEntity.class, CowEntity::new));
     public static final EntityType<CreeperEntity> CREEPER = register("creeper", EntityType.Builder.of(CreeperEntity.class, CreeperEntity::new));
     public static final EntityType<DonkeyEntity> DONKEY = register("donkey", EntityType.Builder.of(DonkeyEntity.class, DonkeyEntity::new));
@@ -198,7 +198,7 @@ public class EntityType<T extends Entity> {
     public static final EntityType<PolarBearEntity> POLAR_BEAR = register("polar_bear", EntityType.Builder.of(PolarBearEntity.class, PolarBearEntity::new));
     public static final EntityType<PrimedTntEntity> TNT = register("tnt", EntityType.Builder.of(PrimedTntEntity.class, PrimedTntEntity::new));
     public static final EntityType<RabbitEntity> RABBIT = register("rabbit", EntityType.Builder.of(RabbitEntity.class, RabbitEntity::new));
-    public static final EntityType<SalmonEntity> SALMON = register("salmon_mob", EntityType.Builder.of(SalmonEntity.class, SalmonEntity::new));
+    public static final EntityType<SalmonEntity> SALMON = register("salmon", EntityType.Builder.of(SalmonEntity.class, SalmonEntity::new));
     public static final EntityType<SheepEntity> SHEEP = register("sheep", EntityType.Builder.of(SheepEntity.class, SheepEntity::new));
     public static final EntityType<ShulkerEntity> SHULKER = register("shulker", EntityType.Builder.of(ShulkerEntity.class, ShulkerEntity::new));
     public static final EntityType<ShulkerBulletEntity> SHULKER_BULLET = register(
@@ -372,7 +372,7 @@ public class EntityType<T extends Entity> {
             C_50967849<?> c_50967849 = null;
             if (this.serializable) {
                 try {
-                    c_50967849 = DataFixes.m_90405696(14850).m_44483849(string);
+                    c_50967849 = DataFixes.m_90405696(DataFixes.m_82267464(1489)).m_44483849(string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

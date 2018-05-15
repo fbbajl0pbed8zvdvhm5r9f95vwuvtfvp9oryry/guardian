@@ -11,10 +11,14 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
     private String name = "";
     private String displayName = "";
+    private Text prefix = new LiteralText("");
+    private Text suffix = new LiteralText("");
     private String nameTagVisibility = AbstractTeam.Visibility.ALWAYS.key;
     private String collisionRule = AbstractTeam.CollisionRule.ALWAYS.key;
     private Formatting color = Formatting.RESET;
@@ -34,6 +38,8 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
             this.nameTagVisibility = team.getNameTagVisibility().key;
             this.collisionRule = team.getCollisionRule().key;
             this.color = team.getColor();
+            this.prefix = team.getPrefix();
+            this.suffix = team.getSuffix();
         }
 
         if (i == 0) {
@@ -65,6 +71,8 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
             this.nameTagVisibility = packetByteBuf.readString(32);
             this.collisionRule = packetByteBuf.readString(32);
             this.color = packetByteBuf.readEnum(Formatting.class);
+            this.prefix = packetByteBuf.readText();
+            this.suffix = packetByteBuf.readText();
         }
 
         if (this.action == 0 || this.action == 3 || this.action == 4) {
@@ -86,6 +94,8 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
             packetByteBuf.writeString(this.nameTagVisibility);
             packetByteBuf.writeString(this.collisionRule);
             packetByteBuf.writeEnum(this.color);
+            packetByteBuf.writeText(this.prefix);
+            packetByteBuf.writeText(this.suffix);
         }
 
         if (this.action == 0 || this.action == 3 || this.action == 4) {
@@ -139,6 +149,16 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public String getCollisionRule() {
         return this.collisionRule;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text getPrefix() {
+        return this.prefix;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text getSuffix() {
+        return this.suffix;
     }
 }
 

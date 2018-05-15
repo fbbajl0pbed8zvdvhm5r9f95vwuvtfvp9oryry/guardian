@@ -892,7 +892,7 @@ public class Item implements ItemLike {
         register("brick", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("clay_ball", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register(Blocks.REEDS, CreativeModeTab.MISC);
-        register(Blocks.KELP_PLANT, CreativeModeTab.MISC);
+        register(Blocks.KELP, CreativeModeTab.MISC);
         register(Blocks.DRIED_KELP_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
         register("paper", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("book", new BookItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
@@ -997,7 +997,7 @@ public class Item implements ItemLike {
             "cave_spider_spawn_egg", new SpawnEggItem(EntityType.CAVE_SPIDER, 803406, 11013646, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
         );
         register("chicken_spawn_egg", new SpawnEggItem(EntityType.CHICKEN, 10592673, 16711680, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
-        register("cod_mob_spawn_egg", new SpawnEggItem(EntityType.COD, 12691306, 15058059, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
+        register("cod_spawn_egg", new SpawnEggItem(EntityType.COD, 12691306, 15058059, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("cow_spawn_egg", new SpawnEggItem(EntityType.COW, 4470310, 10592673, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("creeper_spawn_egg", new SpawnEggItem(EntityType.CREEPER, 894731, 0, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("dolphin_spawn_egg", new SpawnEggItem(EntityType.DOLPHIN, 2243405, 16382457, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
@@ -1034,7 +1034,7 @@ public class Item implements ItemLike {
             "pufferfish_spawn_egg", new SpawnEggItem(EntityType.PUFFERFISH, 16167425, 3654642, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
         );
         register("rabbit_spawn_egg", new SpawnEggItem(EntityType.RABBIT, 10051392, 7555121, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
-        register("salmon_mob_spawn_egg", new SpawnEggItem(EntityType.SALMON, 10489616, 951412, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
+        register("salmon_spawn_egg", new SpawnEggItem(EntityType.SALMON, 10489616, 951412, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("sheep_spawn_egg", new SpawnEggItem(EntityType.SHEEP, 15198183, 16758197, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("shulker_spawn_egg", new SpawnEggItem(EntityType.SHULKER, 9725844, 5060690, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("silverfish_spawn_egg", new SpawnEggItem(EntityType.SILVERFISH, 7237230, 3158064, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));

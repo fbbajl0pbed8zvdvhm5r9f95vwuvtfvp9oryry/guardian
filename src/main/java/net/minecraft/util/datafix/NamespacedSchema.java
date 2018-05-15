@@ -4,9 +4,9 @@ import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
 import net.minecraft.unmapped.C_50967849;
 
-public abstract class NamespacedSchema extends C_16776919 {
-    protected NamespacedSchema(String string) {
-        super(string);
+public class NamespacedSchema extends C_16776919 {
+    public NamespacedSchema(int i, C_16776919 c_16776919) {
+        super(i, c_16776919);
     }
 
     @Override

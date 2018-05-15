@@ -15,7 +15,7 @@ public class Deadmou5Layer implements EntityRenderLayer<ClientPlayerEntity> {
     }
 
     public void render(ClientPlayerEntity clientPlayerEntity, float f, float g, float h, float i, float j, float k, float l) {
-        if ("deadmau5".equals(clientPlayerEntity.getName()) && clientPlayerEntity.hasSkinTexture() && !clientPlayerEntity.isInvisible()) {
+        if ("deadmau5".equals(clientPlayerEntity.getName().getString()) && clientPlayerEntity.hasSkinTexture() && !clientPlayerEntity.isInvisible()) {
             this.parent.bindTexture(clientPlayerEntity.getSkinTextureLocation());
 
             for (int m = 0; m < 2; m++) {

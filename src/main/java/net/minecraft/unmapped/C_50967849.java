@@ -113,6 +113,10 @@ public abstract class C_50967849<A> implements C_79245188<Object, A> {
         return this.m_39393719(string).orElseThrow(() -> new IllegalArgumentException("Field not found: " + string));
     }
 
+    public C_82644596<?> m_75424284(String string) {
+        return new C_54323813<>(string, this.m_14105428(string));
+    }
+
     public Optional<A> m_96014641() {
         return Optional.empty();
     }
@@ -146,7 +150,7 @@ public abstract class C_50967849<A> implements C_79245188<Object, A> {
     }
 
     public C_82644596<A> m_83153719() {
-        return C_17592268.m_30143339(null, this);
+        return C_17592268.m_80820022(this);
     }
 
     public <B> Optional<A> m_98045820(C_32811432<B> c_32811432) {

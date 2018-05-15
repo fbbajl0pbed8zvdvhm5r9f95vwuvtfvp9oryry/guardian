@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -20,11 +19,6 @@ public class SquidInkParticle extends AnimatedParticle {
         this.velocityX = g;
         this.velocityY = h;
         this.velocityZ = i;
-        float j = 0.2F;
-        float k = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-        this.velocityX = this.velocityX / k * 0.2F * 0.1F;
-        this.velocityY = this.velocityY / k * 0.2F * 0.1F;
-        this.velocityZ = this.velocityZ / k * 0.2F * 0.1F;
         this.setFriction(0.0F);
     }
 
@@ -45,11 +39,6 @@ public class SquidInkParticle extends AnimatedParticle {
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).isAir()) {
             this.velocityY -= 0.008F;
-        }
-
-        if (this.y == this.lastY) {
-            this.velocityX *= 1.1F;
-            this.velocityZ *= 1.1F;
         }
 
         this.velocityX *= 0.92F;

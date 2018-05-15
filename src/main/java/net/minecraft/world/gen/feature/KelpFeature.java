@@ -22,8 +22,8 @@ public class KelpFeature extends Feature<FeatureConfiguration> {
         int j = worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR, blockPos.getX(), blockPos.getZ());
         BlockPos blockPos2 = new BlockPos(blockPos.getX(), j, blockPos.getZ());
         if (worldAccess.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
-            BlockState blockState = Blocks.KELP_PLANT.defaultState();
-            BlockState blockState2 = Blocks.KELP.defaultState();
+            BlockState blockState = Blocks.KELP.defaultState();
+            BlockState blockState2 = Blocks.KELP_PLANT.defaultState();
             int k = 1 + random.nextInt(10);
 
             for (int l = 0; l <= k; l++) {
@@ -38,7 +38,7 @@ public class KelpFeature extends Feature<FeatureConfiguration> {
                     }
                 } else if (l > 0) {
                     BlockPos blockPos3 = blockPos2.down();
-                    if (blockState.canSurvive(worldAccess, blockPos3) && worldAccess.getBlockState(blockPos3.down()).getBlock() != Blocks.KELP_PLANT) {
+                    if (blockState.canSurvive(worldAccess, blockPos3) && worldAccess.getBlockState(blockPos3.down()).getBlock() != Blocks.KELP) {
                         worldAccess.setBlockState(blockPos3, blockState.set(KelpBlock.AGE, random.nextInt(23)), 2);
                         i++;
                     }

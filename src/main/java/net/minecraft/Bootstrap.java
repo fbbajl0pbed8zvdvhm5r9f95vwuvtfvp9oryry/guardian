@@ -420,7 +420,6 @@ public class Bootstrap {
     public static void init() {
         if (!initialized) {
             initialized = true;
-            wrapPrintStreams();
             SoundEvent.init();
             Fluid.init();
             Block.init();
@@ -441,6 +440,7 @@ public class Bootstrap {
             ArgumentSerializers.init();
             Motive.init();
             DataFixes.m_06644267();
+            wrapPrintStreams();
         }
     }
 

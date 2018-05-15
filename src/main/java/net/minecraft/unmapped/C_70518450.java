@@ -1,6 +1,5 @@
 package net.minecraft.unmapped;
 
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Utils;
 
@@ -117,42 +116,43 @@ public class C_70518450 extends C_78351241 {
         int2ObjectHashMap.put(44, "key.z");
     });
 
-    public C_70518450(int i, boolean bl) {
-        super(i, bl);
+    public C_70518450(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl);
     }
 
     @Override
     public C_43273078 m_01806794() {
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
-        return this.m_72574737("OptionsKeyLwjgl3Fix", this.m_72622138().m_12844247(C_17592268.f_45007476), c_32811432 -> {
-            NbtCompound nbtCompound = c_32811432.m_13619890(c_82644596);
+        return this.m_72574737(
+            "OptionsKeyLwjgl3Fix",
+            this.m_72622138().m_12844247(C_17592268.f_45007476),
+            c_32811432 -> c_32811432.m_21880976(C_17592268.m_72489512(), nbtCompound -> {
+                for (String string : nbtCompound.getKeys()) {
+                    if (string.startsWith("key_")) {
+                        int i = Integer.parseInt(nbtCompound.getString(string));
+                        if (i < 0) {
+                            int j = i + 100;
+                            String string2;
+                            if (j == 0) {
+                                string2 = "key.mouse.left";
+                            } else if (j == 1) {
+                                string2 = "key.mouse.right";
+                            } else if (j == 2) {
+                                string2 = "key.mouse.middle";
+                            } else {
+                                string2 = "key.mouse." + (j + 1);
+                            }
 
-            for (String string : nbtCompound.getKeys()) {
-                if (string.startsWith("key_")) {
-                    int i = Integer.parseInt(nbtCompound.getString(string));
-                    if (i < 0) {
-                        int j = i + 100;
-                        String string2;
-                        if (j == 0) {
-                            string2 = "key.mouse.left";
-                        } else if (j == 1) {
-                            string2 = "key.mouse.right";
-                        } else if (j == 2) {
-                            string2 = "key.mouse.middle";
-                        } else {
-                            string2 = "key.mouse." + (j + 1);
+                            nbtCompound.putString(string, string2);
+                        } else if (f_52810482.containsKey(i)) {
+                            String string6 = f_52810482.get(i);
+                            nbtCompound.putString(string, string6);
                         }
-
-                        nbtCompound.putString(string, string2);
-                    } else if (f_52810482.containsKey(i)) {
-                        String string6 = f_52810482.get(i);
-                        nbtCompound.putString(string, string6);
                     }
                 }
-            }
 
-            return c_32811432.m_57521111(c_82644596, nbtCompound);
-        });
+                return nbtCompound;
+            })
+        );
     }
 }
 

@@ -15,7 +15,7 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 public class CodEntity extends FishEntity {
     public CodEntity(World world) {
         super(EntityType.COD, world);
-        this.setSize(0.5F, 0.25F);
+        this.setSize(0.5F, 0.3F);
     }
 
     @Override

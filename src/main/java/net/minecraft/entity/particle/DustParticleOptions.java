@@ -2,6 +2,7 @@ package net.minecraft.entity.particle;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.PacketByteBuf;
@@ -48,7 +49,7 @@ public class DustParticleOptions implements ParticleOptions {
 
     @Override
     public String writeToString() {
-        return String.format("%s %.2f %.2f %.2f %.2f", this.getType().getKey(), this.r, this.g, this.b, this.scale);
+        return String.format(Locale.ROOT, "%s %.2f %.2f %.2f %.2f", this.getType().getKey(), this.r, this.g, this.b, this.scale);
     }
 
     @Override

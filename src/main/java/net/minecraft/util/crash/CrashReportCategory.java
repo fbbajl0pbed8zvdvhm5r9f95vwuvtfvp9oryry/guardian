@@ -2,6 +2,7 @@ package net.minecraft.util.crash;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,7 +22,7 @@ public class CrashReportCategory {
 
     @Environment(EnvType.CLIENT)
     public static String formatPosition(double d, double e, double f) {
-        return String.format("%.2f,%.2f,%.2f - %s", d, e, f, formatPosition(new BlockPos(d, e, f)));
+        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", d, e, f, formatPosition(new BlockPos(d, e, f)));
     }
 
     public static String formatPosition(BlockPos blockPos) {

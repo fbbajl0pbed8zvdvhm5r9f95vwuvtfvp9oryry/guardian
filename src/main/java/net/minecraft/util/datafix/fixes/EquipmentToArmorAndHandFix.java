@@ -8,6 +8,7 @@ import net.minecraft.nbt.NbtEnd;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.unmapped.C_16692459;
+import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
 import net.minecraft.unmapped.C_24124181;
 import net.minecraft.unmapped.C_43273078;
@@ -16,8 +17,8 @@ import net.minecraft.unmapped.C_78351241;
 import net.minecraft.unmapped.C_82644596;
 
 public class EquipmentToArmorAndHandFix extends C_78351241 {
-    public EquipmentToArmorAndHandFix(int i, boolean bl) {
-        super(i, bl);
+    public EquipmentToArmorAndHandFix(C_16776919 c_16776919, boolean bl) {
+        super(c_16776919, bl);
     }
 
     @Override
@@ -30,17 +31,15 @@ public class EquipmentToArmorAndHandFix extends C_78351241 {
             .m_43755248()
             .orElseThrow(() -> new IllegalStateException("Could not parse newly created empty itemstack."));
         C_50967849<C_16692459<C_24124181<List<IS>, NbtEnd>, NbtCompound>> c_509678492 = C_17592268.m_81643940(
-            C_17592268.m_06571352(C_17592268.m_09416411("Equipment", C_17592268.m_88160853(c_50967849)), C_17592268.m_08603580()), C_17592268.m_30097819()
+            C_17592268.m_37123352(C_17592268.m_09416411("Equipment", C_17592268.m_88160853(c_50967849))), C_17592268.m_30097819()
         );
-        C_50967849<C_16692459<C_24124181<List<IS>, NbtEnd>, C_16692459<C_24124181<List<IS>, NbtEnd>, NbtCompound>>> c_509678493 = C_17592268.m_81643940(
-            C_17592268.m_06571352(C_17592268.m_09416411("ArmorItems", C_17592268.m_88160853(c_50967849)), C_17592268.m_08603580()),
-            C_17592268.m_81643940(
-                C_17592268.m_06571352(C_17592268.m_09416411("HandItems", C_17592268.m_88160853(c_50967849)), C_17592268.m_08603580()), C_17592268.m_30097819()
-            )
+        C_50967849<C_16692459<C_24124181<List<IS>, NbtEnd>, C_16692459<C_24124181<List<IS>, NbtEnd>, NbtCompound>>> c_509678493 = C_17592268.m_78598503(
+            C_17592268.m_37123352(C_17592268.m_09416411("ArmorItems", C_17592268.m_88160853(c_50967849))),
+            C_17592268.m_37123352(C_17592268.m_09416411("HandItems", C_17592268.m_88160853(c_50967849))),
+            C_17592268.m_30097819()
         );
-        C_82644596<NbtCompound> c_82644596 = C_17592268.m_30097819().m_83153719();
-        C_82644596<C_16692459<C_24124181<List<IS>, NbtEnd>, NbtCompound>> c_826445962 = C_17592268.m_80820022(c_509678492);
-        C_82644596<List<IS>> c_826445963 = C_17592268.m_30143339("Equipment", C_17592268.m_88160853(c_50967849));
+        C_82644596<C_16692459<C_24124181<List<IS>, NbtEnd>, NbtCompound>> c_82644596 = C_17592268.m_80820022(c_509678492);
+        C_82644596<List<IS>> c_826445962 = C_17592268.m_30143339("Equipment", C_17592268.m_88160853(c_50967849));
         return this.m_17688254(
             "EntityEquipmentToArmorAndHandFix",
             this.m_72622138().m_12844247(C_17592268.f_06849254),
@@ -48,7 +47,7 @@ public class EquipmentToArmorAndHandFix extends C_78351241 {
             c_32811432 -> {
                 C_24124181<List<IS>, NbtEnd> c_24124181 = C_24124181.m_35805582(new NbtEnd());
                 C_24124181<List<IS>, NbtEnd> c_241241812 = C_24124181.m_35805582(new NbtEnd());
-                Optional<List<IS>> optional = c_32811432.m_76937684(c_826445963);
+                Optional<List<IS>> optional = c_32811432.m_76937684(c_826445962);
                 if (optional.isPresent()) {
                     List<IS> list = optional.get();
                     if (!list.isEmpty()) {
@@ -66,7 +65,7 @@ public class EquipmentToArmorAndHandFix extends C_78351241 {
                     }
                 }
 
-                NbtCompound nbtCompound = c_32811432.m_44889027(c_82644596);
+                NbtCompound nbtCompound = c_32811432.m_44889027(C_17592268.m_72489512());
                 if (nbtCompound.contains("DropChances", 9)) {
                     NbtList nbtList = nbtCompound.getList("DropChances", 5);
                     if (!nbtCompound.contains("HandDropChances", 10)) {
@@ -88,7 +87,7 @@ public class EquipmentToArmorAndHandFix extends C_78351241 {
                     nbtCompound.remove("DropChances");
                 }
 
-                return c_32811432.m_33421235(c_826445962, c_509678493, C_16692459.m_80240729(c_24124181, C_16692459.m_80240729(c_241241812, nbtCompound)));
+                return c_32811432.m_33421235(c_82644596, c_509678493, C_16692459.m_80240729(c_24124181, C_16692459.m_80240729(c_241241812, nbtCompound)));
             }
         );
     }

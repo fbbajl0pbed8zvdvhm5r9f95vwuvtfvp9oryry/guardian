@@ -96,8 +96,8 @@ public abstract class EntityRenderer<T extends Entity> {
     private void renderOnFire(Entity entity, double d, double e, double f, float g) {
         GlStateManager.disableLighting();
         TextureAtlas textureAtlas = Minecraft.getInstance().getBlocksAtlas();
-        TextureAtlasSprite textureAtlasSprite = textureAtlas.getSprite("minecraft:blocks/fire_layer_0");
-        TextureAtlasSprite textureAtlasSprite2 = textureAtlas.getSprite("minecraft:blocks/fire_layer_1");
+        TextureAtlasSprite textureAtlasSprite = textureAtlas.getSprite("minecraft:blocks/fire_0");
+        TextureAtlasSprite textureAtlasSprite2 = textureAtlas.getSprite("minecraft:blocks/fire_1");
         GlStateManager.pushMatrix();
         GlStateManager.translatef((float)d, (float)e, (float)f);
         float h = entity.width * 1.4F;

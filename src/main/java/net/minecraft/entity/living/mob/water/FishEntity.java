@@ -1,18 +1,16 @@
 package net.minecraft.entity.living.mob.water;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.CriterionTriggers;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.SpawnableEntity;
-import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.control.MovementControl;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
-import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.goal.SwimAroundGoal;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.WaterPathNavigation;
 import net.minecraft.entity.data.DataAttribute;
@@ -20,6 +18,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -28,7 +27,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -64,7 +62,7 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
 
     @Override
     protected boolean canDespawn() {
-        return !this.getFromBucket();
+        return !this.getFromBucket() && !this.hasCustomName();
     }
 
     public boolean m_28473684() {
@@ -237,7 +235,7 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
 
         @Override
         public void tick() {
-            if (this.fish.isInWater()) {
+            if (this.fish.isSubmergedIn(Fluids.WATER)) {
                 this.fish.velocityY += 0.005;
             }
 
@@ -259,23 +257,12 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
         }
     }
 
-    static class RandomSwimGoal extends WanderAroundGoal {
+    static class RandomSwimGoal extends SwimAroundGoal {
         private final FishEntity fish;
 
         public RandomSwimGoal(FishEntity fishEntity) {
             super(fishEntity, 1.0, 40);
             this.fish = fishEntity;
-        }
-
-        @Nullable
-        @Override
-        protected Vec3d getTarget() {
-            return TargetFinder.getTarget(this.entity, 20, 5);
-        }
-
-        @Override
-        public boolean shouldContinue() {
-            return !this.entity.getNavigation().isDone();
         }
 
         @Override

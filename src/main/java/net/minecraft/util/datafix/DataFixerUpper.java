@@ -59,8 +59,8 @@ public class DataFixerUpper implements C_15250604 {
             return C_43273078.m_96913416();
         }
 
-        int k = this.m_74693412(i * 10);
-        int l = j * 10;
+        int k = this.m_74693412(DataFixes.m_82267464(i));
+        int l = DataFixes.m_82267464(j);
         long m = (long)k << 32 | l;
         if (!this.f_76114974.containsKey(m)) {
             C_43273078 c_43273078 = C_43273078.m_96913416();
@@ -86,7 +86,7 @@ public class DataFixerUpper implements C_15250604 {
     }
 
     private void m_21450657(C_78351241 c_78351241) {
-        int i = c_78351241.m_37137692() / 10;
+        int i = DataFixes.m_68753081(c_78351241.m_37137692());
         if (i > this.version) {
             LOGGER.warn("Ignored fix registered for version: {} as the DataVersion of the game is: {}", i, this.version);
         } else {
