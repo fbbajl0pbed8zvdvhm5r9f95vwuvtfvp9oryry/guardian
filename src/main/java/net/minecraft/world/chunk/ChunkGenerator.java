@@ -48,5 +48,7 @@ public interface ChunkGenerator<C extends ChunkGeneratorSettings> {
     long getSeed();
 
     int getSpawnHeight();
+
+    int getGenerationDepth();
 }
 

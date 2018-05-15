@@ -218,7 +218,7 @@ public final class PlainsBiome extends Biome {
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,
-            configureFeature(Feature.PLAIN_FLOWER, Configuration.NONE, NOISE_HEIGHT_MAP_32_DECORATOR, new NoiseDecoratorConfiguration(-0.8, 15, 4))
+            configureFlowerFeature(Feature.PLAIN_FLOWER, NOISE_HEIGHT_MAP_32_DECORATOR, new NoiseDecoratorConfiguration(-0.8, 15, 4))
         );
         this.addFeature(
             GenerationStep.Decoration.VEGETAL_DECORATION,

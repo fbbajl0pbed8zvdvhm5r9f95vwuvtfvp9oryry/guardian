@@ -9,17 +9,11 @@ public enum References implements C_3580359.C_4939535, Schema {
     LEVEL("level"),
     PLAYER("player"),
     CHUNK("chunk"),
-    BLOCK_ENTITY("block_entity"),
-    ENTITY("entity"),
-    f_0969557("item_stack"),
     f_7743046("hotbar"),
     OPTIONS("options"),
     STRUCTURE("structure"),
-    f_0671132("block_state"),
-    f_9812555("block_name"),
     f_3309528("stats"),
-    f_7725569("saved_data"),
-    f_8721246("untagged_spawner");
+    f_7725569("saved_data");
 
     private final String f_5816976;
 
@@ -29,7 +23,7 @@ public enum References implements C_3580359.C_4939535, Schema {
 
     @Override
     public C_9475358<?> m_5800113(int i) {
-        return DataFixes.m_8155768(i * 10).m_2073957(this);
+        return DataFixes.m_8155768(DataFixes.m_4176846(i)).m_2073957(this);
     }
 
     @Override

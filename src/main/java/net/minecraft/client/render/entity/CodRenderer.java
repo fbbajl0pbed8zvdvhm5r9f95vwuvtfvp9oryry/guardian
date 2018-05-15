@@ -11,10 +11,10 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class CodRenderer extends MobRenderer<CodEntity> {
-    private static final Identifier TEXTURE = new Identifier("textures/entity/fish/cod_mob.png");
+    private static final Identifier TEXTURE = new Identifier("textures/entity/fish/cod.png");
 
     public CodRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new C_4554347(), 0.1F);
+        super(entityRenderDispatcher, new C_4554347(), 0.2F);
     }
 
     @Nullable
@@ -27,6 +27,7 @@ public class CodRenderer extends MobRenderer<CodEntity> {
         float i = 4.3F * MathHelper.sin(0.6F * f);
         GlStateManager.rotatef(i, 0.0F, 1.0F, 0.0F);
         if (!codEntity.isInWater()) {
+            GlStateManager.translatef(0.1F, 0.1F, -0.1F);
             GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
         }
     }

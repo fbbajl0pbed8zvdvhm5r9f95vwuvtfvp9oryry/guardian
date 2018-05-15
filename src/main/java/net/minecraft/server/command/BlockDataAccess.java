@@ -4,6 +4,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Locale;
 import java.util.function.Function;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -77,7 +78,9 @@ public class BlockDataAccess implements DataAccess {
 
     @Override
     public Text getSuccessForPrint(NbtPathArgument.NbtPath nbtPath, double d, int i) {
-        return new TranslatableText("commands.data.block.get", nbtPath, this.pos.getX(), this.pos.getY(), this.pos.getZ(), String.format("%.2f", d), i);
+        return new TranslatableText(
+            "commands.data.block.get", nbtPath, this.pos.getX(), this.pos.getY(), this.pos.getZ(), String.format(Locale.ROOT, "%.2f", d), i
+        );
     }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.client.gui.overlay;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -96,7 +97,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w19b (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w20a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -125,7 +126,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w19b ("
+            "Minecraft 18w20a ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -137,7 +138,9 @@ public class DebugOverlay extends GuiElement {
             "P: " + this.minecraft.particleManager.getDebugInfo() + ". T: " + this.minecraft.world.getDebugInfo(),
             this.minecraft.world.getChunkSourceDebugInfo(),
             "",
-            String.format("XYZ: %.3f / %.5f / %.3f", this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z),
+            String.format(
+                Locale.ROOT, "XYZ: %.3f / %.5f / %.3f", this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z
+            ),
             String.format("Block: %d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ()),
             String.format(
                 "Chunk: %d %d %d in %d %d %d",
@@ -148,7 +151,9 @@ public class DebugOverlay extends GuiElement {
                 blockPos.getY() >> 4,
                 blockPos.getZ() >> 4
             ),
-            String.format("Facing: %s (%s) (%.1f / %.1f)", direction, string, MathHelper.wrapDegrees(entity.yaw), MathHelper.wrapDegrees(entity.pitch))
+            String.format(
+                Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string, MathHelper.wrapDegrees(entity.yaw), MathHelper.wrapDegrees(entity.pitch)
+            )
         );
         if (this.minecraft.world != null) {
             WorldChunk worldChunk = this.minecraft.world.getChunk(blockPos);
@@ -175,6 +180,7 @@ public class DebugOverlay extends GuiElement {
 
                 list.add(
                     String.format(
+                        Locale.ROOT,
                         "Local Difficulty: %.2f // %.2f (Day %d)",
                         localDifficulty.get(),
                         localDifficulty.getMultiplier(),

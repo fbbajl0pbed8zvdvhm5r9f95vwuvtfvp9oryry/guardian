@@ -5,20 +5,16 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class C_6679075 extends C_2367458 {
-    public C_6679075() {
-        super("V102");
+    public C_6679075(int i, C_2367458 c_2367458) {
+        super(i, c_2367458);
     }
 
     @Override
-    protected void m_9493160() {
-        m_9231383(this, C_0555610.m_4992576(this), C_1585647.m_6609900(this));
-    }
-
-    public static void m_9231383(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
-        C_0555610.m_4819408(c_2367458, map, map2);
+    public void m_7004238(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
+        super.m_7004238(c_2367458, map, map2);
         c_2367458.m_7997887(
             true,
-            "item_stack",
+            C_3580359.f_3739301,
             () -> C_3580359.m_3073695(
                 C_3580359.m_5084778(
                     "id",

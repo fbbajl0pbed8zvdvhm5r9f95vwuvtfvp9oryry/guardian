@@ -7,22 +7,14 @@ import java.util.function.Supplier;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.datafix.NamespacedSchema;
 import net.minecraft.util.datafix.fixes.ItemBlockEntityTagFix;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class C_3683466 extends NamespacedSchema {
-    private static final Logger f_2708073 = LogManager.getLogger();
     protected static final Function<NbtElement, NbtElement> f_0742895 = nbtElement -> C_1585647.m_3020681(
         nbtElement, ItemBlockEntityTagFix.OLD_IDS, "minecraft:armor_stand"
     );
 
-    public C_3683466() {
-        super("V705");
-    }
-
-    @Override
-    protected void m_9493160() {
-        m_8364098(this, m_3514547(this), ItemBlockEntityTagFix.m_3905499(this));
+    public C_3683466(int i, C_2367458 c_2367458) {
+        super(i, c_2367458);
     }
 
     protected static void m_7062963(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, String string) {
@@ -33,7 +25,8 @@ public class C_3683466 extends NamespacedSchema {
         c_2367458.m_4735297(map, string, () -> C_3580359.m_6105835("inTile", C_3580359.f_8006064.m_5264018(c_2367458)));
     }
 
-    protected static Map<String, Supplier<C_4932706>> m_3514547(C_2367458 c_2367458) {
+    @Override
+    protected Map<String, Supplier<C_4932706>> m_0961383(C_2367458 c_2367458) {
         Map<String, Supplier<C_4932706>> map = Maps.newHashMap();
         c_2367458.m_6828827(map, "minecraft:area_effect_cloud");
         m_7062963(c_2367458, map, "minecraft:armor_stand");
@@ -46,7 +39,7 @@ public class C_3683466 extends NamespacedSchema {
             map,
             "minecraft:chest_minecart",
             string -> C_3580359.m_5084778(
-                "Items", C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)), "DisplayTile", C_3580359.f_8006064.m_5264018(c_2367458)
+                "DisplayTile", C_3580359.f_8006064.m_5264018(c_2367458), "Items", C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458))
             )
         );
         m_7062963(c_2367458, map, "minecraft:chicken");
@@ -90,7 +83,7 @@ public class C_3683466 extends NamespacedSchema {
             map,
             "minecraft:hopper_minecart",
             string -> C_3580359.m_5084778(
-                "Items", C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)), "DisplayTile", C_3580359.f_8006064.m_5264018(c_2367458)
+                "DisplayTile", C_3580359.f_8006064.m_5264018(c_2367458), "Items", C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458))
             )
         );
         c_2367458.m_1827204(
@@ -122,7 +115,7 @@ public class C_3683466 extends NamespacedSchema {
         c_2367458.m_6828827(map, "minecraft:painting");
         c_2367458.m_6828827(map, "minecraft:parrot");
         m_7062963(c_2367458, map, "minecraft:pig");
-        c_2367458.m_6828827(map, "minecraft:polar_bear");
+        m_7062963(c_2367458, map, "minecraft:polar_bear");
         c_2367458.m_1827204(
             map,
             "minecraft:potion",
@@ -203,12 +196,13 @@ public class C_3683466 extends NamespacedSchema {
         return map;
     }
 
-    public static void m_8364098(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
-        ItemBlockEntityTagFix.m_3751555(c_2367458, map, map2);
-        c_2367458.m_7997887(true, "entity_choice", () -> C_3580359.m_3071852("id", C_3580359.m_0433448(), map));
+    @Override
+    public void m_7004238(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
+        super.m_7004238(c_2367458, map, map2);
+        c_2367458.m_7997887(true, C_3580359.f_1648932, () -> C_3580359.m_3071852("id", C_3580359.m_0433448(), map));
         c_2367458.m_7997887(
             true,
-            "item_stack",
+            C_3580359.f_3739301,
             () -> {
                 C_4932706 c_4932706 = C_3580359.f_6399317.m_5264018(c_2367458);
                 return C_3580359.m_3073695(

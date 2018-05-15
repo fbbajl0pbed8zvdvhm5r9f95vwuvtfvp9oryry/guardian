@@ -47,7 +47,7 @@ public class ShipwreckStructure extends TempleFeature<ShipwreckConfiguration> {
         public Start(WorldAccess worldAccess, ChunkGenerator<?> chunkGenerator, WorldGenRandom worldGenRandom, int i, int j, Biome biome) {
             super(i, j, biome, worldGenRandom, worldAccess.getSeed());
             ShipwreckConfiguration shipwreckConfiguration = (ShipwreckConfiguration)chunkGenerator.getStructureConfiguration(biome, Feature.SHIPWRECK);
-            BlockRotation blockRotation = BlockRotation.NONE;
+            BlockRotation blockRotation = BlockRotation.values()[worldGenRandom.nextInt(BlockRotation.values().length)];
             BlockPos blockPos = new BlockPos(i * 16, 90, j * 16);
             ShipwreckPieces.addPieces(
                 worldAccess.getStorage().getStructureManager(), blockPos, blockRotation, this.pieces, worldGenRandom, shipwreckConfiguration

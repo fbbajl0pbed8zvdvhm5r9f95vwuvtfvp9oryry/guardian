@@ -1400,10 +1400,10 @@ public class Block implements ItemLike {
         Block block46 = new Block(Block.Properties.of(Material.STONE, MapColor.DIAMOND).strength(1.5F, 6.0F));
         register("dark_prismarine", block46);
         register("prismarine_stairs", new StairsBlock(block44.defaultState(), Block.Properties.copy(block44)));
-        register("prismarine_bricks_stairs", new StairsBlock(block45.defaultState(), Block.Properties.copy(block45)));
+        register("prismarine_brick_stairs", new StairsBlock(block45.defaultState(), Block.Properties.copy(block45)));
         register("dark_prismarine_stairs", new StairsBlock(block46.defaultState(), Block.Properties.copy(block46)));
         register("prismarine_slab", new SlabBlock(Block.Properties.of(Material.STONE, MapColor.CYAN).strength(1.5F, 6.0F)));
-        register("prismarine_bricks_slab", new SlabBlock(Block.Properties.of(Material.STONE, MapColor.DIAMOND).strength(1.5F, 6.0F)));
+        register("prismarine_brick_slab", new SlabBlock(Block.Properties.of(Material.STONE, MapColor.DIAMOND).strength(1.5F, 6.0F)));
         register("dark_prismarine_slab", new SlabBlock(Block.Properties.of(Material.STONE, MapColor.DIAMOND).strength(1.5F, 6.0F)));
         register(
             "sea_lantern", new SeaLanternBlock(Block.Properties.of(Material.GLASS, MapColor.QUARTZ).strength(0.3F).sounds(BlockSounds.GLASS).lightLevel(15))
@@ -1745,8 +1745,8 @@ public class Block implements ItemLike {
             "black_concrete_powder",
             new ConcretePowderBlock(block65, Block.Properties.of(Material.SAND, DyeColor.BLACK).strength(0.5F).sounds(BlockSounds.SAND))
         );
-        register("kelp", new KelpPlantBlock(Block.Properties.of(Material.WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS)));
-        register("kelp_top", new KelpBlock(Block.Properties.of(Material.WATER_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS)));
+        register("kelp_plant", new KelpPlantBlock(Block.Properties.of(Material.WATER_PLANT).noCollision().instabreak().sounds(BlockSounds.GRASS)));
+        register("kelp", new KelpBlock(Block.Properties.of(Material.WATER_PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS)));
         register("dried_kelp_block", new Block(Block.Properties.of(Material.GRASS, MapColor.BROWN).strength(0.5F, 2.5F).sounds(BlockSounds.GRASS)));
         register(
             "turtle_egg", new TurtleEggBlock(Block.Properties.of(Material.EGG, MapColor.LIGHT_GRAY).strength(0.5F).sounds(BlockSounds.METAL).ticksRandomly())

@@ -280,7 +280,7 @@ public abstract class Biome {
         return new ConfiguredFeature<>(feature, configuration, featureDecorator, decoratorConfiguration);
     }
 
-    public static <F extends Configuration, D extends DecoratorConfiguration> FlowerConfiguration<D> configureFlowerFeature(
+    public static <D extends DecoratorConfiguration> FlowerConfiguration<D> configureFlowerFeature(
         FlowerFeature flowerFeature, FeatureDecorator<D> featureDecorator, D decoratorConfiguration
     ) {
         return new FlowerConfiguration<>(flowerFeature, featureDecorator, decoratorConfiguration);

@@ -8,8 +8,8 @@ import net.minecraft.nbt.NbtEnd;
 public class C_0029341 extends C_2182729 {
     private static final Map<String, Integer> f_2585231 = Maps.newHashMap();
 
-    public C_0029341(int i, boolean bl) {
-        super(i, bl);
+    public C_0029341(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl);
     }
 
     public static int m_6113505(String string) {

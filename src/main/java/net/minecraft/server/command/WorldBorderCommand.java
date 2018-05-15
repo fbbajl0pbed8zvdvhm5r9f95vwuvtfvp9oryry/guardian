@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Locale;
 import net.minecraft.command.argument.Vec2fArgument;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -150,7 +151,7 @@ public class WorldBorderCommand {
         }
 
         worldBorder.setSafeZone(f);
-        commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.damage.buffer.success", String.format("%.2f", f)), true);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.damage.buffer.success", String.format(Locale.ROOT, "%.2f", f)), true);
         return (int)f;
     }
 
@@ -161,7 +162,7 @@ public class WorldBorderCommand {
         }
 
         worldBorder.setDamagePerBlock(f);
-        commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.damage.amount.success", String.format("%.2f", f)), true);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.damage.amount.success", String.format(Locale.ROOT, "%.2f", f)), true);
         return (int)f;
     }
 
@@ -189,7 +190,7 @@ public class WorldBorderCommand {
 
     private static int querySize(CommandSourceStack commandSourceStack) {
         double d = commandSourceStack.getWorld().getWorldBorder().getLerpSize();
-        commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.get", String.format("%.0f", d)), false);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.get", String.format(Locale.ROOT, "%.0f", d)), false);
         return MathHelper.floor(d + 0.5);
     }
 
@@ -201,7 +202,7 @@ public class WorldBorderCommand {
 
         worldBorder.setCenter(vec2f.x, vec2f.y);
         commandSourceStack.sendSuccess(
-            new TranslatableText("commands.worldborder.center.success", String.format("%.2f", vec2f.x), String.format("%.2f", vec2f.y)), true
+            new TranslatableText("commands.worldborder.center.success", String.format(Locale.ROOT, "%.2f", vec2f.x), String.format("%.2f", vec2f.y)), true
         );
         return 0;
     }
@@ -224,15 +225,17 @@ public class WorldBorderCommand {
         if (l > 0L) {
             worldBorder.setSize(e, d, l);
             if (d > e) {
-                commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.set.grow", String.format("%.1f", d), Long.toString(l / 1000L)), true);
+                commandSourceStack.sendSuccess(
+                    new TranslatableText("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", d), Long.toString(l / 1000L)), true
+                );
             } else {
                 commandSourceStack.sendSuccess(
-                    new TranslatableText("commands.worldborder.set.shrink", String.format("%.1f", d), Long.toString(l / 1000L)), true
+                    new TranslatableText("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", d), Long.toString(l / 1000L)), true
                 );
             }
         } else {
             worldBorder.setSize(d);
-            commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.set.immediate", String.format("%.1f", d)), true);
+            commandSourceStack.sendSuccess(new TranslatableText("commands.worldborder.set.immediate", String.format(Locale.ROOT, "%.1f", d)), true);
         }
 
         return (int)(d - e);

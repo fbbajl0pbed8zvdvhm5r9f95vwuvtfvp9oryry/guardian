@@ -4,13 +4,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class C_0555610 extends C_2367458 {
-    public C_0555610() {
-        super("V100");
-    }
-
-    @Override
-    protected void m_9493160() {
-        m_4819408(this, m_4992576(this), C_1585647.m_6609900(this));
+    public C_0555610(int i, C_2367458 c_2367458) {
+        super(i, c_2367458);
     }
 
     protected static C_4932706 m_2827522(C_2367458 c_2367458) {
@@ -26,8 +21,9 @@ public class C_0555610 extends C_2367458 {
         c_2367458.m_4735297(map, string, () -> m_2827522(c_2367458));
     }
 
-    protected static Map<String, Supplier<C_4932706>> m_4992576(C_2367458 c_2367458) {
-        Map<String, Supplier<C_4932706>> map = C_1585647.m_1641691(c_2367458);
+    @Override
+    protected Map<String, Supplier<C_4932706>> m_0961383(C_2367458 c_2367458) {
+        Map<String, Supplier<C_4932706>> map = super.m_0961383(c_2367458);
         m_3097388(c_2367458, map, "ArmorStand");
         m_3097388(c_2367458, map, "Creeper");
         m_3097388(c_2367458, map, "Skeleton");
@@ -101,11 +97,12 @@ public class C_0555610 extends C_2367458 {
         return map;
     }
 
-    public static void m_4819408(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
-        C_1585647.m_7572182(c_2367458, map, map2);
+    @Override
+    public void m_7004238(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
+        super.m_7004238(c_2367458, map, map2);
         c_2367458.m_7997887(
             false,
-            "structure",
+            C_3580359.f_6345656,
             () -> C_3580359.m_3030383(
                 "entities",
                 C_3580359.m_7051433(C_3580359.m_6105835("nbt", C_3580359.f_5351318.m_5264018(c_2367458))),
@@ -115,7 +112,7 @@ public class C_0555610 extends C_2367458 {
                 C_3580359.m_7051433(C_3580359.f_5092771.m_5264018(c_2367458))
             )
         );
-        c_2367458.m_7997887(false, "block_state", C_3580359::m_7046980);
+        c_2367458.m_7997887(false, C_3580359.f_5092771, C_3580359::m_7046980);
     }
 }
 

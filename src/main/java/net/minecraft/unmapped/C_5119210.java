@@ -1,12 +1,27 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Maps;
 import com.google.common.collect.ImmutableSet.Builder;
 import com.google.common.reflect.TypeToken;
 import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.util.datafix.optics.Inj1;
+import net.minecraft.util.datafix.optics.Inj2;
+import net.minecraft.util.datafix.optics.InjTagged;
+import net.minecraft.util.datafix.optics.ListTraversal;
 import net.minecraft.util.datafix.optics.Optic;
+import net.minecraft.util.datafix.optics.Optics;
+import net.minecraft.util.datafix.optics.Proj1;
+import net.minecraft.util.datafix.optics.Proj2;
+import net.minecraft.util.datafix.optics.profunctors.Cartesian;
+import net.minecraft.util.datafix.optics.profunctors.Cocartesian;
+import net.minecraft.util.datafix.optics.profunctors.Profunctor;
+import net.minecraft.util.datafix.optics.profunctors.TraversalP;
 
 public final class C_5119210<S, T, A, B> {
     protected final Set<TypeToken<? extends Object>> f_0604986;
@@ -86,6 +101,92 @@ public final class C_5119210<S, T, A, B> {
 
     public static <Proof2> boolean m_1612411(Collection<TypeToken<? extends Object>> collection, TypeToken<Proof2> typeToken) {
         return collection.stream().allMatch(typeToken2 -> typeToken2.isSupertypeOf(typeToken));
+    }
+
+    public static <S, T> C_5119210<S, T, S, T> m_6147061(C_9475358<S> c_9475358, C_9475358<T> c_94753582) {
+        return new C_5119210<>(Profunctor.Mu.f_3218631, c_9475358, c_94753582, c_9475358, c_94753582, Optics.m_5077650());
+    }
+
+    public static <F, G, F2> C_5119210<C_3327223<F, G>, C_3327223<F2, G>, F, F2> m_3536050(
+        C_9475358<F> c_9475358, C_9475358<G> c_94753582, C_9475358<F2> c_94753583
+    ) {
+        return new C_5119210<>(
+            Cartesian.Mu.f_6357125,
+            C_3580359.m_3054816(c_9475358, c_94753582),
+            C_3580359.m_3054816(c_94753583, c_94753582),
+            c_9475358,
+            c_94753583,
+            new Proj1<>()
+        );
+    }
+
+    public static <F, G, G2> C_5119210<C_3327223<F, G>, C_3327223<F, G2>, G, G2> m_1576388(
+        C_9475358<F> c_9475358, C_9475358<G> c_94753582, C_9475358<G2> c_94753583
+    ) {
+        return new C_5119210<>(
+            Cartesian.Mu.f_6357125,
+            C_3580359.m_3054816(c_9475358, c_94753582),
+            C_3580359.m_3054816(c_9475358, c_94753583),
+            c_94753582,
+            c_94753583,
+            new Proj2<>()
+        );
+    }
+
+    public static <F, G, F2> C_5119210<C_6158535<F, G>, C_6158535<F2, G>, F, F2> m_8743482(
+        C_9475358<F> c_9475358, C_9475358<G> c_94753582, C_9475358<F2> c_94753583
+    ) {
+        return new C_5119210<>(
+            Cocartesian.Mu.f_4765986,
+            C_3580359.m_4619582(c_9475358, c_94753582),
+            C_3580359.m_4619582(c_94753583, c_94753582),
+            c_9475358,
+            c_94753583,
+            new Inj1<>()
+        );
+    }
+
+    public static <F, G, G2> C_5119210<C_6158535<F, G>, C_6158535<F, G2>, G, G2> m_3467056(
+        C_9475358<F> c_9475358, C_9475358<G> c_94753582, C_9475358<G2> c_94753583
+    ) {
+        return new C_5119210<>(
+            Cocartesian.Mu.f_4765986,
+            C_3580359.m_4619582(c_9475358, c_94753582),
+            C_3580359.m_4619582(c_9475358, c_94753583),
+            c_94753582,
+            c_94753583,
+            new Inj2<>()
+        );
+    }
+
+    public static <A, B> C_5119210<List<C_3327223<String, A>>, List<C_3327223<String, B>>, A, B> m_1474511(C_9475358<A> c_9475358, C_9475358<B> c_94753582) {
+        return new C_5119210<>(
+            TraversalP.Mu.f_4082553,
+            C_3580359.m_3404371(c_9475358),
+            C_3580359.m_3404371(c_94753582),
+            c_9475358,
+            c_94753582,
+            new ListTraversal<C_3327223<F, G>, C_3327223<F, G2>>().m_8115087(Optics.m_8615093())
+        );
+    }
+
+    public static <A, B> C_5119210<List<A>, List<B>, A, B> m_8319253(C_9475358<A> c_9475358, C_9475358<B> c_94753582) {
+        return new C_5119210<>(
+            TraversalP.Mu.f_4082553, C_3580359.m_5294473(c_9475358), C_3580359.m_5294473(c_94753582), c_9475358, c_94753582, new ListTraversal<>()
+        );
+    }
+
+    public static <K, A, B> C_5119210<C_3327223<K, ?>, C_3327223<K, ?>, A, B> m_0178185(
+        C_9100291.C_1267420<K> c_1267420, K object, C_9475358<A> c_9475358, C_9475358<B> c_94753582
+    ) {
+        if (!Objects.equals(c_1267420.m_9153264().get(object), c_9475358)) {
+            throw new IllegalArgumentException("Focused type doesn't match.");
+        }
+
+        Map<K, C_9475358<?>> map = Maps.newHashMap(c_1267420.m_9153264());
+        map.put(object, c_94753582);
+        C_9475358<C_3327223<K, ?>> c_94753583 = C_3580359.m_7184550(c_1267420.m_0999947(), c_1267420.m_8659026(), map);
+        return new C_5119210<>(Cocartesian.Mu.f_4765986, c_1267420, c_94753583, c_9475358, c_94753582, new InjTagged<>(object));
     }
 }
 

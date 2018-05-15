@@ -11,10 +11,10 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class SalmonRenderer extends MobRenderer<SalmonEntity> {
-    private static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/fish/salmon_mob.png");
+    private static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/fish/salmon.png");
 
     public SalmonRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SalmonModel(), 0.1F);
+        super(entityRenderDispatcher, new SalmonModel(), 0.2F);
     }
 
     @Nullable
@@ -34,8 +34,8 @@ public class SalmonRenderer extends MobRenderer<SalmonEntity> {
         float k = i * 4.3F * MathHelper.sin(j * 0.6F * f);
         GlStateManager.rotatef(k, 0.0F, 1.0F, 0.0F);
         if (!salmonEntity.isInWater()) {
+            GlStateManager.translatef(0.2F, 0.1F, -0.3F);
             GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.translatef(0.0F, -0.3F, 0.0F);
         }
     }
 }

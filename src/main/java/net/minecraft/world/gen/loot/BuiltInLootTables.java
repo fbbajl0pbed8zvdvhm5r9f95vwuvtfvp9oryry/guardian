@@ -98,8 +98,8 @@ public class BuiltInLootTables {
     public static final Identifier VEX = register("entities/vex");
     public static final Identifier ENDER_DRAGON = register("entities/ender_dragon");
     public static final Identifier TURTLE = register("entities/turtle");
-    public static final Identifier SALMON = register("entities/salmon_mob");
-    public static final Identifier COD = register("entities/cod_mob");
+    public static final Identifier SALMON = register("entities/salmon");
+    public static final Identifier COD = register("entities/cod");
     public static final Identifier TROPICAL_FISH = register("entities/tropical_fish");
     public static final Identifier DROWNED = register("entities/drowned");
     public static final Identifier DOLPHIN = register("entities/dolphin");

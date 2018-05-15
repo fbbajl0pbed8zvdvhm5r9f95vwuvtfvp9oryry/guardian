@@ -11,13 +11,13 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class C_2182729 {
     private static final Logger f_3747226 = LogManager.getLogger();
-    private final int f_5679892;
+    private final C_2367458 f_1026263;
     private final boolean f_5567193;
     @Nullable
     private C_6383824 f_0275551;
 
-    public C_2182729(int i, boolean bl) {
-        this.f_5679892 = i;
+    public C_2182729(C_2367458 c_2367458, boolean bl) {
+        this.f_1026263 = c_2367458;
         this.f_5567193 = bl;
     }
 
@@ -79,7 +79,7 @@ public abstract class C_2182729 {
     }
 
     public final int m_1801684() {
-        return this.f_5679892;
+        return this.m_5723448().m_5255378();
     }
 
     public C_6383824 m_8929370() {
@@ -93,11 +93,11 @@ public abstract class C_2182729 {
     protected abstract C_6383824 m_2569017();
 
     protected C_2367458 m_6724949() {
-        return DataFixes.m_8155768(this.m_1801684() - (this.f_5567193 ? 1 : 0));
+        return this.f_5567193 ? DataFixes.m_8155768(this.m_1801684() - 1) : this.m_5723448();
     }
 
     protected C_2367458 m_5723448() {
-        return DataFixes.m_8155768(this.m_1801684());
+        return this.f_1026263;
     }
 
     static final class C_5174909<A, B> implements C_7644056<A, B> {

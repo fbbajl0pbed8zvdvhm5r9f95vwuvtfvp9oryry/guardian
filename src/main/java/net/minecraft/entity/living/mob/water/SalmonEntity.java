@@ -15,7 +15,7 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 public class SalmonEntity extends FishEntity {
     public SalmonEntity(World world) {
         super(EntityType.SALMON, world);
-        this.setSize(0.7F, 0.5F);
+        this.setSize(0.7F, 0.4F);
     }
 
     @Override

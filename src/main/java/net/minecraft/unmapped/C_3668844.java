@@ -16,17 +16,17 @@ public class C_3668844 extends C_2182729 {
     private static final Splitter f_8532344 = Splitter.on('*').limit(2);
     private static final Splitter f_9131497 = Splitter.on(':').limit(3);
 
-    public C_3668844(int i, boolean bl) {
-        super(i, bl);
+    public C_3668844(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl);
     }
 
     @Override
     public C_6383824 m_2569017() {
-        C_4742812<NbtCompound> c_4742812 = C_3580359.m_3300846().m_5629522();
-        return this.m_2540837("LevelFlatGeneratorInfoFix", this.m_6724949().m_2073957(C_3580359.f_5912040), c_2062529 -> {
-            NbtCompound nbtCompound = c_2062529.m_9099615(c_4742812);
-            return c_2062529.m_1112527(c_4742812, this.m_0057160(nbtCompound));
-        });
+        return this.m_2540837(
+            "LevelFlatGeneratorInfoFix",
+            this.m_6724949().m_2073957(C_3580359.f_5912040),
+            c_2062529 -> c_2062529.m_9613191(C_3580359.m_4619061(), this::m_0057160)
+        );
     }
 
     private NbtCompound m_0057160(NbtCompound nbtCompound) {

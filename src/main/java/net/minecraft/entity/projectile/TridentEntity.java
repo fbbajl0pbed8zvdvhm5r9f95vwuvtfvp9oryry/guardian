@@ -59,7 +59,13 @@ public class TridentEntity extends AbstractArrowEntity {
 
         if ((this.dealtDamage || this.isNoClip()) && this.shooter != null) {
             int i = this.syncedData.get(LOYALTY);
-            if (i > 0) {
+            if (i > 0 && !this.isOwnerAlive()) {
+                if (this.pickup == AbstractArrowEntity.Pickup.ALLOWED) {
+                    this.dropItem(this.asItemStack(), 0.1F);
+                }
+
+                this.remove();
+            } else if (i > 0) {
                 this.setNoClip(true);
                 Vec3d vec3d = new Vec3d(this.shooter.x - this.x, this.shooter.y + this.shooter.getEyeHeight() - this.y, this.shooter.z - this.z);
                 this.y = this.y + vec3d.y * 0.015 * i;
@@ -81,6 +87,12 @@ public class TridentEntity extends AbstractArrowEntity {
         }
 
         super.tick();
+    }
+
+    private boolean isOwnerAlive() {
+        return this.shooter == null || !this.shooter.isAlive()
+            ? false
+            : !(this.shooter instanceof ServerPlayerEntity) || !((ServerPlayerEntity)this.shooter).isSpectator();
     }
 
     @Override
@@ -106,23 +118,19 @@ public class TridentEntity extends AbstractArrowEntity {
         DamageSource damageSource = DamageSource.trident(this, this.shooter == null ? this : this.shooter);
         this.dealtDamage = true;
         SoundEvent soundEvent = SoundEvents.ITEM_TRIDENT_HIT;
-        if (entity.takeDamage(damageSource, f)) {
-            if (entity instanceof LivingEntity) {
-                LivingEntity livingEntity2 = (LivingEntity)entity;
-                if (this.shooter instanceof LivingEntity) {
-                    EnchantmentHelper.applyProtectionWildcard(livingEntity2, this.shooter);
-                    EnchantmentHelper.applyDamageWildcard((LivingEntity)this.shooter, livingEntity2);
-                }
-
-                this.onHit(livingEntity2);
+        if (entity.takeDamage(damageSource, f) && entity instanceof LivingEntity) {
+            LivingEntity livingEntity2 = (LivingEntity)entity;
+            if (this.shooter instanceof LivingEntity) {
+                EnchantmentHelper.applyProtectionWildcard(livingEntity2, this.shooter);
+                EnchantmentHelper.applyDamageWildcard((LivingEntity)this.shooter, livingEntity2);
             }
 
-            this.velocityX *= -0.01F;
-            this.velocityY *= -0.1F;
-            this.velocityZ *= -0.01F;
-            this.velocityDirty = true;
+            this.onHit(livingEntity2);
         }
 
+        this.velocityX *= -0.01F;
+        this.velocityY *= -0.1F;
+        this.velocityZ *= -0.01F;
         float g = 1.0F;
         if (this.world.isThundering() && EnchantmentHelper.getChannelingLevel(this.item)) {
             BlockPos blockPos = entity.getSourceBlockPos();

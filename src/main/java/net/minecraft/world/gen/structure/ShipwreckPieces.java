@@ -19,6 +19,7 @@ import net.minecraft.world.gen.structure.template.StructureTemplate;
 import net.minecraft.world.gen.structure.template.TemplateStructurePiece;
 
 public class ShipwreckPieces {
+    private static final BlockPos PIVOT = new BlockPos(4, 0, 15);
     private static final Identifier[] STRUCTURE_LOCATIONS_BEACHED = new Identifier[]{
         new Identifier("shipwreck/with_mast"),
         new Identifier("shipwreck/sideways_full"),
@@ -112,7 +113,8 @@ public class ShipwreckPieces {
             StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
                 .setRotation(this.rotation)
                 .setIgnoredBlock(Blocks.AIR)
-                .setMirror(BlockMirror.NONE);
+                .setMirror(BlockMirror.NONE)
+                .setPivot(ShipwreckPieces.PIVOT);
             this.setup(structureTemplate, this.pos, structurePlaceSettings);
         }
 

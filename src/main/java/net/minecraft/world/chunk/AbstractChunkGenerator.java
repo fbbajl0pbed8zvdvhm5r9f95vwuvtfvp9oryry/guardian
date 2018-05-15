@@ -170,5 +170,10 @@ public abstract class AbstractChunkGenerator<C extends ChunkGeneratorSettings> i
         return this.structureReferences
             .computeIfAbsent(structureFeature, structureFeaturex -> Long2ObjectMaps.synchronize(new Long2ObjectCache<>(8192, 10000)));
     }
+
+    @Override
+    public int getGenerationDepth() {
+        return 256;
+    }
 }
 

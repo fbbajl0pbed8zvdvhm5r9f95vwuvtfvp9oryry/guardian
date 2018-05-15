@@ -152,7 +152,7 @@ public class CommandBlock extends BlockWithBlockEntity {
             CommandBlockBlockEntity commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity;
             CommandExecutor commandExecutor = commandBlockBlockEntity.getCommandExecutor();
             if (itemStack.hasCustomHoverName()) {
-                commandExecutor.setName(itemStack.getHoverName().getFormattedString());
+                commandExecutor.setName(itemStack.getHoverName());
             }
 
             if (!world.isClient) {

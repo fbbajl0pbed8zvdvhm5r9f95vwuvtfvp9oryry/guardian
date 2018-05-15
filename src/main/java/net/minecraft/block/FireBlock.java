@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -38,8 +39,8 @@ public class FireBlock extends Block {
         .stream()
         .filter(entry -> entry.getKey() != Direction.DOWN)
         .collect(Utils.mapCollector());
-    private final Map<Block, Integer> flammability = Maps.newIdentityHashMap();
-    private final Map<Block, Integer> burnChance = Maps.newIdentityHashMap();
+    private final Object2IntMap<Block> flammability = new Object2IntOpenHashMap<>();
+    private final Object2IntMap<Block> burnChance = new Object2IntOpenHashMap<>();
 
     protected FireBlock(Block.Properties properties) {
         super(properties);
@@ -55,15 +56,15 @@ public class FireBlock extends Block {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        return this.getPlacementState(worldAccess, blockPos);
+        return this.canBePlaced(blockState, worldAccess, blockPos)
+            ? this.getPlacementState(worldAccess, blockPos).set(AGE, blockState.get(AGE))
+            : Blocks.AIR.defaultState();
     }
 
     @Nullable
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        BlockPos blockPos = blockPlaceContext.getPos();
-        BlockView blockView = blockPlaceContext.getWorld();
-        return this.getPlacementState(blockView, blockPos);
+        return this.getPlacementState(blockPlaceContext.getWorld(), blockPlaceContext.getPos());
     }
 
     public BlockState getPlacementState(BlockView blockView, BlockPos blockPos) {
@@ -90,13 +91,6 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        if (!blockState.canSurvive(world, blockPos)) {
-            world.removeBlock(blockPos);
-        }
-    }
-
-    @Override
     public boolean isCube(BlockState blockState) {
         return false;
     }
@@ -119,17 +113,14 @@ public class FireBlock extends Block {
             }
 
             Block block = world.getBlockState(blockPos.down()).getBlock();
-            boolean bl = block == Blocks.NETHERRACK || block == Blocks.MAGMA;
-            if (world.dimension instanceof TheEndDimension && block == Blocks.BEDROCK) {
-                bl = true;
-            }
-
+            boolean bl = world.dimension instanceof TheEndDimension && block == Blocks.BEDROCK || block == Blocks.NETHERRACK || block == Blocks.MAGMA;
             int i = blockState.get(AGE);
             if (!bl && world.isRaining() && this.shouldExtinguish(world, blockPos) && random.nextFloat() < 0.2F + i * 0.03F) {
                 world.removeBlock(blockPos);
             } else {
-                if (i < 15) {
-                    blockState = blockState.set(AGE, i + random.nextInt(3) / 2);
+                int j = Math.min(15, i + random.nextInt(3) / 2);
+                if (i != j) {
+                    blockState = blockState.set(AGE, j);
                     world.setBlockState(blockPos, blockState, 4);
                 }
 
@@ -143,49 +134,42 @@ public class FireBlock extends Block {
                         return;
                     }
 
-                    if (!this.canBurn(world.getBlockState(blockPos.down())) && i == 15 && random.nextInt(4) == 0) {
+                    if (i == 15 && random.nextInt(4) == 0 && !this.canBurn(world.getBlockState(blockPos.down()))) {
                         world.removeBlock(blockPos);
                         return;
                     }
                 }
 
                 boolean bl2 = world.isHumid(blockPos);
-                int j = 0;
-                if (bl2) {
-                    j = -50;
-                }
+                int k = bl2 ? -50 : 0;
+                this.burnNeighbor(world, blockPos.east(), 300 + k, random, i);
+                this.burnNeighbor(world, blockPos.west(), 300 + k, random, i);
+                this.burnNeighbor(world, blockPos.down(), 250 + k, random, i);
+                this.burnNeighbor(world, blockPos.up(), 250 + k, random, i);
+                this.burnNeighbor(world, blockPos.north(), 300 + k, random, i);
+                this.burnNeighbor(world, blockPos.south(), 300 + k, random, i);
+                BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                this.burnNeighbor(world, blockPos.east(), 300 + j, random, i);
-                this.burnNeighbor(world, blockPos.west(), 300 + j, random, i);
-                this.burnNeighbor(world, blockPos.down(), 250 + j, random, i);
-                this.burnNeighbor(world, blockPos.up(), 250 + j, random, i);
-                this.burnNeighbor(world, blockPos.north(), 300 + j, random, i);
-                this.burnNeighbor(world, blockPos.south(), 300 + j, random, i);
-
-                for (int k = -1; k <= 1; k++) {
-                    for (int l = -1; l <= 1; l++) {
-                        for (int m = -1; m <= 4; m++) {
-                            if (k != 0 || m != 0 || l != 0) {
-                                int n = 100;
-                                if (m > 1) {
-                                    n += (m - 1) * 100;
+                for (int l = -1; l <= 1; l++) {
+                    for (int m = -1; m <= 1; m++) {
+                        for (int n = -1; n <= 4; n++) {
+                            if (l != 0 || n != 0 || m != 0) {
+                                int o = 100;
+                                if (n > 1) {
+                                    o += (n - 1) * 100;
                                 }
 
-                                BlockPos blockPos2 = blockPos.add(k, m, l);
-                                int o = this.getSpreadChance(world, blockPos2);
-                                if (o > 0) {
-                                    int p = (o + 40 + world.getDifficulty().getId() * 7) / (i + 30);
+                                mutable.set(blockPos).move(l, n, m);
+                                int p = this.getSpreadChance(world, mutable);
+                                if (p > 0) {
+                                    int q = (p + 40 + world.getDifficulty().getId() * 7) / (i + 30);
                                     if (bl2) {
-                                        p /= 2;
+                                        q /= 2;
                                     }
 
-                                    if (p > 0 && random.nextInt(n) <= p && (!world.isRaining() || !this.shouldExtinguish(world, blockPos2))) {
-                                        int q = i + random.nextInt(5) / 4;
-                                        if (q > 15) {
-                                            q = 15;
-                                        }
-
-                                        world.setBlockState(blockPos2, this.getPlacementState(world, blockPos2).set(AGE, q), 3);
+                                    if (q > 0 && random.nextInt(o) <= q && (!world.isRaining() || !this.shouldExtinguish(world, mutable))) {
+                                        int r = Math.min(15, i + random.nextInt(5) / 4);
+                                        world.setBlockState(mutable, this.getPlacementState(world, mutable).set(AGE, r), 3);
                                     }
                                 }
                             }
@@ -205,13 +189,11 @@ public class FireBlock extends Block {
     }
 
     private int getBurnChance(Block block) {
-        Integer integer = this.burnChance.get(block);
-        return integer == null ? 0 : integer;
+        return this.burnChance.getInt(block);
     }
 
     private int getFlammability(Block block) {
-        Integer integer = this.flammability.get(block);
-        return integer == null ? 0 : integer;
+        return this.flammability.getInt(block);
     }
 
     private void burnNeighbor(World world, BlockPos blockPos, int i, Random random, int j) {
@@ -219,11 +201,7 @@ public class FireBlock extends Block {
         if (random.nextInt(i) < k) {
             BlockState blockState = world.getBlockState(blockPos);
             if (random.nextInt(j + 10) < 5 && !world.isRaining(blockPos)) {
-                int l = j + random.nextInt(5) / 4;
-                if (l > 15) {
-                    l = 15;
-                }
-
+                int l = Math.min(j + random.nextInt(5) / 4, 15);
                 world.setBlockState(blockPos, this.getPlacementState(world, blockPos).set(AGE, l), 3);
             } else {
                 world.removeBlock(blockPos);

@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -78,7 +79,7 @@ public class DebugCommand {
         profiler.stop();
         float f = (float)m / 1.0E9F;
         float g = j / f;
-        commandSourceStack.sendSuccess(new TranslatableText("commands.debug.stopped", String.format("%.2f", f), j, String.format("%.2f", g)), true);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", f), j, String.format("%.2f", g)), true);
         return MathHelper.floor(g);
     }
 
@@ -91,7 +92,7 @@ public class DebugCommand {
         stringBuilder.append("Time span: ").append(l).append(" ms\n");
         stringBuilder.append("Tick span: ").append(i).append(" ticks\n");
         stringBuilder.append("// This is approximately ")
-            .append(String.format("%.2f", i / ((float)l / 1.0E9F)))
+            .append(String.format(Locale.ROOT, "%.2f", i / ((float)l / 1.0E9F)))
             .append(" ticks per second. It should be ")
             .append(20)
             .append(" ticks per second\n\n");
@@ -114,9 +115,9 @@ public class DebugCommand {
 
                 stringBuilder.append(result.location)
                     .append(" - ")
-                    .append(String.format("%.2f", result.percentageOfParent))
+                    .append(String.format(Locale.ROOT, "%.2f", result.percentageOfParent))
                     .append("%/")
-                    .append(String.format("%.2f", result.percentageOfTotal))
+                    .append(String.format(Locale.ROOT, "%.2f", result.percentageOfTotal))
                     .append("%\n");
                 if (!"unspecified".equals(result.location)) {
                     try {

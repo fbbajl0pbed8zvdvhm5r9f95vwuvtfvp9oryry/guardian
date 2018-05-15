@@ -172,15 +172,19 @@ public class SquidEntity extends WaterMobEntity {
         }
     }
 
+    private Vec3d m_3915316(Vec3d vec3d) {
+        Vec3d vec3d2 = vec3d.rotateX(this.lastBodyPitch * (float) (Math.PI / 180.0));
+        return vec3d2.rotateY(-this.lastBodyYaw * (float) (Math.PI / 180.0));
+    }
+
     private void m_4134544() {
         this.playSound(SoundEvents.ENTITY_SQUID_SQUIRT, this.getSoundVolume(), this.getSoundPitch());
+        Vec3d vec3d = this.m_3915316(new Vec3d(0.0, -1.0, 0.0)).add(this.x, this.y, this.z);
 
         for (int i = 0; i < 30; i++) {
-            Vec3d vec3d = this.getRotationVec(0.0F);
-            vec3d.add(this.random.nextFloat() * this.x * 2.0 - this.x, 0.5F * this.random.nextFloat() * this.y, this.random.nextFloat() * this.x * 2.0 - this.x);
-            vec3d.normalize();
-            vec3d.scale(0.1);
-            ((ServerWorld)this.world).addParticle(ParticleTypes.SQUID_INK, this.x, this.y + 0.5, this.z, 1, vec3d.x, vec3d.y, vec3d.z, 0.01F);
+            Vec3d vec3d2 = this.m_3915316(new Vec3d(this.random.nextFloat() * 0.6 - 0.3, -1.0, this.random.nextFloat() * 0.6 - 0.3));
+            Vec3d vec3d3 = vec3d2.scale(0.3 + this.random.nextFloat() * 2.0F);
+            ((ServerWorld)this.world).addParticle(ParticleTypes.SQUID_INK, vec3d.x, vec3d.y + 0.5, vec3d.z, 0, vec3d3.x, vec3d3.y, vec3d3.z, 0.1F);
         }
     }
 

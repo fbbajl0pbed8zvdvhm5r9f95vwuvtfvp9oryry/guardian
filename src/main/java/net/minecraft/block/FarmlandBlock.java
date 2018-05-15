@@ -29,6 +29,30 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        if (direction == Direction.UP && !blockState.canSurvive(worldAccess, blockPos)) {
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
+        }
+
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+    }
+
+    @Override
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.up());
+        return !blockState2.getMaterial().isSolid() || blockState2.getBlock() instanceof FenceGateBlock;
+    }
+
+    @Override
+    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        return !this.defaultState().canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())
+            ? Blocks.DIRT.defaultState()
+            : super.getPlacementState(blockPlaceContext);
+    }
+
+    @Override
     public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return blockView.getMaxLight();
     }
@@ -47,17 +71,17 @@ public class FarmlandBlock extends Block {
     public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (!blockState.canSurvive(world, blockPos)) {
             setDirt(blockState, world, blockPos);
-        }
-
-        int i = blockState.get(MOISTURE);
-        if (!isNearWater(world, blockPos) && !world.isRaining(blockPos.up())) {
-            if (i > 0) {
-                world.setBlockState(blockPos, blockState.set(MOISTURE, i - 1), 2);
-            } else if (!isUnderCrop(world, blockPos)) {
-                setDirt(blockState, world, blockPos);
+        } else {
+            int i = blockState.get(MOISTURE);
+            if (!isNearWater(world, blockPos) && !world.isRaining(blockPos.up())) {
+                if (i > 0) {
+                    world.setBlockState(blockPos, blockState.set(MOISTURE, i - 1), 2);
+                } else if (!isUnderCrop(world, blockPos)) {
+                    setDirt(blockState, world, blockPos);
+                }
+            } else if (i < 7) {
+                world.setBlockState(blockPos, blockState.set(MOISTURE, 7), 2);
             }
-        } else if (i < 7) {
-            world.setBlockState(blockPos, blockState.set(MOISTURE, 7), 2);
         }
     }
 
@@ -91,30 +115,6 @@ public class FarmlandBlock extends Block {
         }
 
         return false;
-    }
-
-    @Override
-    public BlockState updateShape(
-        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
-    ) {
-        if (direction == Direction.UP && !blockState.canSurvive(worldAccess, blockPos)) {
-            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
-        }
-
-        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
-    }
-
-    @Override
-    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.up());
-        return !blockState2.getMaterial().isSolid() || blockState2.getBlock() instanceof FenceGateBlock;
-    }
-
-    @Override
-    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        return !this.defaultState().canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())
-            ? Blocks.DIRT.defaultState()
-            : super.getPlacementState(blockPlaceContext);
     }
 
     @Override

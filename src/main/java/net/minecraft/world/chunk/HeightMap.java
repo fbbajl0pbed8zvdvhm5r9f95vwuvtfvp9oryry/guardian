@@ -85,22 +85,34 @@ public class HeightMap {
     }
 
     public enum Type {
-        WORLD_SURFACE_WORLDGEN("WORLD_SURFACE_WG", BlockPredicate.of(Blocks.AIR)),
-        OCEAN_FLOOR_WORLDGEN("OCEAN_FLOOR_WG", BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance()),
-        LIGHT_BLOCKING("LIGHT_BLOCKING", BlockPredicate.of(Blocks.AIR), NotOpaquePredicate.getInstance()),
-        MOTION_BLOCKING("MOTION_BLOCKING", BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance()),
+        WORLD_SURFACE_WORLDGEN("WORLD_SURFACE_WG", HeightMap.Usage.WORLDGEN, BlockPredicate.of(Blocks.AIR)),
+        OCEAN_FLOOR_WORLDGEN("OCEAN_FLOOR_WG", HeightMap.Usage.WORLDGEN, BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance()),
+        LIGHT_BLOCKING("LIGHT_BLOCKING", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotOpaquePredicate.getInstance()),
+        MOTION_BLOCKING("MOTION_BLOCKING", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance()),
         MOTION_BLOCKING_NO_LEAVES(
-            "MOTION_BLOCKING_NO_LEAVES", BlockPredicate.of(Blocks.AIR), BlockTagPredicate.of(BlockTags.LEAVES), NotMotionBlockingPredicate.getInstance()
+            "MOTION_BLOCKING_NO_LEAVES",
+            HeightMap.Usage.LIVE_WORLD,
+            BlockPredicate.of(Blocks.AIR),
+            BlockTagPredicate.of(BlockTags.LEAVES),
+            NotMotionBlockingPredicate.getInstance()
         ),
-        OCEAN_FLOOR("OCEAN_FLOOR", BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance(), NotMotionBlockingPredicate.getInstance());
+        OCEAN_FLOOR(
+            "OCEAN_FLOOR",
+            HeightMap.Usage.LIVE_WORLD,
+            BlockPredicate.of(Blocks.AIR),
+            NotLiquidPredicate.getInstance(),
+            NotMotionBlockingPredicate.getInstance()
+        );
 
         private final Predicate<BlockState>[] isOpaque;
         private final String id;
+        private final HeightMap.Usage usage;
         private static final Map<String, HeightMap.Type> BY_ID = Maps.newHashMap();
 
-        Type(String string, Predicate<BlockState>... predicates) {
+        Type(String string, HeightMap.Usage usage, Predicate<BlockState>... predicates) {
             this.id = string;
             this.isOpaque = predicates;
+            this.usage = usage;
         }
 
         public Predicate<BlockState>[] isOpaque() {
@@ -109,6 +121,10 @@ public class HeightMap {
 
         public String getId() {
             return this.id;
+        }
+
+        public HeightMap.Usage getUsage() {
+            return this.usage;
         }
 
         public static HeightMap.Type byId(String string) {
@@ -120,6 +136,11 @@ public class HeightMap {
                 BY_ID.put(type.id, type);
             }
         }
+    }
+
+    public enum Usage {
+        WORLDGEN,
+        LIVE_WORLD;
     }
 }
 

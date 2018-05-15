@@ -60,7 +60,7 @@ public class EndCityPieces {
                     list, EndCityPieces.createPiece(structureManager, endCityPiece2, new BlockPos(-1, 0, -1), "second_floor_2", blockRotation, false)
                 );
                 endCityPiece2 = EndCityPieces.add(
-                    list, EndCityPieces.createPiece(structureManager, endCityPiece2, new BlockPos(-1, 4, -1), "third_floor_c", blockRotation, false)
+                    list, EndCityPieces.createPiece(structureManager, endCityPiece2, new BlockPos(-1, 4, -1), "third_floor_2", blockRotation, false)
                 );
                 endCityPiece2 = EndCityPieces.add(
                     list, EndCityPieces.createPiece(structureManager, endCityPiece2, new BlockPos(-1, 8, -1), "third_roof", blockRotation, true)
@@ -270,8 +270,8 @@ public class EndCityPieces {
         TOWER_BRIDGE_GENERATOR.init();
         TOWER_GENERATOR.init();
         EndCityPieces.EndCityPiece endCityPiece = add(list, new EndCityPieces.EndCityPiece(structureManager, "base_floor", blockPos, blockRotation, true));
-        endCityPiece = add(list, createPiece(structureManager, endCityPiece, new BlockPos(-1, 0, -1), "second_floor", blockRotation, false));
-        endCityPiece = add(list, createPiece(structureManager, endCityPiece, new BlockPos(-1, 4, -1), "third_floor", blockRotation, false));
+        endCityPiece = add(list, createPiece(structureManager, endCityPiece, new BlockPos(-1, 0, -1), "second_floor_1", blockRotation, false));
+        endCityPiece = add(list, createPiece(structureManager, endCityPiece, new BlockPos(-1, 4, -1), "third_floor_1", blockRotation, false));
         endCityPiece = add(list, createPiece(structureManager, endCityPiece, new BlockPos(-1, 8, -1), "third_roof", blockRotation, true));
         addChildren(structureManager, TOWER_GENERATOR, 1, endCityPiece, null, list, random);
     }
@@ -335,7 +335,7 @@ public class EndCityPieces {
         }
 
         private void load(StructureManager structureManager) {
-            StructureTemplate structureTemplate = structureManager.getOrCreate(new Identifier("endcity/" + this.name));
+            StructureTemplate structureTemplate = structureManager.getOrCreate(new Identifier("end_city/" + this.name));
             StructurePlaceSettings structurePlaceSettings = (this.overwrite ? EndCityPieces.OVERWRITE : EndCityPieces.INSERT).copy().setRotation(this.rotation);
             this.setup(structureTemplate, this.pos, structurePlaceSettings);
         }

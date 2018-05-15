@@ -61,8 +61,8 @@ public class ModelBakery {
         new Identifier("blocks/lava_flow"),
         new Identifier("blocks/lava_still"),
         new Identifier("blocks/water_overlay"),
-        new Identifier("blocks/fire_layer_0"),
-        new Identifier("blocks/fire_layer_1"),
+        new Identifier("blocks/fire_0"),
+        new Identifier("blocks/fire_1"),
         new Identifier("blocks/destroy_stage_0"),
         new Identifier("blocks/destroy_stage_1"),
         new Identifier("blocks/destroy_stage_2"),
@@ -78,23 +78,23 @@ public class ModelBakery {
         new Identifier("items/empty_armor_slot_leggings"),
         new Identifier("items/empty_armor_slot_boots"),
         new Identifier("items/empty_armor_slot_shield"),
-        new Identifier("blocks/shulker_top"),
-        new Identifier("blocks/shulker_top_white"),
-        new Identifier("blocks/shulker_top_orange"),
-        new Identifier("blocks/shulker_top_magenta"),
-        new Identifier("blocks/shulker_top_light_blue"),
-        new Identifier("blocks/shulker_top_yellow"),
-        new Identifier("blocks/shulker_top_lime"),
-        new Identifier("blocks/shulker_top_pink"),
-        new Identifier("blocks/shulker_top_gray"),
-        new Identifier("blocks/shulker_top_light_gray"),
-        new Identifier("blocks/shulker_top_cyan"),
-        new Identifier("blocks/shulker_top_purple"),
-        new Identifier("blocks/shulker_top_blue"),
-        new Identifier("blocks/shulker_top_brown"),
-        new Identifier("blocks/shulker_top_green"),
-        new Identifier("blocks/shulker_top_red"),
-        new Identifier("blocks/shulker_top_black")
+        new Identifier("blocks/shulker_box_top"),
+        new Identifier("blocks/white_shulker_box_top"),
+        new Identifier("blocks/orange_shulker_box_top"),
+        new Identifier("blocks/magenta_shulker_box_top"),
+        new Identifier("blocks/light_blue_shulker_box_top"),
+        new Identifier("blocks/yellow_shulker_box_top"),
+        new Identifier("blocks/lime_shulker_box_top"),
+        new Identifier("blocks/pink_shulker_box_top"),
+        new Identifier("blocks/gray_shulker_box_top"),
+        new Identifier("blocks/light_gray_shulker_box_top"),
+        new Identifier("blocks/cyan_shulker_box_top"),
+        new Identifier("blocks/purple_shulker_box_top"),
+        new Identifier("blocks/blue_shulker_box_top"),
+        new Identifier("blocks/brown_shulker_box_top"),
+        new Identifier("blocks/green_shulker_box_top"),
+        new Identifier("blocks/red_shulker_box_top"),
+        new Identifier("blocks/black_shulker_box_top")
     );
     private static final Logger LOGGER = LogManager.getLogger();
     protected static final ModelIdentifier MISSING = new ModelIdentifier("builtin/missing", "missing");
@@ -358,7 +358,7 @@ public class ModelBakery {
 
     private void registerItemVariants() {
         this.itemVariants.put(Items.AIR, Collections.emptyList());
-        this.itemVariants.put(Items.TRIDENT, Lists.asList(Item.REGISTRY.getKey(Items.TRIDENT).toString(), new String[]{"minecraft:trident_in_hand"}));
+        this.itemVariants.put(Items.TRIDENT, Lists.newArrayList(Item.REGISTRY.getKey(Items.TRIDENT).toString(), "minecraft:trident_in_hand"));
     }
 
     private List<String> getItemVariants(Item item) {

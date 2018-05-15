@@ -4,8 +4,8 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtEnd;
 
 public class C_5494818 extends C_2182729 {
-    public C_5494818(int i, boolean bl) {
-        super(i, bl);
+    public C_5494818(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl);
     }
 
     @Override

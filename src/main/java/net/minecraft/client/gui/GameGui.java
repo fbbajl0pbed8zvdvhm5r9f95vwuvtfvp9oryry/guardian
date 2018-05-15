@@ -62,6 +62,7 @@ import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.border.WorldBorder;
 
@@ -158,62 +159,64 @@ public class GameGui extends GuiElement {
             }
         }
 
-        if (this.minecraft.interactionManager.hidesGui()) {
+        if (this.minecraft.interactionManager.getGameMode() == GameMode.SPECTATOR) {
             this.spectatorGui.renderHotbar(f);
-        } else {
+        } else if (!this.minecraft.options.hideGui) {
             this.renderHotbar(f);
         }
 
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(ICONS_LOCATION);
-        GlStateManager.enableBlend();
-        this.renderCrosshair(f);
-        GlStateManager.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
-        this.minecraft.profiler.push("bossHealth");
-        this.bossEventOverlay.render();
-        this.minecraft.profiler.pop();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(ICONS_LOCATION);
-        if (this.minecraft.interactionManager.hasStatusBars()) {
-            this.renderStatusBars();
+        if (!this.minecraft.options.hideGui) {
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            this.minecraft.getTextureManager().bind(ICONS_LOCATION);
+            GlStateManager.enableBlend();
+            this.renderCrosshair(f);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
+            this.minecraft.profiler.push("bossHealth");
+            this.bossEventOverlay.render();
+            this.minecraft.profiler.pop();
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            this.minecraft.getTextureManager().bind(ICONS_LOCATION);
+            if (this.minecraft.interactionManager.hasStatusBars()) {
+                this.renderStatusBars();
+            }
+
+            this.renderVehicleHealth();
+            GlStateManager.disableBlend();
+            int i = this.f_2748637 / 2 - 91;
+            if (this.minecraft.player.isRidingRideableMob()) {
+                this.renderJumpBar(i);
+            } else if (this.minecraft.interactionManager.hasXpBar()) {
+                this.renderXpBar(i);
+            }
+
+            if (this.minecraft.options.itemInHandTooltips && this.minecraft.interactionManager.getGameMode() != GameMode.SPECTATOR) {
+                this.renderMainHandMessage();
+            } else if (this.minecraft.player.isSpectator()) {
+                this.spectatorGui.renderTooltip();
+            }
         }
 
-        this.renderVehicleHealth();
-        GlStateManager.disableBlend();
         if (this.minecraft.player.getSleepingTime() > 0) {
             this.minecraft.profiler.push("sleep");
             GlStateManager.disableDepthTest();
             GlStateManager.disableAlphaTest();
             float h = this.minecraft.player.getSleepingTime();
-            float i = h / 100.0F;
-            if (i > 1.0F) {
-                i = 1.0F - (h - 100.0F) / 10.0F;
+            float j = h / 100.0F;
+            if (j > 1.0F) {
+                j = 1.0F - (h - 100.0F) / 10.0F;
             }
 
-            int j = (int)(220.0F * i) << 24 | 1052704;
-            fill(0, 0, this.f_2748637, this.f_0390887, j);
+            int k = (int)(220.0F * j) << 24 | 1052704;
+            fill(0, 0, this.f_2748637, this.f_0390887, k);
             GlStateManager.enableAlphaTest();
             GlStateManager.enableDepthTest();
             this.minecraft.profiler.pop();
-        }
-
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        int k = this.f_2748637 / 2 - 91;
-        if (this.minecraft.player.isRidingRideableMob()) {
-            this.renderJumpBar(k);
-        } else if (this.minecraft.interactionManager.hasXpBar()) {
-            this.renderXpBar(k);
-        }
-
-        if (this.minecraft.options.itemInHandTooltips && !this.minecraft.interactionManager.hidesGui()) {
-            this.renderMainHandMessage();
-        } else if (this.minecraft.player.isSpectator()) {
-            this.spectatorGui.renderTooltip();
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         if (this.minecraft.isDemo()) {
@@ -225,116 +228,118 @@ public class GameGui extends GuiElement {
             this.debugOverlay.render();
         }
 
-        if (this.overlayMessageCooldown > 0) {
-            this.minecraft.profiler.push("overlayMessage");
-            float l = this.overlayMessageCooldown - f;
-            int m = (int)(l * 255.0F / 20.0F);
-            if (m > 255) {
-                m = 255;
-            }
-
-            if (m > 8) {
-                GlStateManager.pushMatrix();
-                GlStateManager.translatef(this.f_2748637 / 2, this.f_0390887 - 68, 0.0F);
-                GlStateManager.enableBlend();
-                GlStateManager.blendFuncSeparate(
-                    GlStateManager.SourceFactor.SRC_ALPHA,
-                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                    GlStateManager.SourceFactor.ONE,
-                    GlStateManager.DestFactor.ZERO
-                );
-                int n = 16777215;
-                if (this.overlayMessageTinted) {
-                    n = MathHelper.toRgb(l / 50.0F, 0.7F, 0.6F) & 16777215;
+        if (!this.minecraft.options.hideGui) {
+            if (this.overlayMessageCooldown > 0) {
+                this.minecraft.profiler.push("overlayMessage");
+                float l = this.overlayMessageCooldown - f;
+                int m = (int)(l * 255.0F / 20.0F);
+                if (m > 255) {
+                    m = 255;
                 }
 
-                textRenderer.draw(this.overlayMessage, -textRenderer.getWidth(this.overlayMessage) / 2, -4, n + (m << 24 & 0xFF000000));
-                GlStateManager.disableBlend();
-                GlStateManager.popMatrix();
+                if (m > 8) {
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translatef(this.f_2748637 / 2, this.f_0390887 - 68, 0.0F);
+                    GlStateManager.enableBlend();
+                    GlStateManager.blendFuncSeparate(
+                        GlStateManager.SourceFactor.SRC_ALPHA,
+                        GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                        GlStateManager.SourceFactor.ONE,
+                        GlStateManager.DestFactor.ZERO
+                    );
+                    int n = 16777215;
+                    if (this.overlayMessageTinted) {
+                        n = MathHelper.toRgb(l / 50.0F, 0.7F, 0.6F) & 16777215;
+                    }
+
+                    textRenderer.draw(this.overlayMessage, -textRenderer.getWidth(this.overlayMessage) / 2, -4, n + (m << 24 & 0xFF000000));
+                    GlStateManager.disableBlend();
+                    GlStateManager.popMatrix();
+                }
+
+                this.minecraft.profiler.pop();
             }
 
+            if (this.titleTime > 0) {
+                this.minecraft.profiler.push("titleAndSubtitle");
+                float o = this.titleTime - f;
+                int p = 255;
+                if (this.titleTime > this.titleFadeOutTime + this.titleDuration) {
+                    float q = this.titleFadeInTime + this.titleDuration + this.titleFadeOutTime - o;
+                    p = (int)(q * 255.0F / this.titleFadeInTime);
+                }
+
+                if (this.titleTime <= this.titleFadeOutTime) {
+                    p = (int)(o * 255.0F / this.titleFadeOutTime);
+                }
+
+                p = MathHelper.clamp(p, 0, 255);
+                if (p > 8) {
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translatef(this.f_2748637 / 2, this.f_0390887 / 2, 0.0F);
+                    GlStateManager.enableBlend();
+                    GlStateManager.blendFuncSeparate(
+                        GlStateManager.SourceFactor.SRC_ALPHA,
+                        GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                        GlStateManager.SourceFactor.ONE,
+                        GlStateManager.DestFactor.ZERO
+                    );
+                    GlStateManager.pushMatrix();
+                    GlStateManager.scalef(4.0F, 4.0F, 4.0F);
+                    int r = p << 24 & 0xFF000000;
+                    textRenderer.draw(this.title, -textRenderer.getWidth(this.title) / 2, -10.0F, 16777215 | r, true);
+                    GlStateManager.popMatrix();
+                    GlStateManager.pushMatrix();
+                    GlStateManager.scalef(2.0F, 2.0F, 2.0F);
+                    textRenderer.draw(this.subtitle, -textRenderer.getWidth(this.subtitle) / 2, 5.0F, 16777215 | r, true);
+                    GlStateManager.popMatrix();
+                    GlStateManager.disableBlend();
+                    GlStateManager.popMatrix();
+                }
+
+                this.minecraft.profiler.pop();
+            }
+
+            this.subtitleOverlay.render();
+            Scoreboard scoreboard = this.minecraft.world.getScoreboard();
+            ScoreboardObjective scoreboardObjective = null;
+            Team team = scoreboard.getTeamOfMember(this.minecraft.player.getScoreboardName());
+            if (team != null) {
+                int s = team.getColor().getId();
+                if (s >= 0) {
+                    scoreboardObjective = scoreboard.getDisplayObjective(3 + s);
+                }
+            }
+
+            ScoreboardObjective scoreboardObjective2 = scoreboardObjective != null ? scoreboardObjective : scoreboard.getDisplayObjective(1);
+            if (scoreboardObjective2 != null) {
+                this.renderScoreboardObjective(scoreboardObjective2);
+            }
+
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
+            GlStateManager.disableAlphaTest();
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef(0.0F, this.f_0390887 - 48, 0.0F);
+            this.minecraft.profiler.push("chat");
+            this.chat.render(this.ticks);
             this.minecraft.profiler.pop();
-        }
-
-        this.subtitleOverlay.render();
-        if (this.titleTime > 0) {
-            this.minecraft.profiler.push("titleAndSubtitle");
-            float o = this.titleTime - f;
-            int p = 255;
-            if (this.titleTime > this.titleFadeOutTime + this.titleDuration) {
-                float q = this.titleFadeInTime + this.titleDuration + this.titleFadeOutTime - o;
-                p = (int)(q * 255.0F / this.titleFadeInTime);
+            GlStateManager.popMatrix();
+            scoreboardObjective2 = scoreboard.getDisplayObjective(0);
+            if (!this.minecraft.options.playerListKey.isPressed()
+                || this.minecraft.isIntegratedServerRunning()
+                    && this.minecraft.player.networkHandler.getOnlinePlayers().size() <= 1
+                    && scoreboardObjective2 == null) {
+                this.playerTabOverlay.setVisible(false);
+            } else {
+                this.playerTabOverlay.setVisible(true);
+                this.playerTabOverlay.render(this.f_2748637, scoreboard, scoreboardObjective2);
             }
-
-            if (this.titleTime <= this.titleFadeOutTime) {
-                p = (int)(o * 255.0F / this.titleFadeOutTime);
-            }
-
-            p = MathHelper.clamp(p, 0, 255);
-            if (p > 8) {
-                GlStateManager.pushMatrix();
-                GlStateManager.translatef(this.f_2748637 / 2, this.f_0390887 / 2, 0.0F);
-                GlStateManager.enableBlend();
-                GlStateManager.blendFuncSeparate(
-                    GlStateManager.SourceFactor.SRC_ALPHA,
-                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                    GlStateManager.SourceFactor.ONE,
-                    GlStateManager.DestFactor.ZERO
-                );
-                GlStateManager.pushMatrix();
-                GlStateManager.scalef(4.0F, 4.0F, 4.0F);
-                int r = p << 24 & 0xFF000000;
-                textRenderer.draw(this.title, -textRenderer.getWidth(this.title) / 2, -10.0F, 16777215 | r, true);
-                GlStateManager.popMatrix();
-                GlStateManager.pushMatrix();
-                GlStateManager.scalef(2.0F, 2.0F, 2.0F);
-                textRenderer.draw(this.subtitle, -textRenderer.getWidth(this.subtitle) / 2, 5.0F, 16777215 | r, true);
-                GlStateManager.popMatrix();
-                GlStateManager.disableBlend();
-                GlStateManager.popMatrix();
-            }
-
-            this.minecraft.profiler.pop();
-        }
-
-        Scoreboard scoreboard = this.minecraft.world.getScoreboard();
-        ScoreboardObjective scoreboardObjective = null;
-        Team team = scoreboard.getTeamOfMember(this.minecraft.player.getScoreboardName());
-        if (team != null) {
-            int s = team.getColor().getId();
-            if (s >= 0) {
-                scoreboardObjective = scoreboard.getDisplayObjective(3 + s);
-            }
-        }
-
-        ScoreboardObjective scoreboardObjective2 = scoreboardObjective != null ? scoreboardObjective : scoreboard.getDisplayObjective(1);
-        if (scoreboardObjective2 != null) {
-            this.renderScoreboardObjective(scoreboardObjective2);
-        }
-
-        GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
-        GlStateManager.disableAlphaTest();
-        GlStateManager.pushMatrix();
-        GlStateManager.translatef(0.0F, this.f_0390887 - 48, 0.0F);
-        this.minecraft.profiler.push("chat");
-        this.chat.render(this.ticks);
-        this.minecraft.profiler.pop();
-        GlStateManager.popMatrix();
-        scoreboardObjective2 = scoreboard.getDisplayObjective(0);
-        if (!this.minecraft.options.playerListKey.isPressed()
-            || this.minecraft.isIntegratedServerRunning()
-                && this.minecraft.player.networkHandler.getOnlinePlayers().size() <= 1
-                && scoreboardObjective2 == null) {
-            this.playerTabOverlay.setVisible(false);
-        } else {
-            this.playerTabOverlay.setVisible(true);
-            this.playerTabOverlay.render(this.f_2748637, scoreboard, scoreboardObjective2);
         }
 
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -345,7 +350,7 @@ public class GameGui extends GuiElement {
     private void renderCrosshair(float f) {
         GameOptions gameOptions = this.minecraft.options;
         if (gameOptions.perspective == 0) {
-            if (this.minecraft.interactionManager.hidesGui() && this.minecraft.targetEntity == null) {
+            if (this.minecraft.interactionManager.getGameMode() == GameMode.SPECTATOR && this.minecraft.targetEntity == null) {
                 HitResult hitResult = this.minecraft.crosshairTarget;
                 if (hitResult == null || hitResult.type != HitResult.Type.BLOCK) {
                     return;
@@ -567,11 +572,13 @@ public class GameGui extends GuiElement {
     public void renderMainHandMessage() {
         this.minecraft.profiler.push("selectedItemName");
         if (this.mainHandMessageTimer > 0 && !this.itemInMainHand.isEmpty()) {
-            Text text = this.itemInMainHand.getHoverName();
+            Text text = new LiteralText("");
+            Text text2 = this.itemInMainHand.getHoverName();
             if (this.itemInMainHand.hasCustomHoverName()) {
                 text.getStyle().setItalic(true);
             }
 
+            text.append(text2);
             String string = text.getFormattedString();
             int i = (this.f_2748637 - this.getTextRenderer().getWidth(string)) / 2;
             int j = this.f_0390887 - 59;

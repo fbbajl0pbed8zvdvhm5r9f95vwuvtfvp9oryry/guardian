@@ -35,7 +35,7 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
     }
 
     public static BlockState m_7228119(Random random) {
-        return Blocks.KELP_PLANT.defaultState().set(AGE, m_1686746(random));
+        return Blocks.KELP.defaultState().set(AGE, m_1686746(random));
     }
 
     @Nullable
@@ -80,9 +80,9 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
         BlockState blockState2 = worldView.getBlockState(blockPos.down());
         Block block = blockState2.getBlock();
         Block block2 = worldView.getBlockState(blockPos).getBlock();
-        return (block == this || block == Blocks.KELP || blockState2.isSolid())
+        return (block == this || block == Blocks.KELP_PLANT || blockState2.isSolid())
             && block != Blocks.MAGMA
-            && (block2 == Blocks.WATER || block2 == this || block2 == Blocks.KELP);
+            && (block2 == Blocks.WATER || block2 == this || block2 == Blocks.KELP_PLANT);
     }
 
     @Override
@@ -97,8 +97,8 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
             worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
         }
 
-        if (blockState2.getBlock() == Blocks.KELP_PLANT && direction == Direction.UP) {
-            worldAccess.setBlockState(blockPos, Blocks.KELP.defaultState(), 2);
+        if (blockState2.getBlock() == Blocks.KELP && direction == Direction.UP) {
+            worldAccess.setBlockState(blockPos, Blocks.KELP_PLANT.defaultState(), 2);
         }
 
         worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));

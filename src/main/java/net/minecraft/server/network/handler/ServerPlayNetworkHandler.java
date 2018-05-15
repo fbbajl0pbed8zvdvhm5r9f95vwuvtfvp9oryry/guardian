@@ -750,7 +750,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         this.server.getPlayerManager().sendSystemMessage(translatableText);
         this.player.onDisconnect();
         this.server.getPlayerManager().remove(this.player);
-        if (this.server.isSingleplayer() && this.player.getName().equals(this.server.getUsername())) {
+        if (this.server.isSingleplayer() && this.player.getName().getString().equals(this.server.getUsername())) {
             LOGGER.info("Stopping singleplayer server as player logged out");
             this.server.stop();
         }
@@ -921,7 +921,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         )
                      {
                         this.sendDisconnect(new TranslatableText("multiplayer.disconnect.invalid_entity_attacked"));
-                        this.server.warn("Player " + this.player.getName() + " tried to attack an invalid entity");
+                        this.server.warn("Player " + this.player.getName().getString() + " tried to attack an invalid entity");
                         return;
                     }
 
@@ -1109,7 +1109,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
             SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
             if (!signBlockEntity.isEditable() || signBlockEntity.getPlayer() != this.player) {
-                this.server.warn("Player " + this.player.getName() + " just tried to change non-editable sign");
+                this.server.warn("Player " + this.player.getName().getString() + " just tried to change non-editable sign");
                 return;
             }
 
@@ -1130,7 +1130,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             int i = (int)(this.getTimeMillis() - this.keepAliveTime);
             this.player.ping = (this.player.ping * 3 + i) / 4;
             this.keepAlivePending = false;
-        } else if (!this.player.getName().equals(this.server.getUsername())) {
+        } else if (!this.player.getName().getString().equals(this.server.getUsername())) {
             this.sendDisconnect(new TranslatableText("disconnect.timeout"));
         }
     }

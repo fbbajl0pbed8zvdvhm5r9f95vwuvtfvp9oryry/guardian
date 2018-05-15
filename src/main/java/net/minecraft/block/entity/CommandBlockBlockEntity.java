@@ -13,7 +13,6 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
@@ -65,8 +64,8 @@ public class CommandBlockBlockEntity extends BlockEntity {
                 Vec2f.ZERO,
                 this.getWorld(),
                 2,
+                this.getName().getString(),
                 this.getName(),
-                new LiteralText(this.getName()),
                 this.getWorld().getServer(),
                 null
             );

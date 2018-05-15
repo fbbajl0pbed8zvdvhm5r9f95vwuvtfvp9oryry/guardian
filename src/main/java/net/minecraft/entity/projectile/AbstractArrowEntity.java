@@ -198,6 +198,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
             if (hitResult != null && !bl) {
                 this.onCollision(hitResult);
+                this.velocityDirty = true;
             }
 
             if (this.isCritical()) {

@@ -39,6 +39,11 @@ public class TridentItem extends Item {
     }
 
     @Override
+    public boolean canMineBlock(BlockState blockState, World world, BlockPos blockPos, PlayerEntity playerEntity) {
+        return !playerEntity.isCreative();
+    }
+
+    @Override
     public UseAction getUseAction(ItemStack itemStack) {
         return UseAction.SPEAR;
     }

@@ -1,26 +1,23 @@
 package net.minecraft.util.datafix;
 
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.unmapped.C_2182729;
+import net.minecraft.unmapped.C_2367458;
 import net.minecraft.unmapped.C_3580359;
-import net.minecraft.unmapped.C_4742812;
 import net.minecraft.unmapped.C_6383824;
 
 public class RedundantChanceNbtFix extends C_2182729 {
-    public RedundantChanceNbtFix(int i, boolean bl) {
-        super(i, bl);
+    public RedundantChanceNbtFix(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl);
     }
 
     @Override
     public C_6383824 m_2569017() {
-        C_4742812<NbtCompound> c_4742812 = C_3580359.m_3300846().m_5629522();
         return this.m_2540837(
             "EntityRedundantChanceTagsFix",
             this.m_6724949().m_2073957(C_3580359.f_1648932),
-            c_2062529 -> c_2062529.m_5404462(
-                c_4742812,
-                C_3580359.m_3300846(),
+            c_2062529 -> c_2062529.m_9613191(
+                C_3580359.m_4619061(),
                 nbtCompound -> {
                     if (nbtCompound.contains("HandDropChances", 9)) {
                         NbtList nbtList = nbtCompound.getList("HandDropChances", 5);
@@ -41,8 +38,7 @@ public class RedundantChanceNbtFix extends C_2182729 {
                     }
 
                     return nbtCompound;
-                },
-                false
+                }
             )
         );
     }

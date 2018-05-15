@@ -257,5 +257,10 @@ public class NetherChunkGenerator extends AbstractChunkGenerator<NetherGenerator
     public int getSpawnHeight() {
         return this.world.getSeaLevel() + 1;
     }
+
+    @Override
+    public int getGenerationDepth() {
+        return 128;
+    }
 }
 

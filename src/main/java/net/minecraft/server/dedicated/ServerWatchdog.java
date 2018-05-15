@@ -6,6 +6,7 @@ import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 import java.util.Timer;
 import java.util.TimerTask;
 import net.minecraft.server.MinecraftServer;
@@ -31,7 +32,11 @@ public class ServerWatchdog implements Runnable {
             long m = MinecraftServer.getTimeMillis();
             long n = m - l;
             if (n > this.maxTickTime) {
-                LOGGER.fatal("A single server tick took {} seconds (should be max {})", String.format("%.2f", (float)n / 1000.0F), String.format("%.2f", 0.05F));
+                LOGGER.fatal(
+                    "A single server tick took {} seconds (should be max {})",
+                    String.format(Locale.ROOT, "%.2f", (float)n / 1000.0F),
+                    String.format(Locale.ROOT, "%.2f", 0.05F)
+                );
                 LOGGER.fatal("Considering it to be crashed, server will forcibly shutdown.");
                 ThreadMXBean threadMXBean = ManagementFactory.getThreadMXBean();
                 ThreadInfo[] threadInfos = threadMXBean.dumpAllThreads(true, true);

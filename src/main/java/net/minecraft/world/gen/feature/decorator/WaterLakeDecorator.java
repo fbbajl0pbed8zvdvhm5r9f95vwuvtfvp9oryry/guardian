@@ -20,7 +20,7 @@ public class WaterLakeDecorator extends FeatureDecorator<LakeChanceDecoratorConf
     ) {
         if (random.nextInt(lakeChanceDecoratorConfiguration.chance) == 0) {
             int i = random.nextInt(16);
-            int j = random.nextInt(256);
+            int j = random.nextInt(chunkGenerator.getGenerationDepth());
             int k = random.nextInt(16);
             feature.place(worldAccess, chunkGenerator, random, blockPos.add(i, j, k), configuration);
         }

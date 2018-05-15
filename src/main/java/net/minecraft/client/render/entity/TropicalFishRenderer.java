@@ -17,7 +17,7 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFishEntity> {
     private final TropicalFishModelB modelB = new TropicalFishModelB();
 
     public TropicalFishRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new TropicalFishModelA(), 0.1F);
+        super(entityRenderDispatcher, new TropicalFishModelA(), 0.15F);
         this.addLayer(new TropicalFishPatternLayer(this));
     }
 
@@ -38,8 +38,8 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFishEntity> {
         float i = 4.3F * MathHelper.sin(0.6F * f);
         GlStateManager.rotatef(i, 0.0F, 1.0F, 0.0F);
         if (!tropicalFishEntity.isInWater()) {
+            GlStateManager.translatef(0.2F, 0.1F, 0.0F);
             GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.translatef(0.0F, -0.3F, -0.2F);
         }
     }
 }

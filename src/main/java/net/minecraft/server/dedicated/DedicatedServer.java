@@ -15,6 +15,7 @@ import java.net.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
@@ -119,7 +120,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version 18w19b");
+        LOGGER.info("Starting minecraft server version 18w20a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -246,7 +247,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
         this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), m, worldGeneratorType, jsonObject);
         long o = System.nanoTime() - l;
-        String string4 = String.format("%.3fs", o / 1.0E9);
+        String string4 = String.format(Locale.ROOT, "%.3fs", o / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\"", string4);
         if (this.properties.has("announce-player-achievements")) {
             this.getGameRules().set("announceAdvancements", this.properties.getBoolean("announce-player-achievements", true) ? "true" : "false", this);

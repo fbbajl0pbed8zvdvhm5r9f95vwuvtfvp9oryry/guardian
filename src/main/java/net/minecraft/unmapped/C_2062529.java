@@ -23,7 +23,7 @@ public final class C_2062529<A> {
 
     @Override
     public String toString() {
-        return "Any[" + this.f_2584072 + "]";
+        return "Typed[" + this.f_2584072 + "]";
     }
 
     public <FT> FT m_9099615(C_4742812<FT> c_4742812) {
@@ -92,20 +92,24 @@ public final class C_2062529<A> {
         return new C_2062529<>(c_5119210.m_4240683(), object);
     }
 
-    public <FT, FR> C_2062529<?> m_3081775(C_4742812<FT> c_4742812, C_9475358<FR> c_9475358, Function<C_2062529<?>, C_2062529<?>> function, boolean bl) {
-        C_5119210<A, ?, FT, FR> c_5119210 = c_4742812.m_3696590(this.f_8939958, c_9475358, bl).m_6870341();
+    public <FT> C_2062529<?> m_4467880(C_4742812<FT> c_4742812, Function<C_2062529<?>, C_2062529<?>> function) {
+        return this.m_3081775(c_4742812, c_4742812.m_3528141(), function);
+    }
+
+    public <FT, FR> C_2062529<?> m_3081775(C_4742812<FT> c_4742812, C_9475358<FR> c_9475358, Function<C_2062529<?>, C_2062529<?>> function) {
+        C_5119210<A, ?, FT, FR> c_5119210 = c_4742812.m_3696590(this.f_8939958, c_9475358, false).m_6870341();
         return this.m_4588652(c_5119210, object -> {
             C_2062529<?> c_2062529 = function.apply(new C_2062529<>(c_4742812.m_3528141(), object));
             return c_5119210.m_1702592().m_5168118(c_2062529).orElseThrow(() -> new IllegalArgumentException("Function didn't update to the expected type"));
         });
     }
 
-    public <FT> C_2062529<?> m_9613191(C_4742812<FT> c_4742812, Function<FT, FT> function, boolean bl) {
-        return this.m_5404462(c_4742812, c_4742812.m_3528141(), function, bl);
+    public <FT> C_2062529<?> m_9613191(C_4742812<FT> c_4742812, Function<FT, FT> function) {
+        return this.m_5404462(c_4742812, c_4742812.m_3528141(), function);
     }
 
-    public <FT, FR> C_2062529<?> m_5404462(C_4742812<FT> c_4742812, C_9475358<FR> c_9475358, Function<FT, FR> function, boolean bl) {
-        C_5119210<A, ?, FT, FR> c_5119210 = c_4742812.m_3696590(this.f_8939958, c_9475358, bl).m_6870341();
+    public <FT, FR> C_2062529<?> m_5404462(C_4742812<FT> c_4742812, C_9475358<FR> c_9475358, Function<FT, FR> function) {
+        C_5119210<A, ?, FT, FR> c_5119210 = c_4742812.m_3696590(this.f_8939958, c_9475358, false).m_6870341();
         return this.m_4588652(c_5119210, function);
     }
 

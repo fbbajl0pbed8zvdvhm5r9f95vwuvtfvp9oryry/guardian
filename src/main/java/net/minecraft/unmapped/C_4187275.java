@@ -63,7 +63,7 @@ final class C_4187275<FT> implements C_4742812<FT> {
                                 String.format("Type error for choice type \"%s\": expected type: %s, actual type: %s)", this.f_6299401, c_9475358, c_94753582)
                             )
                         )
-                        : C_6158535.m_2008699(C_3580359.m_5635966(c_1267420, this.f_6299401, this.f_5571822, this.f_5681888));
+                        : C_6158535.m_2008699(C_5119210.m_0178185(c_1267420, this.f_6299401, this.f_5571822, this.f_5681888));
                 } else {
                     return C_6158535.m_8444405(new C_9475358.C_2063123());
                 }

@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -2033,6 +2034,7 @@ public abstract class Entity implements Nameable, CommandSource {
     @Override
     public String toString() {
         return String.format(
+            Locale.ROOT,
             "%s['%s'/%d, l='%s', x=%.2f, y=%.2f, z=%.2f]",
             this.getClass().getSimpleName(),
             this.getName().getContent(),
@@ -2181,11 +2183,11 @@ public abstract class Entity implements Nameable, CommandSource {
                 return Entity.this.getName().getString();
             }
         });
-        crashReportCategory.add("Entity's Exact location", String.format("%.2f, %.2f, %.2f", this.x, this.y, this.z));
+        crashReportCategory.add("Entity's Exact location", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.x, this.y, this.z));
         crashReportCategory.add(
             "Entity's Block location", CrashReportCategory.formatPosition(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))
         );
-        crashReportCategory.add("Entity's Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
+        crashReportCategory.add("Entity's Momentum", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
         crashReportCategory.add("Entity's Passengers", new CrashReportDetail<String>() {
             public String call() throws Exception {
                 return Entity.this.getPassengers().toString();

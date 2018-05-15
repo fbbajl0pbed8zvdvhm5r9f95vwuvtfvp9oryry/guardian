@@ -26,7 +26,7 @@ public abstract class CommandExecutor implements CommandSource {
     private boolean trackOutput = true;
     private Text lastOutput;
     private String command = "";
-    private String name = "@";
+    private Text name = new LiteralText("@");
 
     public int getSuccessCount() {
         return this.successCount;
@@ -43,7 +43,7 @@ public abstract class CommandExecutor implements CommandSource {
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         nbtCompound.putString("Command", this.command);
         nbtCompound.putInt("SuccessCount", this.successCount);
-        nbtCompound.putString("CustomName", this.name);
+        nbtCompound.putString("CustomName", Text.Serializer.toJson(this.name));
         nbtCompound.putBoolean("TrackOutput", this.trackOutput);
         if (this.lastOutput != null && this.trackOutput) {
             nbtCompound.putString("LastOutput", Text.Serializer.toJson(this.lastOutput));
@@ -61,7 +61,7 @@ public abstract class CommandExecutor implements CommandSource {
         this.command = nbtCompound.getString("Command");
         this.successCount = nbtCompound.getInt("SuccessCount");
         if (nbtCompound.contains("CustomName", 8)) {
-            this.name = nbtCompound.getString("CustomName");
+            this.name = Text.Serializer.fromJson(nbtCompound.getString("CustomName"));
         }
 
         if (nbtCompound.contains("TrackOutput", 1)) {
@@ -124,7 +124,7 @@ public abstract class CommandExecutor implements CommandSource {
                 });
                 crashReportCategory.add("Name", new CrashReportDetail<String>() {
                     public String call() throws Exception {
-                        return CommandExecutor.this.getName();
+                        return CommandExecutor.this.getName().getString();
                     }
                 });
                 throw new CrashException(crashReport);
@@ -142,12 +142,12 @@ public abstract class CommandExecutor implements CommandSource {
         return true;
     }
 
-    public String getName() {
+    public Text getName() {
         return this.name;
     }
 
-    public void setName(String string) {
-        this.name = string;
+    public void setName(Text text) {
+        this.name = text;
     }
 
     @Override

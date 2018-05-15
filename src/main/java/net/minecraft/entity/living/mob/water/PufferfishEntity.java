@@ -164,16 +164,18 @@ public class PufferfishEntity extends FishEntity {
     }
 
     private void m_6778409(MobEntity mobEntity) {
-        if (mobEntity.takeDamage(DamageSource.mob(this), 1.0F)) {
-            mobEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 20 * (this.random.nextInt(5) + 1), 0));
+        int i = this.getPuffState();
+        if (mobEntity.takeDamage(DamageSource.mob(this), 1 + i)) {
+            mobEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 60 * i, 0));
         }
     }
 
     @Override
     public void onPlayerCollision(PlayerEntity playerEntity) {
-        if (playerEntity instanceof ServerPlayerEntity && this.getPuffState() > 0 && playerEntity.takeDamage(DamageSource.mob(this), 3.0F)) {
+        int i = this.getPuffState();
+        if (playerEntity instanceof ServerPlayerEntity && i > 0 && playerEntity.takeDamage(DamageSource.mob(this), 1 + i)) {
             ((ServerPlayerEntity)playerEntity).networkHandler.sendPacket(new GameEventS2CPacket(9, 0.0F));
-            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 140, 0));
+            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 60 * i, 0));
         }
     }
 

@@ -3,10 +3,11 @@ package net.minecraft.util.datafix.fixes;
 import java.util.Objects;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.unmapped.C_1743393;
+import net.minecraft.unmapped.C_2367458;
 
 public class ZombieSplitFix extends C_1743393 {
-    public ZombieSplitFix(int i, boolean bl) {
-        super(i, bl);
+    public ZombieSplitFix(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl);
     }
 
     @Override

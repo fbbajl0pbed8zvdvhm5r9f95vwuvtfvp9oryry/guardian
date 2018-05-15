@@ -3,6 +3,7 @@ package net.minecraft.util.datafix.fixes;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.unmapped.C_2182729;
+import net.minecraft.unmapped.C_2367458;
 import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_6383824;
 import net.minecraft.unmapped.C_9100291;
@@ -11,8 +12,8 @@ import net.minecraft.unmapped.C_9475358;
 public class EntityIdFix extends C_2182729 {
     private static final Map<String, String> IDS = Maps.newHashMap();
 
-    public EntityIdFix(int i, boolean bl) {
-        super(i, bl);
+    public EntityIdFix(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl);
     }
 
     @Override

@@ -6,19 +6,16 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.unmapped.C_2062529;
 import net.minecraft.unmapped.C_2182729;
+import net.minecraft.unmapped.C_2367458;
 import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_4742812;
 import net.minecraft.unmapped.C_6383824;
 import net.minecraft.unmapped.C_7470289;
 import net.minecraft.unmapped.C_9475358;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class BedBlockEntityFix extends C_2182729 {
-    private static final Logger LOGGER = LogManager.getLogger();
-
-    public BedBlockEntityFix(int i, boolean bl) {
-        super(i, bl);
+    public BedBlockEntityFix(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl);
     }
 
     @Override
@@ -38,7 +35,6 @@ public class BedBlockEntityFix extends C_2182729 {
         C_9475358<TE> c_94753582 = c_1583387.m_4298319();
         C_4742812<?> c_4742812 = C_3580359.m_8534045("Level", c_9475358);
         C_4742812<List<TE>> c_47428122 = C_3580359.m_8534045("TileEntities", c_1583387);
-        C_4742812<NbtCompound> c_47428123 = C_3580359.m_3300846().m_5629522();
         int i = 416;
         return C_6383824.m_1918997(
             this.m_8592687(
@@ -51,7 +47,7 @@ public class BedBlockEntityFix extends C_2182729 {
                 "BedBlockEntityInjecter",
                 this.m_5723448().m_2073957(C_3580359.f_6861002),
                 c_2062529 -> {
-                    NbtCompound nbtCompound = c_2062529.m_9099615(c_47428123);
+                    NbtCompound nbtCompound = c_2062529.m_9099615(C_3580359.m_4619061());
                     int ix = nbtCompound.getInt("xPos");
                     int j = nbtCompound.getInt("zPos");
                     C_2062529<?> c_20625292 = c_2062529.m_9870675(c_4742812);

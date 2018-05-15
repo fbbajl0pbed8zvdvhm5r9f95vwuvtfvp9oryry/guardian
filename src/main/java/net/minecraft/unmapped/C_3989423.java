@@ -56,8 +56,8 @@ public class C_3989423 extends C_2182729 {
     private static final int f_0200994;
     private static final int f_1100526;
 
-    public C_3989423(int i, boolean bl) {
-        super(i, bl);
+    public C_3989423(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl);
     }
 
     private static void m_5526130(int i, String string, String string2) {

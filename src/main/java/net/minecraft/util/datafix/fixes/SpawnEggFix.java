@@ -3,6 +3,7 @@ package net.minecraft.util.datafix.fixes;
 import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtEnd;
 import net.minecraft.unmapped.C_2062529;
 import net.minecraft.unmapped.C_2182729;
 import net.minecraft.unmapped.C_2367458;
@@ -15,48 +16,53 @@ import net.minecraft.unmapped.C_9475358;
 public class SpawnEggFix extends C_2182729 {
     private static final String[] ENTITIES = new String[256];
 
-    public SpawnEggFix(int i, boolean bl) {
-        super(i, bl);
+    public SpawnEggFix(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl);
     }
 
     @Override
     public C_6383824 m_2569017() {
         C_2367458 c_2367458 = this.m_6724949();
         C_9475358<?> c_9475358 = c_2367458.m_2073957(C_3580359.f_3739301);
-        C_9475358<?> c_94753582 = c_9475358.m_7960740("tag");
-        C_4742812<NbtCompound> c_4742812 = C_3580359.m_3300846().m_5629522();
-        C_4742812<C_3327223<String, String>> c_47428122 = C_3580359.m_8534045("id", C_3580359.m_5125751("item_name", C_3580359.m_0433448()));
-        C_4742812<String> c_47428123 = C_3580359.m_8534045("id", C_3580359.m_0433448());
-        C_4742812<?> c_47428124 = C_3580359.m_8534045("tag", c_94753582);
-        C_9475358<?> c_94753583 = c_2367458.m_2073957(C_3580359.f_1648932);
-        C_4742812<?> c_47428125 = C_3580359.m_8534045("EntityTag", c_94753583);
+        C_4742812<C_3327223<String, String>> c_4742812 = C_3580359.m_8534045("id", C_3580359.m_5125751(C_3580359.f_6399317.typeName(), C_3580359.m_0433448()));
+        C_4742812<String> c_47428122 = C_3580359.m_8534045("id", C_3580359.m_5109893());
+        C_4742812<?> c_47428123 = c_9475358.m_7558365("tag");
+        C_4742812<?> c_47428124 = c_47428123.m_3528141().m_7558365("EntityTag");
+        C_4742812<?> c_47428125 = C_3580359.m_5371591(c_2367458.m_2073957(C_3580359.f_1648932));
         return this.m_2540837(
             "ItemSpawnEggFix",
             c_9475358,
             c_2062529 -> {
-                Optional<C_3327223<String, String>> optional = c_2062529.m_3064709(c_47428122);
+                Optional<C_3327223<String, String>> optional = c_2062529.m_3064709(c_4742812);
                 if (optional.isPresent() && Objects.equals(optional.get().m_2074969(), "minecraft:spawn_egg")) {
-                    NbtCompound nbtCompound = c_2062529.m_9099615(c_4742812);
+                    NbtCompound nbtCompound = c_2062529.m_9099615(C_3580359.m_4619061());
                     short s = nbtCompound.getShort("Damage");
-                    C_2062529<?> c_20625292 = c_2062529.m_2355268(c_47428124);
-                    C_2062529<?> c_20625293 = c_20625292.m_2355268(c_47428125);
-                    Optional<String> optional2 = c_20625293.m_3064709(c_47428123);
-                    C_2062529<?> c_20625294 = c_2062529;
-                    if (!optional2.isPresent()) {
-                        String string = ENTITIES[s & 0xFF];
-                        if (string != null) {
-                            c_20625294 = c_20625294.m_2792316(
-                                c_47428124, c_20625292.m_2792316(c_47428125, c_20625293.m_1112527(c_47428122, C_3327223.m_4516495("id", string)))
-                            );
-                        }
+                    Optional<? extends C_2062529<?>> optional2 = c_2062529.m_9067389(c_47428123);
+                    Optional<? extends C_2062529<?>> optional3 = optional2.flatMap(c_2062529x -> c_2062529x.m_9067389(c_47428124));
+                    Optional<? extends C_2062529<?>> optional4 = optional3.flatMap(c_2062529x -> c_2062529x.m_9067389(c_47428125));
+                    Optional<String> optional5 = optional4.flatMap(c_2062529x -> c_2062529x.m_3064709(c_47428122));
+                    C_2062529<?> c_20625292 = c_2062529;
+                    String string = ENTITIES[s & 0xFF];
+                    if (string != null && (!optional5.isPresent() || !Objects.equals(optional5.get(), string))) {
+                        C_2062529<?> c_20625293 = c_2062529.m_2355268(c_47428123);
+                        C_2062529<?> c_20625294 = c_20625293.m_2355268(c_47428124);
+                        C_2062529<?> c_20625295 = c_20625294.m_2355268(c_47428125);
+                        NbtCompound nbtCompound2 = (NbtCompound)c_20625295.m_0909115(new NbtEnd());
+                        nbtCompound2.putString("id", string);
+                        C_2062529<?> c_20625296 = this.m_5723448()
+                            .m_2073957(C_3580359.f_1648932)
+                            .m_9921340(nbtCompound2)
+                            .m_2074969()
+                            .orElseThrow(() -> new IllegalStateException("Could not parse new entity"));
+                        c_20625292 = c_20625292.m_2792316(c_47428123, c_20625293.m_2792316(c_47428124, c_20625294.m_2792316(c_47428125, c_20625296)));
                     }
 
                     if (s != 0) {
                         nbtCompound.putShort("Damage", (short)0);
-                        c_20625294 = c_20625294.m_1112527(c_4742812, nbtCompound);
+                        c_20625292 = c_20625292.m_1112527(C_3580359.m_4619061(), nbtCompound);
                     }
 
-                    return c_20625294;
+                    return c_20625292;
                 } else {
                     return c_2062529;
                 }

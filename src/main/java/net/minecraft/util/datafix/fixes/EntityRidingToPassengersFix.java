@@ -15,8 +15,8 @@ import net.minecraft.unmapped.C_6383824;
 import net.minecraft.unmapped.C_9475358;
 
 public class EntityRidingToPassengersFix extends C_2182729 {
-    public EntityRidingToPassengersFix(int i, boolean bl) {
-        super(i, bl);
+    public EntityRidingToPassengersFix(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl);
     }
 
     @Override
@@ -33,11 +33,11 @@ public class EntityRidingToPassengersFix extends C_2182729 {
         C_2367458 c_2367458, C_2367458 c_23674582, C_9475358<OE> c_9475358, C_9475358<NE> c_94753582, C_9475358<EC> c_94753583
     ) {
         C_9475358<C_3327223<String, C_3327223<C_6158535<OE, NbtEnd>, EC>>> c_94753584 = C_3580359.m_5125751(
-            "entity", C_3580359.m_3054816(C_3580359.m_4619582(C_3580359.m_6752539("Riding", c_9475358), C_3580359.m_3762144()), c_94753583)
+            C_3580359.f_5351318.typeName(), C_3580359.m_3054816(C_3580359.m_6667790(C_3580359.m_6752539("Riding", c_9475358)), c_94753583)
         );
         C_9475358<C_3327223<String, C_3327223<C_6158535<List<NE>, NbtEnd>, EC>>> c_94753585 = C_3580359.m_5125751(
-            "entity",
-            C_3580359.m_3054816(C_3580359.m_4619582(C_3580359.m_6752539("Passengers", C_3580359.m_5294473(c_94753582)), C_3580359.m_3762144()), c_94753583)
+            C_3580359.f_5351318.typeName(),
+            C_3580359.m_3054816(C_3580359.m_6667790(C_3580359.m_6752539("Passengers", C_3580359.m_5294473(c_94753582))), c_94753583)
         );
         C_9475358<?> c_94753586 = c_2367458.m_2073957(C_3580359.f_5351318);
         C_9475358<?> c_94753587 = c_23674582.m_2073957(C_3580359.f_5351318);

@@ -8,12 +8,12 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
-import java.util.function.Function;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_2062529;
+import net.minecraft.unmapped.C_2367458;
 import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_6128795;
 import net.minecraft.util.JsonUtils;
@@ -45,8 +45,8 @@ public class SignTextStrictJsonFix extends C_6128795 {
         }
     }).create();
 
-    public SignTextStrictJsonFix(int i, boolean bl) {
-        super(i, bl, "BlockEntitySignTextStrictJsonFix", C_3580359.f_2715054, "Sign");
+    public SignTextStrictJsonFix(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl, "BlockEntitySignTextStrictJsonFix", C_3580359.f_2715054, "Sign");
     }
 
     private void fixLine(NbtCompound nbtCompound, String string) {
@@ -92,17 +92,13 @@ public class SignTextStrictJsonFix extends C_6128795 {
 
     @Override
     protected C_2062529<?> m_1233574(C_2062529<?> c_2062529) {
-        return this.m_0371817(c_2062529, nbtCompound -> {
+        return c_2062529.m_9613191(C_3580359.m_4619061(), nbtCompound -> {
             this.fixLine(nbtCompound, "Text1");
             this.fixLine(nbtCompound, "Text2");
             this.fixLine(nbtCompound, "Text3");
             this.fixLine(nbtCompound, "Text4");
             return nbtCompound;
         });
-    }
-
-    private C_2062529<?> m_0371817(C_2062529<?> c_2062529, Function<NbtCompound, NbtCompound> function) {
-        return c_2062529.m_9613191(C_3580359.m_3300846().m_5629522(), function, false);
     }
 }
 

@@ -7,7 +7,7 @@ import net.minecraft.util.datafix.optics.Proj1;
 import net.minecraft.util.datafix.optics.profunctors.Cartesian;
 import net.minecraft.util.datafix.optics.profunctors.Profunctor;
 
-final class C_0752236<FT> implements C_4742812<FT> {
+public final class C_0752236<FT> implements C_4742812<FT> {
     @Nullable
     private final String f_2246396;
     private final C_9475358<FT> f_6156031;

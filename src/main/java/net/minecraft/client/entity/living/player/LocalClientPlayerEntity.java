@@ -410,22 +410,22 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         if (this.wouldCollideAt(blockPos)) {
             int i = -1;
             double j = 9999.0;
-            if (this.canSurvive(blockPos.west()) && g < j) {
+            if (this.doesNotSuffocate(blockPos.west()) && g < j) {
                 j = g;
                 i = 0;
             }
 
-            if (this.canSurvive(blockPos.east()) && 1.0 - g < j) {
+            if (this.doesNotSuffocate(blockPos.east()) && 1.0 - g < j) {
                 j = 1.0 - g;
                 i = 1;
             }
 
-            if (this.canSurvive(blockPos.north()) && h < j) {
+            if (this.doesNotSuffocate(blockPos.north()) && h < j) {
                 j = h;
                 i = 4;
             }
 
-            if (this.canSurvive(blockPos.south()) && 1.0 - h < j) {
+            if (this.doesNotSuffocate(blockPos.south()) && 1.0 - h < j) {
                 j = 1.0 - h;
                 i = 5;
             }
@@ -451,16 +451,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         return false;
     }
 
-    private boolean canSurvive(BlockPos blockPos) {
-        return this.m_3416991(blockPos) && !this.world.getBlockState(blockPos.up()).isSolid();
-    }
-
-    private boolean m_3416991(BlockPos blockPos) {
-        return !this.world.getBlockState(blockPos).isSolid();
-    }
-
     private boolean wouldCollideAt(BlockPos blockPos) {
-        return this.isSwimming() ? !this.m_3416991(blockPos) : !this.canSurvive(blockPos);
+        return this.isSwimming() ? !this.shouldSuffocate(blockPos) : !this.doesNotSuffocate(blockPos);
     }
 
     @Override
@@ -867,15 +859,6 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     public boolean isRowing() {
         return this.rowing;
-    }
-
-    @Override
-    public void updateSwimming() {
-        if (this.abilities.flying) {
-            this.setSwimming(false);
-        } else {
-            super.updateSwimming();
-        }
     }
 
     @Nullable

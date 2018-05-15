@@ -5,6 +5,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
@@ -156,6 +157,12 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
                 this.goalSelector.removeGoal(this.trapGoal);
             }
         }
+    }
+
+    @Nullable
+    @Override
+    public PassiveEntity makeChild(PassiveEntity passiveEntity) {
+        return new SkeletonHorseEntity(this.world);
     }
 
     @Override

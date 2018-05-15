@@ -1,103 +1,34 @@
 package net.minecraft.unmapped;
 
 import com.google.common.collect.Maps;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtEnd;
 import net.minecraft.util.datafix.References;
-import net.minecraft.util.datafix.optics.Inj1;
-import net.minecraft.util.datafix.optics.Inj2;
-import net.minecraft.util.datafix.optics.InjTagged;
-import net.minecraft.util.datafix.optics.ListTraversal;
-import net.minecraft.util.datafix.optics.Optics;
-import net.minecraft.util.datafix.optics.Proj1;
-import net.minecraft.util.datafix.optics.Proj2;
-import net.minecraft.util.datafix.optics.profunctors.Cartesian;
-import net.minecraft.util.datafix.optics.profunctors.Cocartesian;
-import net.minecraft.util.datafix.optics.profunctors.Profunctor;
-import net.minecraft.util.datafix.optics.profunctors.TraversalP;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.tuple.Triple;
 
 public interface C_3580359 {
     C_3580359.C_4939535 f_5912040 = References.LEVEL;
     C_3580359.C_4939535 f_4002796 = References.PLAYER;
     C_3580359.C_4939535 f_6861002 = References.CHUNK;
-    C_3580359.C_4939535 f_2715054 = References.BLOCK_ENTITY;
-    C_3580359.C_4939535 f_5351318 = References.ENTITY;
-    C_3580359.C_4939535 f_3739301 = References.f_0969557;
     C_3580359.C_4939535 f_4901355 = References.f_7743046;
     C_3580359.C_4939535 f_8066837 = References.OPTIONS;
     C_3580359.C_4939535 f_6345656 = References.STRUCTURE;
-    C_3580359.C_4939535 f_5092771 = References.f_0671132;
-    C_3580359.C_4939535 f_8006064 = References.f_9812555;
     C_3580359.C_4939535 f_1489295 = References.f_3309528;
     C_3580359.C_4939535 f_7140573 = References.f_7725569;
-    C_3580359.C_4939535 f_4822976 = References.f_8721246;
-    C_3580359.C_4939535 f_1648932 = () -> "entity_choice";
+    C_3580359.C_4939535 f_2715054 = () -> "block_entity";
+    C_3580359.C_4939535 f_3739301 = () -> "item_stack";
+    C_3580359.C_4939535 f_5092771 = () -> "block_state";
+    C_3580359.C_4939535 f_5351318 = () -> "entity_tree";
+    C_3580359.C_4939535 f_1648932 = () -> "entity";
+    C_3580359.C_4939535 f_8006064 = () -> "block_name";
     C_3580359.C_4939535 f_6399317 = () -> "item_name";
-
-    static <S, T> C_5119210<S, T, S, T> m_8750275(C_9475358<S> c_9475358, C_9475358<T> c_94753582) {
-        return new C_5119210<>(Profunctor.Mu.f_3218631, c_9475358, c_94753582, c_9475358, c_94753582, Optics.m_5077650());
-    }
-
-    static <F, G, F2> C_5119210<C_3327223<F, G>, C_3327223<F2, G>, F, F2> m_9583043(C_9475358<F> c_9475358, C_9475358<G> c_94753582, C_9475358<F2> c_94753583) {
-        return new C_5119210<>(
-            Cartesian.Mu.f_6357125, m_3054816(c_9475358, c_94753582), m_3054816(c_94753583, c_94753582), c_9475358, c_94753583, new Proj1<>()
-        );
-    }
-
-    static <F, G, G2> C_5119210<C_3327223<F, G>, C_3327223<F, G2>, G, G2> m_9143146(C_9475358<F> c_9475358, C_9475358<G> c_94753582, C_9475358<G2> c_94753583) {
-        return new C_5119210<>(
-            Cartesian.Mu.f_6357125, m_3054816(c_9475358, c_94753582), m_3054816(c_9475358, c_94753583), c_94753582, c_94753583, new Proj2<>()
-        );
-    }
-
-    static <F, G, F2> C_5119210<C_6158535<F, G>, C_6158535<F2, G>, F, F2> m_0611679(C_9475358<F> c_9475358, C_9475358<G> c_94753582, C_9475358<F2> c_94753583) {
-        return new C_5119210<>(
-            Cocartesian.Mu.f_4765986, m_4619582(c_9475358, c_94753582), m_4619582(c_94753583, c_94753582), c_9475358, c_94753583, new Inj1<>()
-        );
-    }
-
-    static <F, G, G2> C_5119210<C_6158535<F, G>, C_6158535<F, G2>, G, G2> m_3703181(C_9475358<F> c_9475358, C_9475358<G> c_94753582, C_9475358<G2> c_94753583) {
-        return new C_5119210<>(
-            Cocartesian.Mu.f_4765986, m_4619582(c_9475358, c_94753582), m_4619582(c_9475358, c_94753583), c_94753582, c_94753583, new Inj2<>()
-        );
-    }
-
-    static <A, B> C_5119210<List<C_3327223<String, A>>, List<C_3327223<String, B>>, A, B> m_4655913(C_9475358<A> c_9475358, C_9475358<B> c_94753582) {
-        return new C_5119210<>(
-            TraversalP.Mu.f_4082553,
-            m_3404371(c_9475358),
-            m_3404371(c_94753582),
-            c_9475358,
-            c_94753582,
-            new ListTraversal<C_3327223<F, G>, C_3327223<F, G2>>().m_8115087(Optics.m_8615093())
-        );
-    }
-
-    static <A, B> C_5119210<List<A>, List<B>, A, B> m_7217460(C_9475358<A> c_9475358, C_9475358<B> c_94753582) {
-        return new C_5119210<>(TraversalP.Mu.f_4082553, m_5294473(c_9475358), m_5294473(c_94753582), c_9475358, c_94753582, new ListTraversal<>());
-    }
-
-    static <K, A, B> C_5119210<C_3327223<K, ?>, C_3327223<K, ?>, A, B> m_5635966(
-        C_9100291.C_1267420<K> c_1267420, K object, C_9475358<A> c_9475358, C_9475358<B> c_94753582
-    ) {
-        if (!Objects.equals(c_1267420.m_9153264().get(object), c_9475358)) {
-            throw new IllegalArgumentException("Focused type doesn't match.");
-        }
-
-        Map<K, C_9475358<?>> map = Maps.newHashMap(c_1267420.m_9153264());
-        map.put(object, c_94753582);
-        C_9475358<C_3327223<K, ?>> c_94753583 = m_7184550(c_1267420.m_0999947(), c_1267420.m_8659026(), map);
-        return new C_5119210<>(Cocartesian.Mu.f_4765986, c_1267420, c_94753583, c_9475358, c_94753582, new InjTagged<>(object));
-    }
+    C_3580359.C_4939535 f_4822976 = () -> "untagged_spawner";
 
     static C_9475358<Integer> m_2631574() {
         return C_3580359.C_4377776.f_8200087;
@@ -171,8 +102,30 @@ public interface C_3580359 {
         return new C_2475794(c_4932706, c_49327062);
     }
 
+    static C_4932706 m_8968930(C_4932706 c_4932706, C_4932706... c_4932706s) {
+        if (c_4932706s.length == 0) {
+            return c_4932706;
+        }
+
+        C_4932706 c_49327062 = c_4932706s[c_4932706s.length - 1];
+
+        for (int i = c_4932706s.length - 2; i >= 0; i--) {
+            c_49327062 = m_1344501(c_4932706s[i], c_49327062);
+        }
+
+        return m_1344501(c_4932706, c_49327062);
+    }
+
+    static C_4932706 m_8339099(C_4932706 c_4932706, C_4932706... c_4932706s) {
+        return m_8968930(c_4932706, ArrayUtils.add(c_4932706s, m_7046980()));
+    }
+
     static <F, G> C_9475358<C_3327223<F, G>> m_3054816(C_9475358<F> c_9475358, C_9475358<G> c_94753582) {
         return new C_2475794.C_1298858<>(c_9475358, c_94753582);
+    }
+
+    static <F, G, H> C_9475358<C_3327223<F, C_3327223<G, H>>> m_0845773(C_9475358<F> c_9475358, C_9475358<G> c_94753582, C_9475358<H> c_94753583) {
+        return m_3054816(c_9475358, m_3054816(c_94753582, c_94753583));
     }
 
     static C_4932706 m_6597691(int i) {
@@ -222,30 +175,39 @@ public interface C_3580359 {
         return new C_1052491<>(c_9475358, c_94753582);
     }
 
-    static C_4932706 m_3806015(String string, C_4932706 c_4932706) {
-        return m_7891663(string, c_4932706, m_7046980());
+    static <A> C_9475358<C_6158535<A, NbtEnd>> m_6667790(C_9475358<A> c_9475358) {
+        return m_4619582(c_9475358, m_3762144());
     }
 
-    static C_4932706 m_7891663(String string, C_4932706 c_4932706, C_4932706 c_49327062) {
-        return m_1344501(m_4864217(string, c_4932706), c_49327062);
+    static C_4932706 m_3211371(C_4932706 c_4932706) {
+        return m_8327565(c_4932706, m_4655606());
+    }
+
+    static C_4932706 m_3806015(String string, C_4932706 c_4932706) {
+        return m_8339099(m_4864217(string, c_4932706));
     }
 
     static C_4932706 m_6105835(String string, C_4932706 c_4932706) {
-        return m_6069340(string, c_4932706, m_7046980());
+        return m_8339099(m_3211371(m_4864217(string, c_4932706)));
     }
 
     static C_4932706 m_5084778(String string, C_4932706 c_4932706, String string2, C_4932706 c_49327062) {
-        return m_7709974(string, c_4932706, string2, c_49327062, m_7046980());
+        return m_8339099(m_3211371(m_4864217(string, c_4932706)), m_3211371(m_4864217(string2, c_49327062)));
     }
 
     static C_4932706 m_3030383(String string, C_4932706 c_4932706, String string2, C_4932706 c_49327062, String string3, C_4932706 c_49327063) {
-        return m_9948429(string, c_4932706, string2, c_49327062, string3, c_49327063, m_7046980());
+        return m_8339099(m_3211371(m_4864217(string, c_4932706)), m_3211371(m_4864217(string2, c_49327062)), m_3211371(m_4864217(string3, c_49327063)));
     }
 
     static C_4932706 m_1135012(
         String string, C_4932706 c_4932706, String string2, C_4932706 c_49327062, String string3, C_4932706 c_49327063, String string4, C_4932706 c_49327064
     ) {
-        return m_3971784(string, c_4932706, string2, c_49327062, string3, c_49327063, string4, c_49327064, m_7046980());
+        return m_8339099(
+            m_3211371(m_4864217(string, c_4932706)),
+            m_3211371(m_4864217(string2, c_49327062)),
+            m_3211371(m_4864217(string3, c_49327063)),
+            m_3211371(m_4864217(string4, c_49327064))
+        );
     }
 
     static C_4932706 m_7005062(
@@ -260,78 +222,40 @@ public interface C_3580359 {
         String string5,
         C_4932706 c_49327065
     ) {
-        return m_7105767(string, c_4932706, string2, c_49327062, string3, c_49327063, string4, c_49327064, string5, c_49327065, m_7046980());
+        return m_8339099(
+            m_3211371(m_4864217(string, c_4932706)),
+            m_3211371(m_4864217(string2, c_49327062)),
+            m_3211371(m_4864217(string3, c_49327063)),
+            m_3211371(m_4864217(string4, c_49327064)),
+            m_3211371(m_4864217(string5, c_49327065))
+        );
     }
 
     static C_4932706 m_6069340(String string, C_4932706 c_4932706, C_4932706 c_49327062) {
-        return m_1344501(m_8327565(m_4864217(string, c_4932706), m_4655606()), c_49327062);
+        return m_1344501(m_3211371(m_4864217(string, c_4932706)), c_49327062);
     }
 
     static C_4932706 m_7709974(String string, C_4932706 c_4932706, String string2, C_4932706 c_49327062, C_4932706 c_49327063) {
-        return m_1344501(m_8327565(m_4864217(string, c_4932706), m_4655606()), m_1344501(m_8327565(m_4864217(string2, c_49327062), m_4655606()), c_49327063));
+        return m_8968930(m_3211371(m_4864217(string, c_4932706)), m_3211371(m_4864217(string2, c_49327062)), c_49327063);
     }
 
     static C_4932706 m_9948429(
         String string, C_4932706 c_4932706, String string2, C_4932706 c_49327062, String string3, C_4932706 c_49327063, C_4932706 c_49327064
     ) {
-        return m_1344501(
-            m_8327565(m_4864217(string, c_4932706), m_4655606()),
-            m_1344501(m_8327565(m_4864217(string2, c_49327062), m_4655606()), m_1344501(m_8327565(m_4864217(string3, c_49327063), m_4655606()), c_49327064))
+        return m_8968930(
+            m_3211371(m_4864217(string, c_4932706)), m_3211371(m_4864217(string2, c_49327062)), m_3211371(m_4864217(string3, c_49327063)), c_49327064
         );
     }
 
-    static C_4932706 m_3971784(
-        String string,
-        C_4932706 c_4932706,
-        String string2,
-        C_4932706 c_49327062,
-        String string3,
-        C_4932706 c_49327063,
-        String string4,
-        C_4932706 c_49327064,
-        C_4932706 c_49327065
-    ) {
-        return m_1344501(
-            m_8327565(m_4864217(string, c_4932706), m_4655606()),
-            m_1344501(
-                m_8327565(m_4864217(string2, c_49327062), m_4655606()),
-                m_1344501(m_8327565(m_4864217(string3, c_49327063), m_4655606()), m_1344501(m_8327565(m_4864217(string4, c_49327064), m_4655606()), c_49327065))
-            )
-        );
-    }
-
-    static C_4932706 m_7105767(
-        String string,
-        C_4932706 c_4932706,
-        String string2,
-        C_4932706 c_49327062,
-        String string3,
-        C_4932706 c_49327063,
-        String string4,
-        C_4932706 c_49327064,
-        String string5,
-        C_4932706 c_49327065,
-        C_4932706 c_49327066
-    ) {
-        return m_1344501(
-            m_8327565(m_4864217(string, c_4932706), m_4655606()),
-            m_1344501(
-                m_8327565(m_4864217(string2, c_49327062), m_4655606()),
-                m_1344501(
-                    m_8327565(m_4864217(string3, c_49327063), m_4655606()),
-                    m_1344501(
-                        m_8327565(m_4864217(string4, c_49327064), m_4655606()), m_1344501(m_8327565(m_4864217(string5, c_49327065), m_4655606()), c_49327066)
-                    )
-                )
-            )
-        );
+    static C_4742812<NbtCompound> m_4619061() {
+        return C_3580359.C_4377776.f_1691669;
     }
 
     static <FT> C_4742812<FT> m_5371591(C_9475358<FT> c_9475358) {
-        return m_8534045(null, c_9475358);
+        return new C_0752236<>(null, c_9475358);
     }
 
-    static <FT> C_4742812<FT> m_8534045(@Nullable String string, C_9475358<FT> c_9475358) {
+    static <FT> C_4742812<FT> m_8534045(String string, C_9475358<FT> c_9475358) {
         return new C_0752236<>(string, c_9475358);
     }
 
@@ -351,6 +275,7 @@ public interface C_3580359 {
         private static final C_9475358<String> f_8449086 = new C_2112949();
         private static final C_9475358<NbtEnd> f_8783297 = new C_8153027();
         private static final C_9475358<NbtCompound> f_7973195 = new C_6000805();
+        private static final C_4742812<NbtCompound> f_1691669 = C_3580359.m_3300846().m_5629522();
         private static final Map<Triple<String, C_9475358<?>, Map<?, C_9475358<?>>>, C_9475358<? extends C_3327223<?, ?>>> f_2029668 = Maps.newHashMap();
     }
 

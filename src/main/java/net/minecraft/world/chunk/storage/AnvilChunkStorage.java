@@ -176,7 +176,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1485);
+            nbtCompound.putInt("DataVersion", 1489);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {
@@ -376,7 +376,10 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                 blockEntity.writeNbt(nbtCompound3);
                 nbtList3.add(nbtCompound3);
             } else {
-                nbtList3.add(worldChunk.getPendingBlockEntity(blockPos));
+                NbtCompound nbtCompound4 = worldChunk.getPendingBlockEntity(blockPos);
+                if (nbtCompound4 != null) {
+                    nbtList3.add(nbtCompound4);
+                }
             }
         }
 
@@ -398,13 +401,15 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             nbtCompound.put("LiquidsToBeTicked", ((ProtoTickList)worldChunk.getFluidTicks()).toNbt());
         }
 
-        NbtCompound nbtCompound4 = new NbtCompound();
+        NbtCompound nbtCompound5 = new NbtCompound();
 
         for (HeightMap.Type type : worldChunk.getHeightMapTypes()) {
-            nbtCompound4.put(type.getId(), new NbtLongArray(worldChunk.getHeightMap(type).getRawData()));
+            if (type.getUsage() == HeightMap.Usage.LIVE_WORLD) {
+                nbtCompound5.put(type.getId(), new NbtLongArray(worldChunk.getHeightMap(type).getRawData()));
+            }
         }
 
-        nbtCompound.put("Heightmaps", nbtCompound4);
+        nbtCompound.put("Heightmaps", nbtCompound5);
         nbtCompound.put(
             "Structures", this.writeStructuresToNbt(worldChunk.chunkX, worldChunk.chunkZ, worldChunk.getStructureStarts(), worldChunk.getStructureReferences())
         );
@@ -439,7 +444,10 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         NbtCompound nbtCompound2 = nbtCompound.getCompound("Heightmaps");
 
         for (String string : nbtCompound2.getKeys()) {
-            worldChunk.setHeightMap(HeightMap.Type.byId(string), nbtCompound2.getLongArray(string));
+            HeightMap.Type type = HeightMap.Type.byId(string);
+            if (type.getUsage() == HeightMap.Usage.LIVE_WORLD) {
+                worldChunk.setHeightMap(type, nbtCompound2.getLongArray(string));
+            }
         }
 
         NbtCompound nbtCompound3 = nbtCompound.getCompound("Structures");

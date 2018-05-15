@@ -12,12 +12,14 @@ import java.util.Collections;
 import net.minecraft.command.argument.ColorArgument;
 import net.minecraft.command.argument.ScoreHolderArgument;
 import net.minecraft.command.argument.TeamArgument;
+import net.minecraft.command.argument.TextArgument;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
 
@@ -317,6 +319,32 @@ public class TeamCommand {
                                                 )
                                         )
                                 )
+                                .then(
+                                    CommandManager.literal("prefix")
+                                        .then(
+                                            CommandManager.argument("prefix", TextArgument.text())
+                                                .executes(
+                                                    commandContext -> setPrefix(
+                                                        commandContext.getSource(),
+                                                        TeamArgument.getTeam(commandContext, "team"),
+                                                        TextArgument.getText(commandContext, "prefix")
+                                                    )
+                                                )
+                                        )
+                                )
+                                .then(
+                                    CommandManager.literal("suffix")
+                                        .then(
+                                            CommandManager.argument("suffix", TextArgument.text())
+                                                .executes(
+                                                    commandContext -> setSuffix(
+                                                        commandContext.getSource(),
+                                                        TeamArgument.getTeam(commandContext, "team"),
+                                                        TextArgument.getText(commandContext, "suffix")
+                                                    )
+                                                )
+                                        )
+                                )
                         )
                 )
         );
@@ -400,7 +428,7 @@ public class TeamCommand {
                 throw SHOW_FRIENDLY_INVISIBLES_ALREADY_DISABLED.create();
             }
         } else {
-            team.setShowFriendlyInvisibles(bl);
+            team.setAllowFriendlyFire(bl);
             commandSourceStack.sendSuccess(
                 new TranslatableText("commands.team.option.seeFriendlyInvisibles." + (bl ? "enabled" : "disabled"), team.getDecoratedDisplayName()), true
             );
@@ -416,7 +444,7 @@ public class TeamCommand {
                 throw FRIENDLY_FIRE_ALREADY_DISABLED_EXCEPTION.create();
             }
         } else {
-            team.setAllowFriendlyFire(bl);
+            team.setShowFriendlyInvisibles(bl);
             commandSourceStack.sendSuccess(
                 new TranslatableText("commands.team.option.friendlyfire." + (bl ? "enabled" : "disabled"), team.getDecoratedDisplayName()), true
             );
@@ -501,6 +529,18 @@ public class TeamCommand {
         }
 
         return collection.size();
+    }
+
+    private static int setPrefix(CommandSourceStack commandSourceStack, Team team, Text text) {
+        team.setPrefix(text);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.team.option.prefix.success", text), false);
+        return 1;
+    }
+
+    private static int setSuffix(CommandSourceStack commandSourceStack, Team team, Text text) {
+        team.setSuffix(text);
+        commandSourceStack.sendSuccess(new TranslatableText("commands.team.option.suffix.success", text), false);
+        return 1;
     }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.client.render;
 import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -601,7 +602,10 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
             }
 
             boolean bl = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
-            if (this.minecraft.options.perspective == 0 && !bl && !this.minecraft.options.hideGui && !this.minecraft.interactionManager.hidesGui()) {
+            if (this.minecraft.options.perspective == 0
+                && !bl
+                && !this.minecraft.options.hideGui
+                && this.minecraft.interactionManager.getGameMode() != GameMode.SPECTATOR) {
                 this.enableLightMap();
                 this.itemInHandRenderer.renderInFirstPerson(f);
                 this.disableLightMap();
@@ -710,6 +714,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                         new CrashReportDetail<String>() {
                             public String call() throws Exception {
                                 return String.format(
+                                    Locale.ROOT,
                                     "Scaled: (%d, %d). Absolute: (%f, %f)",
                                     i,
                                     j,
@@ -724,6 +729,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                         new CrashReportDetail<String>() {
                             public String call() throws Exception {
                                 return String.format(
+                                    Locale.ROOT,
                                     "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %f",
                                     GameRenderer.this.minecraft.window.getGuiScaledWidth(),
                                     GameRenderer.this.minecraft.window.getGuiScaledHeight(),

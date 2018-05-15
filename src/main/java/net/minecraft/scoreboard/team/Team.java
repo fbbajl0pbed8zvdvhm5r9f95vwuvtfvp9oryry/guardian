@@ -18,6 +18,8 @@ public class Team extends AbstractTeam {
     private final String name;
     private final Set<String> members = Sets.newHashSet();
     private String displayName;
+    private Text prefix = new LiteralText("");
+    private Text suffix = new LiteralText("");
     private boolean allowFriendlyFire = true;
     private boolean showFriendlyInvisibles = true;
     private AbstractTeam.Visibility nameTagVisibility = AbstractTeam.Visibility.ALWAYS;
@@ -60,6 +62,24 @@ public class Team extends AbstractTeam {
         this.scoreboard.onTeamUpdated(this);
     }
 
+    public void setPrefix(@Nullable Text text) {
+        this.prefix = text == null ? new LiteralText("") : text.copy();
+        this.scoreboard.onTeamUpdated(this);
+    }
+
+    public Text getPrefix() {
+        return this.prefix;
+    }
+
+    public void setSuffix(@Nullable Text text) {
+        this.suffix = text == null ? new LiteralText("") : text.copy();
+        this.scoreboard.onTeamUpdated(this);
+    }
+
+    public Text getSuffix() {
+        return this.suffix;
+    }
+
     @Override
     public Collection<String> getMembers() {
         return this.members;
@@ -68,11 +88,16 @@ public class Team extends AbstractTeam {
     @Override
     public Text getMemberDisplayName(Text text) {
         Text text2 = text.copy();
+        Text text3 = new LiteralText("");
         if (this.color != Formatting.RESET) {
             text2.getStyle().setColor(this.color);
+            text3.getStyle().setColor(this.color);
         }
 
-        return text2;
+        text3.append(this.prefix);
+        text3.append(text2);
+        text3.append(this.suffix);
+        return text3;
     }
 
     public static Text getMemberDisplayName(@Nullable AbstractTeam abstractTeam, Text text) {
@@ -84,7 +109,7 @@ public class Team extends AbstractTeam {
         return this.allowFriendlyFire;
     }
 
-    public void setAllowFriendlyFire(boolean bl) {
+    public void setShowFriendlyInvisibles(boolean bl) {
         this.allowFriendlyFire = bl;
         this.scoreboard.onTeamUpdated(this);
     }
@@ -94,7 +119,7 @@ public class Team extends AbstractTeam {
         return this.showFriendlyInvisibles;
     }
 
-    public void setShowFriendlyInvisibles(boolean bl) {
+    public void setAllowFriendlyFire(boolean bl) {
         this.showFriendlyInvisibles = bl;
         this.scoreboard.onTeamUpdated(this);
     }
@@ -144,8 +169,8 @@ public class Team extends AbstractTeam {
 
     @Environment(EnvType.CLIENT)
     public void unpackFriendlyFlags(int i) {
-        this.setAllowFriendlyFire((i & 1) > 0);
-        this.setShowFriendlyInvisibles((i & 2) > 0);
+        this.setShowFriendlyInvisibles((i & 1) > 0);
+        this.setAllowFriendlyFire((i & 2) > 0);
     }
 
     public void setColor(Formatting formatting) {

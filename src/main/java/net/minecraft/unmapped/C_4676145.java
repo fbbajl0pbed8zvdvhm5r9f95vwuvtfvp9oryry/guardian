@@ -8,20 +8,17 @@ import java.util.Optional;
 public class C_4676145 extends C_2182729 {
     private static final Map<String, String> f_6393703 = Maps.newHashMap();
 
-    public C_4676145(int i, boolean bl) {
-        super(i, bl);
+    public C_4676145(C_2367458 c_2367458, boolean bl) {
+        super(c_2367458, bl);
     }
 
     @Override
     public C_6383824 m_2569017() {
-        C_2367458 c_2367458 = this.m_6724949();
-        C_9475358<?> c_9475358 = c_2367458.m_2073957(C_3580359.f_3739301);
-        C_9475358<?> c_94753582 = c_9475358.m_7960740("tag");
-        C_4742812<C_3327223<String, String>> c_4742812 = C_3580359.m_8534045("id", C_3580359.m_5125751("item_name", C_3580359.m_0433448()));
+        C_9475358<?> c_9475358 = this.m_6724949().m_2073957(C_3580359.f_3739301);
+        C_4742812<C_3327223<String, String>> c_4742812 = C_3580359.m_8534045("id", C_3580359.m_5125751(C_3580359.f_6399317.typeName(), C_3580359.m_0433448()));
         C_4742812<String> c_47428122 = C_3580359.m_8534045("id", C_3580359.m_0433448());
-        C_4742812<?> c_47428123 = C_3580359.m_8534045("tag", c_94753582);
-        C_9475358<?> c_94753583 = c_94753582.m_7960740("EntityTag");
-        C_4742812<?> c_47428124 = C_3580359.m_8534045("EntityTag", c_94753583);
+        C_4742812<?> c_47428123 = c_9475358.m_7558365("tag");
+        C_4742812<?> c_47428124 = c_47428123.m_3528141().m_7558365("EntityTag");
         return this.m_2540837("ItemInstanceSpawnEggFix", c_9475358, c_2062529 -> {
             Optional<C_3327223<String, String>> optional = c_2062529.m_3064709(c_4742812);
             if (optional.isPresent() && Objects.equals(optional.get().m_2074969(), "minecraft:spawn_egg")) {

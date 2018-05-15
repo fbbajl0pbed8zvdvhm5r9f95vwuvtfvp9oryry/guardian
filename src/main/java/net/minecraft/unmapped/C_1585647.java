@@ -15,13 +15,8 @@ public class C_1585647 extends C_2367458 {
     private static final Map<String, String> f_2556913 = Maps.newHashMap();
     protected static final Function<NbtElement, NbtElement> f_3205031 = nbtElement -> m_3020681(nbtElement, f_2556913, "ArmorStand");
 
-    public C_1585647() {
-        super("V99");
-    }
-
-    @Override
-    protected void m_9493160() {
-        m_7572182(this, m_1641691(this), m_6609900(this));
+    public C_1585647(int i, C_2367458 c_2367458) {
+        super(i, c_2367458);
     }
 
     protected static C_4932706 m_6802434(C_2367458 c_2367458) {
@@ -44,7 +39,8 @@ public class C_1585647 extends C_2367458 {
         c_2367458.m_4735297(map, string, () -> C_3580359.m_6105835("Items", C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458))));
     }
 
-    protected static Map<String, Supplier<C_4932706>> m_1641691(C_2367458 c_2367458) {
+    @Override
+    protected Map<String, Supplier<C_4932706>> m_0961383(C_2367458 c_2367458) {
         Map<String, Supplier<C_4932706>> map = Maps.newHashMap();
         c_2367458.m_1827204(map, "Item", string -> C_3580359.m_6105835("Item", C_3580359.f_3739301.m_5264018(c_2367458)));
         c_2367458.m_6828827(map, "XPOrb");
@@ -75,7 +71,13 @@ public class C_1585647 extends C_2367458 {
         );
         c_2367458.m_1827204(map, "FireworksRocketEntity", string -> C_3580359.m_6105835("FireworksItem", C_3580359.f_3739301.m_5264018(c_2367458)));
         c_2367458.m_6828827(map, "Boat");
-        c_2367458.m_4735297(map, "Minecart", () -> C_3580359.m_6105835("Items", C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458))));
+        c_2367458.m_4735297(
+            map,
+            "Minecart",
+            () -> C_3580359.m_5084778(
+                "DisplayTile", C_3580359.f_8006064.m_5264018(c_2367458), "Items", C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458))
+            )
+        );
         m_5884191(c_2367458, map, "MinecartRideable");
         c_2367458.m_1827204(
             map,
@@ -173,7 +175,8 @@ public class C_1585647 extends C_2367458 {
         return map;
     }
 
-    protected static Map<String, Supplier<C_4932706>> m_6609900(C_2367458 c_2367458) {
+    @Override
+    protected Map<String, Supplier<C_4932706>> m_2292066(C_2367458 c_2367458) {
         Map<String, Supplier<C_4932706>> map = Maps.newHashMap();
         m_2476745(c_2367458, map, "Furnace");
         m_2476745(c_2367458, map, "Chest");
@@ -205,11 +208,12 @@ public class C_1585647 extends C_2367458 {
         return map;
     }
 
-    public static void m_7572182(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
-        c_2367458.m_7997887(false, "level", () -> C_3580359.m_6105835("Player", C_3580359.f_4002796.m_5264018(c_2367458)));
+    @Override
+    public void m_7004238(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
+        c_2367458.m_7997887(false, C_3580359.f_5912040, () -> C_3580359.m_6105835("Player", C_3580359.f_4002796.m_5264018(c_2367458)));
         c_2367458.m_7997887(
             false,
-            "player",
+            C_3580359.f_4002796,
             () -> C_3580359.m_5084778(
                 "Inventory",
                 C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)),
@@ -219,7 +223,7 @@ public class C_1585647 extends C_2367458 {
         );
         c_2367458.m_7997887(
             false,
-            "chunk",
+            C_3580359.f_6861002,
             () -> C_3580359.m_3806015(
                 "Level",
                 C_3580359.m_3030383(
@@ -232,14 +236,14 @@ public class C_1585647 extends C_2367458 {
                 )
             )
         );
-        c_2367458.m_7997887(true, "block_entity", () -> C_3580359.m_3071852("id", C_3580359.m_5109893(), map2));
+        c_2367458.m_7997887(true, C_3580359.f_2715054, () -> C_3580359.m_3071852("id", C_3580359.m_5109893(), map2));
         c_2367458.m_7997887(
-            true, "entity", () -> C_3580359.m_6069340("Riding", C_3580359.f_5351318.m_5264018(c_2367458), C_3580359.f_1648932.m_5264018(c_2367458))
+            true, C_3580359.f_5351318, () -> C_3580359.m_6069340("Riding", C_3580359.f_5351318.m_5264018(c_2367458), C_3580359.f_1648932.m_5264018(c_2367458))
         );
-        c_2367458.m_7997887(true, "entity_choice", () -> C_3580359.m_3071852("id", C_3580359.m_5109893(), map));
+        c_2367458.m_7997887(true, C_3580359.f_1648932, () -> C_3580359.m_3071852("id", C_3580359.m_5109893(), map));
         c_2367458.m_7997887(
             true,
-            "item_stack",
+            C_3580359.f_3739301,
             () -> C_3580359.m_3073695(
                 C_3580359.m_5084778(
                     "id",
@@ -260,14 +264,14 @@ public class C_1585647 extends C_2367458 {
                 Function.identity()
             )
         );
-        c_2367458.m_7997887(false, "options", C_3580359::m_7046980);
+        c_2367458.m_7997887(false, C_3580359.f_8066837, C_3580359::m_7046980);
         c_2367458.m_7997887(
-            false, "block_name", () -> C_3580359.m_8327565(C_3580359.m_7181426(C_3580359.m_2631574()), C_3580359.m_7181426(C_3580359.m_0433448()))
+            false, C_3580359.f_8006064, () -> C_3580359.m_8327565(C_3580359.m_7181426(C_3580359.m_2631574()), C_3580359.m_7181426(C_3580359.m_0433448()))
         );
-        c_2367458.m_7997887(false, "item_name", () -> C_3580359.m_7181426(C_3580359.m_0433448()));
-        c_2367458.m_7997887(false, "stats", C_3580359::m_7046980);
-        c_2367458.m_7997887(false, "saved_data", C_3580359::m_7046980);
-        c_2367458.m_7997887(true, "untagged_spawner", C_3580359::m_7046980);
+        c_2367458.m_7997887(false, C_3580359.f_6399317, () -> C_3580359.m_7181426(C_3580359.m_0433448()));
+        c_2367458.m_7997887(false, C_3580359.f_1489295, C_3580359::m_7046980);
+        c_2367458.m_7997887(false, C_3580359.f_7140573, C_3580359::m_7046980);
+        c_2367458.m_7997887(true, C_3580359.f_4822976, C_3580359::m_7046980);
     }
 
     protected static NbtElement m_3020681(NbtElement nbtElement, Map<String, String> map, String string) {

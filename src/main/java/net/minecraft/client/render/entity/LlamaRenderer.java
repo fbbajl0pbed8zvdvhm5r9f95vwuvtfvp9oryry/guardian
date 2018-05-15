@@ -10,10 +10,10 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class LlamaRenderer extends MobRenderer<LlamaEntity> {
     private static final Identifier[] LLAMA_LOCATIONS = new Identifier[]{
-        new Identifier("textures/entity/llama/llama_creamy.png"),
-        new Identifier("textures/entity/llama/llama_white.png"),
-        new Identifier("textures/entity/llama/llama_brown.png"),
-        new Identifier("textures/entity/llama/llama_gray.png")
+        new Identifier("textures/entity/llama/creamy.png"),
+        new Identifier("textures/entity/llama/white.png"),
+        new Identifier("textures/entity/llama/brown.png"),
+        new Identifier("textures/entity/llama/gray.png")
     };
 
     public LlamaRenderer(EntityRenderDispatcher entityRenderDispatcher) {

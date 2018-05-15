@@ -16,22 +16,22 @@ import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
 
 public class FossilFeature extends Feature<FeatureConfiguration> {
-    private static final Identifier SPINE_1 = new Identifier("fossils/fossil_spine_01");
-    private static final Identifier SPINE_2 = new Identifier("fossils/fossil_spine_02");
-    private static final Identifier SPINE_3 = new Identifier("fossils/fossil_spine_03");
-    private static final Identifier SPINE_4 = new Identifier("fossils/fossil_spine_04");
-    private static final Identifier COAL_SPINE_1 = new Identifier("fossils/fossil_spine_01_coal");
-    private static final Identifier COAL_SPINE_2 = new Identifier("fossils/fossil_spine_02_coal");
-    private static final Identifier COAL_SPINE_3 = new Identifier("fossils/fossil_spine_03_coal");
-    private static final Identifier COAL_SPINE_4 = new Identifier("fossils/fossil_spine_04_coal");
-    private static final Identifier SKULL_1 = new Identifier("fossils/fossil_skull_01");
-    private static final Identifier SKULL_2 = new Identifier("fossils/fossil_skull_02");
-    private static final Identifier SKULL_3 = new Identifier("fossils/fossil_skull_03");
-    private static final Identifier SKULL_4 = new Identifier("fossils/fossil_skull_04");
-    private static final Identifier COAL_SKULL_1 = new Identifier("fossils/fossil_skull_01_coal");
-    private static final Identifier COAL_SKULL_2 = new Identifier("fossils/fossil_skull_02_coal");
-    private static final Identifier COAL_SKULL_3 = new Identifier("fossils/fossil_skull_03_coal");
-    private static final Identifier COAL_SKULL_4 = new Identifier("fossils/fossil_skull_04_coal");
+    private static final Identifier SPINE_1 = new Identifier("fossil/spine_1");
+    private static final Identifier SPINE_2 = new Identifier("fossil/spine_2");
+    private static final Identifier SPINE_3 = new Identifier("fossil/spine_3");
+    private static final Identifier SPINE_4 = new Identifier("fossil/spine_4");
+    private static final Identifier COAL_SPINE_1 = new Identifier("fossil/spine_1_coal");
+    private static final Identifier COAL_SPINE_2 = new Identifier("fossil/spine_2_coal");
+    private static final Identifier COAL_SPINE_3 = new Identifier("fossil/spine_3_coal");
+    private static final Identifier COAL_SPINE_4 = new Identifier("fossil/spine_4_coal");
+    private static final Identifier SKULL_1 = new Identifier("fossil/skull_1");
+    private static final Identifier SKULL_2 = new Identifier("fossil/skull_2");
+    private static final Identifier SKULL_3 = new Identifier("fossil/skull_3");
+    private static final Identifier SKULL_4 = new Identifier("fossil/skull_4");
+    private static final Identifier COAL_SKULL_1 = new Identifier("fossil/skull_1_coal");
+    private static final Identifier COAL_SKULL_2 = new Identifier("fossil/skull_2_coal");
+    private static final Identifier COAL_SKULL_3 = new Identifier("fossil/skull_3_coal");
+    private static final Identifier COAL_SKULL_4 = new Identifier("fossil/skull_4_coal");
     private static final Identifier[] FOSSILS = new Identifier[]{SPINE_1, SPINE_2, SPINE_3, SPINE_4, SKULL_1, SKULL_2, SKULL_3, SKULL_4};
     private static final Identifier[] COAL_FOSSILS = new Identifier[]{
         COAL_SPINE_1, COAL_SPINE_2, COAL_SPINE_3, COAL_SPINE_4, COAL_SKULL_1, COAL_SKULL_2, COAL_SKULL_3, COAL_SKULL_4
