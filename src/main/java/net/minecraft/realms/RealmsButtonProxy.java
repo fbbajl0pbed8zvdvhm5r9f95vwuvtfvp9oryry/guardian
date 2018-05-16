@@ -14,9 +14,34 @@ public class RealmsButtonProxy extends ButtonWidget {
         this.delegate = realmsButton;
     }
 
+    public RealmsButtonProxy(RealmsButton realmsButton, int i, int j, int k, String string, int l, int m) {
+        super(i, j, k, l, m, string);
+        this.delegate = realmsButton;
+    }
+
+    public int m_49682450() {
+        return this.id;
+    }
+
+    public boolean m_35809149() {
+        return this.active;
+    }
+
+    public void m_74182679(boolean bl) {
+        this.active = bl;
+    }
+
+    public void m_41620500(String string) {
+        super.message = string;
+    }
+
     @Override
     public int getWidth() {
         return super.getWidth();
+    }
+
+    public int m_71845070() {
+        return this.y;
     }
 
     @Override
@@ -45,6 +70,10 @@ public class RealmsButtonProxy extends ButtonWidget {
 
     public int getSuperYImage(boolean bl) {
         return super.getYImage(bl);
+    }
+
+    public int m_32786324() {
+        return this.height;
     }
 }
 

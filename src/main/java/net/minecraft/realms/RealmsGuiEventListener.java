@@ -2,6 +2,7 @@ package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiEventListener;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsGuiEventListener {
@@ -17,12 +18,22 @@ public abstract class RealmsGuiEventListener {
         return false;
     }
 
+    public boolean m_71516961(double d) {
+        return false;
+    }
+
     public boolean m_56852870(int i, int j, int k) {
+        return false;
+    }
+
+    public boolean m_25365160(int i, int j, int k) {
         return false;
     }
 
     public boolean m_19448828(char c, int i) {
         return false;
     }
+
+    public abstract GuiEventListener m_32960168();
 }
 

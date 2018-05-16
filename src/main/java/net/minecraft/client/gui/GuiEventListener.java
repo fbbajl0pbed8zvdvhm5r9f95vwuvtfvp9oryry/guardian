@@ -35,5 +35,9 @@ public interface GuiEventListener {
 
     default void changeFocus(boolean bl) {
     }
+
+    default boolean m_09071144() {
+        return false;
+    }
 }
 

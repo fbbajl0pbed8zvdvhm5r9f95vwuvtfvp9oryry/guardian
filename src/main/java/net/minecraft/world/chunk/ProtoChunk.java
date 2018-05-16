@@ -38,7 +38,7 @@ public class ProtoChunk implements ChunkAccess {
     private boolean dirty;
     private int runningWorldGenTasks;
     private Biome[] biomes;
-    private final Map<HeightMap.Type, HeightMap> heightMaps = Maps.newHashMap();
+    private final Map<HeightMap.Type, HeightMap> heightMaps = Maps.newEnumMap(HeightMap.Type.class);
     private volatile ChunkStatus status = ChunkStatus.EMPTY;
     private final Map<BlockPos, BlockEntity> blockEntities = Maps.newHashMap();
     private final Map<BlockPos, NbtCompound> pendingBlockEntities = Maps.newHashMap();
@@ -52,6 +52,7 @@ public class ProtoChunk implements ChunkAccess {
     private final ProtoTickList<Block> blockTicks;
     private final ProtoTickList<Fluid> fluidTicks;
     private final Map<GenerationStep.Carving, BitSet> carvingMasks = Maps.newHashMap();
+    private boolean updateHeightMaps = false;
 
     public ProtoChunk(int i, int j, UpgradeData upgradeData) {
         this(new ChunkPos(i, j), upgradeData);
@@ -139,9 +140,14 @@ public class ProtoChunk implements ChunkAccess {
 
             BlockState blockState2 = this.sections[j >> 4].getBlockState(i & 15, j & 15, k & 15);
             this.sections[j >> 4].setBlockState(i & 15, j & 15, k & 15, blockState);
-            this.heightMaps.computeIfAbsent(HeightMap.Type.MOTION_BLOCKING, type -> new HeightMap(this, type)).update(i & 15, j, k & 15, blockState);
-            this.heightMaps.computeIfAbsent(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, type -> new HeightMap(this, type)).update(i & 15, j, k & 15, blockState);
-            this.heightMaps.computeIfAbsent(HeightMap.Type.OCEAN_FLOOR, type -> new HeightMap(this, type)).update(i & 15, j, k & 15, blockState);
+            if (this.updateHeightMaps) {
+                this.heightMaps.computeIfAbsent(HeightMap.Type.MOTION_BLOCKING, type -> new HeightMap(this, type)).update(i & 15, j, k & 15, blockState);
+                this.heightMaps
+                    .computeIfAbsent(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, type -> new HeightMap(this, type))
+                    .update(i & 15, j, k & 15, blockState);
+                this.heightMaps.computeIfAbsent(HeightMap.Type.OCEAN_FLOOR, type -> new HeightMap(this, type)).update(i & 15, j, k & 15, blockState);
+            }
+
             return blockState2;
         } else {
             return Blocks.VOID_AIR.defaultState();
@@ -488,6 +494,11 @@ public class ProtoChunk implements ChunkAccess {
     @Override
     public boolean hasRunningWorldGenTasks() {
         return this.runningWorldGenTasks > 0;
+    }
+
+    @Override
+    public void setUpdateHeightMaps(boolean bl) {
+        this.updateHeightMaps = bl;
     }
 }
 

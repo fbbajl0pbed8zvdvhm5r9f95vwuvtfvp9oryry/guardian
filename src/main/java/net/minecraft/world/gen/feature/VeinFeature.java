@@ -36,7 +36,7 @@ public class VeinFeature extends Feature<VeinConfiguration> {
         for (int s = n; s <= n + q; s++) {
             for (int t = p; t <= p + q; t++) {
                 if (o <= worldAccess.getHeight(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, s, t)) {
-                    return this.placeVein(worldAccess, random, blockPos, veinConfiguration, d, e, g, h, l, m, n, o, p, q, r);
+                    return this.placeVein(worldAccess, random, veinConfiguration, d, e, g, h, l, m, n, o, p, q, r);
                 }
             }
         }
@@ -47,7 +47,6 @@ public class VeinFeature extends Feature<VeinConfiguration> {
     protected boolean placeVein(
         WorldAccess worldAccess,
         Random random,
-        BlockPos blockPos,
         VeinConfiguration veinConfiguration,
         double d,
         double e,
@@ -64,6 +63,7 @@ public class VeinFeature extends Feature<VeinConfiguration> {
         int o = 0;
         BitSet bitSet = new BitSet(m * n * m);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
+        double[] ds = new double[veinConfiguration.size * 4];
 
         for (int p = 0; p < veinConfiguration.size; p++) {
             float q = (float)p / veinConfiguration.size;
@@ -72,29 +72,62 @@ public class VeinFeature extends Feature<VeinConfiguration> {
             double t = f + (g - f) * q;
             double u = random.nextDouble() * veinConfiguration.size / 16.0;
             double v = ((MathHelper.sin((float) Math.PI * q) + 1.0F) * u + 1.0) / 2.0;
-            int w = Math.max(MathHelper.floor(r - v), j);
-            int x = Math.max(MathHelper.floor(s - v), k);
-            int y = Math.max(MathHelper.floor(t - v), l);
-            int z = Math.max(MathHelper.floor(r + v), w);
-            int ab = Math.max(MathHelper.floor(s + v), x);
-            int bb = Math.max(MathHelper.floor(t + v), y);
+            ds[p * 4 + 0] = r;
+            ds[p * 4 + 1] = s;
+            ds[p * 4 + 2] = t;
+            ds[p * 4 + 3] = v;
+        }
 
-            for (int cb = w; cb <= z; cb++) {
-                double db = (cb + 0.5 - r) / v;
-                if (db * db < 1.0) {
-                    for (int eb = x; eb <= ab; eb++) {
-                        double fb = (eb + 0.5 - s) / v;
-                        if (db * db + fb * fb < 1.0) {
-                            for (int gb = y; gb <= bb; gb++) {
-                                double hb = (gb + 0.5 - t) / v;
-                                if (db * db + fb * fb + hb * hb < 1.0) {
-                                    int ib = cb - j + (eb - k) * m + (gb - l) * m * n;
-                                    if (!bitSet.get(ib)) {
-                                        bitSet.set(ib);
-                                        mutable.set(cb, eb, gb);
-                                        if (veinConfiguration.replaceable.test(worldAccess.getBlockState(mutable))) {
-                                            worldAccess.setBlockState(mutable, veinConfiguration.state, 2);
-                                            o++;
+        for (int w = 0; w < veinConfiguration.size - 1; w++) {
+            if (!(ds[w * 4 + 3] <= 0.0)) {
+                for (int x = w + 1; x < veinConfiguration.size; x++) {
+                    if (!(ds[x * 4 + 3] <= 0.0)) {
+                        double y = ds[w * 4 + 0] - ds[x * 4 + 0];
+                        double z = ds[w * 4 + 1] - ds[x * 4 + 1];
+                        double ab = ds[w * 4 + 2] - ds[x * 4 + 2];
+                        double bb = ds[w * 4 + 3] - ds[x * 4 + 3];
+                        if (bb * bb > y * y + z * z + ab * ab) {
+                            if (bb > 0.0) {
+                                ds[x * 4 + 3] = -1.0;
+                            } else {
+                                ds[w * 4 + 3] = -1.0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        for (int cb = 0; cb < veinConfiguration.size; cb++) {
+            double db = ds[cb * 4 + 3];
+            if (!(db < 0.0)) {
+                double eb = ds[cb * 4 + 0];
+                double fb = ds[cb * 4 + 1];
+                double gb = ds[cb * 4 + 2];
+                int hb = Math.max(MathHelper.floor(eb - db), j);
+                int ib = Math.max(MathHelper.floor(fb - db), k);
+                int jb = Math.max(MathHelper.floor(gb - db), l);
+                int kb = Math.max(MathHelper.floor(eb + db), hb);
+                int lb = Math.max(MathHelper.floor(fb + db), ib);
+                int mb = Math.max(MathHelper.floor(gb + db), jb);
+
+                for (int nb = hb; nb <= kb; nb++) {
+                    double ob = (nb + 0.5 - eb) / db;
+                    if (ob * ob < 1.0) {
+                        for (int pb = ib; pb <= lb; pb++) {
+                            double qb = (pb + 0.5 - fb) / db;
+                            if (ob * ob + qb * qb < 1.0) {
+                                for (int rb = jb; rb <= mb; rb++) {
+                                    double sb = (rb + 0.5 - gb) / db;
+                                    if (ob * ob + qb * qb + sb * sb < 1.0) {
+                                        int tb = nb - j + (pb - k) * m + (rb - l) * m * n;
+                                        if (!bitSet.get(tb)) {
+                                            bitSet.set(tb);
+                                            mutable.set(nb, pb, rb);
+                                            if (veinConfiguration.replaceable.test(worldAccess.getBlockState(mutable))) {
+                                                worldAccess.setBlockState(mutable, veinConfiguration.state, 2);
+                                                o++;
+                                            }
                                         }
                                     }
                                 }

@@ -1074,12 +1074,7 @@ public class WorldChunk implements ChunkAccess {
                 if (this.getBlockEntity(blockPos2) == null) {
                     BlockEntity blockEntity;
                     if ("DUMMY".equals(nbtCompound.getString("id"))) {
-                        Block block = this.getBlockState(blockPos2).getBlock();
-                        if (!(block instanceof BlockEntityProvider)) {
-                            System.out.println();
-                        }
-
-                        blockEntity = ((BlockEntityProvider)block).createBlockEntity(this.world);
+                        blockEntity = ((BlockEntityProvider)this.getBlockState(blockPos2).getBlock()).createBlockEntity(this.world);
                     } else {
                         blockEntity = BlockEntity.fromNbt(nbtCompound);
                     }

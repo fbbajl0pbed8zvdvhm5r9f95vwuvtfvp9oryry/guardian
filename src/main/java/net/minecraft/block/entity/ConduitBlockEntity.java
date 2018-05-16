@@ -34,6 +34,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
     public int age;
     private float rotation;
     private boolean active;
+    private boolean open;
     private final List<BlockPos> effectBlocks = new ArrayList<>();
     private LivingEntity target;
     private UUID targetUuid;
@@ -144,6 +145,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
             }
         }
 
+        this.setOpen(this.effectBlocks.size() >= 42);
         return this.effectBlocks.size() >= 16;
     }
 
@@ -251,12 +253,21 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         return this.active;
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isOpen() {
+        return this.open;
+    }
+
     private void setActive(boolean bl) {
         if (bl != this.active) {
             this.playSound(bl ? SoundEvents.BLOCK_CONDUIT_ACTIVATE : SoundEvents.BLOCK_CONDUIT_DEACTIVATE);
         }
 
         this.active = bl;
+    }
+
+    private void setOpen(boolean bl) {
+        this.open = bl;
     }
 
     @Environment(EnvType.CLIENT)

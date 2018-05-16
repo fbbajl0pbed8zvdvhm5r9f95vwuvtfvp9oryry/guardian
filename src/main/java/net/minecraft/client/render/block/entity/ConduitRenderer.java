@@ -4,14 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
-import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
@@ -22,9 +18,12 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
     private static final Identifier CAGE_LOCATION = new Identifier("textures/entity/conduit/cage.png");
     private static final Identifier WIND_LOCATION = new Identifier("textures/entity/conduit/wind.png");
     private static final Identifier WIND_VERTICAL_LOCATION = new Identifier("textures/entity/conduit/wind_vertical.png");
+    private static final Identifier OPEN_EYE_LOCATION = new Identifier("textures/entity/conduit/open_eye.png");
+    private static final Identifier CLOSED_EYE_LOCATION = new Identifier("textures/entity/conduit/closed_eye.png");
     private final Model baseModel = new ConduitRenderer.BaseModel();
     private final Model cageModel = new ConduitRenderer.CageModel();
     private final ConduitRenderer.WindModel windModel = new ConduitRenderer.WindModel();
+    private final ConduitRenderer.EyeModel eyeModel = new ConduitRenderer.EyeModel();
 
     public void render(ConduitBlockEntity conduitBlockEntity, double d, double e, double f, float g, int i) {
         float h = conduitBlockEntity.age + g;
@@ -36,7 +35,7 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
             GlStateManager.rotatef(j, 0.0F, 1.0F, 0.0F);
             this.baseModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
             GlStateManager.popMatrix();
-        } else {
+        } else if (conduitBlockEntity.isOpen()) {
             float k = conduitBlockEntity.getRotation(g) * (180.0F / (float)Math.PI);
             float l = MathHelper.sin(h * 0.1F) / 2.0F + 0.5F;
             l = l * l + l;
@@ -97,19 +96,44 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
                     GlStateManager.popMatrix();
             }
 
-            ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
             Entity entity = Minecraft.getInstance().getCamera();
             Vec2f vec2f = Vec2f.ZERO;
             if (entity != null) {
                 vec2f = entity.getRotation();
             }
 
+            this.bindTexture(OPEN_EYE_LOCATION);
             GlStateManager.pushMatrix();
             GlStateManager.translatef((float)d + 0.5F, (float)e + 0.3F + l * 0.2F, (float)f + 0.5F);
             GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             GlStateManager.rotatef(-vec2f.y, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotatef(vec2f.x, 1.0F, 0.0F, 0.0F);
-            itemRenderer.renderItemInHand(new ItemStack(Items.HEART_OF_THE_SEA), ModelTransformations.Type.FIXED);
+            GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
+            this.eyeModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.083333336F);
+            GlStateManager.popMatrix();
+        } else {
+            float p = MathHelper.sin(h * 0.1F) / 2.0F + 0.5F;
+            p = p * p + p;
+            this.bindTexture(CAGE_LOCATION);
+            GlStateManager.disableCull();
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef((float)d + 0.5F, (float)e + 0.3F + p * 0.2F, (float)f + 0.5F);
+            this.cageModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
+            GlStateManager.popMatrix();
+            Entity entity2 = Minecraft.getInstance().getCamera();
+            Vec2f vec2f2 = Vec2f.ZERO;
+            if (entity2 != null) {
+                vec2f2 = entity2.getRotation();
+            }
+
+            this.bindTexture(CLOSED_EYE_LOCATION);
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef((float)d + 0.5F, (float)e + 0.3F + p * 0.2F, (float)f + 0.5F);
+            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
+            GlStateManager.rotatef(-vec2f2.y, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotatef(vec2f2.x, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
+            this.eyeModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.083333336F);
             GlStateManager.popMatrix();
         }
 
@@ -142,6 +166,23 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
             this.textureHeight = 16;
             this.part = new ModelPart(this, 0, 0);
             this.part.addBox(-4.0F, -4.0F, -4.0F, 8, 8, 8);
+        }
+
+        @Override
+        public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+            this.part.render(k);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class EyeModel extends Model {
+        private final ModelPart part;
+
+        public EyeModel() {
+            this.textureWidth = 8;
+            this.textureHeight = 8;
+            this.part = new ModelPart(this, 0, 0);
+            this.part.addBox(-4.0F, -4.0F, 0.0F, 8, 8, 0, 0.01F);
         }
 
         @Override

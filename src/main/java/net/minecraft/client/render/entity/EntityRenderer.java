@@ -16,6 +16,7 @@ import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -96,8 +97,8 @@ public abstract class EntityRenderer<T extends Entity> {
     private void renderOnFire(Entity entity, double d, double e, double f, float g) {
         GlStateManager.disableLighting();
         TextureAtlas textureAtlas = Minecraft.getInstance().getBlocksAtlas();
-        TextureAtlasSprite textureAtlasSprite = textureAtlas.getSprite("minecraft:blocks/fire_0");
-        TextureAtlasSprite textureAtlasSprite2 = textureAtlas.getSprite("minecraft:blocks/fire_1");
+        TextureAtlasSprite textureAtlasSprite = textureAtlas.getSprite(ModelBakery.FIRE_0_LOCATION);
+        TextureAtlasSprite textureAtlasSprite2 = textureAtlas.getSprite(ModelBakery.FIRE_1_LOCATION);
         GlStateManager.pushMatrix();
         GlStateManager.translatef((float)d, (float)e, (float)f);
         float h = entity.width * 1.4F;

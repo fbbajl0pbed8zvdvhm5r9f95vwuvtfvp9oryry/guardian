@@ -68,6 +68,27 @@ public abstract class AbstractContainerEventHandler extends GuiElement implement
         this.m_06208233(guiEventListener, this.children().indexOf(this.getFocused()));
     }
 
+    public void m_71047911() {
+        int i = this.children().indexOf(this.getFocused());
+        int j = i == -1 ? 0 : (i + 1) % this.children().size();
+        this.m_06208233(this.m_86511618(j), i);
+    }
+
+    @Nullable
+    private GuiEventListener m_86511618(int i) {
+        List<? extends GuiEventListener> list = this.children();
+        int j = list.size();
+
+        for (int k = 0; k < j; k++) {
+            GuiEventListener guiEventListener = list.get((i + k) % j);
+            if (guiEventListener.m_09071144()) {
+                return guiEventListener;
+            }
+        }
+
+        return null;
+    }
+
     private void m_06208233(@Nullable GuiEventListener guiEventListener, int i) {
         GuiEventListener guiEventListener2 = i == -1 ? null : this.children().get(i);
         if (guiEventListener2 != guiEventListener) {

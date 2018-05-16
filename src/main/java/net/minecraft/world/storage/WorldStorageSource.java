@@ -91,6 +91,9 @@ public interface WorldStorageSource {
         return Files.size(path3);
     }
 
+    @Environment(EnvType.CLIENT)
+    String getName();
+
     WorldStorage get(String string, @Nullable MinecraftServer minecraftServer);
 
     boolean needsConversion(String string);
@@ -106,10 +109,16 @@ public interface WorldStorageSource {
     WorldData getData(String string);
 
     @Environment(EnvType.CLIENT)
+    boolean canCreate(String string);
+
+    @Environment(EnvType.CLIENT)
     boolean delete(String string);
 
     @Environment(EnvType.CLIENT)
     void rename(String string, String string2);
+
+    @Environment(EnvType.CLIENT)
+    boolean isConvertible(String string);
 
     boolean convert(String string, ProgressListener progressListener);
 

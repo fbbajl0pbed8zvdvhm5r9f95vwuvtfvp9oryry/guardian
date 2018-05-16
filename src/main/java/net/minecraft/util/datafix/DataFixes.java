@@ -43,6 +43,7 @@ import net.minecraft.unmapped.C_28035445;
 import net.minecraft.unmapped.C_28155456;
 import net.minecraft.unmapped.C_29689164;
 import net.minecraft.unmapped.C_31866512;
+import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_33433138;
 import net.minecraft.unmapped.C_35606293;
 import net.minecraft.unmapped.C_36170522;
@@ -51,6 +52,7 @@ import net.minecraft.unmapped.C_37872322;
 import net.minecraft.unmapped.C_37931705;
 import net.minecraft.unmapped.C_39700046;
 import net.minecraft.unmapped.C_43273078;
+import net.minecraft.unmapped.C_44893374;
 import net.minecraft.unmapped.C_50967849;
 import net.minecraft.unmapped.C_51231156;
 import net.minecraft.unmapped.C_59179484;
@@ -177,6 +179,7 @@ public class DataFixes {
     private static final C_16776919 f_60247829 = m_48042742(1486, C_62426931::new);
     private static final C_16776919 f_88668532 = m_48042742(1487, NAMESPACED_SCHEMA_FACTORY);
     private static final C_16776919 f_20737617 = m_48042742(1488, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_16776919 f_62286182 = m_48042742(1490, NAMESPACED_SCHEMA_FACTORY);
 
     private static C_16776919 m_48042742(int i, BiFunction<Integer, C_16776919, C_16776919> biFunction) {
         return m_08544379(i, 0, biFunction);
@@ -195,8 +198,8 @@ public class DataFixes {
             LOGGER.error("Unable to bootstrap datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setNameFormat("Bootstrap %d").build()).execute(() -> {
-            int i = 1489;
-            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1489);
+            int i = 1491;
+            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1491);
             IntBidirectionalIterator intBidirectionalIterator = dataFixerUpper.m_18893319().iterator();
 
             while (intBidirectionalIterator.hasNext()) {
@@ -205,7 +208,7 @@ public class DataFixes {
 
                 for (String string : c_16776919.m_27707196()) {
                     C_50967849<?> c_50967849 = c_16776919.m_12844247(() -> string);
-                    C_43273078 c_43273078 = dataFixerUpper.m_36651090(m_68753081(j), 1489);
+                    C_43273078 c_43273078 = dataFixerUpper.m_36651090(m_68753081(j), 1491);
                     c_50967849.m_69103296(c_43273078, f_66045656);
                 }
             }
@@ -374,10 +377,40 @@ public class DataFixes {
             )
         );
         consumer.accept(C_88295388.m_25520958(f_20737617, "Rename kelptop", string -> Objects.equals(string, "minecraft:kelp_top") ? "minecraft:kelp" : string));
+        consumer.accept(new C_44893374(f_20737617, false, "Command block block entity custom name fix", C_17592268.f_52617100, "minecraft:command_block") {
+            @Override
+            protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
+                return c_32811432.m_21880976(C_17592268.m_72489512(), C_62969989::m_09242472);
+            }
+        });
+        consumer.accept(new C_44893374(f_20737617, false, "Command block minecart custom name fix", C_17592268.f_06849254, "minecraft:commandblock_minecart") {
+            @Override
+            protected C_32811432<?> m_25970257(C_32811432<?> c_32811432) {
+                return c_32811432.m_21880976(C_17592268.m_72489512(), C_62969989::m_09242472);
+            }
+        });
+        consumer.accept(
+            C_81767953.m_33050437(f_62286182, "Rename melon_block", string -> Objects.equals(string, "minecraft:melon_block") ? "minecraft:melon" : string)
+        );
+        consumer.accept(
+            C_88295388.m_25520958(
+                f_62286182,
+                "Rename melon_block/melon/speckled_melon",
+                string -> ImmutableMap.of(
+                        "minecraft:melon_block",
+                        "minecraft:melon",
+                        "minecraft:melon",
+                        "minecraft:melon_slice",
+                        "minecraft:speckled_melon",
+                        "minecraft:glistering_melon_slice"
+                    )
+                    .getOrDefault(string, string)
+            )
+        );
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        return new DataFixerUpper(DataFixes::addFixes, 1489);
+        return new DataFixerUpper(DataFixes::addFixes, 1491);
     }
 
     static {

@@ -24,6 +24,7 @@ import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -519,7 +520,7 @@ public class ItemInHandRenderer {
 
         for (int i = 0; i < 2; i++) {
             GlStateManager.pushMatrix();
-            TextureAtlasSprite textureAtlasSprite = this.minecraft.getBlocksAtlas().getSprite("minecraft:blocks/fire_layer_1");
+            TextureAtlasSprite textureAtlasSprite = this.minecraft.getBlocksAtlas().getSprite(ModelBakery.FIRE_1_LOCATION);
             this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             float g = textureAtlasSprite.getUMin();
             float h = textureAtlasSprite.getUMax();

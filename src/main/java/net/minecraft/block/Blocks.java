@@ -830,7 +830,7 @@ public class Blocks {
         MUSHROOM_STEM = getOrThrow("mushroom_stem");
         IRON_BARS = getOrThrow("iron_bars");
         GLASS_PANE = getOrThrow("glass_pane");
-        MELON_BLOCK = getOrThrow("melon_block");
+        MELON_BLOCK = getOrThrow("melon");
         ATTACHED_PUMPKIN_STEM = getOrThrow("attached_pumpkin_stem");
         ATTACHED_MELON_STEM = getOrThrow("attached_melon_stem");
         PUMPKIN_STEM = getOrThrow("pumpkin_stem");

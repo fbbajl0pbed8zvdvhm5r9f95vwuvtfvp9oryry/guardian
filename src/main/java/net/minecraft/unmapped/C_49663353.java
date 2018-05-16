@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.IntFunction;
 import net.minecraft.nbt.NbtCollection;
 import net.minecraft.nbt.NbtElement;
@@ -41,9 +42,9 @@ public final class C_49663353 implements C_00455740 {
     public <A, B> C_73660072<A, B> m_03443722(C_73660072<A, B> c_73660072, C_50967849<A> c_50967849, C_50967849<B> c_509678492) {
         return C_97844159.m_46992819(i -> {
             C_90959896<A, B> c_90959896 = this.f_36918091.m_03443722(c_73660072, c_50967849, c_509678492).m_76483207(i);
-            HashSet hashSet = new HashSet<>(c_90959896.m_06670901());
-            hashSet.add(TraversalP.Mu.f_62211163);
-            return new C_90959896<>(hashSet, this.m_43993403(c_90959896.m_81045818()));
+            Set set = new HashSet<>(c_90959896.m_06670901());
+            set.add(TraversalP.Mu.f_62211163);
+            return new C_90959896<>(set, this.m_43993403(c_90959896.m_81045818()));
         });
     }
 

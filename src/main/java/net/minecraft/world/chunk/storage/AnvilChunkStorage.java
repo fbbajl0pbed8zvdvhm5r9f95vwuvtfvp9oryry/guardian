@@ -176,7 +176,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1489);
+            nbtCompound.putInt("DataVersion", 1491);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {
@@ -718,6 +718,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             return EntityType.create(nbtCompound, world);
         } catch (RuntimeException runtimeException) {
+            LOGGER.warn("Exception loading entity: ", runtimeException);
             return null;
         }
     }

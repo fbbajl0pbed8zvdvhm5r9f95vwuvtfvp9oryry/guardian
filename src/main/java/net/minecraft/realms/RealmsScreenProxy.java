@@ -1,10 +1,12 @@
 package net.minecraft.realms;
 
 import com.google.common.collect.Lists;
+import java.util.HashSet;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
@@ -35,6 +37,14 @@ public class RealmsScreenProxy extends Screen {
 
     public void drawCenteredString(String string, int i, int j, int k) {
         super.drawCenteredString(this.textRenderer, string, i, j, k);
+    }
+
+    public void m_05581791(String string, int i, int j, int k, boolean bl) {
+        if (bl) {
+            super.drawString(this.textRenderer, string, i, j, k);
+        } else {
+            this.textRenderer.draw(string, i, j, k);
+        }
     }
 
     @Override
@@ -93,8 +103,31 @@ public class RealmsScreenProxy extends Screen {
         return this.textRenderer.fontHeight;
     }
 
+    public int m_36863195(String string) {
+        return this.textRenderer.getWidth(string);
+    }
+
+    public void m_30672230(String string, int i, int j, int k) {
+        this.textRenderer.drawWithShadow(string, i, j, k);
+    }
+
     public List<String> wrapLines(String string, int i) {
         return this.textRenderer.split(string, i);
+    }
+
+    public void m_38037816() {
+        this.children.clear();
+    }
+
+    public void m_63970678(RealmsGuiEventListener realmsGuiEventListener) {
+        this.children.add(realmsGuiEventListener.m_32960168());
+    }
+
+    public void m_31192194(RealmsGuiEventListener realmsGuiEventListener) {
+        boolean bl = this.children.remove(realmsGuiEventListener.m_32960168());
+        if (!bl) {
+            throw new IllegalStateException("Child not present in child list:" + realmsGuiEventListener);
+        }
     }
 
     public void removeButton(RealmsButton realmsButton) {
@@ -109,6 +142,17 @@ public class RealmsScreenProxy extends Screen {
         }
 
         return list;
+    }
+
+    public void m_18247863() {
+        HashSet<GuiEventListener> hashSet = new HashSet<>(this.buttons);
+        this.children.removeIf(hashSet::contains);
+        this.buttons.clear();
+    }
+
+    public void m_00966700(RealmsButton realmsButton) {
+        this.children.remove(realmsButton.getProxy());
+        this.buttons.remove(realmsButton.getProxy());
     }
 
     @Override

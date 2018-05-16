@@ -55,46 +55,84 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ModelBakery {
+    public static final Identifier FIRE_0_LOCATION = new Identifier("blocks/fire_0");
+    public static final Identifier FIRE_1_LOCATION = new Identifier("blocks/fire_1");
+    public static final Identifier f_02273448 = new Identifier("blocks/lava_still");
+    public static final Identifier LAVA_FLOW_LOCATION = new Identifier("blocks/lava_flow");
+    public static final Identifier f_99955242 = new Identifier("blocks/water_still");
+    public static final Identifier WATER_FLOW_LOCATION = new Identifier("blocks/water_flow");
+    public static final Identifier WATER_OVERLAY_LOCATION = new Identifier("blocks/water_overlay");
+    public static final Identifier MINING_PROGRESS_0_LOCATION = new Identifier("blocks/destroy_stage_0");
+    public static final Identifier MINING_PROGRESS_1_LOCATION = new Identifier("blocks/destroy_stage_1");
+    public static final Identifier MINING_PROGRESS_2_LOCATION = new Identifier("blocks/destroy_stage_2");
+    public static final Identifier MINING_PROGRESS_3_LOCATION = new Identifier("blocks/destroy_stage_3");
+    public static final Identifier MINING_PROGRESS_4_LOCATION = new Identifier("blocks/destroy_stage_4");
+    public static final Identifier MINING_PROGRESS_5_LOCATION = new Identifier("blocks/destroy_stage_5");
+    public static final Identifier MINING_PROGRESS_6_LOCATION = new Identifier("blocks/destroy_stage_6");
+    public static final Identifier MINING_PROGRESS_7_LOCATION = new Identifier("blocks/destroy_stage_7");
+    public static final Identifier MINING_PROGRESS_8_LOCATION = new Identifier("blocks/destroy_stage_8");
+    public static final Identifier MINING_PROGRESS_9_LOCATION = new Identifier("blocks/destroy_stage_9");
+    public static final Identifier f_65204959 = new Identifier("blocks/shulker_box_top");
+    public static final Identifier f_79237117 = new Identifier("blocks/white_shulker_box_top");
+    public static final Identifier f_65306904 = new Identifier("blocks/orange_shulker_box_top");
+    public static final Identifier f_63063521 = new Identifier("blocks/magenta_shulker_box_top");
+    public static final Identifier f_17918254 = new Identifier("blocks/light_blue_shulker_box_top");
+    public static final Identifier f_03829636 = new Identifier("blocks/yellow_shulker_box_top");
+    public static final Identifier f_19237398 = new Identifier("blocks/lime_shulker_box_top");
+    public static final Identifier f_90075019 = new Identifier("blocks/pink_shulker_box_top");
+    public static final Identifier f_95491175 = new Identifier("blocks/gray_shulker_box_top");
+    public static final Identifier f_47725200 = new Identifier("blocks/light_gray_shulker_box_top");
+    public static final Identifier f_78262296 = new Identifier("blocks/cyan_shulker_box_top");
+    public static final Identifier f_49920514 = new Identifier("blocks/purple_shulker_box_top");
+    public static final Identifier f_75325563 = new Identifier("blocks/blue_shulker_box_top");
+    public static final Identifier f_95956620 = new Identifier("blocks/brown_shulker_box_top");
+    public static final Identifier f_19280649 = new Identifier("blocks/green_shulker_box_top");
+    public static final Identifier f_22756127 = new Identifier("blocks/red_shulker_box_top");
+    public static final Identifier f_60773171 = new Identifier("blocks/black_shulker_box_top");
+    public static final Identifier f_84908359 = new Identifier("items/structure_void");
+    public static final Identifier f_74318282 = new Identifier("items/barrier");
     private static final Set<Identifier> UNREFERENCED_TEXTURES = Sets.newHashSet(
-        new Identifier("blocks/water_flow"),
-        new Identifier("blocks/water_still"),
-        new Identifier("blocks/lava_flow"),
-        new Identifier("blocks/lava_still"),
-        new Identifier("blocks/water_overlay"),
-        new Identifier("blocks/fire_0"),
-        new Identifier("blocks/fire_1"),
-        new Identifier("blocks/destroy_stage_0"),
-        new Identifier("blocks/destroy_stage_1"),
-        new Identifier("blocks/destroy_stage_2"),
-        new Identifier("blocks/destroy_stage_3"),
-        new Identifier("blocks/destroy_stage_4"),
-        new Identifier("blocks/destroy_stage_5"),
-        new Identifier("blocks/destroy_stage_6"),
-        new Identifier("blocks/destroy_stage_7"),
-        new Identifier("blocks/destroy_stage_8"),
-        new Identifier("blocks/destroy_stage_9"),
+        WATER_FLOW_LOCATION,
+        f_99955242,
+        LAVA_FLOW_LOCATION,
+        f_02273448,
+        WATER_OVERLAY_LOCATION,
+        FIRE_0_LOCATION,
+        FIRE_1_LOCATION,
+        MINING_PROGRESS_0_LOCATION,
+        MINING_PROGRESS_1_LOCATION,
+        MINING_PROGRESS_2_LOCATION,
+        MINING_PROGRESS_3_LOCATION,
+        MINING_PROGRESS_4_LOCATION,
+        MINING_PROGRESS_5_LOCATION,
+        MINING_PROGRESS_6_LOCATION,
+        MINING_PROGRESS_7_LOCATION,
+        MINING_PROGRESS_8_LOCATION,
+        MINING_PROGRESS_9_LOCATION,
         new Identifier("items/empty_armor_slot_helmet"),
         new Identifier("items/empty_armor_slot_chestplate"),
         new Identifier("items/empty_armor_slot_leggings"),
         new Identifier("items/empty_armor_slot_boots"),
         new Identifier("items/empty_armor_slot_shield"),
-        new Identifier("blocks/shulker_box_top"),
-        new Identifier("blocks/white_shulker_box_top"),
-        new Identifier("blocks/orange_shulker_box_top"),
-        new Identifier("blocks/magenta_shulker_box_top"),
-        new Identifier("blocks/light_blue_shulker_box_top"),
-        new Identifier("blocks/yellow_shulker_box_top"),
-        new Identifier("blocks/lime_shulker_box_top"),
-        new Identifier("blocks/pink_shulker_box_top"),
-        new Identifier("blocks/gray_shulker_box_top"),
-        new Identifier("blocks/light_gray_shulker_box_top"),
-        new Identifier("blocks/cyan_shulker_box_top"),
-        new Identifier("blocks/purple_shulker_box_top"),
-        new Identifier("blocks/blue_shulker_box_top"),
-        new Identifier("blocks/brown_shulker_box_top"),
-        new Identifier("blocks/green_shulker_box_top"),
-        new Identifier("blocks/red_shulker_box_top"),
-        new Identifier("blocks/black_shulker_box_top")
+        f_65204959,
+        f_79237117,
+        f_65306904,
+        f_63063521,
+        f_17918254,
+        f_03829636,
+        f_19237398,
+        f_90075019,
+        f_95491175,
+        f_47725200,
+        f_78262296,
+        f_49920514,
+        f_75325563,
+        f_95956620,
+        f_19280649,
+        f_22756127,
+        f_60773171,
+        f_74318282,
+        f_84908359
     );
     private static final Logger LOGGER = LogManager.getLogger();
     protected static final ModelIdentifier MISSING = new ModelIdentifier("builtin/missing", "missing");

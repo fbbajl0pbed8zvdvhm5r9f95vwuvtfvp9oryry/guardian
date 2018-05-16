@@ -19,12 +19,53 @@ public abstract class RealmsButton {
         };
     }
 
+    public RealmsButton(int i, int j, int k, int l, int m, String string) {
+        this.proxy = new RealmsButtonProxy(this, i, j, k, string, l, m) {
+            @Override
+            public void click(double d, double e) {
+                RealmsButton.this.mouseClicked(d, e);
+            }
+        };
+    }
+
     public ButtonWidget getProxy() {
         return this.proxy;
     }
 
+    public int m_62117189() {
+        return this.proxy.m_49682450();
+    }
+
+    public boolean m_12793436() {
+        return this.proxy.m_35809149();
+    }
+
+    public void m_08871808(boolean bl) {
+        this.proxy.m_74182679(bl);
+    }
+
+    public void m_81866445(String string) {
+        this.proxy.m_41620500(string);
+    }
+
+    public int m_56000747() {
+        return this.proxy.getWidth();
+    }
+
+    public int m_66208207() {
+        return this.proxy.m_32786324();
+    }
+
+    public int m_34325953() {
+        return this.proxy.m_71845070();
+    }
+
     public void render(int i, int j, float f) {
         this.proxy.render(i, j, f);
+    }
+
+    public void m_68370729(int i, int j, int k, int l, int m, int n) {
+        this.proxy.drawTexture(i, j, k, l, m, n);
     }
 
     public void renderBackground(int i, int j) {

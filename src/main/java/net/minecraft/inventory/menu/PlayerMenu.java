@@ -19,10 +19,7 @@ import net.minecraft.item.StackedContents;
 
 public class PlayerMenu extends AbstractRecipeMenu {
     private static final String[] EQUIPMENT_SLOT_TEXTURES = new String[]{
-        "minecraft:items/empty_armor_slot_boots",
-        "minecraft:items/empty_armor_slot_leggings",
-        "minecraft:items/empty_armor_slot_chestplate",
-        "minecraft:items/empty_armor_slot_helmet"
+        "items/empty_armor_slot_helmet", "items/empty_armor_slot_chestplate", "items/empty_armor_slot_leggings", "items/empty_armor_slot_boots"
     };
     private static final EquipmentSlot[] EQUIPMENT_SLOTS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     public CraftingInventory craftingInventory = new CraftingInventory(this, 2, 2);
@@ -88,7 +85,7 @@ public class PlayerMenu extends AbstractRecipeMenu {
             @Environment(EnvType.CLIENT)
             @Override
             public String getTexture() {
-                return "minecraft:items/empty_armor_slot_shield";
+                return "items/empty_armor_slot_shield";
             }
         });
     }

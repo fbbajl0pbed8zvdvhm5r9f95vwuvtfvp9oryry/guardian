@@ -38,7 +38,11 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
 
         if (l % 24000L == 500L) {
             if (m <= 6L) {
-                this.player.sendMessage(new TranslatableText("demo.day." + m));
+                if (m == 6L) {
+                    this.player.networkHandler.sendPacket(new GameEventS2CPacket(5, 104.0F));
+                } else {
+                    this.player.sendMessage(new TranslatableText("demo.day." + m));
+                }
             }
         } else if (m == 1L) {
             if (l == 100L) {

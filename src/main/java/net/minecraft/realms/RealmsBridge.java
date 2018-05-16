@@ -5,6 +5,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_52910124;
+import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -24,8 +28,10 @@ public class RealmsBridge extends RealmsScreen {
             Minecraft.getInstance().openScreen(((RealmsScreen)object).getWrapped());
         } catch (ClassNotFoundException classNotFoundException) {
             LOGGER.error("Realms module missing");
+            this.m_89633172();
         } catch (Exception exception) {
             LOGGER.error("Failed to load Realms module", exception);
+            this.m_89633172();
         }
     }
 
@@ -49,6 +55,23 @@ public class RealmsBridge extends RealmsScreen {
     @Override
     public void init() {
         Minecraft.getInstance().openScreen(this.parent);
+    }
+
+    public static void m_12936557(String string) {
+        Utils.getOS().openUri(string);
+    }
+
+    public static void m_03311615(String string) {
+        Minecraft.getInstance().keyboardHandler.setClipboard(string);
+    }
+
+    private void m_89633172() {
+        Minecraft.getInstance()
+            .openScreen(
+                new C_52910124(
+                    () -> Minecraft.getInstance().openScreen(this.parent), new LiteralText(""), new TranslatableText("realms.missing.snapshot.error.text")
+                )
+            );
     }
 }
 

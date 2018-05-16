@@ -9,11 +9,11 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 
 public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
-    EMPTY("empty", null, -1, ChunkStatus.ChunkType.PROTO_CHUNK),
-    BASE("base", new BaseChunkTask(), 0, ChunkStatus.ChunkType.PROTO_CHUNK),
-    CARVED("carved", new CarveChunkTask(), 0, ChunkStatus.ChunkType.PROTO_CHUNK),
-    LIQUID_CARVED("liquid_carved", new CarveLiquidChunkTask(), 1, ChunkStatus.ChunkType.PROTO_CHUNK),
-    DECORATED("decorated", new DecorateChunkTask(), 1, ChunkStatus.ChunkType.PROTO_CHUNK) {
+    EMPTY("empty", null, -1, false, ChunkStatus.ChunkType.PROTO_CHUNK),
+    BASE("base", new BaseChunkTask(), 0, false, ChunkStatus.ChunkType.PROTO_CHUNK),
+    CARVED("carved", new CarveChunkTask(), 0, false, ChunkStatus.ChunkType.PROTO_CHUNK),
+    LIQUID_CARVED("liquid_carved", new CarveLiquidChunkTask(), 1, false, ChunkStatus.ChunkType.PROTO_CHUNK),
+    DECORATED("decorated", new DecorateChunkTask(), 1, true, ChunkStatus.ChunkType.PROTO_CHUNK) {
         @Override
         public void prepare(ChunkPos chunkPos, BiConsumer<ChunkPos, ChunkStatus> biConsumer) {
             int i = chunkPos.x;
@@ -36,11 +36,11 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
             }
         }
     },
-    LIGHTED("lighted", new LightChunkTask(), 1, ChunkStatus.ChunkType.PROTO_CHUNK),
-    MOBS_SPAWNED("mobs_spawned", new SpawnMobsChunkTask(), 1, ChunkStatus.ChunkType.PROTO_CHUNK),
-    FINALIZED("finalized", new FinalizeChunkTask(), 0, ChunkStatus.ChunkType.PROTO_CHUNK),
-    FULL_CHUNK("fullchunk", new EmptyChunkTask(), 0, ChunkStatus.ChunkType.WORLD_CHUNK),
-    POST_PROCESSED("postprocessed", new EmptyChunkTask(), 0, ChunkStatus.ChunkType.WORLD_CHUNK);
+    LIGHTED("lighted", new LightChunkTask(), 1, true, ChunkStatus.ChunkType.PROTO_CHUNK),
+    MOBS_SPAWNED("mobs_spawned", new SpawnMobsChunkTask(), 1, true, ChunkStatus.ChunkType.PROTO_CHUNK),
+    FINALIZED("finalized", new FinalizeChunkTask(), 0, true, ChunkStatus.ChunkType.PROTO_CHUNK),
+    FULL_CHUNK("fullchunk", new EmptyChunkTask(), 0, true, ChunkStatus.ChunkType.WORLD_CHUNK),
+    POST_PROCESSED("postprocessed", new EmptyChunkTask(), 0, true, ChunkStatus.ChunkType.WORLD_CHUNK);
 
     private final String key;
     private static final Map<String, ChunkStatus> BY_KEY = Maps.newHashMap();
@@ -48,12 +48,14 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
     private final ChunkTask task;
     private final int range;
     private final ChunkStatus.ChunkType chunkType;
+    private final boolean updateHeightMaps;
 
-    ChunkStatus(String string, ChunkTask chunkTask, int i, @Nullable ChunkStatus.ChunkType chunkType) {
+    ChunkStatus(String string, ChunkTask chunkTask, int i, @Nullable boolean bl, ChunkStatus.ChunkType chunkType) {
         this.key = string;
         this.task = chunkTask;
         this.range = i;
         this.chunkType = chunkType;
+        this.updateHeightMaps = bl;
     }
 
     public String getKey() {
@@ -91,6 +93,10 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
     @Nullable
     public ChunkStatus getParent() {
         return this.ordinal() == 0 ? null : values()[this.ordinal() - 1];
+    }
+
+    public boolean updateHeightMaps() {
+        return this.updateHeightMaps;
     }
 
     static {

@@ -17,6 +17,7 @@ public abstract class ChunkTask {
         for (int m = -k; m <= k; m++) {
             for (int n = -k; n <= k; n++) {
                 ChunkAccess chunkAccess = map.get(new ChunkPos(i + n, j + m));
+                chunkAccess.setUpdateHeightMaps(chunkStatus.updateHeightMaps());
                 chunkAccesss[l++] = chunkAccess;
             }
         }

@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.BitStorage;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockPredicate;
 import net.minecraft.world.BlockTagPredicate;
@@ -35,12 +36,17 @@ public class HeightMap {
     }
 
     public boolean update(int i, int j, int k, @Nullable BlockState blockState) {
+        int l = this.get(i, k);
+        if (j <= l - 2) {
+            return false;
+        }
+
         if (this.isOpaque.test(blockState, this.chunk, new BlockPos(i, j, k))) {
-            if (j >= this.get(i, k)) {
+            if (j >= l) {
                 this.set(i, k, j + 1);
                 return true;
             }
-        } else if (this.get(i, k) - 1 == j) {
+        } else if (l - 1 == j) {
             this.set(i, k, this.update(i, k, this.isOpaque, j));
             return true;
         }
@@ -107,7 +113,11 @@ public class HeightMap {
         private final Predicate<BlockState>[] isOpaque;
         private final String id;
         private final HeightMap.Usage usage;
-        private static final Map<String, HeightMap.Type> BY_ID = Maps.newHashMap();
+        private static final Map<String, HeightMap.Type> BY_ID = Utils.make(Maps.newHashMap(), hashMap -> {
+            for (HeightMap.Type type : values()) {
+                hashMap.put(type.id, type);
+            }
+        });
 
         Type(String string, HeightMap.Usage usage, Predicate<BlockState>... predicates) {
             this.id = string;
@@ -129,12 +139,6 @@ public class HeightMap {
 
         public static HeightMap.Type byId(String string) {
             return BY_ID.get(string);
-        }
-
-        static {
-            for (HeightMap.Type type : values()) {
-                BY_ID.put(type.id, type);
-            }
         }
     }
 

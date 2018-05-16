@@ -331,14 +331,6 @@ public final class VoxelShapes {
 
     @VisibleForTesting
     protected static IndexMerger createIndexMerger(int i, DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
-        if (doubleList.getDouble(doubleList.size() - 1) < doubleList2.getDouble(0) - 1.0E-7) {
-            return new DisjointIndexMerger(doubleList, doubleList2, false);
-        }
-
-        if (doubleList2.getDouble(doubleList2.size() - 1) < doubleList.getDouble(0) - 1.0E-7) {
-            return new DisjointIndexMerger(doubleList2, doubleList, true);
-        }
-
         if (doubleList instanceof CubePointRange && doubleList2 instanceof CubePointRange) {
             int j = doubleList.size() - 1;
             int k = doubleList2.size() - 1;
@@ -348,7 +340,13 @@ public final class VoxelShapes {
             }
         }
 
-        return new SimpleIndexMerger(doubleList, doubleList2, bl, bl2);
+        if (doubleList.getDouble(doubleList.size() - 1) < doubleList2.getDouble(0) - 1.0E-7) {
+            return new DisjointIndexMerger(doubleList, doubleList2, false);
+        } else {
+            return doubleList2.getDouble(doubleList2.size() - 1) < doubleList.getDouble(0) - 1.0E-7
+                ? new DisjointIndexMerger(doubleList2, doubleList, true)
+                : new SimpleIndexMerger(doubleList, doubleList2, bl, bl2);
+        }
     }
 
     public interface EdgeConsumer {
