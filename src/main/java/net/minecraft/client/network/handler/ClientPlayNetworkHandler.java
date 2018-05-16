@@ -769,7 +769,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (this.callbackScreen != null) {
             if (this.callbackScreen instanceof RealmsScreenProxy) {
                 this.minecraft
-                    .openScreen(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.callbackScreen).getDelegate(), "disconnect.lost", text).getWrapped());
+                    .openScreen(new DisconnectedRealmsScreen(((RealmsScreenProxy)this.callbackScreen).getDelegate(), "disconnect.lost", text).getProxy());
             } else {
                 this.minecraft.openScreen(new DisconnectedScreen(this.callbackScreen, "disconnect.lost", text));
             }
@@ -1254,6 +1254,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.jump", gameOptions.jumpKey.getDisplayName()));
             } else if (f == 103.0F) {
                 this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.inventory", gameOptions.inventoryKey.getDisplayName()));
+            } else if (f == 104.0F) {
+                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.day.6", gameOptions.screenshotKey.getDisplayName()));
             }
         } else if (i == 6) {
             this.world

@@ -87,17 +87,12 @@ public class Team extends AbstractTeam {
 
     @Override
     public Text getMemberDisplayName(Text text) {
-        Text text2 = text.copy();
-        Text text3 = new LiteralText("");
+        Text text2 = new LiteralText("");
         if (this.color != Formatting.RESET) {
             text2.getStyle().setColor(this.color);
-            text3.getStyle().setColor(this.color);
         }
 
-        text3.append(this.prefix);
-        text3.append(text2);
-        text3.append(this.suffix);
-        return text3;
+        return text2.append(this.prefix).append(text).append(this.suffix);
     }
 
     public static Text getMemberDisplayName(@Nullable AbstractTeam abstractTeam, Text text) {

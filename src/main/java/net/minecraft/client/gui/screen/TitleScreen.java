@@ -70,7 +70,6 @@ public class TitleScreen extends Screen {
         new Identifier("textures/gui/title/background/panorama_4.png"),
         new Identifier("textures/gui/title/background/panorama_5.png")
     };
-    private ButtonWidget realmsButton;
     private boolean realmsNotificationScreenCreated;
     private Screen realmsNotifScreen;
     private int copyrightTextWidth;
@@ -191,7 +190,7 @@ public class TitleScreen extends Screen {
         this.minecraft.setConnectedToRealms(false);
         if (Minecraft.getInstance().options.getBoolean(GameOptions.Option.REALMS_NOTIFICATIONS) && !this.realmsNotificationScreenCreated) {
             RealmsBridge realmsBridge = new RealmsBridge();
-            this.realmsNotifScreen = realmsBridge.createNotificationScreen(this);
+            this.realmsNotifScreen = realmsBridge.getNotificationScreen(this);
             this.realmsNotificationScreenCreated = true;
         }
 
@@ -213,7 +212,7 @@ public class TitleScreen extends Screen {
                 TitleScreen.this.minecraft.openScreen(new MultiplayerScreen(TitleScreen.this));
             }
         });
-        this.realmsButton = this.addButton(new ButtonWidget(14, this.width / 2 - 100, i + j * 2, I18n.translate("menu.online")) {
+        this.addButton(new ButtonWidget(14, this.width / 2 - 100, i + j * 2, I18n.translate("menu.online")) {
             @Override
             public void click(double d, double e) {
                 TitleScreen.this.switchToRealms();
@@ -259,7 +258,7 @@ public class TitleScreen extends Screen {
 
     private void switchToRealms() {
         RealmsBridge realmsBridge = new RealmsBridge();
-        realmsBridge.createMainMenuScreen(this);
+        realmsBridge.switchToRealms(this);
     }
 
     @Override
@@ -460,7 +459,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 18w20a";
+        String string = "Minecraft 18w20b";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {

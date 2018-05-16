@@ -4,6 +4,8 @@ import javax.annotation.Nullable;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ConduitBlockEntity;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
@@ -16,8 +18,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.WorldView;
 
 public class ConduitBlock extends BlockWithBlockEntity {
+    protected static final VoxelShape SHAPE = VoxelShapes.block(0.3125, 0.3125, 0.3125, 0.6875, 0.6875, 0.6875);
+
     public ConduitBlock(Block.Properties properties) {
         super(properties);
     }
@@ -43,6 +48,11 @@ public class ConduitBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return worldView.getBlockState(blockPos).getBlock() == Blocks.WATER;
+    }
+
+    @Override
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
@@ -52,6 +62,11 @@ public class ConduitBlock extends BlockWithBlockEntity {
         }
 
         return blockState3;
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override

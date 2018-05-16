@@ -34,6 +34,7 @@ import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BlockModelProvider;
 import net.minecraft.client.resource.model.BlockModels;
+import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.client.resource.model.VariantBlockModelProvider;
 
@@ -67,90 +68,92 @@ public class BlockModelShaper {
                 bakedModel = this.getModel(Blocks.OBSIDIAN.defaultState());
             } else {
                 if (block == Blocks.LAVA) {
-                    return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/lava_still");
+                    return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_5365736);
                 }
 
                 if (block == Blocks.WATER) {
-                    return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/water_still");
+                    return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_3511675);
                 }
 
                 if (block instanceof SkullBlock) {
                     bakedModel = this.getModel(Blocks.SOUL_SAND.defaultState());
+                } else if (block == Blocks.CONDUIT) {
+                    bakedModel = this.getModel(Blocks.SAND.defaultState());
                 } else {
                     if (block == Blocks.BARRIER) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:items/barrier");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_8926562);
                     }
 
                     if (block == Blocks.STRUCTURE_VOID) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:items/structure_void");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_6490221);
                     }
 
                     if (block == Blocks.SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_9697423);
                     }
 
                     if (block == Blocks.WHITE_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/white_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_0887097);
                     }
 
                     if (block == Blocks.ORANGE_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/orange_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_2496830);
                     }
 
                     if (block == Blocks.MAGENTA_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/magenta_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_1735938);
                     }
 
                     if (block == Blocks.LIGHT_BLUE_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/light_blue_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_7095663);
                     }
 
                     if (block == Blocks.YELLOW_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/yellow_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_2763078);
                     }
 
                     if (block == Blocks.LIME_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/lime_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_0120053);
                     }
 
                     if (block == Blocks.PINK_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/pink_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_3939560);
                     }
 
                     if (block == Blocks.GRAY_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/gray_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_3185308);
                     }
 
                     if (block == Blocks.SILVER_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/light_gray_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_4108785);
                     }
 
                     if (block == Blocks.CYAN_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/cyan_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_7321785);
                     }
 
                     if (block == Blocks.PURPLE_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/purple_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_9352654);
                     }
 
                     if (block == Blocks.BLUE_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/blue_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_0449576);
                     }
 
                     if (block == Blocks.BROWN_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/brown_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_9348248);
                     }
 
                     if (block == Blocks.GREEN_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/green_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_7837026);
                     }
 
                     if (block == Blocks.RED_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/red_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_9293298);
                     }
 
                     if (block == Blocks.BLACK_SHULKER_BOX) {
-                        return this.manager.getBlocksAtlas().getSprite("minecraft:blocks/black_shulker_box_top");
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_9446753);
                     }
                 }
             }

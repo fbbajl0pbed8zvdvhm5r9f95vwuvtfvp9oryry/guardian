@@ -96,5 +96,8 @@ public interface ChunkAccess extends BlockView, WorldGenTasksTracker {
     TickList<Fluid> getFluidTicks();
 
     BitSet getCarvingMask(GenerationStep.Carving carving);
+
+    default void setUpdateHeightMaps(boolean bl) {
+    }
 }
 

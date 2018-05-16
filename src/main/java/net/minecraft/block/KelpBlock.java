@@ -2,6 +2,8 @@ package net.minecraft.block;
 
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.Fluid;
@@ -19,6 +21,7 @@ import net.minecraft.world.WorldView;
 
 public class KelpBlock extends Block implements LiquidBlockContainer {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 25);
+    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5625, 1.0);
 
     protected KelpBlock(Block.Properties properties) {
         super(properties);
@@ -28,6 +31,11 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     private static int m_1686746(Random random) {

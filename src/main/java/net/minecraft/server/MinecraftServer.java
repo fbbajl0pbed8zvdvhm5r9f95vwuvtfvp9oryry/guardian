@@ -1,5 +1,6 @@
 package net.minecraft.server;
 
+import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
@@ -351,6 +352,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         BlockPos blockPos = serverWorld.getSpawnPoint();
         List<ChunkPos> list = Lists.newArrayList();
         Set<ChunkPos> set = Sets.newConcurrentHashSet();
+        Stopwatch stopwatch = Stopwatch.createStarted();
 
         for (int o = -192; o <= 192 && this.isRunning(); o += 16) {
             for (int p = -192; p <= 192 && this.isRunning(); p += 16) {
@@ -373,6 +375,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         }
 
         this.clearProgress();
+        LOGGER.info("Time elapsed: {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
     }
 
     public void findResourcePack(String string, WorldStorage worldStorage) {
@@ -483,7 +486,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w20a", 375));
+                this.status.setVersion(new ServerStatus.Version("18w20b", 376));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -849,7 +852,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public String getGameVersion() {
-        return "18w20a";
+        return "18w20b";
     }
 
     public int getPlayerCount() {

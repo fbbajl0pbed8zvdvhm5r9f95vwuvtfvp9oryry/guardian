@@ -47,6 +47,12 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public String getName() {
+        return "Anvil";
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public List<WorldSaveInfo> getAll() throws WorldStorageException {
         if (!Files.isDirectory(this.dir)) {
             throw new WorldStorageException(new TranslatableText("selectWorld.load_folder_access").getString());
@@ -88,6 +94,13 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     @Override
     public void flush() {
         RegionIo.flush();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isConvertible(String string) {
+        WorldData worldData = this.getData(string);
+        return worldData != null && worldData.getVersion() == 19132;
     }
 
     @Override

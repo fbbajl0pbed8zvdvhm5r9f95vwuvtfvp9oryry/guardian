@@ -1998,10 +1998,21 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.f_1063743;
     }
 
+    private static void removeClickEvents(Text text) {
+        text.getStyle().setClickEvent(null);
+        text.getSiblings().forEach(Entity::removeClickEvents);
+    }
+
     @Override
     public Text getName() {
         Text text = this.getCustomName();
-        return text == null ? new TranslatableText(this.m_2504105()) : text;
+        if (text != null) {
+            Text text2 = text.copy();
+            removeClickEvents(text2);
+            return text2;
+        } else {
+            return new TranslatableText(this.m_2504105());
+        }
     }
 
     @Nullable
@@ -2200,14 +2211,14 @@ public abstract class Entity implements Nameable, CommandSource {
         });
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldRenderOnFire() {
-        return this.isOnFire();
-    }
-
     public void setUuid(UUID uUID) {
         this.uuid = uUID;
         this.uuidString = this.uuid.toString();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRenderOnFire() {
+        return this.isOnFire();
     }
 
     public UUID getUuid() {
@@ -2226,14 +2237,6 @@ public abstract class Entity implements Nameable, CommandSource {
         return true;
     }
 
-    @Override
-    public Text getDisplayName() {
-        Text text = Team.getMemberDisplayName(this.getTeam(), this.getName());
-        text.getStyle().setHoverEvent(this.getHoverEvent());
-        text.getStyle().setInsertion(this.getUuidString());
-        return text;
-    }
-
     @Environment(EnvType.CLIENT)
     public static double getViewDistanceScaling() {
         return viewDistanceScaling;
@@ -2242,6 +2245,14 @@ public abstract class Entity implements Nameable, CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        Text text = Team.getMemberDisplayName(this.getTeam(), this.getName());
+        text.getStyle().setHoverEvent(this.getHoverEvent());
+        text.getStyle().setInsertion(this.getUuidString());
+        return text;
     }
 
     public void setCustomName(@Nullable Text text) {
@@ -2273,12 +2284,12 @@ public abstract class Entity implements Nameable, CommandSource {
         this.world.tickEntity(this, false);
     }
 
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
-    }
-
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
     }
 
     public Direction getHorizontalFacing() {
@@ -2309,13 +2320,13 @@ public abstract class Entity implements Nameable, CommandSource {
         return this.shape;
     }
 
+    public void setShape(Box box) {
+        this.shape = box;
+    }
+
     @Environment(EnvType.CLIENT)
     public Box getCullingShape() {
         return this.getShape();
-    }
-
-    public void setShape(Box box) {
-        this.shape = box;
     }
 
     public float getEyeHeight() {

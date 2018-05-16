@@ -59,6 +59,11 @@ public class MathHelper {
         return d < l ? l - 1L : l;
     }
 
+    @Environment(EnvType.CLIENT)
+    public static int m_7627702(double d) {
+        return (int)(d >= 0.0 ? d : -d + 1.0);
+    }
+
     public static float abs(float f) {
         return f >= 0.0F ? f : -f;
     }
@@ -244,6 +249,20 @@ public class MathHelper {
         j |= j >> 8;
         j |= j >> 16;
         return j + 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static double m_4563721(String string, double d) {
+        try {
+            return Double.parseDouble(string);
+        } catch (Throwable throwable) {
+            return d;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static double m_8481882(String string, double d, double e) {
+        return Math.max(e, m_4563721(string, d));
     }
 
     private static boolean isPowerOfTwo(int i) {

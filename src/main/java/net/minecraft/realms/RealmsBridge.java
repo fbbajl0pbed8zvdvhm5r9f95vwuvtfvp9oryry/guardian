@@ -5,38 +5,44 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_9764232;
+import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBridge extends RealmsScreen {
     private static final Logger LOGGER = LogManager.getLogger();
-    private Screen parent;
+    private Screen previousScreen;
 
-    public void createMainMenuScreen(Screen screen) {
-        this.parent = screen;
+    public void switchToRealms(Screen screen) {
+        this.previousScreen = screen;
 
         try {
             Class<?> class_ = Class.forName("com.mojang.realmsclient.RealmsMainScreen");
             Constructor<?> constructor = class_.getDeclaredConstructor(RealmsScreen.class);
             constructor.setAccessible(true);
             Object object = constructor.newInstance(this);
-            Minecraft.getInstance().openScreen(((RealmsScreen)object).getWrapped());
+            Minecraft.getInstance().openScreen(((RealmsScreen)object).getProxy());
         } catch (ClassNotFoundException classNotFoundException) {
             LOGGER.error("Realms module missing");
+            this.showMissingRealmsErrorScreen();
         } catch (Exception exception) {
             LOGGER.error("Failed to load Realms module", exception);
+            this.showMissingRealmsErrorScreen();
         }
     }
 
-    public RealmsScreenProxy createNotificationScreen(Screen screen) {
+    public RealmsScreenProxy getNotificationScreen(Screen screen) {
         try {
-            this.parent = screen;
+            this.previousScreen = screen;
             Class<?> class_ = Class.forName("com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen");
             Constructor<?> constructor = class_.getDeclaredConstructor(RealmsScreen.class);
             constructor.setAccessible(true);
             Object object = constructor.newInstance(this);
-            return ((RealmsScreen)object).getWrapped();
+            return ((RealmsScreen)object).getProxy();
         } catch (ClassNotFoundException classNotFoundException) {
             LOGGER.error("Realms module missing");
         } catch (Exception exception) {
@@ -48,7 +54,26 @@ public class RealmsBridge extends RealmsScreen {
 
     @Override
     public void init() {
-        Minecraft.getInstance().openScreen(this.parent);
+        Minecraft.getInstance().openScreen(this.previousScreen);
+    }
+
+    public static void openUri(String string) {
+        Utils.getOS().openUri(string);
+    }
+
+    public static void setClipboard(String string) {
+        Minecraft.getInstance().keyboardHandler.setClipboard(string);
+    }
+
+    private void showMissingRealmsErrorScreen() {
+        Minecraft.getInstance()
+            .openScreen(
+                new C_9764232(
+                    () -> Minecraft.getInstance().openScreen(this.previousScreen),
+                    new LiteralText(""),
+                    new TranslatableText("realms.missing.snapshot.error.text")
+                )
+            );
     }
 }
 

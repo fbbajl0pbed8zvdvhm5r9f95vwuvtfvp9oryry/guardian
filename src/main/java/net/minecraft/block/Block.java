@@ -262,7 +262,8 @@ public class Block implements ItemLike {
             || block == Blocks.GLASS
             || block == Blocks.GLOWSTONE
             || block == Blocks.ICE
-            || block == Blocks.SEA_LANTERN;
+            || block == Blocks.SEA_LANTERN
+            || block == Blocks.CONDUIT;
     }
 
     public static boolean isExceptionForAttachment(Block block) {
@@ -1177,7 +1178,7 @@ public class Block implements ItemLike {
         register("iron_bars", new IronBarsBlock(Block.Properties.of(Material.IRON).strength(5.0F, 6.0F).sounds(BlockSounds.METAL)));
         register("glass_pane", new GlassPaneBlock(Block.Properties.of(Material.GLASS).strength(0.3F).sounds(BlockSounds.GLASS)));
         GrowableBlock growableBlock2 = new MelonBlock(Block.Properties.of(Material.PUMPKIN, MapColor.LIME).strength(1.0F).sounds(BlockSounds.WOOD));
-        register("melon_block", growableBlock2);
+        register("melon", growableBlock2);
         register(
             "attached_pumpkin_stem",
             new AttachedPlantStem(growableBlock, Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.WOOD))

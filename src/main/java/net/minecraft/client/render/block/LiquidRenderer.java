@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.client.world.color.BiomeColors;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.state.FluidState;
@@ -37,11 +38,11 @@ public class LiquidRenderer {
 
     protected void reload() {
         TextureAtlas textureAtlas = Minecraft.getInstance().getBlocksAtlas();
-        this.lavaSprites[0] = textureAtlas.getSprite("minecraft:blocks/lava_still");
-        this.lavaSprites[1] = textureAtlas.getSprite("minecraft:blocks/lava_flow");
-        this.waterSprites[0] = textureAtlas.getSprite("minecraft:blocks/water_still");
-        this.waterSprites[1] = textureAtlas.getSprite("minecraft:blocks/water_flow");
-        this.waterOverlay = textureAtlas.getSprite("minecraft:blocks/water_overlay");
+        this.lavaSprites[0] = textureAtlas.getSprite(ModelBakery.f_5365736);
+        this.lavaSprites[1] = textureAtlas.getSprite(ModelBakery.LAVA_FLOW_LOCATION);
+        this.waterSprites[0] = textureAtlas.getSprite(ModelBakery.f_3511675);
+        this.waterSprites[1] = textureAtlas.getSprite(ModelBakery.WATER_FLOW_LOCATION);
+        this.waterOverlay = textureAtlas.getSprite(ModelBakery.WATER_OVERLAY_LOCATION);
     }
 
     public static boolean isNeighborSameLiquid(BlockView blockView, BlockPos blockPos, Direction direction, FluidState fluidState) {

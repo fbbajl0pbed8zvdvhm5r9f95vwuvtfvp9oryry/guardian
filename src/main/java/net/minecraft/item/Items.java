@@ -480,7 +480,7 @@ public class Items {
         COOKIE = getOrThrow("cookie");
         FILLED_MAP = getOrThrow("filled_map");
         SHEARS = getOrThrow("shears");
-        MELON = getOrThrow("melon");
+        MELON = getOrThrow("melon_slice");
         DRIED_KELP = getOrThrow("dried_kelp");
         PUMPKIN_SEEDS = getOrThrow("pumpkin_seeds");
         MELON_SEEDS = getOrThrow("melon_seeds");
@@ -511,7 +511,7 @@ public class Items {
         BLAZE_POWDER = getOrThrow("blaze_powder");
         MAGMA_CREAM = getOrThrow("magma_cream");
         ENDER_EYE = getOrThrow("ender_eye");
-        SPECKLED_MELON = getOrThrow("speckled_melon");
+        SPECKLED_MELON = getOrThrow("glistering_melon_slice");
         BAT_SPAWN_EGG = getOrThrow("bat_spawn_egg");
         BLAZE_SPAWN_EGG = getOrThrow("blaze_spawn_egg");
         CAVE_SPIDER_SPAWN_EGG = getOrThrow("cave_spider_spawn_egg");

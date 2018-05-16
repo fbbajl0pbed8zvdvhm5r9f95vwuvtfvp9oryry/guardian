@@ -2,27 +2,38 @@ package net.minecraft.realms;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiEventListener;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsGuiEventListener {
-    public boolean m_1353969(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i) {
         return false;
     }
 
-    public boolean m_6280008(double d, double e, int i) {
+    public boolean mouseReleased(double d, double e, int i) {
         return false;
     }
 
-    public boolean m_4046378(double d, double e, int i, double f, double g) {
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
         return false;
     }
 
-    public boolean m_9954973(int i, int j, int k) {
+    public boolean mouseScrolled(double d) {
         return false;
     }
 
-    public boolean m_9505668(char c, int i) {
+    public boolean keyPressed(int i, int j, int k) {
         return false;
     }
+
+    public boolean keyReleased(int i, int j, int k) {
+        return false;
+    }
+
+    public boolean charTyped(char c, int i) {
+        return false;
+    }
+
+    public abstract GuiEventListener getProxy();
 }
 

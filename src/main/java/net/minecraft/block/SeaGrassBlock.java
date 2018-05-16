@@ -3,6 +3,8 @@ package net.minecraft.block;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
@@ -20,8 +22,15 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class SeaGrassBlock extends PlantBlock implements Fertilizable, LiquidBlockContainer {
+    protected static final VoxelShape SHAPE = VoxelShapes.block(0.099999994F, 0.0, 0.099999994F, 0.9F, 0.75, 0.9F);
+
     protected SeaGrassBlock(Block.Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override

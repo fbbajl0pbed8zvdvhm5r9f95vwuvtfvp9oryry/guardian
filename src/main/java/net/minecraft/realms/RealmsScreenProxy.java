@@ -1,10 +1,12 @@
 package net.minecraft.realms;
 
 import com.google.common.collect.Lists;
+import java.util.HashSet;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.item.ItemStack;
@@ -37,9 +39,17 @@ public class RealmsScreenProxy extends Screen {
         super.drawCenteredString(this.textRenderer, string, i, j, k);
     }
 
+    public void m_2736672(String string, int i, int j, int k, boolean bl) {
+        if (bl) {
+            super.drawString(this.textRenderer, string, i, j, k);
+        } else {
+            this.textRenderer.draw(string, i, j, k);
+        }
+    }
+
     @Override
     public void drawTexture(int i, int j, int k, int l, int m, int n) {
-        this.delegate.drawTexture(i, j, k, l, m, n);
+        this.delegate.blit(i, j, k, l, m, n);
         super.drawTexture(i, j, k, l, m, n);
     }
 
@@ -93,8 +103,31 @@ public class RealmsScreenProxy extends Screen {
         return this.textRenderer.fontHeight;
     }
 
+    public int m_9389924(String string) {
+        return this.textRenderer.getWidth(string);
+    }
+
+    public void m_3012027(String string, int i, int j, int k) {
+        this.textRenderer.drawWithShadow(string, i, j, k);
+    }
+
     public List<String> wrapLines(String string, int i) {
         return this.textRenderer.split(string, i);
+    }
+
+    public void m_3196148() {
+        this.children.clear();
+    }
+
+    public void m_5349413(RealmsGuiEventListener realmsGuiEventListener) {
+        this.children.add(realmsGuiEventListener.getProxy());
+    }
+
+    public void m_3806739(RealmsGuiEventListener realmsGuiEventListener) {
+        boolean bl = this.children.remove(realmsGuiEventListener.getProxy());
+        if (!bl) {
+            throw new IllegalStateException("Child not present in child list:" + realmsGuiEventListener);
+        }
     }
 
     public void removeButton(RealmsButton realmsButton) {
@@ -111,29 +144,40 @@ public class RealmsScreenProxy extends Screen {
         return list;
     }
 
+    public void m_0149242() {
+        HashSet<GuiEventListener> hashSet = new HashSet<>(this.buttons);
+        this.children.removeIf(hashSet::contains);
+        this.buttons.clear();
+    }
+
+    public void m_1281256(RealmsButton realmsButton) {
+        this.children.remove(realmsButton.getProxy());
+        this.buttons.remove(realmsButton.getProxy());
+    }
+
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        return this.delegate.m_1353969(d, e, i) ? true : m_7690805(this, d, e, i);
+        return this.delegate.mouseClicked(d, e, i) ? true : m_7690805(this, d, e, i);
     }
 
     @Override
     public boolean mouseReleased(double d, double e, int i) {
-        return this.delegate.m_6280008(d, e, i);
+        return this.delegate.mouseReleased(d, e, i);
     }
 
     @Override
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        return this.delegate.m_4046378(d, e, i, f, g);
+        return this.delegate.mouseDragged(d, e, i, f, g);
     }
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        return this.delegate.m_9954973(i, j, k) ? true : super.keyPressed(i, j, k);
+        return this.delegate.keyPressed(i, j, k) ? true : super.keyPressed(i, j, k);
     }
 
     @Override
     public boolean charTyped(char c, int i) {
-        return this.delegate.m_9505668(c, i) ? true : super.charTyped(c, i);
+        return this.delegate.charTyped(c, i) ? true : super.charTyped(c, i);
     }
 
     @Override

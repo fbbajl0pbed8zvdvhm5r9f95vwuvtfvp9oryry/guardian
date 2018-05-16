@@ -204,16 +204,16 @@ public class WorldGenRegion implements WorldAccess {
 
     @Override
     public boolean setBlockState(BlockPos blockPos, BlockState blockState, int i) {
-        this.getChunk(blockPos).setBlockState(blockPos, blockState);
+        BlockState blockState2 = this.getChunk(blockPos).setBlockState(blockPos, blockState);
         Block block = blockState.getBlock();
-        if (block instanceof BlockEntityProvider) {
+        if (block.hasBlockEntity()) {
             NbtCompound nbtCompound = new NbtCompound();
             nbtCompound.putInt("x", blockPos.getX());
             nbtCompound.putInt("y", blockPos.getY());
             nbtCompound.putInt("z", blockPos.getZ());
             nbtCompound.putString("id", "DUMMY");
             this.getChunk(blockPos).loadBlockEntity(nbtCompound);
-        } else {
+        } else if (blockState2 != null && blockState2.getBlock().hasBlockEntity()) {
             this.getChunk(blockPos).removeBlockEntity(blockPos);
         }
 

@@ -8,6 +8,7 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.world.Nameable;
@@ -16,16 +17,16 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public abstract class BlockEntityRenderer<T extends BlockEntity> {
     protected static final Identifier[] MINING_PROGRESS_LOCATIONS = new Identifier[]{
-        new Identifier("textures/blocks/destroy_stage_0.png"),
-        new Identifier("textures/blocks/destroy_stage_1.png"),
-        new Identifier("textures/blocks/destroy_stage_2.png"),
-        new Identifier("textures/blocks/destroy_stage_3.png"),
-        new Identifier("textures/blocks/destroy_stage_4.png"),
-        new Identifier("textures/blocks/destroy_stage_5.png"),
-        new Identifier("textures/blocks/destroy_stage_6.png"),
-        new Identifier("textures/blocks/destroy_stage_7.png"),
-        new Identifier("textures/blocks/destroy_stage_8.png"),
-        new Identifier("textures/blocks/destroy_stage_9.png")
+        ModelBakery.MINING_PROGRESS_0_LOCATION,
+        ModelBakery.MINING_PROGRESS_1_LOCATION,
+        ModelBakery.MINING_PROGRESS_2_LOCATION,
+        ModelBakery.MINING_PROGRESS_3_LOCATION,
+        ModelBakery.MINING_PROGRESS_4_LOCATION,
+        ModelBakery.MINING_PROGRESS_5_LOCATION,
+        ModelBakery.MINING_PROGRESS_6_LOCATION,
+        ModelBakery.MINING_PROGRESS_7_LOCATION,
+        ModelBakery.MINING_PROGRESS_8_LOCATION,
+        ModelBakery.MINING_PROGRESS_9_LOCATION
     };
     protected BlockEntityRenderDispatcher dispatcher;
 

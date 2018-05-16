@@ -103,6 +103,12 @@ public class BlockColors {
                 return worldView != null && blockPos != null ? 2129968 : 7455580;
             }
         }, Blocks.LILY_PAD);
+        blockColors.register(new BlockColor() {
+            @Override
+            public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
+                return worldView != null && blockPos != null ? BiomeColors.getWaterColor(worldView, blockPos) : -1;
+            }
+        }, Blocks.CAULDRON);
         return blockColors;
     }
 

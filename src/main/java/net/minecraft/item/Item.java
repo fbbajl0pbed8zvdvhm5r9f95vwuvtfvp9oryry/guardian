@@ -954,7 +954,7 @@ public class Item implements ItemLike {
         register("cookie", new FoodItem(2, 0.1F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
         register("filled_map", new FilledMapItem(new Item.Properties()));
         register("shears", new ShearsItem(new Item.Properties().maxDamageUnstackable(238).creativeModeTab(CreativeModeTab.TOOLS)));
-        register("melon", new FoodItem(2, 0.3F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
+        register("melon_slice", new FoodItem(2, 0.3F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
         register("dried_kelp", new FoodItem(1, 0.3F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)).setLarge());
         register("pumpkin_seeds", new PlaceableItem(Blocks.PUMPKIN_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("melon_seeds", new PlaceableItem(Blocks.MELON_STEM, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
@@ -990,7 +990,7 @@ public class Item implements ItemLike {
         register(Blocks.BREWING_STAND, CreativeModeTab.BREWING);
         register(Blocks.CAULDRON, CreativeModeTab.BREWING);
         register("ender_eye", new EnderEyeItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
-        register("speckled_melon", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
+        register("glistering_melon_slice", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
         register("bat_spawn_egg", new SpawnEggItem(EntityType.BAT, 4996656, 986895, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("blaze_spawn_egg", new SpawnEggItem(EntityType.BLAZE, 16167425, 16775294, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register(
