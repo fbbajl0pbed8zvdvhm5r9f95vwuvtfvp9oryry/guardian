@@ -16,17 +16,17 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public abstract class BlockEntityRenderer<T extends BlockEntity> {
-    protected static final Identifier[] MINING_PROGRESS_LOCATIONS = new Identifier[]{
-        ModelBakery.MINING_PROGRESS_0_LOCATION,
-        ModelBakery.MINING_PROGRESS_1_LOCATION,
-        ModelBakery.MINING_PROGRESS_2_LOCATION,
-        ModelBakery.MINING_PROGRESS_3_LOCATION,
-        ModelBakery.MINING_PROGRESS_4_LOCATION,
-        ModelBakery.MINING_PROGRESS_5_LOCATION,
-        ModelBakery.MINING_PROGRESS_6_LOCATION,
-        ModelBakery.MINING_PROGRESS_7_LOCATION,
-        ModelBakery.MINING_PROGRESS_8_LOCATION,
-        ModelBakery.MINING_PROGRESS_9_LOCATION
+    public static final Identifier[] MINING_PROGRESS_LOCATIONS = new Identifier[]{
+        new Identifier("textures/" + ModelBakery.MINING_PROGRESS_0_LOCATION.getPath() + ".png"),
+        new Identifier("textures/" + ModelBakery.MINING_PROGRESS_1_LOCATION.getPath() + ".png"),
+        new Identifier("textures/" + ModelBakery.MINING_PROGRESS_2_LOCATION.getPath() + ".png"),
+        new Identifier("textures/" + ModelBakery.MINING_PROGRESS_3_LOCATION.getPath() + ".png"),
+        new Identifier("textures/" + ModelBakery.MINING_PROGRESS_4_LOCATION.getPath() + ".png"),
+        new Identifier("textures/" + ModelBakery.MINING_PROGRESS_5_LOCATION.getPath() + ".png"),
+        new Identifier("textures/" + ModelBakery.MINING_PROGRESS_6_LOCATION.getPath() + ".png"),
+        new Identifier("textures/" + ModelBakery.MINING_PROGRESS_7_LOCATION.getPath() + ".png"),
+        new Identifier("textures/" + ModelBakery.MINING_PROGRESS_8_LOCATION.getPath() + ".png"),
+        new Identifier("textures/" + ModelBakery.MINING_PROGRESS_9_LOCATION.getPath() + ".png")
     };
     protected BlockEntityRenderDispatcher dispatcher;
 

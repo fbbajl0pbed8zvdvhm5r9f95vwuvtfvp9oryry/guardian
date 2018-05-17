@@ -18,6 +18,7 @@ import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.PlayerAdvancements;
 import net.minecraft.advancement.criterion.CriterionProgress;
 import net.minecraft.advancement.criterion.NumberPredicate;
+import net.minecraft.advancement.criterion.WrappedNumberPredicate;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -150,15 +151,17 @@ public class EntitySelectorOptions {
             register(
                 "x_rotation",
                 entitySelectorParser -> entitySelectorParser.setPitch(
-                    NumberPredicate.fromString(entitySelectorParser.getReader(), true, MathHelper::wrapDegrees)
+                    WrappedNumberPredicate.fromString(entitySelectorParser.getReader(), true, MathHelper::wrapDegrees)
                 ),
-                entitySelectorParser -> entitySelectorParser.getPitch() == NumberPredicate.ANY,
+                entitySelectorParser -> entitySelectorParser.getPitch() == WrappedNumberPredicate.ANY,
                 new TranslatableText("argument.entity.options.x_rotation.description")
             );
             register(
                 "y_rotation",
-                entitySelectorParser -> entitySelectorParser.setYaw(NumberPredicate.fromString(entitySelectorParser.getReader(), true, MathHelper::wrapDegrees)),
-                entitySelectorParser -> entitySelectorParser.getYaw() == NumberPredicate.ANY,
+                entitySelectorParser -> entitySelectorParser.setYaw(
+                    WrappedNumberPredicate.fromString(entitySelectorParser.getReader(), true, MathHelper::wrapDegrees)
+                ),
+                entitySelectorParser -> entitySelectorParser.getYaw() == WrappedNumberPredicate.ANY,
                 new TranslatableText("argument.entity.options.y_rotation.description")
             );
             register(

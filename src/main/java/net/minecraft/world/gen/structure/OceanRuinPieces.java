@@ -6,6 +6,7 @@ import java.util.Random;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -69,16 +70,28 @@ public class OceanRuinPieces {
         new Identifier("underwater_ruin/mossy_8")
     };
     private static final Identifier[] BIG_BRICK_LOCATION = new Identifier[]{
-        new Identifier("ruin/big_brick_1"), new Identifier("ruin/big_brick_2"), new Identifier("ruin/big_brick_3"), new Identifier("ruin/big_brick_8")
+        new Identifier("underwater_ruin/big_brick_1"),
+        new Identifier("underwater_ruin/big_brick_2"),
+        new Identifier("underwater_ruin/big_brick_3"),
+        new Identifier("underwater_ruin/big_brick_8")
     };
     private static final Identifier[] BIG_MOSSY_LOCATIONS = new Identifier[]{
-        new Identifier("ruin/big_mossy_1"), new Identifier("ruin/big_mossy_2"), new Identifier("ruin/big_mossy_3"), new Identifier("ruin/big_mossy_8")
+        new Identifier("underwater_ruin/big_mossy_1"),
+        new Identifier("underwater_ruin/big_mossy_2"),
+        new Identifier("underwater_ruin/big_mossy_3"),
+        new Identifier("underwater_ruin/big_mossy_8")
     };
     private static final Identifier[] BIG_CRACKED_LOCATIONS = new Identifier[]{
-        new Identifier("ruin/big_cracked_1"), new Identifier("ruin/big_cracked_2"), new Identifier("ruin/big_cracked_3"), new Identifier("ruin/big_cracked_8")
+        new Identifier("underwater_ruin/big_cracked_1"),
+        new Identifier("underwater_ruin/big_cracked_2"),
+        new Identifier("underwater_ruin/big_cracked_3"),
+        new Identifier("underwater_ruin/big_cracked_8")
     };
     private static final Identifier[] BIG_WARM_LOCATIONS = new Identifier[]{
-        new Identifier("ruin/big_warm_4"), new Identifier("ruin/big_warm_5"), new Identifier("ruin/big_warm_6"), new Identifier("ruin/big_warm_7")
+        new Identifier("underwater_ruin/big_warm_4"),
+        new Identifier("underwater_ruin/big_warm_5"),
+        new Identifier("underwater_ruin/big_warm_6"),
+        new Identifier("underwater_ruin/big_warm_7")
     };
 
     public static void register() {
@@ -240,7 +253,12 @@ public class OceanRuinPieces {
         @Override
         protected void handleDataMarker(String string, BlockPos blockPos, WorldAccess worldAccess, Random random, StructureBox structureBox) {
             if ("chest".equals(string)) {
-                worldAccess.setBlockState(blockPos, Blocks.CHEST.defaultState(), 2);
+                BlockState blockState = Blocks.CHEST.defaultState();
+                if (worldAccess.getFluidState(blockPos).is(FluidTags.WATER)) {
+                    blockState = blockState.set(ChestBlock.WATERLOGGED, true);
+                }
+
+                worldAccess.setBlockState(blockPos, blockState, 2);
                 BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
                 if (blockEntity instanceof ChestBlockEntity) {
                     ((ChestBlockEntity)blockEntity)

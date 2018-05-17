@@ -4,6 +4,7 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Maps;
+import com.google.common.hash.Hashing;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.InsecureTextureException;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
@@ -59,15 +60,16 @@ public class SkinManager {
     public Identifier register(
         final MinecraftProfileTexture minecraftProfileTexture, final Type type, @Nullable final SkinManager.SkinTextureCallback skinTextureCallback
     ) {
-        final Identifier identifier = new Identifier("skins/" + minecraftProfileTexture.getHash());
+        String string = Hashing.sha1().hashUnencodedChars(minecraftProfileTexture.getHash()).toString();
+        final Identifier identifier = new Identifier("skins/" + string);
         Texture texture = this.textureManager.get(identifier);
         if (texture != null) {
             if (skinTextureCallback != null) {
                 skinTextureCallback.textureAvailable(type, identifier, minecraftProfileTexture);
             }
         } else {
-            File file = new File(this.skinsDir, minecraftProfileTexture.getHash().length() > 2 ? minecraftProfileTexture.getHash().substring(0, 2) : "xx");
-            File file2 = new File(file, minecraftProfileTexture.getHash());
+            File file = new File(this.skinsDir, string.length() > 2 ? string.substring(0, 2) : "xx");
+            File file2 = new File(file, string);
             final HttpImageProcessor httpImageProcessor = type == Type.SKIN ? new SkinImageProcessor() : null;
             HttpTexture httpTexture = new HttpTexture(file2, minecraftProfileTexture.getUrl(), DefaultSkinUtils.getDefaultSkin(), new HttpImageProcessor() {
                 @Override

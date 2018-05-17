@@ -155,22 +155,6 @@ public class WorldChunk implements ChunkAccess {
         return i == this.chunkX && j == this.chunkZ;
     }
 
-    @Nullable
-    private WorldChunkSection getTopSection() {
-        for (int i = this.sections.length - 1; i >= 0; i--) {
-            if (this.sections[i] != EMPTY) {
-                return this.sections[i];
-            }
-        }
-
-        return null;
-    }
-
-    public int getHighestSectionOffset() {
-        WorldChunkSection worldChunkSection = this.getTopSection();
-        return worldChunkSection == null ? 0 : worldChunkSection.getOffsetY();
-    }
-
     @Override
     public WorldChunkSection[] getSections() {
         return this.sections;
@@ -181,7 +165,7 @@ public class WorldChunk implements ChunkAccess {
         this.lowestHeight = Integer.MAX_VALUE;
 
         for (HeightMap heightMap : this.heightMaps.values()) {
-            heightMap.populate(i + 16);
+            heightMap.populate();
         }
 
         for (int j = 0; j < 16; j++) {
@@ -218,10 +202,8 @@ public class WorldChunk implements ChunkAccess {
 
     @Environment(EnvType.CLIENT)
     protected void populateHeightMapOnly() {
-        int i = this.getHighestSectionOffset();
-
         for (HeightMap heightMap : this.heightMaps.values()) {
-            heightMap.populate(i + 16);
+            heightMap.populate();
         }
 
         this.dirty = true;

@@ -101,23 +101,28 @@ public abstract class FlowingFluid extends Fluid {
             BlockState blockState2 = worldAccess.getBlockState(blockPos2);
             if (this.canSpreadTo(worldAccess, blockPos, blockState, Direction.DOWN, blockPos2, blockState2, worldAccess.getFluidState(blockPos2))) {
                 this.spreadTo(worldAccess, blockPos2, blockState2, Direction.DOWN);
+                if (this.findNeighborSources(worldAccess, blockPos) >= 4) {
+                    this.spreadToSides(worldAccess, blockPos, fluidState, blockState);
+                }
             } else if (fluidState.isSource() || !this.canHoldFluid(worldAccess, blockPos, blockState, Direction.DOWN, blockPos2, blockState2)) {
-                Set<Direction> set = this.getSpread(worldAccess, blockPos, blockState);
-                int i = fluidState.getLevel() - this.getLevelDrop(worldAccess);
-                if (fluidState.get(FALLING)) {
-                    i = 7;
-                }
+                this.spreadToSides(worldAccess, blockPos, fluidState, blockState);
+            }
+        }
+    }
 
-                if (i <= 0) {
-                    return;
-                }
+    private void spreadToSides(WorldAccess worldAccess, BlockPos blockPos, FluidState fluidState, BlockState blockState) {
+        Set<Direction> set = this.getSpread(worldAccess, blockPos, blockState);
+        int i = fluidState.getLevel() - this.getLevelDrop(worldAccess);
+        if (fluidState.get(FALLING)) {
+            i = 7;
+        }
 
-                for (Direction direction : set) {
-                    BlockPos blockPos3 = blockPos.offset(direction);
-                    BlockState blockState3 = worldAccess.getBlockState(blockPos3);
-                    if (this.canSpreadTo(worldAccess, blockPos, blockState, direction, blockPos3, blockState3, worldAccess.getFluidState(blockPos3))) {
-                        this.spreadTo(worldAccess, blockPos3, blockState3, direction);
-                    }
+        if (i > 0) {
+            for (Direction direction : set) {
+                BlockPos blockPos2 = blockPos.offset(direction);
+                BlockState blockState2 = worldAccess.getBlockState(blockPos2);
+                if (this.canSpreadTo(worldAccess, blockPos, blockState, direction, blockPos2, blockState2, worldAccess.getFluidState(blockPos2))) {
+                    this.spreadTo(worldAccess, blockPos2, blockState2, direction);
                 }
             }
         }
@@ -215,6 +220,20 @@ public abstract class FlowingFluid extends Fluid {
     }
 
     protected abstract int getSlopeFindDistance(WorldView worldView);
+
+    private int findNeighborSources(WorldView worldView, BlockPos blockPos) {
+        int i = 0;
+
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos blockPos2 = blockPos.offset(direction);
+            FluidState fluidState = worldView.getFluidState(blockPos2);
+            if (fluidState.getFluid() == this && fluidState.isSource()) {
+                i++;
+            }
+        }
+
+        return i;
+    }
 
     protected Set<Direction> getSpread(WorldView worldView, BlockPos blockPos, BlockState blockState) {
         int i = 1000;

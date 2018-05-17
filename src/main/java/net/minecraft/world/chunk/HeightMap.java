@@ -27,7 +27,9 @@ public class HeightMap {
         this.chunk = chunkAccess;
     }
 
-    public void populate(int i) {
+    public void populate() {
+        int i = this.chunk.getHighestSectionOffset() + 16;
+
         for (int j = 0; j < 16; j++) {
             for (int k = 0; k < 16; k++) {
                 this.set(j, k, this.update(j, k, this.isOpaque, i));

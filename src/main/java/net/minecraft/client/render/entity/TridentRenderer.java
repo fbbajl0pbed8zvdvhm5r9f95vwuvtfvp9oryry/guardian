@@ -33,6 +33,7 @@ public class TridentRenderer extends EntityRenderer<TridentEntity> {
         GlStateManager.popMatrix();
         this.renderLeash(tridentEntity, d, e, f, g, h);
         super.render(tridentEntity, d, e, f, g, h);
+        GlStateManager.enableLighting();
     }
 
     protected Identifier getTextureLocation(TridentEntity tridentEntity) {

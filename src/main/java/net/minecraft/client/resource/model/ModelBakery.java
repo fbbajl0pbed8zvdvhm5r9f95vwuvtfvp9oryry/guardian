@@ -91,6 +91,7 @@ public class ModelBakery {
     public static final Identifier f_9446753 = new Identifier("blocks/black_shulker_box_top");
     public static final Identifier f_6490221 = new Identifier("items/structure_void");
     public static final Identifier f_8926562 = new Identifier("items/barrier");
+    public static final Identifier f_9082206 = new Identifier("entity/conduit/break_particle");
     private static final Set<Identifier> UNREFERENCED_TEXTURES = Sets.newHashSet(
         WATER_FLOW_LOCATION,
         f_3511675,
@@ -132,7 +133,8 @@ public class ModelBakery {
         f_9293298,
         f_9446753,
         f_8926562,
-        f_6490221
+        f_6490221,
+        f_9082206
     );
     private static final Logger LOGGER = LogManager.getLogger();
     protected static final ModelIdentifier MISSING = new ModelIdentifier("builtin/missing", "missing");

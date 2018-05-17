@@ -29,6 +29,7 @@ public interface C_3580359 {
     C_3580359.C_4939535 f_8006064 = () -> "block_name";
     C_3580359.C_4939535 f_6399317 = () -> "item_name";
     C_3580359.C_4939535 f_4822976 = () -> "untagged_spawner";
+    C_3580359.C_4939535 f_0114598 = () -> "structure_feature";
 
     static C_9475358<Integer> m_2631574() {
         return C_3580359.C_4377776.f_8200087;

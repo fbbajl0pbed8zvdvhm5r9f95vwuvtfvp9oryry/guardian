@@ -50,12 +50,13 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     @Override
     public boolean postProcess(WorldAccess worldAccess, Random random, StructureBox structureBox, ChunkPos chunkPos) {
         this.settings.setBox(structureBox);
-        this.template.place(worldAccess, this.pos, this.settings, 2);
-        Map<BlockPos, String> map = this.template.filterBlocks(this.pos, this.settings);
+        if (this.template.place(worldAccess, this.pos, this.settings, 2)) {
+            Map<BlockPos, String> map = this.template.filterBlocks(this.pos, this.settings);
 
-        for (Entry<BlockPos, String> entry : map.entrySet()) {
-            String string = entry.getValue();
-            this.handleDataMarker(string, entry.getKey(), worldAccess, random, structureBox);
+            for (Entry<BlockPos, String> entry : map.entrySet()) {
+                String string = entry.getValue();
+                this.handleDataMarker(string, entry.getKey(), worldAccess, random, structureBox);
+            }
         }
 
         return true;

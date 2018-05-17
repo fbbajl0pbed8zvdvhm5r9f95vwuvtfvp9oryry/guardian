@@ -20,8 +20,8 @@ public class EndCityStructure extends StructureFeature<EndCityConfiguration> {
     @Override
     protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
         int k = chunkGenerator.getSettings().getEndCitySpacing();
-        int l = i < 0 ? i - k - 1 : k;
-        int m = j < 0 ? j - k - 1 : k;
+        int l = i < 0 ? i - k - 1 : i;
+        int m = j < 0 ? j - k - 1 : j;
         int n = l / k;
         int o = m / k;
         ((WorldGenRandom)random).setLargeFeatureWithSalt(chunkGenerator.getSeed(), n, o, 10387313);

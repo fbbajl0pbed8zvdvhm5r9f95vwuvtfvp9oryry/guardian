@@ -141,11 +141,9 @@ public class ProtoChunk implements ChunkAccess {
             BlockState blockState2 = this.sections[j >> 4].getBlockState(i & 15, j & 15, k & 15);
             this.sections[j >> 4].setBlockState(i & 15, j & 15, k & 15, blockState);
             if (this.updateHeightMaps) {
-                this.heightMaps.computeIfAbsent(HeightMap.Type.MOTION_BLOCKING, type -> new HeightMap(this, type)).update(i & 15, j, k & 15, blockState);
-                this.heightMaps
-                    .computeIfAbsent(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, type -> new HeightMap(this, type))
-                    .update(i & 15, j, k & 15, blockState);
-                this.heightMaps.computeIfAbsent(HeightMap.Type.OCEAN_FLOOR, type -> new HeightMap(this, type)).update(i & 15, j, k & 15, blockState);
+                this.populateHeightMap(HeightMap.Type.MOTION_BLOCKING).update(i & 15, j, k & 15, blockState);
+                this.populateHeightMap(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES).update(i & 15, j, k & 15, blockState);
+                this.populateHeightMap(HeightMap.Type.OCEAN_FLOOR).update(i & 15, j, k & 15, blockState);
             }
 
             return blockState2;
@@ -302,24 +300,22 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     public void setHeightMap(HeightMap.Type type, long[] ls) {
-        this.heightMaps.computeIfAbsent(type, typex -> new HeightMap(this, typex)).setRawData(ls);
+        this.populateHeightMap(type).setRawData(ls);
     }
 
     @Override
     public void addHeightMaps(HeightMap.Type... types) {
-        int i = 0;
-
-        for (int j = this.sections.length - 1; j >= 0; j--) {
-            if (this.sections[j] != WorldChunk.EMPTY && !this.sections[j].isEmpty()) {
-                i = this.sections[j].getOffsetY() + 16;
-                break;
-            }
-        }
-
         for (HeightMap.Type type : types) {
-            HeightMap heightMap = this.heightMaps.computeIfAbsent(type, typex -> new HeightMap(this, typex));
-            heightMap.populate(i);
+            this.populateHeightMap(type);
         }
+    }
+
+    private HeightMap populateHeightMap(HeightMap.Type type) {
+        return this.heightMaps.computeIfAbsent(type, typex -> {
+            HeightMap heightMap = new HeightMap(this, typex);
+            heightMap.populate();
+            return heightMap;
+        });
     }
 
     @Override

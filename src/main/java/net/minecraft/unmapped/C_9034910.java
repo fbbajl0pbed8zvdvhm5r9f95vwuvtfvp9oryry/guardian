@@ -16,14 +16,29 @@ public class C_9034910 extends C_2182729 {
     @Override
     public C_6383824 m_2569017() {
         C_9475358<?> c_9475358 = this.m_6724949().m_2073957(C_3580359.f_6861002);
-        C_9475358<?> c_94753582 = c_9475358.m_7960740("Level");
-        C_9475358<?> c_94753583 = c_94753582.m_7960740("TileTicks");
-        C_4742812<?> c_4742812 = C_3580359.m_8534045("Level", c_94753582);
-        C_4742812<?> c_47428122 = C_3580359.m_8534045("TileTicks", c_94753583);
-        return this.m_2540837("ChunkToProtoChunkFix", c_9475358, c_2062529 -> c_2062529.m_4467880(c_4742812, c_2062529x -> {
-            NbtList nbtList = c_2062529x.m_9067389(c_47428122).map(c_2062529xx -> (NbtList)c_2062529xx.m_0909115(new NbtEnd())).orElseGet(NbtList::new);
-            return c_2062529x.m_9613191(C_3580359.m_4619061(), nbtCompound -> this.m_7496976(nbtCompound, nbtList));
-        }));
+        C_9475358<?> c_94753582 = this.m_5723448().m_2073957(C_3580359.f_6861002);
+        C_9475358<?> c_94753583 = c_9475358.m_7960740("Level");
+        C_9475358<?> c_94753584 = c_94753582.m_7960740("Level");
+        C_9475358<?> c_94753585 = c_94753583.m_7960740("TileTicks");
+        C_4742812<?> c_4742812 = C_3580359.m_8534045("Level", c_94753583);
+        C_4742812<?> c_47428122 = C_3580359.m_8534045("TileTicks", c_94753585);
+        return this.m_0921830(
+            "ChunkToProtoChunkFix",
+            c_9475358,
+            this.m_5723448().m_2073957(C_3580359.f_6861002),
+            c_2062529 -> c_2062529.m_3081775(
+                c_4742812,
+                c_94753584,
+                c_2062529x -> {
+                    NbtList nbtList = c_2062529x.m_9067389(c_47428122).map(c_2062529xx -> (NbtList)c_2062529xx.m_0909115(new NbtEnd())).orElseGet(NbtList::new);
+                    return c_94753584.m_9921340(
+                            c_2062529x.m_9613191(C_3580359.m_4619061(), nbtCompound -> this.m_7496976(nbtCompound, nbtList)).m_0909115(new NbtEnd())
+                        )
+                        .m_2074969()
+                        .orElseThrow(() -> new IllegalStateException("Could not read the new chunk"));
+                }
+            )
+        );
     }
 
     private NbtCompound m_7496976(NbtCompound nbtCompound, NbtList nbtList) {

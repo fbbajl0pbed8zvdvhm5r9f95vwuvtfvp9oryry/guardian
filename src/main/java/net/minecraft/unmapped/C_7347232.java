@@ -10,40 +10,28 @@ public class C_7347232 extends C_2182729 {
 
     @Override
     public C_6383824 m_2569017() {
-        C_9475358<?> c_9475358 = this.m_5723448().m_2073957(C_3580359.f_7140573);
-        return this.m_0921830("SavedDataVillageCropFix", this.m_6724949().m_2073957(C_3580359.f_7140573), c_9475358, c_2062529 -> {
+        C_9475358<?> c_9475358 = this.m_5723448().m_2073957(C_3580359.f_0114598);
+        return this.m_0921830("SavedDataVillageCropFix", this.m_6724949().m_2073957(C_3580359.f_0114598), c_9475358, c_2062529 -> {
             NbtCompound nbtCompound = this.m_9828024(c_2062529.m_9099615(C_3580359.m_4619061()));
             return c_9475358.m_9921340(nbtCompound).m_2074969().orElseThrow(() -> new IllegalStateException("Could not parse new village data."));
         });
     }
 
     private NbtCompound m_9828024(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("data", 10)) {
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("data");
-            if (nbtCompound2.contains("Features", 10)) {
-                NbtCompound nbtCompound3 = nbtCompound2.getCompound("Features");
+        if (nbtCompound.contains("Children", 9)) {
+            NbtList nbtList = nbtCompound.getList("Children", 10);
 
-                for (String string : nbtCompound3.getKeys()) {
-                    if (nbtCompound3.contains(string, 10)) {
-                        NbtCompound nbtCompound4 = nbtCompound3.getCompound(string);
-                        if (nbtCompound4.contains("Children", 9)) {
-                            NbtList nbtList = nbtCompound4.getList("Children", 10);
-
-                            for (int i = 0; i < nbtList.size(); i++) {
-                                NbtCompound nbtCompound5 = nbtList.getCompound(i);
-                                String string2 = nbtCompound5.getString("id");
-                                if ("ViF".equals(string2)) {
-                                    m_4445110(nbtCompound5, "CA");
-                                    m_4445110(nbtCompound5, "CB");
-                                } else if ("ViDF".equals(string2)) {
-                                    m_4445110(nbtCompound5, "CA");
-                                    m_4445110(nbtCompound5, "CB");
-                                    m_4445110(nbtCompound5, "CC");
-                                    m_4445110(nbtCompound5, "CD");
-                                }
-                            }
-                        }
-                    }
+            for (int i = 0; i < nbtList.size(); i++) {
+                NbtCompound nbtCompound2 = nbtList.getCompound(i);
+                String string = nbtCompound2.getString("id");
+                if ("ViF".equals(string)) {
+                    m_4445110(nbtCompound2, "CA");
+                    m_4445110(nbtCompound2, "CB");
+                } else if ("ViDF".equals(string)) {
+                    m_4445110(nbtCompound2, "CA");
+                    m_4445110(nbtCompound2, "CB");
+                    m_4445110(nbtCompound2, "CC");
+                    m_4445110(nbtCompound2, "CD");
                 }
             }
         }

@@ -11,6 +11,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -110,7 +111,10 @@ public abstract class CommandExecutor implements CommandSource {
         }
 
         MinecraftServer minecraftServer = this.getWorld().getServer();
-        if (minecraftServer != null && minecraftServer.hasGameDirectory() && minecraftServer.areCommandBlocksEnabled()) {
+        if (minecraftServer != null
+            && minecraftServer.hasGameDirectory()
+            && minecraftServer.areCommandBlocksEnabled()
+            && !StringUtils.isStringEmpty(this.command)) {
             try {
                 this.lastOutput = null;
                 this.successCount = minecraftServer.getCommandHandler().run(this.createCommandSourceStack(), this.command);

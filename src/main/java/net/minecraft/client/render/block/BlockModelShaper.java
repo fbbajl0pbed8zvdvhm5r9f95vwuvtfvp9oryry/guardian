@@ -77,9 +77,11 @@ public class BlockModelShaper {
 
                 if (block instanceof SkullBlock) {
                     bakedModel = this.getModel(Blocks.SOUL_SAND.defaultState());
-                } else if (block == Blocks.CONDUIT) {
-                    bakedModel = this.getModel(Blocks.SAND.defaultState());
                 } else {
+                    if (block == Blocks.CONDUIT) {
+                        return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_9082206);
+                    }
+
                     if (block == Blocks.BARRIER) {
                         return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_8926562);
                     }

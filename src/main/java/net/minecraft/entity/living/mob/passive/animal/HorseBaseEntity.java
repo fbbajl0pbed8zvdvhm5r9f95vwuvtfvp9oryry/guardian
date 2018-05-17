@@ -592,7 +592,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
             this.setHorseFlag(64, false);
         }
 
-        if (this.isLogicalSideForUpdatingMovement() && this.angryTicks > 0 && ++this.angryTicks > 20) {
+        if ((this.isLogicalSideForUpdatingMovement() || this.isLocallyControlled()) && this.angryTicks > 0 && ++this.angryTicks > 20) {
             this.angryTicks = 0;
             this.setAngry(false);
         }
@@ -675,7 +675,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     }
 
     private void updateAnger() {
-        if (this.isLogicalSideForUpdatingMovement()) {
+        if (this.isLogicalSideForUpdatingMovement() || this.isLocallyControlled()) {
             this.angryTicks = 1;
             this.setAngry(true);
         }

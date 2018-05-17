@@ -164,6 +164,7 @@ public class UpgradeData {
             for (int i = 0; i < 16; i++) {
                 WorldChunkSection worldChunkSection = worldChunk.getSections()[i];
                 int[] is = this.index[i];
+                this.index[i] = null;
                 if (worldChunkSection != null && is != null && is.length > 0) {
                     Direction[] directions = Direction.values();
                     PalettedContainer<BlockState> palettedContainer = worldChunkSection.getBlockStateStorage();
@@ -195,13 +196,26 @@ public class UpgradeData {
 
     public NbtCompound toNbt() {
         NbtCompound nbtCompound = new NbtCompound();
-        int i = 0;
+        NbtCompound nbtCompound2 = new NbtCompound();
 
-        for (Direction8 direction8 : this.sides) {
-            i |= 1 << direction8.ordinal();
+        for (int i = 0; i < this.index.length; i++) {
+            String string = String.valueOf(i);
+            if (this.index[i] != null && this.index[i].length != 0) {
+                nbtCompound2.putIntArray(string, this.index[i]);
+            }
         }
 
-        nbtCompound.putByte("Sides", (byte)i);
+        if (!nbtCompound2.isEmpty()) {
+            nbtCompound.put("Indices", nbtCompound2);
+        }
+
+        int j = 0;
+
+        for (Direction8 direction8 : this.sides) {
+            j |= 1 << direction8.ordinal();
+        }
+
+        nbtCompound.putByte("Sides", (byte)j);
         return nbtCompound;
     }
 
