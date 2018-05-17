@@ -64,7 +64,7 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
     @Override
     public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
         this.setBreath(this.getMaxBreath());
-        this.f_28608138 = 200;
+        this.f_28608138 = 2400;
         this.pitch = 0.0F;
         return super.initialize(localDifficulty, entityData, itemStack);
     }
@@ -159,13 +159,22 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
     public void tick() {
         super.tick();
         if (!this.isNoAi()) {
-            if (!this.isInWaterOrRain()) {
+            if (!this.isWetOrInBubbleColumn()) {
                 this.f_28608138--;
                 if (this.f_28608138 <= 0) {
                     this.takeDamage(DamageSource.DRYOUT, 1.0F);
                 }
+
+                if (this.onGround) {
+                    this.velocityY += 0.5;
+                    this.velocityX = this.velocityX + (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F;
+                    this.velocityZ = this.velocityZ + (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F;
+                    this.yaw = this.random.nextFloat() * 360.0F;
+                    this.onGround = false;
+                    this.velocityDirty = true;
+                }
             } else {
-                this.f_28608138 = 200;
+                this.f_28608138 = 2400;
             }
 
             if (this.world.isClient
@@ -416,7 +425,6 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
         private final DolphinEntity dolphin;
         private final double speed;
         private PlayerEntity player;
-        private int f_68265191;
 
         SwimWithPlayerGoal(DolphinEntity dolphinEntity, double d) {
             this.dolphin = dolphinEntity;
@@ -426,18 +434,13 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
 
         @Override
         public boolean canStart() {
-            if (this.f_68265191 > 0) {
-                this.f_68265191--;
-                return false;
-            } else {
-                this.player = this.dolphin.world.getNearestPlayer(this.dolphin, 10.0);
-                return this.player == null ? false : this.player.isSwimming();
-            }
+            this.player = this.dolphin.world.getNearestPlayer(this.dolphin, 10.0);
+            return this.player == null ? false : this.player.isSwimming();
         }
 
         @Override
         public boolean shouldContinue() {
-            return this.canStart();
+            return this.player != null && this.player.isSwimming() && this.dolphin.squaredDistanceTo(this.player) < 256.0;
         }
 
         @Override
@@ -450,7 +453,6 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
         public void stop() {
             this.player = null;
             this.dolphin.getNavigation().stop();
-            this.f_68265191 = 50;
         }
 
         @Override

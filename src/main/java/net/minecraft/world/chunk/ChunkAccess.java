@@ -30,6 +30,24 @@ public interface ChunkAccess extends BlockView, WorldGenTasksTracker {
 
     void setStatus(ChunkStatus chunkStatus);
 
+    @Nullable
+    default WorldChunkSection getTopSection() {
+        WorldChunkSection[] worldChunkSections = this.getSections();
+
+        for (int i = worldChunkSections.length - 1; i >= 0; i--) {
+            if (worldChunkSections[i] != WorldChunk.EMPTY) {
+                return worldChunkSections[i];
+            }
+        }
+
+        return null;
+    }
+
+    default int getHighestSectionOffset() {
+        WorldChunkSection worldChunkSection = this.getTopSection();
+        return worldChunkSection == null ? 0 : worldChunkSection.getOffsetY();
+    }
+
     WorldChunkSection[] getSections();
 
     int getLight(LightType lightType, BlockPos blockPos, boolean bl);

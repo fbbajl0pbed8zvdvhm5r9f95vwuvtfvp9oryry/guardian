@@ -161,13 +161,17 @@ public class StructureTemplate {
         this.place(worldAccess, blockPos, new BlockRotProcessor(blockPos, structurePlaceSettings), structurePlaceSettings, 2);
     }
 
-    public void place(WorldAccess worldAccess, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings, int i) {
-        this.place(worldAccess, blockPos, new BlockRotProcessor(blockPos, structurePlaceSettings), structurePlaceSettings, i);
+    public boolean place(WorldAccess worldAccess, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings, int i) {
+        return this.place(worldAccess, blockPos, new BlockRotProcessor(blockPos, structurePlaceSettings), structurePlaceSettings, i);
     }
 
-    public void place(
+    public boolean place(
         WorldAccess worldAccess, BlockPos blockPos, @Nullable StructureProcessor structureProcessor, StructurePlaceSettings structurePlaceSettings, int i
     ) {
+        if (this.blocks.isEmpty()) {
+            return false;
+        }
+
         List<StructureTemplate.StructureBlock> list = structurePlaceSettings.m_12334180(this.blocks, blockPos);
         if ((!list.isEmpty() || !structurePlaceSettings.ignoreEntities() && !this.entities.isEmpty())
             && this.size.getX() >= 1
@@ -281,6 +285,10 @@ public class StructureTemplate {
                     structureBox
                 );
             }
+
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -495,7 +503,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList5);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1491);
+        nbtCompound.putInt("DataVersion", 1493);
         return nbtCompound;
     }
 

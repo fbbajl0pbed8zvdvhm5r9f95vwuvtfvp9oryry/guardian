@@ -237,13 +237,7 @@ public class HorseEntity extends HorseBaseEntity {
             }
         }
 
-        if (!bl) {
-            if (this.isBaby()) {
-                return super.interactMob(playerEntity, interactionHand);
-            }
-
-            this.putPlayerOnBack(playerEntity);
-        } else {
+        if (bl) {
             if (this.receiveFood(playerEntity, itemStack)) {
                 if (!playerEntity.abilities.creativeMode) {
                     itemStack.decrease(1);
@@ -269,6 +263,11 @@ public class HorseEntity extends HorseBaseEntity {
             }
         }
 
+        if (this.isBaby()) {
+            return super.interactMob(playerEntity, interactionHand);
+        }
+
+        this.putPlayerOnBack(playerEntity);
         return true;
     }
 

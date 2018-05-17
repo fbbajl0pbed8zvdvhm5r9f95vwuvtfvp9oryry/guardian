@@ -5,11 +5,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class BarrierBlock extends Block {
     protected BarrierBlock(Block.Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public boolean propagatesSkyLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return true;
     }
 
     @Override

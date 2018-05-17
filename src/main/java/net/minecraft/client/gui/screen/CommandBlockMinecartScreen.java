@@ -120,7 +120,6 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        this.doneButton.active = !this.input.getText().trim().isEmpty();
         if (i != 257 && i != 335) {
             return super.keyPressed(i, j, k);
         }

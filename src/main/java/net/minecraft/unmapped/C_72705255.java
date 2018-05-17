@@ -134,7 +134,7 @@ public final class C_72705255 implements C_00455740 {
                     }
                 }
 
-                return C_16692459.m_80240729(nbtElement, Optional.of(builder.build()));
+                return C_16692459.m_80240729(nbtCompound, Optional.of(builder.build()));
             } else {
                 return C_16692459.m_80240729(nbtElement, Optional.empty());
             }

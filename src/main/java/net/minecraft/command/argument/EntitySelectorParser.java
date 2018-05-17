@@ -19,6 +19,7 @@ import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.NumberPredicate;
+import net.minecraft.advancement.criterion.WrappedNumberPredicate;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
@@ -67,8 +68,8 @@ public class EntitySelectorParser {
     private Double dy;
     @Nullable
     private Double dz;
-    private NumberPredicate pitch = NumberPredicate.ANY;
-    private NumberPredicate yaw = NumberPredicate.ANY;
+    private WrappedNumberPredicate pitch = WrappedNumberPredicate.ANY;
+    private WrappedNumberPredicate yaw = WrappedNumberPredicate.ANY;
     private Predicate<Entity> predicate = entity -> true;
     private BiConsumer<Vec3d, List<? extends Entity>> order = ORDER_ARBITRARY;
     private boolean allowSelf;
@@ -145,11 +146,11 @@ public class EntitySelectorParser {
     }
 
     private void buildPredicate() {
-        if (this.pitch != NumberPredicate.ANY) {
+        if (this.pitch != WrappedNumberPredicate.ANY) {
             this.predicate = this.predicate.and(this.buildRotationPredicate(this.pitch, entity -> entity.pitch));
         }
 
-        if (this.yaw != NumberPredicate.ANY) {
+        if (this.yaw != WrappedNumberPredicate.ANY) {
             this.predicate = this.predicate.and(this.buildRotationPredicate(this.yaw, entity -> entity.yaw));
         }
 
@@ -165,9 +166,9 @@ public class EntitySelectorParser {
         }
     }
 
-    private Predicate<Entity> buildRotationPredicate(NumberPredicate numberPredicate, ToDoubleFunction<Entity> toDoubleFunction) {
-        double d = MathHelper.wrapDegrees(numberPredicate.getMin() == null ? 0.0F : numberPredicate.getMin());
-        double e = MathHelper.wrapDegrees(numberPredicate.getMax() == null ? 359.0F : numberPredicate.getMax());
+    private Predicate<Entity> buildRotationPredicate(WrappedNumberPredicate wrappedNumberPredicate, ToDoubleFunction<Entity> toDoubleFunction) {
+        double d = MathHelper.wrapDegrees(wrappedNumberPredicate.getMin() == null ? 0.0F : wrappedNumberPredicate.getMin());
+        double e = MathHelper.wrapDegrees(wrappedNumberPredicate.getMax() == null ? 359.0F : wrappedNumberPredicate.getMax());
         return entity -> {
             double f = MathHelper.wrapDegrees(toDoubleFunction.applyAsDouble(entity));
             return d > e ? f >= d || f <= e : f >= d && f <= e;
@@ -325,20 +326,20 @@ public class EntitySelectorParser {
         this.xp = numberPredicate;
     }
 
-    public NumberPredicate getPitch() {
+    public WrappedNumberPredicate getPitch() {
         return this.pitch;
     }
 
-    public void setPitch(NumberPredicate numberPredicate) {
-        this.pitch = numberPredicate;
+    public void setPitch(WrappedNumberPredicate wrappedNumberPredicate) {
+        this.pitch = wrappedNumberPredicate;
     }
 
-    public NumberPredicate getYaw() {
+    public WrappedNumberPredicate getYaw() {
         return this.yaw;
     }
 
-    public void setYaw(NumberPredicate numberPredicate) {
-        this.yaw = numberPredicate;
+    public void setYaw(WrappedNumberPredicate wrappedNumberPredicate) {
+        this.yaw = wrappedNumberPredicate;
     }
 
     @Nullable

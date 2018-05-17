@@ -35,7 +35,7 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
             GlStateManager.rotatef(j, 0.0F, 1.0F, 0.0F);
             this.baseModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
             GlStateManager.popMatrix();
-        } else if (conduitBlockEntity.isOpen()) {
+        } else if (conduitBlockEntity.isActive()) {
             float k = conduitBlockEntity.getRotation(g) * (180.0F / (float)Math.PI);
             float l = MathHelper.sin(h * 0.1F) / 2.0F + 0.5F;
             l = l * l + l;
@@ -102,36 +102,17 @@ public class ConduitRenderer extends BlockEntityRenderer<ConduitBlockEntity> {
                 vec2f = entity.getRotation();
             }
 
-            this.bindTexture(OPEN_EYE_LOCATION);
+            if (conduitBlockEntity.isOpen()) {
+                this.bindTexture(OPEN_EYE_LOCATION);
+            } else {
+                this.bindTexture(CLOSED_EYE_LOCATION);
+            }
+
             GlStateManager.pushMatrix();
             GlStateManager.translatef((float)d + 0.5F, (float)e + 0.3F + l * 0.2F, (float)f + 0.5F);
             GlStateManager.scalef(0.5F, 0.5F, 0.5F);
             GlStateManager.rotatef(-vec2f.y, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotatef(vec2f.x, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
-            this.eyeModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.083333336F);
-            GlStateManager.popMatrix();
-        } else {
-            float p = MathHelper.sin(h * 0.1F) / 2.0F + 0.5F;
-            p = p * p + p;
-            this.bindTexture(CAGE_LOCATION);
-            GlStateManager.disableCull();
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef((float)d + 0.5F, (float)e + 0.3F + p * 0.2F, (float)f + 0.5F);
-            this.cageModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
-            GlStateManager.popMatrix();
-            Entity entity2 = Minecraft.getInstance().getCamera();
-            Vec2f vec2f2 = Vec2f.ZERO;
-            if (entity2 != null) {
-                vec2f2 = entity2.getRotation();
-            }
-
-            this.bindTexture(CLOSED_EYE_LOCATION);
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef((float)d + 0.5F, (float)e + 0.3F + p * 0.2F, (float)f + 0.5F);
-            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-            GlStateManager.rotatef(-vec2f2.y, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(vec2f2.x, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotatef(180.0F, 0.0F, 0.0F, 1.0F);
             this.eyeModel.render(null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.083333336F);
             GlStateManager.popMatrix();

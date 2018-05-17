@@ -186,14 +186,13 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
 
                 return true;
             }
-        } else {
-            if (this.isBaby()) {
-                return super.interactMob(playerEntity, interactionHand);
-            }
-
-            this.putPlayerOnBack(playerEntity);
         }
 
+        if (this.isBaby()) {
+            return super.interactMob(playerEntity, interactionHand);
+        }
+
+        this.putPlayerOnBack(playerEntity);
         return true;
     }
 

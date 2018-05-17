@@ -54,6 +54,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.vertex.VertexBuffer;
 import net.minecraft.client.render.vertex.VertexFormat;
 import net.minecraft.client.render.vertex.VertexFormatElement;
+import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.world.ClientWorld;
@@ -204,10 +205,16 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
 
     private void reloadMiningProgressTextures() {
         TextureAtlas textureAtlas = this.minecraft.getBlocksAtlas();
-
-        for (int i = 0; i < this.miningProgressSprites.length; i++) {
-            this.miningProgressSprites[i] = textureAtlas.getSprite("minecraft:blocks/destroy_stage_" + i);
-        }
+        this.miningProgressSprites[0] = textureAtlas.getSprite(ModelBakery.MINING_PROGRESS_0_LOCATION);
+        this.miningProgressSprites[1] = textureAtlas.getSprite(ModelBakery.MINING_PROGRESS_1_LOCATION);
+        this.miningProgressSprites[2] = textureAtlas.getSprite(ModelBakery.MINING_PROGRESS_2_LOCATION);
+        this.miningProgressSprites[3] = textureAtlas.getSprite(ModelBakery.MINING_PROGRESS_3_LOCATION);
+        this.miningProgressSprites[4] = textureAtlas.getSprite(ModelBakery.MINING_PROGRESS_4_LOCATION);
+        this.miningProgressSprites[5] = textureAtlas.getSprite(ModelBakery.MINING_PROGRESS_5_LOCATION);
+        this.miningProgressSprites[6] = textureAtlas.getSprite(ModelBakery.MINING_PROGRESS_6_LOCATION);
+        this.miningProgressSprites[7] = textureAtlas.getSprite(ModelBakery.MINING_PROGRESS_7_LOCATION);
+        this.miningProgressSprites[8] = textureAtlas.getSprite(ModelBakery.MINING_PROGRESS_8_LOCATION);
+        this.miningProgressSprites[9] = textureAtlas.getSprite(ModelBakery.MINING_PROGRESS_9_LOCATION);
     }
 
     public void loadEntityOutline() {
