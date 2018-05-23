@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -13,12 +14,14 @@ public abstract class SpreadingSnowyDirtBlock extends PodzolBlock {
 
     private static boolean canBeGrass(WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        return worldView.getRawBrightness(blockPos2) >= 4 || worldView.getBlockState(blockPos2).getOpacity(worldView, blockPos2) <= 2;
+        return worldView.getRawBrightness(blockPos2) >= 4 || worldView.getBlockState(blockPos2).getOpacity(worldView, blockPos2) < worldView.getMaxLight();
     }
 
     private static boolean canSpread(WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        return worldView.getRawBrightness(blockPos2) >= 4 && worldView.getBlockState(blockPos2).getOpacity(worldView, blockPos2) <= 2;
+        return worldView.getRawBrightness(blockPos2) >= 4
+            && worldView.getBlockState(blockPos2).getOpacity(worldView, blockPos2) < worldView.getMaxLight()
+            && !worldView.getFluidState(blockPos2).is(FluidTags.WATER);
     }
 
     @Override

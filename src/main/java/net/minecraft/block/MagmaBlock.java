@@ -12,10 +12,13 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockLightView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class MagmaBlock extends Block {
@@ -44,28 +47,35 @@ public class MagmaBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
-        BubbleColumnBlock.growColumn(world, blockPos);
+    public BlockState updateShape(
+        BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+    ) {
+        if (direction == Direction.UP && blockState2.getBlock() == Blocks.WATER) {
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(worldAccess));
+        }
+
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     private void m_65769969(World world, BlockPos blockPos) {
-        if (!BubbleColumnBlock.growColumn(world, blockPos)) {
-            BlockPos blockPos2 = blockPos.up();
-            BlockState blockState = world.getBlockState(blockPos2);
-            if (blockState.getBlock() == Blocks.WATER) {
-                world.removeBlock(blockPos2);
-                world.playSound(
-                    null,
-                    blockPos,
-                    SoundEvents.BLOCK_FIRE_EXTINGUISH,
-                    SoundCategory.BLOCKS,
-                    0.5F,
-                    2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
-                );
-                if (world instanceof ServerWorld) {
-                    ((ServerWorld)world)
-                        .addParticle(ParticleTypes.LARGE_SMOKE, blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, 8, 0.5, 0.25, 0.5, 0.0);
-                }
+        BubbleColumnBlock.growColumn(world, blockPos);
+    }
+
+    @Override
+    public void randomTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        BlockPos blockPos2 = blockPos.up();
+        if (world.getFluidState(blockPos).is(FluidTags.WATER)) {
+            world.playSound(
+                null,
+                blockPos,
+                SoundEvents.BLOCK_FIRE_EXTINGUISH,
+                SoundCategory.BLOCKS,
+                0.5F,
+                2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
+            );
+            if (world instanceof ServerWorld) {
+                ((ServerWorld)world)
+                    .addParticle(ParticleTypes.LARGE_SMOKE, blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, 8, 0.5, 0.25, 0.5, 0.0);
             }
         }
     }

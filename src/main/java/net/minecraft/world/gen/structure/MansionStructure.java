@@ -62,7 +62,7 @@ public class MansionStructure extends StructureFeature<MansionConfiguration> {
     }
 
     @Override
-    protected int getLookupRange() {
+    public int getLookupRange() {
         return 8;
     }
 

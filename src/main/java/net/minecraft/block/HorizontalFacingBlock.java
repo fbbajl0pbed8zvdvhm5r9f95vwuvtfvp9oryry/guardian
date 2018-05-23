@@ -2,10 +2,9 @@ package net.minecraft.block;
 
 import net.minecraft.block.state.BlockState;
 import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.util.math.Direction;
 
 public abstract class HorizontalFacingBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL.get());
+    public static final DirectionProperty FACING = net.minecraft.state.property.Properties.HORIZONTAL_FACING;
 
     protected HorizontalFacingBlock(Block.Properties properties) {
         super(properties);

@@ -19,7 +19,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class CakeBlock extends Block {
-    public static final IntegerProperty BITES = IntegerProperty.of("bites", 0, 6);
+    public static final IntegerProperty BITES = net.minecraft.state.property.Properties.BITES;
     protected static final VoxelShape[] SHAPES = new VoxelShape[]{
         VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
         VoxelShapes.block(0.1875, 0.0, 0.0625, 0.9375, 0.5, 0.9375),

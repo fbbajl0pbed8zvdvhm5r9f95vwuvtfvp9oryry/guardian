@@ -33,8 +33,9 @@ public class SalmonRenderer extends MobRenderer<SalmonEntity> {
 
         float k = i * 4.3F * MathHelper.sin(j * 0.6F * f);
         GlStateManager.rotatef(k, 0.0F, 1.0F, 0.0F);
+        GlStateManager.translatef(0.0F, 0.0F, -0.4F);
         if (!salmonEntity.isInWater()) {
-            GlStateManager.translatef(0.2F, 0.1F, -0.3F);
+            GlStateManager.translatef(0.2F, 0.1F, 0.0F);
             GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
         }
     }

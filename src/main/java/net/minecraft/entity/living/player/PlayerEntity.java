@@ -773,7 +773,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1493);
+        nbtCompound.putInt("DataVersion", 1495);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1839,9 +1839,18 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public Text getDisplayName() {
         Text text = Team.getMemberDisplayName(this.getTeam(), this.getName());
-        text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + this.getGameProfile().getName() + " "));
+        return this.m_02314333(text);
+    }
+
+    public Text getDisplayNameWithUuid() {
+        return new LiteralText("").append(this.getDisplayName()).append(" (" + this.profile.getId() + ")");
+    }
+
+    private Text m_02314333(Text text) {
+        String string = this.getGameProfile().getName();
+        text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + string + " "));
         text.getStyle().setHoverEvent(this.getHoverEvent());
-        text.getStyle().setInsertion(this.getGameProfile().getName());
+        text.getStyle().setInsertion(string);
         return text;
     }
 

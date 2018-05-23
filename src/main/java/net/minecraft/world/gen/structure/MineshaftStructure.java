@@ -40,7 +40,7 @@ public class MineshaftStructure extends StructureFeature<MineshaftConfiguration>
     }
 
     @Override
-    protected int getLookupRange() {
+    public int getLookupRange() {
         return 8;
     }
 

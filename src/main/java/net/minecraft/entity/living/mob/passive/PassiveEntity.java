@@ -34,7 +34,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         Item item = itemStack.getItem();
-        if (!this.world.isClient && item instanceof SpawnEggItem && ((SpawnEggItem)item).isType(this.getType())) {
+        if (!this.world.isClient && item instanceof SpawnEggItem && ((SpawnEggItem)item).isType(itemStack.getNbt(), this.getType())) {
             PassiveEntity passiveEntity = this.makeChild(this);
             if (passiveEntity != null) {
                 passiveEntity.setBreedingAge(-24000);

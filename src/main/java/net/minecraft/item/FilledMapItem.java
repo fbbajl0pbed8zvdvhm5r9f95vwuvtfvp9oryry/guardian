@@ -120,7 +120,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
                                     for (int y = 0; y < i; y++) {
                                         for (int z = 0; z < i; z++) {
-                                            int ab = worldChunk.getHeight(HeightMap.Type.LIGHT_BLOCKING, y + u, z + v) + 1;
+                                            int ab = worldChunk.getHeight(HeightMap.Type.MOTION_BLOCKING, y + u, z + v) + 1;
                                             BlockState blockState3;
                                             if (ab <= 1) {
                                                 blockState3 = Blocks.BEDROCK.defaultState();

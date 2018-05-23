@@ -8,6 +8,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.ComparatorBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.ComparatorMode;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -15,7 +16,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.EnumProperty;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -25,11 +25,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.tick.TickPriority;
 
 public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
-    public static final EnumProperty<ComparatorBlock.Mode> MODE = EnumProperty.of("mode", ComparatorBlock.Mode.class);
+    public static final EnumProperty<ComparatorMode> MODE = net.minecraft.state.property.Properties.COMPARATOR_MODE;
 
     public ComparatorBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(MODE, ComparatorBlock.Mode.COMPARE));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(MODE, ComparatorMode.COMPARE));
         this.hasBlockEntity = true;
     }
 
@@ -45,7 +45,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     private int calculateOutputSignal(World world, BlockPos blockPos, BlockState blockState) {
-        return blockState.get(MODE) == ComparatorBlock.Mode.SUBTRACT
+        return blockState.get(MODE) == ComparatorMode.SUBTRACT
             ? Math.max(this.getInputSignal(world, blockPos, blockState) - this.getInputSignalFromSides(world, blockPos, blockState), 0)
             : this.getInputSignal(world, blockPos, blockState);
     }
@@ -115,7 +115,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         }
 
         blockState = blockState.next(MODE);
-        float i = blockState.get(MODE) == ComparatorBlock.Mode.SUBTRACT ? 0.55F : 0.5F;
+        float i = blockState.get(MODE) == ComparatorMode.SUBTRACT ? 0.55F : 0.5F;
         world.playSound(playerEntity, blockPos, SoundEvents.BLOCK_COMPARATOR_CLICK, SoundCategory.BLOCKS, 0.3F, i);
         world.setBlockState(blockPos, blockState, 2);
         this.updateOutputState(world, blockPos, blockState);
@@ -145,7 +145,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
             comparatorBlockEntity.setOutputSignal(i);
         }
 
-        if (j != i || blockState.get(MODE) == ComparatorBlock.Mode.COMPARE) {
+        if (j != i || blockState.get(MODE) == ComparatorMode.COMPARE) {
             boolean bl = this.shouldBePowered(world, blockPos, blockState);
             boolean bl2 = blockState.get(POWERED);
             if (bl2 && !bl) {
@@ -178,27 +178,6 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, MODE, POWERED);
-    }
-
-    public enum Mode implements StringSerializable {
-        COMPARE("compare"),
-        SUBTRACT("subtract");
-
-        private final String key;
-
-        Mode(String string) {
-            this.key = string;
-        }
-
-        @Override
-        public String toString() {
-            return this.key;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.key;
-        }
     }
 }
 

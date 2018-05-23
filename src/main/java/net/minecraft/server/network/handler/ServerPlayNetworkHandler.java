@@ -21,6 +21,7 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
@@ -1378,7 +1379,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity3;
                     int n = packetByteBuf6.readByte();
                     String string6 = packetByteBuf6.readString(32);
-                    structureBlockEntity.setMode(StructureBlockEntity.Mode.valueOf(string6));
+                    structureBlockEntity.setMode(StructureBlockMode.valueOf(string6));
                     structureBlockEntity.setStructureName(packetByteBuf6.readString(64));
                     int o = MathHelper.clamp(packetByteBuf6.readInt(), -32, 32);
                     int p = MathHelper.clamp(packetByteBuf6.readInt(), -32, 32);

@@ -13,6 +13,7 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -76,8 +77,8 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
-        EntityData entityData2 = super.initialize(localDifficulty, entityData, itemStack);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        EntityData entityData2 = super.initialize(localDifficulty, entityData, nbtCompound);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(4.0);
         this.updateAttackType();
         return entityData2;

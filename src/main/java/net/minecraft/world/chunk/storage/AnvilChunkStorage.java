@@ -10,9 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.BitSet;
-import java.util.Collections;
 import java.util.Map;
-import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -50,6 +48,7 @@ import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.chunk.storage.io.ChunkIo;
 import net.minecraft.world.chunk.storage.io.ChunkIoTask;
 import net.minecraft.world.gen.GenerationStep;
+import net.minecraft.world.gen.structure.LegacyStructureDataHandler;
 import net.minecraft.world.gen.structure.StructureRegistry;
 import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.storage.exception.SessionLockException;
@@ -60,9 +59,9 @@ import org.apache.logging.log4j.Logger;
 public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map<ChunkPos, NbtCompound> chunkSaveQueue = Maps.newConcurrentMap();
-    private final Set<ChunkPos> queuedChunks = Collections.newSetFromMap(Maps.newConcurrentMap());
     private final File dir;
     private final DataFixerUpper dfu;
+    private LegacyStructureDataHandler legacyStructureData;
     private boolean saving;
 
     public AnvilChunkStorage(File file, DataFixerUpper dataFixerUpper) {
@@ -71,21 +70,43 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     }
 
     @Nullable
-    private NbtCompound getChunkNbt(int i, int j) throws IOException {
+    private synchronized NbtCompound getChunkNbt(WorldAccess worldAccess, int i, int j) throws IOException {
         NbtCompound nbtCompound = this.chunkSaveQueue.get(new ChunkPos(i, j));
-        return nbtCompound != null ? nbtCompound : this.upgradeChunkNbt(i, j);
+        return nbtCompound != null ? nbtCompound : this.upgradeChunkNbt(worldAccess, i, j);
     }
 
     @Nullable
-    private NbtCompound upgradeChunkNbt(int i, int j) throws IOException {
+    private NbtCompound upgradeChunkNbt(WorldAccess worldAccess, int i, int j) throws IOException {
         DataInputStream dataInputStream = RegionIo.getChunkInputStream(this.dir, i, j);
-        return dataInputStream != null ? this.dfu.m_19773155(References.CHUNK, NbtIo.read(dataInputStream)) : null;
+        if (dataInputStream == null) {
+            return null;
+        }
+
+        NbtCompound nbtCompound = NbtIo.read(dataInputStream);
+        int k = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : -1;
+        if (k < 1493) {
+            nbtCompound = this.dfu.m_19773155(References.CHUNK, nbtCompound, 1493);
+            if (nbtCompound.getCompound("Level").getBoolean("hasLegacyStructureData")) {
+                if (this.legacyStructureData == null) {
+                    this.legacyStructureData = LegacyStructureDataHandler.forDimension(worldAccess);
+                }
+
+                nbtCompound = this.legacyStructureData.update(worldAccess, nbtCompound);
+            }
+        }
+
+        nbtCompound = this.dfu.m_72608498(References.CHUNK, nbtCompound);
+        if (k < 1495) {
+            nbtCompound.getCompound("Level").putBoolean("shouldSave", true);
+        }
+
+        return nbtCompound;
     }
 
     @Nullable
     @Override
     public synchronized WorldChunk loadChunk(WorldAccess worldAccess, int i, int j, Consumer<WorldChunk> consumer) throws IOException {
-        NbtCompound nbtCompound = this.getChunkNbt(i, j);
+        NbtCompound nbtCompound = this.getChunkNbt(worldAccess, i, j);
         if (nbtCompound == null) {
             return null;
         }
@@ -102,7 +123,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     @Nullable
     @Override
     public synchronized ChunkAccess loadProtoChunk(WorldAccess worldAccess, int i, int j, Consumer<ChunkAccess> consumer) throws IOException {
-        NbtCompound nbtCompound = this.getChunkNbt(i, j);
+        NbtCompound nbtCompound = this.getChunkNbt(worldAccess, i, j);
         if (nbtCompound == null) {
             return null;
         }
@@ -116,7 +137,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     }
 
     @Override
-    public boolean doesChunkExist(int i, int j) {
+    public synchronized boolean doesChunkExist(int i, int j) {
         ChunkPos chunkPos = new ChunkPos(i, j);
         NbtCompound nbtCompound = this.chunkSaveQueue.get(chunkPos);
         return nbtCompound != null ? true : RegionIo.hasChunkData(this.dir, i, j);
@@ -158,7 +179,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         if (nbtCompound.contains("Level", 10) && nbtCompound.getCompound("Level").contains("Status", 8)) {
             ChunkStatus.ChunkType chunkType = this.getChunkType(nbtCompound);
             if (chunkType == ChunkStatus.ChunkType.WORLD_CHUNK) {
-                return null;
+                return this.loadChunk(worldAccess, i, j, nbtCompound);
             }
 
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Level");
@@ -170,19 +191,20 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     }
 
     @Override
-    public void saveChunk(World world, ChunkAccess chunkAccess) throws IOException, SessionLockException {
+    public synchronized void saveChunk(World world, ChunkAccess chunkAccess) throws IOException, SessionLockException {
         world.checkSessionLock();
 
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1493);
+            nbtCompound.putInt("DataVersion", 1495);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {
                 this.writeChunkToNbt((WorldChunk)chunkAccess, world, nbtCompound2);
             } else {
-                if (this.chunkSaveQueue.containsKey(chunkPos) && this.getChunkType(this.chunkSaveQueue.get(chunkPos)) == ChunkStatus.ChunkType.WORLD_CHUNK) {
+                if (this.chunkSaveQueue.containsKey(chunkPos) && this.getChunkType(this.chunkSaveQueue.get(chunkPos)) == ChunkStatus.ChunkType.WORLD_CHUNK
+                    || this.getChunkType(this.upgradeChunkNbt(world, chunkPos.x, chunkPos.z)) == ChunkStatus.ChunkType.WORLD_CHUNK) {
                     return;
                 }
 
@@ -195,16 +217,13 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
     }
 
-    protected void queueChunkSave(ChunkPos chunkPos, NbtCompound nbtCompound) {
-        if (!this.queuedChunks.contains(chunkPos)) {
-            this.chunkSaveQueue.put(chunkPos, nbtCompound);
-        }
-
+    protected synchronized void queueChunkSave(ChunkPos chunkPos, NbtCompound nbtCompound) {
+        this.chunkSaveQueue.put(chunkPos, nbtCompound);
         ChunkIo.getInstance().registerTask(this);
     }
 
     @Override
-    public boolean run() {
+    public synchronized boolean run() {
         if (this.chunkSaveQueue.isEmpty()) {
             if (this.saving) {
                 LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", this.dir.getName());
@@ -215,8 +234,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             ChunkPos chunkPos = this.chunkSaveQueue.keySet().iterator().next();
 
             try {
-                this.queuedChunks.add(chunkPos);
-                NbtCompound nbtCompound = this.chunkSaveQueue.remove(chunkPos);
+                NbtCompound nbtCompound = this.chunkSaveQueue.get(chunkPos);
                 if (nbtCompound != null) {
                     try {
                         this.saveChunk(chunkPos, nbtCompound);
@@ -227,7 +245,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
                 return true;
             } finally {
-                this.queuedChunks.remove(chunkPos);
+                this.chunkSaveQueue.remove(chunkPos);
             }
         }
     }
@@ -237,11 +255,11 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     }
 
     private void saveChunk(ChunkPos chunkPos, NbtCompound nbtCompound) throws IOException {
-        if (this.getChunkType(nbtCompound) != ChunkStatus.ChunkType.PROTO_CHUNK
-            || this.getChunkType(this.upgradeChunkNbt(chunkPos.x, chunkPos.z)) != ChunkStatus.ChunkType.WORLD_CHUNK) {
-            DataOutputStream dataOutputStream = RegionIo.getChunkOutputStream(this.dir, chunkPos.x, chunkPos.z);
-            NbtIo.write(nbtCompound, dataOutputStream);
-            dataOutputStream.close();
+        DataOutputStream dataOutputStream = RegionIo.getChunkOutputStream(this.dir, chunkPos.x, chunkPos.z);
+        NbtIo.write(nbtCompound, dataOutputStream);
+        dataOutputStream.close();
+        if (this.legacyStructureData != null) {
+            this.legacyStructureData.removeIndex(chunkPos.toLong());
         }
     }
 
@@ -465,6 +483,10 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
         protoTickList.readNbt(nbtCompound.getList("ToBeTicked", 9));
         protoTickList2.readNbt(nbtCompound.getList("LiquidsToBeTicked", 9));
+        if (nbtCompound.getBoolean("shouldSave")) {
+            worldChunk.setDirty(true);
+        }
+
         return worldChunk;
     }
 
@@ -562,6 +584,10 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         for (String string2 : nbtCompound5.getKeys()) {
             GenerationStep.Carving carving = GenerationStep.Carving.valueOf(string2);
             protoChunk.setCarvingMask(carving, BitSet.valueOf(nbtCompound5.getByteArray(string2)));
+        }
+
+        if (nbtCompound.getBoolean("shouldSave")) {
+            protoChunk.setDirty(true);
         }
 
         return protoChunk;

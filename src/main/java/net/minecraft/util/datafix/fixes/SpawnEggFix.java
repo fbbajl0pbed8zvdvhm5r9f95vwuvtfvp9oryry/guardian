@@ -30,7 +30,7 @@ public class SpawnEggFix extends C_78351241 {
         C_82644596<String> c_826445962 = C_17592268.m_30143339("id", C_17592268.m_63249335());
         C_82644596<?> c_826445963 = c_50967849.m_75424284("tag");
         C_82644596<?> c_826445964 = c_826445963.m_45374451().m_75424284("EntityTag");
-        C_82644596<?> c_826445965 = C_17592268.m_80820022(c_16776919.m_12844247(C_17592268.f_06849254));
+        C_82644596<?> c_826445965 = C_17592268.m_80820022(c_16776919.m_87356508(C_17592268.f_06849254));
         return this.m_72574737(
             "ItemSpawnEggFix",
             c_50967849,
@@ -52,7 +52,7 @@ public class SpawnEggFix extends C_78351241 {
                         NbtCompound nbtCompound2 = (NbtCompound)c_328114325.m_48961936(new NbtEnd());
                         nbtCompound2.putString("id", string);
                         C_32811432<?> c_328114326 = this.m_25473915()
-                            .m_12844247(C_17592268.f_06849254)
+                            .m_87356508(C_17592268.f_06849254)
                             .m_85950793(nbtCompound2)
                             .m_43755248()
                             .orElseThrow(() -> new IllegalStateException("Could not parse new entity"));

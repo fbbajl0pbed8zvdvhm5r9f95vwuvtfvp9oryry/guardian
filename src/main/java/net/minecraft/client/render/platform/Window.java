@@ -82,7 +82,7 @@ public final class Window implements AutoCloseable {
         this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
         this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 18w20c", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 18w21a", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
         minecraft.focussed = true;
         this.findBestMonitor();
         GLFW.glfwMakeContextCurrent(this.window);
@@ -181,9 +181,11 @@ public final class Window implements AutoCloseable {
     }
 
     private void setBootGlErrorCallback() {
-        GLFW.glfwSetErrorCallback((i, l) -> {
-            throw new IllegalStateException("GLFW error " + i + ": " + MemoryUtil.memUTF8(l));
-        });
+        GLFW.glfwSetErrorCallback(Window::bootCrash);
+    }
+
+    private static void bootCrash(int i, long l) {
+        throw new IllegalStateException("GLFW error " + i + ": " + MemoryUtil.memUTF8(l));
     }
 
     void defaultErrorCallback(int i, long l) {

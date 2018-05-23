@@ -192,7 +192,7 @@ public class DataSerializers {
     };
     public static final DataSerializer<ParticleOptions> PARTICLE_OPTIONS_SERIALIZER = new DataSerializer<ParticleOptions>() {
         public void write(PacketByteBuf packetByteBuf, ParticleOptions particleOptions) {
-            packetByteBuf.writeVarInt(particleOptions.getType().getParameterCount());
+            packetByteBuf.writeVarInt(ParticleType.BY_ID.getId((ParticleType<? extends ParticleOptions>)particleOptions.getType()));
             particleOptions.write(packetByteBuf);
         }
 

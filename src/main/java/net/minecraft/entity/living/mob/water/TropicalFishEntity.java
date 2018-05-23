@@ -194,20 +194,17 @@ public class TropicalFishEntity extends FishEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
-        entityData = super.initialize(localDifficulty, entityData, itemStack);
-        if (itemStack != null) {
-            NbtCompound nbtCompound = itemStack.getNbt();
-            if (nbtCompound != null && nbtCompound.contains("BucketVariantTag", 3)) {
-                this.setVariant(nbtCompound.getInt("BucketVariantTag"));
-                return entityData;
-            }
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
+        if (nbtCompound != null && nbtCompound.contains("BucketVariantTag", 3)) {
+            this.setVariant(nbtCompound.getInt("BucketVariantTag"));
+            return entityData;
         }
 
+        int i;
         int j;
         int k;
         int l;
-        int i;
         if (entityData instanceof TropicalFishEntity.C_39453776) {
             TropicalFishEntity.C_39453776 c_39453776 = (TropicalFishEntity.C_39453776)entityData;
             i = c_39453776.f_92359934;

@@ -505,8 +505,31 @@ public abstract class MobEntity extends LivingEntity {
     protected void updateInventory(ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
         EquipmentSlot equipmentSlot = getEquipmentSlot(itemStack);
-        boolean bl = true;
         ItemStack itemStack2 = this.getEquipment(equipmentSlot);
+        boolean bl = this.prefersNewEquipment(itemStack, itemStack2, equipmentSlot);
+        if (bl && this.canHoldItem(itemStack)) {
+            double d = this.m_77872251(equipmentSlot);
+            if (!itemStack2.isEmpty() && this.random.nextFloat() - 0.1F < d) {
+                this.dropItem(itemStack2);
+            }
+
+            this.setEquipment(equipmentSlot, itemStack);
+            switch (equipmentSlot.getType()) {
+                case HAND:
+                    this.handDropChances[equipmentSlot.getId()] = 2.0F;
+                    break;
+                case ARMOR:
+                    this.armorDropChances[equipmentSlot.getId()] = 2.0F;
+            }
+
+            this.persistent = true;
+            this.sendPickup(itemEntity, itemStack.getSize());
+            itemEntity.remove();
+        }
+    }
+
+    protected boolean prefersNewEquipment(ItemStack itemStack, ItemStack itemStack2, EquipmentSlot equipmentSlot) {
+        boolean bl = true;
         if (!itemStack2.isEmpty()) {
             if (equipmentSlot.getType() == EquipmentSlot.Type.HAND) {
                 if (itemStack.getItem() instanceof SwordItem && !(itemStack2.getItem() instanceof SwordItem)) {
@@ -541,25 +564,7 @@ public abstract class MobEntity extends LivingEntity {
             }
         }
 
-        if (bl && this.canHoldItem(itemStack)) {
-            double d = this.m_77872251(equipmentSlot);
-            if (!itemStack2.isEmpty() && this.random.nextFloat() - 0.1F < d) {
-                this.dropItem(itemStack2);
-            }
-
-            this.setEquipment(equipmentSlot, itemStack);
-            switch (equipmentSlot.getType()) {
-                case HAND:
-                    this.handDropChances[equipmentSlot.getId()] = 2.0F;
-                    break;
-                case ARMOR:
-                    this.armorDropChances[equipmentSlot.getId()] = 2.0F;
-            }
-
-            this.persistent = true;
-            this.sendPickup(itemEntity, itemStack.getSize());
-            itemEntity.remove();
-        }
+        return bl;
     }
 
     protected boolean canHoldItem(ItemStack itemStack) {
@@ -694,13 +699,13 @@ public abstract class MobEntity extends LivingEntity {
         return false;
     }
 
-    public int getLimitPerChunk() {
-        return 4;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
+    }
+
+    public int getLimitPerChunk() {
+        return 4;
     }
 
     public boolean m_47978575(int i) {
@@ -917,7 +922,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Nullable
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, 1));
         if (this.random.nextFloat() < 0.05F) {
             this.setLeftHanded(true);

@@ -27,8 +27,8 @@ import net.minecraft.world.World;
 public class TurtleEggBlock extends Block {
     private static final VoxelShape ONE_SHAPE = VoxelShapes.block(0.1875, 0.0, 0.1875, 0.75, 0.4375, 0.75);
     private static final VoxelShape MULTIPLE_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.4375, 0.9375);
-    public static final IntegerProperty HATCH = IntegerProperty.of("hatch", 0, 2);
-    public static final IntegerProperty EGGS = IntegerProperty.of("eggs", 1, 4);
+    public static final IntegerProperty HATCH = net.minecraft.state.property.Properties.HATCH;
+    public static final IntegerProperty EGGS = net.minecraft.state.property.Properties.EGGS;
 
     public TurtleEggBlock(Block.Properties properties) {
         super(properties);

@@ -29,7 +29,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class LiquidBlock extends Block implements Bucketable {
-    public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 15);
+    public static final IntegerProperty LEVEL = net.minecraft.state.property.Properties.LEVEL_15;
     public static final VoxelShape FULL_LIQUID_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.8888889F, 1.0);
     protected final FlowingFluid liquid;
 
@@ -46,7 +46,7 @@ public class LiquidBlock extends Block implements Bucketable {
 
     @Override
     public boolean canWalkThrough(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return this.liquid.is(FluidTags.LAVA);
+        return !this.liquid.is(FluidTags.LAVA);
     }
 
     @Override

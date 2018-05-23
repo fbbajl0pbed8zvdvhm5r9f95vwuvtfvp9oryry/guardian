@@ -168,6 +168,10 @@ public class SpreadPlayersCommand {
             }
         }
 
+        if (i == Float.MAX_VALUE) {
+            i = 0.0;
+        }
+
         if (j >= 10000) {
             if (bl) {
                 throw COULD_NOT_SPREAD_TEAMS_EXCEPTION.create(piles.length, vec2f.x, vec2f.y, String.format(Locale.ROOT, "%.2f", i));

@@ -4,20 +4,16 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
-import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.Proxy;
 import java.net.ServerSocket;
 import java.net.URL;
-import java.net.URLEncoder;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -42,76 +38,6 @@ public class HttpUtil {
                 .build()
         )
     );
-
-    public static String buildString(Map<String, Object> map) {
-        StringBuilder stringBuilder = new StringBuilder();
-
-        for (Entry<String, Object> entry : map.entrySet()) {
-            if (stringBuilder.length() > 0) {
-                stringBuilder.append('&');
-            }
-
-            try {
-                stringBuilder.append(URLEncoder.encode(entry.getKey(), "UTF-8"));
-            } catch (UnsupportedEncodingException unsupportedEncodingException) {
-                unsupportedEncodingException.printStackTrace();
-            }
-
-            if (entry.getValue() != null) {
-                stringBuilder.append('=');
-
-                try {
-                    stringBuilder.append(URLEncoder.encode(entry.getValue().toString(), "UTF-8"));
-                } catch (UnsupportedEncodingException unsupportedEncodingException2) {
-                    unsupportedEncodingException2.printStackTrace();
-                }
-            }
-        }
-
-        return stringBuilder.toString();
-    }
-
-    public static String post(URL uRL, Map<String, Object> map, boolean bl, @Nullable Proxy proxy) {
-        return post(uRL, buildString(map), bl, proxy);
-    }
-
-    private static String post(URL uRL, String string, boolean bl, @Nullable Proxy proxy) {
-        try {
-            if (proxy == null) {
-                proxy = Proxy.NO_PROXY;
-            }
-
-            HttpURLConnection httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
-            httpURLConnection.setRequestMethod("POST");
-            httpURLConnection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            httpURLConnection.setRequestProperty("Content-Length", "" + string.getBytes().length);
-            httpURLConnection.setRequestProperty("Content-Language", "en-US");
-            httpURLConnection.setUseCaches(false);
-            httpURLConnection.setDoInput(true);
-            httpURLConnection.setDoOutput(true);
-            DataOutputStream dataOutputStream = new DataOutputStream(httpURLConnection.getOutputStream());
-            dataOutputStream.writeBytes(string);
-            dataOutputStream.flush();
-            dataOutputStream.close();
-            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(httpURLConnection.getInputStream()));
-            StringBuffer stringBuffer = new StringBuffer();
-
-            String string2;
-            while ((string2 = bufferedReader.readLine()) != null) {
-                stringBuffer.append(string2);
-                stringBuffer.append('\r');
-            }
-
-            bufferedReader.close();
-            return stringBuffer.toString();
-        } catch (Exception exception) {
-            if (!bl) {
-                LOGGER.error("Could not post to {}", uRL, exception);
-            }
-
-            return "";
-        }
-    }
 
     @Environment(EnvType.CLIENT)
     public static ListenableFuture<?> downloadServerResourcePack(

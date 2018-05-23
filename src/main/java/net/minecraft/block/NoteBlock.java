@@ -1,20 +1,16 @@
 package net.minecraft.block;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.Instrument;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntegerProperty;
-import net.minecraft.tag.BlockTags;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -22,19 +18,18 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class NoteBlock extends Block {
-    public static final EnumProperty<NoteBlock.C_44753409> INSTRUMENT = EnumProperty.of("instrument", NoteBlock.C_44753409.class);
-    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    public static final IntegerProperty NOTE = IntegerProperty.of("note", 0, 24);
+    public static final EnumProperty<Instrument> INSTRUMENT = net.minecraft.state.property.Properties.INSTRUMENT;
+    public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
+    public static final IntegerProperty NOTE = net.minecraft.state.property.Properties.NOTE;
 
     public NoteBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(INSTRUMENT, NoteBlock.C_44753409.HARP).set(NOTE, 0).set(POWERED, false));
+        this.setDefaultState(this.stateDefinition.any().set(INSTRUMENT, Instrument.HARP).set(NOTE, 0).set(POWERED, false));
     }
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        return this.defaultState()
-            .set(INSTRUMENT, NoteBlock.C_44753409.m_21939797(blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos().down())));
+        return this.defaultState().set(INSTRUMENT, Instrument.byNeighborState(blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos().down())));
     }
 
     @Override
@@ -42,7 +37,7 @@ public class NoteBlock extends Block {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         return direction == Direction.DOWN
-            ? blockState.set(INSTRUMENT, NoteBlock.C_44753409.m_21939797(blockState2))
+            ? blockState.set(INSTRUMENT, Instrument.byNeighborState(blockState2))
             : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
@@ -99,7 +94,7 @@ public class NoteBlock extends Block {
     public boolean doEvent(BlockState blockState, World world, BlockPos blockPos, int i, int j) {
         int k = blockState.get(NOTE);
         float f = (float)Math.pow(2.0, (k - 12) / 12.0);
-        world.playSound(null, blockPos, blockState.get(INSTRUMENT).m_08912033(), SoundCategory.RECORDS, 3.0F, f);
+        world.playSound(null, blockPos, blockState.get(INSTRUMENT).getSound(), SoundCategory.RECORDS, 3.0F, f);
         world.addParticle(ParticleTypes.NOTE, blockPos.getX() + 0.5, blockPos.getY() + 1.2, blockPos.getZ() + 0.5, k / 24.0, 0.0, 0.0);
         return true;
     }
@@ -107,62 +102,6 @@ public class NoteBlock extends Block {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(INSTRUMENT, POWERED, NOTE);
-    }
-
-    public enum C_44753409 implements StringSerializable {
-        HARP("harp", SoundEvents.BLOCK_NOTE_HARP),
-        BASEDRUM("basedrum", SoundEvents.BLOCK_NOTE_BASEDRUM),
-        SNARE("snare", SoundEvents.BLOCK_NOTE_SNARE),
-        HAT("hat", SoundEvents.BLOCK_NOTE_HAT),
-        BASS("bass", SoundEvents.BLOCK_NOTE_BASS),
-        FLUTE("flute", SoundEvents.BLOCK_NOTE_FLUTE),
-        BELL("bell", SoundEvents.BLOCK_NOTE_BELL),
-        GUITAR("guitar", SoundEvents.BLOCK_NOTE_GUITAR),
-        CHIME("chime", SoundEvents.BLOCK_NOTE_CHIME),
-        XYLOPHONE("xylophone", SoundEvents.BLOCK_NOTE_XYLOPHONE);
-
-        private final String f_43578560;
-        private final SoundEvent f_83449791;
-
-        C_44753409(String string, SoundEvent soundEvent) {
-            this.f_43578560 = string;
-            this.f_83449791 = soundEvent;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.f_43578560;
-        }
-
-        public SoundEvent m_08912033() {
-            return this.f_83449791;
-        }
-
-        public static NoteBlock.C_44753409 m_21939797(BlockState blockState) {
-            Block block = blockState.getBlock();
-            if (block == Blocks.CLAY) {
-                return FLUTE;
-            } else if (block == Blocks.GOLD_BLOCK) {
-                return BELL;
-            } else if (block.is(BlockTags.WOOL)) {
-                return GUITAR;
-            } else if (block == Blocks.PACKED_ICE) {
-                return CHIME;
-            } else if (block == Blocks.BONE_BLOCK) {
-                return XYLOPHONE;
-            } else {
-                Material material = blockState.getMaterial();
-                if (material == Material.STONE) {
-                    return BASEDRUM;
-                } else if (material == Material.SAND) {
-                    return SNARE;
-                } else if (material == Material.GLASS) {
-                    return HAT;
-                } else {
-                    return material == Material.WOOD ? BASS : HARP;
-                }
-            }
-        }
     }
 }
 

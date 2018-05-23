@@ -5,11 +5,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.BushBlock;
+import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.RedstoneWireBlock;
 import net.minecraft.block.StemBlock;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.Half;
 import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -26,7 +27,7 @@ public class BlockColors {
                 @Override
                 public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                     return worldView != null && blockPos != null
-                        ? BiomeColors.getGrassColor(worldView, blockState.get(BushBlock.HALF) == BushBlock.Half.UPPER ? blockPos.down() : blockPos)
+                        ? BiomeColors.getGrassColor(worldView, blockState.get(DoublePlantBlock.HALF) == Half.UPPER ? blockPos.down() : blockPos)
                         : -1;
                 }
             },

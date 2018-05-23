@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -19,7 +20,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class StructureBlock extends BlockWithBlockEntity {
-    public static final EnumProperty<StructureBlockEntity.Mode> MODE = EnumProperty.of("mode", StructureBlockEntity.Mode.class);
+    public static final EnumProperty<StructureBlockMode> MODE = net.minecraft.state.property.Properties.STRUCTURE_BLOCK_MODE;
 
     protected StructureBlock(Block.Properties properties) {
         super(properties);
@@ -70,7 +71,7 @@ public class StructureBlock extends BlockWithBlockEntity {
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        return this.defaultState().set(MODE, StructureBlockEntity.Mode.DATA);
+        return this.defaultState().set(MODE, StructureBlockMode.DATA);
     }
 
     @Override

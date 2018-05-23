@@ -17,6 +17,8 @@ import net.minecraft.block.WallTorchBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.Half;
+import net.minecraft.block.state.property.SlabType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -515,8 +517,8 @@ public class StrongholdPieces {
                 7,
                 5,
                 9,
-                Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabBlock.Half.DOUBLE),
-                Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabBlock.Half.DOUBLE),
+                Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE),
+                Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE),
                 false
             );
             this.setBlockState(worldAccess, Blocks.WALL_TORCH.defaultState().set(WallTorchBlock.FACING, Direction.SOUTH), 6, 5, 6, structureBox);
@@ -884,7 +886,7 @@ public class StrongholdPieces {
                 worldAccess, Blocks.IRON_BARS.defaultState().set(IronBarsBlock.NORTH, true).set(IronBarsBlock.SOUTH, true), 4, 3, 8, structureBox
             );
             BlockState blockState = Blocks.IRON_DOOR.defaultState().set(DoorBlock.FACING, Direction.WEST);
-            BlockState blockState2 = Blocks.IRON_DOOR.defaultState().set(DoorBlock.FACING, Direction.WEST).set(DoorBlock.HALF, DoorBlock.Half.UPPER);
+            BlockState blockState2 = Blocks.IRON_DOOR.defaultState().set(DoorBlock.FACING, Direction.WEST).set(DoorBlock.HALF, Half.UPPER);
             this.setBlockState(worldAccess, blockState, 4, 1, 2, structureBox);
             this.setBlockState(worldAccess, blockState2, 4, 2, 2, structureBox);
             this.setBlockState(worldAccess, blockState, 4, 1, 8, structureBox);
@@ -1339,7 +1341,7 @@ public class StrongholdPieces {
                     this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), i + 2, j + 1, k, structureBox);
                     this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), i + 2, j, k, structureBox);
                     this.setBlockState(worldAccess, Blocks.WOODEN_DOOR.defaultState(), i + 1, j, k, structureBox);
-                    this.setBlockState(worldAccess, Blocks.WOODEN_DOOR.defaultState().set(DoorBlock.HALF, DoorBlock.Half.UPPER), i + 1, j + 1, k, structureBox);
+                    this.setBlockState(worldAccess, Blocks.WOODEN_DOOR.defaultState().set(DoorBlock.HALF, Half.UPPER), i + 1, j + 1, k, structureBox);
                     break;
                 case GATES:
                     this.setBlockState(worldAccess, Blocks.CAVE_AIR.defaultState(), i + 1, j, k, structureBox);
@@ -1367,7 +1369,7 @@ public class StrongholdPieces {
                     this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), i + 2, j + 1, k, structureBox);
                     this.setBlockState(worldAccess, Blocks.STONE_BRICKS.defaultState(), i + 2, j, k, structureBox);
                     this.setBlockState(worldAccess, Blocks.IRON_DOOR.defaultState(), i + 1, j, k, structureBox);
-                    this.setBlockState(worldAccess, Blocks.IRON_DOOR.defaultState().set(DoorBlock.HALF, DoorBlock.Half.UPPER), i + 1, j + 1, k, structureBox);
+                    this.setBlockState(worldAccess, Blocks.IRON_DOOR.defaultState().set(DoorBlock.HALF, Half.UPPER), i + 1, j + 1, k, structureBox);
                     this.setBlockState(
                         worldAccess, Blocks.STONE_BUTTON.defaultState().set(ButtonBlock.FACING, Direction.NORTH), i + 2, j + 1, k + 1, structureBox
                     );

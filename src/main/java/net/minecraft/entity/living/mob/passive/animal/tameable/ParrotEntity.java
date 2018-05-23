@@ -116,9 +116,9 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.setVariant(this.random.nextInt(5));
-        return super.initialize(localDifficulty, entityData, itemStack);
+        return super.initialize(localDifficulty, entityData, nbtCompound);
     }
 
     @Override
@@ -350,7 +350,7 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, Block block) {
+    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
         this.playSound(SoundEvents.ENTITY_PARROT_STEP, 0.15F, 1.0F);
     }
 

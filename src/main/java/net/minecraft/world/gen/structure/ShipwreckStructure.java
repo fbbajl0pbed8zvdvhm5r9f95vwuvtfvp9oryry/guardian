@@ -15,7 +15,7 @@ public class ShipwreckStructure extends TempleFeature<ShipwreckConfiguration> {
     }
 
     @Override
-    protected int getLookupRange() {
+    public int getLookupRange() {
         return 3;
     }
 

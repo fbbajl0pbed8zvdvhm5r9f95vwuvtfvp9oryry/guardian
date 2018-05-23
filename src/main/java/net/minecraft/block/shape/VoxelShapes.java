@@ -329,6 +329,24 @@ public final class VoxelShapes {
         }
     }
 
+    public static VoxelShape m_34236037(VoxelShape voxelShape, Direction direction) {
+        if (!voxelShape.isEmpty() && voxelShape != block()) {
+            Direction.Axis axis = direction.getAxis();
+            Direction.AxisDirection axisDirection = direction.getAxisDirection();
+            DoubleList doubleList = voxelShape.getCoordinates(axis);
+            if (doubleList.size() == 2
+                && DoubleMath.fuzzyEquals(doubleList.getDouble(0), 0.0, 1.0E-7)
+                && DoubleMath.fuzzyEquals(doubleList.getDouble(1), 1.0, 1.0E-7)) {
+                return voxelShape;
+            }
+
+            int i = voxelShape.getCoordIndex(axis, axisDirection == Direction.AxisDirection.POSITIVE ? 0.9999999 : 1.0E-7);
+            return new SliceShape(voxelShape, axis, i);
+        } else {
+            return voxelShape;
+        }
+    }
+
     @VisibleForTesting
     protected static IndexMerger createIndexMerger(int i, DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
         if (doubleList instanceof CubePointRange && doubleList2 instanceof CubePointRange) {

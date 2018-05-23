@@ -11,11 +11,6 @@ public class GoldenAppleItem extends FoodItem {
     }
 
     @Override
-    public Rarity getRarity(ItemStack itemStack) {
-        return Rarity.RARE;
-    }
-
-    @Override
     protected void addEatEffects(ItemStack itemStack, World world, PlayerEntity playerEntity) {
         if (!world.isClient) {
             playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1));

@@ -12,7 +12,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class FrostedIceBlock extends IceBlock {
-    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
+    public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_3;
 
     public FrostedIceBlock(Block.Properties properties) {
         super(properties);

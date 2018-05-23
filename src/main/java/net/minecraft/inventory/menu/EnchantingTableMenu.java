@@ -185,7 +185,7 @@ public class EnchantingTableMenu extends InventoryMenu {
                             List<EnchantmentEntry> list = this.getEnchantments(itemStack, n, this.enchantingCosts[n]);
                             if (list != null && !list.isEmpty()) {
                                 EnchantmentEntry enchantmentEntry = list.get(this.random.nextInt(list.size()));
-                                this.enchantmentClues[n] = Enchantment.getId(enchantmentEntry.enchantment);
+                                this.enchantmentClues[n] = Enchantment.REGISTRY.getId(enchantmentEntry.enchantment);
                                 this.levelClues[n] = enchantmentEntry.level;
                             }
                         }

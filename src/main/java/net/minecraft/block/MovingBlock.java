@@ -6,6 +6,7 @@ import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.PistonType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
@@ -22,11 +23,11 @@ import net.minecraft.world.WorldAccess;
 
 public class MovingBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = PistonHeadBlock.FACING;
-    public static final EnumProperty<PistonHeadBlock.Type> TYPE = PistonHeadBlock.TYPE;
+    public static final EnumProperty<PistonType> TYPE = PistonHeadBlock.TYPE;
 
     public MovingBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock.Type.DEFAULT));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonType.NORMAL));
     }
 
     @Nullable

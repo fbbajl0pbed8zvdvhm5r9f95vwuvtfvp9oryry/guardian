@@ -15,6 +15,7 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntegerProperty;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -24,8 +25,8 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class FlowingFluid extends Fluid {
-    public static final BooleanProperty FALLING = BooleanProperty.of("falling");
-    public static final IntegerProperty LEVEL = IntegerProperty.of("level", 1, 8);
+    public static final BooleanProperty FALLING = Properties.FALLING;
+    public static final IntegerProperty LEVEL = Properties.LEVEL_8;
 
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
@@ -101,7 +102,7 @@ public abstract class FlowingFluid extends Fluid {
             BlockState blockState2 = worldAccess.getBlockState(blockPos2);
             if (this.canSpreadTo(worldAccess, blockPos, blockState, Direction.DOWN, blockPos2, blockState2, worldAccess.getFluidState(blockPos2))) {
                 this.spreadTo(worldAccess, blockPos2, blockState2, Direction.DOWN);
-                if (this.findNeighborSources(worldAccess, blockPos) >= 4) {
+                if (this.findNeighborSources(worldAccess, blockPos) >= 3) {
                     this.spreadToSides(worldAccess, blockPos, fluidState, blockState);
                 }
             } else if (fluidState.isSource() || !this.canHoldFluid(worldAccess, blockPos, blockState, Direction.DOWN, blockPos2, blockState2)) {

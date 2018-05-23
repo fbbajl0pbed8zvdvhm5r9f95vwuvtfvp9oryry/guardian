@@ -115,7 +115,11 @@ public final class C_31548853 implements C_00455740 {
         }
 
         public NbtElement m_34915299(NbtElement nbtElement, C_16692459<String, A> c_16692459) {
-            return this.f_22643891.m_45288681(nbtElement, c_16692459.m_43755248());
+            if (!Objects.equals(c_16692459.m_91473050(), this.f_28662835)) {
+                throw new IllegalStateException("Named type name doesn't match: expected: " + this.f_28662835 + ", got: " + c_16692459.m_91473050());
+            } else {
+                return this.f_22643891.m_45288681(nbtElement, c_16692459.m_43755248());
+            }
         }
 
         @Override

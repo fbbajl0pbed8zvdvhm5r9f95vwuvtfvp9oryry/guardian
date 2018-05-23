@@ -663,10 +663,6 @@ public class GlStateManager {
         return GL11.glGetString(i);
     }
 
-    public static int getInteger(int i) {
-        return GL11.glGetInteger(i);
-    }
-
     public static void setProfile(GlStateManager.Profile profile) {
         profile.apply();
     }

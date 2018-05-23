@@ -186,6 +186,23 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
         }
 
+        if (pathBlockingType == PathBlockingType.WATER && !this.canFloat()) {
+            if (this.getBlockingType(this.mob, i, j - 1, k) != PathBlockingType.WATER) {
+                return pathNode;
+            }
+
+            while (j > 0) {
+                pathBlockingType = this.getBlockingType(this.mob, i, --j, k);
+                if (pathBlockingType != PathBlockingType.WATER) {
+                    return pathNode;
+                }
+
+                pathNode = this.getNode(i, j, k);
+                pathNode.type = pathBlockingType;
+                pathNode.f_34525936 = Math.max(pathNode.f_34525936, this.mob.getPathfindingPenalty(pathBlockingType));
+            }
+        }
+
         if (pathBlockingType == PathBlockingType.OPEN) {
             Box box2 = new Box(i - g + 0.5, j + 0.001, k - g + 0.5, i + g + 0.5, j + this.mob.height, k + g + 0.5);
             if (!this.mob.world.hasNoCollisions(null, box2)) {

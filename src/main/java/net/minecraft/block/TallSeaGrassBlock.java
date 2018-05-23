@@ -3,19 +3,23 @@ package net.minecraft.block;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.Half;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class TallSeaGrassBlock extends DoublePlantBlock implements LiquidBlockContainer {
+    public static final EnumProperty<Half> HALF = DoublePlantBlock.HALF;
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.099999994F, 0.0, 0.099999994F, 0.9F, 1.0, 0.9F);
 
     public TallSeaGrassBlock(Block block, Block.Properties properties) {
@@ -29,7 +33,7 @@ public class TallSeaGrassBlock extends DoublePlantBlock implements LiquidBlockCo
 
     @Override
     protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.isSolid() && blockState.getBlock() != Blocks.MAGMA;
+        return Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.UP) && blockState.getBlock() != Blocks.MAGMA;
     }
 
     @Override
@@ -44,9 +48,9 @@ public class TallSeaGrassBlock extends DoublePlantBlock implements LiquidBlockCo
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        if (blockState.get(HALF) == BushBlock.Half.UPPER) {
+        if (blockState.get(HALF) == Half.UPPER) {
             BlockState blockState2 = worldView.getBlockState(blockPos.down());
-            return blockState2.getBlock() == this && blockState2.get(HALF) == BushBlock.Half.LOWER;
+            return blockState2.getBlock() == this && blockState2.get(HALF) == Half.LOWER;
         } else {
             BlockPos blockPos2 = blockPos.down();
             Block block = worldView.getBlockState(blockPos).getBlock();

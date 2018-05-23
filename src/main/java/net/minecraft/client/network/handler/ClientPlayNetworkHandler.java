@@ -641,7 +641,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         Entity entity = entityHeadAnglesS2CPacket.getEntity(this.world);
         if (entity != null) {
             float f = entityHeadAnglesS2CPacket.getHeadYaw() * 360 / 256.0F;
-            entity.setHeadYaw(f);
+            entity.updateTrackedHeadRotation(f, 3);
         }
     }
 

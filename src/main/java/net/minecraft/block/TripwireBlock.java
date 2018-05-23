@@ -20,9 +20,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class TripwireBlock extends Block {
-    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
-    public static final BooleanProperty DISARMED = BooleanProperty.of("disarmed");
+    public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
+    public static final BooleanProperty ATTACHED = net.minecraft.state.property.Properties.ATTACHED;
+    public static final BooleanProperty DISARMED = net.minecraft.state.property.Properties.DISARMED;
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
     public static final BooleanProperty EAST = PipeBlock.EAST;
     public static final BooleanProperty SOUTH = PipeBlock.SOUTH;

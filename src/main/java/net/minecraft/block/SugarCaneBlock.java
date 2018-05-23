@@ -17,7 +17,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class SugarCaneBlock extends Block {
-    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
+    public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_15;
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.125, 0.0, 0.125, 0.875, 1.0, 0.875);
 
     protected SugarCaneBlock(Block.Properties properties) {

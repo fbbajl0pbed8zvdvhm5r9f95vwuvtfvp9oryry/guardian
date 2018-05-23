@@ -18,8 +18,8 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class RepeaterBlock extends DiodeBlock {
-    public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
-    public static final IntegerProperty DELAY = IntegerProperty.of("delay", 1, 4);
+    public static final BooleanProperty LOCKED = net.minecraft.state.property.Properties.LOCKED;
+    public static final IntegerProperty DELAY = net.minecraft.state.property.Properties.DELAY;
 
     protected RepeaterBlock(Block.Properties properties) {
         super(properties);

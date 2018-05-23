@@ -10,6 +10,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.entity.TrappedChestBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.ChestType;
 import net.minecraft.client.render.model.block.entity.ChestModel;
 import net.minecraft.client.render.model.block.entity.LargeChestModel;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -42,9 +43,9 @@ public class ChestRenderer<T extends BlockEntity & Animated> extends BlockEntity
         GlStateManager.depthFunc(515);
         GlStateManager.depthMask(true);
         BlockState blockState = blockEntity.hasWorld() ? blockEntity.getBlockState() : Blocks.CHEST.defaultState().set(ChestBlock.FACING, Direction.SOUTH);
-        ChestBlock.C_25610809 c_25610809 = blockState.has(ChestBlock.TYPE) ? blockState.get(ChestBlock.TYPE) : ChestBlock.C_25610809.SINGLE;
-        if (c_25610809 != ChestBlock.C_25610809.LEFT) {
-            boolean bl = c_25610809 != ChestBlock.C_25610809.SINGLE;
+        ChestType chestType = blockState.has(ChestBlock.TYPE) ? blockState.get(ChestBlock.TYPE) : ChestType.SINGLE;
+        if (chestType != ChestType.LEFT) {
+            boolean bl = chestType != ChestType.SINGLE;
             ChestModel chestModel = this.getModelAndBindTexture(blockEntity, i, bl);
             if (i >= 0) {
                 GlStateManager.matrixMode(5890);

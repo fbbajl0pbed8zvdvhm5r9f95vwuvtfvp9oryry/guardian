@@ -24,8 +24,8 @@ import net.minecraft.world.WorldView;
 
 public class TripwireHookBlock extends Block {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
+    public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
+    public static final BooleanProperty ATTACHED = net.minecraft.state.property.Properties.ATTACHED;
     protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.3125, 0.0, 0.625, 0.6875, 0.625, 1.0);
     protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.3125, 0.0, 0.0, 0.6875, 0.625, 0.375);
     protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.625, 0.0, 0.3125, 1.0, 0.625, 0.6875);

@@ -1,7 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import javax.annotation.Nullable;
-import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -79,7 +79,7 @@ public class EndermiteEntity extends MonsterEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, Block block) {
+    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
         this.playSound(SoundEvents.ENTITY_ENDERMITE_STEP, 0.15F, 1.0F);
     }
 

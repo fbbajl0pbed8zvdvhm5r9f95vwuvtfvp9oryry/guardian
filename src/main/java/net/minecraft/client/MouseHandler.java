@@ -98,29 +98,30 @@ public class MouseHandler {
 
     private void onScroll(long l, double d, double e) {
         if (l == Minecraft.getInstance().window.getWindow()) {
+            double f = e * this.minecraft.options.discreteMouseScroll;
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.mouseScrolled(e);
+                this.minecraft.screen.mouseScrolled(f);
             } else if (this.minecraft.player != null) {
-                if (this.accumulatedScroll != 0.0 && Math.signum(e) != Math.signum(this.accumulatedScroll)) {
+                if (this.accumulatedScroll != 0.0 && Math.signum(f) != Math.signum(this.accumulatedScroll)) {
                     this.accumulatedScroll = 0.0;
                 }
 
-                this.accumulatedScroll += e;
-                double f = (int)this.accumulatedScroll;
-                if (f == 0.0) {
+                this.accumulatedScroll += f;
+                double g = (int)this.accumulatedScroll;
+                if (g == 0.0) {
                     return;
                 }
 
-                this.accumulatedScroll -= f;
+                this.accumulatedScroll -= g;
                 if (this.minecraft.player.isSpectator()) {
                     if (this.minecraft.gui.getSpectatorGui().isMenuActive()) {
-                        this.minecraft.gui.getSpectatorGui().mouseScrolled(-f);
+                        this.minecraft.gui.getSpectatorGui().mouseScrolled(-g);
                     } else {
-                        double g = MathHelper.clamp(this.minecraft.player.abilities.getFlySpeed() + f * 0.005F, 0.0, 0.2F);
-                        this.minecraft.player.abilities.setFlySpeed(g);
+                        double h = MathHelper.clamp(this.minecraft.player.abilities.getFlySpeed() + g * 0.005F, 0.0, 0.2F);
+                        this.minecraft.player.abilities.setFlySpeed(h);
                     }
                 } else {
-                    this.minecraft.player.inventory.scrollInHotbar(f);
+                    this.minecraft.player.inventory.scrollInHotbar(g);
                 }
             }
         }

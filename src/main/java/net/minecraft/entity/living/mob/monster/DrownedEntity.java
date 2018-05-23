@@ -37,6 +37,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -93,8 +94,8 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
-        entityData = super.initialize(localDifficulty, entityData, itemStack);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
         if (this.getEquipment(EquipmentSlot.OFF_HAND).isEmpty() && this.random.nextFloat() < 0.03F) {
             this.setEquipment(EquipmentSlot.OFF_HAND, new ItemStack(Items.NAUTILUS_SHELL));
             this.handDropChances[EquipmentSlot.OFF_HAND.getId()] = 2.0F;
@@ -176,6 +177,11 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
                 this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.FISHING_ROD));
             }
         }
+    }
+
+    @Override
+    protected boolean prefersNewEquipment(ItemStack itemStack, ItemStack itemStack2, EquipmentSlot equipmentSlot) {
+        return itemStack2.getItem() == Items.NAUTILUS_SHELL ? false : super.prefersNewEquipment(itemStack, itemStack2, equipmentSlot);
     }
 
     @Override

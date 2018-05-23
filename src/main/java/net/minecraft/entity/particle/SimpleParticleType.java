@@ -16,8 +16,8 @@ public class SimpleParticleType extends ParticleType<SimpleParticleType> impleme
         }
     };
 
-    protected SimpleParticleType(Identifier identifier, int i, boolean bl) {
-        super(identifier, i, bl, DESERIALIZER);
+    protected SimpleParticleType(Identifier identifier, boolean bl) {
+        super(identifier, bl, DESERIALIZER);
     }
 
     @Override

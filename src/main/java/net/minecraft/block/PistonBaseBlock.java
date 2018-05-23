@@ -11,6 +11,7 @@ import net.minecraft.block.piston.PistonMoveStructureResolver;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.PistonType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.ItemStack;
@@ -24,7 +25,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class PistonBaseBlock extends FacingBlock {
-    public static final BooleanProperty EXTENDED = BooleanProperty.of("extended");
+    public static final BooleanProperty EXTENDED = net.minecraft.state.property.Properties.EXTENDED;
     protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.75, 1.0, 1.0);
     protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.25, 0.0, 0.0, 1.0, 1.0, 1.0);
     protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 0.75);
@@ -171,7 +172,7 @@ public class PistonBaseBlock extends FacingBlock {
                 Blocks.MOVING_BLOCK
                     .defaultState()
                     .set(MovingBlock.FACING, direction)
-                    .set(MovingBlock.TYPE, this.sticky ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT),
+                    .set(MovingBlock.TYPE, this.sticky ? PistonType.STICKY : PistonType.NORMAL),
                 19
             );
             world.setBlockEntity(blockPos, MovingBlock.createMovingBlockEntity(this.defaultState().set(FACING, Direction.byId(j)), direction, false, true));
@@ -297,12 +298,12 @@ public class PistonBaseBlock extends FacingBlock {
         }
 
         if (bl) {
-            PistonHeadBlock.Type type = this.sticky ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT;
-            BlockState blockState3 = Blocks.PISTON_HEAD.defaultState().set(PistonHeadBlock.FACING, direction).set(PistonHeadBlock.TYPE, type);
+            PistonType pistonType = this.sticky ? PistonType.STICKY : PistonType.NORMAL;
+            BlockState blockState3 = Blocks.PISTON_HEAD.defaultState().set(PistonHeadBlock.FACING, direction).set(PistonHeadBlock.TYPE, pistonType);
             BlockState blockState4 = Blocks.MOVING_BLOCK
                 .defaultState()
                 .set(MovingBlock.FACING, direction)
-                .set(MovingBlock.TYPE, this.sticky ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT);
+                .set(MovingBlock.TYPE, this.sticky ? PistonType.STICKY : PistonType.NORMAL);
             set.remove(blockPos2);
             world.setBlockState(blockPos2, blockState4, 4);
             world.setBlockEntity(blockPos2, MovingBlock.createMovingBlockEntity(blockState3, direction, true, true));

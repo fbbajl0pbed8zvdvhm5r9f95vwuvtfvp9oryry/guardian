@@ -83,7 +83,7 @@ public class ServerPlayerStats extends PlayerStats {
                 nbtCompound.putInt("DataVersion", 1343);
             }
 
-            nbtCompound = dataFixerUpper.m_19773155(References.STATS, nbtCompound);
+            nbtCompound = dataFixerUpper.m_72608498(References.STATS, nbtCompound);
             if (nbtCompound.contains("stats", 10)) {
                 NbtCompound nbtCompound2 = nbtCompound.getCompound("stats");
 
@@ -158,7 +158,7 @@ public class ServerPlayerStats extends PlayerStats {
 
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", 1493);
+        jsonObject2.addProperty("DataVersion", 1495);
         return jsonObject2.toString();
     }
 

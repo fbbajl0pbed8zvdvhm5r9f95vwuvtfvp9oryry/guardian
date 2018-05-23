@@ -9,6 +9,7 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.ChestType;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
@@ -31,7 +32,6 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -42,8 +42,8 @@ import net.minecraft.world.WorldAccess;
 
 public class ChestBlock extends BlockWithBlockEntity implements Bucketable, LiquidBlockContainer {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    public static final EnumProperty<ChestBlock.C_25610809> TYPE = EnumProperty.of("type", ChestBlock.C_25610809.class);
-    public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
+    public static final EnumProperty<ChestType> TYPE = net.minecraft.state.property.Properties.CHEST_TYPE;
+    public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
     protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0, 0.9375, 0.875, 0.9375);
     protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.875, 1.0);
     protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
@@ -52,7 +52,7 @@ public class ChestBlock extends BlockWithBlockEntity implements Bucketable, Liqu
 
     protected ChestBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, ChestBlock.C_25610809.SINGLE).set(WATERLOGGED, false));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, ChestType.SINGLE).set(WATERLOGGED, false));
     }
 
     @Override
@@ -80,15 +80,15 @@ public class ChestBlock extends BlockWithBlockEntity implements Bucketable, Liqu
         }
 
         if (blockState2.getBlock() == this && direction.getAxis().isHorizontal()) {
-            ChestBlock.C_25610809 c_25610809 = blockState2.get(TYPE);
-            if (blockState.get(TYPE) == ChestBlock.C_25610809.SINGLE
-                && c_25610809 != ChestBlock.C_25610809.SINGLE
+            ChestType chestType = blockState2.get(TYPE);
+            if (blockState.get(TYPE) == ChestType.SINGLE
+                && chestType != ChestType.SINGLE
                 && blockState.get(FACING) == blockState2.get(FACING)
                 && getConnectedDirection(blockState2) == direction.getOpposite()) {
-                return blockState.set(TYPE, c_25610809.m_39167757());
+                return blockState.set(TYPE, chestType.getOpposite());
             }
         } else if (getConnectedDirection(blockState) == direction) {
-            return blockState.set(TYPE, ChestBlock.C_25610809.SINGLE);
+            return blockState.set(TYPE, ChestType.SINGLE);
         }
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
@@ -96,7 +96,7 @@ public class ChestBlock extends BlockWithBlockEntity implements Bucketable, Liqu
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        if (blockState.get(TYPE) == ChestBlock.C_25610809.SINGLE) {
+        if (blockState.get(TYPE) == ChestType.SINGLE) {
             return SHAPE;
         }
 
@@ -115,12 +115,12 @@ public class ChestBlock extends BlockWithBlockEntity implements Bucketable, Liqu
 
     public static Direction getConnectedDirection(BlockState blockState) {
         Direction direction = blockState.get(FACING);
-        return blockState.get(TYPE) == ChestBlock.C_25610809.LEFT ? direction.clockwiseY() : direction.counterClockwiseY();
+        return blockState.get(TYPE) == ChestType.LEFT ? direction.clockwiseY() : direction.counterClockwiseY();
     }
 
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        ChestBlock.C_25610809 c_25610809 = ChestBlock.C_25610809.SINGLE;
+        ChestType chestType = ChestType.SINGLE;
         Direction direction = blockPlaceContext.getFacing().getOpposite();
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         boolean bl = blockPlaceContext.isSneaking();
@@ -129,19 +129,19 @@ public class ChestBlock extends BlockWithBlockEntity implements Bucketable, Liqu
             Direction direction3 = this.getFacingForConnectedChestPlacement(blockPlaceContext, direction2.getOpposite());
             if (direction3 != null && direction3.getAxis() != direction2.getAxis()) {
                 direction = direction3;
-                c_25610809 = direction.counterClockwiseY() == direction2.getOpposite() ? ChestBlock.C_25610809.RIGHT : ChestBlock.C_25610809.LEFT;
+                chestType = direction.counterClockwiseY() == direction2.getOpposite() ? ChestType.RIGHT : ChestType.LEFT;
             }
         }
 
-        if (c_25610809 == ChestBlock.C_25610809.SINGLE && !bl) {
+        if (chestType == ChestType.SINGLE && !bl) {
             if (direction == this.getFacingForConnectedChestPlacement(blockPlaceContext, direction.clockwiseY())) {
-                c_25610809 = ChestBlock.C_25610809.LEFT;
+                chestType = ChestType.LEFT;
             } else if (direction == this.getFacingForConnectedChestPlacement(blockPlaceContext, direction.counterClockwiseY())) {
-                c_25610809 = ChestBlock.C_25610809.RIGHT;
+                chestType = ChestType.RIGHT;
             }
         }
 
-        return this.defaultState().set(FACING, direction).set(TYPE, c_25610809).set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
+        return this.defaultState().set(FACING, direction).set(TYPE, chestType).set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
     @Override
@@ -181,7 +181,7 @@ public class ChestBlock extends BlockWithBlockEntity implements Bucketable, Liqu
     @Nullable
     private Direction getFacingForConnectedChestPlacement(BlockPlaceContext blockPlaceContext, Direction direction) {
         BlockState blockState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos().offset(direction));
-        return blockState.getBlock() == this && blockState.get(TYPE) == ChestBlock.C_25610809.SINGLE ? blockState.get(FACING) : null;
+        return blockState.getBlock() == this && blockState.get(TYPE) == ChestType.SINGLE ? blockState.get(FACING) : null;
     }
 
     @Override
@@ -248,28 +248,24 @@ public class ChestBlock extends BlockWithBlockEntity implements Bucketable, Liqu
         }
 
         LockableMenuProvider lockableMenuProvider = (ChestBlockEntity)blockEntity;
-        ChestBlock.C_25610809 c_25610809 = blockState.get(TYPE);
-        if (c_25610809 == ChestBlock.C_25610809.SINGLE) {
+        ChestType chestType = blockState.get(TYPE);
+        if (chestType == ChestType.SINGLE) {
             return lockableMenuProvider;
         }
 
         BlockPos blockPos2 = blockPos.offset(getConnectedDirection(blockState));
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == this) {
-            ChestBlock.C_25610809 c_256108092 = blockState2.get(TYPE);
-            if (c_256108092 != ChestBlock.C_25610809.SINGLE && c_25610809 != c_256108092 && blockState2.get(FACING) == blockState.get(FACING)) {
+            ChestType chestType2 = blockState2.get(TYPE);
+            if (chestType2 != ChestType.SINGLE && chestType != chestType2 && blockState2.get(FACING) == blockState.get(FACING)) {
                 if (!bl && this.isLocked(world, blockPos2)) {
                     return null;
                 }
 
                 BlockEntity blockEntity2 = world.getBlockEntity(blockPos2);
                 if (blockEntity2 instanceof ChestBlockEntity) {
-                    LockableMenuProvider lockableMenuProvider2 = c_25610809 == ChestBlock.C_25610809.RIGHT
-                        ? lockableMenuProvider
-                        : (LockableMenuProvider)blockEntity2;
-                    LockableMenuProvider lockableMenuProvider3 = c_25610809 == ChestBlock.C_25610809.RIGHT
-                        ? (LockableMenuProvider)blockEntity2
-                        : lockableMenuProvider;
+                    LockableMenuProvider lockableMenuProvider2 = chestType == ChestType.RIGHT ? lockableMenuProvider : (LockableMenuProvider)blockEntity2;
+                    LockableMenuProvider lockableMenuProvider3 = chestType == ChestType.RIGHT ? (LockableMenuProvider)blockEntity2 : lockableMenuProvider;
                     lockableMenuProvider = new DoubleInventory(new TranslatableText("container.chestDouble"), lockableMenuProvider2, lockableMenuProvider3);
                 }
             }
@@ -334,30 +330,6 @@ public class ChestBlock extends BlockWithBlockEntity implements Bucketable, Liqu
     @Override
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
-    }
-
-    public enum C_25610809 implements StringSerializable {
-        SINGLE("single", 0),
-        LEFT("left", 2),
-        RIGHT("right", 1);
-
-        public static final ChestBlock.C_25610809[] f_97245951 = values();
-        private final String f_30705715;
-        private final int f_04380454;
-
-        C_25610809(String string, int i) {
-            this.f_30705715 = string;
-            this.f_04380454 = i;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.f_30705715;
-        }
-
-        public ChestBlock.C_25610809 m_39167757() {
-            return f_97245951[this.f_04380454];
-        }
     }
 }
 

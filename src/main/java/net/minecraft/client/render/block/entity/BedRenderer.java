@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.entity.BedBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.BedPart;
 import net.minecraft.client.render.model.block.entity.BedModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.item.DyeColor;
@@ -38,7 +39,7 @@ public class BedRenderer extends BlockEntityRenderer<BedBlockEntity> {
 
         if (bedBlockEntity.hasWorld()) {
             BlockState blockState = bedBlockEntity.getBlockState();
-            this.renderPart(blockState.get(BedBlock.PART) == BedBlock.Part.HEAD, d, e, f, blockState.get(BedBlock.FACING));
+            this.renderPart(blockState.get(BedBlock.PART) == BedPart.HEAD, d, e, f, blockState.get(BedBlock.FACING));
         } else {
             this.renderPart(true, d, e, f, Direction.SOUTH);
             this.renderPart(false, d, e, f - 1.0, Direction.SOUTH);

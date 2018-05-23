@@ -16,7 +16,7 @@ public class OceanRuinStructure extends TempleFeature<OceanRuinConfiguration> {
     }
 
     @Override
-    protected int getLookupRange() {
+    public int getLookupRange() {
         return 3;
     }
 

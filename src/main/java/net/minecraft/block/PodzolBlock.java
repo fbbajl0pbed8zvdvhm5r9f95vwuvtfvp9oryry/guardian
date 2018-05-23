@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class PodzolBlock extends Block {
-    public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
+    public static final BooleanProperty SNOWY = net.minecraft.state.property.Properties.SNOWY;
 
     protected PodzolBlock(Block.Properties properties) {
         super(properties);

@@ -29,6 +29,7 @@ import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -83,9 +84,9 @@ public class IllusionerEntity extends IllagerSpellcaster implements RangedAttack
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData, @Nullable ItemStack itemStack) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.BOW));
-        return super.initialize(localDifficulty, entityData, itemStack);
+        return super.initialize(localDifficulty, entityData, nbtCompound);
     }
 
     @Override

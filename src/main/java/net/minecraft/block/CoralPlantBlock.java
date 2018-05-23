@@ -31,7 +31,11 @@ public class CoralPlantBlock extends Block {
         BlockPos blockPos = blockPlaceContext.getPos();
         BlockView blockView = blockPlaceContext.getWorld();
         FluidState fluidState = blockView.getFluidState(blockPos);
-        return fluidState.getFluid() == Fluids.WATER && blockView.getBlockState(blockPos.down()).isSolid() ? super.getPlacementState(blockPlaceContext) : null;
+        BlockPos blockPos2 = blockPos.down();
+        return fluidState.getFluid() == Fluids.WATER
+                && Block.isFaceFull(blockView.getBlockState(blockPos2).getCollisionShape(blockView, blockPos2), Direction.UP)
+            ? super.getPlacementState(blockPlaceContext)
+            : null;
     }
 
     @Override
@@ -48,12 +52,11 @@ public class CoralPlantBlock extends Block {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        BlockState blockState3 = super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
-        if (!blockState3.isAir()) {
+        if (!blockState.isAir()) {
             worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         }
 
-        return blockState3;
+        return blockState;
     }
 
     @Override

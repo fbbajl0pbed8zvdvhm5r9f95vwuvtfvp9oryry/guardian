@@ -33,17 +33,7 @@ public class FishBucketItem extends BucketItem {
     }
 
     private void spawn(World world, ItemStack itemStack, BlockPos blockPos) {
-        Entity entity = null;
-        if (this.type == EntityType.PUFFERFISH) {
-            entity = ((SpawnEggItem)Items.PUFFERFISH_SPAWN_EGG).spawnEntity(world, itemStack, null, blockPos, true, false);
-        } else if (this.type == EntityType.SALMON) {
-            entity = ((SpawnEggItem)Items.SALMON_SPAWN_EGG).spawnEntity(world, itemStack, null, blockPos, true, false);
-        } else if (this.type == EntityType.COD) {
-            entity = ((SpawnEggItem)Items.COD_SPAWN_EGG).spawnEntity(world, itemStack, null, blockPos, true, false);
-        } else if (this.type == EntityType.TROPICAL_FISH) {
-            entity = ((SpawnEggItem)Items.TROPICAL_FISH_SPAWN_EGG).spawnEntity(world, itemStack, null, blockPos, true, false);
-        }
-
+        Entity entity = this.type.spawn(world, itemStack, null, blockPos, true, false);
         if (entity != null) {
             ((FishEntity)entity).setFromBucket(true);
         }

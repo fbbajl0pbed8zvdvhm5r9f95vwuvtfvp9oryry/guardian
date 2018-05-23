@@ -5,10 +5,10 @@ import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.RailShape;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.property.Property;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -28,8 +28,8 @@ public abstract class AbstractRailBlock extends Block {
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        AbstractRailBlock.Shape shape = blockState.getBlock() == this ? blockState.get(this.getShapeProperty()) : null;
-        return shape != null && shape.isAscending() ? ASCENDING_SHAPE : FLAT_SHAPE;
+        RailShape railShape = blockState.getBlock() == this ? blockState.get(this.getShapeProperty()) : null;
+        return railShape != null && railShape.isAscending() ? ASCENDING_SHAPE : FLAT_SHAPE;
     }
 
     @Override
@@ -113,17 +113,17 @@ public abstract class AbstractRailBlock extends Block {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        AbstractRailBlock.Shape shape = blockState.get(this.getShapeProperty());
+        RailShape railShape = blockState.get(this.getShapeProperty());
         if (!worldView.getBlockState(blockPos.down()).isFullBlock()) {
             return false;
-        } else if (shape == AbstractRailBlock.Shape.ASCENDING_EAST && !worldView.getBlockState(blockPos.east()).isFullBlock()) {
+        } else if (railShape == RailShape.ASCENDING_EAST && !worldView.getBlockState(blockPos.east()).isFullBlock()) {
             return false;
-        } else if (shape == AbstractRailBlock.Shape.ASCENDING_WEST && !worldView.getBlockState(blockPos.west()).isFullBlock()) {
+        } else if (railShape == RailShape.ASCENDING_WEST && !worldView.getBlockState(blockPos.west()).isFullBlock()) {
             return false;
         } else {
-            return shape == AbstractRailBlock.Shape.ASCENDING_NORTH && !worldView.getBlockState(blockPos.north()).isFullBlock()
+            return railShape == RailShape.ASCENDING_NORTH && !worldView.getBlockState(blockPos.north()).isFullBlock()
                 ? false
-                : shape != AbstractRailBlock.Shape.ASCENDING_SOUTH || worldView.getBlockState(blockPos.south()).isFullBlock();
+                : railShape != RailShape.ASCENDING_SOUTH || worldView.getBlockState(blockPos.south()).isFullBlock();
         }
     }
 
@@ -166,45 +166,6 @@ public abstract class AbstractRailBlock extends Block {
         }
     }
 
-    public abstract Property<AbstractRailBlock.Shape> getShapeProperty();
-
-    public enum Shape implements StringSerializable {
-        NORTH_SOUTH(0, "north_south"),
-        EAST_WEST(1, "east_west"),
-        ASCENDING_EAST(2, "ascending_east"),
-        ASCENDING_WEST(3, "ascending_west"),
-        ASCENDING_NORTH(4, "ascending_north"),
-        ASCENDING_SOUTH(5, "ascending_south"),
-        SOUTH_EAST(6, "south_east"),
-        SOUTH_WEST(7, "south_west"),
-        NORTH_WEST(8, "north_west"),
-        NORTH_EAST(9, "north_east");
-
-        private final int id;
-        private final String key;
-
-        Shape(int i, String string) {
-            this.id = i;
-            this.key = string;
-        }
-
-        public int getId() {
-            return this.id;
-        }
-
-        @Override
-        public String toString() {
-            return this.key;
-        }
-
-        public boolean isAscending() {
-            return this == ASCENDING_NORTH || this == ASCENDING_EAST || this == ASCENDING_SOUTH || this == ASCENDING_WEST;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.key;
-        }
-    }
+    public abstract Property<RailShape> getShapeProperty();
 }
 

@@ -15,7 +15,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class PressurePlateBlock extends AbstractPressurePlateBlock {
-    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
     private final PressurePlateBlock.ActivationRule rule;
 
     protected PressurePlateBlock(PressurePlateBlock.ActivationRule activationRule, Block.Properties properties) {

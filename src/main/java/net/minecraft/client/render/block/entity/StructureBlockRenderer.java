@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
@@ -22,7 +23,7 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
             BlockPos blockPos = structureBlockEntity.getStructurePos();
             BlockPos blockPos2 = structureBlockEntity.getSize();
             if (blockPos2.getX() >= 1 && blockPos2.getY() >= 1 && blockPos2.getZ() >= 1) {
-                if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE || structureBlockEntity.getMode() == StructureBlockEntity.Mode.LOAD) {
+                if (structureBlockEntity.getMode() == StructureBlockMode.SAVE || structureBlockEntity.getMode() == StructureBlockMode.LOAD) {
                     double h = 0.01;
                     double j = blockPos.getX();
                     double k = blockPos.getZ();
@@ -90,11 +91,11 @@ public class StructureBlockRenderer extends BlockEntityRenderer<StructureBlockEn
                         GlStateManager.DestFactor.ZERO
                     );
                     this.glTexture(true);
-                    if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE || structureBlockEntity.showBoundingBox()) {
+                    if (structureBlockEntity.getMode() == StructureBlockMode.SAVE || structureBlockEntity.showBoundingBox()) {
                         this.renderBounds(tesselator, bufferBuilder, fb, l, gb, hb, m, ib, 255, 223, 127);
                     }
 
-                    if (structureBlockEntity.getMode() == StructureBlockEntity.Mode.SAVE && structureBlockEntity.showAir()) {
+                    if (structureBlockEntity.getMode() == StructureBlockMode.SAVE && structureBlockEntity.showAir()) {
                         this.renderInvisibleBlocks(structureBlockEntity, d, e, f, blockPos, tesselator, bufferBuilder, true);
                         this.renderInvisibleBlocks(structureBlockEntity, d, e, f, blockPos, tesselator, bufferBuilder, false);
                     }

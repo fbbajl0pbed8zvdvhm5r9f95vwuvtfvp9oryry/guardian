@@ -1,12 +1,12 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayDeque;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -85,7 +85,7 @@ public class ParticleManager {
     private final Queue<EmitterParticle> emitters = Queues.newArrayDeque();
     private final TextureManager textureManager;
     private final Random random = new Random();
-    private final Map<Integer, ParticleFactory<?>> factories = Maps.newHashMap();
+    private final Int2ObjectMap<ParticleFactory<?>> factories = new Int2ObjectOpenHashMap<>();
     private final Queue<Particle> queue = Queues.newArrayDeque();
 
     public ParticleManager(World world, TextureManager textureManager) {
@@ -157,7 +157,7 @@ public class ParticleManager {
     }
 
     public <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleFactory<T> particleFactory) {
-        this.factories.put(particleType.getParameterCount(), particleFactory);
+        this.factories.put(ParticleType.BY_ID.getId(particleType), particleFactory);
     }
 
     public void addEmitter(Entity entity, ParticleOptions particleOptions) {
@@ -181,7 +181,8 @@ public class ParticleManager {
 
     @Nullable
     private <T extends ParticleOptions> Particle createParticle(T particleOptions, double d, double e, double f, double g, double h, double i) {
-        ParticleFactory<T> particleFactory = (ParticleFactory<T>)this.factories.get(particleOptions.getType().getParameterCount());
+        ParticleFactory<T> particleFactory = (ParticleFactory<T>)this.factories
+            .get(ParticleType.BY_ID.getId((ParticleType<? extends ParticleOptions>)particleOptions.getType()));
         return particleFactory == null ? null : particleFactory.create(particleOptions, this.world, d, e, f, g, h, i);
     }
 

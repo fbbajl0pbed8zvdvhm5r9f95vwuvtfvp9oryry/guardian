@@ -4,12 +4,12 @@ import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.PistonType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -18,8 +18,8 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class PistonHeadBlock extends FacingBlock {
-    public static final EnumProperty<PistonHeadBlock.Type> TYPE = EnumProperty.of("type", PistonHeadBlock.Type.class);
-    public static final BooleanProperty SHORT = BooleanProperty.of("short");
+    public static final EnumProperty<PistonType> TYPE = net.minecraft.state.property.Properties.PISTON_TYPE;
+    public static final BooleanProperty SHORT = net.minecraft.state.property.Properties.SHORT;
     protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.75, 0.0, 0.0, 1.0, 1.0, 1.0);
     protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.25, 1.0, 1.0);
     protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.75, 1.0, 1.0, 1.0);
@@ -41,7 +41,7 @@ public class PistonHeadBlock extends FacingBlock {
 
     public PistonHeadBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock.Type.DEFAULT).set(SHORT, false));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonType.NORMAL).set(SHORT, false));
     }
 
     private VoxelShape getHeadShape(BlockState blockState) {
@@ -153,7 +153,7 @@ public class PistonHeadBlock extends FacingBlock {
 
     @Override
     public ItemStack getPickItem(BlockView blockView, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(blockState.get(TYPE) == PistonHeadBlock.Type.STICKY ? Blocks.STICKY_PISTON : Blocks.PISTON);
+        return new ItemStack(blockState.get(TYPE) == PistonType.STICKY ? Blocks.STICKY_PISTON : Blocks.PISTON);
     }
 
     @Override
@@ -174,27 +174,6 @@ public class PistonHeadBlock extends FacingBlock {
     @Override
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return direction == blockState.get(FACING) ? FaceShape.SOLID : FaceShape.UNDEFINED;
-    }
-
-    public enum Type implements StringSerializable {
-        DEFAULT("normal"),
-        STICKY("sticky");
-
-        private final String key;
-
-        Type(String string) {
-            this.key = string;
-        }
-
-        @Override
-        public String toString() {
-            return this.key;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.key;
-        }
     }
 }
 

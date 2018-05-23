@@ -49,7 +49,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private TextFieldWidget searchField;
     private List<InventorySlot> slots;
     private InventorySlot slot;
-    private boolean f_58816544;
     private CreativeInventoryListener listener;
     private boolean isMouseButtonDown;
     private boolean f_54765343;
@@ -71,8 +70,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     protected void clickSlot(@Nullable InventorySlot inventorySlot, int i, int j, ActionType actionType) {
-        this.f_58816544 = true;
-        this.searchField.setEditableColor(13421772);
+        if (this.m_11224117(inventorySlot)) {
+            this.searchField.setCursorToEnd();
+            this.searchField.setSelectionEnd(0);
+        }
+
         boolean bl = actionType == ActionType.QUICK_MOVE;
         actionType = i == -999 && actionType == ActionType.PICKUP ? ActionType.THROW : actionType;
         if (inventorySlot == null && selectedTab != CreativeModeTab.INVENTORY.getId() && actionType != ActionType.QUICK_CRAFT) {
@@ -209,6 +211,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
     }
 
+    private boolean m_11224117(@Nullable InventorySlot inventorySlot) {
+        return inventorySlot != null && inventorySlot.inventory == INVENTORY;
+    }
+
     @Override
     protected void checkStatusEffects() {
         int i = this.x;
@@ -262,13 +268,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         String string = this.searchField.getText();
         if (this.searchField.charTyped(c, i)) {
             if (!Objects.equals(string, this.searchField.getText())) {
-                if (this.f_58816544) {
-                    this.searchField.setText("");
-                    this.searchField.charTyped(c, i);
-                    this.f_58816544 = false;
-                    this.searchField.setEditableColor(16777215);
-                }
-
                 this.search();
             }
 
@@ -290,7 +289,8 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 return super.keyPressed(i, j, k);
             }
         } else {
-            if (this.moveHoveredSlotToHotbar(i, j)) {
+            boolean bl = !this.m_11224117(this.hoveredSlot) || this.hoveredSlot != null && this.hoveredSlot.hasItem();
+            if (bl && this.moveHoveredSlotToHotbar(i, j)) {
                 this.isMouseButtonDown = true;
                 return true;
             }
@@ -298,13 +298,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             String string = this.searchField.getText();
             if (this.searchField.keyPressed(i, j, k)) {
                 if (!Objects.equals(string, this.searchField.getText())) {
-                    if (this.f_58816544) {
-                        this.searchField.setText("");
-                        this.searchField.keyPressed(i, j, k);
-                        this.f_58816544 = false;
-                        this.searchField.setEditableColor(16777215);
-                    }
-
                     this.search();
                 }
 

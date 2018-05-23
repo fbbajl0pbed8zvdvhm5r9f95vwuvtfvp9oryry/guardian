@@ -1008,6 +1008,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     protected boolean updateWaterSubmersion() {
         boolean bl = this.isSubmergedInWater;
         boolean bl2 = super.updateWaterSubmersion();
+        if (this.isSpectator()) {
+            return this.isSubmergedInWater;
+        }
+
         if (!bl && bl2) {
             this.world.playSound(this.x, this.y, this.z, SoundEvents.AMBIANT_UNDERWATER_ENTER, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
             this.minecraft.getSoundManager().play(new AmbientSoundLoops.Underwater(this));

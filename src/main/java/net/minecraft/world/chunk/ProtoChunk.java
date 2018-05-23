@@ -363,7 +363,7 @@ public class ProtoChunk implements ChunkAccess {
     @Nullable
     @Override
     public LongSet getStructureReferences(String string) {
-        return this.structureReferences.computeIfAbsent(string, stringx -> new LongOpenHashSet());
+        return this.structureReferences.get(string);
     }
 
     @Override

@@ -63,7 +63,7 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeInt(this.type.getType().getParameterCount());
+        packetByteBuf.writeInt(ParticleType.BY_ID.getId((ParticleType<? extends ParticleOptions>)this.type.getType()));
         packetByteBuf.writeBoolean(this.ignoreDistance);
         packetByteBuf.writeFloat(this.x);
         packetByteBuf.writeFloat(this.y);

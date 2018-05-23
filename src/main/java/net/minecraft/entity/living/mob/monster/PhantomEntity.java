@@ -22,7 +22,6 @@ import net.minecraft.entity.living.mob.FlyingMobEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
@@ -160,10 +159,10 @@ public class PhantomEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.circlingCenter = new BlockPos(this).up(5);
         this.setPhantomSize(0);
-        return super.initialize(localDifficulty, entityData, itemStack);
+        return super.initialize(localDifficulty, entityData, nbtCompound);
     }
 
     @Override

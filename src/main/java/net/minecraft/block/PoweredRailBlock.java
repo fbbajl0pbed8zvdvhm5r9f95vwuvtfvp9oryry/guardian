@@ -1,8 +1,7 @@
 package net.minecraft.block;
 
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.RailShape;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
@@ -12,23 +11,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PoweredRailBlock extends AbstractRailBlock {
-    public static final EnumProperty<AbstractRailBlock.Shape> SHAPE = EnumProperty.of(
-        "shape",
-        AbstractRailBlock.Shape.class,
-        new Predicate<AbstractRailBlock.Shape>() {
-            public boolean test(@Nullable AbstractRailBlock.Shape shape) {
-                return shape != AbstractRailBlock.Shape.NORTH_EAST
-                    && shape != AbstractRailBlock.Shape.NORTH_WEST
-                    && shape != AbstractRailBlock.Shape.SOUTH_EAST
-                    && shape != AbstractRailBlock.Shape.SOUTH_WEST;
-            }
-        }
-    );
-    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final EnumProperty<RailShape> SHAPE = net.minecraft.state.property.Properties.RAIL_SHAPE_STRAIGHT;
+    public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
 
     protected PoweredRailBlock(Block.Properties properties) {
         super(false, properties);
-        this.setDefaultState(this.stateDefinition.any().set(SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH).set(POWERED, false));
+        this.setDefaultState(this.stateDefinition.any().set(SHAPE, RailShape.NORTH_SOUTH).set(POWERED, false));
     }
 
     protected boolean isPoweredByConnectedRails(World world, BlockPos blockPos, BlockState blockState, boolean bl, int i) {
@@ -40,8 +28,8 @@ public class PoweredRailBlock extends AbstractRailBlock {
         int k = blockPos.getY();
         int l = blockPos.getZ();
         boolean bl2 = true;
-        AbstractRailBlock.Shape shape = blockState.get(SHAPE);
-        switch (shape) {
+        RailShape railShape = blockState.get(SHAPE);
+        switch (railShape) {
             case NORTH_SOUTH:
                 if (bl) {
                     l++;
@@ -65,7 +53,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
                     bl2 = false;
                 }
 
-                shape = AbstractRailBlock.Shape.EAST_WEST;
+                railShape = RailShape.EAST_WEST;
                 break;
             case ASCENDING_WEST:
                 if (bl) {
@@ -76,7 +64,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
                     j++;
                 }
 
-                shape = AbstractRailBlock.Shape.EAST_WEST;
+                railShape = RailShape.EAST_WEST;
                 break;
             case ASCENDING_NORTH:
                 if (bl) {
@@ -87,7 +75,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
                     bl2 = false;
                 }
 
-                shape = AbstractRailBlock.Shape.NORTH_SOUTH;
+                railShape = RailShape.NORTH_SOUTH;
                 break;
             case ASCENDING_SOUTH:
                 if (bl) {
@@ -98,29 +86,25 @@ public class PoweredRailBlock extends AbstractRailBlock {
                     l--;
                 }
 
-                shape = AbstractRailBlock.Shape.NORTH_SOUTH;
+                railShape = RailShape.NORTH_SOUTH;
         }
 
-        return this.isPoweredByRail(world, new BlockPos(j, k, l), bl, i, shape)
+        return this.isPoweredByRail(world, new BlockPos(j, k, l), bl, i, railShape)
             ? true
-            : bl2 && this.isPoweredByRail(world, new BlockPos(j, k - 1, l), bl, i, shape);
+            : bl2 && this.isPoweredByRail(world, new BlockPos(j, k - 1, l), bl, i, railShape);
     }
 
-    protected boolean isPoweredByRail(World world, BlockPos blockPos, boolean bl, int i, AbstractRailBlock.Shape shape) {
+    protected boolean isPoweredByRail(World world, BlockPos blockPos, boolean bl, int i, RailShape railShape) {
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() != this) {
             return false;
         }
 
-        AbstractRailBlock.Shape shape2 = blockState.get(SHAPE);
-        if (shape != AbstractRailBlock.Shape.EAST_WEST
-            || shape2 != AbstractRailBlock.Shape.NORTH_SOUTH
-                && shape2 != AbstractRailBlock.Shape.ASCENDING_NORTH
-                && shape2 != AbstractRailBlock.Shape.ASCENDING_SOUTH) {
-            if (shape != AbstractRailBlock.Shape.NORTH_SOUTH
-                || shape2 != AbstractRailBlock.Shape.EAST_WEST
-                    && shape2 != AbstractRailBlock.Shape.ASCENDING_EAST
-                    && shape2 != AbstractRailBlock.Shape.ASCENDING_WEST) {
+        RailShape railShape2 = blockState.get(SHAPE);
+        if (railShape != RailShape.EAST_WEST
+            || railShape2 != RailShape.NORTH_SOUTH && railShape2 != RailShape.ASCENDING_NORTH && railShape2 != RailShape.ASCENDING_SOUTH) {
+            if (railShape != RailShape.NORTH_SOUTH
+                || railShape2 != RailShape.EAST_WEST && railShape2 != RailShape.ASCENDING_EAST && railShape2 != RailShape.ASCENDING_WEST) {
                 if (!blockState.get(POWERED)) {
                     return false;
                 } else {
@@ -160,7 +144,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public Property<AbstractRailBlock.Shape> getShapeProperty() {
+    public Property<RailShape> getShapeProperty() {
         return SHAPE;
     }
 
@@ -168,69 +152,69 @@ public class PoweredRailBlock extends AbstractRailBlock {
     public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
         switch (blockRotation) {
             case CLOCKWISE_180:
-                switch ((AbstractRailBlock.Shape)blockState.get(SHAPE)) {
+                switch ((RailShape)blockState.get(SHAPE)) {
                     case ASCENDING_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_WEST);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_WEST);
                     case ASCENDING_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_EAST);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_EAST);
                     case ASCENDING_NORTH:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_SOUTH);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_SOUTH);
                     case ASCENDING_SOUTH:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_NORTH);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_NORTH);
                     case SOUTH_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_WEST);
+                        return blockState.set(SHAPE, RailShape.NORTH_WEST);
                     case SOUTH_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_EAST);
+                        return blockState.set(SHAPE, RailShape.NORTH_EAST);
                     case NORTH_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_EAST);
+                        return blockState.set(SHAPE, RailShape.SOUTH_EAST);
                     case NORTH_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_WEST);
+                        return blockState.set(SHAPE, RailShape.SOUTH_WEST);
                 }
             case COUNTERCLOCKWISE_90:
-                switch ((AbstractRailBlock.Shape)blockState.get(SHAPE)) {
+                switch ((RailShape)blockState.get(SHAPE)) {
                     case NORTH_SOUTH:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.EAST_WEST);
+                        return blockState.set(SHAPE, RailShape.EAST_WEST);
                     case EAST_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH);
+                        return blockState.set(SHAPE, RailShape.NORTH_SOUTH);
                     case ASCENDING_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_NORTH);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_NORTH);
                     case ASCENDING_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_SOUTH);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_SOUTH);
                     case ASCENDING_NORTH:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_WEST);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_WEST);
                     case ASCENDING_SOUTH:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_EAST);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_EAST);
                     case SOUTH_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_EAST);
+                        return blockState.set(SHAPE, RailShape.NORTH_EAST);
                     case SOUTH_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_EAST);
+                        return blockState.set(SHAPE, RailShape.SOUTH_EAST);
                     case NORTH_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_WEST);
+                        return blockState.set(SHAPE, RailShape.SOUTH_WEST);
                     case NORTH_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_WEST);
+                        return blockState.set(SHAPE, RailShape.NORTH_WEST);
                 }
             case CLOCKWISE_90:
-                switch ((AbstractRailBlock.Shape)blockState.get(SHAPE)) {
+                switch ((RailShape)blockState.get(SHAPE)) {
                     case NORTH_SOUTH:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.EAST_WEST);
+                        return blockState.set(SHAPE, RailShape.EAST_WEST);
                     case EAST_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH);
+                        return blockState.set(SHAPE, RailShape.NORTH_SOUTH);
                     case ASCENDING_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_SOUTH);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_SOUTH);
                     case ASCENDING_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_NORTH);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_NORTH);
                     case ASCENDING_NORTH:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_EAST);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_EAST);
                     case ASCENDING_SOUTH:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_WEST);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_WEST);
                     case SOUTH_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_WEST);
+                        return blockState.set(SHAPE, RailShape.SOUTH_WEST);
                     case SOUTH_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_WEST);
+                        return blockState.set(SHAPE, RailShape.NORTH_WEST);
                     case NORTH_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_EAST);
+                        return blockState.set(SHAPE, RailShape.NORTH_EAST);
                     case NORTH_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_EAST);
+                        return blockState.set(SHAPE, RailShape.SOUTH_EAST);
                 }
             default:
                 return blockState;
@@ -239,43 +223,43 @@ public class PoweredRailBlock extends AbstractRailBlock {
 
     @Override
     public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
-        AbstractRailBlock.Shape shape = blockState.get(SHAPE);
+        RailShape railShape = blockState.get(SHAPE);
         switch (blockMirror) {
             case LEFT_RIGHT:
-                switch (shape) {
+                switch (railShape) {
                     case ASCENDING_NORTH:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_SOUTH);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_SOUTH);
                     case ASCENDING_SOUTH:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_NORTH);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_NORTH);
                     case SOUTH_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_EAST);
+                        return blockState.set(SHAPE, RailShape.NORTH_EAST);
                     case SOUTH_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_WEST);
+                        return blockState.set(SHAPE, RailShape.NORTH_WEST);
                     case NORTH_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_WEST);
+                        return blockState.set(SHAPE, RailShape.SOUTH_WEST);
                     case NORTH_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_EAST);
+                        return blockState.set(SHAPE, RailShape.SOUTH_EAST);
                     default:
                         return super.mirror(blockState, blockMirror);
                 }
             case FRONT_BACK:
-                switch (shape) {
+                switch (railShape) {
                     case ASCENDING_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_WEST);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_WEST);
                     case ASCENDING_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.ASCENDING_EAST);
+                        return blockState.set(SHAPE, RailShape.ASCENDING_EAST);
                     case ASCENDING_NORTH:
                     case ASCENDING_SOUTH:
                     default:
                         break;
                     case SOUTH_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_WEST);
+                        return blockState.set(SHAPE, RailShape.SOUTH_WEST);
                     case SOUTH_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_EAST);
+                        return blockState.set(SHAPE, RailShape.SOUTH_EAST);
                     case NORTH_WEST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_EAST);
+                        return blockState.set(SHAPE, RailShape.NORTH_EAST);
                     case NORTH_EAST:
-                        return blockState.set(SHAPE, AbstractRailBlock.Shape.NORTH_WEST);
+                        return blockState.set(SHAPE, RailShape.NORTH_WEST);
                 }
         }
 

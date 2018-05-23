@@ -29,7 +29,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class CauldronBlock extends Block {
-    public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 3);
+    public static final IntegerProperty LEVEL = net.minecraft.state.property.Properties.LEVEL_3;
     protected static final VoxelShape INSIDE_SHAPE = VoxelShapes.block(0.125, 0.25, 0.125, 0.875, 1.0, 0.875);
     protected static final VoxelShape SHAPE = VoxelShapes.join(VoxelShapes.block(), INSIDE_SHAPE, BooleanOp.ONLY_FIRST);
 

@@ -11,6 +11,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.DrownedEntity;
+import net.minecraft.entity.living.mob.water.DolphinEntity;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -263,6 +264,10 @@ public class OceanRuinPieces {
                 if (blockEntity instanceof ChestBlockEntity) {
                     ((ChestBlockEntity)blockEntity)
                         .setLootTable(this.large ? BuiltInLootTables.UNDERWATER_RUIN_BIG : BuiltInLootTables.UNDERWATER_RUIN_SMALL, random.nextLong());
+                }
+
+                if (blockPos.getY() < worldAccess.getSeaLevel()) {
+                    DolphinEntity.m_30313033(blockPos, worldAccess, random);
                 }
             } else if ("drowned".equals(string)) {
                 DrownedEntity drownedEntity = new DrownedEntity(worldAccess.getWorld());

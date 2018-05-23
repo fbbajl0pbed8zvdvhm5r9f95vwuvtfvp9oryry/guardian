@@ -11,6 +11,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PoweredRailBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.RailShape;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EntityType;
@@ -370,8 +371,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         }
 
         double d = 0.0078125;
-        AbstractRailBlock.Shape shape = blockState.get(abstractRailBlock.getShapeProperty());
-        switch (shape) {
+        RailShape railShape = blockState.get(abstractRailBlock.getShapeProperty());
+        switch (railShape) {
             case ASCENDING_EAST:
                 this.velocityX -= 0.0078125;
                 this.y++;
@@ -389,7 +390,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                 this.y++;
         }
 
-        int[][] is = ADJACENT_RAIL_POSITIONS_BY_SHAPE[shape.getId()];
+        int[][] is = ADJACENT_RAIL_POSITIONS_BY_SHAPE[railShape.getIndex()];
         double e = is[1][0] - is[0][0];
         double f = is[1][2] - is[0][2];
         double g = Math.sqrt(e * e + f * f);
@@ -500,13 +501,13 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                 double eb = 0.06;
                 this.velocityX = this.velocityX + this.velocityX / db * 0.06;
                 this.velocityZ = this.velocityZ + this.velocityZ / db * 0.06;
-            } else if (shape == AbstractRailBlock.Shape.EAST_WEST) {
+            } else if (railShape == RailShape.EAST_WEST) {
                 if (this.world.getBlockState(blockPos.west()).isSolid()) {
                     this.velocityX = 0.02;
                 } else if (this.world.getBlockState(blockPos.east()).isSolid()) {
                     this.velocityX = -0.02;
                 }
-            } else if (shape == AbstractRailBlock.Shape.NORTH_SOUTH) {
+            } else if (railShape == RailShape.NORTH_SOUTH) {
                 if (this.world.getBlockState(blockPos.north()).isSolid()) {
                     this.velocityZ = 0.02;
                 } else if (this.world.getBlockState(blockPos.south()).isSolid()) {
@@ -549,8 +550,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
         BlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
         if (blockState.is(BlockTags.RAILS)) {
-            AbstractRailBlock.Shape shape = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
-            int[][] is = ADJACENT_RAIL_POSITIONS_BY_SHAPE[shape.getId()];
+            RailShape railShape = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
+            int[][] is = ADJACENT_RAIL_POSITIONS_BY_SHAPE[railShape.getIndex()];
             double g = i + 0.5 + is[0][0] * 0.5;
             double h = j + 0.0625 + is[0][1] * 0.5;
             double l = k + 0.5 + is[0][2] * 0.5;
@@ -600,13 +601,13 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
         BlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
         if (blockState.is(BlockTags.RAILS)) {
-            AbstractRailBlock.Shape shape = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
+            RailShape railShape = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
             e = j;
-            if (shape.isAscending()) {
+            if (railShape.isAscending()) {
                 e = j + 1;
             }
 
-            int[][] is = ADJACENT_RAIL_POSITIONS_BY_SHAPE[shape.getId()];
+            int[][] is = ADJACENT_RAIL_POSITIONS_BY_SHAPE[railShape.getIndex()];
             double h = is[1][0] - is[0][0];
             double l = is[1][2] - is[0][2];
             double m = Math.sqrt(h * h + l * l);

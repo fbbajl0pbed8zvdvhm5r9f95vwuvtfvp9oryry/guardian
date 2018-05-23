@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.SlabType;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
@@ -13,21 +14,20 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 
 public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer {
-    public static final EnumProperty<SlabBlock.Half> HALF = EnumProperty.of("type", SlabBlock.Half.class);
-    public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
+    public static final EnumProperty<SlabType> HALF = net.minecraft.state.property.Properties.SLAB_TYPE;
+    public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
     protected static final VoxelShape BOTTOM_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
     protected static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.5, 0.0, 1.0, 1.0, 1.0);
 
     public SlabBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(this.defaultState().set(HALF, SlabBlock.Half.BOTTOM).set(WATERLOGGED, false));
+        this.setDefaultState(this.defaultState().set(HALF, SlabType.BOTTOM).set(WATERLOGGED, false));
     }
 
     @Override
@@ -47,8 +47,8 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        SlabBlock.Half half = blockState.get(HALF);
-        switch (half) {
+        SlabType slabType = blockState.get(HALF);
+        switch (slabType) {
             case DOUBLE:
                 return VoxelShapes.block();
             case TOP:
@@ -60,18 +60,18 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
 
     @Override
     public boolean isFullBlock(BlockState blockState) {
-        return blockState.get(HALF) == SlabBlock.Half.DOUBLE || blockState.get(HALF) == SlabBlock.Half.TOP;
+        return blockState.get(HALF) == SlabType.DOUBLE || blockState.get(HALF) == SlabType.TOP;
     }
 
     @Override
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        SlabBlock.Half half = blockState.get(HALF);
-        if (half == SlabBlock.Half.DOUBLE) {
+        SlabType slabType = blockState.get(HALF);
+        if (slabType == SlabType.DOUBLE) {
             return FaceShape.SOLID;
-        } else if (direction == Direction.UP && half == SlabBlock.Half.TOP) {
+        } else if (direction == Direction.UP && slabType == SlabType.TOP) {
             return FaceShape.SOLID;
         } else {
-            return direction == Direction.DOWN && half == SlabBlock.Half.BOTTOM ? FaceShape.SOLID : FaceShape.UNDEFINED;
+            return direction == Direction.DOWN && slabType == SlabType.BOTTOM ? FaceShape.SOLID : FaceShape.UNDEFINED;
         }
     }
 
@@ -80,37 +80,37 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos());
         if (blockState.getBlock() == this) {
-            return blockState.set(HALF, SlabBlock.Half.DOUBLE).set(WATERLOGGED, false);
+            return blockState.set(HALF, SlabType.DOUBLE).set(WATERLOGGED, false);
         }
 
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
-        BlockState blockState2 = this.defaultState().set(HALF, SlabBlock.Half.BOTTOM).set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
+        BlockState blockState2 = this.defaultState().set(HALF, SlabType.BOTTOM).set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
         Direction direction = blockPlaceContext.getFace();
         return direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getFaceY() > 0.5))
             ? blockState2
-            : blockState2.set(HALF, SlabBlock.Half.TOP);
+            : blockState2.set(HALF, SlabType.TOP);
     }
 
     @Override
     public int getBaseDropCount(BlockState blockState, Random random) {
-        return blockState.get(HALF) == SlabBlock.Half.DOUBLE ? 2 : 1;
+        return blockState.get(HALF) == SlabType.DOUBLE ? 2 : 1;
     }
 
     @Override
     public boolean isCube(BlockState blockState) {
-        return blockState.get(HALF) == SlabBlock.Half.DOUBLE;
+        return blockState.get(HALF) == SlabType.DOUBLE;
     }
 
     @Override
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
         ItemStack itemStack = blockPlaceContext.getItem();
-        SlabBlock.Half half = blockState.get(HALF);
-        if (half == SlabBlock.Half.DOUBLE || itemStack.getItem() != this.asItem()) {
+        SlabType slabType = blockState.get(HALF);
+        if (slabType == SlabType.DOUBLE || itemStack.getItem() != this.asItem()) {
             return false;
         } else if (blockPlaceContext.canReplace()) {
             boolean bl = blockPlaceContext.getFaceY() > 0.5;
             Direction direction = blockPlaceContext.getFace();
-            return half == SlabBlock.Half.BOTTOM
+            return slabType == SlabType.BOTTOM
                 ? direction == Direction.UP || bl && direction.getAxis().isHorizontal()
                 : direction == Direction.DOWN || !bl && direction.getAxis().isHorizontal();
         } else {
@@ -135,12 +135,12 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
 
     @Override
     public boolean canPlaceLiquid(BlockView blockView, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-        return blockState.get(HALF) != SlabBlock.Half.DOUBLE && !blockState.get(WATERLOGGED) && fluid == Fluids.WATER;
+        return blockState.get(HALF) != SlabType.DOUBLE && !blockState.get(WATERLOGGED) && fluid == Fluids.WATER;
     }
 
     @Override
     public boolean placeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (blockState.get(HALF) != SlabBlock.Half.DOUBLE && !blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.WATER) {
+        if (blockState.get(HALF) != SlabType.DOUBLE && !blockState.get(WATERLOGGED) && fluidState.getFluid() == Fluids.WATER) {
             if (!worldAccess.isClient()) {
                 worldAccess.setBlockState(blockPos, blockState.set(WATERLOGGED, true), 3);
                 worldAccess.getFluidTicks().scheduleTick(blockPos, fluidState.getFluid(), fluidState.getFluid().getTickRate(worldAccess));
@@ -161,28 +161,6 @@ public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer
         }
 
         return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
-    }
-
-    public enum Half implements StringSerializable {
-        TOP("top"),
-        BOTTOM("bottom"),
-        DOUBLE("double");
-
-        private final String key;
-
-        Half(String string) {
-            this.key = string;
-        }
-
-        @Override
-        public String toString() {
-            return this.key;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.key;
-        }
     }
 }
 

@@ -10,6 +10,7 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -42,17 +43,7 @@ public class SavedDataStorage {
                 File file = this.storage.getDataFile(string);
                 if (file != null && file.exists()) {
                     savedData = function.apply(string);
-
-                    try (FileInputStream fileInputStream = new FileInputStream(file)) {
-                        NbtCompound nbtCompound = NbtIo.readCompressed(fileInputStream);
-                        if (!nbtCompound.contains("DataVersion", 99)) {
-                            nbtCompound.putInt("DataVersion", 1343);
-                        }
-
-                        NbtCompound nbtCompound2 = this.storage.getDataFixer().m_19773155(References.SAVED_DATA, nbtCompound);
-                        savedData.readNbt(nbtCompound2.getCompound("data"));
-                    }
-
+                    savedData.readNbt(this.fixData(string, 1495).getCompound("data"));
                     this.savedDataById.put(string, savedData);
                     this.savedData.add(savedData);
                 }
@@ -62,6 +53,20 @@ public class SavedDataStorage {
         }
 
         return (T)savedData;
+    }
+
+    public NbtCompound fixData(String string, int i) throws IOException {
+        File file = this.storage.getDataFile(string);
+
+        NbtCompound nbtCompound;
+        try (FileInputStream fileInputStream = new FileInputStream(file)) {
+            nbtCompound = NbtIo.readCompressed(fileInputStream);
+            if (!nbtCompound.contains("DataVersion", 99)) {
+                nbtCompound.putInt("DataVersion", 1343);
+            }
+        }
+
+        return this.storage.getDataFixer().m_19773155(References.SAVED_DATA, nbtCompound, i);
     }
 
     public void set(String string, SavedData savedData) {
@@ -90,7 +95,7 @@ public class SavedDataStorage {
                 if (file != null) {
                     NbtCompound nbtCompound = new NbtCompound();
                     nbtCompound.put("data", savedData.writeNbt(new NbtCompound()));
-                    nbtCompound.putInt("DataVersion", 1493);
+                    nbtCompound.putInt("DataVersion", 1495);
                     FileOutputStream fileOutputStream = new FileOutputStream(file);
                     NbtIo.writeCompressed(nbtCompound, fileOutputStream);
                     fileOutputStream.close();

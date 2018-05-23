@@ -10,9 +10,12 @@ import net.minecraft.unmapped.C_16692459;
 import net.minecraft.unmapped.C_16776919;
 import net.minecraft.unmapped.C_17592268;
 import net.minecraft.unmapped.C_24124181;
+import net.minecraft.unmapped.C_32811432;
 import net.minecraft.unmapped.C_43273078;
 import net.minecraft.unmapped.C_50967849;
 import net.minecraft.unmapped.C_78351241;
+import net.minecraft.unmapped.C_82644596;
+import net.minecraft.util.Utils;
 
 public class EntityRidingToPassengersFix extends C_78351241 {
     public EntityRidingToPassengersFix(C_16776919 c_16776919, boolean bl) {
@@ -29,13 +32,17 @@ public class EntityRidingToPassengersFix extends C_78351241 {
         return this.m_40700734(c_16776919, c_167769192, c_50967849, c_509678492, c_509678493);
     }
 
-    private <OE, NE, EC> C_43273078 m_40700734(
-        C_16776919 c_16776919, C_16776919 c_167769192, C_50967849<OE> c_50967849, C_50967849<NE> c_509678492, C_50967849<EC> c_509678493
+    private <OldEntityTree, NewEntityTree, Entity> C_43273078 m_40700734(
+        C_16776919 c_16776919,
+        C_16776919 c_167769192,
+        C_50967849<OldEntityTree> c_50967849,
+        C_50967849<NewEntityTree> c_509678492,
+        C_50967849<Entity> c_509678493
     ) {
-        C_50967849<C_16692459<String, C_16692459<C_24124181<OE, NbtEnd>, EC>>> c_509678494 = C_17592268.m_65684056(
+        C_50967849<C_16692459<String, C_16692459<C_24124181<OldEntityTree, NbtEnd>, Entity>>> c_509678494 = C_17592268.m_65684056(
             C_17592268.f_56349174.m_39296074(), C_17592268.m_81643940(C_17592268.m_37123352(C_17592268.m_09416411("Riding", c_50967849)), c_509678493)
         );
-        C_50967849<C_16692459<String, C_16692459<C_24124181<List<NE>, NbtEnd>, EC>>> c_509678495 = C_17592268.m_65684056(
+        C_50967849<C_16692459<String, C_16692459<C_24124181<List<NewEntityTree>, NbtEnd>, Entity>>> c_509678495 = C_17592268.m_65684056(
             C_17592268.f_56349174.m_39296074(),
             C_17592268.m_81643940(C_17592268.m_37123352(C_17592268.m_09416411("Passengers", C_17592268.m_88160853(c_509678492))), c_509678493)
         );
@@ -45,6 +52,13 @@ public class EntityRidingToPassengersFix extends C_78351241 {
             throw new IllegalStateException("Old entity type is not what was expected.");
         }
 
+        if (!c_509678497.m_26727293(c_509678495, true)) {
+            throw new IllegalStateException("New entity type is not what was expected.");
+        }
+
+        C_82644596<C_16692459<String, C_16692459<C_24124181<OldEntityTree, NbtEnd>, Entity>>> c_82644596 = C_17592268.m_80820022(c_509678494);
+        C_82644596<C_16692459<String, C_16692459<C_24124181<List<NewEntityTree>, NbtEnd>, Entity>>> c_826445962 = C_17592268.m_80820022(c_509678495);
+        C_82644596<NewEntityTree> c_826445963 = C_17592268.m_80820022(c_509678492);
         C_50967849<?> c_509678498 = c_16776919.m_12844247(C_17592268.f_67382933);
         C_50967849<?> c_509678499 = c_167769192.m_12844247(C_17592268.f_67382933);
         return C_43273078.m_66561194(
@@ -53,18 +67,34 @@ public class EntityRidingToPassengersFix extends C_78351241 {
                 c_509678494,
                 c_509678495,
                 c_16692459 -> {
-                    C_16692459<String, C_16692459<C_24124181<OE, NbtEnd>, EC>> c_166924592 = c_16692459;
+                    Optional<C_16692459<String, C_16692459<C_24124181<List<NewEntityTree>, NbtEnd>, Entity>>> optional = Optional.empty();
+                    C_16692459<String, C_16692459<C_24124181<OldEntityTree, NbtEnd>, Entity>> c_166924592 = c_16692459;
 
                     while (true) {
-                        List<C_16692459<String, C_16692459<C_24124181<List<NE>, NbtEnd>, EC>>> list = ImmutableList.of(
-                            C_16692459.m_80240729("entity", C_16692459.m_80240729(C_24124181.m_35805582(new NbtEnd()), c_166924592.m_43755248().m_43755248()))
+                        C_24124181<List<NewEntityTree>, NbtEnd> c_24124181 = Utils.m_35906685(
+                            optional.map(
+                                c_16692459x -> {
+                                    C_32811432<NewEntityTree> c_32811432 = c_509678492.m_02018918()
+                                        .orElseThrow(() -> new IllegalStateException("Could not create new entity tree"));
+                                    NewEntityTree object = c_32811432.m_57521111(c_826445962, c_16692459x)
+                                        .m_76937684(c_826445963)
+                                        .orElseThrow(() -> new IllegalStateException("Should always have an entity tree here"));
+                                    return C_24124181.m_30981803(ImmutableList.of(object));
+                                }
+                            ),
+                            C_24124181.m_35805582(new NbtEnd())
                         );
-                        Optional<?> optional = c_166924592.m_43755248().m_91473050().m_41650156();
-                        if (!optional.isPresent()) {
-                            return list.get(0);
+                        optional = Optional.of(
+                            C_16692459.m_80240729(C_17592268.f_56349174.m_39296074(), C_16692459.m_80240729(c_24124181, c_166924592.m_43755248().m_43755248()))
+                        );
+                        Optional<OldEntityTree> optional2 = c_166924592.m_43755248().m_91473050().m_41650156();
+                        if (!optional2.isPresent()) {
+                            return optional.orElseThrow(() -> new IllegalStateException("Should always have an entity tree here"));
                         }
 
-                        c_166924592 = (C_16692459<String, C_16692459<C_24124181<OE, NbtEnd>, EC>>)optional.get();
+                        c_166924592 = new C_32811432<>(c_50967849, optional2.get())
+                            .m_76937684(c_82644596)
+                            .orElseThrow(() -> new IllegalStateException("Should always have an entity here"));
                     }
                 }
             ),

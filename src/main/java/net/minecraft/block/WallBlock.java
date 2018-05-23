@@ -14,17 +14,17 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class WallBlock extends PaneBlock {
-    public static final BooleanProperty UP = BooleanProperty.of("up");
+    public static final BooleanProperty UP = net.minecraft.state.property.Properties.UP;
     private final VoxelShape[] SHAPES;
     private final VoxelShape[] COLLISION_SHAPES;
 
     public WallBlock(Block.Properties properties) {
         super(0.0F, 0.1875F, 0.0F, 0.875F, 1.5F, properties);
         this.setDefaultState(
-            this.stateDefinition.any().set(UP, false).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(WATERLOGGED, false)
+            this.stateDefinition.any().set(UP, true).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(WATERLOGGED, false)
         );
-        this.SHAPES = this.makeShapes(0.25F, 0.1875F, 1.0F, 0.875F);
-        this.COLLISION_SHAPES = this.makeShapes(0.25F, 0.1875F, 1.5F, 1.5F);
+        this.SHAPES = this.makeShapes(0.25F, 0.1875F, 1.0F, 0.0F, 0.875F);
+        this.COLLISION_SHAPES = this.makeShapes(0.25F, 0.1875F, 1.5F, 0.0F, 1.5F);
     }
 
     @Override

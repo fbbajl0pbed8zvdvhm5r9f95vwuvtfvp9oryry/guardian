@@ -26,35 +26,41 @@ public class PotionIdFix extends C_78351241 {
             "id", C_17592268.m_65684056(C_17592268.f_88183208.m_39296074(), C_17592268.m_73240577())
         );
         C_82644596<?> c_826445962 = c_50967849.m_75424284("tag");
-        return this.m_72574737("ItemPotionFix", c_50967849, c_32811432 -> {
-            Optional<C_16692459<String, String>> optional = c_32811432.m_76937684(c_82644596);
-            if (optional.isPresent() && Objects.equals(optional.get().m_43755248(), "minecraft:potion")) {
-                NbtCompound nbtCompound = c_32811432.m_13619890(C_17592268.m_72489512());
-                Optional<? extends C_32811432<?>> optional2 = c_32811432.m_17268687(c_826445962);
-                short s = nbtCompound.getShort("Damage");
-                if (optional2.isPresent()) {
-                    C_32811432<?> c_328114322 = c_32811432;
-                    NbtCompound nbtCompound2 = optional2.get().m_13619890(C_17592268.m_72489512());
-                    if (!nbtCompound2.contains("Potion", 8)) {
-                        String string = IDS[s & 127];
-                        nbtCompound2.putString("Potion", string == null ? "minecraft:water" : string);
-                        C_32811432<?> c_328114323 = optional2.get().m_57521111(C_17592268.m_72489512(), nbtCompound2);
-                        c_328114322 = c_328114322.m_95699255(c_826445962, c_328114323);
-                        if ((s & 16384) == 16384) {
-                            c_328114322 = c_328114322.m_57521111(c_82644596, C_16692459.m_80240729("id", "minecraft:splash_potion"));
+        return this.m_72574737(
+            "ItemPotionFix",
+            c_50967849,
+            c_32811432 -> {
+                Optional<C_16692459<String, String>> optional = c_32811432.m_76937684(c_82644596);
+                if (optional.isPresent() && Objects.equals(optional.get().m_43755248(), "minecraft:potion")) {
+                    NbtCompound nbtCompound = c_32811432.m_13619890(C_17592268.m_72489512());
+                    Optional<? extends C_32811432<?>> optional2 = c_32811432.m_17268687(c_826445962);
+                    short s = nbtCompound.getShort("Damage");
+                    if (optional2.isPresent()) {
+                        C_32811432<?> c_328114322 = c_32811432;
+                        NbtCompound nbtCompound2 = optional2.get().m_13619890(C_17592268.m_72489512());
+                        if (!nbtCompound2.contains("Potion", 8)) {
+                            String string = IDS[s & 127];
+                            nbtCompound2.putString("Potion", string == null ? "minecraft:water" : string);
+                            C_32811432<?> c_328114323 = optional2.get().m_57521111(C_17592268.m_72489512(), nbtCompound2);
+                            c_328114322 = c_328114322.m_95699255(c_826445962, c_328114323);
+                            if ((s & 16384) == 16384) {
+                                c_328114322 = c_328114322.m_57521111(
+                                    c_82644596, C_16692459.m_80240729(C_17592268.f_88183208.m_39296074(), "minecraft:splash_potion")
+                                );
+                            }
                         }
-                    }
 
-                    if (s != 0) {
-                        nbtCompound.putShort("Damage", (short)0);
-                    }
+                        if (s != 0) {
+                            nbtCompound.putShort("Damage", (short)0);
+                        }
 
-                    return c_328114322.m_57521111(C_17592268.m_72489512(), nbtCompound);
+                        return c_328114322.m_57521111(C_17592268.m_72489512(), nbtCompound);
+                    }
                 }
-            }
 
-            return c_32811432;
-        });
+                return c_32811432;
+            }
+        );
     }
 
     static {

@@ -76,11 +76,6 @@ public class MusicDiscItem extends Item {
         return new TranslatableText(this.getTranslationKey() + ".desc");
     }
 
-    @Override
-    public Rarity getRarity(ItemStack itemStack) {
-        return Rarity.RARE;
-    }
-
     @Nullable
     @Environment(EnvType.CLIENT)
     public static MusicDiscItem getByName(SoundEvent soundEvent) {

@@ -18,7 +18,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class StemBlock extends PlantBlock implements Fertilizable {
-    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
+    public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_7;
     protected static final VoxelShape[] SHAPES = new VoxelShape[]{
         VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.125, 0.625),
         VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.25, 0.625),

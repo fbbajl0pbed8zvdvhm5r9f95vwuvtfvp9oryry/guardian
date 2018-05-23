@@ -239,8 +239,8 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
-        entityData = super.initialize(localDifficulty, entityData, itemStack);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
         this.setRandomStrength();
         int i;
         if (entityData instanceof LlamaEntity.Data) {
@@ -280,7 +280,7 @@ public class LlamaEntity extends ChestedHorseEntity implements RangedAttackMob {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, Block block) {
+    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
         this.playSound(SoundEvents.ENTITY_LLAMA_STEP, 0.15F, 1.0F);
     }
 

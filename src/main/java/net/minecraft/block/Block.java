@@ -282,7 +282,7 @@ public class Block implements ItemLike {
 
     @Deprecated
     public boolean isViewBlocking(BlockState blockState) {
-        return this.material.blocksMovement() && this.defaultState().isCube();
+        return this.material.blocksMovement() && blockState.isCube();
     }
 
     @Deprecated
@@ -398,15 +398,24 @@ public class Block implements ItemLike {
         return VoxelShapes.empty();
     }
 
+    public static boolean isFaceFull(VoxelShape voxelShape, Direction direction) {
+        VoxelShape voxelShape2 = VoxelShapes.m_34236037(voxelShape, direction);
+        return isShapeFullBlock(voxelShape2);
+    }
+
+    public static boolean isShapeFullBlock(VoxelShape voxelShape) {
+        return !VoxelShapes.overlap(VoxelShapes.block(), voxelShape, BooleanOp.ONLY_FIRST);
+    }
+
     @Deprecated
     public final boolean isSolidRender(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         boolean bl = blockState.hasAmbientOcclusion();
         VoxelShape voxelShape = bl ? blockState.getOcclusionShape(blockView, blockPos) : VoxelShapes.empty();
-        return !VoxelShapes.overlap(VoxelShapes.block(), voxelShape, BooleanOp.ONLY_FIRST);
+        return isShapeFullBlock(voxelShape);
     }
 
     public boolean propagatesSkyLight(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return VoxelShapes.overlap(VoxelShapes.block(), blockState.getShape(blockView, blockPos), BooleanOp.ONLY_FIRST);
+        return !isShapeFullBlock(blockState.getShape(blockView, blockPos));
     }
 
     @Deprecated
@@ -1410,22 +1419,37 @@ public class Block implements ItemLike {
             "sea_lantern", new SeaLanternBlock(Block.Properties.of(Material.GLASS, MapColor.QUARTZ).strength(0.3F).sounds(BlockSounds.GLASS).lightLevel(15))
         );
         register("hay_block", new HayBlock(Block.Properties.of(Material.GRASS, MapColor.YELLOW).strength(0.5F).sounds(BlockSounds.GRASS)));
-        register("white_carpet", new CarpetBlock(DyeColor.WHITE, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("orange_carpet", new CarpetBlock(DyeColor.ORANGE, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("magenta_carpet", new CarpetBlock(DyeColor.MAGENTA, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("light_blue_carpet", new CarpetBlock(DyeColor.LIGHT_BLUE, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("yellow_carpet", new CarpetBlock(DyeColor.YELLOW, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("lime_carpet", new CarpetBlock(DyeColor.LIME, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("pink_carpet", new CarpetBlock(DyeColor.PINK, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("gray_carpet", new CarpetBlock(DyeColor.GRAY, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("light_gray_carpet", new CarpetBlock(DyeColor.SILVER, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("cyan_carpet", new CarpetBlock(DyeColor.CYAN, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("purple_carpet", new CarpetBlock(DyeColor.PURPLE, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("blue_carpet", new CarpetBlock(DyeColor.BLUE, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("brown_carpet", new CarpetBlock(DyeColor.BROWN, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("green_carpet", new CarpetBlock(DyeColor.GREEN, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("red_carpet", new CarpetBlock(DyeColor.RED, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
-        register("black_carpet", new CarpetBlock(DyeColor.BLACK, Block.Properties.of(Material.CARPET).strength(0.1F).sounds(BlockSounds.CLOTH)));
+        register("white_carpet", new CarpetBlock(DyeColor.WHITE, Block.Properties.of(Material.CARPET, MapColor.WHITE).strength(0.1F).sounds(BlockSounds.CLOTH)));
+        register(
+            "orange_carpet", new CarpetBlock(DyeColor.ORANGE, Block.Properties.of(Material.CARPET, MapColor.ORANGE).strength(0.1F).sounds(BlockSounds.CLOTH))
+        );
+        register(
+            "magenta_carpet",
+            new CarpetBlock(DyeColor.MAGENTA, Block.Properties.of(Material.CARPET, MapColor.MAGENTA).strength(0.1F).sounds(BlockSounds.CLOTH))
+        );
+        register(
+            "light_blue_carpet",
+            new CarpetBlock(DyeColor.LIGHT_BLUE, Block.Properties.of(Material.CARPET, MapColor.LIGHT_BLUE).strength(0.1F).sounds(BlockSounds.CLOTH))
+        );
+        register(
+            "yellow_carpet", new CarpetBlock(DyeColor.YELLOW, Block.Properties.of(Material.CARPET, MapColor.YELLOW).strength(0.1F).sounds(BlockSounds.CLOTH))
+        );
+        register("lime_carpet", new CarpetBlock(DyeColor.LIME, Block.Properties.of(Material.CARPET, MapColor.LIME).strength(0.1F).sounds(BlockSounds.CLOTH)));
+        register("pink_carpet", new CarpetBlock(DyeColor.PINK, Block.Properties.of(Material.CARPET, MapColor.PINK).strength(0.1F).sounds(BlockSounds.CLOTH)));
+        register("gray_carpet", new CarpetBlock(DyeColor.GRAY, Block.Properties.of(Material.CARPET, MapColor.GRAY).strength(0.1F).sounds(BlockSounds.CLOTH)));
+        register(
+            "light_gray_carpet",
+            new CarpetBlock(DyeColor.SILVER, Block.Properties.of(Material.CARPET, MapColor.LIGHT_GRAY).strength(0.1F).sounds(BlockSounds.CLOTH))
+        );
+        register("cyan_carpet", new CarpetBlock(DyeColor.CYAN, Block.Properties.of(Material.CARPET, MapColor.CYAN).strength(0.1F).sounds(BlockSounds.CLOTH)));
+        register(
+            "purple_carpet", new CarpetBlock(DyeColor.PURPLE, Block.Properties.of(Material.CARPET, MapColor.PURPLE).strength(0.1F).sounds(BlockSounds.CLOTH))
+        );
+        register("blue_carpet", new CarpetBlock(DyeColor.BLUE, Block.Properties.of(Material.CARPET, MapColor.BLUE).strength(0.1F).sounds(BlockSounds.CLOTH)));
+        register("brown_carpet", new CarpetBlock(DyeColor.BROWN, Block.Properties.of(Material.CARPET, MapColor.BROWN).strength(0.1F).sounds(BlockSounds.CLOTH)));
+        register("green_carpet", new CarpetBlock(DyeColor.GREEN, Block.Properties.of(Material.CARPET, MapColor.GREEN).strength(0.1F).sounds(BlockSounds.CLOTH)));
+        register("red_carpet", new CarpetBlock(DyeColor.RED, Block.Properties.of(Material.CARPET, MapColor.RED).strength(0.1F).sounds(BlockSounds.CLOTH)));
+        register("black_carpet", new CarpetBlock(DyeColor.BLACK, Block.Properties.of(Material.CARPET, MapColor.BLACK).strength(0.1F).sounds(BlockSounds.CLOTH)));
         register("terracotta", new Block(Block.Properties.of(Material.STONE, MapColor.ORANGE).strength(1.25F, 4.2F)));
         register("coal_block", new Block(Block.Properties.of(Material.STONE, MapColor.BLACK).strength(5.0F, 6.0F)));
         register("packed_ice", new PackedIceBlock(Block.Properties.of(Material.PACKED_ICE).slipperiness(0.98F).strength(0.5F).sounds(BlockSounds.GLASS)));

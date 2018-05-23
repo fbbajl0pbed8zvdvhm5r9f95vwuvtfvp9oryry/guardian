@@ -59,7 +59,7 @@ public class EndCityStructure extends StructureFeature<EndCityConfiguration> {
     }
 
     @Override
-    protected int getLookupRange() {
+    public int getLookupRange() {
         return 9;
     }
 

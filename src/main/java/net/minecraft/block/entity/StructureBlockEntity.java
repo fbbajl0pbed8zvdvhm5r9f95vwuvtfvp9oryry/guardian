@@ -14,6 +14,7 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StructureBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -21,7 +22,6 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.StringUtils;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.structure.StructureBox;
@@ -37,7 +37,7 @@ public class StructureBlockEntity extends BlockEntity {
     private BlockPos size = BlockPos.ORIGIN;
     private BlockMirror mirror = BlockMirror.NONE;
     private BlockRotation rotation = BlockRotation.NONE;
-    private StructureBlockEntity.Mode mode = StructureBlockEntity.Mode.DATA;
+    private StructureBlockMode mode = StructureBlockMode.DATA;
     private boolean ignoreEntities = true;
     private boolean powered;
     private boolean showAir;
@@ -101,9 +101,9 @@ public class StructureBlockEntity extends BlockEntity {
         }
 
         try {
-            this.mode = StructureBlockEntity.Mode.valueOf(nbtCompound.getString("mode"));
+            this.mode = StructureBlockMode.valueOf(nbtCompound.getString("mode"));
         } catch (IllegalArgumentException illegalArgumentException3) {
-            this.mode = StructureBlockEntity.Mode.DATA;
+            this.mode = StructureBlockMode.DATA;
         }
 
         this.ignoreEntities = nbtCompound.getBoolean("ignoreEntities");
@@ -216,15 +216,15 @@ public class StructureBlockEntity extends BlockEntity {
         this.structureMetadata = string;
     }
 
-    public StructureBlockEntity.Mode getMode() {
+    public StructureBlockMode getMode() {
         return this.mode;
     }
 
-    public void setMode(StructureBlockEntity.Mode mode) {
-        this.mode = mode;
+    public void setMode(StructureBlockMode structureBlockMode) {
+        this.mode = structureBlockMode;
         BlockState blockState = this.world.getBlockState(this.getPos());
         if (blockState.getBlock() == Blocks.STRUCTURE_BLOCK) {
-            this.world.setBlockState(this.getPos(), blockState.set(StructureBlock.MODE, mode), 2);
+            this.world.setBlockState(this.getPos(), blockState.set(StructureBlock.MODE, structureBlockMode), 2);
         }
     }
 
@@ -236,16 +236,16 @@ public class StructureBlockEntity extends BlockEntity {
     public void cycleMode() {
         switch (this.getMode()) {
             case SAVE:
-                this.setMode(StructureBlockEntity.Mode.LOAD);
+                this.setMode(StructureBlockMode.LOAD);
                 break;
             case LOAD:
-                this.setMode(StructureBlockEntity.Mode.CORNER);
+                this.setMode(StructureBlockMode.CORNER);
                 break;
             case CORNER:
-                this.setMode(StructureBlockEntity.Mode.DATA);
+                this.setMode(StructureBlockMode.DATA);
                 break;
             case DATA:
-                this.setMode(StructureBlockEntity.Mode.SAVE);
+                this.setMode(StructureBlockMode.SAVE);
         }
     }
 
@@ -273,7 +273,7 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public boolean findSize() {
-        if (this.mode != StructureBlockEntity.Mode.SAVE) {
+        if (this.mode != StructureBlockMode.SAVE) {
             return false;
         } else {
             BlockPos blockPos = this.getPos();
@@ -305,7 +305,7 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     private List<StructureBlockEntity> filterCorners(List<StructureBlockEntity> list) {
-        Predicate<StructureBlockEntity> predicate = structureBlockEntity -> structureBlockEntity.mode == StructureBlockEntity.Mode.CORNER
+        Predicate<StructureBlockEntity> predicate = structureBlockEntity -> structureBlockEntity.mode == StructureBlockMode.CORNER
             && this.structureName.equals(structureBlockEntity.structureName);
         return list.stream().filter(predicate).collect(Collectors.toList());
     }
@@ -371,7 +371,7 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public boolean saveStructure(boolean bl) {
-        if (this.mode == StructureBlockEntity.Mode.SAVE && !this.world.isClient && !StringUtils.isStringEmpty(this.structureName)) {
+        if (this.mode == StructureBlockMode.SAVE && !this.world.isClient && !StringUtils.isStringEmpty(this.structureName)) {
             BlockPos blockPos = this.getPos().add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;
             StructureManager structureManager = serverWorld.getStructureManager();
@@ -389,7 +389,7 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public boolean loadStructure(boolean bl) {
-        if (this.mode == StructureBlockEntity.Mode.LOAD && !this.world.isClient && !StringUtils.isStringEmpty(this.structureName)) {
+        if (this.mode == StructureBlockMode.LOAD && !this.world.isClient && !StringUtils.isStringEmpty(this.structureName)) {
             BlockPos blockPos = this.getPos();
             BlockPos blockPos2 = blockPos.add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;
@@ -441,7 +441,7 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public boolean isStructureAvailable() {
-        if (this.mode == StructureBlockEntity.Mode.LOAD && !this.world.isClient) {
+        if (this.mode == StructureBlockMode.LOAD && !this.world.isClient) {
             ServerWorld serverWorld = (ServerWorld)this.world;
             StructureManager structureManager = serverWorld.getStructureManager();
             return structureManager.getStructure(new Identifier(this.structureName)) != null;
@@ -474,24 +474,6 @@ public class StructureBlockEntity extends BlockEntity {
     @Environment(EnvType.CLIENT)
     public boolean showBoundingBox() {
         return this.showBoundingBox;
-    }
-
-    public enum Mode implements StringSerializable {
-        SAVE("save"),
-        LOAD("load"),
-        CORNER("corner"),
-        DATA("data");
-
-        private final String name;
-
-        Mode(String string) {
-            this.name = string;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.name;
-        }
     }
 }
 

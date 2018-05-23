@@ -13,7 +13,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class StandingSignBlock extends SignBlock {
-    public static final IntegerProperty ROTATION = IntegerProperty.of("rotation", 0, 15);
+    public static final IntegerProperty ROTATION = net.minecraft.state.property.Properties.ROTATION;
 
     public StandingSignBlock(Block.Properties properties) {
         super(properties);

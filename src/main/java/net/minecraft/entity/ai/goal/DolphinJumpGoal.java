@@ -15,6 +15,7 @@ public class DolphinJumpGoal extends Goal {
     public DolphinJumpGoal(DolphinEntity dolphinEntity, int i) {
         this.dolphin = dolphinEntity;
         this.interval = i;
+        this.setControls(5);
     }
 
     @Override

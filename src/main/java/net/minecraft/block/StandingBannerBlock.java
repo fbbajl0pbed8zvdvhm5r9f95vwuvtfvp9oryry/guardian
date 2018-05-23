@@ -17,7 +17,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class StandingBannerBlock extends BannerBlock {
-    public static final IntegerProperty ROTATION = IntegerProperty.of("rotation", 0, 15);
+    public static final IntegerProperty ROTATION = net.minecraft.state.property.Properties.ROTATION;
     private static final Map<DyeColor, Block> BLOCKS_BY_COLOR = Maps.newHashMap();
     private static final VoxelShape SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
 

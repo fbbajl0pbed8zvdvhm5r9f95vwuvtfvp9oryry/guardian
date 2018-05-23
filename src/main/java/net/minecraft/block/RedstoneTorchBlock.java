@@ -21,7 +21,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class RedstoneTorchBlock extends TorchBlock {
-    public static final BooleanProperty LIT = BooleanProperty.of("lit");
+    public static final BooleanProperty LIT = net.minecraft.state.property.Properties.LIT;
     private static final Map<BlockView, List<RedstoneTorchBlock.ToggleEntry>> RECENT_TOGGLES = Maps.newHashMap();
 
     protected RedstoneTorchBlock(Block.Properties properties) {

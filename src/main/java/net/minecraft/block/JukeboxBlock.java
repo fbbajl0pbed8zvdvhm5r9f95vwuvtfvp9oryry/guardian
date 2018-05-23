@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class JukeboxBlock extends BlockWithBlockEntity {
-    public static final BooleanProperty HAS_RECORD = BooleanProperty.of("has_record");
+    public static final BooleanProperty HAS_RECORD = net.minecraft.state.property.Properties.HAS_RECORD;
 
     protected JukeboxBlock(Block.Properties properties) {
         super(properties);

@@ -7,6 +7,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.StairHalf;
+import net.minecraft.block.state.property.StairShape;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -18,7 +20,6 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -32,9 +33,9 @@ import net.minecraft.world.explosion.Explosion;
 
 public class StairsBlock extends Block implements Bucketable, LiquidBlockContainer {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    public static final EnumProperty<StairsBlock.Half> HALF = EnumProperty.of("half", StairsBlock.Half.class);
-    public static final EnumProperty<StairsBlock.Shape> SHAPE = EnumProperty.of("shape", StairsBlock.Shape.class);
-    public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
+    public static final EnumProperty<StairHalf> HALF = net.minecraft.state.property.Properties.STAIR_HALF;
+    public static final EnumProperty<StairShape> SHAPE = net.minecraft.state.property.Properties.STAIR_SHAPE;
+    public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
     protected static final VoxelShape TOP_BASE_SHAPE = SlabBlock.TOP_SHAPE;
     protected static final VoxelShape BOTTOM_BASE_SHAPE = SlabBlock.BOTTOM_SHAPE;
     protected static final VoxelShape TOP_NORTH_WEST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.5, 0.5, 0.5);
@@ -87,12 +88,7 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     protected StairsBlock(BlockState blockState, Block.Properties properties) {
         super(properties);
         this.setDefaultState(
-            this.stateDefinition
-                .any()
-                .set(FACING, Direction.NORTH)
-                .set(HALF, StairsBlock.Half.BOTTOM)
-                .set(SHAPE, StairsBlock.Shape.STRAIGHT)
-                .set(WATERLOGGED, false)
+            this.stateDefinition.any().set(FACING, Direction.NORTH).set(HALF, StairHalf.BOTTOM).set(SHAPE, StairShape.STRAIGHT).set(WATERLOGGED, false)
         );
         this.baseBlock = blockState.getBlock();
         this.baseState = blockState;
@@ -105,7 +101,7 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return (blockState.get(HALF) == StairsBlock.Half.TOP ? TOP_SHAPES : BOTTOM_SHAPES)[SHAPE_INDICES[this.getShapeIndex(blockState)]];
+        return (blockState.get(HALF) == StairHalf.TOP ? TOP_SHAPES : BOTTOM_SHAPES)[SHAPE_INDICES[this.getShapeIndex(blockState)]];
     }
 
     private int getShapeIndex(BlockState blockState) {
@@ -115,13 +111,13 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     @Override
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         if (direction.getAxis() == Direction.Axis.Y) {
-            return direction == Direction.UP == (blockState.get(HALF) == StairsBlock.Half.TOP) ? FaceShape.SOLID : FaceShape.UNDEFINED;
+            return direction == Direction.UP == (blockState.get(HALF) == StairHalf.TOP) ? FaceShape.SOLID : FaceShape.UNDEFINED;
         }
 
-        StairsBlock.Shape shape = blockState.get(SHAPE);
-        if (shape != StairsBlock.Shape.OUTER_LEFT && shape != StairsBlock.Shape.OUTER_RIGHT) {
+        StairShape stairShape = blockState.get(SHAPE);
+        if (stairShape != StairShape.OUTER_LEFT && stairShape != StairShape.OUTER_RIGHT) {
             Direction direction2 = blockState.get(FACING);
-            switch (shape) {
+            switch (stairShape) {
                 case STRAIGHT:
                     return direction2 == direction ? FaceShape.SOLID : FaceShape.UNDEFINED;
                 case INNER_LEFT:
@@ -240,7 +236,7 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
 
     @Override
     public boolean isFullBlock(BlockState blockState) {
-        return blockState.get(HALF) == StairsBlock.Half.TOP;
+        return blockState.get(HALF) == StairHalf.TOP;
     }
 
     @Override
@@ -249,12 +245,7 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         BlockState blockState = this.defaultState()
             .set(FACING, blockPlaceContext.getFacing())
-            .set(
-                HALF,
-                direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getFaceY() > 0.5))
-                    ? StairsBlock.Half.BOTTOM
-                    : StairsBlock.Half.TOP
-            )
+            .set(HALF, direction != Direction.DOWN && (direction == Direction.UP || !(blockPlaceContext.getFaceY() > 0.5)) ? StairHalf.BOTTOM : StairHalf.TOP)
             .set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
         return blockState.set(SHAPE, getStairShape(blockState, blockPlaceContext.getWorld(), blockPlaceContext.getPos()));
     }
@@ -270,7 +261,7 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
         return direction.getAxis().isHorizontal() ? blockState.set(SHAPE, getStairShape(blockState, worldAccess, blockPos)) : blockState;
     }
 
-    private static StairsBlock.Shape getStairShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+    private static StairShape getStairShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         BlockState blockState2 = blockView.getBlockState(blockPos.offset(direction));
         if (isStair(blockState2) && blockState.get(HALF) == blockState2.get(HALF)) {
@@ -278,10 +269,10 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
             if (direction2.getAxis() != blockState.get(FACING).getAxis()
                 && isStairSameHalfSameFacing(blockState, blockView, blockPos, direction2.getOpposite())) {
                 if (direction2 == direction.counterClockwiseY()) {
-                    return StairsBlock.Shape.OUTER_LEFT;
+                    return StairShape.OUTER_LEFT;
                 }
 
-                return StairsBlock.Shape.OUTER_RIGHT;
+                return StairShape.OUTER_RIGHT;
             }
         }
 
@@ -290,14 +281,14 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
             Direction direction3 = blockState3.get(FACING);
             if (direction3.getAxis() != blockState.get(FACING).getAxis() && isStairSameHalfSameFacing(blockState, blockView, blockPos, direction3)) {
                 if (direction3 == direction.counterClockwiseY()) {
-                    return StairsBlock.Shape.INNER_LEFT;
+                    return StairShape.INNER_LEFT;
                 }
 
-                return StairsBlock.Shape.INNER_RIGHT;
+                return StairShape.INNER_RIGHT;
             }
         }
 
-        return StairsBlock.Shape.STRAIGHT;
+        return StairShape.STRAIGHT;
     }
 
     private static boolean isStairSameHalfSameFacing(BlockState blockState, BlockView blockView, BlockPos blockPos, Direction direction) {
@@ -317,19 +308,19 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     @Override
     public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         Direction direction = blockState.get(FACING);
-        StairsBlock.Shape shape = blockState.get(SHAPE);
+        StairShape stairShape = blockState.get(SHAPE);
         switch (blockMirror) {
             case LEFT_RIGHT:
                 if (direction.getAxis() == Direction.Axis.Z) {
-                    switch (shape) {
+                    switch (stairShape) {
                         case INNER_LEFT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairShape.INNER_RIGHT);
                         case INNER_RIGHT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairShape.INNER_LEFT);
                         case OUTER_LEFT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_RIGHT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairShape.OUTER_RIGHT);
                         case OUTER_RIGHT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_LEFT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairShape.OUTER_LEFT);
                         default:
                             return blockState.rotate(BlockRotation.CLOCKWISE_180);
                     }
@@ -337,17 +328,17 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
                 break;
             case FRONT_BACK:
                 if (direction.getAxis() == Direction.Axis.X) {
-                    switch (shape) {
+                    switch (stairShape) {
                         case STRAIGHT:
                             return blockState.rotate(BlockRotation.CLOCKWISE_180);
                         case INNER_LEFT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairShape.INNER_LEFT);
                         case INNER_RIGHT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairShape.INNER_RIGHT);
                         case OUTER_LEFT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_RIGHT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairShape.OUTER_RIGHT);
                         case OUTER_RIGHT:
-                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_LEFT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairShape.OUTER_LEFT);
                     }
                 }
         }
@@ -391,51 +382,6 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
             return true;
         } else {
             return false;
-        }
-    }
-
-    public enum Half implements StringSerializable {
-        TOP("top"),
-        BOTTOM("bottom");
-
-        private final String key;
-
-        Half(String string) {
-            this.key = string;
-        }
-
-        @Override
-        public String toString() {
-            return this.key;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.key;
-        }
-    }
-
-    public enum Shape implements StringSerializable {
-        STRAIGHT("straight"),
-        INNER_LEFT("inner_left"),
-        INNER_RIGHT("inner_right"),
-        OUTER_LEFT("outer_left"),
-        OUTER_RIGHT("outer_right");
-
-        private final String key;
-
-        Shape(String string) {
-            this.key = string;
-        }
-
-        @Override
-        public String toString() {
-            return this.key;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.key;
         }
     }
 }

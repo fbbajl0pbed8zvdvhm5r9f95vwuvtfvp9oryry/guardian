@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.ChestType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.DoubleInventory;
@@ -150,12 +151,12 @@ public class ChestBlockEntity extends LootInventoryBlockEntity implements Animat
     }
 
     private void playSound(SoundEvent soundEvent) {
-        ChestBlock.C_25610809 c_25610809 = this.getBlockState().get(ChestBlock.TYPE);
-        if (c_25610809 != ChestBlock.C_25610809.LEFT) {
+        ChestType chestType = this.getBlockState().get(ChestBlock.TYPE);
+        if (chestType != ChestType.LEFT) {
             double d = this.pos.getX() + 0.5;
             double e = this.pos.getY() + 0.5;
             double f = this.pos.getZ() + 0.5;
-            if (c_25610809 == ChestBlock.C_25610809.RIGHT) {
+            if (chestType == ChestType.RIGHT) {
                 Direction direction = ChestBlock.getConnectedDirection(this.getBlockState());
                 d += direction.getOffsetX() * 0.5;
                 f += direction.getOffsetZ() * 0.5;

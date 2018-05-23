@@ -1,17 +1,11 @@
 package net.minecraft.world.gen.structure;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.atomic.AtomicBoolean;
-import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.unmapped.C_92720481;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -22,12 +16,11 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.SavedFeatureData;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class StructureFeature<C extends Configuration> extends Feature<C> {
-    private final AtomicBoolean f_44199060 = new AtomicBoolean(true);
-    private volatile C_92720481 f_69159132;
-    private volatile SavedFeatureData savedData;
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final StructureStart INVALID = new StructureStart() {
         @Override
         public boolean isValid() {
@@ -56,12 +49,7 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
                 long q = ChunkPos.toLong(o, p);
                 StructureStart structureStart = this.getStructureFromReference(worldAccess, chunkGenerator, (WorldGenRandom)random, q);
                 if (structureStart != INVALID && structureStart.getBounds().intersects(l, m, l + 15, m + 15)) {
-                    Long2ObjectMap<LongSet> long2ObjectMap = chunkGenerator.getStructureReferences(this);
-                    if (long2ObjectMap.get(n) == null) {
-                        long2ObjectMap.put(n, new LongOpenHashSet());
-                    }
-
-                    long2ObjectMap.get(n).add(q);
+                    chunkGenerator.getStructureReferences(this).computeIfAbsent(n, long_ -> new LongOpenHashSet()).add(q);
                     worldAccess.getChunkSource().getChunkForWorldGen(j, k).addStructureReference(this.getName(), q);
                     structureStart.postProcess(worldAccess, random, new StructureBox(l, m, l + 15, m + 15), new ChunkPos(j, k));
                     structureStart.postPlacement(new ChunkPos(j, k));
@@ -184,15 +172,6 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
 
         ChunkPos chunkPos = new ChunkPos(l);
         ChunkAccess chunkAccess = worldAccess.getChunkSource().getChunkForWorldGen(chunkPos.x, chunkPos.z);
-        if (this.f_44199060.get()) {
-            structureStart = this.m_05376734(worldAccess, l);
-            if (structureStart != null) {
-                chunkAccess.setStructureStart(this.getName(), structureStart);
-                long2ObjectMap.put(l, structureStart);
-                return structureStart;
-            }
-        }
-
         structureStart = chunkAccess.getStructureStart(this.getName());
         if (structureStart != null) {
             long2ObjectMap.put(l, structureStart);
@@ -211,65 +190,6 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
         return structureStart;
     }
 
-    @Nullable
-    private StructureStart m_05376734(WorldAccess worldAccess, long l) {
-        if (this.savedData == null) {
-            this.savedData = worldAccess.loadSavedData(SavedFeatureData::new, this.m_31384312());
-            if (this.savedData == null) {
-                this.f_44199060.set(false);
-                return null;
-            }
-        }
-
-        if (this.f_69159132 == null) {
-            String string = this.m_31384312() + "_index";
-            this.f_69159132 = worldAccess.loadSavedData(C_92720481::new, string);
-            if (this.f_69159132 == null) {
-                this.f_69159132 = new C_92720481(string);
-                NbtCompound nbtCompound = this.savedData.getFeatures();
-
-                for (String string2 : nbtCompound.getKeys()) {
-                    NbtCompound nbtCompound2 = nbtCompound.getCompound(string2);
-                    this.f_69159132.m_50055775(ChunkPos.toLong(nbtCompound2.getInt("ChunkX"), nbtCompound2.getInt("ChunkZ")));
-                }
-
-                worldAccess.setSavedData(string, this.f_69159132);
-                this.f_69159132.markDirty();
-            }
-        }
-
-        if (this.f_69159132.m_63228938(l)) {
-            ChunkPos chunkPos = new ChunkPos(l);
-            NbtCompound nbtCompound3 = this.savedData.get(chunkPos.x, chunkPos.z);
-            if ("Temple".equals(nbtCompound3.getString("id")) && nbtCompound3.contains("Children", 9)) {
-                NbtList nbtList = nbtCompound3.getList("Children", 10);
-                if (!nbtList.isEmpty()) {
-                    ImmutableMap<String, String> immutableMap = ImmutableMap.of(
-                        "TeDP", "Desert_Pyramid", "Iglu", "Igloo", "TeJP", "Jungle_Pyramid", "TeSH", "Swamp_Hut"
-                    );
-                    String string3 = nbtList.getCompound(0).getString("id");
-                    String string4 = immutableMap.get(string3);
-                    if (string4 == null) {
-                        throw new IllegalArgumentException(String.format("Unknown legacy temple type %s", string3));
-                    }
-
-                    nbtCompound3.putString("id", string4);
-                }
-            }
-
-            StructureStart structureStart = StructureRegistry.getStartFromNbt(nbtCompound3, worldAccess);
-            this.f_69159132.m_59686203(l);
-            this.f_69159132.markDirty();
-            return structureStart;
-        } else {
-            return null;
-        }
-    }
-
-    protected String m_31384312() {
-        return this.getName();
-    }
-
     protected abstract boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j);
 
     protected abstract boolean canGenerateStructures(WorldAccess worldAccess);
@@ -278,6 +198,6 @@ public abstract class StructureFeature<C extends Configuration> extends Feature<
 
     protected abstract String getName();
 
-    protected abstract int getLookupRange();
+    public abstract int getLookupRange();
 }
 

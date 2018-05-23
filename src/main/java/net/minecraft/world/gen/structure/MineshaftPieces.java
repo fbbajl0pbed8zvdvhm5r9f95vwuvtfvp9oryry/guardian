@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.RailBlock;
@@ -12,6 +11,7 @@ import net.minecraft.block.WallTorchBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.RailShape;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -304,9 +304,7 @@ public class MineshaftPieces {
         protected boolean placeChestWithLoot(WorldAccess worldAccess, StructureBox structureBox, Random random, int i, int j, int k, Identifier identifier) {
             BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
             if (structureBox.contains(blockPos) && worldAccess.getBlockState(blockPos).isAir() && !worldAccess.getBlockState(blockPos.down()).isAir()) {
-                BlockState blockState = Blocks.RAIL
-                    .defaultState()
-                    .set(RailBlock.SHAPE, random.nextBoolean() ? AbstractRailBlock.Shape.NORTH_SOUTH : AbstractRailBlock.Shape.EAST_WEST);
+                BlockState blockState = Blocks.RAIL.defaultState().set(RailBlock.SHAPE, random.nextBoolean() ? RailShape.NORTH_SOUTH : RailShape.EAST_WEST);
                 this.setBlockState(worldAccess, blockState, i, j, k, structureBox);
                 ChestMinecartEntity chestMinecartEntity = new ChestMinecartEntity(
                     worldAccess.getWorld(), blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F
@@ -385,7 +383,7 @@ public class MineshaftPieces {
             }
 
             if (this.hasRails) {
-                BlockState blockState3 = Blocks.RAIL.defaultState().set(RailBlock.SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH);
+                BlockState blockState3 = Blocks.RAIL.defaultState().set(RailBlock.SHAPE, RailShape.NORTH_SOUTH);
 
                 for (int x = 0; x <= m; x++) {
                     BlockState blockState4 = this.getBlockState(worldAccess, 1, -1, x, structureBox);

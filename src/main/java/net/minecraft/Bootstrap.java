@@ -182,8 +182,11 @@ public class Bootstrap {
             @Override
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 Direction direction = iBlockSource.getBlockState().get(DispenserBlock.FACING);
-                ((SpawnEggItem)itemStack.getItem())
-                    .spawnEntity(iBlockSource.getWorld(), itemStack, null, iBlockSource.getPos().offset(direction), false, false);
+                EntityType<?> entityType = ((SpawnEggItem)itemStack.getItem()).getType(itemStack.getNbt());
+                if (entityType != null) {
+                    entityType.spawn(iBlockSource.getWorld(), itemStack, null, iBlockSource.getPos().offset(direction), direction != Direction.UP, false);
+                }
+
                 itemStack.decrease(1);
                 return itemStack;
             }

@@ -36,6 +36,7 @@ import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.saveddata.SavedData;
+import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.tick.DelegatedTickList;
 import net.minecraft.world.tick.TickList;
@@ -307,6 +308,12 @@ public class WorldGenRegion implements WorldAccess {
     @Override
     public <T extends SavedData> T loadSavedData(Function<String, T> function, String string) {
         return this.world.loadSavedData(function, string);
+    }
+
+    @Nullable
+    @Override
+    public SavedDataStorage getSavedDataStorage() {
+        return this.world.getSavedDataStorage();
     }
 
     @Override

@@ -6,6 +6,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.Half;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
@@ -35,14 +36,16 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable, LiquidBlo
 
     @Override
     protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return blockState.isSolid() && blockState.getBlock() != Blocks.MAGMA;
+        return Block.isFaceFull(blockState.getCollisionShape(blockView, blockPos), Direction.UP) && blockState.getBlock() != Blocks.MAGMA;
     }
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.down();
         Block block = worldView.getBlockState(blockPos).getBlock();
-        return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2) && (block == Blocks.WATER || block == this);
+        return this.canBePlacedOn(worldView.getBlockState(blockPos2), worldView, blockPos2)
+            && (block == Blocks.WATER || block == this)
+            && worldView.getFluidState(blockPos).getFluid() == Fluids.WATER;
     }
 
     @Override
@@ -92,7 +95,7 @@ public class SeaGrassBlock extends PlantBlock implements Fertilizable, LiquidBlo
     @Override
     public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
         BlockState blockState2 = Blocks.TALL_SEAGRASS.defaultState();
-        BlockState blockState3 = blockState2.set(BushBlock.HALF, BushBlock.Half.UPPER);
+        BlockState blockState3 = blockState2.set(TallSeaGrassBlock.HALF, Half.UPPER);
         BlockPos blockPos2 = blockPos.up();
         if (world.getBlockState(blockPos2).getBlock() == Blocks.WATER) {
             world.setBlockState(blockPos, blockState2, 2);

@@ -14,7 +14,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class NetherWartBlock extends PlantBlock {
-    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
+    public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_3;
     private static final VoxelShape[] SHAPES = new VoxelShape[]{
         VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.3125, 1.0),
         VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0),

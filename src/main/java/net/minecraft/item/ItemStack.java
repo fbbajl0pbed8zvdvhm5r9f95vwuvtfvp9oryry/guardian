@@ -412,7 +412,7 @@ public final class ItemStack {
     }
 
     public NbtList getEnchantments() {
-        return this.nbt != null ? this.nbt.getList("ench", 10) : new NbtList();
+        return this.nbt != null ? this.nbt.getList("Enchantments", 10) : new NbtList();
     }
 
     public void setNbt(@Nullable NbtCompound nbtCompound) {
@@ -466,6 +466,7 @@ public final class ItemStack {
     public List<Text> getTooltip(@Nullable PlayerEntity playerEntity, TooltipFlag tooltipFlag) {
         List<Text> list = Lists.newArrayList();
         Text text = new LiteralText("").append(this.getHoverName().copy());
+        text.getStyle().setColor(this.getRarity().formatting);
         if (this.hasCustomHoverName()) {
             text.getStyle().setItalic(true);
         }
@@ -490,11 +491,9 @@ public final class ItemStack {
 
                 for (int j = 0; j < nbtList.size(); j++) {
                     NbtCompound nbtCompound = nbtList.getCompound(j);
-                    int k = nbtCompound.getShort("id");
-                    int l = nbtCompound.getShort("lvl");
-                    Enchantment enchantment = Enchantment.byId(k);
+                    Enchantment enchantment = Enchantment.REGISTRY.get(new Identifier(nbtCompound.getString("id")));
                     if (enchantment != null) {
-                        list.add(enchantment.getName(l));
+                        list.add(enchantment.getName(nbtCompound.getInt("lvl")));
                     }
                 }
             }
@@ -514,8 +513,8 @@ public final class ItemStack {
                 if (nbtCompound2.getType("Lore") == 9) {
                     NbtList nbtList2 = nbtCompound2.getList("Lore", 8);
                     if (!nbtList2.isEmpty()) {
-                        for (int m = 0; m < nbtList2.size(); m++) {
-                            Text text2 = new LiteralText(nbtList2.getString(m));
+                        for (int k = 0; k < nbtList2.size(); k++) {
+                            Text text2 = new LiteralText(nbtList2.getString(k));
                             text2.getStyle().setItalic(true);
                             text2.getStyle().setColor(Formatting.DARK_PURPLE);
                             list.add(text2);
@@ -554,54 +553,54 @@ public final class ItemStack {
                     }
 
                     if (bl) {
-                        list.add(
-                            new LiteralText(" ")
-                                .append(
-                                    new TranslatableText(
-                                        "attribute.modifier.equals." + attributeModifier.getOperation(),
-                                        MODIFIER_FORMAT.format(f),
-                                        new TranslatableText("attribute.name." + entry.getKey())
-                                    )
+                        Text text3 = new LiteralText(" ")
+                            .append(
+                                new TranslatableText(
+                                    "attribute.modifier.equals." + attributeModifier.getOperation(),
+                                    MODIFIER_FORMAT.format(f),
+                                    new TranslatableText("attribute.name." + entry.getKey())
                                 )
-                        );
+                            );
+                        text3.getStyle().setColor(Formatting.DARK_GREEN);
+                        list.add(text3);
                     } else if (d > 0.0) {
-                        Text text3 = new TranslatableText(
+                        Text text4 = new TranslatableText(
                             "attribute.modifier.plus." + attributeModifier.getOperation(),
                             MODIFIER_FORMAT.format(f),
                             new TranslatableText("attribute.name." + entry.getKey())
                         );
-                        text3.getStyle().setColor(Formatting.BLUE);
-                        list.add(text3);
+                        text4.getStyle().setColor(Formatting.BLUE);
+                        list.add(text4);
                     } else if (d < 0.0) {
                         f *= -1.0;
-                        Text text4 = new TranslatableText(
+                        Text text5 = new TranslatableText(
                             "attribute.modifier.take." + attributeModifier.getOperation(),
                             MODIFIER_FORMAT.format(f),
                             new TranslatableText("attribute.name." + entry.getKey())
                         );
-                        text4.getStyle().setColor(Formatting.RED);
-                        list.add(text4);
+                        text5.getStyle().setColor(Formatting.RED);
+                        list.add(text5);
                     }
                 }
             }
         }
 
         if (this.hasNbt() && this.getNbt().getBoolean("Unbreakable") && (i & 4) == 0) {
-            Text text5 = new TranslatableText("item.unbreakable");
-            text5.getStyle().setColor(Formatting.BLUE);
-            list.add(text5);
+            Text text6 = new TranslatableText("item.unbreakable");
+            text6.getStyle().setColor(Formatting.BLUE);
+            list.add(text6);
         }
 
         if (this.hasNbt() && this.nbt.contains("CanDestroy", 9) && (i & 8) == 0) {
             NbtList nbtList3 = this.nbt.getList("CanDestroy", 8);
             if (!nbtList3.isEmpty()) {
                 list.add(new LiteralText(""));
-                Text text6 = new TranslatableText("item.canBreak");
-                text6.getStyle().setColor(Formatting.GRAY);
-                list.add(text6);
+                Text text7 = new TranslatableText("item.canBreak");
+                text7.getStyle().setColor(Formatting.GRAY);
+                list.add(text7);
 
-                for (int n = 0; n < nbtList3.size(); n++) {
-                    list.addAll(expandBlockState(nbtList3.getString(n)));
+                for (int l = 0; l < nbtList3.size(); l++) {
+                    list.addAll(expandBlockState(nbtList3.getString(l)));
                 }
             }
         }
@@ -610,12 +609,12 @@ public final class ItemStack {
             NbtList nbtList4 = this.nbt.getList("CanPlaceOn", 8);
             if (!nbtList4.isEmpty()) {
                 list.add(new LiteralText(""));
-                Text text7 = new TranslatableText("item.canPlace");
-                text7.getStyle().setColor(Formatting.GRAY);
-                list.add(text7);
+                Text text8 = new TranslatableText("item.canPlace");
+                text8.getStyle().setColor(Formatting.GRAY);
+                list.add(text8);
 
-                for (int o = 0; o < nbtList4.size(); o++) {
-                    list.addAll(expandBlockState(nbtList4.getString(o)));
+                for (int m = 0; m < nbtList4.size(); m++) {
+                    list.addAll(expandBlockState(nbtList4.getString(m)));
                 }
             }
         }
@@ -625,13 +624,13 @@ public final class ItemStack {
                 list.add(new TranslatableText("item.durability", this.getMaxDamage() - this.getDamage(), this.getMaxDamage()));
             }
 
-            Text text8 = new LiteralText(Item.REGISTRY.getKey(this.item).toString());
-            text8.getStyle().setColor(Formatting.DARK_GRAY);
-            list.add(text8);
+            Text text9 = new LiteralText(Item.REGISTRY.getKey(this.item).toString());
+            text9.getStyle().setColor(Formatting.DARK_GRAY);
+            list.add(text9);
             if (this.hasNbt()) {
-                Text text9 = new TranslatableText("item.nbt_tags", this.getNbt().getKeys().size());
-                text9.getStyle().setColor(Formatting.DARK_GRAY);
-                list.add(text9);
+                Text text10 = new TranslatableText("item.nbt_tags", this.getNbt().getKeys().size());
+                text10.getStyle().setColor(Formatting.DARK_GRAY);
+                list.add(text10);
             }
         }
 
@@ -698,19 +697,19 @@ public final class ItemStack {
 
     public void addEnchantment(Enchantment enchantment, int i) {
         this.getOrCreateNbt();
-        if (!this.nbt.contains("ench", 9)) {
-            this.nbt.put("ench", new NbtList());
+        if (!this.nbt.contains("Enchantments", 9)) {
+            this.nbt.put("Enchantments", new NbtList());
         }
 
-        NbtList nbtList = this.nbt.getList("ench", 10);
+        NbtList nbtList = this.nbt.getList("Enchantments", 10);
         NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.putShort("id", (short)Enchantment.getId(enchantment));
+        nbtCompound.putString("id", String.valueOf(Enchantment.REGISTRY.getKey(enchantment)));
         nbtCompound.putShort("lvl", (byte)i);
         nbtList.add(nbtCompound);
     }
 
     public boolean hasEnchantments() {
-        return this.nbt != null && this.nbt.contains("ench", 9) ? !this.nbt.getList("ench", 10).isEmpty() : false;
+        return this.nbt != null && this.nbt.contains("Enchantments", 9) ? !this.nbt.getList("Enchantments", 10).isEmpty() : false;
     }
 
     public void addToNbt(String string, NbtElement nbtElement) {

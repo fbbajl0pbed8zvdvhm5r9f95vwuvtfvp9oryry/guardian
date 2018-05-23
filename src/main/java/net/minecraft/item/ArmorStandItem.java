@@ -3,6 +3,7 @@ package net.minecraft.item;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -47,7 +48,7 @@ public class ArmorStandItem extends Item {
                 float g = MathHelper.floor((MathHelper.wrapDegrees(itemUseContext.getRotation() - 180.0F) + 22.5F) / 45.0F) * 45.0F;
                 armorStandEntity.setPositionAndAngles(d + 0.5, e, f + 0.5, g, 0.0F);
                 this.pickRotation(armorStandEntity, world.random);
-                SpawnEggItem.updateEntityNbt(world, itemUseContext.getPlayer(), itemStack, armorStandEntity);
+                EntityType.m_40551340(world, itemUseContext.getPlayer(), armorStandEntity, itemStack.getNbt());
                 world.addEntity(armorStandEntity);
                 world.playSound(
                     null, armorStandEntity.x, armorStandEntity.y, armorStandEntity.z, SoundEvents.ENTITY_ARMORSTAND_PLACE, SoundCategory.BLOCKS, 0.75F, 0.8F

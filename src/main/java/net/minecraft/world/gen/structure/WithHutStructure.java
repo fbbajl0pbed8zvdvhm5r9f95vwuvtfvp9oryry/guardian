@@ -19,7 +19,7 @@ public class WithHutStructure extends TempleFeature<WitchHutConfiguration> {
     }
 
     @Override
-    protected int getLookupRange() {
+    public int getLookupRange() {
         return 3;
     }
 
@@ -47,11 +47,6 @@ public class WithHutStructure extends TempleFeature<WitchHutConfiguration> {
         } else {
             return false;
         }
-    }
-
-    @Override
-    protected String m_31384312() {
-        return "Temple";
     }
 
     public static class Start extends StructureStart {

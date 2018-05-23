@@ -21,7 +21,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -318,7 +317,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         int i = this.random.nextInt(3);
         if (i < 2 && this.random.nextFloat() < 0.5F * localDifficulty.getMultiplier()) {
             i++;
@@ -326,7 +325,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         int j = 1 << i;
         this.setSize(j, true);
-        return super.initialize(localDifficulty, entityData, itemStack);
+        return super.initialize(localDifficulty, entityData, nbtCompound);
     }
 
     protected SoundEvent getJumpSound() {

@@ -60,7 +60,7 @@ public final class C_54323813<FT> implements C_82644596<FT> {
 
         @Override
         public <S> C_24124181<C_77493202<S, ?, FT, FR>, C_50967849.C_15783759> m_21258706(C_50967849<S> c_50967849) {
-            if (this.f_02914333 == null && Objects.equals(this.f_42477356, c_50967849)) {
+            if (this.f_02914333 == null && this.f_42477356.m_26727293(c_50967849, true)) {
                 return C_24124181.m_30981803(
                     new C_77493202<>(Profunctor.Mu.f_93862416, c_50967849, this.f_74960644, (C_50967849<FT>)c_50967849, this.f_74960644, Optics.m_22073860())
                 );

@@ -19,7 +19,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
-    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 2);
+    public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_2;
     protected static final VoxelShape[] EAST_SHAPE = new VoxelShape[]{
         VoxelShapes.block(0.6875, 0.4375, 0.375, 0.9375, 0.75, 0.625),
         VoxelShapes.block(0.5625, 0.3125, 0.3125, 0.9375, 0.75, 0.6875),

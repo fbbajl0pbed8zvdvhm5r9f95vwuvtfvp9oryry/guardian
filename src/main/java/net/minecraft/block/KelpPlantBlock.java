@@ -59,9 +59,10 @@ public class KelpPlantBlock extends Block implements LiquidBlockContainer {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.down());
+        BlockPos blockPos2 = blockPos.down();
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
-        return (block == this || blockState2.isSolid()) && block != Blocks.MAGMA;
+        return (block == this || Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), Direction.UP)) && block != Blocks.MAGMA;
     }
 
     @Override

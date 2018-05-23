@@ -213,7 +213,7 @@ public final class C_57879492<K> implements C_00455740 {
 
         public NbtElement m_65022081(NbtElement nbtElement, C_16692459<K, ?> c_16692459) {
             if (!this.f_29279558.containsKey(c_16692459.m_91473050())) {
-                throw new IllegalArgumentException("Unsupported key: " + this.f_82886366 + " in " + this);
+                throw new IllegalArgumentException("Unsupported key: " + c_16692459.m_91473050() + " in " + this);
             }
 
             C_50967849<?> c_50967849 = this.f_29279558.get(c_16692459.m_91473050());

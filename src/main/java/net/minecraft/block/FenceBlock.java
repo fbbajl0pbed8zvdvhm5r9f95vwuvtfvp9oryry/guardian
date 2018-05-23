@@ -23,7 +23,7 @@ public class FenceBlock extends PaneBlock {
     public FenceBlock(Block.Properties properties) {
         super(0.125F, 0.125F, 1.0F, 1.0F, 1.5F, properties);
         this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(WATERLOGGED, false));
-        this.shapes = this.makeShapes(0.125F, 0.0625F, 1.0F, 0.9375F);
+        this.shapes = this.makeShapes(0.125F, 0.0625F, 1.0F, 0.375F, 0.9375F);
     }
 
     @Override

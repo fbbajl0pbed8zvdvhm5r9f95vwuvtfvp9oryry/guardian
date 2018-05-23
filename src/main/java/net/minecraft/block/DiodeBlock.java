@@ -18,7 +18,7 @@ import net.minecraft.world.tick.TickPriority;
 
 public abstract class DiodeBlock extends HorizontalFacingBlock {
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.125, 1.0);
-    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
 
     protected DiodeBlock(Block.Properties properties) {
         super(properties);

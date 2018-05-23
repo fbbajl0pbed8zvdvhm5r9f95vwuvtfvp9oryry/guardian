@@ -12,13 +12,6 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class RemoteClientPlayerEntity extends ClientPlayerEntity {
-    private int lerpSteps;
-    private double lerpX;
-    private double lerpY;
-    private double lerpZ;
-    private double lerpYaw;
-    private double lerpPitch;
-
     public RemoteClientPlayerEntity(World world, GameProfile gameProfile) {
         super(world, gameProfile);
         this.stepHeight = 1.0F;
@@ -43,16 +36,6 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
-        this.lerpX = d;
-        this.lerpY = e;
-        this.lerpZ = f;
-        this.lerpYaw = g;
-        this.lerpPitch = h;
-        this.lerpSteps = i;
-    }
-
-    @Override
     public void tick() {
         this.sleepingCameraOffsetY = 0.0F;
         super.tick();
@@ -74,41 +57,36 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
             double d = this.x + (this.lerpX - this.x) / this.lerpSteps;
             double e = this.y + (this.lerpY - this.y) / this.lerpSteps;
             double f = this.z + (this.lerpZ - this.z) / this.lerpSteps;
-            double g = this.lerpYaw - this.yaw;
-
-            while (g < -180.0) {
-                g += 360.0;
-            }
-
-            while (g >= 180.0) {
-                g -= 360.0;
-            }
-
-            this.yaw = (float)(this.yaw + g / this.lerpSteps);
+            this.yaw = (float)(this.yaw + MathHelper.wrapDegrees(this.lerpYaw - this.yaw) / this.lerpSteps);
             this.pitch = (float)(this.pitch + (this.lerpPitch - this.pitch) / this.lerpSteps);
             this.lerpSteps--;
             this.setPosition(d, e, f);
             this.setRotation(this.yaw, this.pitch);
         }
 
+        if (this.f_50629512 > 0) {
+            this.headYaw = (float)(this.headYaw + MathHelper.wrapDegrees(this.f_37357557 - this.headYaw) / this.f_50629512);
+            this.f_50629512--;
+        }
+
         this.lastBob = this.bob;
         this.updateArmSwing();
-        float h = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        float i = (float)Math.atan(-this.velocityY * 0.2F) * 15.0F;
-        if (h > 0.1F) {
-            h = 0.1F;
+        float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        float h = (float)Math.atan(-this.velocityY * 0.2F) * 15.0F;
+        if (g > 0.1F) {
+            g = 0.1F;
         }
 
         if (!this.onGround || this.getHealth() <= 0.0F) {
-            h = 0.0F;
+            g = 0.0F;
         }
 
         if (this.onGround || this.getHealth() <= 0.0F) {
-            i = 0.0F;
+            h = 0.0F;
         }
 
-        this.bob = this.bob + (h - this.bob) * 0.4F;
-        this.tilt = this.tilt + (i - this.tilt) * 0.8F;
+        this.bob = this.bob + (g - this.bob) * 0.4F;
+        this.tilt = this.tilt + (h - this.tilt) * 0.8F;
         this.world.profiler.push("push");
         this.pushAwayCollidingEntities();
         this.world.profiler.pop();

@@ -153,6 +153,8 @@ public abstract class LivingEntity extends Entity {
     protected double lerpZ;
     protected double lerpYaw;
     protected double lerpPitch;
+    protected double f_37357557;
+    protected int f_50629512;
     private boolean effectsChanged = true;
     private LivingEntity attacker;
     private int lastAttackedTime;
@@ -235,7 +237,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Environment(EnvType.CLIENT)
-    private float lerp(float f, float g, float h) {
+    protected float lerp(float f, float g, float h) {
         return f + (g - f) * h;
     }
 
@@ -963,7 +965,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void onBrokenItem(ItemStack itemStack) {
-        this.playSound(SoundEvents.ENTITY_ITEM_BREAK, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
+        super.playSound(SoundEvents.ENTITY_ITEM_BREAK, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
         this.m_01059177(itemStack, 5);
     }
 
@@ -1861,6 +1863,11 @@ public abstract class LivingEntity extends Entity {
             this.velocityZ *= 0.98;
         }
 
+        if (this.f_50629512 > 0) {
+            this.headYaw = (float)(this.headYaw + MathHelper.wrapDegrees(this.f_37357557 - this.headYaw) / this.f_50629512);
+            this.f_50629512--;
+        }
+
         if (Math.abs(this.velocityX) < 0.003) {
             this.velocityX = 0.0;
         }
@@ -2036,6 +2043,13 @@ public abstract class LivingEntity extends Entity {
         this.lerpYaw = g;
         this.lerpPitch = h;
         this.lerpSteps = i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void updateTrackedHeadRotation(float f, int i) {
+        this.f_37357557 = f;
+        this.f_50629512 = i;
     }
 
     public void setJumping(boolean bl) {
