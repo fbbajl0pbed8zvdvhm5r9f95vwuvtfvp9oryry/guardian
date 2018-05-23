@@ -23,7 +23,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class BubbleColumnBlock extends Block {
-    public static final BooleanProperty DRAG = BooleanProperty.of("drag");
+    public static final BooleanProperty DRAG = net.minecraft.state.property.Properties.DRAG;
 
     public BubbleColumnBlock(Block.Properties properties) {
         super(properties);
@@ -91,13 +91,16 @@ public class BubbleColumnBlock extends Block {
 
     public static boolean growColumn(WorldAccess worldAccess, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.up();
-        BlockState blockState = worldAccess.getBlockState(blockPos2);
-        if (blockState.getBlock() == Blocks.WATER && worldAccess.getFluidState(blockPos2).getLevel() > 7) {
+        if (canExistIn(worldAccess, blockPos2)) {
             worldAccess.setBlockState(blockPos2, Blocks.BUBBLE_COLUMN.defaultState().set(DRAG, getDrag(worldAccess, blockPos)), 2);
             return true;
         } else {
             return false;
         }
+    }
+
+    public static boolean canExistIn(WorldAccess worldAccess, BlockPos blockPos) {
+        return worldAccess.getBlockState(blockPos).getBlock() == Blocks.WATER && worldAccess.getFluidState(blockPos).getLevel() > 7;
     }
 
     private static boolean getDrag(BlockView blockView, BlockPos blockPos) {
@@ -160,8 +163,9 @@ public class BubbleColumnBlock extends Block {
             return Blocks.WATER.defaultState();
         }
 
-        Block block = worldAccess.getBlockState(blockPos.up()).getBlock();
-        if (block != Blocks.BUBBLE_COLUMN) {
+        BlockPos blockPos3 = blockPos.up();
+        BlockState blockState3 = worldAccess.getBlockState(blockPos3);
+        if (blockState3.getBlock() != Blocks.BUBBLE_COLUMN && canExistIn(worldAccess, blockPos3)) {
             worldAccess.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(worldAccess));
         }
 

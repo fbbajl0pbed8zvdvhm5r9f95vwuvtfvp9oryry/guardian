@@ -8,6 +8,7 @@ import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.PistonHeadBlock;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.PistonType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -52,10 +53,10 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
                 blockState = blockState.set(PistonHeadBlock.SHORT, true);
                 this.renderBlock(blockPos, blockState, bufferBuilder, world, false);
             } else if (movingBlockEntity.isSource() && !movingBlockEntity.isExtending()) {
-                PistonHeadBlock.Type type = blockState.getBlock() == Blocks.STICKY_PISTON ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT;
+                PistonType pistonType = blockState.getBlock() == Blocks.STICKY_PISTON ? PistonType.STICKY : PistonType.NORMAL;
                 BlockState blockState2 = Blocks.PISTON_HEAD
                     .defaultState()
-                    .set(PistonHeadBlock.TYPE, type)
+                    .set(PistonHeadBlock.TYPE, pistonType)
                     .set(PistonHeadBlock.FACING, blockState.get(PistonBaseBlock.FACING));
                 blockState2 = blockState2.set(PistonHeadBlock.SHORT, movingBlockEntity.getProgress(g) >= 0.5F);
                 this.renderBlock(blockPos, blockState2, bufferBuilder, world, false);

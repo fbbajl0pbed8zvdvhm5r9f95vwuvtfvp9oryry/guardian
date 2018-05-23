@@ -34,7 +34,7 @@ import net.minecraft.world.WorldView;
 
 public class DispenserBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = FacingBlock.FACING;
-    public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
+    public static final BooleanProperty TRIGGERED = net.minecraft.state.property.Properties.TRIGGERED;
     private static final DefaultedRegistry<Item, DispenseBehavior> BEHAVIORS = new DefaultedRegistry<>(new DispenseItemBehavior());
 
     public static void registerDispenseBehavior(ItemLike itemLike, DispenseBehavior dispenseBehavior) {

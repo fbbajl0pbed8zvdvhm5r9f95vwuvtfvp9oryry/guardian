@@ -13,12 +13,12 @@ import net.minecraft.world.BlockView;
 
 public class PipeBlock extends Block {
     private static final Direction[] DIRECTIONS = Direction.values();
-    public static final BooleanProperty NORTH = BooleanProperty.of("north");
-    public static final BooleanProperty EAST = BooleanProperty.of("east");
-    public static final BooleanProperty SOUTH = BooleanProperty.of("south");
-    public static final BooleanProperty WEST = BooleanProperty.of("west");
-    public static final BooleanProperty UP = BooleanProperty.of("up");
-    public static final BooleanProperty DOWN = BooleanProperty.of("down");
+    public static final BooleanProperty NORTH = net.minecraft.state.property.Properties.NORTH;
+    public static final BooleanProperty EAST = net.minecraft.state.property.Properties.EAST;
+    public static final BooleanProperty SOUTH = net.minecraft.state.property.Properties.SOUTH;
+    public static final BooleanProperty WEST = net.minecraft.state.property.Properties.WEST;
+    public static final BooleanProperty UP = net.minecraft.state.property.Properties.UP;
+    public static final BooleanProperty DOWN = net.minecraft.state.property.Properties.DOWN;
     public static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = Utils.make(Maps.newEnumMap(Direction.class), enumMap -> {
         enumMap.put(Direction.NORTH, NORTH);
         enumMap.put(Direction.EAST, EAST);

@@ -19,7 +19,7 @@ public class PaneBlock extends Block implements Bucketable, LiquidBlockContainer
     public static final BooleanProperty EAST = PipeBlock.EAST;
     public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
     public static final BooleanProperty WEST = PipeBlock.WEST;
-    public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
+    public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
     protected static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = PipeBlock.PROPERTIES_BY_DIRECTION
         .entrySet()
         .stream()
@@ -30,20 +30,20 @@ public class PaneBlock extends Block implements Bucketable, LiquidBlockContainer
 
     protected PaneBlock(float f, float g, float h, float i, float j, Block.Properties properties) {
         super(properties);
-        this.shapes = this.makeShapes(f, g, j, j);
-        this.collisionShapes = this.makeShapes(f, g, h, i);
+        this.shapes = this.makeShapes(f, g, j, 0.0F, j);
+        this.collisionShapes = this.makeShapes(f, g, h, 0.0F, i);
     }
 
-    protected VoxelShape[] makeShapes(float f, float g, float h, float i) {
-        float j = 0.5F - f;
-        float k = 0.5F + f;
-        float l = 0.5F - g;
-        float m = 0.5F + g;
-        VoxelShape voxelShape = VoxelShapes.block(j, 0.0, j, k, h, k);
-        VoxelShape voxelShape2 = VoxelShapes.block(l, 0.0, 0.0, m, i, m);
-        VoxelShape voxelShape3 = VoxelShapes.block(l, 0.0, l, m, i, 1.0);
-        VoxelShape voxelShape4 = VoxelShapes.block(0.0, 0.0, l, m, i, m);
-        VoxelShape voxelShape5 = VoxelShapes.block(l, 0.0, l, 1.0, i, m);
+    protected VoxelShape[] makeShapes(float f, float g, float h, float i, float j) {
+        float k = 0.5F - f;
+        float l = 0.5F + f;
+        float m = 0.5F - g;
+        float n = 0.5F + g;
+        VoxelShape voxelShape = VoxelShapes.block(k, 0.0, k, l, h, l);
+        VoxelShape voxelShape2 = VoxelShapes.block(m, i, 0.0, n, j, n);
+        VoxelShape voxelShape3 = VoxelShapes.block(m, i, m, n, j, 1.0);
+        VoxelShape voxelShape4 = VoxelShapes.block(0.0, i, m, n, j, n);
+        VoxelShape voxelShape5 = VoxelShapes.block(m, i, m, 1.0, j, n);
         VoxelShape voxelShape6 = VoxelShapes.or(voxelShape2, voxelShape5);
         VoxelShape voxelShape7 = VoxelShapes.or(voxelShape3, voxelShape4);
         VoxelShape[] voxelShapes = new VoxelShape[]{
@@ -65,8 +65,8 @@ public class PaneBlock extends Block implements Bucketable, LiquidBlockContainer
             VoxelShapes.or(voxelShape7, voxelShape6)
         };
 
-        for (int n = 0; n < 16; n++) {
-            voxelShapes[n] = VoxelShapes.or(voxelShape, voxelShapes[n]);
+        for (int o = 0; o < 16; o++) {
+            voxelShapes[o] = VoxelShapes.or(voxelShape, voxelShapes[o]);
         }
 
         return voxelShapes;

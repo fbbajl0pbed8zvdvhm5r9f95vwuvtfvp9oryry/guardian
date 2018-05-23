@@ -186,6 +186,11 @@ public abstract class C_9475358<A> implements C_5938125<Object, A> {
         public C_6276771(String string) {
             this.f_3556715 = string;
         }
+
+        @Override
+        public String toString() {
+            return this.f_3556715;
+        }
     }
 
     public static class C_6975227 extends C_9475358.C_6276771 {

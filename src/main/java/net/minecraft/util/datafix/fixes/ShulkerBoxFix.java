@@ -58,7 +58,7 @@ public class ShulkerBoxFix extends C_2182729 {
                             int i = nbtCompound.getInt("Color");
                             nbtCompound.remove("Color");
                             return c_2062529.m_2792316(c_47428122, c_20625292.m_2792316(c_47428123, c_20625293.m_1112527(C_3580359.m_4619061(), nbtCompound)))
-                                .m_1112527(c_4742812, C_3327223.m_4516495("id", IDS[i % 16]));
+                                .m_1112527(c_4742812, C_3327223.m_4516495(C_3580359.f_6399317.typeName(), IDS[i % 16]));
                         }
                     }
                 }

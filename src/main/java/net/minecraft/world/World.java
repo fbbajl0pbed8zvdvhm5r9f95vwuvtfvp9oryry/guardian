@@ -1541,8 +1541,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     }
 
     public boolean isFullCube(BlockPos blockPos) {
-        VoxelShape voxelShape = this.getBlockState(blockPos).getCollisionShape(this, blockPos);
-        return !VoxelShapes.overlap(VoxelShapes.block(), voxelShape, BooleanOp.ONLY_FIRST);
+        return Block.isShapeFullBlock(this.getBlockState(blockPos).getCollisionShape(this, blockPos));
     }
 
     public boolean isLoaded(BlockPos blockPos) {
@@ -2297,6 +2296,7 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
     }
 
     @Nullable
+    @Override
     public SavedDataStorage getSavedDataStorage() {
         return this.savedDataStorage;
     }

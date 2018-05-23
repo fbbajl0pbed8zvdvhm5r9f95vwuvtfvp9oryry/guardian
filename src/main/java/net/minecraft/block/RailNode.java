@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.RailShape;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -29,9 +30,9 @@ public class RailNode {
     }
 
     private void updateConnections() {
-        AbstractRailBlock.Shape shape = this.state.get(this.block.getShapeProperty());
+        RailShape railShape = this.state.get(this.block.getShapeProperty());
         this.connections.clear();
-        switch (shape) {
+        switch (railShape) {
             case NORTH_SOUTH:
                 this.connections.add(this.pos.north());
                 this.connections.add(this.pos.south());
@@ -142,51 +143,49 @@ public class RailNode {
     }
 
     @Nullable
-    private AbstractRailBlock.Shape m_1836906(boolean bl, boolean bl2, boolean bl3, boolean bl4, @Nullable AbstractRailBlock.Shape shape) {
+    private RailShape m_1836906(boolean bl, boolean bl2, boolean bl3, boolean bl4, @Nullable RailShape railShape) {
         if (this.block.alwaysStraight) {
             if (bl2 && bl4 && !bl && !bl3) {
-                return AbstractRailBlock.Shape.SOUTH_EAST;
+                return RailShape.SOUTH_EAST;
             }
 
             if (bl2 && bl3 && !bl && !bl4) {
-                return AbstractRailBlock.Shape.SOUTH_WEST;
+                return RailShape.SOUTH_WEST;
             }
 
             if (bl && bl3 && !bl2 && !bl4) {
-                return AbstractRailBlock.Shape.NORTH_WEST;
+                return RailShape.NORTH_WEST;
             }
 
             if (bl && bl4 && !bl2 && !bl3) {
-                return AbstractRailBlock.Shape.NORTH_EAST;
+                return RailShape.NORTH_EAST;
             }
         }
 
-        return shape;
+        return railShape;
     }
 
     @Nullable
-    private AbstractRailBlock.Shape m_6311977(
-        BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, BlockPos blockPos4, @Nullable AbstractRailBlock.Shape shape
-    ) {
-        if (shape == AbstractRailBlock.Shape.NORTH_SOUTH) {
+    private RailShape m_6311977(BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, BlockPos blockPos4, @Nullable RailShape railShape) {
+        if (railShape == RailShape.NORTH_SOUTH) {
             if (this.world.getBlockState(blockPos2.up()).is(BlockTags.RAILS)) {
-                return AbstractRailBlock.Shape.ASCENDING_SOUTH;
+                return RailShape.ASCENDING_SOUTH;
             }
 
             if (this.world.getBlockState(blockPos.up()).is(BlockTags.RAILS)) {
-                return AbstractRailBlock.Shape.ASCENDING_NORTH;
+                return RailShape.ASCENDING_NORTH;
             }
-        } else if (shape == AbstractRailBlock.Shape.EAST_WEST) {
+        } else if (railShape == RailShape.EAST_WEST) {
             if (this.world.getBlockState(blockPos3.up()).is(BlockTags.RAILS)) {
-                return AbstractRailBlock.Shape.ASCENDING_WEST;
+                return RailShape.ASCENDING_WEST;
             }
 
             if (this.world.getBlockState(blockPos4.up()).is(BlockTags.RAILS)) {
-                return AbstractRailBlock.Shape.ASCENDING_EAST;
+                return RailShape.ASCENDING_EAST;
             }
         }
 
-        return shape;
+        return railShape;
     }
 
     @Nullable
@@ -210,22 +209,22 @@ public class RailNode {
         boolean bl2 = this.isConnected(blockPos2);
         boolean bl3 = this.isConnected(blockPos3);
         boolean bl4 = this.isConnected(blockPos4);
-        AbstractRailBlock.Shape shape = null;
+        RailShape railShape = null;
         if (bl || bl2) {
-            shape = AbstractRailBlock.Shape.NORTH_SOUTH;
+            railShape = RailShape.NORTH_SOUTH;
         }
 
         if (bl3 || bl4) {
-            shape = AbstractRailBlock.Shape.EAST_WEST;
+            railShape = RailShape.EAST_WEST;
         }
 
-        shape = this.m_1836906(bl, bl2, bl3, bl4, shape);
-        shape = this.m_6311977(blockPos, blockPos2, blockPos3, blockPos4, shape);
-        if (shape == null) {
-            shape = AbstractRailBlock.Shape.NORTH_SOUTH;
+        railShape = this.m_1836906(bl, bl2, bl3, bl4, railShape);
+        railShape = this.m_6311977(blockPos, blockPos2, blockPos3, blockPos4, railShape);
+        if (railShape == null) {
+            railShape = RailShape.NORTH_SOUTH;
         }
 
-        this.state = this.state.set(this.block.getShapeProperty(), shape);
+        this.state = this.state.set(this.block.getShapeProperty(), railShape);
         return this;
     }
 
@@ -238,72 +237,72 @@ public class RailNode {
         boolean bl4 = this.hasNeighborRail(blockPos2) != null;
         boolean bl5 = this.hasNeighborRail(blockPos3) != null;
         boolean bl6 = this.hasNeighborRail(blockPos4) != null;
-        AbstractRailBlock.Shape shape = null;
-        AbstractRailBlock.Shape shape2 = null;
+        RailShape railShape = null;
+        RailShape railShape2 = null;
         if ((bl3 || bl4) && !bl5 && !bl6) {
-            shape2 = AbstractRailBlock.Shape.NORTH_SOUTH;
+            railShape2 = RailShape.NORTH_SOUTH;
         }
 
         if ((bl5 || bl6) && !bl3 && !bl4) {
-            shape2 = AbstractRailBlock.Shape.EAST_WEST;
+            railShape2 = RailShape.EAST_WEST;
         }
 
-        shape2 = this.m_1836906(bl3, bl4, bl5, bl6, shape2);
-        if (shape2 == null) {
+        railShape2 = this.m_1836906(bl3, bl4, bl5, bl6, railShape2);
+        if (railShape2 == null) {
             if (bl3 || bl4) {
-                shape2 = AbstractRailBlock.Shape.NORTH_SOUTH;
+                railShape2 = RailShape.NORTH_SOUTH;
             }
 
             if (bl5 || bl6) {
-                shape2 = AbstractRailBlock.Shape.EAST_WEST;
+                railShape2 = RailShape.EAST_WEST;
             }
 
             if (this.block.alwaysStraight) {
                 if (bl) {
-                    shape = this.m_4958106(bl3, bl4, bl5, bl6, null);
-                    shape2 = this.m_7082476(bl3, bl4, bl5, bl6, shape2);
+                    railShape = this.m_4958106(bl3, bl4, bl5, bl6, null);
+                    railShape2 = this.m_7082476(bl3, bl4, bl5, bl6, railShape2);
                 } else {
-                    shape = this.m_7082476(bl3, bl4, bl5, bl6, null);
-                    shape2 = this.m_4958106(bl3, bl4, bl5, bl6, shape2);
+                    railShape = this.m_7082476(bl3, bl4, bl5, bl6, null);
+                    railShape2 = this.m_4958106(bl3, bl4, bl5, bl6, railShape2);
                 }
             }
         }
 
-        shape2 = this.m_6311977(blockPos, blockPos2, blockPos3, blockPos4, shape2);
-        if (shape2 == null) {
-            shape2 = AbstractRailBlock.Shape.NORTH_SOUTH;
+        railShape2 = this.m_6311977(blockPos, blockPos2, blockPos3, blockPos4, railShape2);
+        if (railShape2 == null) {
+            railShape2 = RailShape.NORTH_SOUTH;
         }
 
-        if (bl2 || shape == null || shape == this.state.get(this.block.getShapeProperty())) {
-            this.state = this.state.set(this.block.getShapeProperty(), shape2);
+        if (bl2 || railShape == null || railShape == this.state.get(this.block.getShapeProperty())) {
+            this.state = this.state.set(this.block.getShapeProperty(), railShape2);
         }
 
         return this;
     }
 
     @Nullable
-    private AbstractRailBlock.Shape m_4958106(boolean bl, boolean bl2, boolean bl3, boolean bl4, @Nullable AbstractRailBlock.Shape shape) {
+    private RailShape m_4958106(boolean bl, boolean bl2, boolean bl3, boolean bl4, @Nullable RailShape railShape) {
         if (bl2 && bl4) {
-            return AbstractRailBlock.Shape.SOUTH_EAST;
+            return RailShape.SOUTH_EAST;
         } else if (bl3 && bl2) {
-            return AbstractRailBlock.Shape.SOUTH_WEST;
+            return RailShape.SOUTH_WEST;
         } else if (bl4 && bl) {
-            return AbstractRailBlock.Shape.NORTH_EAST;
+            return RailShape.NORTH_EAST;
         } else {
-            return bl && bl3 ? AbstractRailBlock.Shape.NORTH_WEST : shape;
+            return bl && bl3 ? RailShape.NORTH_WEST : railShape;
         }
     }
 
     @Nullable
-    private AbstractRailBlock.Shape m_7082476(boolean bl, boolean bl2, boolean bl3, boolean bl4, @Nullable AbstractRailBlock.Shape shape) {
+    private RailShape m_7082476(boolean bl, boolean bl2, boolean bl3, boolean bl4, @Nullable RailShape railShape) {
         if (bl && bl3) {
-            return AbstractRailBlock.Shape.NORTH_WEST;
+            return RailShape.NORTH_WEST;
         } else if (bl4 && bl) {
-            return AbstractRailBlock.Shape.NORTH_EAST;
+            return RailShape.NORTH_EAST;
         } else if (bl3 && bl2) {
-            return AbstractRailBlock.Shape.SOUTH_WEST;
+            return RailShape.SOUTH_WEST;
         } else {
-            return bl2 && bl4 ? AbstractRailBlock.Shape.SOUTH_EAST : shape;
+            return bl2 && bl4 ? RailShape.SOUTH_EAST : railShape;
         }
     }
 

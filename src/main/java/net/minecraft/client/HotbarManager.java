@@ -38,7 +38,7 @@ public class HotbarManager {
                 nbtCompound.putInt("DataVersion", 1343);
             }
 
-            nbtCompound = this.dataFixer.m_4743218(References.f_7743046, nbtCompound);
+            nbtCompound = this.dataFixer.m_0799991(References.f_7743046, nbtCompound);
 
             for (int i = 0; i < 9; i++) {
                 this.hotbars[i].readNbt(nbtCompound.getList(String.valueOf(i), 10));
@@ -51,7 +51,7 @@ public class HotbarManager {
     public void save() {
         try {
             NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1493);
+            nbtCompound.putInt("DataVersion", 1495);
 
             for (int i = 0; i < 9; i++) {
                 nbtCompound.put(String.valueOf(i), this.get(i).toNbt());

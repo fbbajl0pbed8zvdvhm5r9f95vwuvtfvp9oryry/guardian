@@ -12,6 +12,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -23,7 +25,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class Village {
@@ -65,46 +66,26 @@ public class Village {
 
         int j = this.populationSize / 10;
         if (this.golems < j && this.doors.size() > 20 && this.world.random.nextInt(7000) == 0) {
-            Vec3d vec3d = this.getSpawnPosForIronGolem(this.center, 2, 4, 2);
-            if (vec3d != null) {
-                IronGolemEntity ironGolemEntity = new IronGolemEntity(this.world);
-                ironGolemEntity.setPosition(vec3d.x, vec3d.y, vec3d.z);
-                this.world.addEntity(ironGolemEntity);
+            Entity entity = this.getSpawnPosForIronGolem(this.center);
+            if (entity != null) {
                 this.golems++;
             }
         }
     }
 
-    private Vec3d getSpawnPosForIronGolem(BlockPos blockPos, int i, int j, int k) {
-        for (int l = 0; l < 10; l++) {
+    @Nullable
+    private Entity getSpawnPosForIronGolem(BlockPos blockPos) {
+        for (int i = 0; i < 10; i++) {
             BlockPos blockPos2 = blockPos.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
-            if (this.contains(blockPos2) && this.canIronGolemSpawn(new BlockPos(i, j, k), blockPos2)) {
-                return new Vec3d(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
-            }
-        }
-
-        return null;
-    }
-
-    private boolean canIronGolemSpawn(BlockPos blockPos, BlockPos blockPos2) {
-        if (!this.world.getBlockState(blockPos2.down()).isFullBlock()) {
-            return false;
-        }
-
-        int i = blockPos2.getX() - blockPos.getX() / 2;
-        int j = blockPos2.getZ() - blockPos.getZ() / 2;
-
-        for (int k = i; k < i + blockPos.getX(); k++) {
-            for (int l = blockPos2.getY(); l < blockPos2.getY() + blockPos.getY(); l++) {
-                for (int m = j; m < j + blockPos.getZ(); m++) {
-                    if (this.world.getBlockState(new BlockPos(k, l, m)).isSolid()) {
-                        return false;
-                    }
+            if (this.contains(blockPos2)) {
+                Entity entity = EntityType.IRON_GOLEM.m_9068353(this.world, null, null, null, blockPos2, false, false);
+                if (entity != null) {
+                    return entity;
                 }
             }
         }
 
-        return true;
+        return null;
     }
 
     private void updateIronGolemCount() {

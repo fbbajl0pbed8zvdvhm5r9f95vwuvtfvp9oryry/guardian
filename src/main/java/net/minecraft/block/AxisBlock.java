@@ -7,7 +7,7 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.math.Direction;
 
 public class AxisBlock extends Block {
-    public static final EnumProperty<Direction.Axis> AXIS = EnumProperty.of("axis", Direction.Axis.class);
+    public static final EnumProperty<Direction.Axis> AXIS = net.minecraft.state.property.Properties.AXIS;
 
     public AxisBlock(Block.Properties properties) {
         super(properties);

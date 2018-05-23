@@ -1,20 +1,14 @@
 package net.minecraft.snooper;
 
 import com.google.common.collect.Maps;
-import java.lang.management.ManagementFactory;
-import java.lang.management.RuntimeMXBean;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.List;
 import java.util.Map;
 import java.util.Timer;
-import java.util.TimerTask;
 import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.HttpUtil;
 
 public class Snooper {
     private final Map<String, Object> fixedData = Maps.newHashMap();
@@ -26,7 +20,6 @@ public class Snooper {
     private final Object lock = new Object();
     private final long initTime;
     private boolean initialized;
-    private int count;
 
     public Snooper(String string, SnooperPopulator snooperPopulator, long l) {
         try {
@@ -41,55 +34,7 @@ public class Snooper {
 
     public void init() {
         if (!this.initialized) {
-            this.initialized = true;
-            this.doInit();
-            this.timer.schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    if (Snooper.this.populator.isSnooperEnabled()) {
-                        Map<String, Object> map;
-                        synchronized (Snooper.this.lock) {
-                            map = Maps.newHashMap(Snooper.this.dynamicData);
-                            if (Snooper.this.count == 0) {
-                                map.putAll(Snooper.this.fixedData);
-                            }
-
-                            map.put("snooper_count", Snooper.this.count++);
-                            map.put("snooper_token", Snooper.this.token);
-                        }
-
-                        MinecraftServer minecraftServer = Snooper.this.populator instanceof MinecraftServer ? (MinecraftServer)Snooper.this.populator : null;
-                        HttpUtil.post(Snooper.this.url, map, true, minecraftServer == null ? null : minecraftServer.getProxy());
-                    }
-                }
-            }, 0L, 900000L);
         }
-    }
-
-    private void doInit() {
-        this.putJvmArgs();
-        this.putDynamic("snooper_token", this.token);
-        this.putFixed("snooper_token", this.token);
-        this.putFixed("os_name", System.getProperty("os.name"));
-        this.putFixed("os_version", System.getProperty("os.version"));
-        this.putFixed("os_architecture", System.getProperty("os.arch"));
-        this.putFixed("java_version", System.getProperty("java.version"));
-        this.putDynamic("version", "18w20c");
-        this.populator.initSnooper(this);
-    }
-
-    private void putJvmArgs() {
-        RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
-        List<String> list = runtimeMXBean.getInputArguments();
-        int i = 0;
-
-        for (String string : list) {
-            if (string.startsWith("-X")) {
-                this.putDynamic("jvm_arg[" + i++ + "]", string);
-            }
-        }
-
-        this.putDynamic("jvm_args", i);
     }
 
     public void populate() {

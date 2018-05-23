@@ -14,7 +14,7 @@ public class JungleTempleStructure extends TempleFeature<JungleTempleConfigurati
     }
 
     @Override
-    protected int getLookupRange() {
+    public int getLookupRange() {
         return 3;
     }
 
@@ -27,11 +27,6 @@ public class JungleTempleStructure extends TempleFeature<JungleTempleConfigurati
     @Override
     protected int getRandomSalt() {
         return 14357619;
-    }
-
-    @Override
-    protected String m_9759413() {
-        return "Temple";
     }
 
     public static class Start extends StructureStart {

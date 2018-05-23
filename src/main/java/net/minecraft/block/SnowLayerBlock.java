@@ -26,7 +26,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class SnowLayerBlock extends Block {
-    public static final IntegerProperty LAYERS = IntegerProperty.of("layers", 1, 8);
+    public static final IntegerProperty LAYERS = net.minecraft.state.property.Properties.LAYERS;
     protected static final VoxelShape[] SHAPES = new VoxelShape[]{
         VoxelShapes.empty(),
         VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.125, 1.0),

@@ -15,13 +15,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.ConnectionSide;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.DustParticleOptions;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntegerProperty;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -31,12 +31,12 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class RedstoneWireBlock extends Block {
-    public static final EnumProperty<RedstoneWireBlock.ConnectionSide> NORTH = EnumProperty.of("north", RedstoneWireBlock.ConnectionSide.class);
-    public static final EnumProperty<RedstoneWireBlock.ConnectionSide> EAST = EnumProperty.of("east", RedstoneWireBlock.ConnectionSide.class);
-    public static final EnumProperty<RedstoneWireBlock.ConnectionSide> SOUTH = EnumProperty.of("south", RedstoneWireBlock.ConnectionSide.class);
-    public static final EnumProperty<RedstoneWireBlock.ConnectionSide> WEST = EnumProperty.of("west", RedstoneWireBlock.ConnectionSide.class);
-    public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
-    public static final Map<Direction, EnumProperty<RedstoneWireBlock.ConnectionSide>> CONNECTION_PROPERTIES = Maps.newEnumMap(
+    public static final EnumProperty<ConnectionSide> NORTH = net.minecraft.state.property.Properties.NORTH_REDSTONE;
+    public static final EnumProperty<ConnectionSide> EAST = net.minecraft.state.property.Properties.EAST_REDSTONE;
+    public static final EnumProperty<ConnectionSide> SOUTH = net.minecraft.state.property.Properties.SOUTH_REDSTONE;
+    public static final EnumProperty<ConnectionSide> WEST = net.minecraft.state.property.Properties.WEST_REDSTONE;
+    public static final IntegerProperty POWER = net.minecraft.state.property.Properties.POWER;
+    public static final Map<Direction, EnumProperty<ConnectionSide>> CONNECTION_PROPERTIES = Maps.newEnumMap(
         ImmutableMap.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST)
     );
     protected static final VoxelShape[] SHAPES = new VoxelShape[]{
@@ -65,10 +65,10 @@ public class RedstoneWireBlock extends Block {
         this.setDefaultState(
             this.stateDefinition
                 .any()
-                .set(NORTH, RedstoneWireBlock.ConnectionSide.NONE)
-                .set(EAST, RedstoneWireBlock.ConnectionSide.NONE)
-                .set(SOUTH, RedstoneWireBlock.ConnectionSide.NONE)
-                .set(WEST, RedstoneWireBlock.ConnectionSide.NONE)
+                .set(NORTH, ConnectionSide.NONE)
+                .set(EAST, ConnectionSide.NONE)
+                .set(SOUTH, ConnectionSide.NONE)
+                .set(WEST, ConnectionSide.NONE)
                 .set(POWER, 0)
         );
     }
@@ -80,10 +80,10 @@ public class RedstoneWireBlock extends Block {
 
     private static int getShapeIndex(BlockState blockState) {
         int i = 0;
-        boolean bl = blockState.get(NORTH) != RedstoneWireBlock.ConnectionSide.NONE;
-        boolean bl2 = blockState.get(EAST) != RedstoneWireBlock.ConnectionSide.NONE;
-        boolean bl3 = blockState.get(SOUTH) != RedstoneWireBlock.ConnectionSide.NONE;
-        boolean bl4 = blockState.get(WEST) != RedstoneWireBlock.ConnectionSide.NONE;
+        boolean bl = blockState.get(NORTH) != ConnectionSide.NONE;
+        boolean bl2 = blockState.get(EAST) != ConnectionSide.NONE;
+        boolean bl3 = blockState.get(SOUTH) != ConnectionSide.NONE;
+        boolean bl4 = blockState.get(WEST) != ConnectionSide.NONE;
         if (bl || bl3 && !bl && !bl2 && !bl4) {
             i |= 1 << Direction.NORTH.getIdHorizontal();
         }
@@ -136,15 +136,15 @@ public class RedstoneWireBlock extends Block {
 
         try {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                RedstoneWireBlock.ConnectionSide connectionSide = blockState.get(CONNECTION_PROPERTIES.get(direction));
-                if (connectionSide != RedstoneWireBlock.ConnectionSide.NONE) {
+                ConnectionSide connectionSide = blockState.get(CONNECTION_PROPERTIES.get(direction));
+                if (connectionSide != ConnectionSide.NONE) {
                     pooledMutable.set(blockPos).move(direction).move(Direction.DOWN);
                     BlockState blockState2 = worldAccess.getBlockState(pooledMutable);
                     BlockState blockState3 = blockState2.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);
                     updateOrBreak(blockState2, blockState3, worldAccess, pooledMutable, i);
                 }
 
-                if (connectionSide == RedstoneWireBlock.ConnectionSide.UP) {
+                if (connectionSide == ConnectionSide.UP) {
                     pooledMutable.set(blockPos).move(direction).move(Direction.UP);
                     BlockState blockState4 = worldAccess.getBlockState(pooledMutable);
                     BlockState blockState5 = blockState4.updateShape(direction.getOpposite(), blockState, worldAccess, pooledMutable, blockPos);
@@ -156,7 +156,7 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    private RedstoneWireBlock.ConnectionSide getConnection(BlockView blockView, BlockPos blockPos, Direction direction) {
+    private ConnectionSide getConnection(BlockView blockView, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
         BlockState blockState = blockView.getBlockState(blockPos.offset(direction));
         if (!shouldConnectTo(blockView.getBlockState(blockPos2), direction)
@@ -166,16 +166,16 @@ public class RedstoneWireBlock extends Block {
                 boolean bl = blockView.getBlockState(blockPos2).isFullBlock() || blockView.getBlockState(blockPos2).getBlock() == Blocks.GLOWSTONE;
                 if (bl && shouldConnectTo(blockView.getBlockState(blockPos2.up()))) {
                     if (blockState.blocksAmbientLight()) {
-                        return RedstoneWireBlock.ConnectionSide.UP;
+                        return ConnectionSide.UP;
                     }
 
-                    return RedstoneWireBlock.ConnectionSide.SIDE;
+                    return ConnectionSide.SIDE;
                 }
             }
 
-            return RedstoneWireBlock.ConnectionSide.NONE;
+            return ConnectionSide.NONE;
         } else {
-            return RedstoneWireBlock.ConnectionSide.SIDE;
+            return ConnectionSide.SIDE;
         }
     }
 
@@ -508,28 +508,6 @@ public class RedstoneWireBlock extends Block {
     @Override
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
-    }
-
-    public enum ConnectionSide implements StringSerializable {
-        UP("up"),
-        SIDE("side"),
-        NONE("none");
-
-        private final String name;
-
-        ConnectionSide(String string) {
-            this.name = string;
-        }
-
-        @Override
-        public String toString() {
-            return this.serializeToString();
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.name;
-        }
     }
 }
 

@@ -22,8 +22,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class LeavesBlock extends Block {
-    public static final BooleanProperty DECAYABLE = BooleanProperty.of("decayable");
-    public static final BooleanProperty CHECK_DECAY = BooleanProperty.of("check_decay");
+    public static final BooleanProperty DECAYABLE = net.minecraft.state.property.Properties.f_5109960;
+    public static final BooleanProperty CHECK_DECAY = net.minecraft.state.property.Properties.f_7669805;
     protected static boolean culling;
     private int[] decayRegion;
 

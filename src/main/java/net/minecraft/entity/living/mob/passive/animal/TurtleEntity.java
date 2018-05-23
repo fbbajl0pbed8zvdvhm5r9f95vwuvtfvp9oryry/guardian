@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TurtleEggBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -168,10 +169,10 @@ public class TurtleEntity extends AnimalEntity {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.setHomePos(new BlockPos(this.x, this.y, this.z));
         this.setTravelPos(BlockPos.ORIGIN);
-        return super.initialize(localDifficulty, entityData, itemStack);
+        return super.initialize(localDifficulty, entityData, nbtCompound);
     }
 
     @Override
@@ -249,12 +250,9 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, Block block) {
-        if (this.isBaby()) {
-            this.playSound(SoundEvents.ENTITY_TURTLE_SHAMBLE_BABY, 0.15F, 1.0F);
-        } else {
-            this.playSound(SoundEvents.ENTITY_TURTLE_SHAMBLE, 0.15F, 1.0F);
-        }
+    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+        SoundEvent soundEvent = this.isBaby() ? SoundEvents.ENTITY_TURTLE_SHAMBLE_BABY : SoundEvents.ENTITY_TURTLE_SHAMBLE;
+        this.playSound(soundEvent, 0.15F, 1.0F);
     }
 
     @Override

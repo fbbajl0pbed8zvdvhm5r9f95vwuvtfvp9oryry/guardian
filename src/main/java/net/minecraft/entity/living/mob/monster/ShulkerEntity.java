@@ -32,7 +32,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
@@ -71,14 +70,14 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         this.bodyYaw = 180.0F;
         this.lastBodyYaw = 180.0F;
         this.yaw = 180.0F;
         this.lastYaw = 180.0F;
         this.headYaw = 180.0F;
         this.lastHeadYaw = 180.0F;
-        return super.initialize(localDifficulty, entityData, itemStack);
+        return super.initialize(localDifficulty, entityData, nbtCompound);
     }
 
     @Override

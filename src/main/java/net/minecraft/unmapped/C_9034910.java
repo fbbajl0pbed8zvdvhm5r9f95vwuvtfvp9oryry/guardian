@@ -48,6 +48,7 @@ public class C_9034910 extends C_2182729 {
         }
 
         nbtCompound.putString("Status", chunkStatus.getKey());
+        nbtCompound.putBoolean("hasLegacyStructureData", true);
         if (chunkStatus != ChunkStatus.EMPTY) {
             if (nbtCompound.contains("Biomes", 7)) {
                 byte[] bs = nbtCompound.getByteArray("Biomes");

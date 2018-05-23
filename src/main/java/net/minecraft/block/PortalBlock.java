@@ -12,10 +12,9 @@ import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.SpawnEggItem;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateDefinition;
@@ -27,7 +26,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class PortalBlock extends Block {
-    public static final EnumProperty<Direction.Axis> AXIS = EnumProperty.of("axis", Direction.Axis.class, Direction.Axis.X, Direction.Axis.Z);
+    public static final EnumProperty<Direction.Axis> AXIS = net.minecraft.state.property.Properties.HORIZONTAL_AXIS;
     protected static final VoxelShape SHAPE_X = VoxelShapes.block(0.0, 0.0, 0.375, 1.0, 1.0, 0.625);
     protected static final VoxelShape SHAPE_Z = VoxelShapes.block(0.375, 0.0, 0.0, 0.625, 1.0, 1.0);
 
@@ -58,7 +57,7 @@ public class PortalBlock extends Block {
             }
 
             if (i > 0 && !world.getBlockState(blockPos2.up()).isSolid()) {
-                Entity entity = ((SpawnEggItem)Items.ZOMBIE_PIGMAN_SPAWN_EGG).spawnEntity(world, null, null, blockPos2.up(), false, false);
+                Entity entity = EntityType.ZOMBIE_PIGMAN.m_9068353(world, null, null, null, blockPos2.up(), false, false);
                 if (entity != null) {
                     entity.portalCooldown = entity.getPortalCooldown();
                 }

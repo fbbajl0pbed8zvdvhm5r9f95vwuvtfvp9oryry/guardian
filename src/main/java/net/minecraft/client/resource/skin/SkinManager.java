@@ -102,13 +102,22 @@ public class SkinManager {
 
                 try {
                     map.putAll(SkinManager.this.sessionService.getTextures(gameProfile, bl));
-                } catch (InsecureTextureException var3) {
+                } catch (InsecureTextureException var4) {
                 }
 
-                if (map.isEmpty() && gameProfile.getId().equals(Minecraft.getInstance().getSession().getProfile().getId())) {
+                if (map.isEmpty()) {
                     gameProfile.getProperties().clear();
-                    gameProfile.getProperties().putAll(Minecraft.getInstance().getProfileProperties());
-                    map.putAll(SkinManager.this.sessionService.getTextures(gameProfile, false));
+                    if (gameProfile.getId().equals(Minecraft.getInstance().getSession().getProfile().getId())) {
+                        gameProfile.getProperties().putAll(Minecraft.getInstance().getProfileProperties());
+                        map.putAll(SkinManager.this.sessionService.getTextures(gameProfile, false));
+                    } else {
+                        SkinManager.this.sessionService.fillProfileProperties(gameProfile, bl);
+
+                        try {
+                            map.putAll(SkinManager.this.sessionService.getTextures(gameProfile, bl));
+                        } catch (InsecureTextureException var3) {
+                        }
+                    }
                 }
 
                 Minecraft.getInstance().execute(new Runnable() {

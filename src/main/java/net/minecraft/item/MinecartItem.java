@@ -5,6 +5,7 @@ import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.RailShape;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
@@ -26,12 +27,12 @@ public class MinecartItem extends Item {
             double f = iBlockSource.getZ() + direction.getOffsetZ() * 1.125;
             BlockPos blockPos = iBlockSource.getPos().offset(direction);
             BlockState blockState = world.getBlockState(blockPos);
-            AbstractRailBlock.Shape shape = blockState.getBlock() instanceof AbstractRailBlock
+            RailShape railShape = blockState.getBlock() instanceof AbstractRailBlock
                 ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())
-                : AbstractRailBlock.Shape.NORTH_SOUTH;
+                : RailShape.NORTH_SOUTH;
             double g;
             if (blockState.is(BlockTags.RAILS)) {
-                if (shape.isAscending()) {
+                if (railShape.isAscending()) {
                     g = 0.6;
                 } else {
                     g = 0.1;
@@ -42,10 +43,10 @@ public class MinecartItem extends Item {
                 }
 
                 BlockState blockState2 = world.getBlockState(blockPos.down());
-                AbstractRailBlock.Shape shape2 = blockState2.getBlock() instanceof AbstractRailBlock
+                RailShape railShape2 = blockState2.getBlock() instanceof AbstractRailBlock
                     ? blockState2.get(((AbstractRailBlock)blockState2.getBlock()).getShapeProperty())
-                    : AbstractRailBlock.Shape.NORTH_SOUTH;
-                if (direction != Direction.DOWN && shape2.isAscending()) {
+                    : RailShape.NORTH_SOUTH;
+                if (direction != Direction.DOWN && railShape2.isAscending()) {
                     g = -0.4;
                 } else {
                     g = -0.9;
@@ -86,11 +87,11 @@ public class MinecartItem extends Item {
 
         ItemStack itemStack = itemUseContext.getItem();
         if (!world.isClient) {
-            AbstractRailBlock.Shape shape = blockState.getBlock() instanceof AbstractRailBlock
+            RailShape railShape = blockState.getBlock() instanceof AbstractRailBlock
                 ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())
-                : AbstractRailBlock.Shape.NORTH_SOUTH;
+                : RailShape.NORTH_SOUTH;
             double d = 0.0;
-            if (shape.isAscending()) {
+            if (railShape.isAscending()) {
                 d = 0.5;
             }
 

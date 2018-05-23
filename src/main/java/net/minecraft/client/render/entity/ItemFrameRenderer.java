@@ -66,8 +66,20 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
         }
 
         GlStateManager.popMatrix();
+        GlStateManager.enableLighting();
+        if (itemFrameEntity.getDisplayItem().getItem() == Items.FILLED_MAP) {
+            GlStateManager.pushLightingAttributes();
+            Lighting.turnOn();
+        }
+
         GlStateManager.translatef(0.0F, 0.0F, 0.4375F);
         this.renderDisplayItem(itemFrameEntity);
+        if (itemFrameEntity.getDisplayItem().getItem() == Items.FILLED_MAP) {
+            Lighting.turnOff();
+            GlStateManager.popAttributes();
+        }
+
+        GlStateManager.enableLighting();
         GlStateManager.popMatrix();
         this.renderNameTag(itemFrameEntity, d + itemFrameEntity.dir.getOffsetX() * 0.3F, e - 0.25, f + itemFrameEntity.dir.getOffsetZ() * 0.3F);
     }
@@ -81,7 +93,6 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
         ItemStack itemStack = itemFrameEntity.getDisplayItem();
         if (!itemStack.isEmpty()) {
             GlStateManager.pushMatrix();
-            GlStateManager.disableLighting();
             boolean bl = itemStack.getItem() == Items.FILLED_MAP;
             int i = bl ? itemFrameEntity.rotation() % 4 * 2 : itemFrameEntity.rotation();
             GlStateManager.rotatef(i * 360.0F / 8.0F, 0.0F, 0.0F, 1.0F);
@@ -98,14 +109,9 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
                 }
             } else {
                 GlStateManager.scalef(0.5F, 0.5F, 0.5F);
-                GlStateManager.pushLightingAttributes();
-                Lighting.turnOn();
                 this.itemRenderer.renderItemInHand(itemStack, ModelTransformations.Type.FIXED);
-                Lighting.turnOff();
-                GlStateManager.popAttributes();
             }
 
-            GlStateManager.enableLighting();
             GlStateManager.popMatrix();
         }
     }

@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class WheatBlock extends PlantBlock implements Fertilizable {
-    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
+    public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_7;
     private static final VoxelShape[] SHAPES = new VoxelShape[]{
         VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.125, 1.0),
         VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.25, 1.0),

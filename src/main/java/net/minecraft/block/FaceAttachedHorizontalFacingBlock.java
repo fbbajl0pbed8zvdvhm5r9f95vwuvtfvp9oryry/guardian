@@ -2,18 +2,16 @@ package net.minecraft.block;
 
 import javax.annotation.Nullable;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.AttachFace;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.property.EnumProperty;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
-    public static final EnumProperty<FaceAttachedHorizontalFacingBlock.AttachmentFace> FACE = EnumProperty.of(
-        "face", FaceAttachedHorizontalFacingBlock.AttachmentFace.class
-    );
+    public static final EnumProperty<AttachFace> FACE = net.minecraft.state.property.Properties.FACE;
 
     protected FaceAttachedHorizontalFacingBlock(Block.Properties properties) {
         super(properties);
@@ -40,15 +38,10 @@ public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
             BlockState blockState;
             if (direction.getAxis() == Direction.Axis.Y) {
                 blockState = this.defaultState()
-                    .set(
-                        FACE,
-                        direction == Direction.UP
-                            ? FaceAttachedHorizontalFacingBlock.AttachmentFace.CEILING
-                            : FaceAttachedHorizontalFacingBlock.AttachmentFace.FLOOR
-                    )
+                    .set(FACE, direction == Direction.UP ? AttachFace.CEILING : AttachFace.FLOOR)
                     .set(FACING, blockPlaceContext.getFacing());
             } else {
-                blockState = this.defaultState().set(FACE, FaceAttachedHorizontalFacingBlock.AttachmentFace.WALL).set(FACING, direction.getOpposite());
+                blockState = this.defaultState().set(FACE, AttachFace.WALL).set(FACING, direction.getOpposite());
             }
 
             if (blockState.canSurvive(blockPlaceContext.getWorld(), blockPlaceContext.getPos())) {
@@ -69,30 +62,13 @@ public class FaceAttachedHorizontalFacingBlock extends HorizontalFacingBlock {
     }
 
     protected static Direction getFacing(BlockState blockState) {
-        switch ((FaceAttachedHorizontalFacingBlock.AttachmentFace)blockState.get(FACE)) {
+        switch ((AttachFace)blockState.get(FACE)) {
             case CEILING:
                 return Direction.DOWN;
             case FLOOR:
                 return Direction.UP;
             default:
                 return blockState.get(FACING);
-        }
-    }
-
-    public enum AttachmentFace implements StringSerializable {
-        FLOOR("floor"),
-        WALL("wall"),
-        CEILING("ceiling");
-
-        private final String key;
-
-        AttachmentFace(String string) {
-            this.key = string;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.key;
         }
     }
 }

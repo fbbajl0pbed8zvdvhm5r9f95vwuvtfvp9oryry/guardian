@@ -2,7 +2,6 @@ package net.minecraft.client;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
-import com.google.common.hash.Hashing;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
@@ -174,14 +173,11 @@ import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
-import org.apache.commons.io.Charsets;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.Version;
 import org.lwjgl.glfw.GLFW;
-import org.lwjgl.opengl.GL;
-import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
 public class Minecraft implements BlockableEventLoop, SnooperPopulator, ContainerEventHandler {
@@ -1754,117 +1750,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         }
     }
 
-    @Override
-    public void initSnooper(Snooper snooper) {
-        snooper.putFixed("opengl_version", GlStateManager.getString(7938));
-        snooper.putFixed("opengl_vendor", GlStateManager.getString(7936));
-        snooper.putFixed("client_brand", ClientBrandRetriever.getClientModName());
-        snooper.putFixed("launched_version", this.gameVersion);
-        GLCapabilities gLCapabilities = GL.getCapabilities();
-        snooper.putFixed("gl_caps[ARB_arrays_of_arrays]", gLCapabilities.GL_ARB_arrays_of_arrays);
-        snooper.putFixed("gl_caps[ARB_base_instance]", gLCapabilities.GL_ARB_base_instance);
-        snooper.putFixed("gl_caps[ARB_blend_func_extended]", gLCapabilities.GL_ARB_blend_func_extended);
-        snooper.putFixed("gl_caps[ARB_clear_buffer_object]", gLCapabilities.GL_ARB_clear_buffer_object);
-        snooper.putFixed("gl_caps[ARB_color_buffer_float]", gLCapabilities.GL_ARB_color_buffer_float);
-        snooper.putFixed("gl_caps[ARB_compatibility]", gLCapabilities.GL_ARB_compatibility);
-        snooper.putFixed("gl_caps[ARB_compressed_texture_pixel_storage]", gLCapabilities.GL_ARB_compressed_texture_pixel_storage);
-        snooper.putFixed("gl_caps[ARB_compute_shader]", gLCapabilities.GL_ARB_compute_shader);
-        snooper.putFixed("gl_caps[ARB_copy_buffer]", gLCapabilities.GL_ARB_copy_buffer);
-        snooper.putFixed("gl_caps[ARB_copy_image]", gLCapabilities.GL_ARB_copy_image);
-        snooper.putFixed("gl_caps[ARB_depth_buffer_float]", gLCapabilities.GL_ARB_depth_buffer_float);
-        snooper.putFixed("gl_caps[ARB_compute_shader]", gLCapabilities.GL_ARB_compute_shader);
-        snooper.putFixed("gl_caps[ARB_copy_buffer]", gLCapabilities.GL_ARB_copy_buffer);
-        snooper.putFixed("gl_caps[ARB_copy_image]", gLCapabilities.GL_ARB_copy_image);
-        snooper.putFixed("gl_caps[ARB_depth_buffer_float]", gLCapabilities.GL_ARB_depth_buffer_float);
-        snooper.putFixed("gl_caps[ARB_depth_clamp]", gLCapabilities.GL_ARB_depth_clamp);
-        snooper.putFixed("gl_caps[ARB_depth_texture]", gLCapabilities.GL_ARB_depth_texture);
-        snooper.putFixed("gl_caps[ARB_draw_buffers]", gLCapabilities.GL_ARB_draw_buffers);
-        snooper.putFixed("gl_caps[ARB_draw_buffers_blend]", gLCapabilities.GL_ARB_draw_buffers_blend);
-        snooper.putFixed("gl_caps[ARB_draw_elements_base_vertex]", gLCapabilities.GL_ARB_draw_elements_base_vertex);
-        snooper.putFixed("gl_caps[ARB_draw_indirect]", gLCapabilities.GL_ARB_draw_indirect);
-        snooper.putFixed("gl_caps[ARB_draw_instanced]", gLCapabilities.GL_ARB_draw_instanced);
-        snooper.putFixed("gl_caps[ARB_explicit_attrib_location]", gLCapabilities.GL_ARB_explicit_attrib_location);
-        snooper.putFixed("gl_caps[ARB_explicit_uniform_location]", gLCapabilities.GL_ARB_explicit_uniform_location);
-        snooper.putFixed("gl_caps[ARB_fragment_layer_viewport]", gLCapabilities.GL_ARB_fragment_layer_viewport);
-        snooper.putFixed("gl_caps[ARB_fragment_program]", gLCapabilities.GL_ARB_fragment_program);
-        snooper.putFixed("gl_caps[ARB_fragment_shader]", gLCapabilities.GL_ARB_fragment_shader);
-        snooper.putFixed("gl_caps[ARB_fragment_program_shadow]", gLCapabilities.GL_ARB_fragment_program_shadow);
-        snooper.putFixed("gl_caps[ARB_framebuffer_object]", gLCapabilities.GL_ARB_framebuffer_object);
-        snooper.putFixed("gl_caps[ARB_framebuffer_sRGB]", gLCapabilities.GL_ARB_framebuffer_sRGB);
-        snooper.putFixed("gl_caps[ARB_geometry_shader4]", gLCapabilities.GL_ARB_geometry_shader4);
-        snooper.putFixed("gl_caps[ARB_gpu_shader5]", gLCapabilities.GL_ARB_gpu_shader5);
-        snooper.putFixed("gl_caps[ARB_half_float_pixel]", gLCapabilities.GL_ARB_half_float_pixel);
-        snooper.putFixed("gl_caps[ARB_half_float_vertex]", gLCapabilities.GL_ARB_half_float_vertex);
-        snooper.putFixed("gl_caps[ARB_instanced_arrays]", gLCapabilities.GL_ARB_instanced_arrays);
-        snooper.putFixed("gl_caps[ARB_map_buffer_alignment]", gLCapabilities.GL_ARB_map_buffer_alignment);
-        snooper.putFixed("gl_caps[ARB_map_buffer_range]", gLCapabilities.GL_ARB_map_buffer_range);
-        snooper.putFixed("gl_caps[ARB_multisample]", gLCapabilities.GL_ARB_multisample);
-        snooper.putFixed("gl_caps[ARB_multitexture]", gLCapabilities.GL_ARB_multitexture);
-        snooper.putFixed("gl_caps[ARB_occlusion_query2]", gLCapabilities.GL_ARB_occlusion_query2);
-        snooper.putFixed("gl_caps[ARB_pixel_buffer_object]", gLCapabilities.GL_ARB_pixel_buffer_object);
-        snooper.putFixed("gl_caps[ARB_seamless_cube_map]", gLCapabilities.GL_ARB_seamless_cube_map);
-        snooper.putFixed("gl_caps[ARB_shader_objects]", gLCapabilities.GL_ARB_shader_objects);
-        snooper.putFixed("gl_caps[ARB_shader_stencil_export]", gLCapabilities.GL_ARB_shader_stencil_export);
-        snooper.putFixed("gl_caps[ARB_shader_texture_lod]", gLCapabilities.GL_ARB_shader_texture_lod);
-        snooper.putFixed("gl_caps[ARB_shadow]", gLCapabilities.GL_ARB_shadow);
-        snooper.putFixed("gl_caps[ARB_shadow_ambient]", gLCapabilities.GL_ARB_shadow_ambient);
-        snooper.putFixed("gl_caps[ARB_stencil_texturing]", gLCapabilities.GL_ARB_stencil_texturing);
-        snooper.putFixed("gl_caps[ARB_sync]", gLCapabilities.GL_ARB_sync);
-        snooper.putFixed("gl_caps[ARB_tessellation_shader]", gLCapabilities.GL_ARB_tessellation_shader);
-        snooper.putFixed("gl_caps[ARB_texture_border_clamp]", gLCapabilities.GL_ARB_texture_border_clamp);
-        snooper.putFixed("gl_caps[ARB_texture_buffer_object]", gLCapabilities.GL_ARB_texture_buffer_object);
-        snooper.putFixed("gl_caps[ARB_texture_cube_map]", gLCapabilities.GL_ARB_texture_cube_map);
-        snooper.putFixed("gl_caps[ARB_texture_cube_map_array]", gLCapabilities.GL_ARB_texture_cube_map_array);
-        snooper.putFixed("gl_caps[ARB_texture_non_power_of_two]", gLCapabilities.GL_ARB_texture_non_power_of_two);
-        snooper.putFixed("gl_caps[ARB_uniform_buffer_object]", gLCapabilities.GL_ARB_uniform_buffer_object);
-        snooper.putFixed("gl_caps[ARB_vertex_blend]", gLCapabilities.GL_ARB_vertex_blend);
-        snooper.putFixed("gl_caps[ARB_vertex_buffer_object]", gLCapabilities.GL_ARB_vertex_buffer_object);
-        snooper.putFixed("gl_caps[ARB_vertex_program]", gLCapabilities.GL_ARB_vertex_program);
-        snooper.putFixed("gl_caps[ARB_vertex_shader]", gLCapabilities.GL_ARB_vertex_shader);
-        snooper.putFixed("gl_caps[EXT_bindable_uniform]", gLCapabilities.GL_EXT_bindable_uniform);
-        snooper.putFixed("gl_caps[EXT_blend_equation_separate]", gLCapabilities.GL_EXT_blend_equation_separate);
-        snooper.putFixed("gl_caps[EXT_blend_func_separate]", gLCapabilities.GL_EXT_blend_func_separate);
-        snooper.putFixed("gl_caps[EXT_blend_minmax]", gLCapabilities.GL_EXT_blend_minmax);
-        snooper.putFixed("gl_caps[EXT_blend_subtract]", gLCapabilities.GL_EXT_blend_subtract);
-        snooper.putFixed("gl_caps[EXT_draw_instanced]", gLCapabilities.GL_EXT_draw_instanced);
-        snooper.putFixed("gl_caps[EXT_framebuffer_multisample]", gLCapabilities.GL_EXT_framebuffer_multisample);
-        snooper.putFixed("gl_caps[EXT_framebuffer_object]", gLCapabilities.GL_EXT_framebuffer_object);
-        snooper.putFixed("gl_caps[EXT_framebuffer_sRGB]", gLCapabilities.GL_EXT_framebuffer_sRGB);
-        snooper.putFixed("gl_caps[EXT_geometry_shader4]", gLCapabilities.GL_EXT_geometry_shader4);
-        snooper.putFixed("gl_caps[EXT_gpu_program_parameters]", gLCapabilities.GL_EXT_gpu_program_parameters);
-        snooper.putFixed("gl_caps[EXT_gpu_shader4]", gLCapabilities.GL_EXT_gpu_shader4);
-        snooper.putFixed("gl_caps[EXT_packed_depth_stencil]", gLCapabilities.GL_EXT_packed_depth_stencil);
-        snooper.putFixed("gl_caps[EXT_separate_shader_objects]", gLCapabilities.GL_EXT_separate_shader_objects);
-        snooper.putFixed("gl_caps[EXT_shader_image_load_store]", gLCapabilities.GL_EXT_shader_image_load_store);
-        snooper.putFixed("gl_caps[EXT_shadow_funcs]", gLCapabilities.GL_EXT_shadow_funcs);
-        snooper.putFixed("gl_caps[EXT_shared_texture_palette]", gLCapabilities.GL_EXT_shared_texture_palette);
-        snooper.putFixed("gl_caps[EXT_stencil_clear_tag]", gLCapabilities.GL_EXT_stencil_clear_tag);
-        snooper.putFixed("gl_caps[EXT_stencil_two_side]", gLCapabilities.GL_EXT_stencil_two_side);
-        snooper.putFixed("gl_caps[EXT_stencil_wrap]", gLCapabilities.GL_EXT_stencil_wrap);
-        snooper.putFixed("gl_caps[EXT_texture_array]", gLCapabilities.GL_EXT_texture_array);
-        snooper.putFixed("gl_caps[EXT_texture_buffer_object]", gLCapabilities.GL_EXT_texture_buffer_object);
-        snooper.putFixed("gl_caps[EXT_texture_integer]", gLCapabilities.GL_EXT_texture_integer);
-        snooper.putFixed("gl_caps[EXT_texture_sRGB]", gLCapabilities.GL_EXT_texture_sRGB);
-        snooper.putFixed("gl_caps[ARB_vertex_shader]", gLCapabilities.GL_ARB_vertex_shader);
-        snooper.putFixed("gl_caps[gl_max_vertex_uniforms]", GlStateManager.getInteger(35658));
-        GlStateManager.getError();
-        snooper.putFixed("gl_caps[gl_max_fragment_uniforms]", GlStateManager.getInteger(35657));
-        GlStateManager.getError();
-        snooper.putFixed("gl_caps[gl_max_vertex_attribs]", GlStateManager.getInteger(34921));
-        GlStateManager.getError();
-        snooper.putFixed("gl_caps[gl_max_vertex_texture_image_units]", GlStateManager.getInteger(35660));
-        GlStateManager.getError();
-        snooper.putFixed("gl_caps[gl_max_texture_image_units]", GlStateManager.getInteger(34930));
-        GlStateManager.getError();
-        snooper.putFixed("gl_caps[gl_max_array_texture_layers]", GlStateManager.getInteger(35071));
-        GlStateManager.getError();
-        snooper.putFixed("gl_max_texture_size", getMaxTextureSize());
-        GameProfile gameProfile = this.session.getProfile();
-        if (gameProfile != null && gameProfile.getId() != null) {
-            snooper.putFixed("uuid", Hashing.sha1().hashBytes(gameProfile.getId().toString().getBytes(Charsets.ISO_8859_1)).toString());
-        }
-    }
-
     public static int getMaxTextureSize() {
         for (int i = 16384; i > 0; i >>= 1) {
             GlStateManager.texImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, null);
@@ -1877,7 +1762,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         return -1;
     }
 
-    @Override
     public boolean isSnooperEnabled() {
         return this.options.snooperEnabled;
     }

@@ -87,7 +87,7 @@ public class C_4434994 extends C_2182729 {
             int i = nbtCompound.getInt("Damage");
             String string = m_9043352(optional.get().m_2074969(), i);
             if (string != null) {
-                c_20625292 = c_20625292.m_1112527(c_4742812, C_3327223.m_4516495("id", string));
+                c_20625292 = c_20625292.m_1112527(c_4742812, C_3327223.m_4516495(C_3580359.f_6399317.typeName(), string));
             }
 
             if (f_1470466.contains(optional.get().m_2074969())) {

@@ -29,7 +29,7 @@ public abstract class InventoryMenuScreen extends Screen {
     public InventoryMenu menu;
     protected int x;
     protected int y;
-    private InventorySlot hoveredSlot;
+    protected InventorySlot hoveredSlot;
     private InventorySlot touchDragSlotStart;
     private boolean touchIsRightClickDrag;
     private ItemStack touchDraggedItem = ItemStack.EMPTY;

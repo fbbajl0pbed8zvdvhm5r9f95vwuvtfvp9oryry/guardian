@@ -3,7 +3,6 @@ package net.minecraft.entity.living.mob.passive.animal;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -28,6 +27,7 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -118,7 +118,7 @@ public class PolarBearEntity extends AnimalEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, Block block) {
+    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
         this.playSound(SoundEvents.ENTITY_POLAR_BEAR_STEP, 0.15F, 1.0F);
     }
 
@@ -187,7 +187,7 @@ public class PolarBearEntity extends AnimalEntity {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData, @Nullable ItemStack itemStack) {
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
         if (entityData instanceof PolarBearEntity.Data) {
             if (((PolarBearEntity.Data)entityData).parent) {
                 this.setBreedingAge(-24000);

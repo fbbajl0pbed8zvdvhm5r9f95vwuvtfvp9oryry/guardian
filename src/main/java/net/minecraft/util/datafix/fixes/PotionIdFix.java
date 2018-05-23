@@ -39,7 +39,7 @@ public class PotionIdFix extends C_2182729 {
                         C_2062529<?> c_20625293 = optional2.get().m_1112527(C_3580359.m_4619061(), nbtCompound2);
                         c_20625292 = c_20625292.m_2792316(c_47428122, c_20625293);
                         if ((s & 16384) == 16384) {
-                            c_20625292 = c_20625292.m_1112527(c_4742812, C_3327223.m_4516495("id", "minecraft:splash_potion"));
+                            c_20625292 = c_20625292.m_1112527(c_4742812, C_3327223.m_4516495(C_3580359.f_6399317.typeName(), "minecraft:splash_potion"));
                         }
                     }
 

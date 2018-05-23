@@ -747,7 +747,7 @@ public abstract class Entity implements Nameable, CommandSource {
 
                         this.playSwimSound(mb);
                     } else {
-                        this.playStepSound(blockPos, block2);
+                        this.playStepSound(blockPos, blockState);
                     }
                 } else if (this.distanceMoved > this.distanceBeforeNextFlap && this.makesFlapSounds() && blockState.isAir()) {
                     this.distanceBeforeNextFlap = this.playFlapSound(this.distanceMoved);
@@ -842,12 +842,11 @@ public abstract class Entity implements Nameable, CommandSource {
     protected void onBlockCollision(BlockState blockState) {
     }
 
-    protected void playStepSound(BlockPos blockPos, Block block) {
-        BlockSounds blockSounds = block.getSounds();
-        if (this.world.getBlockState(blockPos.up()).getBlock() == Blocks.SNOW_LAYER) {
-            blockSounds = Blocks.SNOW_LAYER.getSounds();
-            this.playSound(blockSounds.getStepping(), blockSounds.getVolume() * 0.15F, blockSounds.getPitch());
-        } else if (!block.defaultState().getMaterial().isLiquid()) {
+    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+        if (!blockState.getMaterial().isLiquid()) {
+            BlockSounds blockSounds = this.world.getBlockState(blockPos.up()).getBlock() == Blocks.SNOW_LAYER
+                ? Blocks.SNOW_LAYER.getSounds()
+                : blockState.getBlock().getSounds();
             this.playSound(blockSounds.getStepping(), blockSounds.getVolume() * 0.15F, blockSounds.getPitch());
         }
     }
@@ -1719,6 +1718,11 @@ public abstract class Entity implements Nameable, CommandSource {
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPosition(d, e, f);
         this.setRotation(g, h);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void updateTrackedHeadRotation(float f, int i) {
+        this.setHeadYaw(f);
     }
 
     public Vec3d getLookVector() {

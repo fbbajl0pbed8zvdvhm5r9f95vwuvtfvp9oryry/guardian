@@ -126,17 +126,8 @@ public class ServerChunkCache implements ChunkSource {
     public ChunkAccess getChunkForWorldGen(int i, int j) {
         synchronized (this.chunks) {
             ChunkAccess chunkAccess = this.chunks.get(ChunkPos.toLong(i, j));
-            if (chunkAccess != null) {
-                return chunkAccess;
-            }
-
-            chunkAccess = this.loadChunkFromStorage(i, j);
-            if (chunkAccess != null) {
-                return chunkAccess;
-            }
+            return chunkAccess != null ? chunkAccess : this.scheduler.getResult(new ChunkPos(i, j));
         }
-
-        return this.scheduler.getResult(new ChunkPos(i, j));
     }
 
     public CompletableFuture<ChunkAccess> generateChunks(Iterable<ChunkPos> iterable, Consumer<WorldChunk> consumer) {

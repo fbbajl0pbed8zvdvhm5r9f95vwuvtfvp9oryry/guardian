@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class SaplingBlock extends PlantBlock implements Fertilizable {
-    public static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
+    public static final IntegerProperty STAGE = net.minecraft.state.property.Properties.STAGE;
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.099999994F, 0.0, 0.099999994F, 0.9F, 0.8F, 0.9F);
     private final TreeGenerator treeGenerator;
 

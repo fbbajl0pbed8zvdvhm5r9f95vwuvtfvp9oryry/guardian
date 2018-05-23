@@ -5,15 +5,12 @@ import net.minecraft.util.registry.IdRegistry;
 
 public class ParticleType<T extends ParticleOptions> {
     public static final IdRegistry<Identifier, ParticleType<? extends ParticleOptions>> BY_ID = new IdRegistry<>();
-    private static int f_5923619;
     private final Identifier key;
-    private final int parameterCount;
     private final boolean ignoreDistance;
     private final ParticleOptions.Deserializer<T> deserializer;
 
-    protected ParticleType(Identifier identifier, int i, boolean bl, ParticleOptions.Deserializer<T> deserializer) {
+    protected ParticleType(Identifier identifier, boolean bl, ParticleOptions.Deserializer<T> deserializer) {
         this.key = identifier;
-        this.parameterCount = i;
         this.ignoreDistance = bl;
         this.deserializer = deserializer;
     }
@@ -75,10 +72,6 @@ public class ParticleType<T extends ParticleOptions> {
         return this.key;
     }
 
-    public int getParameterCount() {
-        return this.parameterCount;
-    }
-
     public boolean ignoreDistance() {
         return this.ignoreDistance;
     }
@@ -88,13 +81,11 @@ public class ParticleType<T extends ParticleOptions> {
     }
 
     private static void register(String string, boolean bl) {
-        int i = f_5923619++;
-        BY_ID.register(i, new Identifier(string), new SimpleParticleType(new Identifier(string), i, bl));
+        BY_ID.put(new Identifier(string), new SimpleParticleType(new Identifier(string), bl));
     }
 
     private static <T extends ParticleOptions> void register(String string, boolean bl, ParticleOptions.Deserializer<T> deserializer) {
-        int i = f_5923619++;
-        BY_ID.register(i, new Identifier(string), new ParticleType<>(new Identifier(string), i, bl, deserializer));
+        BY_ID.put(new Identifier(string), new ParticleType<>(new Identifier(string), bl, deserializer));
     }
 }
 

@@ -367,9 +367,9 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, Block block) {
-        if (!block.defaultState().getMaterial().isLiquid()) {
-            BlockSounds blockSounds = block.getSounds();
+    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+        if (!blockState.getMaterial().isLiquid()) {
+            BlockSounds blockSounds = blockState.getBlock().getSounds();
             if (this.world.getBlockState(blockPos.up()).getBlock() == Blocks.SNOW_LAYER) {
                 blockSounds = Blocks.SNOW_LAYER.getSounds();
             }
@@ -1025,8 +1025,8 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
-        entityData = super.initialize(localDifficulty, entityData, itemStack);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
         if (this.random.nextInt(5) == 0) {
             this.setBreedingAge(-24000);
         }

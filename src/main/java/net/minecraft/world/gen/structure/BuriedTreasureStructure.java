@@ -40,7 +40,7 @@ public class BuriedTreasureStructure extends StructureFeature<BuriedTreasureConf
     }
 
     @Override
-    protected int getLookupRange() {
+    public int getLookupRange() {
         return 1;
     }
 

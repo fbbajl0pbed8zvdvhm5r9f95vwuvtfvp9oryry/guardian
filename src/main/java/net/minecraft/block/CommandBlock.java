@@ -27,7 +27,7 @@ import org.apache.logging.log4j.Logger;
 public class CommandBlock extends BlockWithBlockEntity {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final DirectionProperty FACING = FacingBlock.FACING;
-    public static final BooleanProperty CONDITIONAL = BooleanProperty.of("conditional");
+    public static final BooleanProperty CONDITIONAL = net.minecraft.state.property.Properties.CONDITIONAL;
 
     public CommandBlock(Block.Properties properties) {
         super(properties);

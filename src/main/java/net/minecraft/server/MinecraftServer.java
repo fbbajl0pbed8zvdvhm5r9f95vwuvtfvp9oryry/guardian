@@ -486,7 +486,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w20c", 377));
+                this.status.setVersion(new ServerStatus.Version("18w21a", 378));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -852,7 +852,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public String getGameVersion() {
-        return "18w20c";
+        return "18w21a";
     }
 
     public int getPlayerCount() {
@@ -1066,15 +1066,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         snooper.putDynamic("worlds", i);
     }
 
-    @Override
-    public void initSnooper(Snooper snooper) {
-        snooper.putFixed("singleplayer", this.isSingleplayer());
-        snooper.putFixed("server_brand", this.getServerModName());
-        snooper.putFixed("gui_supported", GraphicsEnvironment.isHeadless() ? "headless" : "supported");
-        snooper.putFixed("dedicated", this.isDedicated());
-    }
-
-    @Override
     public boolean isSnooperEnabled() {
         return true;
     }
@@ -1173,13 +1164,13 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         return this.connection;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract boolean publish(GameMode gameMode, boolean bl, int i);
@@ -1192,13 +1183,13 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
         this.profiling = true;
     }
 
-    public int getSpawnProtectionRadius() {
-        return 16;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    public int getSpawnProtectionRadius() {
+        return 16;
     }
 
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
@@ -1211,10 +1202,6 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
 
     public boolean shouldForceGameMode() {
         return this.forceGameMode;
-    }
-
-    public Proxy getProxy() {
-        return this.proxy;
     }
 
     public static long getTimeMillis() {

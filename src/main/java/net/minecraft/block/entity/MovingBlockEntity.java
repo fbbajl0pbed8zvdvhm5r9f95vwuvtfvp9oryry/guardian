@@ -11,10 +11,12 @@ import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.PistonType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MoverType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -95,7 +97,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         return !this.isExtending() && this.isSource()
             ? Blocks.PISTON_HEAD
                 .defaultState()
-                .set(PistonHeadBlock.TYPE, this.movedState.getBlock() == Blocks.STICKY_PISTON ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT)
+                .set(PistonHeadBlock.TYPE, this.movedState.getBlock() == Blocks.STICKY_PISTON ? PistonType.STICKY : PistonType.NORMAL)
                 .set(PistonHeadBlock.FACING, this.movedState.get(PistonBaseBlock.FACING))
             : this.movedState;
     }
@@ -280,6 +282,10 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
                     this.world.setBlockState(this.pos, this.movedState, 20);
                     Block.updateOrBreak(this.movedState, blockState, this.world, this.pos, 3);
                 } else {
+                    if (blockState.has(Properties.WATERLOGGED) && blockState.get(Properties.WATERLOGGED)) {
+                        blockState = blockState.set(Properties.WATERLOGGED, false);
+                    }
+
                     this.world.setBlockState(this.pos, blockState, 3);
                     this.world.neighborChanged(this.pos, blockState.getBlock(), this.pos);
                 }

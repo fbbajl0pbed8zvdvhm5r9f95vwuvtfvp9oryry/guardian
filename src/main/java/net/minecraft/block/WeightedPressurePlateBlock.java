@@ -13,7 +13,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
-    public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
+    public static final IntegerProperty POWER = net.minecraft.state.property.Properties.POWER;
     private final int weight;
 
     protected WeightedPressurePlateBlock(int i, Block.Properties properties) {

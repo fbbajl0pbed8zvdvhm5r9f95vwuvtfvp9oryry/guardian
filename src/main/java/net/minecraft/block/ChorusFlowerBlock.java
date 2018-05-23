@@ -19,7 +19,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class ChorusFlowerBlock extends Block {
-    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 5);
+    public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_5;
     private final ChorusPlantBlock plant;
 
     protected ChorusFlowerBlock(ChorusPlantBlock chorusPlantBlock, Block.Properties properties) {

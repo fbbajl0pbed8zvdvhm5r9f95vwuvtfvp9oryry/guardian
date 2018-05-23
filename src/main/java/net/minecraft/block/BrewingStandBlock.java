@@ -27,7 +27,9 @@ import net.minecraft.world.World;
 
 public class BrewingStandBlock extends BlockWithBlockEntity {
     public static final BooleanProperty[] HAS_BOTTLE = new BooleanProperty[]{
-        BooleanProperty.of("has_bottle_0"), BooleanProperty.of("has_bottle_1"), BooleanProperty.of("has_bottle_2")
+        net.minecraft.state.property.Properties.HAS_BOTTLE_0,
+        net.minecraft.state.property.Properties.HAS_BOTTLE_1,
+        net.minecraft.state.property.Properties.HAS_BOTTLE_2
     };
     protected static final VoxelShape SHAPE = VoxelShapes.or(
         VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.125, 0.9375), VoxelShapes.block(0.4375, 0.0, 0.4375, 0.5625, 0.875, 0.5625)

@@ -19,8 +19,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public class DaylightDetectorBlock extends BlockWithBlockEntity {
-    public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
-    public static final BooleanProperty INVERTED = BooleanProperty.of("inverted");
+    public static final IntegerProperty POWER = net.minecraft.state.property.Properties.POWER;
+    public static final BooleanProperty INVERTED = net.minecraft.state.property.Properties.INVERTED;
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.375, 1.0);
 
     public DaylightDetectorBlock(Block.Properties properties) {

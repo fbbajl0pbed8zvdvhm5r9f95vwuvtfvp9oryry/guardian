@@ -14,8 +14,8 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlockContainer;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -129,8 +129,8 @@ public class StructureTemplate {
             if (structureBox == null || structureBox.contains(blockPos2)) {
                 BlockState blockState = structureBlock.state;
                 if (blockState.getBlock() == Blocks.STRUCTURE_BLOCK && structureBlock.nbt != null) {
-                    StructureBlockEntity.Mode mode = StructureBlockEntity.Mode.valueOf(structureBlock.nbt.getString("mode"));
-                    if (mode == StructureBlockEntity.Mode.DATA) {
+                    StructureBlockMode structureBlockMode = StructureBlockMode.valueOf(structureBlock.nbt.getString("mode"));
+                    if (structureBlockMode == StructureBlockMode.DATA) {
                         map.put(blockPos2, structureBlock.nbt.getString("metadata"));
                     }
                 }
@@ -503,7 +503,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList5);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1493);
+        nbtCompound.putInt("DataVersion", 1495);
         return nbtCompound;
     }
 

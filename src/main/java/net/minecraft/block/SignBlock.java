@@ -20,7 +20,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public abstract class SignBlock extends BlockWithBlockEntity implements Bucketable, LiquidBlockContainer {
-    public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
+    public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
 
     protected SignBlock(Block.Properties properties) {

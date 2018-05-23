@@ -21,7 +21,7 @@ import net.minecraft.world.World;
 
 public class EndPortalFrameBlock extends Block {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    public static final BooleanProperty EYE = BooleanProperty.of("eye");
+    public static final BooleanProperty EYE = net.minecraft.state.property.Properties.EYE;
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.8125, 1.0);
     protected static final VoxelShape EYE_SHAPE = VoxelShapes.block(0.25, 0.8125, 0.25, 0.75, 1.0, 0.75);
     protected static final VoxelShape COMBINED_SHAPE = VoxelShapes.or(SHAPE, EYE_SHAPE);

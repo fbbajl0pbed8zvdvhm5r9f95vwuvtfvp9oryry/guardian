@@ -84,6 +84,7 @@ public class Item implements ItemLike {
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
     protected final CreativeModeTab creativeModeTab;
+    private final Rarity rarity;
     protected static Random random = new Random();
     private final int maxStackSize;
     private final int maxDamage;
@@ -136,6 +137,7 @@ public class Item implements ItemLike {
         this.addProperty(new Identifier("lefthanded"), LEFTHANDED);
         this.addProperty(new Identifier("cooldown"), COOLDOWN);
         this.creativeModeTab = properties.creativeModeTab;
+        this.rarity = properties.rarity;
         this.recipeRemainder = properties.recipeRemainder;
         this.maxDamage = properties.maxDamage;
         this.maxStackSize = properties.maxStackSize;
@@ -258,7 +260,20 @@ public class Item implements ItemLike {
     }
 
     public Rarity getRarity(ItemStack itemStack) {
-        return itemStack.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
+        if (!itemStack.hasEnchantments()) {
+            return this.rarity;
+        }
+
+        switch (this.rarity) {
+            case COMMON:
+            case UNCOMMON:
+                return Rarity.RARE;
+            case RARE:
+                return Rarity.EPIC;
+            case EPIC:
+            default:
+                return this.rarity;
+        }
     }
 
     public boolean isEnchantable(ItemStack itemStack) {
@@ -535,7 +550,7 @@ public class Item implements ItemLike {
         register(Blocks.END_PORTAL_FRAME, CreativeModeTab.DECORATIONS);
         register(Blocks.END_STONE, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.END_BRICKS, CreativeModeTab.BUILDING_BLOCKS);
-        register(Blocks.DRAGON_EGG);
+        register(new BlockItem(Blocks.DRAGON_EGG, new Item.Properties().rarity(Rarity.EPIC)));
         register(Blocks.REDSTONE_LAMP, CreativeModeTab.REDSTONE);
         register(Blocks.SANDSTONE_STAIRS, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.EMERALD_ORE, CreativeModeTab.BUILDING_BLOCKS);
@@ -545,8 +560,8 @@ public class Item implements ItemLike {
         register(Blocks.SPRUCE_STAIRS, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.BIRCH_STAIRS, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.JUNGLE_STAIRS, CreativeModeTab.BUILDING_BLOCKS);
-        register(new ShulkerBoxItem(Blocks.COMMAND_BLOCK, new Item.Properties()));
-        register(Blocks.BEACON, CreativeModeTab.MISC);
+        register(new ShulkerBoxItem(Blocks.COMMAND_BLOCK, new Item.Properties().rarity(Rarity.EPIC)));
+        register(new BlockItem(Blocks.BEACON, new Item.Properties().creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE)));
         register(Blocks.COBBLESTONE_WALL, CreativeModeTab.DECORATIONS);
         register(Blocks.MOSSY_COBBLESTONE_WALL, CreativeModeTab.DECORATIONS);
         register(Blocks.OAK_BUTTON, CreativeModeTab.REDSTONE);
@@ -662,8 +677,8 @@ public class Item implements ItemLike {
         register(Blocks.CHISELED_RED_SANDSTONE, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.CUT_RED_SANDSTONE, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.RED_SANDSTONE_STAIRS, CreativeModeTab.BUILDING_BLOCKS);
-        register(new ShulkerBoxItem(Blocks.REPEATING_COMMAND_BLOCK, new Item.Properties()));
-        register(new ShulkerBoxItem(Blocks.CHAIN_COMMAND_BLOCK, new Item.Properties()));
+        register(new ShulkerBoxItem(Blocks.REPEATING_COMMAND_BLOCK, new Item.Properties().rarity(Rarity.EPIC)));
+        register(new ShulkerBoxItem(Blocks.CHAIN_COMMAND_BLOCK, new Item.Properties().rarity(Rarity.EPIC)));
         register(Blocks.MAGMA, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.NETHER_WART_BLOCK, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.RED_NETHER_BRICK, CreativeModeTab.BUILDING_BLOCKS);
@@ -757,7 +772,7 @@ public class Item implements ItemLike {
         register(Blocks.FIRE_CORAL_FAN, CreativeModeTab.DECORATIONS);
         register(Blocks.HORN_CORAL_FAN, CreativeModeTab.DECORATIONS);
         register(Blocks.BLUE_ICE, CreativeModeTab.BUILDING_BLOCKS);
-        register(Blocks.CONDUIT, CreativeModeTab.MISC);
+        register(new BlockItem(Blocks.CONDUIT, new Item.Properties().creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE)));
         register(new DoubleBlockItem(Blocks.IRON_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.WOODEN_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(new DoubleBlockItem(Blocks.SPRUCE_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
@@ -767,7 +782,7 @@ public class Item implements ItemLike {
         register(new DoubleBlockItem(Blocks.DARK_OAK_DOOR, new Item.Properties().creativeModeTab(CreativeModeTab.REDSTONE)));
         register(Blocks.REPEATER, CreativeModeTab.REDSTONE);
         register(Blocks.COMPARATOR, CreativeModeTab.REDSTONE);
-        register(new ShulkerBoxItem(Blocks.STRUCTURE_BLOCK, new Item.Properties()));
+        register(new ShulkerBoxItem(Blocks.STRUCTURE_BLOCK, new Item.Properties().rarity(Rarity.EPIC)));
         register("turtle_helmet", new ArmorItem(BuiltInArmorTiers.TURTLE, EquipmentSlot.HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT)));
         register("scute", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("iron_shovel", new ShovelItem(BuiltInTiers.IRON, 1.5F, -3.0F, new Item.Properties().creativeModeTab(CreativeModeTab.TOOLS)));
@@ -856,10 +871,13 @@ public class Item implements ItemLike {
         register("porkchop", new FoodItem(3, 0.3F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
         register("cooked_porkchop", new FoodItem(8, 0.8F, true, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
         register("painting", new DecorationItem(PaintingEntity.class, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
-        register("golden_apple", new GoldenAppleItem(4, 1.2F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)).setAlwaysEdible());
+        register(
+            "golden_apple",
+            new GoldenAppleItem(4, 1.2F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).rarity(Rarity.RARE)).setAlwaysEdible()
+        );
         register(
             "enchanted_golden_apple",
-            new EnchantedGoldenAppleItem(4, 1.2F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)).setAlwaysEdible()
+            new EnchantedGoldenAppleItem(4, 1.2F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD).rarity(Rarity.EPIC)).setAlwaysEdible()
         );
         register("sign", new SignItem(new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.DECORATIONS)));
         Item item = new BucketItem(Fluids.EMPTY, new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.MISC));
@@ -1076,7 +1094,7 @@ public class Item implements ItemLike {
             "zombie_villager_spawn_egg",
             new SpawnEggItem(EntityType.ZOMBIE_VILLAGER, 5651507, 7969893, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
         );
-        register("experience_bottle", new ExperienceBottleItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
+        register("experience_bottle", new ExperienceBottleItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.UNCOMMON)));
         register("fire_charge", new FireChargeItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("writable_book", new BookAndQuillItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register("written_book", new WrittenBookItem(new Item.Properties().maxStackSize(16)));
@@ -1093,22 +1111,44 @@ public class Item implements ItemLike {
         );
         register("map", new EmptyMapItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("golden_carrot", new FoodItem(6, 1.2F, false, new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
-        register(new WheatSeedsItem(Blocks.SKELETON_SKULL, Blocks.SKELETON_WALL_SKULL, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
         register(
             new WheatSeedsItem(
-                Blocks.WITHER_SKELETON_SKULL, Blocks.WITHER_SKELETON_WALL_SKULL, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)
+                Blocks.SKELETON_SKULL, Blocks.SKELETON_WALL_SKULL, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS).rarity(Rarity.UNCOMMON)
             )
         );
-        register(new SkullItem(Blocks.PLAYER_HEAD, Blocks.PLAYER_WALL_HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
-        register(new WheatSeedsItem(Blocks.ZOMBIE_HEAD, Blocks.ZOMBIE_WALL_HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
-        register(new WheatSeedsItem(Blocks.CREEPER_HEAD, Blocks.CREEPER_WALL_HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
-        register(new WheatSeedsItem(Blocks.DRAGON_HEAD, Blocks.DRAGON_WALL_HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
+        register(
+            new WheatSeedsItem(
+                Blocks.WITHER_SKELETON_SKULL,
+                Blocks.WITHER_SKELETON_WALL_SKULL,
+                new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS).rarity(Rarity.UNCOMMON)
+            )
+        );
+        register(
+            new SkullItem(
+                Blocks.PLAYER_HEAD, Blocks.PLAYER_WALL_HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS).rarity(Rarity.UNCOMMON)
+            )
+        );
+        register(
+            new WheatSeedsItem(
+                Blocks.ZOMBIE_HEAD, Blocks.ZOMBIE_WALL_HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS).rarity(Rarity.UNCOMMON)
+            )
+        );
+        register(
+            new WheatSeedsItem(
+                Blocks.CREEPER_HEAD, Blocks.CREEPER_WALL_HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS).rarity(Rarity.UNCOMMON)
+            )
+        );
+        register(
+            new WheatSeedsItem(
+                Blocks.DRAGON_HEAD, Blocks.DRAGON_WALL_HEAD, new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS).rarity(Rarity.UNCOMMON)
+            )
+        );
         register("carrot_on_a_stick", new CarrotOnAStickItem(new Item.Properties().maxDamageUnstackable(25).creativeModeTab(CreativeModeTab.TRANSPORTATION)));
-        register("nether_star", new NetherStarItem(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
+        register("nether_star", new NetherStarItem(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS).rarity(Rarity.UNCOMMON)));
         register("pumpkin_pie", new FoodItem(8, 0.3F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
         register("firework_rocket", new FireworksItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("firework_star", new FireworksChargeItem(new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
-        register("enchanted_book", new EnchantedBookItem(new Item.Properties().maxStackSize(1)));
+        register("enchanted_book", new EnchantedBookItem(new Item.Properties().maxStackSize(1).rarity(Rarity.UNCOMMON)));
         register("nether_brick", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("quartz", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register(
@@ -1204,53 +1244,83 @@ public class Item implements ItemLike {
             "black_banner",
             new BannerItem(Blocks.BLACK_BANNER, Blocks.BLACK_WALL_BANNER, new Item.Properties().maxStackSize(16).creativeModeTab(CreativeModeTab.DECORATIONS))
         );
-        register("end_crystal", new EndCrystalItem(new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS)));
+        register("end_crystal", new EndCrystalItem(new Item.Properties().creativeModeTab(CreativeModeTab.DECORATIONS).rarity(Rarity.RARE)));
         register("chorus_fruit", new ChorusFruitItem(4, 0.3F, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)).setAlwaysEdible());
         register("chorus_fruit_popped", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("beetroot", new FoodItem(1, 0.6F, false, new Item.Properties().creativeModeTab(CreativeModeTab.FOOD)));
         register("beetroot_seeds", new PlaceableItem(Blocks.BEETROOTS, new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("beetroot_soup", new StewItem(6, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.FOOD)));
-        register("dragon_breath", new Item(new Item.Properties().recipeRemainder(item2).creativeModeTab(CreativeModeTab.BREWING)));
+        register("dragon_breath", new Item(new Item.Properties().recipeRemainder(item2).creativeModeTab(CreativeModeTab.BREWING).rarity(Rarity.UNCOMMON)));
         register("splash_potion", new SplashPotionItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.BREWING)));
         register("spectral_arrow", new SpectralArrowItem(new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT)));
         register("tipped_arrow", new TippedArrowItem(new Item.Properties().creativeModeTab(CreativeModeTab.COMBAT)));
         register("lingering_potion", new LingeringPotionItem(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.BREWING)));
         register("shield", new ShieldItem(new Item.Properties().maxDamageUnstackable(336).creativeModeTab(CreativeModeTab.COMBAT)));
-        register("elytra", new ElytraItem(new Item.Properties().maxDamageUnstackable(432).creativeModeTab(CreativeModeTab.TRANSPORTATION)));
+        register(
+            "elytra", new ElytraItem(new Item.Properties().maxDamageUnstackable(432).creativeModeTab(CreativeModeTab.TRANSPORTATION).rarity(Rarity.UNCOMMON))
+        );
         register("spruce_boat", new BoatItem(BoatEntity.Type.SPRUCE, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.TRANSPORTATION)));
         register("birch_boat", new BoatItem(BoatEntity.Type.BIRCH, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.TRANSPORTATION)));
         register("jungle_boat", new BoatItem(BoatEntity.Type.JUNGLE, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.TRANSPORTATION)));
         register("acacia_boat", new BoatItem(BoatEntity.Type.ACACIA, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.TRANSPORTATION)));
         register("dark_oak_boat", new BoatItem(BoatEntity.Type.DARK_OAK, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.TRANSPORTATION)));
-        register("totem_of_undying", new Item(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.COMBAT)));
+        register("totem_of_undying", new Item(new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.COMBAT).rarity(Rarity.UNCOMMON)));
         register("shulker_shell", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("iron_nugget", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
         register("knowledge_book", new KnowledgeBookItem(new Item.Properties().maxStackSize(1)));
         register("debug_stick", new DebugStickItem(new Item.Properties().maxStackSize(1)));
-        register("music_disc_13", new MusicDiscItem(1, SoundEvents.RECORD_13, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
-        register("music_disc_cat", new MusicDiscItem(2, SoundEvents.RECORD_CAT, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register(
-            "music_disc_blocks", new MusicDiscItem(3, SoundEvents.RECORD_BLOCKS, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            "music_disc_13",
+            new MusicDiscItem(1, SoundEvents.RECORD_13, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
         );
         register(
-            "music_disc_chirp", new MusicDiscItem(4, SoundEvents.RECORD_CHIRP, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            "music_disc_cat",
+            new MusicDiscItem(2, SoundEvents.RECORD_CAT, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
         );
-        register("music_disc_far", new MusicDiscItem(5, SoundEvents.RECORD_FAR, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
-        register("music_disc_mall", new MusicDiscItem(6, SoundEvents.RECORD_MALL, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register(
-            "music_disc_mellohi", new MusicDiscItem(7, SoundEvents.RECORD_MELLOHI, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            "music_disc_blocks",
+            new MusicDiscItem(3, SoundEvents.RECORD_BLOCKS, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
         );
-        register("music_disc_stal", new MusicDiscItem(8, SoundEvents.RECORD_STAL, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
         register(
-            "music_disc_strad", new MusicDiscItem(9, SoundEvents.RECORD_STRAD, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC))
+            "music_disc_chirp",
+            new MusicDiscItem(4, SoundEvents.RECORD_CHIRP, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
         );
-        register("music_disc_ward", new MusicDiscItem(10, SoundEvents.RECORD_WARD, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
-        register("music_disc_11", new MusicDiscItem(11, SoundEvents.RECORD_11, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
-        register("music_disc_wait", new MusicDiscItem(12, SoundEvents.RECORD_WAIT, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC)));
+        register(
+            "music_disc_far",
+            new MusicDiscItem(5, SoundEvents.RECORD_FAR, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
+        );
+        register(
+            "music_disc_mall",
+            new MusicDiscItem(6, SoundEvents.RECORD_MALL, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
+        );
+        register(
+            "music_disc_mellohi",
+            new MusicDiscItem(7, SoundEvents.RECORD_MELLOHI, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
+        );
+        register(
+            "music_disc_stal",
+            new MusicDiscItem(8, SoundEvents.RECORD_STAL, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
+        );
+        register(
+            "music_disc_strad",
+            new MusicDiscItem(9, SoundEvents.RECORD_STRAD, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
+        );
+        register(
+            "music_disc_ward",
+            new MusicDiscItem(10, SoundEvents.RECORD_WARD, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
+        );
+        register(
+            "music_disc_11",
+            new MusicDiscItem(11, SoundEvents.RECORD_11, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
+        );
+        register(
+            "music_disc_wait",
+            new MusicDiscItem(12, SoundEvents.RECORD_WAIT, new Item.Properties().maxStackSize(1).creativeModeTab(CreativeModeTab.MISC).rarity(Rarity.RARE))
+        );
         register("trident", new TridentItem(new Item.Properties().maxDamageUnstackable(250).creativeModeTab(CreativeModeTab.COMBAT)));
         register("phantom_membrane", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.BREWING)));
         register("nautilus_shell", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
-        register("heart_of_the_sea", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS)));
+        register("heart_of_the_sea", new Item(new Item.Properties().creativeModeTab(CreativeModeTab.MATERIALS).rarity(Rarity.UNCOMMON)));
     }
 
     private static void register(Block block) {
@@ -1295,6 +1365,7 @@ public class Item implements ItemLike {
         private int maxDamage;
         private Item recipeRemainder;
         private CreativeModeTab creativeModeTab;
+        private Rarity rarity = Rarity.COMMON;
 
         public Item.Properties maxStackSize(int i) {
             if (this.maxDamage > 0) {
@@ -1322,6 +1393,11 @@ public class Item implements ItemLike {
 
         public Item.Properties creativeModeTab(CreativeModeTab creativeModeTab) {
             this.creativeModeTab = creativeModeTab;
+            return this;
+        }
+
+        public Item.Properties rarity(Rarity rarity) {
+            this.rarity = rarity;
             return this;
         }
     }

@@ -2,8 +2,9 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.BushBlock;
+import net.minecraft.block.TallSeaGrassBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.Half;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
@@ -30,7 +31,7 @@ public class SeaGrassFeature extends Feature<SeaGrassConfiguration> {
                 BlockState blockState = bl ? Blocks.TALL_SEAGRASS.defaultState() : Blocks.SEA_GRASS.defaultState();
                 if (blockState.canSurvive(worldAccess, blockPos2)) {
                     if (bl) {
-                        BlockState blockState2 = blockState.set(BushBlock.HALF, BushBlock.Half.UPPER);
+                        BlockState blockState2 = blockState.set(TallSeaGrassBlock.HALF, Half.UPPER);
                         BlockPos blockPos3 = blockPos2.up();
                         if (worldAccess.getBlockState(blockPos3).getBlock() == Blocks.WATER) {
                             worldAccess.setBlockState(blockPos2, blockState, 2);

@@ -20,7 +20,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class FarmlandBlock extends Block {
-    public static final IntegerProperty MOISTURE = IntegerProperty.of("moisture", 0, 7);
+    public static final IntegerProperty MOISTURE = net.minecraft.state.property.Properties.MOISTURE;
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.9375, 1.0);
 
     protected FarmlandBlock(Block.Properties properties) {

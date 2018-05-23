@@ -5,6 +5,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.StairHalf;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
@@ -14,7 +15,6 @@ import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -23,10 +23,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class TrapdoorBlock extends HorizontalFacingBlock implements Bucketable, LiquidBlockContainer {
-    public static final BooleanProperty OPEN = BooleanProperty.of("open");
-    public static final EnumProperty<TrapdoorBlock.Half> HALF = EnumProperty.of("half", TrapdoorBlock.Half.class);
-    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
+    public static final BooleanProperty OPEN = net.minecraft.state.property.Properties.OPEN;
+    public static final EnumProperty<StairHalf> HALF = net.minecraft.state.property.Properties.STAIR_HALF;
+    public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
+    public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
     protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.1875, 1.0, 1.0);
     protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0);
     protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875);
@@ -37,20 +37,14 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements Bucketable, 
     protected TrapdoorBlock(Block.Properties properties) {
         super(properties);
         this.setDefaultState(
-            this.stateDefinition
-                .any()
-                .set(FACING, Direction.NORTH)
-                .set(OPEN, false)
-                .set(HALF, TrapdoorBlock.Half.BOTTOM)
-                .set(POWERED, false)
-                .set(WATERLOGGED, false)
+            this.stateDefinition.any().set(FACING, Direction.NORTH).set(OPEN, false).set(HALF, StairHalf.BOTTOM).set(POWERED, false).set(WATERLOGGED, false)
         );
     }
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         if (!blockState.get(OPEN)) {
-            return blockState.get(HALF) == TrapdoorBlock.Half.TOP ? TOP_SHAPE : BOTTOM_SHAPE;
+            return blockState.get(HALF) == StairHalf.TOP ? TOP_SHAPE : BOTTOM_SHAPE;
         }
 
         switch ((Direction)blockState.get(FACING)) {
@@ -136,10 +130,10 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements Bucketable, 
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         Direction direction = blockPlaceContext.getFace();
         if (!blockPlaceContext.canReplace() && direction.getAxis().isHorizontal()) {
-            blockState = blockState.set(FACING, direction).set(HALF, blockPlaceContext.getFaceY() > 0.5F ? TrapdoorBlock.Half.TOP : TrapdoorBlock.Half.BOTTOM);
+            blockState = blockState.set(FACING, direction).set(HALF, blockPlaceContext.getFaceY() > 0.5F ? StairHalf.TOP : StairHalf.BOTTOM);
         } else {
             blockState = blockState.set(FACING, blockPlaceContext.getFacing().getOpposite())
-                .set(HALF, direction == Direction.UP ? TrapdoorBlock.Half.BOTTOM : TrapdoorBlock.Half.TOP);
+                .set(HALF, direction == Direction.UP ? StairHalf.BOTTOM : StairHalf.TOP);
         }
 
         if (blockPlaceContext.getWorld().hasNeighborSignal(blockPlaceContext.getPos())) {
@@ -161,10 +155,7 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements Bucketable, 
 
     @Override
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
-        return (
-                    direction == Direction.UP && blockState.get(HALF) == TrapdoorBlock.Half.TOP
-                        || direction == Direction.DOWN && blockState.get(HALF) == TrapdoorBlock.Half.BOTTOM
-                )
+        return (direction == Direction.UP && blockState.get(HALF) == StairHalf.TOP || direction == Direction.DOWN && blockState.get(HALF) == StairHalf.BOTTOM)
                 && !blockState.get(OPEN)
             ? FaceShape.SOLID
             : FaceShape.UNDEFINED;
@@ -213,27 +204,6 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements Bucketable, 
         }
 
         return blockState;
-    }
-
-    public enum Half implements StringSerializable {
-        TOP("top"),
-        BOTTOM("bottom");
-
-        private final String key;
-
-        Half(String string) {
-            this.key = string;
-        }
-
-        @Override
-        public String toString() {
-            return this.key;
-        }
-
-        @Override
-        public String serializeToString() {
-            return this.key;
-        }
     }
 }
 

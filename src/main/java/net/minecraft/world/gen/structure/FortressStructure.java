@@ -54,7 +54,7 @@ public class FortressStructure extends StructureFeature<FortressConfiguration> {
     }
 
     @Override
-    protected int getLookupRange() {
+    public int getLookupRange() {
         return 8;
     }
 

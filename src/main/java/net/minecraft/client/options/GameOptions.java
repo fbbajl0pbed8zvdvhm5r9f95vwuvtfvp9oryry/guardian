@@ -122,6 +122,7 @@ public class GameOptions {
     public TutorialSteps tutorialStep = TutorialSteps.MOVEMENT;
     public boolean autoSuggestions = true;
     public int biomeBlendRadius = 2;
+    public double discreteMouseScroll = 1.0;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 87, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 65, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 83, "key.categories.movement");
@@ -293,6 +294,10 @@ public class GameOptions {
         if (option == GameOptions.Option.FULLSCREEN_RESOLUTION) {
             this.minecraft.window.setPreferredFullscreenVideoMode((int)d);
         }
+
+        if (option == GameOptions.Option.MOUSE_WHEEL_SENSITIVITY) {
+            this.discreteMouseScroll = d;
+        }
     }
 
     public void set(GameOptions.Option option, int i) {
@@ -452,8 +457,10 @@ public class GameOptions {
             return this.mipmapLevels;
         } else if (option == GameOptions.Option.RENDER_DISTANCE) {
             return this.viewDistance;
+        } else if (option == GameOptions.Option.FULLSCREEN_RESOLUTION) {
+            return this.minecraft.window.getPreferredFullscreenVideoModeIndex();
         } else {
-            return option == GameOptions.Option.FULLSCREEN_RESOLUTION ? this.minecraft.window.getPreferredFullscreenVideoModeIndex() : 0.0;
+            return option == GameOptions.Option.MOUSE_WHEEL_SENSITIVITY ? this.discreteMouseScroll : 0.0;
         }
     }
 
@@ -472,7 +479,10 @@ public class GameOptions {
             case CHAT_LINKS_PROMPT:
                 return this.chatLinksPrompt;
             case SNOOPER_ENABLED:
-                return this.snooperEnabled;
+                if (this.snooperEnabled) {
+                }
+
+                return false;
             case USE_FULLSCREEN:
                 return this.fullscreen;
             case ENABLE_VSYNC:
@@ -561,6 +571,8 @@ public class GameOptions {
                     return string + ChatGui.getWidth(e) + "px";
                 } else if (option == GameOptions.Option.RENDER_DISTANCE) {
                     return string + I18n.translate("options.chunks", (int)d);
+                } else if (option == GameOptions.Option.MOUSE_WHEEL_SENSITIVITY) {
+                    return e == 1.0 ? string + I18n.translate("options.mouseWheelSensitivity.default") : string + "+" + (int)e + "." + (int)(e * 10.0) % 10;
                 } else if (option == GameOptions.Option.MAPMAP_LEVELS) {
                     return d == 0.0 ? string + I18n.translate("options.off") : string + (int)d;
                 } else if (option == GameOptions.Option.FULLSCREEN_RESOLUTION) {
@@ -887,6 +899,10 @@ public class GameOptions {
                         this.biomeBlendRadius = Integer.parseInt(string3);
                     }
 
+                    if ("mouseWheelSensitivity".equals(string2)) {
+                        this.discreteMouseScroll = this.parseFloat(string3);
+                    }
+
                     for (KeyBinding keyBinding : this.keyBindings) {
                         if (string2.equals("key_" + keyBinding.getName())) {
                             keyBinding.setKey(InputConstants.getKey(string3));
@@ -923,7 +939,7 @@ public class GameOptions {
         } catch (RuntimeException var4) {
         }
 
-        return this.minecraft.getDataFixerUpper().m_0634300(References.OPTIONS, nbtCompound, i);
+        return this.minecraft.getDataFixerUpper().m_4085122(References.OPTIONS, nbtCompound, i);
     }
 
     private float parseFloat(String string) {
@@ -939,7 +955,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1493");
+            printWriter.println("version:1495");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0) / 40.0);
@@ -1008,6 +1024,7 @@ public class GameOptions {
             printWriter.println("narrator:" + this.narrator);
             printWriter.println("tutorialStep:" + this.tutorialStep.getId());
             printWriter.println("autoSuggestions:" + this.autoSuggestions);
+            printWriter.println("mouseWheelSensitivity:" + this.discreteMouseScroll);
 
             for (KeyBinding keyBinding : this.keyBindings) {
                 printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.saveString());
@@ -1157,7 +1174,8 @@ public class GameOptions {
         AUTO_JUMP("options.autoJump", false, true),
         NARRATOR("options.narrator", false, false),
         AUTO_SUGGESTIONS("options.autoSuggestCommands", false, true),
-        BIOME_BLEND_RADIUS("options.biomeBlendRadius", true, false, 0.0, 7.0, 1.0F);
+        BIOME_BLEND_RADIUS("options.biomeBlendRadius", true, false, 0.0, 7.0, 1.0F),
+        MOUSE_WHEEL_SENSITIVITY("options.mouseWheelSensitivity", true, false, 1.0, 10.0, 0.5F);
 
         private final boolean isFloat;
         private final boolean isBoolean;

@@ -30,13 +30,11 @@ public class DataFixerUpper implements C_4191290 {
     }
 
     @Override
-    public NbtCompound m_0634300(Schema schema, NbtCompound nbtCompound, int i) {
+    public NbtCompound m_0634300(Schema schema, NbtCompound nbtCompound, int i, int j) {
         try {
-            if (i < this.version) {
+            if (i < j) {
                 C_9475358<?> c_9475358 = schema.m_5800113(i);
-                Optional<NbtElement> optional = c_9475358.m_5496294(
-                    schema.m_5800113(this.version), this.m_1797381(i, this.version), DataFixes.f_3940588, nbtCompound
-                );
+                Optional<NbtElement> optional = c_9475358.m_5496294(schema.m_5800113(j), this.m_1797381(i, j), DataFixes.f_3940588, nbtCompound);
                 if (optional.isPresent() && optional.get() instanceof NbtCompound) {
                     return (NbtCompound)optional.get();
                 }

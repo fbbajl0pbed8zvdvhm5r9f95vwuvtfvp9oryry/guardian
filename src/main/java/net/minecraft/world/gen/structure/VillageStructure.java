@@ -20,7 +20,7 @@ public class VillageStructure extends StructureFeature<VillageConfiguration> {
     }
 
     @Override
-    protected int getLookupRange() {
+    public int getLookupRange() {
         return 8;
     }
 

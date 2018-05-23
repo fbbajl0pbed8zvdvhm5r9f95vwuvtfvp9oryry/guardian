@@ -1,16 +1,21 @@
 package net.minecraft.entity;
 
+import java.util.UUID;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.block.shape.VoxelShape;
+import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.ArmorStandEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.entity.living.mob.monster.BlazeEntity;
@@ -91,12 +96,20 @@ import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.entity.vehicle.RideableMinecartEntity;
 import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.Text;
 import net.minecraft.unmapped.C_9475358;
 import net.minecraft.util.datafix.DataFixes;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.IdRegistry;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -293,6 +306,88 @@ public class EntityType<T extends Entity> {
         this.f_5975445 = c_9475358;
     }
 
+    @Nullable
+    public Entity spawn(World world, @Nullable ItemStack itemStack, @Nullable PlayerEntity playerEntity, BlockPos blockPos, boolean bl, boolean bl2) {
+        return this.m_9068353(
+            world,
+            itemStack == null ? null : itemStack.getNbt(),
+            itemStack != null && itemStack.hasCustomHoverName() ? itemStack.getHoverName() : null,
+            playerEntity,
+            blockPos,
+            bl,
+            bl2
+        );
+    }
+
+    @Nullable
+    public Entity m_9068353(
+        World world, @Nullable NbtCompound nbtCompound, @Nullable Text text, @Nullable PlayerEntity playerEntity, BlockPos blockPos, boolean bl, boolean bl2
+    ) {
+        Entity entity = this.create(world);
+        if (entity == null) {
+            return null;
+        }
+
+        double d;
+        if (bl) {
+            entity.setPosition(blockPos.getX() + 0.5, blockPos.getY() + 1, blockPos.getZ() + 0.5);
+            d = m_4340499(world, blockPos, bl2, entity.getShape());
+        } else {
+            d = 0.0;
+        }
+
+        entity.setPositionAndAngles(
+            blockPos.getX() + 0.5, blockPos.getY() + d, blockPos.getZ() + 0.5, MathHelper.wrapDegrees(world.random.nextFloat() * 360.0F), 0.0F
+        );
+        if (entity instanceof MobEntity) {
+            MobEntity mobEntity = (MobEntity)entity;
+            mobEntity.headYaw = mobEntity.yaw;
+            mobEntity.bodyYaw = mobEntity.yaw;
+            mobEntity.initialize(world.getLocalDifficulty(new BlockPos(mobEntity)), null, nbtCompound);
+            mobEntity.playAmbientSound();
+        }
+
+        if (text != null) {
+            if (entity instanceof LivingEntity) {
+                entity.setCustomName(text);
+            }
+
+            m_5553313(world, playerEntity, entity, nbtCompound);
+        }
+
+        world.addEntity(entity);
+        return entity;
+    }
+
+    protected static double m_4340499(WorldView worldView, BlockPos blockPos, boolean bl, Box box) {
+        Box box2 = new Box(blockPos);
+        if (bl) {
+            box2 = box2.expanded(0.0, -1.0, 0.0);
+        }
+
+        VoxelShape voxelShape = worldView.getCollisions(null, box2);
+        return !bl && voxelShape.isEmpty() ? 0.0 : 1.0 + VoxelShapes.m_8409842(Direction.Axis.Y, box, voxelShape, bl ? -2.0 : -1.0);
+    }
+
+    public static void m_5553313(World world, @Nullable PlayerEntity playerEntity, @Nullable Entity entity, @Nullable NbtCompound nbtCompound) {
+        MinecraftServer minecraftServer = world.getServer();
+        if (minecraftServer != null && entity != null) {
+            if (nbtCompound != null && nbtCompound.contains("EntityTag", 10)) {
+                if (!world.isClient
+                    && entity.requireOpForPlacingWithNbt()
+                    && (playerEntity == null || !minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile()))) {
+                    return;
+                }
+
+                NbtCompound nbtCompound2 = entity.writeNbtWithoutId(new NbtCompound());
+                UUID uUID = entity.getUuid();
+                nbtCompound2.merge(nbtCompound.getCompound("EntityTag"));
+                entity.setUuid(uUID);
+                entity.readNbt(nbtCompound2);
+            }
+        }
+    }
+
     public boolean isSerializable() {
         return this.serializable;
     }
@@ -372,7 +467,7 @@ public class EntityType<T extends Entity> {
             C_9475358<?> c_9475358 = null;
             if (this.serializable) {
                 try {
-                    c_9475358 = DataFixes.m_8155768(DataFixes.m_4176846(1493)).m_4010981(string);
+                    c_9475358 = DataFixes.m_8155768(DataFixes.m_4176846(1495)).m_4010981(string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

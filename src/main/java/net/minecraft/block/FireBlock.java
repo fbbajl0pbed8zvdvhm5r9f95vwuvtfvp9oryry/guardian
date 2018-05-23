@@ -28,7 +28,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.dimension.TheEndDimension;
 
 public class FireBlock extends Block {
-    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
+    public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_15;
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
     public static final BooleanProperty EAST = PipeBlock.EAST;
     public static final BooleanProperty SOUTH = PipeBlock.SOUTH;

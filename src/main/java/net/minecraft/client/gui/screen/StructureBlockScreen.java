@@ -13,6 +13,7 @@ import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.StructureBlockEntity;
+import net.minecraft.block.state.property.StructureBlockMode;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -28,7 +29,7 @@ public class StructureBlockScreen extends Screen {
     private final StructureBlockEntity structureBlock;
     private BlockMirror initialMirror = BlockMirror.NONE;
     private BlockRotation initialRotation = BlockRotation.NONE;
-    private StructureBlockEntity.Mode initialMode = StructureBlockEntity.Mode.DATA;
+    private StructureBlockMode initialMode = StructureBlockMode.DATA;
     private boolean initialIgnoreEntities;
     private boolean initialShowAir;
     private boolean initialShowBoundingBox;
@@ -112,7 +113,7 @@ public class StructureBlockScreen extends Screen {
         this.saveButton = this.addButton(new ButtonWidget(9, this.width / 2 + 4 + 100, 185, 50, 20, I18n.translate("structure_block.button.save")) {
             @Override
             public void click(double d, double e) {
-                if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockEntity.Mode.SAVE) {
+                if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.SAVE) {
                     StructureBlockScreen.this.sendStructureBlockInfo(2);
                     StructureBlockScreen.this.minecraft.openScreen(null);
                 }
@@ -121,7 +122,7 @@ public class StructureBlockScreen extends Screen {
         this.loadButton = this.addButton(new ButtonWidget(10, this.width / 2 + 4 + 100, 185, 50, 20, I18n.translate("structure_block.button.load")) {
             @Override
             public void click(double d, double e) {
-                if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockEntity.Mode.LOAD) {
+                if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.LOAD) {
                     StructureBlockScreen.this.sendStructureBlockInfo(3);
                     StructureBlockScreen.this.minecraft.openScreen(null);
                 }
@@ -138,7 +139,7 @@ public class StructureBlockScreen extends Screen {
             new ButtonWidget(19, this.width / 2 + 4 + 100, 120, 50, 20, I18n.translate("structure_block.button.detect_size")) {
                 @Override
                 public void click(double d, double e) {
-                    if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockEntity.Mode.SAVE) {
+                    if (StructureBlockScreen.this.structureBlock.getMode() == StructureBlockMode.SAVE) {
                         StructureBlockScreen.this.sendStructureBlockInfo(4);
                         StructureBlockScreen.this.minecraft.openScreen(null);
                     }
@@ -545,14 +546,14 @@ public class StructureBlockScreen extends Screen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        StructureBlockEntity.Mode mode = this.structureBlock.getMode();
+        StructureBlockMode structureBlockMode = this.structureBlock.getMode();
         this.drawCenteredString(this.textRenderer, I18n.translate(Blocks.STRUCTURE_BLOCK.getTranslationKey()), this.width / 2, 10, 16777215);
-        if (mode != StructureBlockEntity.Mode.DATA) {
+        if (structureBlockMode != StructureBlockMode.DATA) {
             this.drawString(this.textRenderer, I18n.translate("structure_block.structure_name"), this.width / 2 - 153, 30, 10526880);
             this.nameField.render(i, j, f);
         }
 
-        if (mode == StructureBlockEntity.Mode.LOAD || mode == StructureBlockEntity.Mode.SAVE) {
+        if (structureBlockMode == StructureBlockMode.LOAD || structureBlockMode == StructureBlockMode.SAVE) {
             this.drawString(this.textRenderer, I18n.translate("structure_block.position"), this.width / 2 - 153, 70, 10526880);
             this.posXField.render(i, j, f);
             this.posYField.render(i, j, f);
@@ -562,7 +563,7 @@ public class StructureBlockScreen extends Screen {
             this.drawString(this.textRenderer, string, this.width / 2 + 154 - k, 150, 10526880);
         }
 
-        if (mode == StructureBlockEntity.Mode.SAVE) {
+        if (structureBlockMode == StructureBlockMode.SAVE) {
             this.drawString(this.textRenderer, I18n.translate("structure_block.size"), this.width / 2 - 153, 110, 10526880);
             this.sizeXField.render(i, j, f);
             this.sizeYField.render(i, j, f);
@@ -575,7 +576,7 @@ public class StructureBlockScreen extends Screen {
             this.drawString(this.textRenderer, string3, this.width / 2 + 154 - m, 70, 10526880);
         }
 
-        if (mode == StructureBlockEntity.Mode.LOAD) {
+        if (structureBlockMode == StructureBlockMode.LOAD) {
             this.drawString(this.textRenderer, I18n.translate("structure_block.integrity"), this.width / 2 - 153, 110, 10526880);
             this.integrityField.render(i, j, f);
             this.seedField.render(i, j, f);
@@ -584,12 +585,12 @@ public class StructureBlockScreen extends Screen {
             this.drawString(this.textRenderer, string4, this.width / 2 + 154 - n, 70, 10526880);
         }
 
-        if (mode == StructureBlockEntity.Mode.DATA) {
+        if (structureBlockMode == StructureBlockMode.DATA) {
             this.drawString(this.textRenderer, I18n.translate("structure_block.custom_data"), this.width / 2 - 153, 110, 10526880);
             this.dataField.render(i, j, f);
         }
 
-        String string5 = "structure_block.mode_info." + mode.serializeToString();
+        String string5 = "structure_block.mode_info." + structureBlockMode.serializeToString();
         this.drawString(this.textRenderer, I18n.translate(string5), this.width / 2 - 153, 174, 10526880);
         super.render(i, j, f);
     }

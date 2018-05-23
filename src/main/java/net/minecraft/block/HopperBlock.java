@@ -27,8 +27,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class HopperBlock extends BlockWithBlockEntity {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", direction -> direction != Direction.UP);
-    public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
+    public static final DirectionProperty FACING = net.minecraft.state.property.Properties.HOPPER_FACING;
+    public static final BooleanProperty ENABLED = net.minecraft.state.property.Properties.ENABLED;
     private static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.625, 0.0, 1.0, 1.0, 1.0);
     private static final VoxelShape FUNNEL_SHAPE = VoxelShapes.block(0.25, 0.25, 0.25, 0.75, 0.625, 0.75);
     private static final VoxelShape CONVEX_BASE_SHAPE = VoxelShapes.or(FUNNEL_SHAPE, TOP_SHAPE);

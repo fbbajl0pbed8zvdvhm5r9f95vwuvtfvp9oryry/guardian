@@ -10,6 +10,7 @@ import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.ParticleArgument;
 import net.minecraft.command.argument.Vec3dArgument;
 import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -162,7 +163,12 @@ public class ParticleCommand {
             throw NOTHING_HAPPENED_EXCEPTION.create();
         }
 
-        commandSourceStack.sendSuccess(new TranslatableText("commands.particle.success", particleOptions.getType().getParameterCount()), true);
+        commandSourceStack.sendSuccess(
+            new TranslatableText(
+                "commands.particle.success", ParticleType.BY_ID.getKey((ParticleType<? extends ParticleOptions>)particleOptions.getType()).toString()
+            ),
+            true
+        );
         return j;
     }
 }

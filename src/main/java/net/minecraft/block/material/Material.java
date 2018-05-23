@@ -6,7 +6,7 @@ public final class Material {
     public static final Material AIR = new Material.Builder(MapColor.AIR).notBlocksMotion().notTranslucent().notSolid().replaceable().build();
     public static final Material STRUCTURE_VOID = new Material.Builder(MapColor.AIR).notBlocksMotion().notTranslucent().notSolid().replaceable().build();
     public static final Material PORTAL = new Material.Builder(MapColor.AIR).notBlocksMotion().notTranslucent().notSolid().notMovable().build();
-    public static final Material CARPET = new Material.Builder(MapColor.WEB).notBlocksMotion().notTranslucent().notSolid().flammable().build();
+    public static final Material CARPET = new Material.Builder(MapColor.WEB).notTranslucent().notSolid().flammable().build();
     public static final Material PLANT = new Material.Builder(MapColor.FOLIAGE).notBlocksMotion().notTranslucent().notSolid().destroyedWhenMoved().build();
     public static final Material WATER_PLANT = new Material.Builder(MapColor.WATER).notBlocksMotion().notTranslucent().notSolid().destroyedWhenMoved().build();
     public static final Material REPLACEABLE_PLANT = new Material.Builder(MapColor.FOLIAGE)

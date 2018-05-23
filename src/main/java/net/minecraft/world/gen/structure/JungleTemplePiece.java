@@ -2,15 +2,17 @@ package net.minecraft.world.gen.structure;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.FaceAttachedHorizontalFacingBlock;
 import net.minecraft.block.LeverBlock;
 import net.minecraft.block.PistonBaseBlock;
+import net.minecraft.block.RedstoneWireBlock;
 import net.minecraft.block.RepeaterBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.TripwireBlock;
 import net.minecraft.block.TripwireHookBlock;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.AttachFace;
+import net.minecraft.block.state.property.ConnectionSide;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -177,16 +179,41 @@ public class JungleTemplePiece extends TemplePiece {
             8,
             structureBox
         );
-        this.setBlockState(worldAccess, Blocks.TRIPWIRE.defaultState().set(TripwireBlock.ATTACHED, true), 2, -3, 8, structureBox);
-        this.setBlockState(worldAccess, Blocks.TRIPWIRE.defaultState().set(TripwireBlock.ATTACHED, true), 3, -3, 8, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 7, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 6, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 5, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 4, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 3, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 2, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 5, -3, 1, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 4, -3, 1, structureBox);
+        this.setBlockState(
+            worldAccess,
+            Blocks.TRIPWIRE.defaultState().set(TripwireBlock.EAST, true).set(TripwireBlock.WEST, true).set(TripwireBlock.ATTACHED, true),
+            2,
+            -3,
+            8,
+            structureBox
+        );
+        this.setBlockState(
+            worldAccess,
+            Blocks.TRIPWIRE.defaultState().set(TripwireBlock.EAST, true).set(TripwireBlock.WEST, true).set(TripwireBlock.ATTACHED, true),
+            3,
+            -3,
+            8,
+            structureBox
+        );
+        BlockState blockState5 = Blocks.REDSTONE_WIRE
+            .defaultState()
+            .set(RedstoneWireBlock.NORTH, ConnectionSide.SIDE)
+            .set(RedstoneWireBlock.SOUTH, ConnectionSide.SIDE);
+        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState().set(RedstoneWireBlock.SOUTH, ConnectionSide.SIDE), 5, -3, 7, structureBox);
+        this.setBlockState(worldAccess, blockState5, 5, -3, 6, structureBox);
+        this.setBlockState(worldAccess, blockState5, 5, -3, 5, structureBox);
+        this.setBlockState(worldAccess, blockState5, 5, -3, 4, structureBox);
+        this.setBlockState(worldAccess, blockState5, 5, -3, 3, structureBox);
+        this.setBlockState(worldAccess, blockState5, 5, -3, 2, structureBox);
+        this.setBlockState(
+            worldAccess,
+            Blocks.REDSTONE_WIRE.defaultState().set(RedstoneWireBlock.NORTH, ConnectionSide.SIDE).set(RedstoneWireBlock.WEST, ConnectionSide.SIDE),
+            5,
+            -3,
+            1,
+            structureBox
+        );
+        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState().set(RedstoneWireBlock.EAST, ConnectionSide.SIDE), 4, -3, 1, structureBox);
         this.setBlockState(worldAccess, Blocks.MOSSY_COBBLESTONE.defaultState(), 3, -3, 1, structureBox);
         if (!this.hasTrap1) {
             this.hasTrap1 = this.placeDispenserWithLoot(worldAccess, structureBox, random, 3, -2, 1, Direction.NORTH, BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER);
@@ -209,14 +236,49 @@ public class JungleTemplePiece extends TemplePiece {
             5,
             structureBox
         );
-        this.setBlockState(worldAccess, Blocks.TRIPWIRE.defaultState().set(TripwireBlock.ATTACHED, true), 7, -3, 2, structureBox);
-        this.setBlockState(worldAccess, Blocks.TRIPWIRE.defaultState().set(TripwireBlock.ATTACHED, true), 7, -3, 3, structureBox);
-        this.setBlockState(worldAccess, Blocks.TRIPWIRE.defaultState().set(TripwireBlock.ATTACHED, true), 7, -3, 4, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 8, -3, 6, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 9, -3, 6, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 9, -3, 5, structureBox);
+        this.setBlockState(
+            worldAccess,
+            Blocks.TRIPWIRE.defaultState().set(TripwireBlock.NORTH, true).set(TripwireBlock.SOUTH, true).set(TripwireBlock.ATTACHED, true),
+            7,
+            -3,
+            2,
+            structureBox
+        );
+        this.setBlockState(
+            worldAccess,
+            Blocks.TRIPWIRE.defaultState().set(TripwireBlock.NORTH, true).set(TripwireBlock.SOUTH, true).set(TripwireBlock.ATTACHED, true),
+            7,
+            -3,
+            3,
+            structureBox
+        );
+        this.setBlockState(
+            worldAccess,
+            Blocks.TRIPWIRE.defaultState().set(TripwireBlock.NORTH, true).set(TripwireBlock.SOUTH, true).set(TripwireBlock.ATTACHED, true),
+            7,
+            -3,
+            4,
+            structureBox
+        );
+        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState().set(RedstoneWireBlock.EAST, ConnectionSide.SIDE), 8, -3, 6, structureBox);
+        this.setBlockState(
+            worldAccess,
+            Blocks.REDSTONE_WIRE.defaultState().set(RedstoneWireBlock.WEST, ConnectionSide.SIDE).set(RedstoneWireBlock.SOUTH, ConnectionSide.SIDE),
+            9,
+            -3,
+            6,
+            structureBox
+        );
+        this.setBlockState(
+            worldAccess,
+            Blocks.REDSTONE_WIRE.defaultState().set(RedstoneWireBlock.NORTH, ConnectionSide.SIDE).set(RedstoneWireBlock.SOUTH, ConnectionSide.UP),
+            9,
+            -3,
+            5,
+            structureBox
+        );
         this.setBlockState(worldAccess, Blocks.MOSSY_COBBLESTONE.defaultState(), 9, -3, 4, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 9, -2, 4, structureBox);
+        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState().set(RedstoneWireBlock.NORTH, ConnectionSide.SIDE), 9, -2, 4, structureBox);
         if (!this.hasTrap2) {
             this.hasTrap2 = this.placeDispenserWithLoot(worldAccess, structureBox, random, 9, -2, 3, Direction.WEST, BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER);
         }
@@ -241,18 +303,15 @@ public class JungleTemplePiece extends TemplePiece {
         this.setBlockState(worldAccess, Blocks.CHISELED_STONE_BRICKS.defaultState(), 8, -2, 11, structureBox);
         this.setBlockState(worldAccess, Blocks.CHISELED_STONE_BRICKS.defaultState(), 9, -2, 11, structureBox);
         this.setBlockState(worldAccess, Blocks.CHISELED_STONE_BRICKS.defaultState(), 10, -2, 11, structureBox);
-        BlockState blockState5 = Blocks.LEVER
-            .defaultState()
-            .set(LeverBlock.FACING, Direction.NORTH)
-            .set(LeverBlock.FACE, FaceAttachedHorizontalFacingBlock.AttachmentFace.WALL);
-        this.setBlockState(worldAccess, blockState5, 8, -2, 12, structureBox);
-        this.setBlockState(worldAccess, blockState5, 9, -2, 12, structureBox);
-        this.setBlockState(worldAccess, blockState5, 10, -2, 12, structureBox);
+        BlockState blockState6 = Blocks.LEVER.defaultState().set(LeverBlock.FACING, Direction.NORTH).set(LeverBlock.FACE, AttachFace.WALL);
+        this.setBlockState(worldAccess, blockState6, 8, -2, 12, structureBox);
+        this.setBlockState(worldAccess, blockState6, 9, -2, 12, structureBox);
+        this.setBlockState(worldAccess, blockState6, 10, -2, 12, structureBox);
         this.fill(worldAccess, structureBox, 8, -3, 8, 8, -3, 10, false, random, COBBLESTONE_PICKER);
         this.fill(worldAccess, structureBox, 10, -3, 8, 10, -3, 10, false, random, COBBLESTONE_PICKER);
         this.setBlockState(worldAccess, Blocks.MOSSY_COBBLESTONE.defaultState(), 10, -2, 9, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 8, -2, 9, structureBox);
-        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 8, -2, 10, structureBox);
+        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState().set(RedstoneWireBlock.NORTH, ConnectionSide.SIDE), 8, -2, 9, structureBox);
+        this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState().set(RedstoneWireBlock.SOUTH, ConnectionSide.SIDE), 8, -2, 10, structureBox);
         this.setBlockState(worldAccess, Blocks.REDSTONE_WIRE.defaultState(), 10, -1, 9, structureBox);
         this.setBlockState(worldAccess, Blocks.STICKY_PISTON.defaultState().set(PistonBaseBlock.FACING, Direction.UP), 9, -2, 8, structureBox);
         this.setBlockState(worldAccess, Blocks.STICKY_PISTON.defaultState().set(PistonBaseBlock.FACING, Direction.WEST), 10, -2, 8, structureBox);

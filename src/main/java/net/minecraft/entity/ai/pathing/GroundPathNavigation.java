@@ -25,7 +25,7 @@ public class GroundPathNavigation extends PathNavigation {
 
     @Override
     protected boolean canUpdatePath() {
-        return this.mob.onGround || this.canFloat() && this.isInLiquid() || this.mob.isRiding();
+        return this.mob.onGround || this.isInLiquid() || this.mob.isRiding();
     }
 
     @Override

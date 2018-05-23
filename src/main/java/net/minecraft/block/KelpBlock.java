@@ -20,7 +20,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class KelpBlock extends Block implements LiquidBlockContainer {
-    public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 25);
+    public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_25;
     protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5625, 1.0);
 
     protected KelpBlock(Block.Properties properties) {
@@ -85,10 +85,11 @@ public class KelpBlock extends Block implements LiquidBlockContainer {
 
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        BlockState blockState2 = worldView.getBlockState(blockPos.down());
+        BlockPos blockPos2 = blockPos.down();
+        BlockState blockState2 = worldView.getBlockState(blockPos2);
         Block block = blockState2.getBlock();
         Block block2 = worldView.getBlockState(blockPos).getBlock();
-        return (block == this || block == Blocks.KELP_PLANT || blockState2.isSolid())
+        return (block == this || block == Blocks.KELP_PLANT || Block.isFaceFull(blockState2.getCollisionShape(worldView, blockPos2), Direction.UP))
             && block != Blocks.MAGMA
             && (block2 == Blocks.WATER || block2 == this || block2 == Blocks.KELP_PLANT);
     }

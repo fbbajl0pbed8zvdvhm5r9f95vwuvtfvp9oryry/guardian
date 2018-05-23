@@ -19,6 +19,7 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.WallTorchBlock;
 import net.minecraft.block.WheatBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.SlabType;
 import net.minecraft.entity.living.mob.monster.ZombieVillagerEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -283,7 +284,7 @@ public class VillagePieces {
             this.setBlockState(worldAccess, blockState, 6, 1, 3, structureBox);
             this.setBlockState(worldAccess, Blocks.FURNACE.defaultState().set(FurnaceBlock.FACING, Direction.SOUTH), 6, 2, 3, structureBox);
             this.setBlockState(worldAccess, Blocks.FURNACE.defaultState().set(FurnaceBlock.FACING, Direction.SOUTH), 6, 3, 3, structureBox);
-            this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabBlock.Half.f_2858758), 8, 1, 1, structureBox);
+            this.setBlockState(worldAccess, Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE), 8, 1, 1, structureBox);
             this.setBlockState(
                 worldAccess, Blocks.GLASS_PANE.defaultState().set(GlassPaneBlock.SOUTH, true).set(GlassPaneBlock.NORTH, true), 0, 2, 2, structureBox
             );
@@ -435,7 +436,7 @@ public class VillagePieces {
             this.setBlockState(worldAccess, blockState5, 1, 1, 4, structureBox);
             this.setBlockState(worldAccess, blockState10, 2, 1, 4, structureBox);
             this.setBlockState(worldAccess, blockState12, 1, 1, 3, structureBox);
-            BlockState blockState13 = Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabBlock.Half.f_2858758);
+            BlockState blockState13 = Blocks.STONE_SLAB.defaultState().set(SlabBlock.HALF, SlabType.DOUBLE);
             this.fillWithOutline(worldAccess, structureBox, 5, 0, 1, 7, 0, 3, blockState13, blockState13, false);
             this.setBlockState(worldAccess, blockState13, 6, 1, 1, structureBox);
             this.setBlockState(worldAccess, blockState13, 6, 1, 2, structureBox);

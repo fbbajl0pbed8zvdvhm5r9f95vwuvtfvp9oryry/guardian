@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.AttachFace;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.DustParticleOptions;
 import net.minecraft.sound.SoundCategory;
@@ -20,7 +21,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
-    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
     protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.3125, 0.2F, 0.625, 0.6875, 0.8F, 1.0);
     protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.3125, 0.2F, 0.0, 0.6875, 0.8F, 0.375);
     protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.625, 0.2F, 0.3125, 1.0, 0.8F, 0.6875);
@@ -30,9 +31,7 @@ public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
 
     protected LeverBlock(Block.Properties properties) {
         super(properties);
-        this.setDefaultState(
-            this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(FACE, FaceAttachedHorizontalFacingBlock.AttachmentFace.WALL)
-        );
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(FACE, AttachFace.WALL));
     }
 
     @Override
@@ -42,7 +41,7 @@ public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        switch ((FaceAttachedHorizontalFacingBlock.AttachmentFace)blockState.get(FACE)) {
+        switch ((AttachFace)blockState.get(FACE)) {
             case FLOOR:
                 return CEILING_SHAPE;
             case WALL:

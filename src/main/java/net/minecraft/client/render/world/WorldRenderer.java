@@ -28,6 +28,7 @@ import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.ChestType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.Particle;
 import net.minecraft.client.render.Culler;
@@ -641,7 +642,7 @@ public class WorldRenderer implements WorldEventListener, AutoCloseable, Resourc
                 BlockState blockState = this.world.getBlockState(blockPos);
                 if (blockState.getBlock().hasBlockEntity()) {
                     BlockEntity blockEntity3 = this.world.getBlockEntity(blockPos);
-                    if (blockEntity3 instanceof ChestBlockEntity && blockState.get(ChestBlock.TYPE) == ChestBlock.C_5106905.f_7231467) {
+                    if (blockEntity3 instanceof ChestBlockEntity && blockState.get(ChestBlock.TYPE) == ChestType.LEFT) {
                         blockPos = blockPos.offset(blockState.get(ChestBlock.FACING).clockwiseY());
                         blockEntity3 = this.world.getBlockEntity(blockPos);
                     }

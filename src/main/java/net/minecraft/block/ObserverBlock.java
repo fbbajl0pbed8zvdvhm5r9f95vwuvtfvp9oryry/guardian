@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class ObserverBlock extends FacingBlock {
-    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
 
     public ObserverBlock(Block.Properties properties) {
         super(properties);

@@ -832,12 +832,12 @@ public class VillagerEntity extends PassiveEntity implements Npc, Trader {
 
     @Nullable
     @Override
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack) {
-        return this.initialize(localDifficulty, entityData, itemStack, true);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound) {
+        return this.initialize(localDifficulty, entityData, nbtCompound, true);
     }
 
-    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable ItemStack itemStack, boolean bl) {
-        entityData = super.initialize(localDifficulty, entityData, itemStack);
+    public EntityData initialize(LocalDifficulty localDifficulty, @Nullable EntityData entityData, @Nullable NbtCompound nbtCompound, boolean bl) {
+        entityData = super.initialize(localDifficulty, entityData, nbtCompound);
         if (bl) {
             this.setProfession(this.world.random.nextInt(6));
         }

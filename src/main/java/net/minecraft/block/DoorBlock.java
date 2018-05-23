@@ -7,6 +7,8 @@ import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.DoorHinge;
+import net.minecraft.block.state.property.Half;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -18,7 +20,6 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
-import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -29,10 +30,10 @@ import net.minecraft.world.WorldView;
 
 public class DoorBlock extends Block {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    public static final BooleanProperty OPEN = BooleanProperty.of("open");
-    public static final EnumProperty<DoorBlock.Hinge> HINGE = EnumProperty.of("hinge", DoorBlock.Hinge.class);
-    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    public static final EnumProperty<DoorBlock.Half> HALF = EnumProperty.of("half", DoorBlock.Half.class);
+    public static final BooleanProperty OPEN = net.minecraft.state.property.Properties.OPEN;
+    public static final EnumProperty<DoorHinge> HINGE = net.minecraft.state.property.Properties.DOOR_HINGE;
+    public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
+    public static final EnumProperty<Half> HALF = net.minecraft.state.property.Properties.HALF;
     protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875);
     protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.8125, 1.0, 1.0, 1.0);
     protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0);
@@ -41,13 +42,7 @@ public class DoorBlock extends Block {
     protected DoorBlock(Block.Properties properties) {
         super(properties);
         this.setDefaultState(
-            this.stateDefinition
-                .any()
-                .set(FACING, Direction.NORTH)
-                .set(OPEN, false)
-                .set(HINGE, DoorBlock.Hinge.LEFT)
-                .set(POWERED, false)
-                .set(HALF, DoorBlock.Half.LOWER)
+            this.stateDefinition.any().set(FACING, Direction.NORTH).set(OPEN, false).set(HINGE, DoorHinge.LEFT).set(POWERED, false).set(HALF, Half.LOWER)
         );
     }
 
@@ -55,7 +50,7 @@ public class DoorBlock extends Block {
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         boolean bl = !blockState.get(OPEN);
-        boolean bl2 = blockState.get(HINGE) == DoorBlock.Hinge.RIGHT;
+        boolean bl2 = blockState.get(HINGE) == DoorHinge.RIGHT;
         switch (direction) {
             case EAST:
             default:
@@ -73,9 +68,9 @@ public class DoorBlock extends Block {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        DoorBlock.Half half = blockState.get(HALF);
-        if (direction.getAxis() != Direction.Axis.Y || half == DoorBlock.Half.LOWER != (direction == Direction.UP)) {
-            return half == DoorBlock.Half.LOWER && direction == Direction.DOWN && !blockState.canSurvive(worldAccess, blockPos)
+        Half half = blockState.get(HALF);
+        if (direction.getAxis() != Direction.Axis.Y || half == Half.LOWER != (direction == Direction.UP)) {
+            return half == Half.LOWER && direction == Direction.DOWN && !blockState.canSurvive(worldAccess, blockPos)
                 ? Blocks.AIR.defaultState()
                 : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         } else {
@@ -97,8 +92,8 @@ public class DoorBlock extends Block {
 
     @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
-        DoorBlock.Half half = blockState.get(HALF);
-        boolean bl = half == DoorBlock.Half.LOWER;
+        Half half = blockState.get(HALF);
+        boolean bl = half == Half.LOWER;
         BlockPos blockPos2 = bl ? blockPos.up() : blockPos.down();
         BlockState blockState2 = world.getBlockState(blockPos2);
         if (blockState2.getBlock() == this && blockState2.get(HALF) != half) {
@@ -146,7 +141,7 @@ public class DoorBlock extends Block {
                 .set(HINGE, this.getHinge(blockPlaceContext))
                 .set(POWERED, bl)
                 .set(OPEN, bl)
-                .set(HALF, DoorBlock.Half.LOWER);
+                .set(HALF, Half.LOWER);
         } else {
             return null;
         }
@@ -154,10 +149,10 @@ public class DoorBlock extends Block {
 
     @Override
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        world.setBlockState(blockPos.up(), blockState.set(HALF, DoorBlock.Half.UPPER), 3);
+        world.setBlockState(blockPos.up(), blockState.set(HALF, Half.UPPER), 3);
     }
 
-    private DoorBlock.Hinge getHinge(BlockPlaceContext blockPlaceContext) {
+    private DoorHinge getHinge(BlockPlaceContext blockPlaceContext) {
         BlockView blockView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         Direction direction = blockPlaceContext.getFacing();
@@ -172,8 +167,8 @@ public class DoorBlock extends Block {
             + (blockState2.blocksAmbientLight() ? -1 : 0)
             + (blockState3.blocksAmbientLight() ? 1 : 0)
             + (blockState4.blocksAmbientLight() ? 1 : 0);
-        boolean bl = blockState.getBlock() == this && blockState.get(HALF) == DoorBlock.Half.LOWER;
-        boolean bl2 = blockState3.getBlock() == this && blockState3.get(HALF) == DoorBlock.Half.LOWER;
+        boolean bl = blockState.getBlock() == this && blockState.get(HALF) == Half.LOWER;
+        boolean bl2 = blockState3.getBlock() == this && blockState3.get(HALF) == Half.LOWER;
         if ((!bl || bl2) && i <= 0) {
             if ((!bl2 || bl) && i >= 0) {
                 int j = direction.getOffsetX();
@@ -181,13 +176,13 @@ public class DoorBlock extends Block {
                 float f = blockPlaceContext.getFaceX();
                 float g = blockPlaceContext.getFaceZ();
                 return (j >= 0 || !(g < 0.5F)) && (j <= 0 || !(g > 0.5F)) && (k >= 0 || !(f > 0.5F)) && (k <= 0 || !(f < 0.5F))
-                    ? DoorBlock.Hinge.LEFT
-                    : DoorBlock.Hinge.RIGHT;
+                    ? DoorHinge.LEFT
+                    : DoorHinge.RIGHT;
             } else {
-                return DoorBlock.Hinge.LEFT;
+                return DoorHinge.LEFT;
             }
         } else {
-            return DoorBlock.Hinge.RIGHT;
+            return DoorHinge.RIGHT;
         }
     }
 
@@ -224,7 +219,7 @@ public class DoorBlock extends Block {
     @Override
     public void neighborChanged(BlockState blockState, World world, BlockPos blockPos, Block block, BlockPos blockPos2) {
         boolean bl = world.hasNeighborSignal(blockPos)
-            || world.hasNeighborSignal(blockPos.offset(blockState.get(HALF) == DoorBlock.Half.LOWER ? Direction.UP : Direction.DOWN));
+            || world.hasNeighborSignal(blockPos.offset(blockState.get(HALF) == Half.LOWER ? Direction.UP : Direction.DOWN));
         if (block != this && bl != blockState.get(POWERED)) {
             if (bl != blockState.get(OPEN)) {
                 this.playSound(world, blockPos, bl);
@@ -237,7 +232,7 @@ public class DoorBlock extends Block {
     @Override
     public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         BlockState blockState2 = worldView.getBlockState(blockPos.down());
-        return blockState.get(HALF) == DoorBlock.Half.LOWER ? blockState2.isFullBlock() : blockState2.getBlock() == this;
+        return blockState.get(HALF) == Half.LOWER ? blockState2.isFullBlock() : blockState2.getBlock() == this;
     }
 
     private void playSound(World world, BlockPos blockPos, boolean bl) {
@@ -246,7 +241,7 @@ public class DoorBlock extends Block {
 
     @Override
     public ItemLike getDropItem(BlockState blockState, World world, BlockPos blockPos, int i) {
-        return blockState.get(HALF) == DoorBlock.Half.UPPER ? Items.AIR : super.getDropItem(blockState, world, blockPos, i);
+        return blockState.get(HALF) == Half.UPPER ? Items.AIR : super.getDropItem(blockState, world, blockPos, i);
     }
 
     @Override
@@ -277,36 +272,6 @@ public class DoorBlock extends Block {
     @Override
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return FaceShape.UNDEFINED;
-    }
-
-    public enum Half implements StringSerializable {
-        UPPER,
-        LOWER;
-
-        @Override
-        public String toString() {
-            return this.serializeToString();
-        }
-
-        @Override
-        public String serializeToString() {
-            return this == UPPER ? "upper" : "lower";
-        }
-    }
-
-    public enum Hinge implements StringSerializable {
-        LEFT,
-        RIGHT;
-
-        @Override
-        public String toString() {
-            return this.serializeToString();
-        }
-
-        @Override
-        public String serializeToString() {
-            return this == LEFT ? "left" : "right";
-        }
     }
 }
 

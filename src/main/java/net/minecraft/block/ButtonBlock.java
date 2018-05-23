@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.block.state.property.AttachFace;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
@@ -22,7 +23,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
-    public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
     protected static final VoxelShape CEILING_SHAPE_X = VoxelShapes.block(0.375, 0.875, 0.3125, 0.625, 1.0, 0.6875);
     protected static final VoxelShape CEILING_SHAPE_Z = VoxelShapes.block(0.3125, 0.875, 0.375, 0.6875, 1.0, 0.625);
     protected static final VoxelShape FLOOR_SHAPE_X = VoxelShapes.block(0.375, 0.0, 0.3125, 0.625, 0.125, 0.6875);
@@ -43,9 +44,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
 
     protected ButtonBlock(boolean bl, Block.Properties properties) {
         super(properties);
-        this.setDefaultState(
-            this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(FACE, FaceAttachedHorizontalFacingBlock.AttachmentFace.WALL)
-        );
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(FACE, AttachFace.WALL));
         this.wooden = bl;
     }
 
@@ -63,7 +62,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         boolean bl = blockState.get(POWERED);
-        switch ((FaceAttachedHorizontalFacingBlock.AttachmentFace)blockState.get(FACE)) {
+        switch ((AttachFace)blockState.get(FACE)) {
             case FLOOR:
                 if (direction.getAxis() == Direction.Axis.X) {
                     return bl ? PRESSED_FLOOR_SHAPE_X : FLOOR_SHAPE_X;

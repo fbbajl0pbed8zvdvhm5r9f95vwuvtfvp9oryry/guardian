@@ -46,15 +46,17 @@ public class SnooperScreen extends Screen {
         this.description = list.toArray(new String[list.size()]);
         this.snooperKeys.clear();
         this.snooperValues.clear();
-        this.snooperToggleButton = this.addButton(
-            new ButtonWidget(1, this.width / 2 - 152, this.height - 30, 150, 20, this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED)) {
-                @Override
-                public void click(double d, double e) {
-                    SnooperScreen.this.options.set(GameOptions.Option.SNOOPER_ENABLED, 1);
-                    SnooperScreen.this.snooperToggleButton.message = SnooperScreen.this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED);
-                }
+        ButtonWidget buttonWidget = new ButtonWidget(
+            1, this.width / 2 - 152, this.height - 30, 150, 20, this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED)
+        ) {
+            @Override
+            public void click(double d, double e) {
+                SnooperScreen.this.options.set(GameOptions.Option.SNOOPER_ENABLED, 1);
+                SnooperScreen.this.snooperToggleButton.message = SnooperScreen.this.options.getAsString(GameOptions.Option.SNOOPER_ENABLED);
             }
-        );
+        };
+        buttonWidget.active = false;
+        this.snooperToggleButton = this.addButton(buttonWidget);
         this.addButton(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, I18n.translate("gui.done")) {
             @Override
             public void click(double d, double e) {
