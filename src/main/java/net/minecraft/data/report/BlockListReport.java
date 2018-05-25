@@ -12,6 +12,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.HashCache;
 import net.minecraft.resource.Identifier;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.Property;
@@ -25,7 +26,7 @@ public class BlockListReport implements DataProvider {
     }
 
     @Override
-    public void run() throws IOException {
+    public void run(HashCache hashCache) throws IOException {
         JsonObject jsonObject = new JsonObject();
 
         for (Block block : Block.REGISTRY) {

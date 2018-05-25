@@ -295,7 +295,7 @@ public class EntityType<T extends Entity> {
 
     @Nullable
     public static EntityType<?> getType(String string) {
-        return REGISTRY.get(new Identifier(string));
+        return REGISTRY.get(Identifier.parse(string));
     }
 
     public EntityType(Class<? extends T> class_, Function<? super World, ? extends T> function, boolean bl, boolean bl2, @Nullable C_9475358<?> c_9475358) {
@@ -467,7 +467,7 @@ public class EntityType<T extends Entity> {
             C_9475358<?> c_9475358 = null;
             if (this.serializable) {
                 try {
-                    c_9475358 = DataFixes.m_8155768(DataFixes.m_4176846(1495)).m_4010981(string);
+                    c_9475358 = DataFixes.m_8155768(DataFixes.m_4176846(1496)).m_4010981(string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

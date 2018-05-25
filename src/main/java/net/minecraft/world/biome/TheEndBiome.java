@@ -8,6 +8,7 @@ import net.minecraft.world.gen.Configuration;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.decorator.DecoratorConfiguration;
+import net.minecraft.world.gen.structure.EndCityConfiguration;
 import net.minecraft.world.gen.surface.ConfiguredSurfaceBuilder;
 
 public final class TheEndBiome extends Biome {
@@ -28,6 +29,10 @@ public final class TheEndBiome extends Biome {
         this.addFeature(
             GenerationStep.Decoration.SURFACE_STRUCTURES,
             configureFeature(Feature.END_PILLAR, Configuration.NONE, END_ISLAND_DECORATOR, DecoratorConfiguration.NONE)
+        );
+        this.addFeature(
+            GenerationStep.Decoration.SURFACE_STRUCTURES,
+            configureFeature(Feature.END_CITY, new EndCityConfiguration(), NOPE_DECORATOR, DecoratorConfiguration.NONE)
         );
         this.addSpawnEntry(MobCategory.MONSTER, new Biome.SpawnEntry(EntityType.ENDERMAN, 10, 4, 4));
     }

@@ -55,7 +55,10 @@ public class EnchantmentHelper {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            map.put(Enchantment.REGISTRY.get(new Identifier(nbtCompound.getString("id"))), nbtCompound.getInt("lvl"));
+            Enchantment enchantment = Enchantment.REGISTRY.get(Identifier.parse(nbtCompound.getString("id")));
+            if (enchantment != null) {
+                map.put(enchantment, nbtCompound.getInt("lvl"));
+            }
         }
 
         return map;
@@ -81,7 +84,7 @@ public class EnchantmentHelper {
         if (nbtList.isEmpty()) {
             itemStack.removeNbt("Enchantments");
         } else if (itemStack.getItem() != Items.ENCHANTED_BOOK) {
-            itemStack.addToNbt("ench", nbtList);
+            itemStack.addToNbt("Enchantments", nbtList);
         }
     }
 
@@ -92,7 +95,7 @@ public class EnchantmentHelper {
             for (int i = 0; i < nbtList.size(); i++) {
                 String string = nbtList.getCompound(i).getString("id");
                 int j = nbtList.getCompound(i).getInt("lvl");
-                Enchantment enchantment = Enchantment.REGISTRY.get(new Identifier(string));
+                Enchantment enchantment = Enchantment.REGISTRY.get(Identifier.parse(string));
                 if (enchantment != null) {
                     attackModifier.apply(enchantment, j);
                 }

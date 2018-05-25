@@ -8,6 +8,7 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.advancement.Advancement;
@@ -22,6 +23,7 @@ import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.crafting.recipe.RecipeSerializers;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.HashCache;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.Items;
@@ -46,7 +48,7 @@ public class RecipesProvider implements DataProvider {
     }
 
     @Override
-    public void run() throws IOException {
+    public void run(HashCache hashCache) throws IOException {
         Path path = this.generator.getOutput();
         Set<Identifier> set = Sets.newHashSet();
         this.buildShapelessRecipes(
@@ -56,42 +58,58 @@ public class RecipesProvider implements DataProvider {
                 }
 
                 this.save(
+                    hashCache,
                     c_3539396.m_4348867(),
                     path.resolve("data/" + c_3539396.m_9683583().getNamespace() + "/recipes/" + c_3539396.m_9683583().getPath() + ".json")
                 );
                 JsonObject jsonObject = c_3539396.m_3561945();
                 if (jsonObject != null) {
                     this.saveAdvancement(
-                        jsonObject, path.resolve("data/" + c_3539396.m_9683583().getNamespace() + "/advancements/" + c_3539396.m_6423619().getPath() + ".json")
+                        hashCache,
+                        jsonObject,
+                        path.resolve("data/" + c_3539396.m_9683583().getNamespace() + "/advancements/" + c_3539396.m_6423619().getPath() + ".json")
                     );
                 }
             }
         );
         this.saveAdvancement(
+            hashCache,
             Advancement.Builder.create().criterion("impossible", new ImpossibleTrigger.Instance()).toJson(),
             path.resolve("data/minecraft/advancements/recipes/root.json")
         );
     }
 
-    private void save(JsonObject jsonObject, Path path) {
+    private void save(HashCache hashCache, JsonObject jsonObject, Path path) {
         try {
-            Files.createDirectories(path.getParent());
+            String string = GSON.toJson(jsonObject);
+            String string2 = SHA1.hashUnencodedChars(string).toString();
+            if (!Objects.equals(hashCache.get(path), string2) || !Files.exists(path)) {
+                Files.createDirectories(path.getParent());
 
-            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                bufferedWriter.write(GSON.toJson(jsonObject));
+                try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
+                    bufferedWriter.write(string);
+                }
             }
+
+            hashCache.put(path, string2);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save recipe " + path, iOException);
         }
     }
 
-    private void saveAdvancement(JsonObject jsonObject, Path path) {
+    private void saveAdvancement(HashCache hashCache, JsonObject jsonObject, Path path) {
         try {
-            Files.createDirectories(path.getParent());
+            String string = GSON.toJson(jsonObject);
+            String string2 = SHA1.hashUnencodedChars(string).toString();
+            if (!Objects.equals(hashCache.get(path), string2) || !Files.exists(path)) {
+                Files.createDirectories(path.getParent());
 
-            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                bufferedWriter.write(GSON.toJson(jsonObject));
+                try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
+                    bufferedWriter.write(string);
+                }
             }
+
+            hashCache.put(path, string2);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save recipe advancement " + path, iOException);
         }

@@ -11,6 +11,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.lang.reflect.Type;
+import javax.annotation.Nullable;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.lang3.StringUtils;
 
@@ -37,6 +38,15 @@ public class Identifier implements Comparable<Identifier> {
 
     public static Identifier split(String string, char c) {
         return new Identifier(splitIdentifier(string, c));
+    }
+
+    @Nullable
+    public static Identifier parse(String string) {
+        try {
+            return new Identifier(string);
+        } catch (IdentifierException identifierException) {
+            return null;
+        }
     }
 
     public Identifier(String string, String string2) {

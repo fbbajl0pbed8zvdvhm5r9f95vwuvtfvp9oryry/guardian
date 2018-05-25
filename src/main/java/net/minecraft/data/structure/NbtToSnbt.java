@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.HashCache;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.text.Text;
@@ -21,7 +22,7 @@ public class NbtToSnbt implements DataProvider {
     }
 
     @Override
-    public void run() throws IOException {
+    public void run(HashCache hashCache) throws IOException {
         Path path = this.generator.getOutput();
 
         for (Path path2 : this.generator.getInputs()) {

@@ -27,9 +27,5 @@ public class HorseWithChestRenderer extends HorseBaseRenderer<HorseEntity> {
     protected Identifier getTextureLocation(HorseBaseEntity horseBaseEntity) {
         return TEXTURE_LOCATIONS.get(horseBaseEntity.getClass());
     }
-
-    public void render(HorseBaseEntity horseBaseEntity, double d, double e, double f, float g, float h) {
-        super.render(horseBaseEntity, d, e, f, g, h);
-    }
 }
 

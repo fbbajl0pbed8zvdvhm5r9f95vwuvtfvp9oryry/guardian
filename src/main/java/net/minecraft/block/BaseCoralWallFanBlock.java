@@ -13,7 +13,6 @@ import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -107,7 +106,7 @@ public class BaseCoralWallFanBlock extends Block {
         WorldView worldView = blockPlaceContext.getWorld();
         BlockPos blockPos = blockPlaceContext.getPos();
         FluidState fluidState = worldView.getFluidState(blockPos);
-        if (!fluidState.is(FluidTags.WATER)) {
+        if (fluidState.getFluid() != Fluids.WATER) {
             return null;
         }
 

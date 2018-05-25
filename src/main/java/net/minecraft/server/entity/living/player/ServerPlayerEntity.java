@@ -188,7 +188,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 if (blockPos2 != null) {
                     this.refreshPositionAndAngles(blockPos2, 0.0F, 0.0F);
                     if (serverWorld.hasNoCollisions(this, this.getShape())) {
-                        System.out.println(blockPos2);
                         break;
                     }
                 }

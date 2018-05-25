@@ -57,8 +57,11 @@ public class Main {
 
     public static DataGenerator buildDataGenerator(Path path, Collection<Path> collection, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
         DataGenerator dataGenerator = new DataGenerator(path, collection);
-        if (bl2) {
+        if (bl || bl2) {
             dataGenerator.addProvider(new SnbtToNbt(dataGenerator));
+        }
+
+        if (bl2) {
             dataGenerator.addProvider(new FluidTagsProvider(dataGenerator));
             dataGenerator.addProvider(new BlockTagsProvider(dataGenerator));
             dataGenerator.addProvider(new ItemTagsProvider(dataGenerator));

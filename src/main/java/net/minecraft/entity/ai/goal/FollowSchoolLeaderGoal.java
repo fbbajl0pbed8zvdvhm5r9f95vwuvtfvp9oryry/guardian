@@ -49,7 +49,7 @@ public class FollowSchoolLeaderGoal extends Goal {
     public boolean shouldContinue() {
         if (this.nextStartTime.isAlive() && this.nextStartTime.m_5775401()) {
             double d = this.leader.squaredDistanceTo(this.nextStartTime);
-            return !(d > 121.0);
+            return d <= 121.0;
         } else {
             return false;
         }

@@ -480,13 +480,18 @@ public class WorldChunk implements ChunkAccess {
         int i = blockPos.getX() & 15;
         int j = blockPos.getY();
         int k = blockPos.getZ() & 15;
-        WorldChunkSection worldChunkSection = this.sections[j >> 4];
-        if (worldChunkSection == EMPTY) {
-            return this.hasSkyAccess(blockPos) ? lightType.defaultValue : 0;
-        } else if (lightType == LightType.SKY) {
-            return !bl ? 0 : worldChunkSection.getSkyLight(i, j & 15, k);
+        int l = j >> 4;
+        if (l >= 0 && l <= this.sections.length - 1) {
+            WorldChunkSection worldChunkSection = this.sections[l];
+            if (worldChunkSection == EMPTY) {
+                return this.hasSkyAccess(blockPos) ? lightType.defaultValue : 0;
+            } else if (lightType == LightType.SKY) {
+                return !bl ? 0 : worldChunkSection.getSkyLight(i, j & 15, k);
+            } else {
+                return lightType == LightType.BLOCK ? worldChunkSection.getBlockLight(i, j & 15, k) : lightType.defaultValue;
+            }
         } else {
-            return lightType == LightType.BLOCK ? worldChunkSection.getBlockLight(i, j & 15, k) : lightType.defaultValue;
+            return 0;
         }
     }
 
@@ -499,20 +504,28 @@ public class WorldChunk implements ChunkAccess {
         int j = blockPos.getX() & 15;
         int k = blockPos.getY();
         int l = blockPos.getZ() & 15;
-        WorldChunkSection worldChunkSection = this.sections[k >> 4];
-        if (worldChunkSection == EMPTY) {
-            worldChunkSection = new WorldChunkSection(k >> 4 << 4, bl);
-            this.sections[k >> 4] = worldChunkSection;
-            this.populateHeightMap();
-        }
+        int m = k >> 4;
+        if (m < 16 && m >= 0) {
+            WorldChunkSection worldChunkSection = this.sections[m];
+            if (worldChunkSection == EMPTY) {
+                if (i == lightType.defaultValue) {
+                    return;
+                }
 
-        this.dirty = true;
-        if (lightType == LightType.SKY) {
-            if (this.world.dimension.hasSkyLight()) {
-                worldChunkSection.setSkyLight(j, k & 15, l, i);
+                worldChunkSection = new WorldChunkSection(m << 4, bl);
+                this.sections[m] = worldChunkSection;
+                this.populateHeightMap();
             }
-        } else if (lightType == LightType.BLOCK) {
-            worldChunkSection.setBlockLight(j, k & 15, l, i);
+
+            if (lightType == LightType.SKY) {
+                if (this.world.dimension.hasSkyLight()) {
+                    worldChunkSection.setSkyLight(j, k & 15, l, i);
+                }
+            } else if (lightType == LightType.BLOCK) {
+                worldChunkSection.setBlockLight(j, k & 15, l, i);
+            }
+
+            this.dirty = true;
         }
     }
 
@@ -525,19 +538,24 @@ public class WorldChunk implements ChunkAccess {
         int j = blockPos.getX() & 15;
         int k = blockPos.getY();
         int l = blockPos.getZ() & 15;
-        WorldChunkSection worldChunkSection = this.sections[k >> 4];
-        if (worldChunkSection == EMPTY) {
-            return bl && i < LightType.SKY.defaultValue ? LightType.SKY.defaultValue - i : 0;
-        }
+        int m = k >> 4;
+        if (m >= 0 && m <= this.sections.length - 1) {
+            WorldChunkSection worldChunkSection = this.sections[m];
+            if (worldChunkSection != EMPTY) {
+                int n = bl ? worldChunkSection.getSkyLight(j, k & 15, l) : 0;
+                n -= i;
+                int o = worldChunkSection.getBlockLight(j, k & 15, l);
+                if (o > n) {
+                    n = o;
+                }
 
-        int m = !bl ? 0 : worldChunkSection.getSkyLight(j, k & 15, l);
-        m -= i;
-        int n = worldChunkSection.getBlockLight(j, k & 15, l);
-        if (n > m) {
-            m = n;
+                return n;
+            } else {
+                return bl && i < LightType.SKY.defaultValue ? LightType.SKY.defaultValue - i : 0;
+            }
+        } else {
+            return 0;
         }
-
-        return m;
     }
 
     @Override

@@ -240,7 +240,7 @@ public class ProtoChunk implements ChunkAccess {
             if (worldChunkSection == WorldChunk.EMPTY) {
                 return this.hasSkyAccess(blockPos) ? lightType.defaultValue : 0;
             } else if (lightType == LightType.SKY) {
-                return bl ? 0 : worldChunkSection.getSkyLight(i, j & 15, k);
+                return !bl ? 0 : worldChunkSection.getSkyLight(i, j & 15, k);
             } else {
                 return lightType == LightType.BLOCK ? worldChunkSection.getBlockLight(i, j & 15, k) : lightType.defaultValue;
             }
@@ -258,7 +258,7 @@ public class ProtoChunk implements ChunkAccess {
         if (m >= 0 && m <= this.sections.length - 1) {
             WorldChunkSection worldChunkSection = this.sections[m];
             if (worldChunkSection != WorldChunk.EMPTY) {
-                int n = bl ? 0 : worldChunkSection.getSkyLight(j, k & 15, l);
+                int n = bl ? worldChunkSection.getSkyLight(j, k & 15, l) : 0;
                 n -= i;
                 int o = worldChunkSection.getBlockLight(j, k & 15, l);
                 if (o > n) {
@@ -363,7 +363,7 @@ public class ProtoChunk implements ChunkAccess {
     @Nullable
     @Override
     public LongSet getStructureReferences(String string) {
-        return this.structureReferences.get(string);
+        return this.structureReferences.computeIfAbsent(string, stringx -> new LongOpenHashSet());
     }
 
     @Override
