@@ -31,16 +31,19 @@ public class DataGenerator {
     }
 
     public void run() throws IOException {
+        HashCache hashCache = new HashCache(this.output, "cache");
         Stopwatch stopwatch = Stopwatch.createUnstarted();
 
         for (DataProvider dataProvider : this.providers) {
             LOGGER.info("Starting provider: " + dataProvider.getName());
             stopwatch.start();
-            dataProvider.run();
+            dataProvider.run(hashCache);
             stopwatch.stop();
             LOGGER.info(dataProvider.getName() + " finished after " + stopwatch.elapsed(TimeUnit.MILLISECONDS) + " ms");
             stopwatch.reset();
         }
+
+        hashCache.write();
     }
 
     public void addProvider(DataProvider dataProvider) {

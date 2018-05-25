@@ -6,9 +6,10 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.data.HashCache;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.SnbtParser;
 import org.apache.commons.io.IOUtils;
@@ -24,11 +25,13 @@ public class SnbtToNbt implements DataProvider {
     }
 
     @Override
-    public void run() throws IOException {
+    public void run(HashCache hashCache) throws IOException {
         Path path = this.generator.getOutput();
 
         for (Path path2 : this.generator.getInputs()) {
-            Files.walk(path2).filter(pathx -> pathx.toString().endsWith(".snbt")).forEach(path3 -> this.convert(path3, this.getName(path2, path3), path));
+            Files.walk(path2)
+                .filter(pathx -> pathx.toString().endsWith(".snbt"))
+                .forEach(path3 -> this.convert(hashCache, path3, this.getName(path2, path3), path));
         }
     }
 
@@ -42,21 +45,23 @@ public class SnbtToNbt implements DataProvider {
         return string.substring(0, string.length() - ".snbt".length());
     }
 
-    private void convert(Path path, String string, Path path2) {
+    private void convert(HashCache hashCache, Path path, String string, Path path2) {
         try {
-            NbtCompound nbtCompound;
-            try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
-                nbtCompound = SnbtParser.parse(IOUtils.toString(bufferedReader));
-            }
-
             Path path3 = path2.resolve(string + ".nbt");
-            Files.createDirectories(path3.getParent());
 
-            try (OutputStream outputStream = Files.newOutputStream(path3)) {
-                NbtIo.writeCompressed(nbtCompound, outputStream);
+            try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
+                String string2 = IOUtils.toString(bufferedReader);
+                String string3 = SHA1.hashUnencodedChars(string2).toString();
+                if (!Objects.equals(hashCache.get(path3), string3) || !Files.exists(path3)) {
+                    Files.createDirectories(path3.getParent());
+
+                    try (OutputStream outputStream = Files.newOutputStream(path3)) {
+                        NbtIo.writeCompressed(SnbtParser.parse(string2), outputStream);
+                    }
+                }
+
+                hashCache.put(path3, string3);
             }
-
-            LOGGER.info("Converted " + string + " from SNBT to NBT");
         } catch (CommandSyntaxException commandSyntaxException) {
             LOGGER.error("Couldn't convert " + string + " from SNBT to NBT at " + path + " as it's invalid SNBT", commandSyntaxException);
         } catch (IOException iOException) {

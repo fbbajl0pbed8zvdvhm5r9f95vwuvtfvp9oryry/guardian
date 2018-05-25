@@ -40,8 +40,11 @@ import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.tick.DelegatedTickList;
 import net.minecraft.world.tick.TickList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class WorldGenRegion implements WorldAccess {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final ChunkAccess[] cache;
     private final int chunkX;
     private final int chunkZ;
@@ -95,9 +98,8 @@ public class WorldGenRegion implements WorldAccess {
         } else {
             ChunkAccess chunkAccess = this.cache[0];
             ChunkAccess chunkAccess2 = this.cache[this.cache.length - 1];
-            System.out.printf("Requested chunk : %s %s\n", i, j);
-            System.out
-                .printf("Region bounds : %s %s | %s %s\n", chunkAccess.getPos().x, chunkAccess.getPos().z, chunkAccess2.getPos().x, chunkAccess2.getPos().z);
+            LOGGER.error("Requested chunk : {} {}", i, j);
+            LOGGER.error("Region bounds : {} {} | {} {}", chunkAccess.getPos().x, chunkAccess.getPos().z, chunkAccess2.getPos().x, chunkAccess2.getPos().z);
             throw new RuntimeException(String.format("We are asking a region for a chunk out of bound | %s %s", i, j));
         }
     }
@@ -141,12 +143,12 @@ public class WorldGenRegion implements WorldAccess {
     @Override
     public int getLight(LightType lightType, BlockPos blockPos) {
         ChunkAccess chunkAccess = this.getChunk(blockPos);
-        return chunkAccess.getLight(lightType, blockPos, this.getDimension().hasCeiling());
+        return chunkAccess.getLight(lightType, blockPos, this.getDimension().hasSkyLight());
     }
 
     @Override
     public int getLight(BlockPos blockPos, int i) {
-        return this.getChunk(blockPos).getLight(blockPos, i, this.getDimension().hasCeiling());
+        return this.getChunk(blockPos).getLight(blockPos, i, this.getDimension().hasSkyLight());
     }
 
     @Override

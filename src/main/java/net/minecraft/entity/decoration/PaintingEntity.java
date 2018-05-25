@@ -72,7 +72,7 @@ public class PaintingEntity extends DecorationEntity {
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
-        this.motive = Motive.f_15704435.get(new Identifier(nbtCompound.getString("Motive")));
+        this.motive = Motive.f_15704435.get(Identifier.parse(nbtCompound.getString("Motive")));
         super.readCustomNbt(nbtCompound);
     }
 

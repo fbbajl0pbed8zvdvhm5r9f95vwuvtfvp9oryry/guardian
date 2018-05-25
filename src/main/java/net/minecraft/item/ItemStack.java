@@ -7,8 +7,10 @@ import com.google.gson.JsonParseException;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Random;
 import java.util.Map.Entry;
@@ -61,7 +63,7 @@ import org.apache.logging.log4j.Logger;
 public final class ItemStack {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final ItemStack EMPTY = new ItemStack((Item)null);
-    public static final DecimalFormat MODIFIER_FORMAT = new DecimalFormat("#.##");
+    public static final DecimalFormat MODIFIER_FORMAT = getAttributeDecimalFormat();
     private int size;
     private int popAnimationTime;
     private final Item item;
@@ -72,6 +74,12 @@ public final class ItemStack {
     private boolean cachedMineBlockOverrideResult;
     private BlockPointer cachedPlaceOnBlockOverride;
     private boolean cachedPlaceOnBlockOverrideResult;
+
+    private static DecimalFormat getAttributeDecimalFormat() {
+        DecimalFormat decimalFormat = new DecimalFormat("#.##");
+        decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
+        return decimalFormat;
+    }
 
     public ItemStack(ItemLike itemLike) {
         this(itemLike, 1);
@@ -491,7 +499,7 @@ public final class ItemStack {
 
                 for (int j = 0; j < nbtList.size(); j++) {
                     NbtCompound nbtCompound = nbtList.getCompound(j);
-                    Enchantment enchantment = Enchantment.REGISTRY.get(new Identifier(nbtCompound.getString("id")));
+                    Enchantment enchantment = Enchantment.REGISTRY.get(Identifier.parse(nbtCompound.getString("id")));
                     if (enchantment != null) {
                         list.add(enchantment.getName(nbtCompound.getInt("lvl")));
                     }

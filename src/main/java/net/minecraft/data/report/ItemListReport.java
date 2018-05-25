@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.HashCache;
 import net.minecraft.item.Item;
 import net.minecraft.resource.Identifier;
 
@@ -20,7 +21,7 @@ public class ItemListReport implements DataProvider {
     }
 
     @Override
-    public void run() throws IOException {
+    public void run(HashCache hashCache) throws IOException {
         JsonObject jsonObject = new JsonObject();
 
         for (Item item : Item.REGISTRY) {

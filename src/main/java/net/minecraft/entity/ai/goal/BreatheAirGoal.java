@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
@@ -12,11 +13,12 @@ public class BreatheAirGoal extends Goal {
 
     public BreatheAirGoal(PathFinderMobEntity pathFinderMobEntity) {
         this.mob = pathFinderMobEntity;
+        this.setControls(3);
     }
 
     @Override
     public boolean canStart() {
-        return this.mob.getBreath() < 100;
+        return this.mob.getBreath() < 140;
     }
 
     @Override
@@ -36,12 +38,12 @@ public class BreatheAirGoal extends Goal {
 
     private void findAir() {
         Iterable<BlockPos.Mutable> iterable = BlockPos.Mutable.iterateRegionMutable(
-            MathHelper.floor(this.mob.x - 2.0),
+            MathHelper.floor(this.mob.x - 1.0),
             MathHelper.floor(this.mob.y),
-            MathHelper.floor(this.mob.z - 2.0),
-            MathHelper.floor(this.mob.x + 2.0),
-            MathHelper.floor(this.mob.y + 16.0),
-            MathHelper.floor(this.mob.z + 2.0)
+            MathHelper.floor(this.mob.z - 1.0),
+            MathHelper.floor(this.mob.x + 1.0),
+            MathHelper.floor(this.mob.y + 8.0),
+            MathHelper.floor(this.mob.z + 1.0)
         );
         BlockPos blockPos = null;
 
@@ -53,7 +55,7 @@ public class BreatheAirGoal extends Goal {
         }
 
         if (blockPos == null) {
-            blockPos = new BlockPos(this.mob.x, this.mob.y + 16.0, this.mob.z);
+            blockPos = new BlockPos(this.mob.x, this.mob.y + 8.0, this.mob.z);
         }
 
         this.mob.getNavigation().moveTo(blockPos.getX(), blockPos.getY() + 1, blockPos.getZ(), 1.0);
@@ -61,16 +63,14 @@ public class BreatheAirGoal extends Goal {
 
     @Override
     public void tick() {
-        if (this.mob.getNavigation().isDone() && !this.givesAir(this.mob.world, new BlockPos(this.mob))) {
-            this.findAir();
-        }
-
+        this.findAir();
         this.mob.updateVelocity(this.mob.sidewaysSpeed, this.mob.verticalSpeed, this.mob.forwardSpeed, 0.02F);
         this.mob.move(MoverType.SELF, this.mob.velocityX, this.mob.velocityY, this.mob.velocityZ);
     }
 
     private boolean givesAir(WorldView worldView, BlockPos blockPos) {
-        return worldView.getFluidState(blockPos).isEmpty() || worldView.getBlockState(blockPos).getBlock() == Blocks.BUBBLE_COLUMN;
+        BlockState blockState = worldView.getBlockState(blockPos);
+        return (worldView.getFluidState(blockPos).isEmpty() || blockState.getBlock() == Blocks.BUBBLE_COLUMN) && blockState.canWalkThrough(worldView, blockPos);
     }
 }
 

@@ -15,7 +15,7 @@ public class Potion {
     private final ImmutableList<StatusEffectInstance> effects;
 
     public static Potion get(String string) {
-        return REGISTRY.get(new Identifier(string));
+        return REGISTRY.get(Identifier.parse(string));
     }
 
     public Potion(StatusEffectInstance... statusEffectInstances) {

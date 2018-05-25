@@ -43,7 +43,7 @@ public class Locale {
                     this.load(resourceManager.getResources(identifier));
                 } catch (FileNotFoundException var9) {
                 } catch (Exception exception) {
-                    LOGGER.warn("Skipped language file: " + string3 + ":" + string2, exception);
+                    LOGGER.warn("Skipped language file: {}:{} ({})", string3, string2, exception.toString());
                 }
             }
         }

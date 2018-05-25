@@ -10,11 +10,13 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.HashCache;
 import net.minecraft.resource.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -32,7 +34,7 @@ public class AdvancementsProvider implements DataProvider {
     }
 
     @Override
-    public void run() throws IOException {
+    public void run(HashCache hashCache) throws IOException {
         Path path = this.generator.getOutput();
         Set<Identifier> set = Sets.newHashSet();
         Consumer<Advancement> consumer = advancement -> {
@@ -41,6 +43,7 @@ public class AdvancementsProvider implements DataProvider {
             }
 
             this.save(
+                hashCache,
                 advancement.builder().toJson(),
                 path.resolve("data/" + advancement.getId().getNamespace() + "/advancements/" + advancement.getId().getPath() + ".json")
             );
@@ -51,13 +54,19 @@ public class AdvancementsProvider implements DataProvider {
         }
     }
 
-    private void save(JsonObject jsonObject, Path path) {
+    private void save(HashCache hashCache, JsonObject jsonObject, Path path) {
         try {
-            Files.createDirectories(path.getParent());
+            String string = GSON.toJson(jsonObject);
+            String string2 = SHA1.hashUnencodedChars(string).toString();
+            if (!Objects.equals(hashCache.get(path), string2) || !Files.exists(path)) {
+                Files.createDirectories(path.getParent());
 
-            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                bufferedWriter.write(GSON.toJson(jsonObject));
+                try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
+                    bufferedWriter.write(string);
+                }
             }
+
+            hashCache.put(path, string2);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save advancement " + path, iOException);
         }

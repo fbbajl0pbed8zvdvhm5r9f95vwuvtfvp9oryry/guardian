@@ -9,9 +9,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.HashCache;
 import net.minecraft.resource.Identifier;
 import net.minecraft.tag.Tag;
 import net.minecraft.tag.TagCollection;
@@ -23,8 +25,8 @@ public abstract class TagsProvider<T> implements DataProvider {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     protected final DataGenerator generator;
-    protected final Map<Tag<T>, Tag.Builder<T>> builders = Maps.newLinkedHashMap();
     protected final IdRegistry<Identifier, T> registry;
+    protected final Map<Tag<T>, Tag.Builder<T>> builders = Maps.newLinkedHashMap();
 
     protected TagsProvider(DataGenerator dataGenerator, IdRegistry<Identifier, T> idRegistry) {
         this.generator = dataGenerator;
@@ -34,7 +36,7 @@ public abstract class TagsProvider<T> implements DataProvider {
     protected abstract void addTags();
 
     @Override
-    public void run() throws IOException {
+    public void run(HashCache hashCache) throws IOException {
         this.builders.clear();
         this.addTags();
         TagCollection<T> tagCollection = new TagCollection<>(identifierx -> false, identifierx -> null, "", false, "generated");
@@ -52,11 +54,17 @@ public abstract class TagsProvider<T> implements DataProvider {
             this.useTags(tagCollection);
 
             try {
-                Files.createDirectories(path.getParent());
+                String string = GSON.toJson(jsonObject);
+                String string2 = SHA1.hashUnencodedChars(string).toString();
+                if (!Objects.equals(hashCache.get(path), string2) || !Files.exists(path)) {
+                    Files.createDirectories(path.getParent());
 
-                try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                    bufferedWriter.write(GSON.toJson(jsonObject));
+                    try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
+                        bufferedWriter.write(string);
+                    }
                 }
+
+                hashCache.put(path, string2);
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't save tags to " + path, iOException);
             }

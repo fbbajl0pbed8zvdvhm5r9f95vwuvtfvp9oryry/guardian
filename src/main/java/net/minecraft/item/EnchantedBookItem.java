@@ -43,7 +43,7 @@ public class EnchantedBookItem extends Item {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            Enchantment enchantment = Enchantment.REGISTRY.get(new Identifier(nbtCompound.getString("id")));
+            Enchantment enchantment = Enchantment.REGISTRY.get(Identifier.parse(nbtCompound.getString("id")));
             if (enchantment != null) {
                 list.add(enchantment.getName(nbtCompound.getInt("lvl")));
             }

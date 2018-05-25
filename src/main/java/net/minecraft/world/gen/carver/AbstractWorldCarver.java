@@ -106,7 +106,7 @@ public abstract class AbstractWorldCarver<C extends Configuration> implements Wo
         double n = e - h;
         double o = l - k;
         double p = f + 2.0F + 16.0F;
-        return !(m * m + n * n - o * o > p * p);
+        return m * m + n * n - o * o <= p * p;
     }
 }
 

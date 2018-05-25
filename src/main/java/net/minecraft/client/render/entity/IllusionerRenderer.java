@@ -64,10 +64,6 @@ public class IllusionerRenderer extends MobRenderer<MonsterEntity> {
         }
     }
 
-    public void renderNameTag(MonsterEntity monsterEntity, double d, double e, double f) {
-        super.renderNameTag(monsterEntity, d, e, f);
-    }
-
     protected boolean shouldRender(MonsterEntity monsterEntity) {
         return true;
     }
