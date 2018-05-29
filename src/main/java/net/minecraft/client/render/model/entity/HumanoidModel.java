@@ -293,7 +293,7 @@ public class HumanoidModel extends Model {
         copyRotation(this.head, this.hat);
     }
 
-    private float lerpAngle(float f, float g, float h) {
+    protected float lerpAngle(float f, float g, float h) {
         float i = g - f;
 
         while (i < (float) -Math.PI) {

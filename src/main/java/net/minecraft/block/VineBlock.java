@@ -83,13 +83,19 @@ public class VineBlock extends Block {
     }
 
     private boolean isConnected(BlockState blockState) {
+        return this.getConnections(blockState) > 0;
+    }
+
+    private int getConnections(BlockState blockState) {
+        int i = 0;
+
         for (BooleanProperty booleanProperty : PROPERTIES.values()) {
             if (blockState.get(booleanProperty)) {
-                return true;
+                i++;
             }
         }
 
-        return false;
+        return i;
     }
 
     private boolean canSurvive(BlockView blockView, BlockPos blockPos, Direction direction) {
@@ -160,7 +166,7 @@ public class VineBlock extends Block {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (direction == Direction.DOWN) {
-            return blockState;
+            return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         }
 
         BlockState blockState3 = this.updateConnections(blockState, worldAccess, blockPos);
@@ -285,6 +291,12 @@ public class VineBlock extends Block {
         }
 
         return true;
+    }
+
+    @Override
+    public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
+        BlockState blockState2 = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos());
+        return blockState2.getBlock() == this ? this.getConnections(blockState2) < PROPERTIES.size() : super.canBeReplaced(blockState, blockPlaceContext);
     }
 
     @Nullable

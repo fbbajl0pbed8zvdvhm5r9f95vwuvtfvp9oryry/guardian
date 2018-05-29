@@ -56,12 +56,8 @@ public class ConduitBlock extends BlockWithBlockEntity {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        BlockState blockState3 = super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
-        if (!blockState3.isAir()) {
-            worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
-        }
-
-        return blockState3;
+        worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
@@ -82,6 +78,11 @@ public class ConduitBlock extends BlockWithBlockEntity {
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
+        return FaceShape.UNDEFINED;
     }
 }
 

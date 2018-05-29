@@ -3,12 +3,12 @@ package net.minecraft.block.entity;
 import com.google.common.collect.Lists;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
@@ -30,7 +30,7 @@ import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
 
 public class StructureBlockEntity extends BlockEntity {
-    private String structureName = "";
+    private Identifier structureName;
     private String author = "";
     private String structureMetadata = "";
     private BlockPos structurePos = new BlockPos(0, 1, 0);
@@ -52,7 +52,7 @@ public class StructureBlockEntity extends BlockEntity {
     @Override
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        nbtCompound.putString("name", this.structureName);
+        nbtCompound.putString("name", this.getName());
         nbtCompound.putString("author", this.author);
         nbtCompound.putString("metadata", this.structureMetadata);
         nbtCompound.putInt("posX", this.structurePos.getX());
@@ -154,17 +154,15 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public String getName() {
-        return this.structureName;
+        return this.structureName == null ? "" : this.structureName.toString();
+    }
+
+    public boolean hasStructureName() {
+        return this.structureName != null;
     }
 
     public void setStructureName(String string) {
-        String string2 = string;
-
-        for (char c : SharedConstants.INVALID_STRUCTURE_FILE_CHARS) {
-            string2 = string2.replace(c, '_');
-        }
-
-        this.structureName = string2;
+        this.structureName = StringUtils.isStringEmpty(string) ? null : Identifier.parse(string);
     }
 
     public void setAuthor(LivingEntity livingEntity) {
@@ -306,7 +304,7 @@ public class StructureBlockEntity extends BlockEntity {
 
     private List<StructureBlockEntity> filterCorners(List<StructureBlockEntity> list) {
         Predicate<StructureBlockEntity> predicate = structureBlockEntity -> structureBlockEntity.mode == StructureBlockMode.CORNER
-            && this.structureName.equals(structureBlockEntity.structureName);
+            && Objects.equals(this.structureName, structureBlockEntity.structureName);
         return list.stream().filter(predicate).collect(Collectors.toList());
     }
 
@@ -371,14 +369,14 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public boolean saveStructure(boolean bl) {
-        if (this.mode == StructureBlockMode.SAVE && !this.world.isClient && !StringUtils.isStringEmpty(this.structureName)) {
+        if (this.mode == StructureBlockMode.SAVE && !this.world.isClient && this.structureName != null) {
             BlockPos blockPos = this.getPos().add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;
             StructureManager structureManager = serverWorld.getStructureManager();
-            StructureTemplate structureTemplate = structureManager.getOrCreate(new Identifier(this.structureName));
+            StructureTemplate structureTemplate = structureManager.getOrCreate(this.structureName);
             structureTemplate.fill(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
             structureTemplate.setAuthor(this.author);
-            return !bl || structureManager.save(new Identifier(this.structureName));
+            return !bl || structureManager.save(this.structureName);
         } else {
             return false;
         }
@@ -389,12 +387,12 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public boolean loadStructure(boolean bl) {
-        if (this.mode == StructureBlockMode.LOAD && !this.world.isClient && !StringUtils.isStringEmpty(this.structureName)) {
+        if (this.mode == StructureBlockMode.LOAD && !this.world.isClient && this.structureName != null) {
             BlockPos blockPos = this.getPos();
             BlockPos blockPos2 = blockPos.add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;
             StructureManager structureManager = serverWorld.getStructureManager();
-            StructureTemplate structureTemplate = structureManager.getStructure(new Identifier(this.structureName));
+            StructureTemplate structureTemplate = structureManager.getStructure(this.structureName);
             if (structureTemplate == null) {
                 return false;
             }
@@ -435,16 +433,18 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public void unloadStructure() {
-        ServerWorld serverWorld = (ServerWorld)this.world;
-        StructureManager structureManager = serverWorld.getStructureManager();
-        structureManager.remove(new Identifier(this.structureName));
+        if (this.structureName != null) {
+            ServerWorld serverWorld = (ServerWorld)this.world;
+            StructureManager structureManager = serverWorld.getStructureManager();
+            structureManager.remove(this.structureName);
+        }
     }
 
     public boolean isStructureAvailable() {
-        if (this.mode == StructureBlockMode.LOAD && !this.world.isClient) {
+        if (this.mode == StructureBlockMode.LOAD && !this.world.isClient && this.structureName != null) {
             ServerWorld serverWorld = (ServerWorld)this.world;
             StructureManager structureManager = serverWorld.getStructureManager();
-            return structureManager.getStructure(new Identifier(this.structureName)) != null;
+            return structureManager.getStructure(this.structureName) != null;
         } else {
             return false;
         }

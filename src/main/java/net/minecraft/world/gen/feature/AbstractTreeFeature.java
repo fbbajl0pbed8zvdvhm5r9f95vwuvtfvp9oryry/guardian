@@ -1,12 +1,22 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.Configuration;
+import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public abstract class AbstractTreeFeature<T extends Configuration> extends Feature<T> {
     public AbstractTreeFeature(boolean bl) {
@@ -29,5 +39,81 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
             this.setBlockState(worldAccess, blockPos, Blocks.DIRT.defaultState());
         }
     }
+
+    @Override
+    protected void setBlockState(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+        this.doSetBlockState(worldAccess, blockPos, blockState);
+    }
+
+    protected final void setBlockState(Set<BlockPos> set, WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+        this.doSetBlockState(worldAccess, blockPos, blockState);
+        if (BlockTags.LOGS.contains(blockState.getBlock())) {
+            set.add(blockPos.immutable());
+        }
+    }
+
+    private void doSetBlockState(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+        if (this.notifyNeighbors) {
+            worldAccess.setBlockState(blockPos, blockState, 19);
+        } else {
+            worldAccess.setBlockState(blockPos, blockState, 18);
+        }
+    }
+
+    @Override
+    public final boolean place(
+        WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, T configuration
+    ) {
+        Set<BlockPos> set = new HashSet<>();
+        boolean bl = this.doPlace(set, worldAccess, random, blockPos);
+        List<Set<BlockPos>> list = Lists.newArrayList();
+
+        for (int i = 0; i < 6; i++) {
+            list.add(new HashSet<>());
+        }
+
+        try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
+            if (bl && !set.isEmpty()) {
+                for (BlockPos blockPos2 : new ArrayList<>(set)) {
+                    for (Direction direction : Direction.values()) {
+                        pooledMutable.set(blockPos2).move(direction);
+                        if (!set.contains(pooledMutable)) {
+                            BlockState blockState = worldAccess.getBlockState(pooledMutable);
+                            if (blockState.getBlock() instanceof LeavesBlock) {
+                                list.get(0).add(pooledMutable.immutable());
+                                this.doSetBlockState(worldAccess, pooledMutable, blockState.set(LeavesBlock.DISTANCE, 1));
+                            }
+                        }
+                    }
+                }
+            }
+
+            for (int j = 1; j < 6; j++) {
+                Set<BlockPos> set2 = list.get(j - 1);
+                Set<BlockPos> set3 = list.get(j);
+
+                for (BlockPos blockPos3 : set2) {
+                    for (Direction direction2 : Direction.values()) {
+                        pooledMutable.set(blockPos3).move(direction2);
+                        if (!set2.contains(pooledMutable) && !set3.contains(pooledMutable)) {
+                            BlockState blockState2 = worldAccess.getBlockState(pooledMutable);
+                            if (blockState2.getBlock() instanceof LeavesBlock) {
+                                int k = blockState2.get(LeavesBlock.DISTANCE);
+                                if (k > j + 1) {
+                                    BlockState blockState3 = blockState2.set(LeavesBlock.DISTANCE, j + 1);
+                                    this.doSetBlockState(worldAccess, pooledMutable, blockState3);
+                                    set3.add(pooledMutable.immutable());
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return bl;
+    }
+
+    protected abstract boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos);
 }
 

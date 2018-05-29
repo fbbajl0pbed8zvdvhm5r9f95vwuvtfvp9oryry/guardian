@@ -1,31 +1,24 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class PineTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
     private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultState();
-    private static final BlockState LEAVES = Blocks.SPRUCE_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LEAVES = Blocks.SPRUCE_LEAVES.defaultState();
 
     public PineTreeFeature() {
         super(false);
     }
 
-    public boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
-    ) {
+    @Override
+    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
         int i = random.nextInt(5) + 7;
         int j = i - random.nextInt(2) - 3;
         int k = i - j;
@@ -88,7 +81,7 @@ public class PineTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
                 for (int w = 0; w < i - 1; w++) {
                     BlockState blockState = worldAccess.getBlockState(blockPos.up(w));
                     if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                        this.setBlockState(worldAccess, blockPos.up(w), LOG);
+                        this.setBlockState(set, worldAccess, blockPos.up(w), LOG);
                     }
                 }
 

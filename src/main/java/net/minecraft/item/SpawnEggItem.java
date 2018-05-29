@@ -141,7 +141,14 @@ public class SpawnEggItem extends Item {
 
     @Nullable
     public EntityType<?> getType(@Nullable NbtCompound nbtCompound) {
-        return nbtCompound != null && nbtCompound.contains("id", 8) ? EntityType.getType(nbtCompound.getString("id")) : this.type;
+        if (nbtCompound != null && nbtCompound.contains("EntityTag", 10)) {
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("EntityTag");
+            if (nbtCompound2.contains("id", 8)) {
+                return EntityType.getType(nbtCompound.getString("id"));
+            }
+        }
+
+        return this.type;
     }
 }
 

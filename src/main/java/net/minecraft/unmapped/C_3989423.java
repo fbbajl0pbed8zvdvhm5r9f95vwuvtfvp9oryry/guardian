@@ -47,14 +47,6 @@ public class C_3989423 extends C_2182729 {
     private static final Map<String, NbtCompound> f_4503343;
     private static final Map<String, NbtCompound> f_6613650;
     private static final NbtCompound f_0802177;
-    private static final int f_2620863;
-    private static final int f_7477360;
-    private static final int f_4523460;
-    private static final int f_3437083;
-    private static final int f_9685716;
-    private static final int f_0849583;
-    private static final int f_0200994;
-    private static final int f_1100526;
 
     public C_3989423(C_2367458 c_2367458, boolean bl) {
         super(c_2367458, bl);
@@ -506,14 +498,6 @@ public class C_3989423 extends C_2182729 {
         f_0125876.set(139);
         f_0125876.set(199);
         f_0802177 = C_2770879.m_4384087(0);
-        f_2620863 = 1 << Direction8.NORTH.ordinal();
-        f_7477360 = 1 << Direction8.NORTH_EAST.ordinal();
-        f_4523460 = 1 << Direction8.EAST.ordinal();
-        f_3437083 = 1 << Direction8.SOUTH_EAST.ordinal();
-        f_9685716 = 1 << Direction8.SOUTH.ordinal();
-        f_0849583 = 1 << Direction8.SOUTH_WEST.ordinal();
-        f_0200994 = 1 << Direction8.WEST.ordinal();
-        f_1100526 = 1 << Direction8.NORTH_WEST.ordinal();
     }
 
     static class C_0726147 {
@@ -576,32 +560,11 @@ public class C_3989423 extends C_2182729 {
                 }
 
                 if (C_3989423.f_0125876.get(n >> 4)) {
-                    boolean bl = k == 0;
-                    boolean bl2 = k == 15;
-                    boolean bl3 = m == 0;
-                    boolean bl4 = m == 15;
-                    if (bl3) {
-                        if (bl2) {
-                            i |= C_3989423.f_7477360;
-                        } else if (bl) {
-                            i |= C_3989423.f_1100526;
-                        } else {
-                            i |= C_3989423.f_2620863;
-                        }
-                    } else if (bl4) {
-                        if (bl) {
-                            i |= C_3989423.f_0849583;
-                        } else if (bl2) {
-                            i |= C_3989423.f_3437083;
-                        } else {
-                            i |= C_3989423.f_9685716;
-                        }
-                    } else if (bl2) {
-                        i |= C_3989423.f_4523460;
-                    } else if (bl) {
-                        i |= C_3989423.f_0200994;
-                    } else {
+                    int o = Direction8.m_3319722(k == 0, k == 15, m == 0, m == 15);
+                    if (o == 0) {
                         this.f_4370477.add(j);
+                    } else {
+                        i |= o;
                     }
                 }
 

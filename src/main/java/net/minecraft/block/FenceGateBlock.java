@@ -57,7 +57,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     ) {
         Direction.Axis axis = direction.getAxis();
         if (blockState.get(FACING).clockwiseY().getAxis() != axis) {
-            return blockState;
+            return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         }
 
         boolean bl = this.isWall(blockState2) || this.isWall(worldAccess.getBlockState(blockPos.offset(direction.getOpposite())));

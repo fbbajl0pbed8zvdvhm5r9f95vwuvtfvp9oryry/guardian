@@ -100,7 +100,7 @@ public class BubbleColumnBlock extends Block {
     }
 
     public static boolean canExistIn(WorldAccess worldAccess, BlockPos blockPos) {
-        return worldAccess.getBlockState(blockPos).getBlock() == Blocks.WATER && worldAccess.getFluidState(blockPos).getLevel() > 7;
+        return worldAccess.getBlockState(blockPos).getBlock() == Blocks.WATER && worldAccess.getFluidState(blockPos).getLevel() >= 8;
     }
 
     private static boolean getDrag(BlockView blockView, BlockPos blockPos) {
@@ -124,7 +124,7 @@ public class BubbleColumnBlock extends Block {
         double e = blockPos.getY();
         double f = blockPos.getZ();
         if (blockState.get(DRAG)) {
-            world.addGlobalParticle(ParticleTypes.CURRENT_DOWN, d + 0.3, e + 0.8, f + 0.3, 0.0, 0.0, 0.0);
+            world.addGlobalParticle(ParticleTypes.CURRENT_DOWN, d + 0.5, e + 0.8, f, 0.0, 0.0, 0.0);
             if (random.nextInt(200) == 0) {
                 world.playSound(
                     d,

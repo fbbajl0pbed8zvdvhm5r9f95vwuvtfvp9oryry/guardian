@@ -1,9 +1,9 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.state.property.BooleanProperty;
@@ -11,24 +11,17 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class SwampTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
     private static final BlockState LOG = Blocks.OAK_LOG.defaultState();
-    private static final BlockState LEAVES = Blocks.OAK_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LEAVES = Blocks.OAK_LEAVES.defaultState();
 
     public SwampTreeFeature() {
         super(false);
     }
 
-    public boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
-    ) {
+    @Override
+    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
         int i = random.nextInt(4) + 5;
 
         while (worldAccess.getFluidState(blockPos.down()).is(FluidTags.WATER)) {
@@ -101,7 +94,7 @@ public class SwampTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
                     BlockState blockState2 = worldAccess.getBlockState(blockPos.up(u));
                     Block block3 = blockState2.getBlock();
                     if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES) || block3 == Blocks.WATER) {
-                        this.setBlockState(worldAccess, blockPos.up(u), LOG);
+                        this.setBlockState(set, worldAccess, blockPos.up(u), LOG);
                     }
                 }
 

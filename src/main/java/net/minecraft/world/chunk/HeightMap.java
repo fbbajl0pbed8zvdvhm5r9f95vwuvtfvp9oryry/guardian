@@ -29,11 +29,16 @@ public class HeightMap {
 
     public void populate() {
         int i = this.chunk.getHighestSectionOffset() + 16;
+        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        for (int j = 0; j < 16; j++) {
-            for (int k = 0; k < 16; k++) {
-                this.set(j, k, this.update(j, k, this.isOpaque, i));
+        try {
+            for (int j = 0; j < 16; j++) {
+                for (int k = 0; k < 16; k++) {
+                    this.set(j, k, this.update(pooledMutable, j, k, this.isOpaque, i));
+                }
             }
+        } finally {
+            pooledMutable.release();
         }
     }
 
@@ -49,18 +54,22 @@ public class HeightMap {
                 return true;
             }
         } else if (l - 1 == j) {
-            this.set(i, k, this.update(i, k, this.isOpaque, j));
+            this.set(i, k, this.update(null, i, k, this.isOpaque, j));
             return true;
         }
 
         return false;
     }
 
-    private int update(int i, int j, Predicate<BlockState> predicate, int k) {
+    private int update(@Nullable BlockPos.Mutable mutable, int i, int j, Predicate<BlockState> predicate, int k) {
+        if (mutable == null) {
+            mutable = new BlockPos.Mutable();
+        }
+
         for (int l = k - 1; l >= 0; l--) {
-            BlockPos blockPos = new BlockPos(i, l, j);
-            BlockState blockState = this.chunk.getBlockState(blockPos);
-            if (predicate.test(blockState, this.chunk, blockPos)) {
+            mutable.set(i, l, j);
+            BlockState blockState = this.chunk.getBlockState(mutable);
+            if (predicate.test(blockState, this.chunk, mutable)) {
                 return l + 1;
             }
         }

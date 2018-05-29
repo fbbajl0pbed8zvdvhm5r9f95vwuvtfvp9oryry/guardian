@@ -12,6 +12,7 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import net.minecraft.unmapped.C_0029341;
 import net.minecraft.unmapped.C_0555610;
+import net.minecraft.unmapped.C_0841880;
 import net.minecraft.unmapped.C_0949143;
 import net.minecraft.unmapped.C_1015599;
 import net.minecraft.unmapped.C_1026308;
@@ -184,6 +185,7 @@ public class DataFixes {
     private static final C_2367458 f_0650872 = m_9742801(1490, NAMESPACED_SCHEMA_FACTORY);
     private static final C_2367458 f_5067013 = m_9742801(1492, NAMESPACED_SCHEMA_FACTORY);
     private static final C_2367458 f_9303144 = m_9742801(1494, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_2367458 f_5050963 = m_9742801(1496, NAMESPACED_SCHEMA_FACTORY);
 
     private static C_2367458 m_9742801(int i, BiFunction<Integer, C_2367458, C_2367458> biFunction) {
         return m_8629638(i, 0, biFunction);
@@ -202,8 +204,8 @@ public class DataFixes {
             LOGGER.error("Unable to bootstrap datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setNameFormat("Bootstrap %d").build()).execute(() -> {
-            int i = 1496;
-            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1496);
+            int i = 1497;
+            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1497);
             IntBidirectionalIterator intBidirectionalIterator = dataFixerUpper.m_0841677().iterator();
 
             while (intBidirectionalIterator.hasNext()) {
@@ -212,7 +214,7 @@ public class DataFixes {
 
                 for (String string : c_2367458.m_0990183()) {
                     C_9475358<?> c_9475358 = c_2367458.m_2073957(() -> string);
-                    C_6383824 c_6383824 = dataFixerUpper.m_1797381(m_3614928(j), 1496);
+                    C_6383824 c_6383824 = dataFixerUpper.m_1797381(m_3614928(j), 1497);
                     c_9475358.m_9657302(c_6383824, f_3940588);
                 }
             }
@@ -413,10 +415,11 @@ public class DataFixes {
         );
         consumer.accept(new C_1026308(f_5067013, false));
         consumer.accept(new C_2492004(f_9303144, false));
+        consumer.accept(new C_0841880(f_5050963, false));
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        return new DataFixerUpper(DataFixes::addFixes, 1496);
+        return new DataFixerUpper(DataFixes::addFixes, 1497);
     }
 
     static {

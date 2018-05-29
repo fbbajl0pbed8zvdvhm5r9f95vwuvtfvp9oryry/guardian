@@ -7,7 +7,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
@@ -66,10 +65,10 @@ public abstract class Feature<C extends Configuration> {
     public static final AbstractTreeFeature<FeatureConfiguration> BIRCH_TREE = new BirchTreeFeature(false, false);
     public static final AbstractTreeFeature<FeatureConfiguration> SUPER_BIRCH_TREE = new BirchTreeFeature(false, true);
     public static final AbstractTreeFeature<FeatureConfiguration> JUNGLE_GROUND_BUSH = new GroundBushFeature(
-        Blocks.JUNGLE_LOG.defaultState(), Blocks.OAK_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false)
+        Blocks.JUNGLE_LOG.defaultState(), Blocks.OAK_LEAVES.defaultState()
     );
     public static final AbstractTreeFeature<FeatureConfiguration> JUNGLE_TREE = new JungleTreeFeature(
-        false, 4, Blocks.JUNGLE_LOG.defaultState(), Blocks.JUNGLE_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false), true
+        false, 4, Blocks.JUNGLE_LOG.defaultState(), Blocks.JUNGLE_LEAVES.defaultState(), true
     );
     public static final AbstractTreeFeature<FeatureConfiguration> PINE_TREE = new PineTreeFeature();
     public static final AbstractTreeFeature<FeatureConfiguration> DARK_OAK_TREE = new DarkOakTreeFeature(false);
@@ -78,7 +77,7 @@ public abstract class Feature<C extends Configuration> {
     public static final AbstractTreeFeature<FeatureConfiguration> SWAMP_TREE = new SwampTreeFeature();
     public static final AbstractTreeFeature<FeatureConfiguration> OAK_TREE = new TreeFeature(false);
     public static final GiantTreeFeature<FeatureConfiguration> GIANT_JUNGLE_TREE = new GiantJungleTreeFeature(
-        false, 10, 20, Blocks.JUNGLE_LOG.defaultState(), Blocks.JUNGLE_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false)
+        false, 10, 20, Blocks.JUNGLE_LOG.defaultState(), Blocks.JUNGLE_LEAVES.defaultState()
     );
     public static final GiantTreeFeature<FeatureConfiguration> GIANT_PINE_TREE = new GiantSpruceTreeFeature(false, false);
     public static final GiantTreeFeature<FeatureConfiguration> GIANT_SPRUCE_TREE = new GiantSpruceTreeFeature(false, true);
@@ -149,7 +148,7 @@ public abstract class Feature<C extends Configuration> {
         hashMap.put("EndCity".toLowerCase(Locale.ROOT), END_CITY);
         hashMap.put("Buried_Treasure".toLowerCase(Locale.ROOT), BURIED_TREASURE);
     });
-    private final boolean notifyNeighbors;
+    protected final boolean notifyNeighbors;
 
     public Feature() {
         this(false);

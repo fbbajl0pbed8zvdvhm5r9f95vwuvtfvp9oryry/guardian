@@ -34,18 +34,20 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
         Item item = itemStack.getItem();
-        if (!this.world.isClient && item instanceof SpawnEggItem && ((SpawnEggItem)item).isType(itemStack.getNbt(), this.getType())) {
-            PassiveEntity passiveEntity = this.makeChild(this);
-            if (passiveEntity != null) {
-                passiveEntity.setBreedingAge(-24000);
-                passiveEntity.setPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
-                this.world.addEntity(passiveEntity);
-                if (itemStack.hasCustomHoverName()) {
-                    passiveEntity.setCustomName(itemStack.getHoverName());
-                }
+        if (item instanceof SpawnEggItem && ((SpawnEggItem)item).isType(itemStack.getNbt(), this.getType())) {
+            if (!this.world.isClient) {
+                PassiveEntity passiveEntity = this.makeChild(this);
+                if (passiveEntity != null) {
+                    passiveEntity.setBreedingAge(-24000);
+                    passiveEntity.setPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
+                    this.world.addEntity(passiveEntity);
+                    if (itemStack.hasCustomHoverName()) {
+                        passiveEntity.setCustomName(itemStack.getHoverName());
+                    }
 
-                if (!playerEntity.abilities.creativeMode) {
-                    itemStack.decrease(1);
+                    if (!playerEntity.abilities.creativeMode) {
+                        itemStack.decrease(1);
+                    }
                 }
             }
 

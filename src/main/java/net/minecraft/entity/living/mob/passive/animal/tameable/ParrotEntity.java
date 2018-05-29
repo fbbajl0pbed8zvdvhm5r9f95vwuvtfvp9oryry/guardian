@@ -50,6 +50,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -57,6 +58,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ParrotEntity extends PerchableTameableEntity implements FlyingAnimal {
@@ -287,7 +289,18 @@ public class ParrotEntity extends PerchableTameableEntity implements FlyingAnima
         return block instanceof LeavesBlock
             || block == Blocks.GRASS
             || block instanceof AbstractLogBlock
-            || block == Blocks.AIR && worldAccess.getLight(blockPos, 0) > 8 && super.m_3712793(worldAccess);
+            || block == Blocks.AIR && super.m_3712793(worldAccess);
+    }
+
+    @Override
+    public HeightMap.Type m_9726194() {
+        return HeightMap.Type.MOTION_BLOCKING;
+    }
+
+    @Override
+    public boolean m_8845888(BlockState blockState) {
+        Block block = blockState.getBlock();
+        return block.is(BlockTags.LEAVES) || super.m_8845888(blockState);
     }
 
     @Override

@@ -84,9 +84,9 @@ public abstract class GiantTreeFeature<T extends Configuration> extends Abstract
 
         for (int k = -i; k <= i + 1; k++) {
             for (int l = -i; l <= i + 1; l++) {
-                int m = k - 1;
-                int n = l - 1;
-                if (k * k + l * l <= j || m * m + n * n <= j || k * k + n * n <= j || m * m + l * l <= j) {
+                int m = Math.min(Math.abs(k), Math.abs(k - 1));
+                int n = Math.min(Math.abs(l), Math.abs(l - 1));
+                if (m + n < 7 && m * m + n * n <= j) {
                     BlockPos blockPos2 = blockPos.add(k, 0, l);
                     BlockState blockState = worldAccess.getBlockState(blockPos2);
                     if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {

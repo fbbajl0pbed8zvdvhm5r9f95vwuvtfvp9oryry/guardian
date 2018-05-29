@@ -163,8 +163,8 @@ public abstract class Enchantment {
             new Identifier("luck_of_the_sea"), new BetterLootEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.FISHING_ROD, EquipmentSlot.MAIN_HAND)
         );
         REGISTRY.put(new Identifier("lure"), new LureEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.FISHING_ROD, EquipmentSlot.MAIN_HAND));
-        REGISTRY.put(new Identifier("loyalty"), new LoyaltyEnchantment(Enchantment.Rarity.COMMON, EquipmentSlot.MAIN_HAND));
-        REGISTRY.put(new Identifier("impaling"), new ImpalingEnchantment(Enchantment.Rarity.UNCOMMON, EquipmentSlot.MAIN_HAND));
+        REGISTRY.put(new Identifier("loyalty"), new LoyaltyEnchantment(Enchantment.Rarity.UNCOMMON, EquipmentSlot.MAIN_HAND));
+        REGISTRY.put(new Identifier("impaling"), new ImpalingEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
         REGISTRY.put(new Identifier("riptide"), new RiptideEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
         REGISTRY.put(new Identifier("channeling"), new ChannelingEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.MAIN_HAND));
         REGISTRY.put(new Identifier("mending"), new MendingEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.values()));

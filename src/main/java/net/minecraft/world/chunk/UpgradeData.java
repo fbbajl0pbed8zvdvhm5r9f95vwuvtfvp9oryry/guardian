@@ -7,6 +7,9 @@ import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
+import net.minecraft.block.GrowableBlock;
+import net.minecraft.block.HorizontalFacingBlock;
+import net.minecraft.block.StemBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -137,13 +140,14 @@ public class UpgradeData {
 
             for (BlockPos.Mutable mutable2 : BlockPos.iterateRegionMutable(k, 0, m, l, world.getHeight() - 1, n)) {
                 BlockState blockState = world.getBlockState(mutable2);
+                BlockState blockState2 = blockState;
 
                 for (Direction direction : directions) {
                     mutable.set(mutable2).move(direction);
-                    blockState = upgradeBlock(blockState, direction, world, mutable2, mutable);
+                    blockState2 = upgradeBlock(blockState2, direction, world, mutable2, mutable);
                 }
 
-                world.setBlockState(mutable2, blockState, 18);
+                Block.updateOrBreak(blockState, blockState2, world, mutable2, 18);
             }
         }
     }
@@ -176,15 +180,16 @@ public class UpgradeData {
                         int m = j >> 4 & 15;
                         pooledMutable.set(k + (worldChunk.chunkX << 4), l + (i << 4), m + (worldChunk.chunkZ << 4));
                         BlockState blockState = palettedContainer.get(j);
+                        BlockState blockState2 = blockState;
 
                         for (Direction direction : directions) {
                             pooledMutable2.set(pooledMutable).move(direction);
                             if (pooledMutable.getX() >> 4 == worldChunk.chunkX && pooledMutable.getZ() >> 4 == worldChunk.chunkZ) {
-                                blockState = upgradeBlock(blockState, direction, worldAccess, pooledMutable, pooledMutable2);
+                                blockState2 = upgradeBlock(blockState2, direction, worldAccess, pooledMutable, pooledMutable2);
                             }
                         }
 
-                        palettedContainer.set(j, blockState);
+                        Block.updateOrBreak(blockState, blockState2, worldAccess, pooledMutable, 18);
                     }
                 }
             }
@@ -227,6 +232,40 @@ public class UpgradeData {
     }
 
     enum BuiltInBlockFixers implements UpgradeData.BlockFixer {
+        BLACKLIST(
+            Blocks.OBSERVER,
+            Blocks.NETHER_PORTAL,
+            Blocks.WHITE_CONCRETE_POWDER,
+            Blocks.ORANGE_CONCRETE_POWDER,
+            Blocks.MAGENTA_CONCRETE_POWDER,
+            Blocks.LIGHT_BLUE_CONCRETE_POWDER,
+            Blocks.YELLOW_CONCRETE_POWDER,
+            Blocks.LIME_CONCRETE_POWDER,
+            Blocks.PINK_CONCRETE_POWDER,
+            Blocks.GRAY_CONCRETE_POWDER,
+            Blocks.LIGHT_GRAY_CONCRETE_POWDER,
+            Blocks.CYAN_CONCRETE_POWDER,
+            Blocks.PURPLE_CONCRETE_POWDER,
+            Blocks.BLUE_CONCRETE_POWDER,
+            Blocks.BROWN_CONCRETE_POWDER,
+            Blocks.GREEN_CONCRETE_POWDER,
+            Blocks.RED_CONCRETE_POWDER,
+            Blocks.BLACK_CONCRETE_POWDER,
+            Blocks.ANVIL,
+            Blocks.CHIPPED_ANVIL,
+            Blocks.DAMAGED_ANVIL,
+            Blocks.DRAGON_EGG,
+            Blocks.GRAVEL,
+            Blocks.SAND,
+            Blocks.RED_SAND
+        ) {
+            @Override
+            public BlockState updateShape(
+                BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+            ) {
+                return blockState;
+            }
+        },
         DEFAULT {
             @Override
             public BlockState updateShape(
@@ -257,6 +296,34 @@ public class UpgradeData {
                         }
 
                         return blockState.set(ChestBlock.TYPE, chestType);
+                    }
+                }
+
+                return blockState;
+            }
+        },
+        LEAVES(Blocks.ACACIA_LEAVES, Blocks.BIRCH_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES) {
+            @Override
+            public BlockState updateShape(
+                BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+            ) {
+                BlockState blockState3 = blockState.updateShape(direction, worldAccess.getBlockState(blockPos2), worldAccess, blockPos, blockPos2);
+                if (blockState != blockState3) {
+                    worldAccess.setBlockState(blockPos, blockState3, 2);
+                }
+
+                return blockState;
+            }
+        },
+        STEM_BLOCK(Blocks.MELON_STEM, Blocks.PUMPKIN_STEM) {
+            @Override
+            public BlockState updateShape(
+                BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
+            ) {
+                if (blockState.get(StemBlock.AGE) == 7) {
+                    GrowableBlock growableBlock = ((StemBlock)blockState.getBlock()).getPlant();
+                    if (blockState2.getBlock() == growableBlock) {
+                        return growableBlock.getAttachedPlantStem().defaultState().set(HorizontalFacingBlock.FACING, direction);
                     }
                 }
 

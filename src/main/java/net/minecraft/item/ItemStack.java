@@ -66,6 +66,7 @@ public final class ItemStack {
     public static final DecimalFormat MODIFIER_FORMAT = getAttributeDecimalFormat();
     private int size;
     private int popAnimationTime;
+    @Deprecated
     private final Item item;
     private NbtCompound nbt;
     private boolean cachedIsEmpty;
@@ -92,6 +93,7 @@ public final class ItemStack {
     }
 
     private void cacheIsEmpty() {
+        this.cachedIsEmpty = false;
         this.cachedIsEmpty = this.isEmpty();
     }
 
@@ -101,10 +103,10 @@ public final class ItemStack {
         this.size = nbtCompound.getByte("Count");
         if (nbtCompound.contains("tag", 10)) {
             this.nbt = nbtCompound.getCompound("tag");
-            this.item.validateNbt(nbtCompound);
+            this.getItem().validateNbt(nbtCompound);
         }
 
-        if (this.item.isDamageable()) {
+        if (this.getItem().isDamageable()) {
             this.setDamage(this.getDamage());
         }
 
@@ -124,7 +126,7 @@ public final class ItemStack {
         if (this == EMPTY) {
             return true;
         } else {
-            return this.item == null || this.item == Items.AIR ? true : this.size <= 0;
+            return this.getItem() == null || this.getItem() == Items.AIR ? true : this.size <= 0;
         }
     }
 
@@ -152,7 +154,7 @@ public final class ItemStack {
 
         InteractionResult interactionResult = this.getItem().useOn(itemUseContext);
         if (playerEntity != null && interactionResult == InteractionResult.SUCCESS) {
-            playerEntity.incrementStat(Stats.USED.get(this.item));
+            playerEntity.incrementStat(Stats.USED.get(this.getItem()));
         }
 
         return interactionResult;
@@ -171,7 +173,7 @@ public final class ItemStack {
     }
 
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
-        Identifier identifier = Item.REGISTRY.getKey(this.item);
+        Identifier identifier = Item.REGISTRY.getKey(this.getItem());
         nbtCompound.putString("id", identifier == null ? "minecraft:air" : identifier.toString());
         nbtCompound.putByte("Count", (byte)this.size);
         if (this.nbt != null) {
@@ -190,7 +192,7 @@ public final class ItemStack {
     }
 
     public boolean isDamageable() {
-        if (!this.cachedIsEmpty && this.item.getMaxDamage() > 0) {
+        if (!this.cachedIsEmpty && this.getItem().getMaxDamage() > 0) {
             NbtCompound nbtCompound = this.getNbt();
             return nbtCompound == null || !nbtCompound.getBoolean("Unbreakable");
         } else {
@@ -251,7 +253,7 @@ public final class ItemStack {
                     livingEntity.onBrokenItem(this);
                     this.decrease(1);
                     if (livingEntity instanceof PlayerEntity) {
-                        ((PlayerEntity)livingEntity).incrementStat(Stats.BROKEN.get(this.item));
+                        ((PlayerEntity)livingEntity).incrementStat(Stats.BROKEN.get(this.getItem()));
                     }
 
                     this.setDamage(0);
@@ -262,13 +264,13 @@ public final class ItemStack {
 
     public void attack(LivingEntity livingEntity, PlayerEntity playerEntity) {
         if (this.getItem().attack(this, livingEntity, playerEntity)) {
-            playerEntity.incrementStat(Stats.USED.get(this.item));
+            playerEntity.incrementStat(Stats.USED.get(this.getItem()));
         }
     }
 
     public void mineBlock(World world, BlockState blockState, BlockPos blockPos, PlayerEntity playerEntity) {
         if (this.getItem().mineBlock(this, world, blockState, blockPos, playerEntity)) {
-            playerEntity.incrementStat(Stats.USED.get(this.item));
+            playerEntity.incrementStat(Stats.USED.get(this.getItem()));
         }
     }
 
@@ -281,7 +283,7 @@ public final class ItemStack {
     }
 
     public ItemStack copy() {
-        ItemStack itemStack = new ItemStack(this.item, this.size);
+        ItemStack itemStack = new ItemStack(this.getItem(), this.size);
         itemStack.setPopAnimationTime(this.getPopAnimationTime());
         if (this.nbt != null) {
             itemStack.nbt = this.nbt.copy();
@@ -335,11 +337,11 @@ public final class ItemStack {
     }
 
     public boolean matchesItem(ItemStack itemStack) {
-        return !itemStack.isEmpty() && this.item == itemStack.item;
+        return !itemStack.isEmpty() && this.getItem() == itemStack.getItem();
     }
 
     public boolean matchesItemIgnoreDamage(ItemStack itemStack) {
-        return !this.isDamageable() ? this.matchesItem(itemStack) : !itemStack.isEmpty() && this.item == itemStack.item;
+        return !this.isDamageable() ? this.matchesItem(itemStack) : !itemStack.isEmpty() && this.getItem() == itemStack.getItem();
     }
 
     public String getTranslationKey() {
@@ -356,13 +358,13 @@ public final class ItemStack {
             this.popAnimationTime--;
         }
 
-        if (this.item != null) {
-            this.item.tick(this, world, entity, i, bl);
+        if (this.getItem() != null) {
+            this.getItem().tick(this, world, entity, i, bl);
         }
     }
 
     public void onResult(World world, PlayerEntity playerEntity, int i) {
-        playerEntity.incrementStat(Stats.CRAFTED.get(this.item), i);
+        playerEntity.incrementStat(Stats.CRAFTED.get(this.getItem()), i);
         this.getItem().onResult(this, world, playerEntity);
     }
 
@@ -480,7 +482,7 @@ public final class ItemStack {
         }
 
         list.add(text);
-        if (!tooltipFlag.isAdvanced() && !this.hasCustomHoverName() && this.item == Items.FILLED_MAP) {
+        if (!tooltipFlag.isAdvanced() && !this.hasCustomHoverName() && this.getItem() == Items.FILLED_MAP) {
             list.add(new LiteralText("#" + FilledMapItem.getMapId(this)));
         }
 
@@ -632,7 +634,7 @@ public final class ItemStack {
                 list.add(new TranslatableText("item.durability", this.getMaxDamage() - this.getDamage(), this.getMaxDamage()));
             }
 
-            Text text9 = new LiteralText(Item.REGISTRY.getKey(this.item).toString());
+            Text text9 = new LiteralText(Item.REGISTRY.getKey(this.getItem()).toString());
             text9.getStyle().setColor(Formatting.DARK_GRAY);
             list.add(text9);
             if (this.hasNbt()) {

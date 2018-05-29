@@ -75,7 +75,7 @@ public class LadderBlock extends Block implements Bucketable, LiquidBlockContain
             worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         }
 
-        return blockState;
+        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Nullable

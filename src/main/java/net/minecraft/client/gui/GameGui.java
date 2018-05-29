@@ -1039,15 +1039,12 @@ public class GameGui extends GuiElement {
             ItemStack itemStack = this.minecraft.player.inventory.getSelectedItem();
             if (itemStack.isEmpty()) {
                 this.mainHandMessageTimer = 0;
-            } else if (!this.itemInMainHand.isEmpty()
-                && itemStack.getItem() == this.itemInMainHand.getItem()
-                && ItemStack.matchesNbt(itemStack, this.itemInMainHand)
-                && (itemStack.isDamageable() || itemStack.getDamage() == this.itemInMainHand.getDamage())) {
-                if (this.mainHandMessageTimer > 0) {
-                    this.mainHandMessageTimer--;
-                }
-            } else {
+            } else if (this.itemInMainHand.isEmpty()
+                || itemStack.getItem() != this.itemInMainHand.getItem()
+                || !itemStack.getHoverName().equals(this.itemInMainHand.getHoverName())) {
                 this.mainHandMessageTimer = 40;
+            } else if (this.mainHandMessageTimer > 0) {
+                this.mainHandMessageTimer--;
             }
 
             this.itemInMainHand = itemStack;

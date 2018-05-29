@@ -70,7 +70,7 @@ public class TripwireBlock extends Block {
     ) {
         return direction.getAxis().isHorizontal()
             ? blockState.set(PROPERTIES_BY_DIRECTION.get(direction), this.shouldConnectTo(blockState2, direction))
-            : blockState;
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override

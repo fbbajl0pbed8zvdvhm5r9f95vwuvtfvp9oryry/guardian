@@ -22,7 +22,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class BlockItem extends Item {
-    protected final Block block;
+    @Deprecated
+    private final Block block;
 
     public BlockItem(Block block, Item.Properties properties) {
         super(properties);
@@ -122,13 +123,13 @@ public class BlockItem extends Item {
 
     @Override
     public String getTranslationKey() {
-        return this.block.getTranslationKey();
+        return this.getBlock().getTranslationKey();
     }
 
     @Override
     public void addToCreativeMenu(CreativeModeTab creativeModeTab, DefaultedList<ItemStack> defaultedList) {
         if (this.isInCreativeModeTab(creativeModeTab)) {
-            this.block.addToCreativeMenu(creativeModeTab, defaultedList);
+            this.getBlock().addToCreativeMenu(creativeModeTab, defaultedList);
         }
     }
 
@@ -136,7 +137,7 @@ public class BlockItem extends Item {
     @Override
     public void addHoverText(ItemStack itemStack, @Nullable World world, List<Text> list, TooltipFlag tooltipFlag) {
         super.addHoverText(itemStack, world, list, tooltipFlag);
-        this.block.addHoverText(itemStack, world, list, tooltipFlag);
+        this.getBlock().addHoverText(itemStack, world, list, tooltipFlag);
     }
 
     public Block getBlock() {
@@ -144,7 +145,7 @@ public class BlockItem extends Item {
     }
 
     public void register(Map<Block, Item> map, Item item) {
-        map.put(this.block, item);
+        map.put(this.getBlock(), item);
     }
 }
 

@@ -1,8 +1,8 @@
 package net.minecraft.state;
 
+import com.google.common.collect.ArrayTable;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableTable;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Table;
 import java.util.Collection;
@@ -33,7 +33,7 @@ public abstract class AbstractState<O, S> implements State<S> {
     protected final O owner;
     private final ImmutableMap<Property<?>, Comparable<?>> values;
     private final int hashCode;
-    private ImmutableTable<Property<?>, Comparable<?>, S> neighbors;
+    private Table<Property<?>, Comparable<?>, S> neighbors;
 
     protected AbstractState(O object, ImmutableMap<Property<?>, Comparable<?>> immutableMap) {
         this.owner = object;
@@ -103,7 +103,7 @@ public abstract class AbstractState<O, S> implements State<S> {
         } else if (comparable2 == comparable) {
             return (S)this;
         } else {
-            S object = (S)this.neighbors.get(property, comparable);
+            S object = this.neighbors.get(property, comparable);
             if (object == null) {
                 throw new IllegalArgumentException(
                     "Cannot set property " + property + " to " + comparable + " on " + this.owner + ", it is not an allowed value"
@@ -131,7 +131,7 @@ public abstract class AbstractState<O, S> implements State<S> {
             }
         }
 
-        this.neighbors = ImmutableTable.copyOf(table);
+        this.neighbors = table.isEmpty() ? table : ArrayTable.create(table);
     }
 
     private Map<Property<?>, Comparable<?>> getNeighborValues(Property<?> property, Comparable<?> comparable) {

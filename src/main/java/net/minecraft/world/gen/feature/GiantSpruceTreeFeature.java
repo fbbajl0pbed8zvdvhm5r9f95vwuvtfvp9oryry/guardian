@@ -1,20 +1,18 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class GiantSpruceTreeFeature extends GiantTreeFeature<FeatureConfiguration> {
     private static final BlockState LOG = Blocks.SPRUCE_LOG.defaultState();
-    private static final BlockState LEAVES = Blocks.SPRUCE_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LEAVES = Blocks.SPRUCE_LEAVES.defaultState();
     private static final BlockState PODZOL = Blocks.PODZOL.defaultState();
     private final boolean sparseLeaves;
 
@@ -23,13 +21,8 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature<FeatureConfiguratio
         this.sparseLeaves = bl2;
     }
 
-    public boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
-    ) {
+    @Override
+    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
         int i = this.getRandomHeight(random);
         if (!this.canGrowAt(worldAccess, blockPos, i)) {
             return false;
@@ -40,23 +33,23 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature<FeatureConfiguratio
         for (int j = 0; j < i; j++) {
             BlockState blockState = worldAccess.getBlockState(blockPos.up(j));
             if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                this.setBlockState(worldAccess, blockPos.up(j), this.log);
+                this.setBlockState(set, worldAccess, blockPos.up(j), this.log);
             }
 
             if (j < i - 1) {
                 blockState = worldAccess.getBlockState(blockPos.add(1, j, 0));
                 if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                    this.setBlockState(worldAccess, blockPos.add(1, j, 0), this.log);
+                    this.setBlockState(set, worldAccess, blockPos.add(1, j, 0), this.log);
                 }
 
                 blockState = worldAccess.getBlockState(blockPos.add(1, j, 1));
                 if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                    this.setBlockState(worldAccess, blockPos.add(1, j, 1), this.log);
+                    this.setBlockState(set, worldAccess, blockPos.add(1, j, 1), this.log);
                 }
 
                 blockState = worldAccess.getBlockState(blockPos.add(0, j, 1));
                 if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                    this.setBlockState(worldAccess, blockPos.add(0, j, 1), this.log);
+                    this.setBlockState(set, worldAccess, blockPos.add(0, j, 1), this.log);
                 }
             }
         }

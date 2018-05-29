@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.state.BlockState;
@@ -8,21 +9,14 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class GiantJungleTreeFeature extends GiantTreeFeature<FeatureConfiguration> {
     public GiantJungleTreeFeature(boolean bl, int i, int j, BlockState blockState, BlockState blockState2) {
         super(bl, i, j, blockState, blockState2);
     }
 
-    public boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
-    ) {
+    @Override
+    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
         int i = this.getRandomHeight(random);
         if (!this.canGrowAt(worldAccess, blockPos, i)) {
             return false;
@@ -38,7 +32,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature<FeatureConfiguratio
             for (int m = 0; m < 5; m++) {
                 k = blockPos.getX() + (int)(1.5F + MathHelper.cos(f) * m);
                 l = blockPos.getZ() + (int)(1.5F + MathHelper.sin(f) * m);
-                this.setBlockState(worldAccess, new BlockPos(k, j - 3 + m / 2, l), this.log);
+                this.setBlockState(set, worldAccess, new BlockPos(k, j - 3 + m / 2, l), this.log);
             }
 
             int n = 1 + random.nextInt(2);
@@ -53,7 +47,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature<FeatureConfiguratio
         for (int r = 0; r < i; r++) {
             BlockPos blockPos2 = blockPos.up(r);
             if (this.canReplace(worldAccess.getBlockState(blockPos2).getBlock())) {
-                this.setBlockState(worldAccess, blockPos2, this.log);
+                this.setBlockState(set, worldAccess, blockPos2, this.log);
                 if (r > 0) {
                     this.placeVine(worldAccess, random, blockPos2.west(), VineBlock.EAST);
                     this.placeVine(worldAccess, random, blockPos2.north(), VineBlock.SOUTH);
@@ -63,7 +57,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature<FeatureConfiguratio
             if (r < i - 1) {
                 BlockPos blockPos3 = blockPos2.east();
                 if (this.canReplace(worldAccess.getBlockState(blockPos3).getBlock())) {
-                    this.setBlockState(worldAccess, blockPos3, this.log);
+                    this.setBlockState(set, worldAccess, blockPos3, this.log);
                     if (r > 0) {
                         this.placeVine(worldAccess, random, blockPos3.east(), VineBlock.WEST);
                         this.placeVine(worldAccess, random, blockPos3.north(), VineBlock.SOUTH);
@@ -72,7 +66,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature<FeatureConfiguratio
 
                 BlockPos blockPos4 = blockPos2.south().east();
                 if (this.canReplace(worldAccess.getBlockState(blockPos4).getBlock())) {
-                    this.setBlockState(worldAccess, blockPos4, this.log);
+                    this.setBlockState(set, worldAccess, blockPos4, this.log);
                     if (r > 0) {
                         this.placeVine(worldAccess, random, blockPos4.east(), VineBlock.WEST);
                         this.placeVine(worldAccess, random, blockPos4.south(), VineBlock.NORTH);
@@ -81,7 +75,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature<FeatureConfiguratio
 
                 BlockPos blockPos5 = blockPos2.south();
                 if (this.canReplace(worldAccess.getBlockState(blockPos5).getBlock())) {
-                    this.setBlockState(worldAccess, blockPos5, this.log);
+                    this.setBlockState(set, worldAccess, blockPos5, this.log);
                     if (r > 0) {
                         this.placeVine(worldAccess, random, blockPos5.west(), VineBlock.EAST);
                         this.placeVine(worldAccess, random, blockPos5.south(), VineBlock.NORTH);

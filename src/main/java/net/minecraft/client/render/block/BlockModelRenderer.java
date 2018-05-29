@@ -655,13 +655,14 @@ public class BlockModelRenderer {
         }
 
         public void compute(BlockLightView blockLightView, BlockState blockState, BlockPos blockPos, Direction direction, float[] fs, BitSet bitSet) {
-            BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(direction) : blockPos;
+            BlockPos blockPos2 = blockPos.offset(direction);
+            BlockPos blockPos3 = bitSet.get(0) ? blockPos2 : blockPos;
             BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
             BlockModelRenderer.AdjacencyData adjacencyData = BlockModelRenderer.AdjacencyData.byDirection(direction);
-            BlockPos.PooledMutable pooledMutable2 = BlockPos.PooledMutable.of(blockPos2).move(adjacencyData.corners[0]);
-            BlockPos.PooledMutable pooledMutable3 = BlockPos.PooledMutable.of(blockPos2).move(adjacencyData.corners[1]);
-            BlockPos.PooledMutable pooledMutable4 = BlockPos.PooledMutable.of(blockPos2).move(adjacencyData.corners[2]);
-            BlockPos.PooledMutable pooledMutable5 = BlockPos.PooledMutable.of(blockPos2).move(adjacencyData.corners[3]);
+            BlockPos.PooledMutable pooledMutable2 = BlockPos.PooledMutable.of(blockPos3).move(adjacencyData.corners[0]);
+            BlockPos.PooledMutable pooledMutable3 = BlockPos.PooledMutable.of(blockPos3).move(adjacencyData.corners[1]);
+            BlockPos.PooledMutable pooledMutable4 = BlockPos.PooledMutable.of(blockPos3).move(adjacencyData.corners[2]);
+            BlockPos.PooledMutable pooledMutable5 = BlockPos.PooledMutable.of(blockPos3).move(adjacencyData.corners[3]);
             int i = blockState.getLightColor(blockLightView, pooledMutable2);
             int j = blockState.getLightColor(blockLightView, pooledMutable3);
             int k = blockState.getLightColor(blockLightView, pooledMutable4);
@@ -680,9 +681,9 @@ public class BlockModelRenderer {
                 p = f;
                 q = i;
             } else {
-                BlockPos blockPos3 = pooledMutable.set(pooledMutable2).move(adjacencyData.corners[2]);
-                p = blockLightView.getBlockState(blockPos3).getAmbientOcclusionLightLevel();
-                q = blockState.getLightColor(blockLightView, blockPos3);
+                BlockPos blockPos4 = pooledMutable.set(pooledMutable2).move(adjacencyData.corners[2]);
+                p = blockLightView.getBlockState(blockPos4).getAmbientOcclusionLightLevel();
+                q = blockState.getLightColor(blockLightView, blockPos4);
             }
 
             float t;
@@ -691,9 +692,9 @@ public class BlockModelRenderer {
                 t = f;
                 u = i;
             } else {
-                BlockPos blockPos4 = pooledMutable.set(pooledMutable2).move(adjacencyData.corners[3]);
-                t = blockLightView.getBlockState(blockPos4).getAmbientOcclusionLightLevel();
-                u = blockState.getLightColor(blockLightView, blockPos4);
+                BlockPos blockPos5 = pooledMutable.set(pooledMutable2).move(adjacencyData.corners[3]);
+                t = blockLightView.getBlockState(blockPos5).getAmbientOcclusionLightLevel();
+                u = blockState.getLightColor(blockLightView, blockPos5);
             }
 
             float x;
@@ -702,9 +703,9 @@ public class BlockModelRenderer {
                 x = g;
                 y = j;
             } else {
-                BlockPos blockPos5 = pooledMutable.set(pooledMutable3).move(adjacencyData.corners[2]);
-                x = blockLightView.getBlockState(blockPos5).getAmbientOcclusionLightLevel();
-                y = blockState.getLightColor(blockLightView, blockPos5);
+                BlockPos blockPos6 = pooledMutable.set(pooledMutable3).move(adjacencyData.corners[2]);
+                x = blockLightView.getBlockState(blockPos6).getAmbientOcclusionLightLevel();
+                y = blockState.getLightColor(blockLightView, blockPos6);
             }
 
             float bb;
@@ -713,19 +714,18 @@ public class BlockModelRenderer {
                 bb = g;
                 cb = j;
             } else {
-                BlockPos blockPos6 = pooledMutable.set(pooledMutable3).move(adjacencyData.corners[3]);
-                bb = blockLightView.getBlockState(blockPos6).getAmbientOcclusionLightLevel();
-                cb = blockState.getLightColor(blockLightView, blockPos6);
+                BlockPos blockPos7 = pooledMutable.set(pooledMutable3).move(adjacencyData.corners[3]);
+                bb = blockLightView.getBlockState(blockPos7).getAmbientOcclusionLightLevel();
+                cb = blockState.getLightColor(blockLightView, blockPos7);
             }
 
             int db = blockState.getLightColor(blockLightView, blockPos);
-            BlockPos blockPos7 = blockPos.offset(direction);
-            if (bitSet.get(0) || !blockLightView.getBlockState(blockPos7).isSolidRender(blockLightView, blockPos7)) {
-                db = blockState.getLightColor(blockLightView, blockPos.offset(direction));
+            if (bitSet.get(0) || !blockLightView.getBlockState(blockPos2).isSolidRender(blockLightView, blockPos2)) {
+                db = blockState.getLightColor(blockLightView, blockPos2);
             }
 
             float eb = bitSet.get(0)
-                ? blockLightView.getBlockState(blockPos2).getAmbientOcclusionLightLevel()
+                ? blockLightView.getBlockState(blockPos3).getAmbientOcclusionLightLevel()
                 : blockLightView.getBlockState(blockPos).getAmbientOcclusionLightLevel();
             BlockModelRenderer.AmbientVertexRemap ambientVertexRemap = BlockModelRenderer.AmbientVertexRemap.byDirection(direction);
             pooledMutable.release();

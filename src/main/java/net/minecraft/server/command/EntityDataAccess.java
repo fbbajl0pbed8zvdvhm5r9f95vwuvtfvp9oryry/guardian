@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Function;
+import net.minecraft.advancement.criterion.NbtPredicate;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.NbtPathArgument;
 import net.minecraft.entity.Entity;
@@ -55,7 +56,7 @@ public class EntityDataAccess implements DataAccess {
 
     @Override
     public NbtCompound getData() {
-        return this.entity.writeNbtWithoutId(new NbtCompound());
+        return NbtPredicate.getNbtForComparison(this.entity);
     }
 
     @Override

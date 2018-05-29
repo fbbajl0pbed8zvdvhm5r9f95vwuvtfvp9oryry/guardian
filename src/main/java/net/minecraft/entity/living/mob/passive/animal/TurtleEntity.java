@@ -23,10 +23,8 @@ import net.minecraft.entity.ai.goal.GoToBlockGoal;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathFinder;
 import net.minecraft.entity.ai.pathing.PathNavigation;
-import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.ai.pathing.TurtleNodeEvaluator;
 import net.minecraft.entity.ai.pathing.WaterPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
@@ -349,18 +347,8 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     protected boolean m_5685476() {
-        Path path = this.getNavigation().getPath();
-        if (path != null) {
-            PathNode pathNode = path.getDebugTarget();
-            if (pathNode != null) {
-                double d = this.squaredDistanceTo(pathNode.x, pathNode.y, pathNode.z);
-                if (d < 64.0) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        BlockPos blockPos = this.getNavigation().getTarget();
+        return blockPos != null ? this.getSquaredDistanceTo(blockPos) < 64.0 : false;
     }
 
     static class GoHomeGoal extends Goal {

@@ -3,6 +3,9 @@ package net.minecraft.world.chunk.storage;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectMaps;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -58,7 +61,7 @@ import org.apache.logging.log4j.Logger;
 
 public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map<ChunkPos, NbtCompound> chunkSaveQueue = Maps.newConcurrentMap();
+    private final Object2ObjectMap<ChunkPos, NbtCompound> chunkSaveQueue = Object2ObjectMaps.synchronize(new Object2ObjectLinkedOpenHashMap<>());
     private final File dir;
     private final DataFixerUpper dfu;
     private LegacyStructureDataHandler legacyStructureData;
@@ -96,7 +99,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
 
         nbtCompound = this.dfu.m_0799991(References.CHUNK, nbtCompound);
-        if (k < 1496) {
+        if (k < 1497) {
             nbtCompound.getCompound("Level").putBoolean("shouldSave", true);
         }
 
@@ -197,7 +200,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1496);
+            nbtCompound.putInt("DataVersion", 1497);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {

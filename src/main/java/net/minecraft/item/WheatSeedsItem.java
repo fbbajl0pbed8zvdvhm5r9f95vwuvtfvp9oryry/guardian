@@ -26,7 +26,7 @@ public class WheatSeedsItem extends BlockItem {
 
         for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {
             if (direction != Direction.UP) {
-                BlockState blockState3 = direction == Direction.DOWN ? this.block.getPlacementState(blockPlaceContext) : blockState;
+                BlockState blockState3 = direction == Direction.DOWN ? this.getBlock().getPlacementState(blockPlaceContext) : blockState;
                 if (blockState3 != null && blockState3.canSurvive(worldView, blockPos)) {
                     blockState2 = blockState3;
                     break;

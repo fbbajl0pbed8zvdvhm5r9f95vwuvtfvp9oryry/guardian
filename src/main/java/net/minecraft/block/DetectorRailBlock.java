@@ -28,7 +28,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
 
     public DetectorRailBlock(Block.Properties properties) {
-        super(false, properties);
+        super(true, properties);
         this.setDefaultState(this.stateDefinition.any().set(POWERED, false).set(SHAPE, RailShape.NORTH_SOUTH));
     }
 
@@ -101,7 +101,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
         }
 
         if (bl2) {
-            world.getBlockTicks().scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
+            world.getBlockTicks().scheduleTick(blockPos, this, this.getTickRate(world));
         }
 
         world.updateNeighborComparators(blockPos, this);
@@ -119,6 +119,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     @Override
     public void onAdded(BlockState blockState, World world, BlockPos blockPos, BlockState blockState2) {
         if (blockState2.getBlock() != blockState.getBlock()) {
+            super.onAdded(blockState, world, blockPos, blockState2);
             this.updateOutputState(world, blockPos, blockState);
         }
     }

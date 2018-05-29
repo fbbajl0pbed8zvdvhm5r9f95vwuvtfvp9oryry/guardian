@@ -100,7 +100,7 @@ public class WallBlock extends PaneBlock {
         }
 
         if (direction == Direction.DOWN) {
-            return blockState;
+            return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         }
 
         boolean bl = direction == Direction.NORTH

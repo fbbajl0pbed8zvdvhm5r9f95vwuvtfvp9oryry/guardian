@@ -1,10 +1,10 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CocoaBlock;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.VineBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -13,13 +13,11 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class TreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
     private static final BlockState DEFAULT_LOG = Blocks.OAK_LOG.defaultState();
-    private static final BlockState DEFAULT_LEAVES = Blocks.OAK_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
-    protected int baseHeight;
+    private static final BlockState DEFAULT_LEAVES = Blocks.OAK_LEAVES.defaultState();
+    protected final int baseHeight;
     private final boolean placeVines;
     private final BlockState log;
     private final BlockState leaves;
@@ -36,14 +34,9 @@ public class TreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
         this.placeVines = bl2;
     }
 
-    public boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
-    ) {
-        int i = random.nextInt(3) + this.baseHeight;
+    @Override
+    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
+        int i = this.getTreeHeight(random);
         boolean bl = true;
         if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
             for (int j = blockPos.getY(); j <= blockPos.getY() + 1 + i; j++) {
@@ -104,7 +97,7 @@ public class TreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
                     BlockState blockState2 = worldAccess.getBlockState(blockPos.up(w));
                     Material material2 = blockState2.getMaterial();
                     if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES) || material2 == Material.REPLACEABLE_PLANT) {
-                        this.setBlockState(worldAccess, blockPos.up(w), this.log);
+                        this.setBlockState(set, worldAccess, blockPos.up(w), this.log);
                         if (this.placeVines && w > 0) {
                             if (random.nextInt(3) > 0 && worldAccess.isAir(blockPos.add(-1, w, 0))) {
                                 this.placeVine(worldAccess, blockPos.add(-1, w, 0), VineBlock.EAST);
@@ -180,6 +173,10 @@ public class TreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
         } else {
             return false;
         }
+    }
+
+    protected int getTreeHeight(Random random) {
+        return this.baseHeight + random.nextInt(3);
     }
 
     private void placeCocoa(WorldAccess worldAccess, int i, BlockPos blockPos, Direction direction) {

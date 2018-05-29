@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.RailShape;
-import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
@@ -15,7 +14,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
     public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
 
     protected PoweredRailBlock(Block.Properties properties) {
-        super(false, properties);
+        super(true, properties);
         this.setDefaultState(this.stateDefinition.any().set(SHAPE, RailShape.NORTH_SOUTH).set(POWERED, false));
     }
 
@@ -119,15 +118,11 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = super.getPlacementState(blockPlaceContext);
-        return blockState.set(POWERED, this.shouldBePowered(blockState, blockPlaceContext.getWorld(), blockPlaceContext.getPos()));
-    }
-
-    @Override
     protected void updateState(BlockState blockState, World world, BlockPos blockPos, Block block) {
         boolean bl = blockState.get(POWERED);
-        boolean bl2 = this.shouldBePowered(blockState, world, blockPos);
+        boolean bl2 = world.hasNeighborSignal(blockPos)
+            || this.isPoweredByConnectedRails(world, blockPos, blockState, true, 0)
+            || this.isPoweredByConnectedRails(world, blockPos, blockState, false, 0);
         if (bl2 != bl) {
             world.setBlockState(blockPos, blockState.set(POWERED, bl2), 3);
             world.updateNeighbors(blockPos.down(), this);
@@ -135,12 +130,6 @@ public class PoweredRailBlock extends AbstractRailBlock {
                 world.updateNeighbors(blockPos.up(), this);
             }
         }
-    }
-
-    private boolean shouldBePowered(BlockState blockState, World world, BlockPos blockPos) {
-        return world.hasNeighborSignal(blockPos)
-            || this.isPoweredByConnectedRails(world, blockPos, blockState, true, 0)
-            || this.isPoweredByConnectedRails(world, blockPos, blockState, false, 0);
     }
 
     @Override

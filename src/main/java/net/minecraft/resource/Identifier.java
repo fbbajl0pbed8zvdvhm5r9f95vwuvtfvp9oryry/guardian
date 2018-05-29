@@ -58,7 +58,7 @@ public class Identifier implements Comparable<Identifier> {
         int i = string.indexOf(c);
         if (i >= 0) {
             strings[1] = string.substring(i + 1, string.length());
-            if (i > 1) {
+            if (i >= 1) {
                 strings[0] = string.substring(0, i);
             }
         }

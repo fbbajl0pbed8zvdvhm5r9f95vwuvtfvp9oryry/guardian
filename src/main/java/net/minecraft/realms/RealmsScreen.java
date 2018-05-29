@@ -188,6 +188,10 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
         return I18n.translate(string, objects);
     }
 
+    public List<String> getLocalizedStringWithLineWidth(String string, int i) {
+        return this.minecraft.textRenderer.split(I18n.translate(string), i);
+    }
+
     public RealmsAnvilLevelStorageSource getLevelStorageSource() {
         return new RealmsAnvilLevelStorageSource(Minecraft.getInstance().getWorldStorageSource());
     }

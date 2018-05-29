@@ -41,7 +41,9 @@ public class BiomeColors {
         int l = Minecraft.getInstance().options.biomeBlendRadius;
         int m = (l * 2 + 1) * (l * 2 + 1);
 
-        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-l, 0, -l), blockPos.add(l, 0, l))) {
+        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
+            blockPos.getX() - l, blockPos.getY(), blockPos.getZ() - l, blockPos.getX() + l, blockPos.getY(), blockPos.getZ() + l
+        )) {
             int n = colorProvider.getColor(worldView.getBiome(mutable), mutable);
             i += (n & 0xFF0000) >> 16;
             j += (n & 0xFF00) >> 8;

@@ -61,5 +61,9 @@ public class BitStorage {
     public int getSize() {
         return this.size;
     }
+
+    public int m_0819310() {
+        return this.bits;
+    }
 }
 

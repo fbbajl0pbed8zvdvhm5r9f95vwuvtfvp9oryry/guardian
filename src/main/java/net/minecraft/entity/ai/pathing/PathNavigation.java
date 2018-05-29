@@ -43,6 +43,10 @@ public abstract class PathNavigation {
         this.pathFinder = this.createPathFinder();
     }
 
+    public BlockPos getTarget() {
+        return this.target;
+    }
+
     protected abstract PathFinder createPathFinder();
 
     public void setSpeed(double d) {

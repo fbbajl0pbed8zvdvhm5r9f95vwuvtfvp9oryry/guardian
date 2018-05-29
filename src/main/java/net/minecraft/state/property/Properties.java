@@ -20,9 +20,7 @@ import net.minecraft.util.math.Direction;
 
 public class Properties {
     public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
-    public static final BooleanProperty f_7669805 = BooleanProperty.of("check_decay");
     public static final BooleanProperty CONDITIONAL = BooleanProperty.of("conditional");
-    public static final BooleanProperty f_5109960 = BooleanProperty.of("decayable");
     public static final BooleanProperty DISARMED = BooleanProperty.of("disarmed");
     public static final BooleanProperty DRAG = BooleanProperty.of("drag");
     public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
@@ -39,6 +37,7 @@ public class Properties {
     public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
     public static final BooleanProperty OCCUPIED = BooleanProperty.of("occupied");
     public static final BooleanProperty OPEN = BooleanProperty.of("open");
+    public static final BooleanProperty PERSISTENT = BooleanProperty.of("persistent");
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty SHORT = BooleanProperty.of("short");
     public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
@@ -85,6 +84,7 @@ public class Properties {
     public static final IntegerProperty AGE_25 = IntegerProperty.of("age", 0, 25);
     public static final IntegerProperty BITES = IntegerProperty.of("bites", 0, 6);
     public static final IntegerProperty DELAY = IntegerProperty.of("delay", 1, 4);
+    public static final IntegerProperty DISTANCE = IntegerProperty.of("distance", 1, 7);
     public static final IntegerProperty EGGS = IntegerProperty.of("eggs", 1, 4);
     public static final IntegerProperty HATCH = IntegerProperty.of("hatch", 0, 2);
     public static final IntegerProperty LAYERS = IntegerProperty.of("layers", 1, 8);
