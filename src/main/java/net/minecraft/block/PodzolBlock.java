@@ -23,7 +23,7 @@ public class PodzolBlock extends Block {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (direction != Direction.UP) {
-            return blockState;
+            return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
         }
 
         Block block = blockState2.getBlock();

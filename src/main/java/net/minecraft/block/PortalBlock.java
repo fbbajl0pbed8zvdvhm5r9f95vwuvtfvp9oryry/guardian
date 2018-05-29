@@ -96,14 +96,11 @@ public class PortalBlock extends Block {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         Direction.Axis axis = direction.getAxis();
-        if (blockState2.getBlock() != this && !axis.isHorizontal() || blockState.get(AXIS) == axis) {
-            PortalBlock.PortalBuilder portalBuilder = new PortalBlock.PortalBuilder(worldAccess, blockPos, axis);
-            if (!portalBuilder.isValid() || !portalBuilder.hasAllPortalBlocks()) {
-                return Blocks.AIR.defaultState();
-            }
-        }
-
-        return super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
+        Direction.Axis axis2 = blockState.get(AXIS);
+        boolean bl = axis2 != axis && axis.isHorizontal();
+        return !bl && blockState2.getBlock() != this && !new PortalBlock.PortalBuilder(worldAccess, blockPos, axis2).isComplete()
+            ? Blocks.AIR.defaultState()
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override
@@ -378,8 +375,12 @@ public class PortalBlock extends Block {
             }
         }
 
-        public boolean hasAllPortalBlocks() {
+        private boolean hasAllPortalBlocks() {
             return this.foundPortalBlocks >= this.width * this.height;
+        }
+
+        public boolean isComplete() {
+            return this.isValid() && this.hasAllPortalBlocks();
         }
     }
 }

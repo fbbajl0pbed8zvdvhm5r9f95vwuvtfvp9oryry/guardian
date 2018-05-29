@@ -140,12 +140,10 @@ public class SnowLayerBlock extends Block {
         BlockState blockState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos());
         if (blockState.getBlock() == this) {
             int i = blockState.get(LAYERS);
-            if (i <= 8) {
-                return blockState.set(LAYERS, i + 1);
-            }
+            return blockState.set(LAYERS, Math.min(8, i + 1));
+        } else {
+            return super.getPlacementState(blockPlaceContext);
         }
-
-        return super.getPlacementState(blockPlaceContext);
     }
 
     @Override

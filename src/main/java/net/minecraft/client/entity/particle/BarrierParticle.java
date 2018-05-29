@@ -23,6 +23,7 @@ public class BarrierParticle extends Particle {
         this.velocityZ = 0.0;
         this.gravity = 0.0F;
         this.lifetime = 80;
+        this.hasPhysics = false;
     }
 
     @Override

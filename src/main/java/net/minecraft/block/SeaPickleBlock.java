@@ -5,12 +5,10 @@ import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
 import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.BlockPlaceContext;
-import net.minecraft.item.ItemStack;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntegerProperty;
@@ -18,7 +16,6 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
@@ -26,10 +23,10 @@ import net.minecraft.world.WorldView;
 public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketable, LiquidBlockContainer {
     public static final IntegerProperty PICKLES = net.minecraft.state.property.Properties.PICKLES;
     public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
-    protected static final VoxelShape ONE_SHAPE = VoxelShapes.block(0.3125, 0.0, 0.3125, 0.625, 0.375, 0.625);
-    protected static final VoxelShape TWO_SHAPE = VoxelShapes.block(0.19375, 0.0, 0.19375, 0.78125, 0.375, 0.78125);
-    protected static final VoxelShape THREE_SHAPE = VoxelShapes.block(0.1125, 0.0, 0.1125, 0.825, 0.375, 0.825);
-    protected static final VoxelShape FOUR_SHAPE = VoxelShapes.block(0.125, 0.0, 0.145, 0.885, 0.4375, 0.885);
+    protected static final VoxelShape ONE_SHAPE = VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.375, 0.625);
+    protected static final VoxelShape TWO_SHAPE = VoxelShapes.block(0.1875, 0.0, 0.1875, 0.8125, 0.375, 0.8125);
+    protected static final VoxelShape THREE_SHAPE = VoxelShapes.block(0.125, 0.0, 0.125, 0.875, 0.375, 0.875);
+    protected static final VoxelShape FOUR_SHAPE = VoxelShapes.block(0.125, 0.0, 0.125, 0.875, 0.4375, 0.875);
 
     protected SeaPickleBlock(Block.Properties properties) {
         super(properties);
@@ -38,17 +35,17 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
 
     @Override
     public int getLight(BlockState blockState) {
-        if (this.isDead(blockState)) {
-            return 0;
-        }
-
-        int i = blockState.get(PICKLES);
-        return super.getLight(blockState) + 2 * i + (i - 2);
+        return this.isDead(blockState) ? 0 : super.getLight(blockState) + 3 * blockState.get(PICKLES);
     }
 
     @Nullable
     @Override
     public BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
+        BlockState blockState = blockPlaceContext.getWorld().getBlockState(blockPlaceContext.getPos());
+        if (blockState.getBlock() == this) {
+            return blockState.set(PICKLES, Math.min(4, blockState.get(PICKLES) + 1));
+        }
+
         FluidState fluidState = blockPlaceContext.getWorld().getFluidState(blockPlaceContext.getPos());
         return super.getPlacementState(blockPlaceContext).set(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
@@ -59,7 +56,7 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
 
     @Override
     protected boolean canBePlacedOn(BlockState blockState, BlockView blockView, BlockPos blockPos) {
-        return true;
+        return !VoxelShapes.m_34236037(blockState.getCollisionShape(blockView, blockPos), Direction.UP).isEmpty();
     }
 
     @Override
@@ -84,35 +81,17 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
     }
 
     @Override
-    public boolean use(
-        BlockState blockState,
-        World world,
-        BlockPos blockPos,
-        PlayerEntity playerEntity,
-        InteractionHand interactionHand,
-        Direction direction,
-        float f,
-        float g,
-        float h
-    ) {
-        ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
-        if (itemStack.getItem() == Blocks.SEA_PICKLE.asItem() && !world.isClient) {
-            int i = blockState.get(PICKLES);
-            if (i < 4) {
-                world.setBlockState(blockPos, pushEntitiesUp(blockState, blockState.set(PICKLES, i + 1), world, blockPos));
-                if (!playerEntity.abilities.creativeMode) {
-                    itemStack.decrease(1);
-                }
-            }
-        }
-
-        return true;
+    public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
+        return blockPlaceContext.getItem().getItem() == this.asItem() && blockState.get(PICKLES) < 4
+            ? true
+            : super.canBeReplaced(blockState, blockPlaceContext);
     }
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         switch (blockState.get(PICKLES)) {
             case 1:
+            default:
                 return ONE_SHAPE;
             case 2:
                 return TWO_SHAPE;
@@ -120,8 +99,6 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketab
                 return THREE_SHAPE;
             case 4:
                 return FOUR_SHAPE;
-            default:
-                return ONE_SHAPE;
         }
     }
 

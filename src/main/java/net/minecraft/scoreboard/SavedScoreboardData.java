@@ -7,6 +7,7 @@ import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 import net.minecraft.world.saveddata.SavedData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -73,6 +74,20 @@ public class SavedScoreboardData extends SavedData {
 
             if (nbtCompound.contains("SeeFriendlyInvisibles", 99)) {
                 team.setAllowFriendlyFire(nbtCompound.getBoolean("SeeFriendlyInvisibles"));
+            }
+
+            if (nbtCompound.contains("MemberNamePrefix", 8)) {
+                Text text = Text.Serializer.fromJson(nbtCompound.getString("MemberNamePrefix"));
+                if (text != null) {
+                    team.setPrefix(text);
+                }
+            }
+
+            if (nbtCompound.contains("MemberNameSuffix", 8)) {
+                Text text2 = Text.Serializer.fromJson(nbtCompound.getString(nbtCompound.getString("MemberNameSuffix")));
+                if (text2 != null) {
+                    team.setSuffix(text2);
+                }
             }
 
             if (nbtCompound.contains("NameTagVisibility", 8)) {
@@ -158,6 +173,8 @@ public class SavedScoreboardData extends SavedData {
 
             nbtCompound.putBoolean("AllowFriendlyFire", team.allowFriendlyFire());
             nbtCompound.putBoolean("SeeFriendlyInvisibles", team.showFriendlyInvisibles());
+            nbtCompound.putString("MemberNamePrefix", Text.Serializer.toJson(team.getPrefix()));
+            nbtCompound.putString("MemberNameSuffix", Text.Serializer.toJson(team.getSuffix()));
             nbtCompound.putString("NameTagVisibility", team.getNameTagVisibility().key);
             nbtCompound.putString("DeathMessageVisibility", team.getDeathMessageVisibility().key);
             nbtCompound.putString("CollisionRule", team.getCollisionRule().key);

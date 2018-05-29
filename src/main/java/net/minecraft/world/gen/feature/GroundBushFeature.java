@@ -1,14 +1,13 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class GroundBushFeature extends AbstractTreeFeature<FeatureConfiguration> {
     private final BlockState leaves;
@@ -20,13 +19,8 @@ public class GroundBushFeature extends AbstractTreeFeature<FeatureConfiguration>
         this.leaves = blockState2;
     }
 
-    public boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
-    ) {
+    @Override
+    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
         for (BlockState blockState = worldAccess.getBlockState(blockPos);
             (blockState.isAir() || blockState.is(BlockTags.LEAVES)) && blockPos.getY() > 0;
             blockState = worldAccess.getBlockState(blockPos)
@@ -37,7 +31,7 @@ public class GroundBushFeature extends AbstractTreeFeature<FeatureConfiguration>
         Block block = worldAccess.getBlockState(blockPos).getBlock();
         if (Block.isDirt(block) || block == Blocks.GRASS_BLOCK) {
             blockPos = blockPos.up();
-            this.setBlockState(worldAccess, blockPos, this.log);
+            this.setBlockState(set, worldAccess, blockPos, this.log);
 
             for (int i = blockPos.getY(); i <= blockPos.getY() + 2; i++) {
                 int j = i - blockPos.getY();

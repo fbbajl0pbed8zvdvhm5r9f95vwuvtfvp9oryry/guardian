@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -84,7 +85,7 @@ public class WorldChunk implements ChunkAccess {
     public boolean removed;
     private ChunkStatus status = ChunkStatus.EMPTY;
     private int neighbors;
-    private int tasks;
+    private final AtomicInteger tasks = new AtomicInteger();
 
     @Environment(EnvType.CLIENT)
     public WorldChunk(World world, int i, int j, Biome[] biomes) {
@@ -958,12 +959,12 @@ public class WorldChunk implements ChunkAccess {
 
     @Override
     public void addRunningWorldGenTasks(int i) {
-        this.tasks += i;
+        this.tasks.addAndGet(i);
     }
 
     @Override
     public boolean hasRunningWorldGenTasks() {
-        return this.tasks > 0;
+        return this.tasks.get() > 0;
     }
 
     @Override
@@ -1074,17 +1075,27 @@ public class WorldChunk implements ChunkAccess {
                 if (this.getBlockEntity(blockPos2) == null) {
                     BlockEntity blockEntity;
                     if ("DUMMY".equals(nbtCompound.getString("id"))) {
-                        blockEntity = ((BlockEntityProvider)this.getBlockState(blockPos2).getBlock()).createBlockEntity(this.world);
+                        Block block = this.getBlockState(blockPos2).getBlock();
+                        if (block instanceof BlockEntityProvider) {
+                            blockEntity = ((BlockEntityProvider)block).createBlockEntity(this.world);
+                        } else {
+                            blockEntity = null;
+                            LOGGER.warn(
+                                "Tried to load a DUMMY block entity @ {} but found not tile entity block {} at location",
+                                blockPos2,
+                                this.getBlockState(blockPos2)
+                            );
+                        }
                     } else {
                         blockEntity = BlockEntity.fromNbt(nbtCompound);
                     }
 
-                    if (blockEntity == null) {
-                        throw new RuntimeException(String.format("Tried to load a block entity at a wrong location. %s", blockPos2));
+                    if (blockEntity != null) {
+                        blockEntity.setPos(blockPos2);
+                        this.addBlockEntity(blockEntity);
+                    } else {
+                        LOGGER.warn("Tried to load a block entity for block {} but failed at location {}", this.getBlockState(blockPos2), blockPos2);
                     }
-
-                    blockEntity.setPos(blockPos2);
-                    this.addBlockEntity(blockEntity);
                 }
             }
 

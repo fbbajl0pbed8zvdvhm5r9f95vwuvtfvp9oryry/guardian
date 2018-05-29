@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockMirror;
 import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
@@ -215,7 +214,7 @@ public class StructureBlockScreen extends Screen {
         this.nameField = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 152, 40, 300, 20) {
             @Override
             public boolean charTyped(char c, int i) {
-                return !StructureBlockScreen.shouldHandleNameFieldKeyPressed(c) ? false : super.charTyped(c, i);
+                return !StructureBlockScreen.m_06207165(this.getText(), c, this.getCursor()) ? false : super.charTyped(c, i);
             }
         };
         this.nameField.setMaxLength(64);
@@ -530,17 +529,14 @@ public class StructureBlockScreen extends Screen {
         }
     }
 
-    private static boolean shouldHandleNameFieldKeyPressed(char c) {
-        boolean bl = true;
-
-        for (char d : SharedConstants.INVALID_STRUCTURE_FILE_CHARS) {
-            if (d == c) {
-                bl = false;
-                break;
-            }
+    private static boolean m_06207165(String string, char c, int i) {
+        int j = string.indexOf(58);
+        int k = string.indexOf(47);
+        if (c == ':') {
+            return (k == -1 || i <= k) && j == -1;
+        } else {
+            return c == '/' ? i > j : c == '_' || c == '-' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.';
         }
-
-        return bl;
     }
 
     @Override

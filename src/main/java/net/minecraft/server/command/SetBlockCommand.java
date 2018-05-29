@@ -89,16 +89,20 @@ public class SetBlockCommand {
             throw NOTHING_HAPPENED_EXCEPTION.create();
         }
 
-        BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
-        if (blockEntity != null && blockEntity instanceof Inventory) {
-            ((Inventory)blockEntity).clear();
-        }
-
+        boolean bl;
         if (mode == SetBlockCommand.Mode.DESTROY) {
             serverWorld.breakBlock(blockPos, true);
+            bl = !blockInput.getState().isAir();
+        } else {
+            BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
+            if (blockEntity instanceof Inventory) {
+                ((Inventory)blockEntity).clear();
+            }
+
+            bl = true;
         }
 
-        if (!blockInput.set(serverWorld, blockPos, 2)) {
+        if (bl && !blockInput.set(serverWorld, blockPos, 2)) {
             throw NOTHING_HAPPENED_EXCEPTION.create();
         }
 

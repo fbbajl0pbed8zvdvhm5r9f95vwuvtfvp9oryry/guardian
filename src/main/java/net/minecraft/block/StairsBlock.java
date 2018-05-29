@@ -258,7 +258,9 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
             worldAccess.getFluidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickRate(worldAccess));
         }
 
-        return direction.getAxis().isHorizontal() ? blockState.set(SHAPE, getStairShape(blockState, worldAccess, blockPos)) : blockState;
+        return direction.getAxis().isHorizontal()
+            ? blockState.set(SHAPE, getStairShape(blockState, worldAccess, blockPos))
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     private static StairShape getStairShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {

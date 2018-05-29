@@ -1,8 +1,11 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.reflect.TypeToken;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.optics.Forget;
@@ -128,6 +131,21 @@ public final class C_32811432<A> {
             traversal.<Object>m_23089869(C_80017835.C_27519589.INSTANCE, objectx -> C_80017835.m_07062978(function.apply((FT)objectx))).apply(this.f_18342237)
         );
         return new C_32811432<>(c_77493202.m_21889140(), object);
+    }
+
+    public <FT> List<C_32811432<FT>> m_67383198(C_82644596<FT> c_82644596) {
+        C_77493202<A, ?, FT, ?> c_77493202 = c_82644596.m_80423992(this.f_57686392, c_82644596.m_45374451(), false).m_35073090();
+        return this.m_27403390(c_77493202).stream().map(object -> new C_32811432<>(c_82644596.m_45374451(), (FT)object)).collect(Collectors.toList());
+    }
+
+    public <FT> List<FT> m_27403390(C_77493202<A, ?, FT, ?> c_77493202) {
+        Traversal<A, ?, FT, ?> traversal = Optics.m_50759866(c_77493202.m_16874573(TraversalP.Mu.f_62211163).orElseThrow(IllegalArgumentException::new));
+        return C_35037507.m_28994065(
+            traversal.<Object<List<FT>>>m_23089869(
+                    new C_35037507.C_34156392<>(C_04025569.m_20803159()), object -> C_35037507.m_32187486(ImmutableList.of(object))
+                )
+                .apply(this.f_18342237)
+        );
     }
 
     public C_50967849<A> m_42817709() {

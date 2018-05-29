@@ -467,7 +467,7 @@ public class EntityType<T extends Entity> {
             C_50967849<?> c_50967849 = null;
             if (this.serializable) {
                 try {
-                    c_50967849 = DataFixes.m_90405696(DataFixes.m_82267464(1496)).m_44483849(string);
+                    c_50967849 = DataFixes.m_90405696(DataFixes.m_82267464(1497)).m_44483849(string);
                 } catch (IllegalStateException illegalStateException) {
                     if (SharedConstants.isDevelopment) {
                         throw illegalStateException;

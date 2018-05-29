@@ -1380,7 +1380,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     int n = packetByteBuf6.readByte();
                     String string6 = packetByteBuf6.readString(32);
                     structureBlockEntity.setMode(StructureBlockMode.valueOf(string6));
-                    structureBlockEntity.setStructureName(packetByteBuf6.readString(64));
+                    String string7 = packetByteBuf6.readString(64);
+                    structureBlockEntity.setStructureName(string7);
                     int o = MathHelper.clamp(packetByteBuf6.readInt(), -32, 32);
                     int p = MathHelper.clamp(packetByteBuf6.readInt(), -32, 32);
                     int q = MathHelper.clamp(packetByteBuf6.readInt(), -32, 32);
@@ -1389,37 +1390,41 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     int s = MathHelper.clamp(packetByteBuf6.readInt(), 0, 32);
                     int t = MathHelper.clamp(packetByteBuf6.readInt(), 0, 32);
                     structureBlockEntity.setSize(new BlockPos(r, s, t));
-                    String string7 = packetByteBuf6.readString(32);
-                    structureBlockEntity.setMirror(BlockMirror.valueOf(string7));
                     String string8 = packetByteBuf6.readString(32);
-                    structureBlockEntity.setRotation(BlockRotation.valueOf(string8));
+                    structureBlockEntity.setMirror(BlockMirror.valueOf(string8));
+                    String string9 = packetByteBuf6.readString(32);
+                    structureBlockEntity.setRotation(BlockRotation.valueOf(string9));
                     structureBlockEntity.setStructureMetadata(packetByteBuf6.readString(128));
                     structureBlockEntity.setIgnoreEntities(packetByteBuf6.readBoolean());
                     structureBlockEntity.setShowAir(packetByteBuf6.readBoolean());
                     structureBlockEntity.setShowBoundingBox(packetByteBuf6.readBoolean());
                     structureBlockEntity.setIntegrity(MathHelper.clamp(packetByteBuf6.readFloat(), 0.0F, 1.0F));
                     structureBlockEntity.setSeed(packetByteBuf6.readVarLong());
-                    String string9 = structureBlockEntity.getName();
-                    if (n == 2) {
-                        if (structureBlockEntity.saveStructure()) {
-                            this.player.addMessage(new TranslatableText("structure_block.save_success", string9), false);
-                        } else {
-                            this.player.addMessage(new TranslatableText("structure_block.save_failure", string9), false);
+                    if (structureBlockEntity.hasStructureName()) {
+                        String string10 = structureBlockEntity.getName();
+                        if (n == 2) {
+                            if (structureBlockEntity.saveStructure()) {
+                                this.player.addMessage(new TranslatableText("structure_block.save_success", string10), false);
+                            } else {
+                                this.player.addMessage(new TranslatableText("structure_block.save_failure", string10), false);
+                            }
+                        } else if (n == 3) {
+                            if (!structureBlockEntity.isStructureAvailable()) {
+                                this.player.addMessage(new TranslatableText("structure_block.load_not_found", string10), false);
+                            } else if (structureBlockEntity.loadStructure()) {
+                                this.player.addMessage(new TranslatableText("structure_block.load_success", string10), false);
+                            } else {
+                                this.player.addMessage(new TranslatableText("structure_block.load_prepare", string10), false);
+                            }
+                        } else if (n == 4) {
+                            if (structureBlockEntity.findSize()) {
+                                this.player.addMessage(new TranslatableText("structure_block.size_success", string10), false);
+                            } else {
+                                this.player.addMessage(new TranslatableText("structure_block.size_failure"), false);
+                            }
                         }
-                    } else if (n == 3) {
-                        if (!structureBlockEntity.isStructureAvailable()) {
-                            this.player.addMessage(new TranslatableText("structure_block.load_not_found", string9), false);
-                        } else if (structureBlockEntity.loadStructure()) {
-                            this.player.addMessage(new TranslatableText("structure_block.load_success", string9), false);
-                        } else {
-                            this.player.addMessage(new TranslatableText("structure_block.load_prepare", string9), false);
-                        }
-                    } else if (n == 4) {
-                        if (structureBlockEntity.findSize()) {
-                            this.player.addMessage(new TranslatableText("structure_block.size_success", string9), false);
-                        } else {
-                            this.player.addMessage(new TranslatableText("structure_block.size_failure"), false);
-                        }
+                    } else {
+                        this.player.addMessage(new TranslatableText("structure_block.invalid_structure_name", string7), false);
                     }
 
                     structureBlockEntity.markDirty();

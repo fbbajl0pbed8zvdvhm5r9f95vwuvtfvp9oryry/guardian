@@ -773,7 +773,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1496);
+        nbtCompound.putInt("DataVersion", 1497);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1478,9 +1478,11 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     public void updateSwimming() {
+        BlockPos blockPos = new BlockPos(this);
+        BlockPos blockPos2 = blockPos.up();
         if (this.abilities.flying) {
             this.setSwimming(false);
-        } else if (!this.isSwimming() || this.doesNotSuffocate(new BlockPos(this))) {
+        } else if (!this.isSwimming() || this.doesNotSuffocate(blockPos) && this.world.getBlockState(blockPos2).canWalkThrough(this.world, blockPos2)) {
             super.updateSwimming();
         }
     }

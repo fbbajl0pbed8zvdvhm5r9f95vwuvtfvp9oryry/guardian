@@ -1,32 +1,25 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class AcaciaTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
     private static final BlockState LOG = Blocks.ACACIA_LOG.defaultState();
-    private static final BlockState LEAVES = Blocks.ACACIA_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LEAVES = Blocks.ACACIA_LEAVES.defaultState();
 
     public AcaciaTreeFeature(boolean bl) {
         super(bl);
     }
 
-    public boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
-    ) {
+    @Override
+    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
         int i = random.nextInt(3) + random.nextInt(3) + 5;
         boolean bl = true;
         if (blockPos.getY() >= 1 && blockPos.getY() + i + 1 <= 256) {
@@ -78,7 +71,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FeatureConfiguration>
                     BlockPos blockPos2 = new BlockPos(p, t, q);
                     BlockState blockState = worldAccess.getBlockState(blockPos2);
                     if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                        this.placeLog(worldAccess, blockPos2);
+                        this.placeLog(set, worldAccess, blockPos2);
                         r = t;
                     }
                 }
@@ -121,7 +114,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FeatureConfiguration>
                             BlockPos blockPos4 = new BlockPos(p, bb, q);
                             BlockState blockState2 = worldAccess.getBlockState(blockPos4);
                             if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES)) {
-                                this.placeLog(worldAccess, blockPos4);
+                                this.placeLog(set, worldAccess, blockPos4);
                                 r = bb;
                             }
                         }
@@ -159,8 +152,8 @@ public class AcaciaTreeFeature extends AbstractTreeFeature<FeatureConfiguration>
         }
     }
 
-    private void placeLog(WorldAccess worldAccess, BlockPos blockPos) {
-        this.setBlockState(worldAccess, blockPos, LOG);
+    private void placeLog(Set<BlockPos> set, WorldAccess worldAccess, BlockPos blockPos) {
+        this.setBlockState(set, worldAccess, blockPos, LOG);
     }
 
     private void placeLeaves(WorldAccess worldAccess, BlockPos blockPos) {

@@ -39,7 +39,7 @@ public class BannerItem extends WheatSeedsItem {
     }
 
     public DyeColor getBaseColor() {
-        return ((BannerBlock)this.block).getColor();
+        return ((BannerBlock)this.getBlock()).getColor();
     }
 
     @Environment(EnvType.CLIENT)

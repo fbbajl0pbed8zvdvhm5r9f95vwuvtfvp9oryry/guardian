@@ -33,7 +33,6 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.explosion.Explosion;
 
@@ -156,17 +155,10 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public boolean canBePlaced(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return worldView.getBlockState(blockPos.down()).isFullBlock() && super.canBePlaced(blockState, worldView, blockPos);
-    }
-
-    @Override
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        if (direction == Direction.DOWN && !blockState.canSurvive(worldAccess, blockPos)) {
-            return Blocks.AIR.defaultState();
-        } else if (direction == getConnectedDirection(blockState.get(PART), blockState.get(FACING))) {
+        if (direction == getConnectedDirection(blockState.get(PART), blockState.get(FACING))) {
             return blockState2.getBlock() == this && blockState2.get(PART) != blockState.get(PART)
                 ? blockState.set(OCCUPIED, blockState2.get(OCCUPIED))
                 : Blocks.AIR.defaultState();
@@ -213,10 +205,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         Direction direction = blockPlaceContext.getFacing();
         BlockPos blockPos = blockPlaceContext.getPos();
         BlockPos blockPos2 = blockPos.offset(direction);
-        return blockPlaceContext.getWorld().getBlockState(blockPos2).canBeReplaced(blockPlaceContext)
-                && this.defaultState().canSurvive(blockPlaceContext.getWorld(), blockPos2)
-            ? this.defaultState().set(FACING, direction)
-            : null;
+        return blockPlaceContext.getWorld().getBlockState(blockPos2).canBeReplaced(blockPlaceContext) ? this.defaultState().set(FACING, direction) : null;
     }
 
     @Override

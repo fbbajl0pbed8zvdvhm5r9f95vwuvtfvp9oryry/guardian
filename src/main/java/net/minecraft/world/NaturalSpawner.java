@@ -223,8 +223,6 @@ public final class NaturalSpawner {
                     boolean bl = false;
 
                     for (int s = 0; !bl && s < 4; s++) {
-                        BlockPos blockPos = getSpawnPos(worldAccess, n, 0, o);
-
                         MobEntity mobEntity;
                         try {
                             mobEntity = spawnEntry.type.create(worldAccess.getWorld());
@@ -233,6 +231,7 @@ public final class NaturalSpawner {
                             continue;
                         }
 
+                        BlockPos blockPos = getSpawnPos(worldAccess, mobEntity, n, 0, o);
                         if (isValidSpawnPos(MobEntity.SpawnEnvironment.ON_GROUND, worldAccess, blockPos, mobEntity)) {
                             mobEntity.setPositionAndAngles(n + 0.5F, blockPos.getY(), o + 0.5F, random.nextFloat() * 360.0F, 0.0F);
                             if (mobEntity.m_73413713(worldAccess) && mobEntity.isUnobstructed(worldAccess)) {
@@ -256,14 +255,20 @@ public final class NaturalSpawner {
         }
     }
 
-    private static BlockPos getSpawnPos(WorldAccess worldAccess, int i, int j, int k) {
-        BlockPos blockPos = worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(i, 0, k));
-        BlockPos blockPos2 = blockPos.down();
-        if (worldAccess.getBlockState(blockPos2).canWalkThrough(worldAccess, blockPos2)) {
-            blockPos = blockPos2;
+    private static BlockPos getSpawnPos(WorldAccess worldAccess, @Nullable MobEntity mobEntity, int i, int j, int k) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        if (mobEntity == null) {
+            mutable.set(worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(i, 0, k)));
+        } else {
+            mutable.set(worldAccess.getHeight(mobEntity.m_46407113(), new BlockPos(i, 0, k)));
         }
 
-        return blockPos;
+        BlockPos blockPos = mutable.down();
+        if (worldAccess.getBlockState(blockPos).canWalkThrough(worldAccess, blockPos)) {
+            mutable.set(blockPos);
+        }
+
+        return mutable;
     }
 }
 

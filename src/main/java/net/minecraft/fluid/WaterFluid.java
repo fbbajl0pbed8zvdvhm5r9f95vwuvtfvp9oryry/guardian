@@ -82,7 +82,7 @@ public abstract class WaterFluid extends FlowingFluid {
         if (blockState.getBlock() == Blocks.BUBBLE_COLUMN) {
             boolean bl = blockState.get(BubbleColumnBlock.DRAG);
             if (bl) {
-                world.addGlobalParticle(ParticleTypes.CURRENT_DOWN, blockPos.getX() + 0.3, blockPos.getY() + 0.8, blockPos.getZ() + 0.3, 0.0, 0.0, 0.0);
+                world.addGlobalParticle(ParticleTypes.CURRENT_DOWN, blockPos.getX() + 0.5, blockPos.getY() + 0.8, blockPos.getZ(), 0.0, 0.0, 0.0);
             } else {
                 double d = blockPos.getX() + random.nextFloat();
                 double e = blockPos.getY() + 1.05;

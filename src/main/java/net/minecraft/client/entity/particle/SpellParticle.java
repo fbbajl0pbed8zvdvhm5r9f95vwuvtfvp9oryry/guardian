@@ -21,6 +21,7 @@ public class SpellParticle extends Particle {
 
         this.size *= 0.75F;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
+        this.hasPhysics = false;
     }
 
     @Override

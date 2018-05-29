@@ -7,7 +7,7 @@ import net.minecraft.util.datafix.Schema;
 
 public interface C_15250604 {
     default NbtCompound m_72608498(Schema schema, NbtCompound nbtCompound) {
-        return this.m_19773155(schema, nbtCompound, 1496);
+        return this.m_19773155(schema, nbtCompound, 1497);
     }
 
     default NbtCompound m_19773155(Schema schema, NbtCompound nbtCompound, int i) {
@@ -17,7 +17,7 @@ public interface C_15250604 {
 
     @Environment(EnvType.CLIENT)
     default NbtCompound m_91122869(Schema schema, NbtCompound nbtCompound, int i) {
-        return this.m_33998567(schema, nbtCompound, i, 1496);
+        return this.m_33998567(schema, nbtCompound, i, 1497);
     }
 
     NbtCompound m_33998567(Schema schema, NbtCompound nbtCompound, int i, int j);

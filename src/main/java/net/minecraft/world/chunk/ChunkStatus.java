@@ -22,9 +22,13 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
             int k = 8;
 
             for (int l = i - 8; l <= i + 8; l++) {
-                for (int m = j - 8; m <= j + 8; m++) {
-                    ChunkPos chunkPos2 = new ChunkPos(l, m);
-                    biConsumer.accept(chunkPos2, EMPTY);
+                if (l < i - 1 || l > i + 1) {
+                    for (int m = j - 8; m <= j + 8; m++) {
+                        if (m < j - 1 || m > j + 1) {
+                            ChunkPos chunkPos2 = new ChunkPos(l, m);
+                            biConsumer.accept(chunkPos2, EMPTY);
+                        }
+                    }
                 }
             }
 

@@ -90,14 +90,15 @@ public abstract class GoToBlockGoal extends Goal {
         int i = this.f_51659084;
         int j = this.range;
         BlockPos blockPos = new BlockPos(this.entity);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int k = this.lowestY; k <= j; k = k > 0 ? -k : 1 - k) {
             for (int l = 0; l < i; l++) {
                 for (int m = 0; m <= l; m = m > 0 ? -m : 1 - m) {
                     for (int n = m < l && m > -l ? l : 0; n <= l; n = n > 0 ? -n : 1 - n) {
-                        BlockPos blockPos2 = blockPos.add(m, k - 1, n);
-                        if (this.entity.isValidGoalTarget(blockPos2) && this.isValidTarget(this.entity.world, blockPos2)) {
-                            this.target = blockPos2;
+                        mutable.set(blockPos).move(m, k - 1, n);
+                        if (this.entity.isValidGoalTarget(mutable) && this.isValidTarget(this.entity.world, mutable)) {
+                            this.target = mutable;
                             return true;
                         }
                     }

@@ -211,12 +211,7 @@ public class ServerChunkCache implements ChunkSource {
 
     public boolean save(boolean bl) {
         int i = 0;
-        this.scheduler.submit(chunkAccess -> {
-            if (chunkAccess != null && chunkAccess.isDirty()) {
-                this.saveChunk(chunkAccess);
-                chunkAccess.setDirty(false);
-            }
-        });
+        this.scheduler.tick();
 
         for (WorldChunk worldChunk : Lists.newArrayList(this.chunks.values())) {
             if (bl) {
@@ -267,6 +262,7 @@ public class ServerChunkCache implements ChunkSource {
                 }
             }
 
+            this.scheduler.tick();
             this.storage.tick();
         }
 

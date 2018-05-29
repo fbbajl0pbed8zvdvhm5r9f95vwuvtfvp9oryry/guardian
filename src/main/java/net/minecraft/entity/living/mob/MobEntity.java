@@ -64,6 +64,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootTable;
 
@@ -682,6 +683,10 @@ public abstract class MobEntity extends LivingEntity {
         return this.m_73413713(this.world);
     }
 
+    public HeightMap.Type m_46407113() {
+        return HeightMap.Type.MOTION_BLOCKING_NO_LEAVES;
+    }
+
     public boolean m_73413713(WorldAccess worldAccess) {
         BlockState blockState = worldAccess.getBlockState(new BlockPos(this).down());
         return blockState.canSpawn(this);
@@ -699,13 +704,13 @@ public abstract class MobEntity extends LivingEntity {
         return false;
     }
 
+    public int getLimitPerChunk() {
+        return 4;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
-    }
-
-    public int getLimitPerChunk() {
-        return 4;
     }
 
     public boolean m_47978575(int i) {

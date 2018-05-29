@@ -226,7 +226,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public void tick() {
+    public void updateSwimming() {
         if (!this.world.isClient) {
             if (this.isLocallyControlled() && this.isInWater() && this.isTargetingUnderwater()) {
                 this.entityNavigation = this.waterNavigation;
@@ -236,8 +236,6 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
                 this.setSwimming(false);
             }
         }
-
-        super.tick();
     }
 
     protected boolean hasFinishedCurrentPath() {

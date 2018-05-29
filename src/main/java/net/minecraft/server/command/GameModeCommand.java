@@ -9,6 +9,8 @@ import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.GameMode;
 
 public class GameModeCommand {
@@ -32,12 +34,26 @@ public class GameModeCommand {
         commandDispatcher.register(literalArgumentBuilder);
     }
 
+    private static void notifyChanged(CommandSourceStack commandSourceStack, ServerPlayerEntity serverPlayerEntity, GameMode gameMode) {
+        Text text = new TranslatableText("gameMode." + gameMode.getKey());
+        if (commandSourceStack.getEntity() != serverPlayerEntity) {
+            if (commandSourceStack.getWorld().getGameRules().getBoolean("sendCommandFeedback")) {
+                serverPlayerEntity.sendMessage(new TranslatableText("gameMode.changed", text));
+            }
+
+            commandSourceStack.sendSuccess(new TranslatableText("commands.gamemode.success.other", serverPlayerEntity.getDisplayName(), text), true);
+        } else {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.gamemode.success.self", text), true);
+        }
+    }
+
     private static int set(CommandContext<CommandSourceStack> commandContext, Collection<ServerPlayerEntity> collection, GameMode gameMode) {
         int i = 0;
 
         for (ServerPlayerEntity serverPlayerEntity : collection) {
             if (serverPlayerEntity.interactionManager.getGameMode() != gameMode) {
                 serverPlayerEntity.setGameMode(gameMode);
+                notifyChanged(commandContext.getSource(), serverPlayerEntity, gameMode);
                 i++;
             }
         }

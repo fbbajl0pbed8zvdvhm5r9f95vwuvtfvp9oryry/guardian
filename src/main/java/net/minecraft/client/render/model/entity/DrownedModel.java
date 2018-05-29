@@ -53,11 +53,15 @@ public class DrownedModel extends ZombieModel {
             this.rightArm.rotationY = 0.0F;
         }
 
-        if (entity.isSwimming()) {
-            this.leftArm.rotationX = this.leftArm.rotationX - 0.15F * MathHelper.sin(0.2F * h);
-            this.rightArm.rotationX = this.rightArm.rotationX + 0.15F * MathHelper.sin(0.2F * h);
-            this.leftLeg.rotationX = this.leftLeg.rotationX - 0.75F * MathHelper.sin(0.1F * h);
-            this.rightLeg.rotationX = this.rightLeg.rotationX + 0.75F * MathHelper.sin(0.1F * h);
+        if (this.swimAmount > 0.0F) {
+            this.rightArm.rotationX = this.lerpAngle(this.rightArm.rotationX, (float) (-Math.PI * 4.0 / 5.0), this.swimAmount)
+                + this.swimAmount * 0.35F * MathHelper.sin(0.1F * h);
+            this.leftArm.rotationX = this.lerpAngle(this.leftArm.rotationX, (float) (-Math.PI * 4.0 / 5.0), this.swimAmount)
+                - this.swimAmount * 0.35F * MathHelper.sin(0.1F * h);
+            this.rightArm.rotationZ = this.lerpAngle(this.rightArm.rotationZ, -0.15F, this.swimAmount);
+            this.leftArm.rotationZ = this.lerpAngle(this.leftArm.rotationZ, 0.15F, this.swimAmount);
+            this.leftLeg.rotationX = this.leftLeg.rotationX - this.swimAmount * 0.55F * MathHelper.sin(0.1F * h);
+            this.rightLeg.rotationX = this.rightLeg.rotationX + this.swimAmount * 0.55F * MathHelper.sin(0.1F * h);
             this.head.rotationX = 0.0F;
         }
     }

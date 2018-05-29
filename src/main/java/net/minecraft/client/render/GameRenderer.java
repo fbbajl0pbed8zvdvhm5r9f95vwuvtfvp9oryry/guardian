@@ -41,7 +41,6 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -906,7 +905,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
 
         GlStateManager.matrixMode(5888);
         GlStateManager.popMatrix();
-        if (bl && this.minecraft.crosshairTarget != null && !entity.isSubmergedIn(Fluids.WATER)) {
+        if (bl && this.minecraft.crosshairTarget != null) {
             PlayerEntity playerEntity = (PlayerEntity)entity;
             GlStateManager.disableAlphaTest();
             this.minecraft.profiler.swap("outline");

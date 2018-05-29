@@ -138,5 +138,9 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
     }
+
+    public GrowableBlock getPlant() {
+        return this.plant;
+    }
 }
 

@@ -1,19 +1,17 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class BirchTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
     private static final BlockState LOG = Blocks.BIRCH_LOG.defaultState();
-    private static final BlockState LEAVES = Blocks.BIRCH_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LEAVES = Blocks.BIRCH_LEAVES.defaultState();
     private final boolean tall;
 
     public BirchTreeFeature(boolean bl, boolean bl2) {
@@ -21,13 +19,8 @@ public class BirchTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
         this.tall = bl2;
     }
 
-    public boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
-    ) {
+    @Override
+    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
         int i = random.nextInt(3) + 5;
         if (this.tall) {
             i += random.nextInt(7);
@@ -89,7 +82,7 @@ public class BirchTreeFeature extends AbstractTreeFeature<FeatureConfiguration> 
                 for (int u = 0; u < i; u++) {
                     BlockState blockState2 = worldAccess.getBlockState(blockPos.up(u));
                     if (blockState2.isAir() || blockState2.is(BlockTags.LEAVES)) {
-                        this.setBlockState(worldAccess, blockPos.up(u), LOG);
+                        this.setBlockState(set, worldAccess, blockPos.up(u), LOG);
                     }
                 }
 

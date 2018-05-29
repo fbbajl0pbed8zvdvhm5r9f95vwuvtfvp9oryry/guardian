@@ -290,14 +290,12 @@ public class BlockModelShaper {
             Blocks.CAVE_AIR,
             Blocks.CONDUIT
         );
-        this.register(Blocks.OAK_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());
-        this.register(Blocks.SPRUCE_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());
-        this.register(Blocks.BIRCH_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());
-        this.register(Blocks.JUNGLE_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());
-        this.register(Blocks.ACACIA_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build());
-        this.register(
-            Blocks.DARK_OAK_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.CHECK_DECAY, LeavesBlock.DECAYABLE).build()
-        );
+        this.register(Blocks.OAK_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.PERSISTENT).build());
+        this.register(Blocks.SPRUCE_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.PERSISTENT).build());
+        this.register(Blocks.BIRCH_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.PERSISTENT).build());
+        this.register(Blocks.JUNGLE_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.PERSISTENT).build());
+        this.register(Blocks.ACACIA_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.PERSISTENT).build());
+        this.register(Blocks.DARK_OAK_LEAVES, new VariantBlockModelProvider.Builder().setUnusedProperties(LeavesBlock.PERSISTENT).build());
         this.register(Blocks.CACTUS, new VariantBlockModelProvider.Builder().setUnusedProperties(CactusBlock.AGE).build());
         this.register(Blocks.REEDS, new VariantBlockModelProvider.Builder().setUnusedProperties(SugarCaneBlock.AGE).build());
         this.register(Blocks.KELP, new VariantBlockModelProvider.Builder().setUnusedProperties(KelpBlock.AGE).build());

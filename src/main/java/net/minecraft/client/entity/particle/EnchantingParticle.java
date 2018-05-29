@@ -30,6 +30,7 @@ public class EnchantingParticle extends Particle {
         this.red = 0.9F * j;
         this.green = 0.9F * j;
         this.blue = j;
+        this.hasPhysics = false;
         this.lifetime = (int)(Math.random() * 10.0) + 30;
         this.setTextureCoordinates((int)(Math.random() * 26.0 + 1.0 + 224.0));
     }

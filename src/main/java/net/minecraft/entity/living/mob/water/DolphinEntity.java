@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.crafting.recipe.Ingredient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -25,9 +27,7 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimAroundGoal;
 import net.minecraft.entity.ai.goal.TryFindWaterGoal;
-import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNavigation;
-import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.ai.pathing.WaterPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -39,6 +39,7 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
@@ -171,7 +172,7 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
 
     @Override
     protected boolean canDespawn() {
-        return this.hasGotFish();
+        return !this.hasGotFish();
     }
 
     @Override
@@ -276,6 +277,35 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte b) {
+        if (b == 38) {
+            this.addParticles(ParticleTypes.HAPPY_VILLAGER);
+        } else {
+            super.doEvent(b);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private void addParticles(ParticleOptions particleOptions) {
+        for (int i = 0; i < 7; i++) {
+            double d = this.random.nextGaussian() * 0.01;
+            double e = this.random.nextGaussian() * 0.01;
+            double f = this.random.nextGaussian() * 0.01;
+            this.world
+                .addParticle(
+                    particleOptions,
+                    this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    this.y + 0.2F + this.random.nextFloat() * this.height,
+                    this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                    d,
+                    e,
+                    f
+                );
+        }
+    }
+
     @Override
     protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand) {
         ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
@@ -285,6 +315,10 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
             }
 
             this.setMoistness(true);
+            if (this.hasGotFish()) {
+                this.world.doEntityEvent(this, (byte)38);
+            }
+
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.decrease(1);
             }
@@ -372,18 +406,8 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
     }
 
     protected boolean isCloseToTarget() {
-        Path path = this.getNavigation().getPath();
-        if (path != null) {
-            PathNode pathNode = path.getDebugTarget();
-            if (pathNode != null) {
-                double d = this.squaredDistanceTo(pathNode.x, pathNode.y, pathNode.z);
-                if (d < 64.0) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        BlockPos blockPos = this.getNavigation().getTarget();
+        return blockPos != null ? this.getSquaredDistanceTo(blockPos) < 144.0 : false;
     }
 
     @Override
@@ -648,7 +672,7 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
                 }
 
                 this.dolphin.getLookControl().lookAt(vec3d.x, vec3d.y, vec3d.z, this.dolphin.getMaxHeadRotation() + 20, this.dolphin.getLookPitchSpeed());
-                this.dolphin.getNavigation().moveTo(vec3d.x, vec3d.y, vec3d.z, 1.0);
+                this.dolphin.getNavigation().moveTo(vec3d.x, vec3d.y, vec3d.z, 1.3);
             }
         }
     }

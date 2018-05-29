@@ -46,6 +46,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class OcelotEntity extends TameableEntity {
@@ -261,6 +262,17 @@ public class OcelotEntity extends TameableEntity {
     @Override
     public boolean m_73413713(WorldAccess worldAccess) {
         return this.random.nextInt(3) != 0;
+    }
+
+    @Override
+    public HeightMap.Type m_46407113() {
+        return HeightMap.Type.MOTION_BLOCKING;
+    }
+
+    @Override
+    public boolean m_08099621(BlockState blockState) {
+        Block block = blockState.getBlock();
+        return block.is(BlockTags.LEAVES) || super.m_08099621(blockState);
     }
 
     @Override

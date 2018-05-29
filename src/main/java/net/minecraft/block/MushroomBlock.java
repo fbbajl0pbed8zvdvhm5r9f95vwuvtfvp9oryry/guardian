@@ -59,7 +59,9 @@ public class MushroomBlock extends Block {
     public BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
-        return blockState2.getBlock() == this ? blockState.set(PROPERTIES_BY_DIRECTION.get(direction), false) : blockState;
+        return blockState2.getBlock() == this
+            ? blockState.set(PROPERTIES_BY_DIRECTION.get(direction), false)
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override

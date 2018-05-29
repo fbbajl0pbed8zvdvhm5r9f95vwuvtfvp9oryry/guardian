@@ -12,17 +12,14 @@ public class RailBlock extends AbstractRailBlock {
     public static final EnumProperty<RailShape> SHAPE = net.minecraft.state.property.Properties.RAIL_SHAPE;
 
     protected RailBlock(Block.Properties properties) {
-        super(true, properties);
+        super(false, properties);
         this.setDefaultState(this.stateDefinition.any().set(SHAPE, RailShape.NORTH_SOUTH));
     }
 
     @Override
     protected void updateState(BlockState blockState, World world, BlockPos blockPos, Block block) {
-        if (new RailNode(world, blockPos, blockState).countConnections() == 3) {
-            BlockState blockState2 = new RailNode(world, blockPos, blockState).updateState(world.hasNeighborSignal(blockPos), false).getState();
-            if (blockState2 != blockState) {
-                world.setBlockState(blockPos, blockState2, 3);
-            }
+        if (block.defaultState().isSignalSource() && new RailNode(world, blockPos, blockState).countConnections() == 3) {
+            this.updateShape(world, blockPos, blockState, false);
         }
     }
 

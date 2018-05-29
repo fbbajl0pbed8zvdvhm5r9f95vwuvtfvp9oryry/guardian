@@ -53,7 +53,7 @@ public class IronBarsBlock extends PaneBlock {
                 PROPERTIES_BY_DIRECTION.get(direction),
                 this.shouldConnectTo(blockState2, blockState2.getFaceShape(worldAccess, blockPos2, direction.getOpposite()))
             )
-            : blockState;
+            : super.updateShape(blockState, direction, blockState2, worldAccess, blockPos, blockPos2);
     }
 
     @Override

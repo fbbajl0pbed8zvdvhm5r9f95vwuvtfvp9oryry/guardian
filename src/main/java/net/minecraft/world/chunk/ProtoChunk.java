@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -36,7 +37,7 @@ public class ProtoChunk implements ChunkAccess {
     private static final Logger LOGGER = LogManager.getLogger();
     private final ChunkPos pos;
     private boolean dirty;
-    private int runningWorldGenTasks;
+    private final AtomicInteger runningWorldGenTasks = new AtomicInteger();
     private Biome[] biomes;
     private final Map<HeightMap.Type, HeightMap> heightMaps = Maps.newEnumMap(HeightMap.Type.class);
     private volatile ChunkStatus status = ChunkStatus.EMPTY;
@@ -484,12 +485,12 @@ public class ProtoChunk implements ChunkAccess {
 
     @Override
     public void addRunningWorldGenTasks(int i) {
-        this.runningWorldGenTasks += i;
+        this.runningWorldGenTasks.addAndGet(i);
     }
 
     @Override
     public boolean hasRunningWorldGenTasks() {
-        return this.runningWorldGenTasks > 0;
+        return this.runningWorldGenTasks.get() > 0;
     }
 
     @Override

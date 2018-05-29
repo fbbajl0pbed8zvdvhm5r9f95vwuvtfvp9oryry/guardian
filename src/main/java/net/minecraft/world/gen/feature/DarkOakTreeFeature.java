@@ -1,33 +1,26 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class DarkOakTreeFeature extends AbstractTreeFeature<FeatureConfiguration> {
     private static final BlockState LOG = Blocks.DARK_OAK_LOG.defaultState();
-    private static final BlockState LEAVES = Blocks.DARK_OAK_LEAVES.defaultState().set(LeavesBlock.CHECK_DECAY, false);
+    private static final BlockState LEAVES = Blocks.DARK_OAK_LEAVES.defaultState();
 
     public DarkOakTreeFeature(boolean bl) {
         super(bl);
     }
 
-    public boolean place(
-        WorldAccess worldAccess,
-        ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        FeatureConfiguration featureConfiguration
-    ) {
+    @Override
+    public boolean doPlace(Set<BlockPos> set, WorldAccess worldAccess, Random random, BlockPos blockPos) {
         int i = random.nextInt(3) + random.nextInt(2) + 6;
         int j = blockPos.getX();
         int k = blockPos.getY();
@@ -65,10 +58,10 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FeatureConfiguration
                 BlockPos blockPos3 = new BlockPos(o, s, p);
                 BlockState blockState = worldAccess.getBlockState(blockPos3);
                 if (blockState.isAir() || blockState.is(BlockTags.LEAVES)) {
-                    this.placeLog(worldAccess, blockPos3);
-                    this.placeLog(worldAccess, blockPos3.east());
-                    this.placeLog(worldAccess, blockPos3.south());
-                    this.placeLog(worldAccess, blockPos3.east().south());
+                    this.placeLog(set, worldAccess, blockPos3);
+                    this.placeLog(set, worldAccess, blockPos3.east());
+                    this.placeLog(set, worldAccess, blockPos3.south());
+                    this.placeLog(set, worldAccess, blockPos3.east().south());
                 }
             }
 
@@ -80,11 +73,11 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FeatureConfiguration
                     this.placeLeaves(worldAccess, o + t, q + v, 1 + p - u);
                     this.placeLeaves(worldAccess, 1 + o - t, q + v, 1 + p - u);
                     if ((t > -2 || u > -1) && (t != -1 || u != -2)) {
-                        int var30 = 1;
-                        this.placeLeaves(worldAccess, o + t, q + var30, p + u);
-                        this.placeLeaves(worldAccess, 1 + o - t, q + var30, p + u);
-                        this.placeLeaves(worldAccess, o + t, q + var30, 1 + p - u);
-                        this.placeLeaves(worldAccess, 1 + o - t, q + var30, 1 + p - u);
+                        int var29 = 1;
+                        this.placeLeaves(worldAccess, o + t, q + var29, p + u);
+                        this.placeLeaves(worldAccess, 1 + o - t, q + var29, p + u);
+                        this.placeLeaves(worldAccess, o + t, q + var29, 1 + p - u);
+                        this.placeLeaves(worldAccess, 1 + o - t, q + var29, 1 + p - u);
                     }
                 }
             }
@@ -110,7 +103,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FeatureConfiguration
                         int ab = random.nextInt(3) + 2;
 
                         for (int bb = 0; bb < ab; bb++) {
-                            this.placeLog(worldAccess, new BlockPos(j + y, q - bb - 1, l + z));
+                            this.placeLog(set, worldAccess, new BlockPos(j + y, q - bb - 1, l + z));
                         }
 
                         for (int cb = -1; cb <= 1; cb++) {
@@ -164,9 +157,9 @@ public class DarkOakTreeFeature extends AbstractTreeFeature<FeatureConfiguration
         return true;
     }
 
-    private void placeLog(WorldAccess worldAccess, BlockPos blockPos) {
+    private void placeLog(Set<BlockPos> set, WorldAccess worldAccess, BlockPos blockPos) {
         if (this.canReplace(worldAccess.getBlockState(blockPos).getBlock())) {
-            this.setBlockState(worldAccess, blockPos, LOG);
+            this.setBlockState(set, worldAccess, blockPos, LOG);
         }
     }
 
