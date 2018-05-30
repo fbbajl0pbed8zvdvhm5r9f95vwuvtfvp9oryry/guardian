@@ -12,11 +12,12 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.lang.reflect.Type;
 import javax.annotation.Nullable;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.lang3.StringUtils;
 
 public class Identifier implements Comparable<Identifier> {
-    private static final SimpleCommandExceptionType INVALID_IDENTIFIER_EXCEPTION = new SimpleCommandExceptionType("argument.id.invalid", "Invalid ID");
+    private static final SimpleCommandExceptionType INVALID_IDENTIFIER_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.id.invalid"));
     protected final String namespace;
     protected final String path;
 

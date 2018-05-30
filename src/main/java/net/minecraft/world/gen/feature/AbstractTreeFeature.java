@@ -8,8 +8,8 @@ import java.util.Random;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.state.property.Properties;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -67,8 +67,9 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
         Set<BlockPos> set = new HashSet<>();
         boolean bl = this.doPlace(set, worldAccess, random, blockPos);
         List<Set<BlockPos>> list = Lists.newArrayList();
+        int i = 6;
 
-        for (int i = 0; i < 6; i++) {
+        for (int j = 0; j < 6; j++) {
             list.add(new HashSet<>());
         }
 
@@ -79,28 +80,28 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
                         pooledMutable.set(blockPos2).move(direction);
                         if (!set.contains(pooledMutable)) {
                             BlockState blockState = worldAccess.getBlockState(pooledMutable);
-                            if (blockState.getBlock() instanceof LeavesBlock) {
+                            if (blockState.has(Properties.DISTANCE)) {
                                 list.get(0).add(pooledMutable.immutable());
-                                this.doSetBlockState(worldAccess, pooledMutable, blockState.set(LeavesBlock.DISTANCE, 1));
+                                this.doSetBlockState(worldAccess, pooledMutable, blockState.set(Properties.DISTANCE, 1));
                             }
                         }
                     }
                 }
             }
 
-            for (int j = 1; j < 6; j++) {
-                Set<BlockPos> set2 = list.get(j - 1);
-                Set<BlockPos> set3 = list.get(j);
+            for (int k = 1; k < 6; k++) {
+                Set<BlockPos> set2 = list.get(k - 1);
+                Set<BlockPos> set3 = list.get(k);
 
                 for (BlockPos blockPos3 : set2) {
                     for (Direction direction2 : Direction.values()) {
                         pooledMutable.set(blockPos3).move(direction2);
                         if (!set2.contains(pooledMutable) && !set3.contains(pooledMutable)) {
                             BlockState blockState2 = worldAccess.getBlockState(pooledMutable);
-                            if (blockState2.getBlock() instanceof LeavesBlock) {
-                                int k = blockState2.get(LeavesBlock.DISTANCE);
-                                if (k > j + 1) {
-                                    BlockState blockState3 = blockState2.set(LeavesBlock.DISTANCE, j + 1);
+                            if (blockState2.has(Properties.DISTANCE)) {
+                                int l = blockState2.get(Properties.DISTANCE);
+                                if (l > k + 1) {
+                                    BlockState blockState3 = blockState2.set(Properties.DISTANCE, k + 1);
                                     this.doSetBlockState(worldAccess, pooledMutable, blockState3);
                                     set3.add(pooledMutable.immutable());
                                 }

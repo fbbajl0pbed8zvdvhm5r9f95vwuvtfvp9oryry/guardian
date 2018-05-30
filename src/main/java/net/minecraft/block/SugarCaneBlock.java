@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.state.FluidState;
@@ -18,7 +17,7 @@ import net.minecraft.world.WorldView;
 
 public class SugarCaneBlock extends Block {
     public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_15;
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.125, 0.0, 0.125, 0.875, 1.0, 0.875);
+    protected static final VoxelShape SHAPE = Block.block(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
 
     protected SugarCaneBlock(Block.Properties properties) {
         super(properties);

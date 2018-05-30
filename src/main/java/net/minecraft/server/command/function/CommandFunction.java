@@ -1,7 +1,6 @@
 package net.minecraft.server.command.function;
 
 import com.google.common.collect.Lists;
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayDeque;
@@ -65,10 +64,10 @@ public class CommandFunction {
                         }
 
                         if (parseResults.getContext().getRange().isEmpty()) {
-                            throw CommandDispatcher.ERROR_UNKNOWN_COMMAND.createWithContext(parseResults.getReader());
+                            throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parseResults.getReader());
                         }
 
-                        throw CommandDispatcher.ERROR_UNKNOWN_ARGUMENT.createWithContext(parseResults.getReader());
+                        throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(parseResults.getReader());
                     }
 
                     list2.add(new CommandFunction.CommandEntry(parseResults));

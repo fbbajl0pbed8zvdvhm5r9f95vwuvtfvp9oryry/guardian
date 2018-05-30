@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
@@ -16,10 +15,10 @@ import net.minecraft.world.World;
 public class NetherWartBlock extends PlantBlock {
     public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_3;
     private static final VoxelShape[] SHAPES = new VoxelShape[]{
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.3125, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.6875, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.875, 1.0)
+        Block.block(0.0, 0.0, 0.0, 16.0, 5.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 8.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 11.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 14.0, 16.0)
     };
 
     protected NetherWartBlock(Block.Properties properties) {

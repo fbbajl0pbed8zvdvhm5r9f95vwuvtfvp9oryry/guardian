@@ -5,7 +5,6 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
@@ -26,7 +25,7 @@ import net.minecraft.world.WorldAccess;
 
 public class FlowerPotBlock extends Block {
     private static final Map<Block, Block> BLOCKS_BY_CONTENT = Maps.newHashMap();
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.3125, 0.0, 0.3125, 0.6875, 0.375, 0.6875);
+    protected static final VoxelShape SHAPE = Block.block(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
     private final Block content;
 
     public FlowerPotBlock(Block block, Block.Properties properties) {

@@ -17,6 +17,7 @@ import net.minecraft.command.serdes.ArgumentSerializer;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 
 public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Result> {
     public static final SuggestionProvider<CommandSourceStack> SCORE_HOLDER_SUGGESTIONS = (commandContext, suggestionsBuilder) -> {
@@ -35,9 +36,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         );
     };
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "*", "@e");
-    private static final SimpleCommandExceptionType EMPTY_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.scoreHolder.empty", "No relevant score holders could be found"
-    );
+    private static final SimpleCommandExceptionType EMPTY_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.scoreHolder.empty"));
     private final boolean multiple;
 
     public ScoreHolderArgument(boolean bl) {

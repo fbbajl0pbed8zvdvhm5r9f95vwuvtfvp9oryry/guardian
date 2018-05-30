@@ -26,12 +26,12 @@ import net.minecraft.world.World;
 
 public class PistonBaseBlock extends FacingBlock {
     public static final BooleanProperty EXTENDED = net.minecraft.state.property.Properties.EXTENDED;
-    protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.75, 1.0, 1.0);
-    protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.25, 0.0, 0.0, 1.0, 1.0, 1.0);
-    protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 0.75);
-    protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.25, 1.0, 1.0, 1.0);
-    protected static final VoxelShape UP_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
-    protected static final VoxelShape DOWN_SHAPE = VoxelShapes.block(0.0, 0.25, 0.0, 1.0, 1.0, 1.0);
+    protected static final VoxelShape EAST_SHAPE = Block.block(0.0, 0.0, 0.0, 12.0, 16.0, 16.0);
+    protected static final VoxelShape WEST_SHAPE = Block.block(4.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+    protected static final VoxelShape SOUTH_SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 16.0, 12.0);
+    protected static final VoxelShape NORTH_SHAPE = Block.block(0.0, 0.0, 4.0, 16.0, 16.0, 16.0);
+    protected static final VoxelShape UP_SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
+    protected static final VoxelShape DOWN_SHAPE = Block.block(0.0, 4.0, 0.0, 16.0, 16.0, 16.0);
     private final boolean sticky;
 
     public PistonBaseBlock(boolean bl, Block.Properties properties) {

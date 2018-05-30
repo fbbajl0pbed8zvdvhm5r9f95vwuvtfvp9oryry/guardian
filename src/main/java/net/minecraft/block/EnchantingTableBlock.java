@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
@@ -20,7 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class EnchantingTableBlock extends BlockWithBlockEntity {
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
+    protected static final VoxelShape SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
 
     protected EnchantingTableBlock(Block.Properties properties) {
         super(properties);

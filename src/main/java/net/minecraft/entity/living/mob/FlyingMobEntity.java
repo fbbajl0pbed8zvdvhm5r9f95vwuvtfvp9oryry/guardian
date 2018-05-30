@@ -40,7 +40,7 @@ public abstract class FlyingMobEntity extends MobEntity {
                 i = this.world
                         .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
                         .getBlock()
-                        .slipperiness
+                        .getSlipperiness()
                     * 0.91F;
             }
 
@@ -51,7 +51,7 @@ public abstract class FlyingMobEntity extends MobEntity {
                 i = this.world
                         .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
                         .getBlock()
-                        .slipperiness
+                        .getSlipperiness()
                     * 0.91F;
             }
 

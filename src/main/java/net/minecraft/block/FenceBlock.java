@@ -21,9 +21,9 @@ public class FenceBlock extends PaneBlock {
     private final VoxelShape[] shapes;
 
     public FenceBlock(Block.Properties properties) {
-        super(0.125F, 0.125F, 1.0F, 1.0F, 1.5F, properties);
+        super(2.0F, 2.0F, 16.0F, 16.0F, 24.0F, properties);
         this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(WATERLOGGED, false));
-        this.shapes = this.makeShapes(0.125F, 0.0625F, 1.0F, 0.375F, 0.9375F);
+        this.shapes = this.makeShapes(2.0F, 1.0F, 16.0F, 6.0F, 15.0F);
     }
 
     @Override

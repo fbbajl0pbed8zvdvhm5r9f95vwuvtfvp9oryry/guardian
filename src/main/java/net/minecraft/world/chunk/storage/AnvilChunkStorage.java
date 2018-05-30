@@ -88,7 +88,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         NbtCompound nbtCompound = NbtIo.read(dataInputStream);
         int k = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : -1;
         if (k < 1493) {
-            nbtCompound = this.dfu.m_4743218(References.CHUNK, nbtCompound, 1493);
+            nbtCompound = this.dfu.m_0634300(References.CHUNK, nbtCompound, k, 1493);
             if (nbtCompound.getCompound("Level").getBoolean("hasLegacyStructureData")) {
                 if (this.legacyStructureData == null) {
                     this.legacyStructureData = LegacyStructureDataHandler.forDimension(worldAccess);
@@ -98,8 +98,8 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             }
         }
 
-        nbtCompound = this.dfu.m_0799991(References.CHUNK, nbtCompound);
-        if (k < 1497) {
+        nbtCompound = this.dfu.m_4085122(References.CHUNK, nbtCompound, 1493);
+        if (k < 1498) {
             nbtCompound.getCompound("Level").putBoolean("shouldSave", true);
         }
 
@@ -200,7 +200,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1497);
+            nbtCompound.putInt("DataVersion", 1498);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {

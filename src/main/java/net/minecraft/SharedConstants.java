@@ -3,6 +3,7 @@ package net.minecraft;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.netty.util.ResourceLeakDetector;
 import io.netty.util.ResourceLeakDetector.Level;
+import net.minecraft.command.CommandExceptions;
 
 public class SharedConstants {
     public static final Level NETTY_LEAK_DETECTION_LEVEL = Level.DISABLED;
@@ -28,6 +29,7 @@ public class SharedConstants {
     static {
         ResourceLeakDetector.setLevel(NETTY_LEAK_DETECTION_LEVEL);
         CommandSyntaxException.ENABLE_COMMAND_STACK_TRACES = false;
+        CommandSyntaxException.BUILT_IN_EXCEPTIONS = new CommandExceptions();
     }
 }
 

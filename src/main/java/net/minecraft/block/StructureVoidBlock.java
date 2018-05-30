@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
@@ -13,7 +12,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class StructureVoidBlock extends Block {
-    private static final VoxelShape SHAPE = VoxelShapes.block(0.3, 0.3, 0.3, 0.7, 0.7, 0.7);
+    private static final VoxelShape SHAPE = Block.block(5.0, 5.0, 5.0, 11.0, 11.0, 11.0);
 
     protected StructureVoidBlock(Block.Properties properties) {
         super(properties);

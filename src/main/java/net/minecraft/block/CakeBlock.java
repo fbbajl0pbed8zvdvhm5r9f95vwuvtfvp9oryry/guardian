@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemLike;
@@ -21,13 +20,13 @@ import net.minecraft.world.WorldView;
 public class CakeBlock extends Block {
     public static final IntegerProperty BITES = net.minecraft.state.property.Properties.BITES;
     protected static final VoxelShape[] SHAPES = new VoxelShape[]{
-        VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        VoxelShapes.block(0.1875, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        VoxelShapes.block(0.3125, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        VoxelShapes.block(0.4375, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        VoxelShapes.block(0.5625, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        VoxelShapes.block(0.6875, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
-        VoxelShapes.block(0.8125, 0.0, 0.0625, 0.9375, 0.5, 0.9375)
+        Block.block(1.0, 0.0, 1.0, 15.0, 8.0, 15.0),
+        Block.block(3.0, 0.0, 1.0, 15.0, 8.0, 15.0),
+        Block.block(5.0, 0.0, 1.0, 15.0, 8.0, 15.0),
+        Block.block(7.0, 0.0, 1.0, 15.0, 8.0, 15.0),
+        Block.block(9.0, 0.0, 1.0, 15.0, 8.0, 15.0),
+        Block.block(11.0, 0.0, 1.0, 15.0, 8.0, 15.0),
+        Block.block(13.0, 0.0, 1.0, 15.0, 8.0, 15.0)
     };
 
     protected CakeBlock(Block.Properties properties) {

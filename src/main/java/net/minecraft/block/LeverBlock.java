@@ -4,7 +4,6 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.AttachFace;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -22,12 +21,12 @@ import net.minecraft.world.WorldAccess;
 
 public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
     public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
-    protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.3125, 0.2F, 0.625, 0.6875, 0.8F, 1.0);
-    protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.3125, 0.2F, 0.0, 0.6875, 0.8F, 0.375);
-    protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.625, 0.2F, 0.3125, 1.0, 0.8F, 0.6875);
-    protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.2F, 0.3125, 0.375, 0.8F, 0.6875);
-    protected static final VoxelShape CEILING_SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 0.6F, 0.75);
-    protected static final VoxelShape FLOOR_SHAPE = VoxelShapes.block(0.25, 0.4F, 0.25, 0.75, 1.0, 0.75);
+    protected static final VoxelShape NORTH_SHAPE = Block.block(5.0, 3.0, 10.0, 11.0, 13.0, 16.0);
+    protected static final VoxelShape SOUTH_SHAPE = Block.block(5.0, 3.0, 0.0, 11.0, 13.0, 6.0);
+    protected static final VoxelShape WEST_SHAPE = Block.block(10.0, 3.0, 5.0, 16.0, 13.0, 11.0);
+    protected static final VoxelShape EAST_SHAPE = Block.block(0.0, 3.0, 5.0, 6.0, 13.0, 11.0);
+    protected static final VoxelShape CEILING_SHAPE = Block.block(4.0, 0.0, 4.0, 12.0, 9.0, 12.0);
+    protected static final VoxelShape FLOOR_SHAPE = Block.block(4.0, 6.0, 4.0, 12.0, 16.0, 12.0);
 
     protected LeverBlock(Block.Properties properties) {
         super(properties);

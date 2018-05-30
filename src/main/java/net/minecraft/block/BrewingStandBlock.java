@@ -31,9 +31,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         net.minecraft.state.property.Properties.HAS_BOTTLE_1,
         net.minecraft.state.property.Properties.HAS_BOTTLE_2
     };
-    protected static final VoxelShape SHAPE = VoxelShapes.or(
-        VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.125, 0.9375), VoxelShapes.block(0.4375, 0.0, 0.4375, 0.5625, 0.875, 0.5625)
-    );
+    protected static final VoxelShape SHAPE = VoxelShapes.or(Block.block(1.0, 0.0, 1.0, 15.0, 2.0, 15.0), Block.block(7.0, 0.0, 7.0, 9.0, 14.0, 9.0));
 
     public BrewingStandBlock(Block.Properties properties) {
         super(properties);

@@ -43,7 +43,6 @@ import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.TurtleEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -51,6 +50,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -210,7 +210,7 @@ public class ZombieEntity extends MonsterEntity {
                     this.convertInWater();
                 }
             } else if (this.canConvertInWater()) {
-                if (this.isSubmergedIn(Fluids.WATER)) {
+                if (this.isSubmergedIn(FluidTags.WATER)) {
                     this.inWaterTime++;
                     if (this.inWaterTime >= 600) {
                         this.setTicksUntilWaterConversion(300);

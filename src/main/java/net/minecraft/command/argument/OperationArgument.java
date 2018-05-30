@@ -13,15 +13,14 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 
 public class OperationArgument implements ArgumentType<OperationArgument.Operation> {
     private static final Collection<String> EXAMPLES = Arrays.asList("=", ">", "<");
     private static final SimpleCommandExceptionType INVALID_OPERATION_EXCEPTION = new SimpleCommandExceptionType(
-        "arguments.operation.invalid", "Invalid operation"
+        new TranslatableText("arguments.operation.invalid")
     );
-    private static final SimpleCommandExceptionType DIVIDE_BY_ZERO_EXCEPTION = new SimpleCommandExceptionType(
-        "arguments.operation.div0", "Cannot divide by zero"
-    );
+    private static final SimpleCommandExceptionType DIVIDE_BY_ZERO_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("arguments.operation.div0"));
 
     public static OperationArgument operation() {
         return new OperationArgument();

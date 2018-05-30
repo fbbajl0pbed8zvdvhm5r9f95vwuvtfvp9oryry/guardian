@@ -19,13 +19,13 @@ import net.minecraft.text.TranslatableText;
 
 public class EffectCommand {
     private static final SimpleCommandExceptionType COULD_NOT_GIVE_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.effect.give.failed", "Unable to apply this effect (target is either immune to effects, or has something stronger)"
+        new TranslatableText("commands.effect.give.failed")
     );
     private static final SimpleCommandExceptionType COULD_NOT_CLEAR_EVERYTHING_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.effect.clear.everything.failed", "Target has no effects to remove"
+        new TranslatableText("commands.effect.clear.everything.failed")
     );
     private static final SimpleCommandExceptionType COULD_NOT_CLEAR_SPECIFIC_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.effect.clear.specific.failed", "Target doesn't have the requested effect"
+        new TranslatableText("commands.effect.clear.specific.failed")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

@@ -51,7 +51,7 @@ public class HotbarManager {
     public void save() {
         try {
             NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1497);
+            nbtCompound.putInt("DataVersion", 1498);
 
             for (int i = 0; i < 9; i++) {
                 nbtCompound.put(String.valueOf(i), this.get(i).toNbt());

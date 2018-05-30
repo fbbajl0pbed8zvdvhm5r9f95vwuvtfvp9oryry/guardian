@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.AttachFace;
 import net.minecraft.entity.Entity;
@@ -24,22 +23,22 @@ import net.minecraft.world.WorldView;
 
 public abstract class ButtonBlock extends FaceAttachedHorizontalFacingBlock {
     public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
-    protected static final VoxelShape CEILING_SHAPE_X = VoxelShapes.block(0.375, 0.875, 0.3125, 0.625, 1.0, 0.6875);
-    protected static final VoxelShape CEILING_SHAPE_Z = VoxelShapes.block(0.3125, 0.875, 0.375, 0.6875, 1.0, 0.625);
-    protected static final VoxelShape FLOOR_SHAPE_X = VoxelShapes.block(0.375, 0.0, 0.3125, 0.625, 0.125, 0.6875);
-    protected static final VoxelShape FLOOR_SHAPE_Z = VoxelShapes.block(0.3125, 0.0, 0.375, 0.6875, 0.125, 0.625);
-    protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.3125, 0.375, 0.875, 0.6875, 0.625, 1.0);
-    protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.3125, 0.375, 0.0, 0.6875, 0.625, 0.125);
-    protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.875, 0.375, 0.3125, 1.0, 0.625, 0.6875);
-    protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.375, 0.3125, 0.125, 0.625, 0.6875);
-    protected static final VoxelShape PRESSED_CEILING_SHAPE_X = VoxelShapes.block(0.375, 0.9375, 0.3125, 0.625, 1.0, 0.6875);
-    protected static final VoxelShape PRESSED_CEILING_SHAPE_Z = VoxelShapes.block(0.3125, 0.9375, 0.375, 0.6875, 1.0, 0.625);
-    protected static final VoxelShape PRESSED_FLOOR_SHAPE_X = VoxelShapes.block(0.375, 0.0, 0.3125, 0.625, 0.0625, 0.6875);
-    protected static final VoxelShape PRESSED_FLOOR_SHAPE_Z = VoxelShapes.block(0.3125, 0.0, 0.375, 0.6875, 0.0625, 0.625);
-    protected static final VoxelShape PRESSED_NORTH_SHAPE = VoxelShapes.block(0.3125, 0.375, 0.9375, 0.6875, 0.625, 1.0);
-    protected static final VoxelShape PRESSED_SOUTH_SHAPE = VoxelShapes.block(0.3125, 0.375, 0.0, 0.6875, 0.625, 0.0625);
-    protected static final VoxelShape PRESSED_WEST_SHAPE = VoxelShapes.block(0.9375, 0.375, 0.3125, 1.0, 0.625, 0.6875);
-    protected static final VoxelShape PRESSED_EAST_SHAPE = VoxelShapes.block(0.0, 0.375, 0.3125, 0.0625, 0.625, 0.6875);
+    protected static final VoxelShape CEILING_SHAPE_X = Block.block(6.0, 14.0, 5.0, 10.0, 16.0, 11.0);
+    protected static final VoxelShape CEILING_SHAPE_Z = Block.block(5.0, 14.0, 6.0, 11.0, 16.0, 10.0);
+    protected static final VoxelShape FLOOR_SHAPE_X = Block.block(6.0, 0.0, 5.0, 10.0, 2.0, 11.0);
+    protected static final VoxelShape FLOOR_SHAPE_Z = Block.block(5.0, 0.0, 6.0, 11.0, 2.0, 10.0);
+    protected static final VoxelShape NORTH_SHAPE = Block.block(5.0, 6.0, 14.0, 11.0, 10.0, 16.0);
+    protected static final VoxelShape SOUTH_SHAPE = Block.block(5.0, 6.0, 0.0, 11.0, 10.0, 2.0);
+    protected static final VoxelShape WEST_SHAPE = Block.block(14.0, 6.0, 5.0, 16.0, 10.0, 11.0);
+    protected static final VoxelShape EAST_SHAPE = Block.block(0.0, 6.0, 5.0, 2.0, 10.0, 11.0);
+    protected static final VoxelShape PRESSED_CEILING_SHAPE_X = Block.block(6.0, 15.0, 5.0, 10.0, 16.0, 11.0);
+    protected static final VoxelShape PRESSED_CEILING_SHAPE_Z = Block.block(5.0, 15.0, 6.0, 11.0, 16.0, 10.0);
+    protected static final VoxelShape PRESSED_FLOOR_SHAPE_X = Block.block(6.0, 0.0, 5.0, 10.0, 1.0, 11.0);
+    protected static final VoxelShape PRESSED_FLOOR_SHAPE_Z = Block.block(5.0, 0.0, 6.0, 11.0, 1.0, 10.0);
+    protected static final VoxelShape PRESSED_NORTH_SHAPE = Block.block(5.0, 6.0, 15.0, 11.0, 10.0, 16.0);
+    protected static final VoxelShape PRESSED_SOUTH_SHAPE = Block.block(5.0, 6.0, 0.0, 11.0, 10.0, 1.0);
+    protected static final VoxelShape PRESSED_WEST_SHAPE = Block.block(15.0, 6.0, 5.0, 16.0, 10.0, 11.0);
+    protected static final VoxelShape PRESSED_EAST_SHAPE = Block.block(0.0, 6.0, 5.0, 1.0, 10.0, 11.0);
     private final boolean wooden;
 
     protected ButtonBlock(boolean bl, Block.Properties properties) {

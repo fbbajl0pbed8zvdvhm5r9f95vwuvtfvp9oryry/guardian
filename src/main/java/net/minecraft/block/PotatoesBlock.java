@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
@@ -12,14 +11,14 @@ import net.minecraft.world.World;
 
 public class PotatoesBlock extends WheatBlock {
     private static final VoxelShape[] SHAPES = new VoxelShape[]{
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.125, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.1875, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.25, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.3125, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.375, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.4375, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5625, 1.0)
+        Block.block(0.0, 0.0, 0.0, 16.0, 2.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 3.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 4.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 5.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 6.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 7.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 8.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 9.0, 16.0)
     };
 
     public PotatoesBlock(Block.Properties properties) {

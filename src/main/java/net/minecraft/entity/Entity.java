@@ -46,7 +46,6 @@ import net.minecraft.entity.particle.BlockParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.fluid.Fluid;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.ItemLike;
 import net.minecraft.item.ItemStack;
@@ -68,6 +67,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.tag.Tag;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -1004,7 +1004,7 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     private void m_7331127() {
-        this.submergedInWater = this.isSubmergedIn(Fluids.WATER);
+        this.submergedInWater = this.isSubmergedIn(FluidTags.WATER);
     }
 
     protected void doSplashEffect() {
@@ -1066,7 +1066,7 @@ public abstract class Entity implements Nameable, CommandSource {
         }
     }
 
-    public boolean isSubmergedIn(Fluid fluid) {
+    public boolean isSubmergedIn(Tag<Fluid> tag) {
         if (this.getMount() instanceof BoatEntity) {
             return false;
         }
@@ -1074,7 +1074,7 @@ public abstract class Entity implements Nameable, CommandSource {
         double d = this.y + this.getEyeHeight();
         BlockPos blockPos = new BlockPos(this.x, d, this.z);
         FluidState fluidState = this.world.getFluidState(blockPos);
-        return fluidState.getFluid() == fluid && d < blockPos.getY() + (fluidState.getHeight() + 0.11111111F);
+        return fluidState.is(tag) && d < blockPos.getY() + (fluidState.getHeight() + 0.11111111F);
     }
 
     public boolean isInLava() {

@@ -22,12 +22,8 @@ public class BanIpCommand {
     public static final Pattern REGEX_PATTERN = Pattern.compile(
         "^([01]?\\d\\d?|2[0-4]\\d|25[0-5])\\.([01]?\\d\\d?|2[0-4]\\d|25[0-5])\\.([01]?\\d\\d?|2[0-4]\\d|25[0-5])\\.([01]?\\d\\d?|2[0-4]\\d|25[0-5])$"
     );
-    private static final SimpleCommandExceptionType INVALID_IP_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.banip.invalid", "Invalid IP address or unknown player"
-    );
-    private static final SimpleCommandExceptionType COULD_NOT_BAN_IP_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.banip.failed", "Nothing changed, that IP is already banned"
-    );
+    private static final SimpleCommandExceptionType INVALID_IP_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.banip.invalid"));
+    private static final SimpleCommandExceptionType COULD_NOT_BAN_IP_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.banip.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(

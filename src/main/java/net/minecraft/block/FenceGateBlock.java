@@ -18,23 +18,23 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     public static final BooleanProperty OPEN = net.minecraft.state.property.Properties.OPEN;
     public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
     public static final BooleanProperty IN_WALL = net.minecraft.state.property.Properties.IN_WALL;
-    protected static final VoxelShape SHAPE_Z = VoxelShapes.block(0.0, 0.0, 0.375, 1.0, 1.0, 0.625);
-    protected static final VoxelShape SHAPE_X = VoxelShapes.block(0.375, 0.0, 0.0, 0.625, 1.0, 1.0);
-    protected static final VoxelShape IN_WALL_SHAPE_Z = VoxelShapes.block(0.0, 0.0, 0.375, 1.0, 0.8125, 0.625);
-    protected static final VoxelShape IN_WALL_SHAPE_X = VoxelShapes.block(0.375, 0.0, 0.0, 0.625, 0.8125, 1.0);
-    protected static final VoxelShape COLLISION_SHAPE_Z = VoxelShapes.block(0.0, 0.0, 0.375, 1.0, 1.5, 0.625);
-    protected static final VoxelShape COLLISION_SHAPE_X = VoxelShapes.block(0.375, 0.0, 0.0, 0.625, 1.5, 1.0);
+    protected static final VoxelShape SHAPE_Z = Block.block(0.0, 0.0, 6.0, 16.0, 16.0, 10.0);
+    protected static final VoxelShape SHAPE_X = Block.block(6.0, 0.0, 0.0, 10.0, 16.0, 16.0);
+    protected static final VoxelShape IN_WALL_SHAPE_Z = Block.block(0.0, 0.0, 6.0, 16.0, 13.0, 10.0);
+    protected static final VoxelShape IN_WALL_SHAPE_X = Block.block(6.0, 0.0, 0.0, 10.0, 13.0, 16.0);
+    protected static final VoxelShape COLLISION_SHAPE_Z = Block.block(0.0, 0.0, 6.0, 16.0, 24.0, 10.0);
+    protected static final VoxelShape COLLISION_SHAPE_X = Block.block(6.0, 0.0, 0.0, 10.0, 24.0, 16.0);
     protected static final VoxelShape OCCLUSION_SHAPE_Z = VoxelShapes.or(
-        VoxelShapes.block(0.0, 0.3125, 0.4375, 0.125, 1.0, 0.5625), VoxelShapes.block(0.875, 0.3125, 0.4375, 1.0, 1.0, 0.5625)
+        Block.block(0.0, 5.0, 7.0, 2.0, 16.0, 9.0), Block.block(14.0, 5.0, 7.0, 16.0, 16.0, 9.0)
     );
     protected static final VoxelShape OCCLUSION_SHAPE_X = VoxelShapes.or(
-        VoxelShapes.block(0.4375, 0.3125, 0.0, 0.5625, 1.0, 0.125), VoxelShapes.block(0.4375, 0.3125, 0.875, 0.5625, 1.0, 1.0)
+        Block.block(7.0, 5.0, 0.0, 9.0, 16.0, 2.0), Block.block(7.0, 5.0, 14.0, 9.0, 16.0, 16.0)
     );
     protected static final VoxelShape IN_WALL_OCCLUSION_SHAPE_Z = VoxelShapes.or(
-        VoxelShapes.block(0.0, 0.125, 0.4375, 0.125, 0.8125, 0.5625), VoxelShapes.block(0.875, 0.125, 0.4375, 1.0, 0.8125, 0.5625)
+        Block.block(0.0, 2.0, 7.0, 2.0, 13.0, 9.0), Block.block(14.0, 2.0, 7.0, 16.0, 13.0, 9.0)
     );
     protected static final VoxelShape IN_WALL_OCCLUSION_SHAPE_X = VoxelShapes.or(
-        VoxelShapes.block(0.4375, 0.125, 0.0, 0.5625, 0.8125, 0.125), VoxelShapes.block(0.4375, 0.125, 0.875, 0.5625, 0.8125, 1.0)
+        Block.block(7.0, 2.0, 0.0, 9.0, 13.0, 2.0), Block.block(7.0, 2.0, 14.0, 9.0, 13.0, 16.0)
     );
 
     public FenceGateBlock(Block.Properties properties) {

@@ -4,7 +4,6 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
@@ -25,8 +24,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class TurtleEggBlock extends Block {
-    private static final VoxelShape ONE_SHAPE = VoxelShapes.block(0.1875, 0.0, 0.1875, 0.75, 0.4375, 0.75);
-    private static final VoxelShape MULTIPLE_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.4375, 0.9375);
+    private static final VoxelShape ONE_SHAPE = Block.block(3.0, 0.0, 3.0, 12.0, 7.0, 12.0);
+    private static final VoxelShape MULTIPLE_SHAPE = Block.block(1.0, 0.0, 1.0, 15.0, 7.0, 15.0);
     public static final IntegerProperty HATCH = net.minecraft.state.property.Properties.HATCH;
     public static final IntegerProperty EGGS = net.minecraft.state.property.Properties.EGGS;
 

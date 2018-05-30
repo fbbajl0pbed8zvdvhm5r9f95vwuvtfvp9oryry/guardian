@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
@@ -24,13 +23,13 @@ public class AttachedPlantStem extends PlantBlock {
     private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
         ImmutableMap.of(
             Direction.SOUTH,
-            VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.625, 1.0),
+            Block.block(6.0, 0.0, 6.0, 10.0, 10.0, 16.0),
             Direction.WEST,
-            VoxelShapes.block(0.0, 0.0, 0.375, 0.625, 0.625, 0.625),
+            Block.block(0.0, 0.0, 6.0, 10.0, 10.0, 10.0),
             Direction.NORTH,
-            VoxelShapes.block(0.375, 0.0, 0.0, 0.625, 0.625, 0.625),
+            Block.block(6.0, 0.0, 0.0, 10.0, 10.0, 10.0),
             Direction.EAST,
-            VoxelShapes.block(0.375, 0.0, 0.375, 1.0, 0.625, 0.625)
+            Block.block(6.0, 0.0, 6.0, 16.0, 10.0, 10.0)
         )
     );
 

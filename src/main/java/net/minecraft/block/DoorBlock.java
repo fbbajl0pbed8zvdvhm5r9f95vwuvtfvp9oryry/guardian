@@ -5,7 +5,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.DoorHinge;
 import net.minecraft.block.state.property.Half;
@@ -34,10 +33,10 @@ public class DoorBlock extends Block {
     public static final EnumProperty<DoorHinge> HINGE = net.minecraft.state.property.Properties.DOOR_HINGE;
     public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
     public static final EnumProperty<Half> HALF = net.minecraft.state.property.Properties.HALF;
-    protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875);
-    protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.8125, 1.0, 1.0, 1.0);
-    protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0);
-    protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.1875, 1.0, 1.0);
+    protected static final VoxelShape SOUTH_SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 16.0, 3.0);
+    protected static final VoxelShape NORTH_SHAPE = Block.block(0.0, 0.0, 13.0, 16.0, 16.0, 16.0);
+    protected static final VoxelShape WEST_SHAPE = Block.block(13.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+    protected static final VoxelShape EAST_SHAPE = Block.block(0.0, 0.0, 0.0, 3.0, 16.0, 16.0);
 
     protected DoorBlock(Block.Properties properties) {
         super(properties);

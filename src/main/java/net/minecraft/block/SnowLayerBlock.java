@@ -29,14 +29,14 @@ public class SnowLayerBlock extends Block {
     public static final IntegerProperty LAYERS = net.minecraft.state.property.Properties.LAYERS;
     protected static final VoxelShape[] SHAPES = new VoxelShape[]{
         VoxelShapes.empty(),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.125, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.25, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.375, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.625, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.75, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.875, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+        Block.block(0.0, 0.0, 0.0, 16.0, 2.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 4.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 6.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 8.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 10.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 12.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 14.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
     };
 
     protected SnowLayerBlock(Block.Properties properties) {

@@ -38,14 +38,14 @@ public class StairsBlock extends Block implements Bucketable, LiquidBlockContain
     public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
     protected static final VoxelShape TOP_BASE_SHAPE = SlabBlock.TOP_SHAPE;
     protected static final VoxelShape BOTTOM_BASE_SHAPE = SlabBlock.BOTTOM_SHAPE;
-    protected static final VoxelShape TOP_NORTH_WEST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.5, 0.5, 0.5);
-    protected static final VoxelShape TOP_SOUTH_WEST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.5, 0.5, 0.5, 1.0);
-    protected static final VoxelShape BOTTOM_NORTH_WEST_SHAPE = VoxelShapes.block(0.0, 0.5, 0.0, 0.5, 1.0, 0.5);
-    protected static final VoxelShape BOTTOM_SOUTH_WEST_SHAPE = VoxelShapes.block(0.0, 0.5, 0.5, 0.5, 1.0, 1.0);
-    protected static final VoxelShape TOP_NORTH_EAST_SHAPE = VoxelShapes.block(0.5, 0.0, 0.0, 1.0, 0.5, 0.5);
-    protected static final VoxelShape TOP_SOUTH_EAST_SHAPE = VoxelShapes.block(0.5, 0.0, 0.5, 1.0, 0.5, 1.0);
-    protected static final VoxelShape BOTTOM_NORTH_EAST_SHAPE = VoxelShapes.block(0.5, 0.5, 0.0, 1.0, 1.0, 0.5);
-    protected static final VoxelShape BOTTOM_SOUTH_EAST_SHAPE = VoxelShapes.block(0.5, 0.5, 0.5, 1.0, 1.0, 1.0);
+    protected static final VoxelShape TOP_NORTH_WEST_SHAPE = Block.block(0.0, 0.0, 0.0, 8.0, 8.0, 8.0);
+    protected static final VoxelShape TOP_SOUTH_WEST_SHAPE = Block.block(0.0, 0.0, 8.0, 8.0, 8.0, 16.0);
+    protected static final VoxelShape BOTTOM_NORTH_WEST_SHAPE = Block.block(0.0, 8.0, 0.0, 8.0, 16.0, 8.0);
+    protected static final VoxelShape BOTTOM_SOUTH_WEST_SHAPE = Block.block(0.0, 8.0, 8.0, 8.0, 16.0, 16.0);
+    protected static final VoxelShape TOP_NORTH_EAST_SHAPE = Block.block(8.0, 0.0, 0.0, 16.0, 8.0, 8.0);
+    protected static final VoxelShape TOP_SOUTH_EAST_SHAPE = Block.block(8.0, 0.0, 8.0, 16.0, 8.0, 16.0);
+    protected static final VoxelShape BOTTOM_NORTH_EAST_SHAPE = Block.block(8.0, 8.0, 0.0, 16.0, 16.0, 8.0);
+    protected static final VoxelShape BOTTOM_SOUTH_EAST_SHAPE = Block.block(8.0, 8.0, 8.0, 16.0, 16.0, 16.0);
     protected static final VoxelShape[] TOP_SHAPES = makeShapes(
         TOP_BASE_SHAPE, TOP_NORTH_WEST_SHAPE, TOP_NORTH_EAST_SHAPE, TOP_SOUTH_WEST_SHAPE, TOP_SOUTH_EAST_SHAPE
     );

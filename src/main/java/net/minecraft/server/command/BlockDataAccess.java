@@ -20,7 +20,7 @@ import net.minecraft.util.math.BlockPos;
 
 public class BlockDataAccess implements DataAccess {
     private static final SimpleCommandExceptionType INVALID_BLOCK_DATA_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.data.block.invalid", "The target block is not a block entity"
+        new TranslatableText("commands.data.block.invalid")
     );
     public static final DataCommand.DataSource SOURCE = new DataCommand.DataSource() {
         @Override

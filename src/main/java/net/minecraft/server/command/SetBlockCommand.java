@@ -20,7 +20,7 @@ import net.minecraft.world.gen.structure.StructureBox;
 
 public class SetBlockCommand {
     private static final SimpleCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.setblock.failed", "Could not set the block"
+        new TranslatableText("commands.setblock.failed")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

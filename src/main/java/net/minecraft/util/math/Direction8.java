@@ -30,28 +30,6 @@ public enum Direction8 {
 
     public static int m_3319722(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
         int i = 0;
-        if (bl) {
-            if (bl3) {
-                i |= NORTH_WEST_MASK;
-            } else if (bl4) {
-                i |= SOUTH_WEST_MASK;
-            } else {
-                i |= WEST_MASK;
-            }
-        } else if (bl2) {
-            if (bl3) {
-                i |= NORTH_EAST_MASK;
-            } else if (bl4) {
-                i |= SOUTH_EAST_MASK;
-            } else {
-                i |= EAST_MASK;
-            }
-        } else if (bl3) {
-            i |= NORTH_MASK;
-        } else if (bl4) {
-            i |= SOUTH_MASK;
-        }
-
         if (bl3) {
             if (bl2) {
                 i |= NORTH_EAST_MASK;

@@ -13,9 +13,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 
 public class OpCommand {
-    private static final SimpleCommandExceptionType PLAYER_IS_ALREADY_OP_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.op.failed", "Nothing changed, the player is already an operator"
-    );
+    private static final SimpleCommandExceptionType PLAYER_IS_ALREADY_OP_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.op.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(

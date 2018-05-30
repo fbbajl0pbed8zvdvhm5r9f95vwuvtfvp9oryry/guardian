@@ -18,23 +18,18 @@ import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.TranslatableText;
 
 public class EntityArgument implements ArgumentType<EntitySelector> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "@e", "@e[type=foo]", "dd12be42-52a9-4a91-a8a1-11c01849e498");
-    public static final SimpleCommandExceptionType TOO_MANY_ENTITIES_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.entity.toomany", "Only one entity is allowed, but the provided selector allows more than one."
-    );
-    public static final SimpleCommandExceptionType TOO_MANY_PLAYERS_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.player.toomany", "Only one player is allowed, but the provided selector allows more than one."
-    );
-    public static final SimpleCommandExceptionType NOT_PLAYER_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.player.entities", "Only players may be affected by this command, but the provided selector includes entities."
-    );
+    public static final SimpleCommandExceptionType TOO_MANY_ENTITIES_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.entity.toomany"));
+    public static final SimpleCommandExceptionType TOO_MANY_PLAYERS_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.player.toomany"));
+    public static final SimpleCommandExceptionType NOT_PLAYER_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.player.entities"));
     public static final SimpleCommandExceptionType ENTITY_NOT_FOUND_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.entity.notfound.entity", "No entity was found"
+        new TranslatableText("argument.entity.notfound.entity")
     );
     public static final SimpleCommandExceptionType PLAYER_NOT_FOUND_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.entity.notfound.player", "No player was found"
+        new TranslatableText("argument.entity.notfound.player")
     );
     private final boolean single;
     private final boolean players;

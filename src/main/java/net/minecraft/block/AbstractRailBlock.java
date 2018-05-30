@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.RailShape;
 import net.minecraft.client.render.block.BlockLayer;
@@ -15,8 +14,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractRailBlock extends Block {
-    protected static final VoxelShape FLAT_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.125, 1.0);
-    protected static final VoxelShape ASCENDING_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
+    protected static final VoxelShape FLAT_SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
+    protected static final VoxelShape ASCENDING_SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
     private final boolean alwaysStraight;
 
     public static boolean isRail(World world, BlockPos blockPos) {

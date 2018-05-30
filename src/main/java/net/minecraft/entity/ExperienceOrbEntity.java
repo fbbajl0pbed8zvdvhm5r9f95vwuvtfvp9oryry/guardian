@@ -6,7 +6,6 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvents;
@@ -75,7 +74,7 @@ public class ExperienceOrbEntity extends Entity {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        if (this.isSubmergedIn(Fluids.WATER)) {
+        if (this.isSubmergedIn(FluidTags.WATER)) {
             this.m_2049290();
         } else if (!this.isNoGravity()) {
             this.velocityY -= 0.03F;
@@ -122,7 +121,7 @@ public class ExperienceOrbEntity extends Entity {
             j = this.world
                     .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
                     .getBlock()
-                    .slipperiness
+                    .getSlipperiness()
                 * 0.98F;
         }
 

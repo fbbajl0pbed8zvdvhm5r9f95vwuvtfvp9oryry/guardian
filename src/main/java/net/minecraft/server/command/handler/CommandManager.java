@@ -84,9 +84,12 @@ import net.minecraft.server.dedicated.command.StopCommand;
 import net.minecraft.server.dedicated.command.WhitelistCommand;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.integrated.command.PublishCommand;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -188,6 +191,7 @@ public class CommandManager {
     }
 
     public int run(CommandSourceStack commandSourceStack, String string) {
+        String string2 = string;
         if (string.startsWith("/")) {
             string = string.substring(1);
         }
@@ -200,28 +204,52 @@ public class CommandManager {
             commandSourceStack.sendFailure(commandRuntimeException.getMessage());
             return 0;
         } catch (CommandSyntaxException commandSyntaxException) {
-            commandSourceStack.sendFailure(new LiteralText(commandSyntaxException.getMessage()));
+            commandSourceStack.sendFailure(TextUtils.fromMessage(commandSyntaxException.getRawMessage()));
+            if (commandSyntaxException.getInput() != null && commandSyntaxException.getCursor() >= 0) {
+                int i = Math.min(commandSyntaxException.getInput().length(), commandSyntaxException.getCursor());
+                Text text = new LiteralText("");
+                if (i > 10) {
+                    text.append("...");
+                }
+
+                text.append(commandSyntaxException.getInput().substring(Math.max(0, i - 10), i));
+                if (i < commandSyntaxException.getInput().length()) {
+                    Text text2 = new LiteralText(commandSyntaxException.getInput().substring(i));
+                    text2.getStyle().setColor(Formatting.RED);
+                    text2.getStyle().setUnderlined(true);
+                    text.append(text2);
+                }
+
+                Text text3 = new TranslatableText("command.context.failed");
+                text3.getStyle().setItalic(true);
+                text3.getStyle().setColor(Formatting.RED);
+                text.append(text3);
+                text.getStyle().setColor(Formatting.GRAY);
+                text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string2));
+                commandSourceStack.sendFailure(text);
+            }
+
             return 0;
         } catch (Exception exception) {
-            Text text = new TranslatableText("command.failed");
-            Text text2 = new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
+            Text text4 = new TranslatableText("command.failed");
+            Text text5 = new LiteralText(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
             if (LOGGER.isDebugEnabled()) {
                 StackTraceElement[] stackTraceElements = exception.getStackTrace();
 
-                for (int i = 0; i < Math.min(stackTraceElements.length, 3); i++) {
-                    text2.append(
+                for (int j = 0; j < Math.min(stackTraceElements.length, 3); j++) {
+                    text5.append(
                         "\n\n"
-                            + stackTraceElements[i].getMethodName()
+                            + stackTraceElements[j].getMethodName()
                             + "\n "
-                            + stackTraceElements[i].getFileName()
+                            + stackTraceElements[j].getFileName()
                             + ":"
-                            + stackTraceElements[i].getLineNumber()
+                            + stackTraceElements[j].getLineNumber()
                     );
                 }
             }
 
-            text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text2));
-            commandSourceStack.sendFailure(text);
+            text4.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, text5));
+            commandSourceStack.sendFailure(text4);
             return 0;
         } finally {
             commandSourceStack.getServer().profiler.pop();

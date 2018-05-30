@@ -1,7 +1,12 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.collect.Sets;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectSet;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.block.Block;
@@ -15,6 +20,7 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.ChestType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction8;
@@ -23,9 +29,11 @@ import net.minecraft.world.WorldAccess;
 
 public class UpgradeData {
     public static final UpgradeData EMPTY = new UpgradeData();
+    private static final Direction8[] DIRECTIONS = Direction8.values();
     private final EnumSet<Direction8> sides = EnumSet.noneOf(Direction8.class);
     private final int[][] index = new int[16][];
     private static final Map<Block, UpgradeData.BlockFixer> FIXERS_BY_BLOCK = new IdentityHashMap<>();
+    private static final Set<UpgradeData.BlockFixer> CHUNKY_FIXERS = Sets.newHashSet();
 
     private UpgradeData() {
     }
@@ -52,72 +60,15 @@ public class UpgradeData {
         }
     }
 
-    public void upgrade(WorldChunk worldChunk, ChunkSource chunkSource) {
-        WorldChunk worldChunk2 = chunkSource.getLoadedChunk(worldChunk.chunkX, worldChunk.chunkZ - 1);
-        WorldChunk worldChunk3 = chunkSource.getLoadedChunk(worldChunk.chunkX + 1, worldChunk.chunkZ);
-        WorldChunk worldChunk4 = chunkSource.getLoadedChunk(worldChunk.chunkX, worldChunk.chunkZ + 1);
-        WorldChunk worldChunk5 = chunkSource.getLoadedChunk(worldChunk.chunkX - 1, worldChunk.chunkZ);
-        if (worldChunk2 != null) {
-            upgradeSides(worldChunk, Direction8.NORTH);
-            upgradeSides(worldChunk2, Direction8.SOUTH);
-        }
-
-        if (worldChunk3 != null) {
-            upgradeSides(worldChunk, Direction8.EAST);
-            upgradeSides(worldChunk3, Direction8.WEST);
-        }
-
-        if (worldChunk4 != null) {
-            upgradeSides(worldChunk, Direction8.SOUTH);
-            upgradeSides(worldChunk4, Direction8.NORTH);
-        }
-
-        if (worldChunk5 != null) {
-            upgradeSides(worldChunk, Direction8.WEST);
-            upgradeSides(worldChunk5, Direction8.EAST);
-        }
-
-        if (worldChunk3 != null && worldChunk4 != null) {
-            WorldChunk worldChunk6 = chunkSource.getLoadedChunk(worldChunk.chunkX + 1, worldChunk.chunkZ + 1);
-            if (worldChunk6 != null) {
-                upgradeSides(worldChunk, Direction8.SOUTH_EAST);
-                upgradeSides(worldChunk3, Direction8.SOUTH_WEST);
-                upgradeSides(worldChunk4, Direction8.NORTH_EAST);
-                upgradeSides(worldChunk6, Direction8.NORTH_WEST);
-            }
-        }
-
-        if (worldChunk5 != null && worldChunk4 != null) {
-            WorldChunk worldChunk7 = chunkSource.getLoadedChunk(worldChunk.chunkX - 1, worldChunk.chunkZ + 1);
-            if (worldChunk7 != null) {
-                upgradeSides(worldChunk, Direction8.SOUTH_WEST);
-                upgradeSides(worldChunk4, Direction8.NORTH_WEST);
-                upgradeSides(worldChunk5, Direction8.SOUTH_EAST);
-                upgradeSides(worldChunk7, Direction8.NORTH_EAST);
-            }
-        }
-
-        if (worldChunk2 != null && worldChunk3 != null) {
-            WorldChunk worldChunk8 = chunkSource.getLoadedChunk(worldChunk.chunkX + 1, worldChunk.chunkZ - 1);
-            if (worldChunk8 != null) {
-                upgradeSides(worldChunk, Direction8.NORTH_EAST);
-                upgradeSides(worldChunk2, Direction8.SOUTH_EAST);
-                upgradeSides(worldChunk3, Direction8.NORTH_WEST);
-                upgradeSides(worldChunk8, Direction8.SOUTH_WEST);
-            }
-        }
-
-        if (worldChunk2 != null && worldChunk5 != null) {
-            WorldChunk worldChunk9 = chunkSource.getLoadedChunk(worldChunk.chunkX - 1, worldChunk.chunkZ - 1);
-            if (worldChunk9 != null) {
-                upgradeSides(worldChunk, Direction8.NORTH_WEST);
-                upgradeSides(worldChunk2, Direction8.SOUTH_WEST);
-                upgradeSides(worldChunk5, Direction8.NORTH_EAST);
-                upgradeSides(worldChunk9, Direction8.SOUTH_EAST);
-            }
-        }
-
+    public void upgrade(WorldChunk worldChunk) {
         this.upgradeInside(worldChunk);
+
+        for (Direction8 direction8 : DIRECTIONS) {
+            upgradeSides(worldChunk, direction8);
+        }
+
+        World world = worldChunk.getWorld();
+        CHUNKY_FIXERS.forEach(blockFixer -> blockFixer.processChunk(world));
     }
 
     private static void upgradeSides(WorldChunk worldChunk, Direction8 direction8) {
@@ -229,6 +180,9 @@ public class UpgradeData {
         BlockState updateShape(
             BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
         );
+
+        default void processChunk(WorldAccess worldAccess) {
+        }
     }
 
     enum BuiltInBlockFixers implements UpgradeData.BlockFixer {
@@ -302,17 +256,55 @@ public class UpgradeData {
                 return blockState;
             }
         },
-        LEAVES(Blocks.ACACIA_LEAVES, Blocks.BIRCH_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES) {
+        LEAVES(true, Blocks.ACACIA_LEAVES, Blocks.BIRCH_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES) {
+            private final List<ObjectSet<BlockPos>> queue = new ArrayList<>(7);
+
             @Override
             public BlockState updateShape(
                 BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
             ) {
                 BlockState blockState3 = blockState.updateShape(direction, worldAccess.getBlockState(blockPos2), worldAccess, blockPos, blockPos2);
                 if (blockState != blockState3) {
-                    worldAccess.setBlockState(blockPos, blockState3, 2);
+                    int i = blockState3.get(Properties.DISTANCE);
+                    if (this.queue.isEmpty()) {
+                        for (int j = 0; j < 7; j++) {
+                            this.queue.add(new ObjectOpenHashSet<>());
+                        }
+                    }
+
+                    this.queue.get(i).add(blockPos.immutable());
                 }
 
                 return blockState;
+            }
+
+            @Override
+            public void processChunk(WorldAccess worldAccess) {
+                BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+                for (int i = 2; i < this.queue.size(); i++) {
+                    int j = i - 1;
+                    ObjectSet<BlockPos> objectSet = this.queue.get(j);
+                    ObjectSet<BlockPos> objectSet2 = this.queue.get(i);
+
+                    for (BlockPos blockPos : objectSet) {
+                        BlockState blockState = worldAccess.getBlockState(blockPos);
+                        if (blockState.get(Properties.DISTANCE) >= j) {
+                            worldAccess.setBlockState(blockPos, blockState.set(Properties.DISTANCE, j), 18);
+                            if (i != 7) {
+                                for (Direction direction : DIRECTIONS) {
+                                    mutable.set(blockPos).move(direction);
+                                    BlockState blockState2 = worldAccess.getBlockState(mutable);
+                                    if (blockState2.has(Properties.DISTANCE) && blockState.get(Properties.DISTANCE) > i) {
+                                        objectSet2.add(mutable.immutable());
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                this.queue.clear();
             }
         },
         STEM_BLOCK(Blocks.MELON_STEM, Blocks.PUMPKIN_STEM) {
@@ -331,9 +323,19 @@ public class UpgradeData {
             }
         };
 
+        public static final Direction[] DIRECTIONS = Direction.values();
+
         BuiltInBlockFixers(Block... blocks) {
+            this(false, blocks);
+        }
+
+        BuiltInBlockFixers(boolean bl, Block... blocks) {
             for (Block block : blocks) {
                 UpgradeData.FIXERS_BY_BLOCK.put(block, this);
+            }
+
+            if (bl) {
+                UpgradeData.CHUNKY_FIXERS.add(this);
             }
         }
     }

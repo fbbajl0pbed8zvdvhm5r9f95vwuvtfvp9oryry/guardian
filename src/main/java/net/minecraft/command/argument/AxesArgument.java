@@ -9,13 +9,12 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumSet;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Direction;
 
 public class AxesArgument implements ArgumentType<EnumSet<Direction.Axis>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("xyz", "x");
-    private static final SimpleCommandExceptionType INVALID_EXCEPTION = new SimpleCommandExceptionType(
-        "arguments.swizzle.invalid", "Invalid swizzle, expected combination of 'x' 'y' and 'z'"
-    );
+    private static final SimpleCommandExceptionType INVALID_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("arguments.swizzle.invalid"));
 
     public static AxesArgument axes() {
         return new AxesArgument();

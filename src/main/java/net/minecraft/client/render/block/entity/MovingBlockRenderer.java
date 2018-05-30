@@ -49,7 +49,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
                 f - blockPos.getZ() + movingBlockEntity.getRenderOffsetZ(g)
             );
             World world = this.getWorld();
-            if (blockState.getBlock() == Blocks.PISTON_HEAD && movingBlockEntity.getProgress(g) <= 0.25F) {
+            if (blockState.getBlock() == Blocks.PISTON_HEAD && movingBlockEntity.getProgress(g) <= 4.0F) {
                 blockState = blockState.set(PistonHeadBlock.SHORT, true);
                 this.renderBlock(blockPos, blockState, bufferBuilder, world, false);
             } else if (movingBlockEntity.isSource() && !movingBlockEntity.isExtending()) {

@@ -3,7 +3,6 @@ package net.minecraft.block;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.DyeColor;
@@ -19,7 +18,7 @@ import net.minecraft.world.WorldView;
 public class StandingBannerBlock extends BannerBlock {
     public static final IntegerProperty ROTATION = net.minecraft.state.property.Properties.ROTATION;
     private static final Map<DyeColor, Block> BLOCKS_BY_COLOR = Maps.newHashMap();
-    private static final VoxelShape SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
+    private static final VoxelShape SHAPE = Block.block(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
 
     public StandingBannerBlock(DyeColor dyeColor, Block.Properties properties) {
         super(dyeColor, properties);

@@ -12,16 +12,13 @@ import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Vec3d;
 
 public class Vec3dArgument implements ArgumentType<Coordinates> {
     private static final Collection<String> EXAMPLES = Arrays.asList("0 0 0", "~ ~ ~", "^ ^ ^", "^1 ^ ^-5", "0.1 -0.5 .9", "~0.5 ~1 ~-5");
-    public static final SimpleCommandExceptionType INCOMPLETE_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.pos.incomplete", "Incomplete (expected 3 coordinates)"
-    );
-    public static final SimpleCommandExceptionType MIXED_TYPE_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.pos.mixed", "Cannot mix world & local coordinates (everything must either use ^ or not)"
-    );
+    public static final SimpleCommandExceptionType INCOMPLETE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.pos.incomplete"));
+    public static final SimpleCommandExceptionType MIXED_TYPE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.pos.mixed"));
     private final boolean centered;
 
     public Vec3dArgument(boolean bl) {

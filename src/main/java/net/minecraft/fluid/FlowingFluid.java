@@ -202,7 +202,7 @@ public abstract class FlowingFluid extends Fluid {
                 BlockState blockState2 = worldView.getBlockState(blockPos2);
                 FluidState fluidState = worldView.getFluidState(blockPos2);
                 if (this.canHoldFluid(worldView, blockPos, blockState, direction2, blockPos2, blockState2)
-                    && (fluidState.getFluid() != this || !fluidState.isSource())) {
+                    && (!fluidState.getFluid().is(this) || !fluidState.isSource())) {
                     if (this.canHoldFluid(worldView, blockPos2, blockState2, Direction.DOWN, blockPos2.down(), worldView.getBlockState(blockPos2.down()))) {
                         return i;
                     }
@@ -245,7 +245,7 @@ public abstract class FlowingFluid extends Fluid {
             BlockState blockState2 = worldView.getBlockState(blockPos2);
             FluidState fluidState = worldView.getFluidState(blockPos2);
             if (this.canHoldFluid(worldView, blockPos, blockState, direction, blockPos2, blockState2)
-                && (fluidState.getFluid() != this || !fluidState.isSource())) {
+                && (!fluidState.getFluid().is(this) || !fluidState.isSource())) {
                 int j;
                 if (!this.canHoldFluid(worldView, blockPos2, blockState2, Direction.DOWN, blockPos2.down(), worldView.getBlockState(blockPos2.down()))) {
                     j = this.findDistanceToSlope(worldView, blockPos2, 1, direction.getOpposite(), blockState2);

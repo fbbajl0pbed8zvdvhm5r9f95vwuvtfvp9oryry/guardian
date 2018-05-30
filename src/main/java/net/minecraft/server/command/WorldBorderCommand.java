@@ -16,28 +16,28 @@ import net.minecraft.world.border.WorldBorder;
 
 public class WorldBorderCommand {
     private static final SimpleCommandExceptionType CENTER_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.worldborder.center.failed", "Nothing changed, the world border is already centered there"
+        new TranslatableText("commands.worldborder.center.failed")
     );
     private static final SimpleCommandExceptionType SIZE_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.worldborder.set.failed.nochange", "Nothing changed, the world border is already that size"
+        new TranslatableText("commands.worldborder.set.failed.nochange")
     );
     private static final SimpleCommandExceptionType SIZE_TOO_SMALL_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.worldborder.set.failed.small.", "World border cannot be smaller than 1 blocks wide"
+        new TranslatableText("commands.worldborder.set.failed.small.")
     );
     private static final SimpleCommandExceptionType SIZE_TOO_LARGE_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.worldborder.set.failed.big.", "World border cannot be bigger than 60,000,000 blocks wide"
+        new TranslatableText("commands.worldborder.set.failed.big.")
     );
     private static final SimpleCommandExceptionType WARNING_TIME_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.worldborder.warning.time.failed", "Nothing changed, the world border warning is already that amount of time"
+        new TranslatableText("commands.worldborder.warning.time.failed")
     );
     private static final SimpleCommandExceptionType WARNING_DISTANCE_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.worldborder.warning.distance.failed", "Nothing changed, the world border warning is already that distance"
+        new TranslatableText("commands.worldborder.warning.distance.failed")
     );
     private static final SimpleCommandExceptionType SAFE_ZONE_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.worldborder.damage.buffer.failed", "Nothing changed, the world border damage buffer is already that distance"
+        new TranslatableText("commands.worldborder.damage.buffer.failed")
     );
     private static final SimpleCommandExceptionType DAMAGE_AMOUNT_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.worldborder.damage.amount.failed", "Nothing changed, the world border damage is already that amount"
+        new TranslatableText("commands.worldborder.damage.amount.failed")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

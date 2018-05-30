@@ -24,11 +24,9 @@ import org.apache.logging.log4j.Logger;
 
 public class DebugCommand {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final SimpleCommandExceptionType NOT_RUNNING_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.debug.notRunning", "The debug profiler hasn't started"
-    );
+    private static final SimpleCommandExceptionType NOT_RUNNING_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.debug.notRunning"));
     private static final SimpleCommandExceptionType ALREADY_RUNNING_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.debug.alreadyRunning", "The debug profiler is already started"
+        new TranslatableText("commands.debug.alreadyRunning")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

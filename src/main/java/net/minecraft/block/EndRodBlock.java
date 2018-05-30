@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -17,9 +16,9 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class EndRodBlock extends FacingBlock {
-    protected static final VoxelShape SHAPE_Y = VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 1.0, 0.625);
-    protected static final VoxelShape SHAPE_Z = VoxelShapes.block(0.375, 0.375, 0.0, 0.625, 0.625, 1.0);
-    protected static final VoxelShape SHAPE_X = VoxelShapes.block(0.0, 0.375, 0.375, 1.0, 0.625, 0.625);
+    protected static final VoxelShape SHAPE_Y = Block.block(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
+    protected static final VoxelShape SHAPE_Z = Block.block(6.0, 6.0, 0.0, 10.0, 10.0, 16.0);
+    protected static final VoxelShape SHAPE_X = Block.block(0.0, 6.0, 6.0, 16.0, 10.0, 10.0);
 
     protected EndRodBlock(Block.Properties properties) {
         super(properties);

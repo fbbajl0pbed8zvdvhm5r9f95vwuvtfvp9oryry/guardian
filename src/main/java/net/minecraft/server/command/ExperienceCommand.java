@@ -19,7 +19,7 @@ import net.minecraft.util.math.MathHelper;
 
 public class ExperienceCommand {
     private static final SimpleCommandExceptionType INVALID_AMOUNT_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.experience.set.points.invalid", "Cannot set experience points above the maximum points for the players current level"
+        new TranslatableText("commands.experience.set.points.invalid")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

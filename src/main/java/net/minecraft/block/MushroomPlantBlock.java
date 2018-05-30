@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
@@ -16,7 +15,7 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FeatureConfiguration;
 
 public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.3F, 0.0, 0.3F, 0.7F, 0.4F, 0.7F);
+    protected static final VoxelShape SHAPE = Block.block(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
 
     public MushroomPlantBlock(Block.Properties properties) {
         super(properties);

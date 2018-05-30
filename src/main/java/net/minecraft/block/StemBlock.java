@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemLike;
@@ -20,14 +19,14 @@ import net.minecraft.world.World;
 public class StemBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_7;
     protected static final VoxelShape[] SHAPES = new VoxelShape[]{
-        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.125, 0.625),
-        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.25, 0.625),
-        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.375, 0.625),
-        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.5, 0.625),
-        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.625, 0.625),
-        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.75, 0.625),
-        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.875, 0.625),
-        VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 1.0, 0.625)
+        Block.block(7.0, 0.0, 7.0, 9.0, 2.0, 9.0),
+        Block.block(7.0, 0.0, 7.0, 9.0, 4.0, 9.0),
+        Block.block(7.0, 0.0, 7.0, 9.0, 6.0, 9.0),
+        Block.block(7.0, 0.0, 7.0, 9.0, 8.0, 9.0),
+        Block.block(7.0, 0.0, 7.0, 9.0, 10.0, 9.0),
+        Block.block(7.0, 0.0, 7.0, 9.0, 12.0, 9.0),
+        Block.block(7.0, 0.0, 7.0, 9.0, 14.0, 9.0),
+        Block.block(7.0, 0.0, 7.0, 9.0, 16.0, 9.0)
     };
     private final GrowableBlock plant;
 

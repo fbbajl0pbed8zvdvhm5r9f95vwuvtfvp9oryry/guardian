@@ -5,16 +5,17 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class TextArgument implements ArgumentType<Text> {
     private static final Collection<String> EXAMPLES = Arrays.asList("\"hello world\"", "\"\"", "\"{\"text\":\"hello world\"}", "[\"\"]");
-    public static final ParameterizedCommandExceptionType INVALID_TEXT_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.component.invalid", "Invalid chat component: ${message}", "message"
+    public static final DynamicCommandExceptionType INVALID_TEXT_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.component.invalid", object)
     );
 
     private TextArgument() {

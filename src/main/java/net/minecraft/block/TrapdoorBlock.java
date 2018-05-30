@@ -3,7 +3,6 @@ package net.minecraft.block;
 import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.StairHalf;
 import net.minecraft.client.render.block.BlockLayer;
@@ -27,12 +26,12 @@ public class TrapdoorBlock extends HorizontalFacingBlock implements Bucketable, 
     public static final EnumProperty<StairHalf> HALF = net.minecraft.state.property.Properties.STAIR_HALF;
     public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
     public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
-    protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.1875, 1.0, 1.0);
-    protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0);
-    protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875);
-    protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.8125, 1.0, 1.0, 1.0);
-    protected static final VoxelShape BOTTOM_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.1875, 1.0);
-    protected static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.8125, 0.0, 1.0, 1.0, 1.0);
+    protected static final VoxelShape EAST_SHAPE = Block.block(0.0, 0.0, 0.0, 3.0, 16.0, 16.0);
+    protected static final VoxelShape WEST_SHAPE = Block.block(13.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+    protected static final VoxelShape SOUTH_SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 16.0, 3.0);
+    protected static final VoxelShape NORTH_SHAPE = Block.block(0.0, 0.0, 13.0, 16.0, 16.0, 16.0);
+    protected static final VoxelShape BOTTOM_SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 3.0, 16.0);
+    protected static final VoxelShape TOP_SHAPE = Block.block(0.0, 13.0, 0.0, 16.0, 16.0, 16.0);
 
     protected TrapdoorBlock(Block.Properties properties) {
         super(properties);

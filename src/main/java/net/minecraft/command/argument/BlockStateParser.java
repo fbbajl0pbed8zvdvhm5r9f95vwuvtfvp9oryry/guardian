@@ -3,10 +3,13 @@ package net.minecraft.command.argument;
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
+import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
@@ -23,28 +26,29 @@ import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.Property;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.Tag;
+import net.minecraft.text.TranslatableText;
 
 public class BlockStateParser {
     public static final SimpleCommandExceptionType NO_TAGS_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.block.tag.disallowed", "Tags aren't allowed here, only actual blocks"
+        new TranslatableText("argument.block.tag.disallowed")
     );
-    public static final ParameterizedCommandExceptionType INVALID_ID_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.block.id.invalid", "Unknown block type '${id}'", "id"
+    public static final DynamicCommandExceptionType INVALID_ID_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.block.id.invalid", object)
     );
-    public static final ParameterizedCommandExceptionType UNKNOWN_PROPERTY_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.block.property.unknown", "Block ${block} does not have property '${property}'", "block", "property"
+    public static final Dynamic2CommandExceptionType UNKNOWN_PROPERTY_EXCEPTION = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("argument.block.property.unknown", object, object2)
     );
-    public static final ParameterizedCommandExceptionType DUPLICATE_PROPERTY_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.block.property.duplicate", "Property '${property}' can only be set once for block ${block}", "block", "property"
+    public static final Dynamic2CommandExceptionType DUPLICATE_PROPERTY_EXCEPTION = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("argument.block.property.duplicate", object, object2)
     );
-    public static final ParameterizedCommandExceptionType INVALID_PROPERTY_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.block.property.invalid", "Block ${block} does not accept '${value}' for ${property} property", "block", "property", "value"
+    public static final Dynamic3CommandExceptionType INVALID_PROPERTY_EXCEPTION = new Dynamic3CommandExceptionType(
+        (object, object2, object3) -> new TranslatableText("argument.block.property.invalid", object, object2, object3)
     );
-    public static final ParameterizedCommandExceptionType NO_VALUE_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.block.property.novalue", "Expected value for property '${property}' on block ${block}", "block", "property"
+    public static final Dynamic2CommandExceptionType NO_VALUE_EXCEPTION = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("argument.block.property.novalue", object, object2)
     );
     public static final SimpleCommandExceptionType UNCLOSED_PROPERTY_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.block.property.unclosed", "Expected closing ] for block state properties"
+        new TranslatableText("argument.block.property.unclosed")
     );
     private static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> NO_SUGGESTIONS = SuggestionsBuilder::buildFuture;
     private final StringReader reader;
@@ -113,7 +117,7 @@ public class BlockStateParser {
             suggestionsBuilder.suggest(String.valueOf(']'));
         }
 
-        String string = suggestionsBuilder.getRemaining().toLowerCase();
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
         for (Property<?> property : this.state.properties()) {
             if (!this.properties.containsKey(property) && property.getName().startsWith(string)) {
@@ -133,7 +137,7 @@ public class BlockStateParser {
     }
 
     private CompletableFuture<Suggestions> suggestProperty(SuggestionsBuilder suggestionsBuilder) {
-        String string = suggestionsBuilder.getRemaining().toLowerCase();
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
         for (Property<?> property : this.state.properties()) {
             if (!this.properties.containsKey(property) && property.getName().startsWith(string)) {
@@ -145,7 +149,7 @@ public class BlockStateParser {
     }
 
     private CompletableFuture<Suggestions> suggestVagueProperty(SuggestionsBuilder suggestionsBuilder) {
-        String string = suggestionsBuilder.getRemaining().toLowerCase();
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
         if (this.tag != null && !this.tag.getPath().isEmpty()) {
             Tag<Block> tag = BlockTags.getAll().get(this.tag);
             if (tag != null) {

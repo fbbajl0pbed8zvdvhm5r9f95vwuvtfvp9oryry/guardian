@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -31,7 +30,7 @@ import net.minecraft.world.WorldAccess;
 public class EnderChestBlock extends BlockWithBlockEntity implements Bucketable, LiquidBlockContainer {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
+    protected static final VoxelShape SHAPE = Block.block(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
 
     protected EnderChestBlock(Block.Properties properties) {
         super(properties);

@@ -47,7 +47,6 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.HungerManager;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
@@ -55,6 +54,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.MessageType;
@@ -827,7 +827,7 @@ public class GameGui extends GuiElement {
 
             this.minecraft.profiler.swap("air");
             int kb = this.minecraft.player.getBreath();
-            if (playerEntity.isSubmergedIn(Fluids.WATER) || kb < 300) {
+            if (playerEntity.isSubmergedIn(FluidTags.WATER) || kb < 300) {
                 int lb = MathHelper.ceil((kb - 2) * 10.0 / 300.0);
                 int mb = MathHelper.ceil(kb * 10.0 / 300.0) - lb;
 

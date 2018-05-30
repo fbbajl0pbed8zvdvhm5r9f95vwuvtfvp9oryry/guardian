@@ -3,7 +3,7 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.function.Predicate;
@@ -16,11 +16,11 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
 
 public class ClearCommand {
-    private static final ParameterizedCommandExceptionType EXCEPTION_SINGLE = new ParameterizedCommandExceptionType(
-        "clear.failed.single", "No items were found on player ${name}", "name"
+    private static final DynamicCommandExceptionType EXCEPTION_SINGLE = new DynamicCommandExceptionType(
+        object -> new TranslatableText("clear.failed.single", object)
     );
-    private static final ParameterizedCommandExceptionType EXCEPTION_MULTIPLE = new ParameterizedCommandExceptionType(
-        "clear.failed.multiple", "No items were found on ${count} players", "count"
+    private static final DynamicCommandExceptionType EXCEPTION_MULTIPLE = new DynamicCommandExceptionType(
+        object -> new TranslatableText("clear.failed.multiple", object)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

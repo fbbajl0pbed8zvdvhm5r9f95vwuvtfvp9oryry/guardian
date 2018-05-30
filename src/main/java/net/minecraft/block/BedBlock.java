@@ -9,7 +9,6 @@ import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BedPart;
 import net.minecraft.client.render.block.BlockLayer;
@@ -39,14 +38,13 @@ import net.minecraft.world.explosion.Explosion;
 public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvider {
     public static final EnumProperty<BedPart> PART = net.minecraft.state.property.Properties.BED_PART;
     public static final BooleanProperty OCCUPIED = net.minecraft.state.property.Properties.OCCUPIED;
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5625, 1.0);
+    protected static final VoxelShape SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 9.0, 16.0);
     private final DyeColor color;
 
     public BedBlock(DyeColor dyeColor, Block.Properties properties) {
         super(properties);
         this.color = dyeColor;
         this.setDefaultState(this.stateDefinition.any().set(PART, BedPart.FOOT).set(OCCUPIED, false));
-        this.hasBlockEntity = true;
     }
 
     @Override

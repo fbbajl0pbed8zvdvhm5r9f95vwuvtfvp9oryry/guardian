@@ -7,7 +7,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.List;
 import java.util.function.Function;
@@ -20,17 +20,18 @@ import net.minecraft.nbt.NbtNumber;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 
 public class DataCommand {
     private static final SimpleCommandExceptionType DATA_MERGE_FAILED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.data.merge.failed", "Nothing changed!"
+        new TranslatableText("commands.data.merge.failed")
     );
-    private static final ParameterizedCommandExceptionType INVALID_DATA_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.data.get.invalid", "Can't get ${path}, only numeric tags are allowed", "path"
+    private static final DynamicCommandExceptionType INVALID_DATA_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.data.get.invalid", object)
     );
-    private static final ParameterizedCommandExceptionType UNKNOWN_DATA_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.data.get.unknown", "Can't get ${path}, tag doesn't exist", "path"
+    private static final DynamicCommandExceptionType UNKNOWN_DATA_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.data.get.unknown", object)
     );
     public static final List<DataCommand.DataSource> DATA_SOURCES = Lists.newArrayList(EntityDataAccess.SOURCE, BlockDataAccess.SOURCE);
 

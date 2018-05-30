@@ -2,10 +2,7 @@ package net.minecraft.world.gen.chunk;
 
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.ints.IntPriorityQueue;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import javax.annotation.Nullable;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -20,7 +17,6 @@ public abstract class ChunkLighting implements Lighting {
     private static final Logger LOGGER = LogManager.getLogger();
     private final IntPriorityQueue queue = new IntArrayFIFOQueue(786);
     private static final Direction[] DIRECTIONS = Direction.values();
-    private Object2IntMap<BlockState> f_1199252 = new Object2IntOpenHashMap<>();
 
     public int getLight(WorldView worldView, BlockPos blockPos) {
         return worldView.getLight(this.getType(), blockPos);
@@ -31,7 +27,7 @@ public abstract class ChunkLighting implements Lighting {
     }
 
     protected int getBlockOpacity(BlockView blockView, BlockPos blockPos) {
-        return this.f_1199252.computeIfAbsent(blockView.getBlockState(blockPos), blockState -> blockState.getOpacity(blockView, blockPos));
+        return blockView.getBlockState(blockPos).getOpacity(blockView, blockPos);
     }
 
     protected int getBlockLight(BlockView blockView, BlockPos blockPos) {

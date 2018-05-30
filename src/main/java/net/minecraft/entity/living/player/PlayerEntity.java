@@ -53,7 +53,6 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryLock;
@@ -81,6 +80,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -258,13 +258,13 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     protected boolean updateWaterSubmersion() {
-        this.isSubmergedInWater = this.isSubmergedIn(Fluids.WATER);
+        this.isSubmergedInWater = this.isSubmergedIn(FluidTags.WATER);
         return this.isSubmergedInWater;
     }
 
     private void updateTurtleHelmet() {
         ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
-        if (itemStack.getItem() == Items.TURTLE_HELMET && !this.isSubmergedIn(Fluids.WATER)) {
+        if (itemStack.getItem() == Items.TURTLE_HELMET && !this.isSubmergedIn(FluidTags.WATER)) {
             this.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 200, 0, false, false, true));
         }
     }
@@ -712,7 +712,7 @@ public abstract class PlayerEntity extends LivingEntity {
             f *= g;
         }
 
-        if (this.isSubmergedIn(Fluids.WATER) && !EnchantmentHelper.getAquaAffinityLevel(this)) {
+        if (this.isSubmergedIn(FluidTags.WATER) && !EnchantmentHelper.getAquaAffinityLevel(this)) {
             f /= 5.0F;
         }
 
@@ -773,7 +773,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 1497);
+        nbtCompound.putInt("DataVersion", 1498);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1502,7 +1502,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public void tickNonRidingMovementRelatedStats(double d, double e, double f) {
         if (!this.isRiding()) {
-            if (this.isSubmergedIn(Fluids.WATER)) {
+            if (this.isSubmergedIn(FluidTags.WATER)) {
                 int i = Math.round(MathHelper.sqrt(d * d + e * e + f * f) * 100.0F);
                 if (i > 0) {
                     this.incrementStat(Stats.CM_DIVEN, i);

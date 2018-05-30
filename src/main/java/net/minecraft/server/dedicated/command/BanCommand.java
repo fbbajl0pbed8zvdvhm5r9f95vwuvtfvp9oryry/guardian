@@ -18,9 +18,7 @@ import net.minecraft.text.TextUtils;
 import net.minecraft.text.TranslatableText;
 
 public class BanCommand {
-    private static final SimpleCommandExceptionType COULD_NOT_BAN_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.ban.failed", "Nothing changed, the player is already banned"
-    );
+    private static final SimpleCommandExceptionType COULD_NOT_BAN_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.ban.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(

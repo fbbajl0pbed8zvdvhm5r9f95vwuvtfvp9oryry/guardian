@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.fluid.Fluids;
@@ -24,13 +23,13 @@ public class BaseCoralWallFanBlock extends Block {
     private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
         ImmutableMap.of(
             Direction.NORTH,
-            VoxelShapes.block(0.0, 0.25, 0.3F, 1.0, 0.75, 1.0),
+            Block.block(0.0, 4.0, 5.0, 16.0, 12.0, 16.0),
             Direction.SOUTH,
-            VoxelShapes.block(0.0, 0.25, 0.0, 1.0, 0.75, 0.7F),
+            Block.block(0.0, 4.0, 0.0, 16.0, 12.0, 11.0),
             Direction.WEST,
-            VoxelShapes.block(0.3F, 0.25, 0.0, 1.0, 0.75, 1.0),
+            Block.block(5.0, 4.0, 0.0, 16.0, 12.0, 16.0),
             Direction.EAST,
-            VoxelShapes.block(0.0, 0.25, 0.0, 0.7F, 0.75, 1.0)
+            Block.block(0.0, 4.0, 0.0, 11.0, 12.0, 16.0)
         )
     );
 

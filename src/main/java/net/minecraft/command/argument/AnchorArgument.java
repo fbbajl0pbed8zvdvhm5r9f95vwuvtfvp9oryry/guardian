@@ -5,7 +5,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
@@ -17,12 +17,13 @@ import javax.annotation.Nullable;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Vec3d;
 
 public class AnchorArgument implements ArgumentType<AnchorArgument.Anchor> {
     private static final Collection<String> EXAMPLES = Arrays.asList("eyes", "feet");
-    private static final ParameterizedCommandExceptionType INVALID_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.anchor.invalid", "Invalid entity anchor position ${name}", "name"
+    private static final DynamicCommandExceptionType INVALID_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.anchor.invalid", object)
     );
 
     public static AnchorArgument.Anchor getAnchor(CommandContext<CommandSourceStack> commandContext, String string) {

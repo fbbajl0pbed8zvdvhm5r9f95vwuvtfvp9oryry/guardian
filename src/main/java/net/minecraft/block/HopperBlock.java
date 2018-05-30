@@ -29,20 +29,20 @@ import net.minecraft.world.World;
 public class HopperBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = net.minecraft.state.property.Properties.HOPPER_FACING;
     public static final BooleanProperty ENABLED = net.minecraft.state.property.Properties.ENABLED;
-    private static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.625, 0.0, 1.0, 1.0, 1.0);
-    private static final VoxelShape FUNNEL_SHAPE = VoxelShapes.block(0.25, 0.25, 0.25, 0.75, 0.625, 0.75);
+    private static final VoxelShape TOP_SHAPE = Block.block(0.0, 10.0, 0.0, 16.0, 16.0, 16.0);
+    private static final VoxelShape FUNNEL_SHAPE = Block.block(4.0, 4.0, 4.0, 12.0, 10.0, 12.0);
     private static final VoxelShape CONVEX_BASE_SHAPE = VoxelShapes.or(FUNNEL_SHAPE, TOP_SHAPE);
     private static final VoxelShape BASE_SHAPE = VoxelShapes.join(CONVEX_BASE_SHAPE, Hopper.INSIDE, BooleanOp.ONLY_FIRST);
-    private static final VoxelShape DOWN_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.25, 0.625));
-    private static final VoxelShape EAST_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.75, 0.25, 0.375, 1.0, 0.5, 0.625));
-    private static final VoxelShape NORTH_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.375, 0.25, 0.0, 0.625, 0.5, 0.25));
-    private static final VoxelShape SOUTH_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.375, 0.25, 0.75, 0.625, 0.5, 1.0));
-    private static final VoxelShape WEST_SHAPE = VoxelShapes.or(BASE_SHAPE, VoxelShapes.block(0.0, 0.25, 0.375, 0.25, 0.5, 0.625));
+    private static final VoxelShape DOWN_SHAPE = VoxelShapes.or(BASE_SHAPE, Block.block(6.0, 0.0, 6.0, 10.0, 4.0, 10.0));
+    private static final VoxelShape EAST_SHAPE = VoxelShapes.or(BASE_SHAPE, Block.block(12.0, 4.0, 6.0, 16.0, 8.0, 10.0));
+    private static final VoxelShape NORTH_SHAPE = VoxelShapes.or(BASE_SHAPE, Block.block(6.0, 4.0, 0.0, 10.0, 8.0, 4.0));
+    private static final VoxelShape SOUTH_SHAPE = VoxelShapes.or(BASE_SHAPE, Block.block(6.0, 4.0, 12.0, 10.0, 8.0, 16.0));
+    private static final VoxelShape WEST_SHAPE = VoxelShapes.or(BASE_SHAPE, Block.block(0.0, 4.0, 6.0, 4.0, 8.0, 10.0));
     private static final VoxelShape DOWN_INTERACTION_SHAPE = Hopper.INSIDE;
-    private static final VoxelShape EAST_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, VoxelShapes.block(0.75, 0.5, 0.375, 1.0, 0.625, 0.625));
-    private static final VoxelShape NORTH_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, VoxelShapes.block(0.375, 0.5, 0.0, 0.625, 0.625, 0.25));
-    private static final VoxelShape SOUTH_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, VoxelShapes.block(0.375, 0.5, 0.75, 0.625, 0.625, 1.0));
-    private static final VoxelShape WEST_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, VoxelShapes.block(0.0, 0.5, 0.375, 0.25, 0.625, 0.625));
+    private static final VoxelShape EAST_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, Block.block(12.0, 8.0, 6.0, 16.0, 10.0, 10.0));
+    private static final VoxelShape NORTH_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, Block.block(6.0, 8.0, 0.0, 10.0, 10.0, 4.0));
+    private static final VoxelShape SOUTH_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, Block.block(6.0, 8.0, 12.0, 10.0, 10.0, 16.0));
+    private static final VoxelShape WEST_INTERACTION_SHAPE = VoxelShapes.or(Hopper.INSIDE, Block.block(0.0, 8.0, 6.0, 4.0, 10.0, 10.0));
 
     public HopperBlock(Block.Properties properties) {
         super(properties);

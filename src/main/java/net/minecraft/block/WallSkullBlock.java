@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.state.StateDefinition;
@@ -18,13 +17,13 @@ public class WallSkullBlock extends SkullBlock {
     private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
         ImmutableMap.of(
             Direction.NORTH,
-            VoxelShapes.block(0.25, 0.25, 0.5, 0.75, 0.75, 1.0),
+            Block.block(4.0, 4.0, 8.0, 12.0, 12.0, 16.0),
             Direction.SOUTH,
-            VoxelShapes.block(0.25, 0.25, 0.0, 0.75, 0.75, 0.5),
+            Block.block(4.0, 4.0, 0.0, 12.0, 12.0, 8.0),
             Direction.EAST,
-            VoxelShapes.block(0.0, 0.25, 0.25, 0.5, 0.75, 0.75),
+            Block.block(0.0, 4.0, 4.0, 8.0, 12.0, 12.0),
             Direction.WEST,
-            VoxelShapes.block(0.5, 0.25, 0.25, 1.0, 0.75, 0.75)
+            Block.block(8.0, 4.0, 4.0, 16.0, 12.0, 12.0)
         )
     );
 

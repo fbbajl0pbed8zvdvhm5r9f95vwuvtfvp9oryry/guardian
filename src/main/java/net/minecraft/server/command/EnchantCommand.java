@@ -3,7 +3,8 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import net.minecraft.command.argument.EnchantmentArgument;
@@ -18,21 +19,19 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 
 public class EnchantCommand {
-    private static final ParameterizedCommandExceptionType NO_LIVING_ENTITY_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.enchant.failed.entity", "${target} is not a valid entity for this command", "target"
+    private static final DynamicCommandExceptionType NO_LIVING_ENTITY_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.enchant.failed.entity", object)
     );
-    private static final ParameterizedCommandExceptionType NO_ITEM_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.enchant.failed.itemless", "${target} is not holding any item", "target"
+    private static final DynamicCommandExceptionType NO_ITEM_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.enchant.failed.itemless", object)
     );
-    private static final ParameterizedCommandExceptionType INCOMPATIBLE_ITEM_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.enchant.failed.incompatible", "${item} cannot support that enchantment", "item"
+    private static final DynamicCommandExceptionType INCOMPATIBLE_ITEM_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.enchant.failed.incompatible", object)
     );
-    private static final ParameterizedCommandExceptionType LEVEL_TOO_HIGH_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.enchant.failed.level", "${level} is higher than the maximum level of ${max} supported by that enchantment", "level", "max"
+    private static final Dynamic2CommandExceptionType LEVEL_TOO_HIGH_EXCEPTION = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("commands.enchant.failed.level", object, object2)
     );
-    private static final SimpleCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.enchant.failed", "Nothing happened, targets either have no item in their hand or the enchantment could not be applied"
-    );
+    private static final SimpleCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.enchant.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(

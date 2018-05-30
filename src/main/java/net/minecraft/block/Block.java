@@ -1,13 +1,12 @@
 package net.minecraft.block;
 
-import com.google.common.collect.Maps;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
@@ -73,28 +72,19 @@ public class Block implements ItemLike {
     private static final Identifier AIR_KEY = new Identifier("air");
     public static final DefaultedIdRegistry<Identifier, Block> REGISTRY = new DefaultedIdRegistry<>(AIR_KEY);
     public static final Id2ObjectBiMap<BlockState> STATE_REGISTRY = new Id2ObjectBiMap<>();
-    private static final Map<Direction, VoxelShape> f_9244610 = Utils.make(Maps.newEnumMap(Direction.class), enumMap -> {
-        enumMap.put(Direction.DOWN, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0E-5, 1.0));
-        enumMap.put(Direction.UP, VoxelShapes.block(0.0, 0.99999, 0.0, 1.0, 1.0, 1.0));
-        enumMap.put(Direction.NORTH, VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 1.0E-5));
-        enumMap.put(Direction.SOUTH, VoxelShapes.block(0.0, 0.0, 0.99999, 1.0, 1.0, 1.0));
-        enumMap.put(Direction.WEST, VoxelShapes.block(0.0, 0.0, 0.0, 1.0E-5, 1.0, 1.0));
-        enumMap.put(Direction.EAST, VoxelShapes.block(0.99999, 0.0, 0.0, 1.0, 1.0, 1.0));
-    });
     protected final int light;
     protected final float miningTime;
     protected final float blastResistance;
     protected final boolean ticksRandomly;
-    protected boolean hasBlockEntity;
     protected final BlockSounds sounds;
-    public float gravity = 1.0F;
     protected final Material material;
     protected final MapColor mapColor;
-    public final float slipperiness;
+    private final float slipperiness;
     protected final StateDefinition<Block, BlockState> stateDefinition;
     private BlockState defaultState;
     protected final boolean hasCollision;
-    public String key;
+    private final boolean dynamicShape;
+    private String key;
 
     public static int serialize(@Nullable BlockState blockState) {
         if (blockState == null) {
@@ -144,6 +134,10 @@ public class Block implements ItemLike {
         }
 
         return blockState2;
+    }
+
+    public static VoxelShape block(double d, double e, double f, double g, double h, double i) {
+        return VoxelShapes.block(d / 16.0, e / 16.0, f / 16.0, g / 16.0, h / 16.0, i / 16.0);
     }
 
     @Deprecated
@@ -250,6 +244,7 @@ public class Block implements ItemLike {
         this.miningTime = properties.miningTime;
         this.ticksRandomly = properties.ticksRandomly;
         this.slipperiness = properties.slipperiness;
+        this.dynamicShape = properties.dynamicShape;
     }
 
     protected static boolean isExceptionForPlacement(Block block) {
@@ -326,7 +321,7 @@ public class Block implements ItemLike {
     }
 
     public boolean hasBlockEntity() {
-        return this.hasBlockEntity;
+        return this instanceof BlockEntityProvider;
     }
 
     @Deprecated
@@ -624,7 +619,7 @@ public class Block implements ItemLike {
     }
 
     protected boolean hasSilkTouchDrops() {
-        return this.defaultState().isCube() && !this.hasBlockEntity;
+        return this.defaultState().isCube() && !this.hasBlockEntity();
     }
 
     protected ItemStack getSilkTouchDrop(BlockState blockState) {
@@ -692,6 +687,10 @@ public class Block implements ItemLike {
         return Fluids.EMPTY.defaultState();
     }
 
+    public float getSlipperiness() {
+        return this.slipperiness;
+    }
+
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         world.doEvent(playerEntity, 2001, blockPos, serialize(blockState));
     }
@@ -754,6 +753,10 @@ public class Block implements ItemLike {
     @Override
     public Item asItem() {
         return Item.byBlock(this);
+    }
+
+    public boolean hasDynamicShape() {
+        return this.dynamicShape;
     }
 
     @Override
@@ -827,8 +830,11 @@ public class Block implements ItemLike {
         register("acacia_sapling", block14);
         register("dark_oak_sapling", block15);
         register("bedrock", new BedrockBlock(Block.Properties.of(Material.STONE).strength(-1.0F, 3600000.0F)));
-        register("water", new LiquidBlock(Fluids.WATER, Block.Properties.of(Material.WATER).noCollision().strength(100.0F)));
-        register("lava", new LiquidBlock(Fluids.LAVA, Block.Properties.of(Material.LAVA).noCollision().ticksRandomly().strength(100.0F).lightLevel(15)));
+        register("water", new LiquidBlock(Fluids.WATER, Block.Properties.of(Material.WATER).noCollision().strength(100.0F).dynamicShape()));
+        register(
+            "lava",
+            new LiquidBlock(Fluids.LAVA, Block.Properties.of(Material.LAVA).noCollision().ticksRandomly().strength(100.0F).lightLevel(15).dynamicShape())
+        );
         register("sand", new SandBlock(-2370656, Block.Properties.of(Material.SAND, MapColor.SAND).strength(0.5F).sounds(BlockSounds.SAND)));
         register("red_sand", new SandBlock(-5679071, Block.Properties.of(Material.SAND, MapColor.ORANGE).strength(0.5F).sounds(BlockSounds.SAND)));
         register("gravel", new GravelBlock(Block.Properties.of(Material.SAND, MapColor.STONE).strength(0.6F).sounds(BlockSounds.GRAVEL)));
@@ -870,12 +876,12 @@ public class Block implements ItemLike {
         register(
             "stripped_oak_log", new AbstractLogBlock(MapColor.WOOD, Block.Properties.of(Material.WOOD, MapColor.WOOD).strength(2.0F).sounds(BlockSounds.WOOD))
         );
-        register("oak_bark", new Block(Block.Properties.of(Material.WOOD, MapColor.WOOD).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("spruce_bark", new Block(Block.Properties.of(Material.WOOD, MapColor.SPRUCE).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("birch_bark", new Block(Block.Properties.of(Material.WOOD, MapColor.SAND).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("jungle_bark", new Block(Block.Properties.of(Material.WOOD, MapColor.DIRT).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("acacia_bark", new Block(Block.Properties.of(Material.WOOD, MapColor.ORANGE).strength(2.0F).sounds(BlockSounds.WOOD)));
-        register("dark_oak_bark", new Block(Block.Properties.of(Material.WOOD, MapColor.BROWN).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("oak_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.WOOD).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("spruce_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SPRUCE).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("birch_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SAND).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("jungle_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.DIRT).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("acacia_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.ORANGE).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("dark_oak_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.BROWN).strength(2.0F).sounds(BlockSounds.WOOD)));
         register("oak_leaves", new LeavesBlock(Block.Properties.of(Material.LEAVES).strength(0.2F).ticksRandomly().sounds(BlockSounds.GRASS)));
         register("spruce_leaves", new LeavesBlock(Block.Properties.of(Material.LEAVES).strength(0.2F).ticksRandomly().sounds(BlockSounds.GRASS)));
         register("birch_leaves", new LeavesBlock(Block.Properties.of(Material.LEAVES).strength(0.2F).ticksRandomly().sounds(BlockSounds.GRASS)));
@@ -948,7 +954,7 @@ public class Block implements ItemLike {
         register("green_wool", new Block(Block.Properties.of(Material.WOOL, MapColor.GREEN).strength(0.8F).sounds(BlockSounds.CLOTH)));
         register("red_wool", new Block(Block.Properties.of(Material.WOOL, MapColor.RED).strength(0.8F).sounds(BlockSounds.CLOTH)));
         register("black_wool", new Block(Block.Properties.of(Material.WOOL, MapColor.BLACK).strength(0.8F).sounds(BlockSounds.CLOTH)));
-        register("moving_piston", new MovingBlock(Block.Properties.of(Material.PISTON).strength(-1.0F)));
+        register("moving_piston", new MovingBlock(Block.Properties.of(Material.PISTON).strength(-1.0F).dynamicShape()));
         Block block21 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
         Block block22 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
         Block block23 = new FlowerBlock(Block.Properties.of(Material.PLANT).noCollision().ticksRandomly().instabreak().sounds(BlockSounds.GRASS));
@@ -1647,23 +1653,27 @@ public class Block implements ItemLike {
         register("bone_block", new AxisBlock(Block.Properties.of(Material.STONE, MapColor.SAND).strength(2.0F)));
         register("structure_void", new StructureVoidBlock(Block.Properties.of(Material.STRUCTURE_VOID).noCollision()));
         register("observer", new ObserverBlock(Block.Properties.of(Material.STONE).strength(3.0F)));
-        register("shulker_box", new ShulkerBoxBlock(null, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("white_shulker_box", new ShulkerBoxBlock(DyeColor.WHITE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("orange_shulker_box", new ShulkerBoxBlock(DyeColor.ORANGE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("magenta_shulker_box", new ShulkerBoxBlock(DyeColor.MAGENTA, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("light_blue_shulker_box", new ShulkerBoxBlock(DyeColor.LIGHT_BLUE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("yellow_shulker_box", new ShulkerBoxBlock(DyeColor.YELLOW, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("lime_shulker_box", new ShulkerBoxBlock(DyeColor.LIME, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("pink_shulker_box", new ShulkerBoxBlock(DyeColor.PINK, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("gray_shulker_box", new ShulkerBoxBlock(DyeColor.GRAY, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("light_gray_shulker_box", new ShulkerBoxBlock(DyeColor.SILVER, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("cyan_shulker_box", new ShulkerBoxBlock(DyeColor.CYAN, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("purple_shulker_box", new ShulkerBoxBlock(DyeColor.PURPLE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("blue_shulker_box", new ShulkerBoxBlock(DyeColor.BLUE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("brown_shulker_box", new ShulkerBoxBlock(DyeColor.BROWN, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("green_shulker_box", new ShulkerBoxBlock(DyeColor.GREEN, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("red_shulker_box", new ShulkerBoxBlock(DyeColor.RED, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
-        register("black_shulker_box", new ShulkerBoxBlock(DyeColor.BLACK, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F)));
+        register("shulker_box", new ShulkerBoxBlock(null, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("white_shulker_box", new ShulkerBoxBlock(DyeColor.WHITE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("orange_shulker_box", new ShulkerBoxBlock(DyeColor.ORANGE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("magenta_shulker_box", new ShulkerBoxBlock(DyeColor.MAGENTA, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register(
+            "light_blue_shulker_box", new ShulkerBoxBlock(DyeColor.LIGHT_BLUE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape())
+        );
+        register("yellow_shulker_box", new ShulkerBoxBlock(DyeColor.YELLOW, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("lime_shulker_box", new ShulkerBoxBlock(DyeColor.LIME, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("pink_shulker_box", new ShulkerBoxBlock(DyeColor.PINK, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("gray_shulker_box", new ShulkerBoxBlock(DyeColor.GRAY, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register(
+            "light_gray_shulker_box", new ShulkerBoxBlock(DyeColor.SILVER, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape())
+        );
+        register("cyan_shulker_box", new ShulkerBoxBlock(DyeColor.CYAN, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("purple_shulker_box", new ShulkerBoxBlock(DyeColor.PURPLE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("blue_shulker_box", new ShulkerBoxBlock(DyeColor.BLUE, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("brown_shulker_box", new ShulkerBoxBlock(DyeColor.BROWN, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("green_shulker_box", new ShulkerBoxBlock(DyeColor.GREEN, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("red_shulker_box", new ShulkerBoxBlock(DyeColor.RED, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
+        register("black_shulker_box", new ShulkerBoxBlock(DyeColor.BLACK, Block.Properties.of(Material.STONE, MapColor.AIR).strength(2.0F).dynamicShape()));
         register("white_glazed_terracotta", new GlazedTerracottaBlock(Block.Properties.of(Material.STONE, DyeColor.WHITE).strength(1.4F)));
         register("orange_glazed_terracotta", new GlazedTerracottaBlock(Block.Properties.of(Material.STONE, DyeColor.ORANGE).strength(1.4F)));
         register("magenta_glazed_terracotta", new GlazedTerracottaBlock(Block.Properties.of(Material.STONE, DyeColor.MAGENTA).strength(1.4F)));
@@ -1867,6 +1877,7 @@ public class Block implements ItemLike {
         private float miningTime;
         private boolean ticksRandomly;
         private float slipperiness = 0.6F;
+        private boolean dynamicShape;
 
         private Properties(Material material, MapColor mapColor) {
             this.material = material;
@@ -1896,7 +1907,8 @@ public class Block implements ItemLike {
             properties.material = block.material;
             properties.color = block.mapColor;
             properties.sounds = block.sounds;
-            properties.slipperiness = block.slipperiness;
+            properties.slipperiness = block.getSlipperiness();
+            properties.dynamicShape = block.dynamicShape;
             return properties;
         }
 
@@ -1937,6 +1949,11 @@ public class Block implements ItemLike {
 
         protected Block.Properties ticksRandomly() {
             this.ticksRandomly = true;
+            return this;
+        }
+
+        protected Block.Properties dynamicShape() {
+            this.dynamicShape = true;
             return this;
         }
     }

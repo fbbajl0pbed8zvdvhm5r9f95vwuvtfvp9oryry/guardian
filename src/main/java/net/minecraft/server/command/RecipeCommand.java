@@ -16,10 +16,10 @@ import net.minecraft.text.TranslatableText;
 
 public class RecipeCommand {
     private static final SimpleCommandExceptionType COULD_NOT_GIVE_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.recipe.give.failed", "No new recipes were learnt"
+        new TranslatableText("commands.recipe.give.failed")
     );
     private static final SimpleCommandExceptionType COULD_NOT_TAKE_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.recipe.take.failed", "No recipes could be forgotten"
+        new TranslatableText("commands.recipe.take.failed")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

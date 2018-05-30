@@ -5,7 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import java.util.Collections;
@@ -25,40 +25,40 @@ import net.minecraft.text.TranslatableText;
 
 public class TeamCommand {
     private static final SimpleCommandExceptionType TEAM_ALREADY_EXISTS_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.team.add.duplicate", "A team already exists by that name"
+        new TranslatableText("commands.team.add.duplicate")
     );
-    private static final ParameterizedCommandExceptionType TEAM_NAME_TOO_LONG_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.team.add.longName", "Team names cannot be longer than ${max} characters", "max"
+    private static final DynamicCommandExceptionType TEAM_NAME_TOO_LONG_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.team.add.longName", object)
     );
-    private static final ParameterizedCommandExceptionType TEAM_NAME_UNCHANGED_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.team.add.longDisplayName", "Team display names cannot be longer than ${max} characters", "max"
+    private static final DynamicCommandExceptionType TEAM_NAME_UNCHANGED_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.team.add.longDisplayName", object)
     );
     private static final SimpleCommandExceptionType TEAM_ALREADY_EMPTY_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.team.empty.unchanged", "Nothing changed, that team is already empty"
+        new TranslatableText("commands.team.empty.unchanged")
     );
     private static final SimpleCommandExceptionType TEAM_COLOR_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.team.option.color.unchanged", "Nothing changed, that team already has that color"
+        new TranslatableText("commands.team.option.color.unchanged")
     );
     private static final SimpleCommandExceptionType FRIENDLY_FIRE_ALREADY_ENABLED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.team.option.friendlyfire.alreadyEnabled", "Nothing changed, friendly fire is already enabled for that team"
+        new TranslatableText("commands.team.option.friendlyfire.alreadyEnabled")
     );
     private static final SimpleCommandExceptionType FRIENDLY_FIRE_ALREADY_DISABLED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.team.option.friendlyfire.alreadyDisabled", "Nothing changed, friendly fire is already disabled for that team"
+        new TranslatableText("commands.team.option.friendlyfire.alreadyDisabled")
     );
     private static final SimpleCommandExceptionType SHOW_FRIENDLY_INVISIBLES_ALREADY_ENABLED = new SimpleCommandExceptionType(
-        "commands.team.option.seeFriendlyInvisibles.alreadyEnabled", "Nothing changed, that team can already see invisible teammates"
+        new TranslatableText("commands.team.option.seeFriendlyInvisibles.alreadyEnabled")
     );
     private static final SimpleCommandExceptionType SHOW_FRIENDLY_INVISIBLES_ALREADY_DISABLED = new SimpleCommandExceptionType(
-        "commands.team.option.seeFriendlyInvisibles.alreadyDisabled", "Nothing changed, that team can already not see invisible teammates"
+        new TranslatableText("commands.team.option.seeFriendlyInvisibles.alreadyDisabled")
     );
     private static final SimpleCommandExceptionType NAME_TAG_VISIBILITY_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.team.option.nametagVisibility.unchanged", "Nothing changed, nametag visibility is already that value"
+        new TranslatableText("commands.team.option.nametagVisibility.unchanged")
     );
     private static final SimpleCommandExceptionType DEATH_MESSAGE_VISIBILITY_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.team.option.deathMessageVisibility.unchanged", "Nothing changed, death message visibility is already that value"
+        new TranslatableText("commands.team.option.deathMessageVisibility.unchanged")
     );
     private static final SimpleCommandExceptionType COLLISION_RULE_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.team.option.collisionRule.unchanged", "Nothing changed, collision rule is already that value"
+        new TranslatableText("commands.team.option.collisionRule.unchanged")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

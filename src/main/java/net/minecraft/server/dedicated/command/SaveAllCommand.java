@@ -11,9 +11,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.world.storage.exception.SessionLockException;
 
 public class SaveAllCommand {
-    private static final SimpleCommandExceptionType COULD_NOT_SAVE_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.save.failed", "Unable to save the game (is there enough disk space?)"
-    );
+    private static final SimpleCommandExceptionType COULD_NOT_SAVE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.save.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(

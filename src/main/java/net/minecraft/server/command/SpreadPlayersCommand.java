@@ -6,7 +6,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.Dynamic4CommandExceptionType;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;
@@ -29,21 +29,11 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.world.BlockView;
 
 public class SpreadPlayersCommand {
-    private static final ParameterizedCommandExceptionType COULD_NOT_SPREAD_TEAMS_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.spreadplayers.failed.teams",
-        "Could not spread ${count} teams around ${x}, ${z} (too many entities for space - try using spread of at most ${recommended})",
-        "count",
-        "x",
-        "z",
-        "recommended"
+    private static final Dynamic4CommandExceptionType COULD_NOT_SPREAD_TEAMS_EXCEPTION = new Dynamic4CommandExceptionType(
+        (object, object2, object3, object4) -> new TranslatableText("commands.spreadplayers.failed.teams", object, object2, object3, object4)
     );
-    private static final ParameterizedCommandExceptionType COULD_NOT_SPREAD_ENTITIES_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.spreadplayers.failed.entities",
-        "Could not spread ${count} entities around ${x}, ${z} (too many entities for space - try using spread of at most ${recommended})",
-        "count",
-        "x",
-        "z",
-        "recommended"
+    private static final Dynamic4CommandExceptionType COULD_NOT_SPREAD_ENTITIES_EXCEPTION = new Dynamic4CommandExceptionType(
+        (object, object2, object3, object4) -> new TranslatableText("commands.spreadplayers.failed.entities", object, object2, object3, object4)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

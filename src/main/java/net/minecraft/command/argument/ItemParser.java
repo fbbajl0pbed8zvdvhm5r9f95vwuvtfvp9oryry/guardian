@@ -3,7 +3,7 @@ package net.minecraft.command.argument;
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -18,13 +18,14 @@ import net.minecraft.nbt.SnbtParser;
 import net.minecraft.resource.Identifier;
 import net.minecraft.state.property.Property;
 import net.minecraft.tag.ItemTags;
+import net.minecraft.text.TranslatableText;
 
 public class ItemParser {
     public static final SimpleCommandExceptionType NO_TAGS_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.item.tag.disallowed", "Tags aren't allowed here, only actual items"
+        new TranslatableText("argument.item.tag.disallowed")
     );
-    public static final ParameterizedCommandExceptionType INVALID_ID_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.item.id.invalid", "Unknown item '${id}'", "id"
+    public static final DynamicCommandExceptionType INVALID_ID_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.item.id.invalid", object)
     );
     private static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> NO_SUGGESTIONS = SuggestionsBuilder::buildFuture;
     private final StringReader reader;

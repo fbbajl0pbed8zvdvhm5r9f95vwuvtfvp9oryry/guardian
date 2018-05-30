@@ -18,10 +18,10 @@ import net.minecraft.text.TranslatableText;
 
 public class TagCommand {
     private static final SimpleCommandExceptionType COULD_NOT_ADD_TAG_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.tag.add.failed", "Target either already has the tag or has too many tags"
+        new TranslatableText("commands.tag.add.failed")
     );
     private static final SimpleCommandExceptionType COULD_NOT_REMOVE_TAG_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.tag.remove.failed", "Target does not have this tag"
+        new TranslatableText("commands.tag.remove.failed")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

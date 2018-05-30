@@ -41,7 +41,6 @@ import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
@@ -448,7 +447,7 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
 
         for (int i = 0; i < 20; i++) {
             mutable.setY(mutable.getY() + 1);
-            if (worldAccess.getFluidState(mutable).getFluid() == Fluids.WATER && !worldAccess.getBlockState(mutable).blocksAmbientLight()) {
+            if (worldAccess.getFluidState(mutable).is(FluidTags.WATER) && !worldAccess.getBlockState(mutable).blocksAmbientLight()) {
                 return mutable;
             }
         }

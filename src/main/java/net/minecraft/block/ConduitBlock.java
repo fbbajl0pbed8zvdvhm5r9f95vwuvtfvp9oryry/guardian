@@ -5,7 +5,6 @@ import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
@@ -21,7 +20,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class ConduitBlock extends BlockWithBlockEntity {
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.3125, 0.3125, 0.3125, 0.6875, 0.6875, 0.6875);
+    protected static final VoxelShape SHAPE = Block.block(5.0, 5.0, 5.0, 11.0, 11.0, 11.0);
 
     public ConduitBlock(Block.Properties properties) {
         super(properties);

@@ -15,9 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 public class LocateCommand {
-    private static final SimpleCommandExceptionType UNABLE_TO_LOCATE_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.locate.failed", "Could not find that structure nearby"
-    );
+    private static final SimpleCommandExceptionType UNABLE_TO_LOCATE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.locate.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(

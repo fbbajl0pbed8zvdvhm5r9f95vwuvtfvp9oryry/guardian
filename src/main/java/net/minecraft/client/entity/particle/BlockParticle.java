@@ -22,7 +22,7 @@ public class BlockParticle extends Particle {
         super(world, d, e, f, g, h, i);
         this.state = blockState;
         this.setTexture(Minecraft.getInstance().getBlockRenderDispatcher().getModelShaper().getParticleIcon(blockState));
-        this.gravity = blockState.getBlock().gravity;
+        this.gravity = 1.0F;
         this.red = 0.6F;
         this.green = 0.6F;
         this.blue = 0.6F;

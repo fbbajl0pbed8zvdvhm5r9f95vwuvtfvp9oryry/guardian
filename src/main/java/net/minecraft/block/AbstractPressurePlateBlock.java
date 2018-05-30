@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
@@ -15,8 +14,8 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
-    protected static final VoxelShape PRESSED_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.03125, 0.9375);
-    protected static final VoxelShape UNPRESSED_SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.0625, 0.9375);
+    protected static final VoxelShape PRESSED_SHAPE = Block.block(1.0, 0.0, 1.0, 15.0, 0.5, 15.0);
+    protected static final VoxelShape UNPRESSED_SHAPE = Block.block(1.0, 0.0, 1.0, 15.0, 1.0, 15.0);
     protected static final Box COLLISION_SHAPE = new Box(0.125, 0.0, 0.125, 0.875, 0.25, 0.875);
 
     protected AbstractPressurePlateBlock(Block.Properties properties) {
