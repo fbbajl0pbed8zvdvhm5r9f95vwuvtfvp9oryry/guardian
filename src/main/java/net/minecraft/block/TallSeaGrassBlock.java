@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Half;
 import net.minecraft.fluid.Fluid;
@@ -20,7 +19,7 @@ import net.minecraft.world.WorldView;
 
 public class TallSeaGrassBlock extends DoublePlantBlock implements LiquidBlockContainer {
     public static final EnumProperty<Half> HALF = DoublePlantBlock.HALF;
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.099999994F, 0.0, 0.099999994F, 0.9F, 1.0, 0.9F);
+    protected static final VoxelShape SHAPE = Block.block(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
 
     public TallSeaGrassBlock(Block block, Block.Properties properties) {
         super(block, properties);

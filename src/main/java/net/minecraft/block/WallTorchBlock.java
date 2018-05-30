@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.item.BlockPlaceContext;
@@ -26,13 +25,13 @@ public class WallTorchBlock extends TorchBlock {
     private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
         ImmutableMap.of(
             Direction.NORTH,
-            VoxelShapes.block(0.35F, 0.2F, 0.7F, 0.65F, 0.8F, 1.0),
+            Block.block(5.5, 3.0, 11.0, 10.5, 13.0, 16.0),
             Direction.SOUTH,
-            VoxelShapes.block(0.35F, 0.2F, 0.0, 0.65F, 0.8F, 0.3F),
+            Block.block(5.5, 3.0, 0.0, 10.5, 13.0, 5.0),
             Direction.WEST,
-            VoxelShapes.block(0.7F, 0.2F, 0.35F, 1.0, 0.8F, 0.65F),
+            Block.block(11.0, 3.0, 5.5, 16.0, 13.0, 10.5),
             Direction.EAST,
-            VoxelShapes.block(0.0, 0.2F, 0.35F, 0.3F, 0.8F, 0.65F)
+            Block.block(0.0, 3.0, 5.5, 5.0, 13.0, 10.5)
         )
     );
 

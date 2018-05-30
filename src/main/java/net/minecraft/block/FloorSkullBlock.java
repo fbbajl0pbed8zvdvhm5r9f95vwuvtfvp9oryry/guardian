@@ -12,7 +12,7 @@ import net.minecraft.world.BlockView;
 
 public class FloorSkullBlock extends SkullBlock {
     public static final IntegerProperty ROTATION = net.minecraft.state.property.Properties.ROTATION;
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.25, 0.0, 0.25, 0.75, 0.5, 0.75);
+    protected static final VoxelShape SHAPE = Block.block(4.0, 0.0, 4.0, 12.0, 8.0, 12.0);
 
     protected FloorSkullBlock(FloorSkullBlock.Type type, Block.Properties properties) {
         super(type, properties);

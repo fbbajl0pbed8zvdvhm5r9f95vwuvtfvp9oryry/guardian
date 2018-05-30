@@ -1,5 +1,9 @@
 package net.minecraft.block.state;
 
+import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
+import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -29,6 +33,9 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public interface BlockState extends State<BlockState> {
+    ThreadLocal<Object2BooleanMap<BlockState>> PROPAGATE_SKYLIGHT_CACHE = ThreadLocal.withInitial(Object2BooleanOpenHashMap::new);
+    ThreadLocal<Object2IntMap<BlockState>> OPACITY_CACHE = ThreadLocal.withInitial(Object2IntOpenHashMap::new);
+
     Block getBlock();
 
     default Material getMaterial() {
@@ -40,11 +47,35 @@ public interface BlockState extends State<BlockState> {
     }
 
     default boolean propagateSkylight(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().propagatesSkyLight(this, blockView, blockPos);
+        Object2BooleanMap<BlockState> object2BooleanMap = PROPAGATE_SKYLIGHT_CACHE.get();
+        Boolean boolean_ = object2BooleanMap.get(this);
+        if (boolean_ != null) {
+            return boolean_;
+        }
+
+        Block block = this.getBlock();
+        boolean bl = block.propagatesSkyLight(this, blockView, blockPos);
+        if (!block.hasDynamicShape()) {
+            object2BooleanMap.put(this, bl);
+        }
+
+        return bl;
     }
 
     default int getOpacity(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().getOpacity(this, blockView, blockPos);
+        Object2IntMap<BlockState> object2IntMap = OPACITY_CACHE.get();
+        Integer integer = object2IntMap.get(this);
+        if (integer != null) {
+            return integer;
+        }
+
+        Block block = this.getBlock();
+        int i = this.getBlock().getOpacity(this, blockView, blockPos);
+        if (!block.hasDynamicShape()) {
+            object2IntMap.put(this, i);
+        }
+
+        return i;
     }
 
     default int getLight() {

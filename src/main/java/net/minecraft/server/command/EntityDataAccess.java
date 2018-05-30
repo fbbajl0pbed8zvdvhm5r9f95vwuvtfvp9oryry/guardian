@@ -21,7 +21,7 @@ import net.minecraft.text.TranslatableText;
 
 public class EntityDataAccess implements DataAccess {
     private static final SimpleCommandExceptionType INVALID_ENTITY_DATA_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.data.entity.invalid", "Unable to modify player data"
+        new TranslatableText("commands.data.entity.invalid")
     );
     public static final DataCommand.DataSource SOURCE = new DataCommand.DataSource() {
         @Override

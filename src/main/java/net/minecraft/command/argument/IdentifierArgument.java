@@ -4,7 +4,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.advancement.Advancement;
@@ -12,20 +12,21 @@ import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.entity.EntityType;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 
 public class IdentifierArgument implements ArgumentType<Identifier> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
-    public static final ParameterizedCommandExceptionType UNKNOWN_ID_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.id.unknown", "Unknown ID: ${value}", "value"
+    public static final DynamicCommandExceptionType UNKNOWN_ID_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.id.unknown", object)
     );
-    public static final ParameterizedCommandExceptionType UNKNOWN_ADVANCEMENT_EXCEPTION = new ParameterizedCommandExceptionType(
-        "advancement.advancementNotFound", "Unknown advancement: ${value}", "value"
+    public static final DynamicCommandExceptionType UNKNOWN_ADVANCEMENT_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("advancement.advancementNotFound", object)
     );
-    public static final ParameterizedCommandExceptionType UNKNOWN_RECIPE_EXCEPTION = new ParameterizedCommandExceptionType(
-        "recipe.notFound", "Unknown recipe: ${value}", "value"
+    public static final DynamicCommandExceptionType UNKNOWN_RECIPE_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("recipe.notFound", object)
     );
-    public static final ParameterizedCommandExceptionType UNKNOWN_ENTITY_EXCEPTION = new ParameterizedCommandExceptionType(
-        "entity.notFound", "Unknown entity: ${value}", "value"
+    public static final DynamicCommandExceptionType UNKNOWN_ENTITY_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("entity.notFound", object)
     );
 
     public static IdentifierArgument identifier() {

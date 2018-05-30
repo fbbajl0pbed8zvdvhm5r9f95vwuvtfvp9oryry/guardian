@@ -9,17 +9,14 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.JsonUtils;
 
 public class NumberPredicate {
     public static final NumberPredicate ANY = new NumberPredicate(null, null);
-    public static final SimpleCommandExceptionType EMPTY_EXCEPTION = new SimpleCommandExceptionType("argument.range.empty", "Expected value or range of values");
-    public static final SimpleCommandExceptionType DECIMAL_NOT_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.range.ints", "Only whole numbers allowed, not decimals"
-    );
-    public static final SimpleCommandExceptionType RANGE_SWAPPED_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.range.swapped", "Min cannot be bigger than max"
-    );
+    public static final SimpleCommandExceptionType EMPTY_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.range.empty"));
+    public static final SimpleCommandExceptionType DECIMAL_NOT_ALLOWED_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.range.ints"));
+    public static final SimpleCommandExceptionType RANGE_SWAPPED_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.range.swapped"));
     private final Float min;
     private final Float max;
 
@@ -146,9 +143,9 @@ public class NumberPredicate {
             return Float.parseFloat(string);
         } catch (NumberFormatException numberFormatException) {
             if (bl) {
-                throw StringReader.ERROR_INVALID_DOUBLE.createWithContext(stringReader, string);
+                throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.readerInvalidDouble().createWithContext(stringReader, string);
             } else {
-                throw StringReader.ERROR_INVALID_INT.createWithContext(stringReader, string);
+                throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.readerInvalidInt().createWithContext(stringReader, string);
             }
         }
     }

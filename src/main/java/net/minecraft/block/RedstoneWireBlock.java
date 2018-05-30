@@ -13,7 +13,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.ConnectionSide;
 import net.minecraft.client.render.block.BlockLayer;
@@ -40,22 +39,22 @@ public class RedstoneWireBlock extends Block {
         ImmutableMap.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST)
     );
     protected static final VoxelShape[] SHAPES = new VoxelShape[]{
-        VoxelShapes.block(0.1875, 0.0, 0.1875, 0.8125, 0.0625, 0.8125),
-        VoxelShapes.block(0.1875, 0.0, 0.1875, 0.8125, 0.0625, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.1875, 0.8125, 0.0625, 0.8125),
-        VoxelShapes.block(0.0, 0.0, 0.1875, 0.8125, 0.0625, 1.0),
-        VoxelShapes.block(0.1875, 0.0, 0.0, 0.8125, 0.0625, 0.8125),
-        VoxelShapes.block(0.1875, 0.0, 0.0, 0.8125, 0.0625, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 0.8125, 0.0625, 0.8125),
-        VoxelShapes.block(0.0, 0.0, 0.0, 0.8125, 0.0625, 1.0),
-        VoxelShapes.block(0.1875, 0.0, 0.1875, 1.0, 0.0625, 0.8125),
-        VoxelShapes.block(0.1875, 0.0, 0.1875, 1.0, 0.0625, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.1875, 1.0, 0.0625, 0.8125),
-        VoxelShapes.block(0.0, 0.0, 0.1875, 1.0, 0.0625, 1.0),
-        VoxelShapes.block(0.1875, 0.0, 0.0, 1.0, 0.0625, 0.8125),
-        VoxelShapes.block(0.1875, 0.0, 0.0, 1.0, 0.0625, 1.0),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.0625, 0.8125),
-        VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0)
+        Block.block(3.0, 0.0, 3.0, 13.0, 1.0, 13.0),
+        Block.block(3.0, 0.0, 3.0, 13.0, 1.0, 16.0),
+        Block.block(0.0, 0.0, 3.0, 13.0, 1.0, 13.0),
+        Block.block(0.0, 0.0, 3.0, 13.0, 1.0, 16.0),
+        Block.block(3.0, 0.0, 0.0, 13.0, 1.0, 13.0),
+        Block.block(3.0, 0.0, 0.0, 13.0, 1.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 13.0, 1.0, 13.0),
+        Block.block(0.0, 0.0, 0.0, 13.0, 1.0, 16.0),
+        Block.block(3.0, 0.0, 3.0, 16.0, 1.0, 13.0),
+        Block.block(3.0, 0.0, 3.0, 16.0, 1.0, 16.0),
+        Block.block(0.0, 0.0, 3.0, 16.0, 1.0, 13.0),
+        Block.block(0.0, 0.0, 3.0, 16.0, 1.0, 16.0),
+        Block.block(3.0, 0.0, 0.0, 16.0, 1.0, 13.0),
+        Block.block(3.0, 0.0, 0.0, 16.0, 1.0, 16.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 1.0, 13.0),
+        Block.block(0.0, 0.0, 0.0, 16.0, 1.0, 16.0)
     };
     private boolean shouldSignal = true;
     private final Set<BlockPos> neighborsToUpdate = Sets.newHashSet();

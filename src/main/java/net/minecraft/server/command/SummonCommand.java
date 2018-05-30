@@ -21,9 +21,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 
 public class SummonCommand {
-    private static final SimpleCommandExceptionType COULD_NOT_SUMMON_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.summon.failed", "Unable to summon entity"
-    );
+    private static final SimpleCommandExceptionType COULD_NOT_SUMMON_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.summon.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(

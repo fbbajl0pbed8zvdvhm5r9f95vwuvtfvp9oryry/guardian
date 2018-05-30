@@ -5,7 +5,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Collection;
@@ -26,35 +26,35 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.world.BossEvent;
 
 public class BossbarCommand {
-    private static final ParameterizedCommandExceptionType CANNOT_CREATE_BOSSBAR_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.bossbar.create.failed", "A bossbar already exists with the id '${id}'", "id"
+    private static final DynamicCommandExceptionType CANNOT_CREATE_BOSSBAR_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.bossbar.create.failed", object)
     );
-    private static final ParameterizedCommandExceptionType UNKNOWN_BOSSBAR_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.bossbar.unknown", "No bossbar exists with the id '${id}'", "id"
+    private static final DynamicCommandExceptionType UNKNOWN_BOSSBAR_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.bossbar.unknown", object)
     );
     private static final SimpleCommandExceptionType PLAYERS_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.bossbar.set.players.unchanged", "Nothing changed, those players are already on the bossbar with nobody to add or remove"
+        new TranslatableText("commands.bossbar.set.players.unchanged")
     );
     private static final SimpleCommandExceptionType NAME_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.bossbar.set.name.unchanged", "Nothing changed, that's already the name of this bossbar"
+        new TranslatableText("commands.bossbar.set.name.unchanged")
     );
     private static final SimpleCommandExceptionType COLOR_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.bossbar.set.color.unchanged", "Nothing changed, that's already the color of this bossbar"
+        new TranslatableText("commands.bossbar.set.color.unchanged")
     );
     private static final SimpleCommandExceptionType STYLE_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.bossbar.set.style.unchanged", "Nothing changed, that's already the style of this bossbar"
+        new TranslatableText("commands.bossbar.set.style.unchanged")
     );
     private static final SimpleCommandExceptionType VALUE_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.bossbar.set.value.unchanged", "Nothing changed, that's already the value of this bossbar"
+        new TranslatableText("commands.bossbar.set.value.unchanged")
     );
     private static final SimpleCommandExceptionType MAX_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.bossbar.set.max.unchanged", "Nothing changed, that's already the max of this bossbar"
+        new TranslatableText("commands.bossbar.set.max.unchanged")
     );
     private static final SimpleCommandExceptionType VISIBILITY_HIDDEN_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.bossbar.set.visibility.unchanged.hidden", "Nothing changed, the bossbar is already hidden"
+        new TranslatableText("commands.bossbar.set.visibility.unchanged.hidden")
     );
     private static final SimpleCommandExceptionType VISIBILITY_VISIBLE_UNCHANGED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.bossbar.set.visibility.unchanged.visible", "Nothing changed, the bossbar is already visible"
+        new TranslatableText("commands.bossbar.set.visibility.unchanged.visible")
     );
     public static final SuggestionProvider<CommandSourceStack> BOSSBAR_SUGGESTIONS = (commandContext, suggestionsBuilder) -> net.minecraft.command.SuggestionProvider.suggestResource(
         commandContext.getSource().getServer().getCustomBossEvents().getKeys(), suggestionsBuilder

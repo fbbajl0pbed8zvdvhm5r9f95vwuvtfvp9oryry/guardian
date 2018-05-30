@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Collection;
+import java.util.Locale;
 import net.minecraft.command.argument.EntityArgument;
 import net.minecraft.command.argument.TextArgument;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
@@ -135,10 +136,13 @@ public class TitleCommand {
 
         if (collection.size() == 1) {
             commandSourceStack.sendSuccess(
-                new TranslatableText("commands.title.show." + type.name().toLowerCase() + ".single", collection.iterator().next().getDisplayName()), true
+                new TranslatableText("commands.title.show." + type.name().toLowerCase(Locale.ROOT) + ".single", collection.iterator().next().getDisplayName()),
+                true
             );
         } else {
-            commandSourceStack.sendSuccess(new TranslatableText("commands.title.show." + type.name().toLowerCase() + ".multiple", collection.size()), true);
+            commandSourceStack.sendSuccess(
+                new TranslatableText("commands.title.show." + type.name().toLowerCase(Locale.ROOT) + ".multiple", collection.size()), true
+            );
         }
 
         return collection.size();

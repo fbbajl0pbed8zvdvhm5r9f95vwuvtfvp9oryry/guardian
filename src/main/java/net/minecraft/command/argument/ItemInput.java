@@ -1,17 +1,18 @@
 package net.minecraft.command.argument;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.text.TranslatableText;
 
 public class ItemInput implements Predicate<ItemStack> {
-    private static final ParameterizedCommandExceptionType OVERSTACKED_EXCEPTION = new ParameterizedCommandExceptionType(
-        "arguments.item.overstacked", "${item} can only stack up to ${count}", "item", "count"
+    private static final Dynamic2CommandExceptionType OVERSTACKED_EXCEPTION = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("arguments.item.overstacked", object, object2)
     );
     private final Item item;
     @Nullable

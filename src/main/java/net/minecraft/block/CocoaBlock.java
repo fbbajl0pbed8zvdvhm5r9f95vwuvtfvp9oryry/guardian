@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.BlockPlaceContext;
@@ -21,24 +20,16 @@ import net.minecraft.world.WorldView;
 public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     public static final IntegerProperty AGE = net.minecraft.state.property.Properties.AGE_2;
     protected static final VoxelShape[] EAST_SHAPE = new VoxelShape[]{
-        VoxelShapes.block(0.6875, 0.4375, 0.375, 0.9375, 0.75, 0.625),
-        VoxelShapes.block(0.5625, 0.3125, 0.3125, 0.9375, 0.75, 0.6875),
-        VoxelShapes.block(0.4375, 0.1875, 0.25, 0.9375, 0.75, 0.75)
+        Block.block(11.0, 7.0, 6.0, 15.0, 12.0, 10.0), Block.block(9.0, 5.0, 5.0, 15.0, 12.0, 11.0), Block.block(7.0, 3.0, 4.0, 15.0, 12.0, 12.0)
     };
     protected static final VoxelShape[] WEST_SHAPE = new VoxelShape[]{
-        VoxelShapes.block(0.0625, 0.4375, 0.375, 0.3125, 0.75, 0.625),
-        VoxelShapes.block(0.0625, 0.3125, 0.3125, 0.4375, 0.75, 0.6875),
-        VoxelShapes.block(0.0625, 0.1875, 0.25, 0.5625, 0.75, 0.75)
+        Block.block(1.0, 7.0, 6.0, 5.0, 12.0, 10.0), Block.block(1.0, 5.0, 5.0, 7.0, 12.0, 11.0), Block.block(1.0, 3.0, 4.0, 9.0, 12.0, 12.0)
     };
     protected static final VoxelShape[] NORTH_SHAPE = new VoxelShape[]{
-        VoxelShapes.block(0.375, 0.4375, 0.0625, 0.625, 0.75, 0.3125),
-        VoxelShapes.block(0.3125, 0.3125, 0.0625, 0.6875, 0.75, 0.4375),
-        VoxelShapes.block(0.25, 0.1875, 0.0625, 0.75, 0.75, 0.5625)
+        Block.block(6.0, 7.0, 1.0, 10.0, 12.0, 5.0), Block.block(5.0, 5.0, 1.0, 11.0, 12.0, 7.0), Block.block(4.0, 3.0, 1.0, 12.0, 12.0, 9.0)
     };
     protected static final VoxelShape[] SOUTH_SHAPE = new VoxelShape[]{
-        VoxelShapes.block(0.375, 0.4375, 0.6875, 0.625, 0.75, 0.9375),
-        VoxelShapes.block(0.3125, 0.3125, 0.5625, 0.6875, 0.75, 0.9375),
-        VoxelShapes.block(0.25, 0.1875, 0.4375, 0.75, 0.75, 0.9375)
+        Block.block(6.0, 7.0, 11.0, 10.0, 12.0, 15.0), Block.block(5.0, 5.0, 9.0, 11.0, 12.0, 15.0), Block.block(4.0, 3.0, 7.0, 12.0, 12.0, 15.0)
     };
 
     public CocoaBlock(Block.Properties properties) {

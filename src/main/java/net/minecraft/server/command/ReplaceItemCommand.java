@@ -21,10 +21,10 @@ import net.minecraft.util.math.BlockPos;
 
 public class ReplaceItemCommand {
     private static final SimpleCommandExceptionType BLOCK_IS_NOT_INVENTORY_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.replaceitem.block.failed", "The target block is not a container"
+        new TranslatableText("commands.replaceitem.block.failed")
     );
     private static final SimpleCommandExceptionType ENTITY_SLOT_FAILED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.replaceitem.slot.inapplicable", "The target does not have the specified slot"
+        new TranslatableText("commands.replaceitem.slot.inapplicable")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

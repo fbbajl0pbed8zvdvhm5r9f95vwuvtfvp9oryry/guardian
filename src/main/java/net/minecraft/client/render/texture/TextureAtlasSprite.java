@@ -430,7 +430,7 @@ public class TextureAtlasSprite {
     }
 
     public boolean isAnimated() {
-        return this.animation != null;
+        return this.animation != null && this.animation.getFrameCount() > 1;
     }
 
     @Override

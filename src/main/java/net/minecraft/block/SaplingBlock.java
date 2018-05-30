@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.sapling.TreeGenerator;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.state.StateDefinition;
 import net.minecraft.state.property.IntegerProperty;
@@ -14,7 +13,7 @@ import net.minecraft.world.WorldAccess;
 
 public class SaplingBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty STAGE = net.minecraft.state.property.Properties.STAGE;
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.099999994F, 0.0, 0.099999994F, 0.9F, 0.8F, 0.9F);
+    protected static final VoxelShape SHAPE = Block.block(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
     private final TreeGenerator treeGenerator;
 
     protected SaplingBlock(TreeGenerator treeGenerator, Block.Properties properties) {

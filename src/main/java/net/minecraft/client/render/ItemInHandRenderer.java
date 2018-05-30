@@ -28,12 +28,12 @@ import net.minecraft.client.resource.model.ModelBakery;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -432,7 +432,7 @@ public class ItemInHandRenderer {
         }
 
         if (!this.minecraft.player.isSpectator()) {
-            if (this.minecraft.player.isSubmergedIn(Fluids.WATER)) {
+            if (this.minecraft.player.isSubmergedIn(FluidTags.WATER)) {
                 this.renderInWaterEffect(f);
             }
 

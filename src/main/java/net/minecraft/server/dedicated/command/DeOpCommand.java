@@ -13,9 +13,7 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 
 public class DeOpCommand {
-    private static final SimpleCommandExceptionType PLAYER_IS_NOT_OP_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.deop.failed", "Nothing changed, the player is not an operator"
-    );
+    private static final SimpleCommandExceptionType PLAYER_IS_NOT_OP_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.deop.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(

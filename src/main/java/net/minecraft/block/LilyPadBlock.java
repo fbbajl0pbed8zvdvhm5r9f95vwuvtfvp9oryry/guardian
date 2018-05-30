@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -13,7 +12,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class LilyPadBlock extends PlantBlock {
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 0.09375, 0.9375);
+    protected static final VoxelShape SHAPE = Block.block(1.0, 0.0, 1.0, 15.0, 1.5, 15.0);
 
     protected LilyPadBlock(Block.Properties properties) {
         super(properties);

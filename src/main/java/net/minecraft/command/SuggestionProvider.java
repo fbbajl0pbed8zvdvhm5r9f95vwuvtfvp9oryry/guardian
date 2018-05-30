@@ -5,6 +5,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Collection;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -28,7 +29,7 @@ public interface SuggestionProvider {
     }
 
     static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder, String string) {
-        String string2 = suggestionsBuilder.getRemaining().toLowerCase();
+        String string2 = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
         boolean bl = suggestionsBuilder.getRemaining().indexOf(58) > -1;
 
         for (Identifier identifier : iterable) {
@@ -48,7 +49,7 @@ public interface SuggestionProvider {
     static <T> CompletableFuture<Suggestions> suggestResource(
         Stream<T> stream, SuggestionsBuilder suggestionsBuilder, Function<T, Identifier> function, Function<T, Message> function2, String string
     ) {
-        String string2 = suggestionsBuilder.getRemaining().toLowerCase();
+        String string2 = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
         boolean bl = suggestionsBuilder.getRemaining().indexOf(58) > -1;
         stream.forEach(
             object -> {
@@ -67,10 +68,10 @@ public interface SuggestionProvider {
     }
 
     static CompletableFuture<Suggestions> suggestMatching(Iterable<String> iterable, SuggestionsBuilder suggestionsBuilder) {
-        String string = suggestionsBuilder.getRemaining().toLowerCase();
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
         for (String string2 : iterable) {
-            if (string2.toLowerCase().startsWith(string)) {
+            if (string2.toLowerCase(Locale.ROOT).startsWith(string)) {
                 suggestionsBuilder.suggest(string2);
             }
         }
@@ -79,16 +80,16 @@ public interface SuggestionProvider {
     }
 
     static CompletableFuture<Suggestions> suggestMatching(Stream<String> stream, SuggestionsBuilder suggestionsBuilder) {
-        String string = suggestionsBuilder.getRemaining().toLowerCase();
-        stream.filter(string2 -> string2.startsWith(string)).forEach(suggestionsBuilder::suggest);
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
+        stream.filter(string2 -> string2.toLowerCase(Locale.ROOT).startsWith(string)).forEach(suggestionsBuilder::suggest);
         return suggestionsBuilder.buildFuture();
     }
 
     static CompletableFuture<Suggestions> suggestMatching(String[] strings, SuggestionsBuilder suggestionsBuilder) {
-        String string = suggestionsBuilder.getRemaining().toLowerCase();
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
         for (String string2 : strings) {
-            if (string2.toLowerCase().startsWith(string)) {
+            if (string2.toLowerCase(Locale.ROOT).startsWith(string)) {
                 suggestionsBuilder.suggest(string2);
             }
         }

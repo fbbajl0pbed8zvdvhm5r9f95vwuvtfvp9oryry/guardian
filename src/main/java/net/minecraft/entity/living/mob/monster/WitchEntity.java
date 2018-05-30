@@ -27,7 +27,6 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.PotionEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.potion.Potion;
@@ -36,6 +35,7 @@ import net.minecraft.potion.Potions;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -120,7 +120,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                 }
             } else {
                 Potion potion = null;
-                if (this.random.nextFloat() < 0.15F && this.isSubmergedIn(Fluids.WATER) && !this.hasStatusEffect(StatusEffects.WATER_BREATHING)) {
+                if (this.random.nextFloat() < 0.15F && this.isSubmergedIn(FluidTags.WATER) && !this.hasStatusEffect(StatusEffects.WATER_BREATHING)) {
                     potion = Potions.WATER_BREATHING;
                 } else if (this.random.nextFloat() < 0.15F
                     && (this.isOnFire() || this.getLastDamageSource() != null && this.getLastDamageSource().isFire())

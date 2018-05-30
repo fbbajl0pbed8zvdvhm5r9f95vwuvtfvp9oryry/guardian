@@ -4,7 +4,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
@@ -14,17 +14,18 @@ import net.minecraft.command.SuggestionProvider;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 
 public class ObjectiveArgument implements ArgumentType<String> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "*", "012");
-    private static final ParameterizedCommandExceptionType NOT_FOUND_EXCEPTION = new ParameterizedCommandExceptionType(
-        "arguments.objective.notFound", "Unknown scoreboard objective '${name}'", "name"
+    private static final DynamicCommandExceptionType NOT_FOUND_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("arguments.objective.notFound", object)
     );
-    private static final ParameterizedCommandExceptionType READ_ONLY_EXCEPTION = new ParameterizedCommandExceptionType(
-        "arguments.objective.readonly", "Scoreboard objective '${name}' is read-only", "name"
+    private static final DynamicCommandExceptionType READ_ONLY_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("arguments.objective.readonly", object)
     );
-    public static final ParameterizedCommandExceptionType NAME_TOO_LONG_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.scoreboard.objectives.add.longName", "Objective names cannot be longer than ${max} characters", "max"
+    public static final DynamicCommandExceptionType NAME_TOO_LONG_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.scoreboard.objectives.add.longName", object)
     );
 
     public static ObjectiveArgument objective() {

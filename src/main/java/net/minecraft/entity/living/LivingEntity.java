@@ -58,7 +58,6 @@ import net.minecraft.entity.particle.ItemParticleOptions;
 import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ElytraItem;
 import net.minecraft.item.Item;
@@ -267,7 +266,7 @@ public abstract class LivingEntity extends Entity {
 
         boolean bl2 = bl && ((PlayerEntity)this).abilities.invulnerable;
         if (this.isAlive()) {
-            if (this.isSubmergedIn(Fluids.WATER)
+            if (this.isSubmergedIn(FluidTags.WATER)
                 && this.world.getBlockState(new BlockPos(this.x, this.y + this.getEyeHeight(), this.z)).getBlock() != Blocks.BUBBLE_COLUMN) {
                 if (!this.canBreatheUnderwater() && !StatusEffectUtils.hasWaterBreathing(this) && !bl2) {
                     this.setBreath(this.updateBreathUnderwater(this.getBreath()));
@@ -1533,7 +1532,7 @@ public abstract class LivingEntity extends Entity {
                         float w = 0.91F;
                         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this.x, this.getShape().minY - 1.0, this.z);
                         if (this.onGround) {
-                            w = this.world.getBlockState(pooledMutable).getBlock().slipperiness * 0.91F;
+                            w = this.world.getBlockState(pooledMutable).getBlock().getSlipperiness() * 0.91F;
                         }
 
                         float x = 0.16277137F / (w * w * w);
@@ -1547,7 +1546,7 @@ public abstract class LivingEntity extends Entity {
                         this.updateVelocity(f, g, h, y);
                         w = 0.91F;
                         if (this.onGround) {
-                            w = this.world.getBlockState(pooledMutable.set(this.x, this.getShape().minY - 1.0, this.z)).getBlock().slipperiness * 0.91F;
+                            w = this.world.getBlockState(pooledMutable.set(this.x, this.getShape().minY - 1.0, this.z)).getBlock().getSlipperiness() * 0.91F;
                         }
 
                         if (this.isClimbing()) {

@@ -23,10 +23,10 @@ import net.minecraft.world.WorldView;
 public class SeaPickleBlock extends PlantBlock implements Fertilizable, Bucketable, LiquidBlockContainer {
     public static final IntegerProperty PICKLES = net.minecraft.state.property.Properties.PICKLES;
     public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
-    protected static final VoxelShape ONE_SHAPE = VoxelShapes.block(0.375, 0.0, 0.375, 0.625, 0.375, 0.625);
-    protected static final VoxelShape TWO_SHAPE = VoxelShapes.block(0.1875, 0.0, 0.1875, 0.8125, 0.375, 0.8125);
-    protected static final VoxelShape THREE_SHAPE = VoxelShapes.block(0.125, 0.0, 0.125, 0.875, 0.375, 0.875);
-    protected static final VoxelShape FOUR_SHAPE = VoxelShapes.block(0.125, 0.0, 0.125, 0.875, 0.4375, 0.875);
+    protected static final VoxelShape ONE_SHAPE = Block.block(6.0, 0.0, 6.0, 10.0, 6.0, 10.0);
+    protected static final VoxelShape TWO_SHAPE = Block.block(3.0, 0.0, 3.0, 13.0, 6.0, 13.0);
+    protected static final VoxelShape THREE_SHAPE = Block.block(2.0, 0.0, 2.0, 14.0, 6.0, 14.0);
+    protected static final VoxelShape FOUR_SHAPE = Block.block(2.0, 0.0, 2.0, 14.0, 7.0, 14.0);
 
     protected SeaPickleBlock(Block.Properties properties) {
         super(properties);

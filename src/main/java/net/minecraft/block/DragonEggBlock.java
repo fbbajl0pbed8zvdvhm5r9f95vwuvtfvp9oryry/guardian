@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -13,7 +12,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DragonEggBlock extends FallingBlock {
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0625, 0.0, 0.0625, 0.9375, 1.0, 0.9375);
+    protected static final VoxelShape SHAPE = Block.block(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
 
     public DragonEggBlock(Block.Properties properties) {
         super(properties);

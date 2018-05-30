@@ -9,7 +9,6 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -78,7 +77,7 @@ public class ItemEntity extends Entity {
             double d = this.velocityX;
             double e = this.velocityY;
             double f = this.velocityZ;
-            if (this.isSubmergedIn(Fluids.WATER)) {
+            if (this.isSubmergedIn(FluidTags.WATER)) {
                 this.m_17168261();
             } else if (!this.isNoGravity()) {
                 this.velocityY -= 0.04F;
@@ -110,7 +109,7 @@ public class ItemEntity extends Entity {
                 g = this.world
                         .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
                         .getBlock()
-                        .slipperiness
+                        .getSlipperiness()
                     * 0.98F;
             }
 

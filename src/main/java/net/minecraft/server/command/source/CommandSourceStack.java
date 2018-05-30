@@ -20,6 +20,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
@@ -27,12 +28,8 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
 public class CommandSourceStack implements SuggestionProvider {
-    public static final SimpleCommandExceptionType NOT_PLAYER_EXCEPTION = new SimpleCommandExceptionType(
-        "permissions.requires.player", "A player is required to run this command here"
-    );
-    public static final SimpleCommandExceptionType NOT_ENTITY_EXCEPTION = new SimpleCommandExceptionType(
-        "permissions.requires.entity", "An entity is required to run this command here"
-    );
+    public static final SimpleCommandExceptionType NOT_PLAYER_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("permissions.requires.player"));
+    public static final SimpleCommandExceptionType NOT_ENTITY_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("permissions.requires.entity"));
     private final CommandSource source;
     private final Vec3d pos;
     private final ServerWorld world;
@@ -370,8 +367,9 @@ public class CommandSourceStack implements SuggestionProvider {
 
     public void sendFailure(Text text) {
         if (this.source.sendCommandFailure() && !this.silent) {
-            text.getStyle().setColor(Formatting.RED);
-            this.source.sendMessage(text);
+            Text text2 = new LiteralText("").append(text);
+            text2.getStyle().setColor(Formatting.RED);
+            this.source.sendMessage(text2);
         }
     }
 

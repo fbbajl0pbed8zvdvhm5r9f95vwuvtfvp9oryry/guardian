@@ -7,7 +7,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.Collection;
@@ -47,14 +47,15 @@ import net.minecraft.server.boss.CustomBossEvent;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_26991301;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.structure.StructureBox;
 
 public class ExecuteCommand {
-    private static final ParameterizedCommandExceptionType TOO_MANY_BLOCKS_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.execute.blocks.toobig", "Too many blocks in the specified area (maximum ${max}, specified ${count})", "max", "count"
+    private static final Dynamic2CommandExceptionType TOO_MANY_BLOCKS_EXCEPTION = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("commands.execute.blocks.toobig", object, object2)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

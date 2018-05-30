@@ -3,7 +3,7 @@ package net.minecraft.server.command;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collections;
 import java.util.List;
@@ -26,11 +26,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.structure.StructureBox;
 
 public class FillCommand {
-    private static final ParameterizedCommandExceptionType AREA_TOO_LARGE_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.fill.toobig", "Too many blocks in the specified area (maximum ${max}, specified ${count})", "max", "count"
+    private static final Dynamic2CommandExceptionType AREA_TOO_LARGE_EXCEPTION = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("commands.fill.toobig", object, object2)
     );
     private static final BlockInput HOLLOW_CORE = new BlockInput(Blocks.AIR.defaultState(), Collections.emptySet(), null);
-    private static final SimpleCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new SimpleCommandExceptionType("commands.fill.failed", "No blocks were filled");
+    private static final SimpleCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.fill.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(

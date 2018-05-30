@@ -25,13 +25,13 @@ import org.apache.logging.log4j.Logger;
 public class AnvilBlock extends FallingBlock {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
-    private static final VoxelShape BASE_SHAPE = VoxelShapes.block(0.125, 0.0, 0.125, 0.875, 0.25, 0.875);
-    private static final VoxelShape LEG_1_SHAPE_X = VoxelShapes.block(0.1875, 0.25, 0.25, 0.8125, 0.3125, 0.75);
-    private static final VoxelShape LEG_2_SHAPE_X = VoxelShapes.block(0.25, 0.3125, 0.375, 0.75, 0.625, 0.625);
-    private static final VoxelShape TOP_SHAPE_X = VoxelShapes.block(0.0, 0.625, 0.1875, 1.0, 1.0, 0.8125);
-    private static final VoxelShape LEG_1_SHAPE_Z = VoxelShapes.block(0.25, 0.25, 0.1875, 0.75, 0.3125, 0.8125);
-    private static final VoxelShape LEG_2_SHAPE_Z = VoxelShapes.block(0.375, 0.3125, 0.25, 0.625, 0.625, 0.75);
-    private static final VoxelShape TOP_SHAPE_Z = VoxelShapes.block(0.1875, 0.625, 0.0, 0.8125, 1.0, 1.0);
+    private static final VoxelShape BASE_SHAPE = Block.block(2.0, 0.0, 2.0, 14.0, 4.0, 14.0);
+    private static final VoxelShape LEG_1_SHAPE_X = Block.block(3.0, 4.0, 4.0, 13.0, 5.0, 12.0);
+    private static final VoxelShape LEG_2_SHAPE_X = Block.block(4.0, 5.0, 6.0, 12.0, 10.0, 10.0);
+    private static final VoxelShape TOP_SHAPE_X = Block.block(0.0, 10.0, 3.0, 16.0, 16.0, 13.0);
+    private static final VoxelShape LEG_1_SHAPE_Z = Block.block(4.0, 4.0, 3.0, 12.0, 5.0, 13.0);
+    private static final VoxelShape LEG_2_SHAPE_Z = Block.block(6.0, 5.0, 4.0, 10.0, 10.0, 12.0);
+    private static final VoxelShape TOP_SHAPE_Z = Block.block(3.0, 10.0, 0.0, 13.0, 16.0, 16.0);
     private static final VoxelShape SHAPE_Z = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_X, VoxelShapes.or(LEG_2_SHAPE_X, TOP_SHAPE_X)));
     private static final VoxelShape SHAPE_X = VoxelShapes.or(BASE_SHAPE, VoxelShapes.or(LEG_1_SHAPE_Z, VoxelShapes.or(LEG_2_SHAPE_Z, TOP_SHAPE_Z)));
 

@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
@@ -21,7 +20,7 @@ import net.minecraft.world.WorldView;
 
 public class FarmlandBlock extends Block {
     public static final IntegerProperty MOISTURE = net.minecraft.state.property.Properties.MOISTURE;
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.9375, 1.0);
+    protected static final VoxelShape SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 15.0, 16.0);
 
     protected FarmlandBlock(Block.Properties properties) {
         super(properties);

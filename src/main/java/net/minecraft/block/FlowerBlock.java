@@ -1,14 +1,13 @@
 package net.minecraft.block;
 
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 
 public class FlowerBlock extends PlantBlock {
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.3F, 0.0, 0.3F, 0.7F, 0.6F, 0.7F);
+    protected static final VoxelShape SHAPE = Block.block(5.0, 0.0, 5.0, 11.0, 10.0, 11.0);
 
     public FlowerBlock(Block.Properties properties) {
         super(properties);

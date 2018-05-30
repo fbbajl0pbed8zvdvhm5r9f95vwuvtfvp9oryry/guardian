@@ -4,7 +4,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
@@ -19,11 +19,12 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.tag.Tag;
+import net.minecraft.text.TranslatableText;
 
 public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stick", "minecraft:stick", "#stick", "#stick{foo=bar}");
-    private static final ParameterizedCommandExceptionType UNKNOWN_TAG_EXCEPTION = new ParameterizedCommandExceptionType(
-        "arguments.item.tag.unknown", "Unknown item tag '${tag}'", "tag"
+    private static final DynamicCommandExceptionType UNKNOWN_TAG_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("arguments.item.tag.unknown", object)
     );
 
     public static ItemPredicateArgument itemPredicate() {

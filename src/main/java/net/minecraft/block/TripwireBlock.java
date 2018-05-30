@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
@@ -28,8 +27,8 @@ public class TripwireBlock extends Block {
     public static final BooleanProperty SOUTH = PipeBlock.SOUTH;
     public static final BooleanProperty WEST = PipeBlock.WEST;
     private static final Map<Direction, BooleanProperty> PROPERTIES_BY_DIRECTION = PaneBlock.PROPERTIES_BY_DIRECTION;
-    protected static final VoxelShape ATTACHED_SHAPE = VoxelShapes.block(0.0, 0.0625, 0.0, 1.0, 0.15625, 1.0);
-    protected static final VoxelShape FREE_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
+    protected static final VoxelShape ATTACHED_SHAPE = Block.block(0.0, 1.0, 0.0, 16.0, 2.5, 16.0);
+    protected static final VoxelShape FREE_SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
     private final TripwireHookBlock hook;
 
     public TripwireBlock(TripwireHookBlock tripwireHookBlock, Block.Properties properties) {

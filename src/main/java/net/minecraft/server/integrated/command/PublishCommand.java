@@ -3,7 +3,7 @@ package net.minecraft.server.integrated.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -12,10 +12,10 @@ import net.minecraft.util.HttpUtil;
 
 public class PublishCommand {
     private static final SimpleCommandExceptionType COULD_NOT_PUBLISH_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.publish.failed", "Unable to host multiplayer game"
+        new TranslatableText("commands.publish.failed")
     );
-    private static final ParameterizedCommandExceptionType ALREADY_PUBLISHED_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.publish.alreadyPublished", "Multiplayer game is already hosted on port ${port}", "port"
+    private static final DynamicCommandExceptionType ALREADY_PUBLISHED_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.publish.alreadyPublished", object)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

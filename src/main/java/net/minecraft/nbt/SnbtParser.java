@@ -4,23 +4,27 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.List;
 import java.util.regex.Pattern;
+import net.minecraft.text.TranslatableText;
 
 public class SnbtParser {
-    public static final SimpleCommandExceptionType TRAILING_DATA_EXCEPTION = new SimpleCommandExceptionType("argument.nbt.trailing", "Unexpected trailing data");
-    public static final SimpleCommandExceptionType KEY_EXPECTED_EXCEPTION = new SimpleCommandExceptionType("argument.nbt.expected.key", "Expected key");
-    public static final SimpleCommandExceptionType VALUE_EXPECTED_EXCEPTION = new SimpleCommandExceptionType("argument.nbt.expected.value", "Expected value");
-    public static final ParameterizedCommandExceptionType MIXED_LIST_TYPE_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.nbt.list.mixed", "Can't insert ${value} into list of ${expected}", "value", "expected"
+    public static final SimpleCommandExceptionType TRAILING_DATA_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.nbt.trailing"));
+    public static final SimpleCommandExceptionType KEY_EXPECTED_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.nbt.expected.key"));
+    public static final SimpleCommandExceptionType VALUE_EXPECTED_EXCEPTION = new SimpleCommandExceptionType(
+        new TranslatableText("argument.nbt.expected.value")
     );
-    public static final ParameterizedCommandExceptionType MIXED_ARRAY_TYPE_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.nbt.array.mixed", "Can't insert ${value} into ${expected}", "value", "expected"
+    public static final Dynamic2CommandExceptionType MIXED_LIST_TYPE_EXCEPTION = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("argument.nbt.list.mixed", object, object2)
     );
-    public static final ParameterizedCommandExceptionType INVALID_ARRAY_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.nbt.array.invalid", "Invalid array type '${type}'", "type"
+    public static final Dynamic2CommandExceptionType MIXED_ARRAY_TYPE_EXCEPTION = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("argument.nbt.array.mixed", object, object2)
+    );
+    public static final DynamicCommandExceptionType INVALID_ARRAY_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.nbt.array.invalid", object)
     );
     private static final Pattern DOUBLE_PATTERN_NO_SUFFIX = Pattern.compile("[-+]?(?:[0-9]+[.]|[0-9]*[.][0-9]+)(?:e[-+]?[0-9]+)?", 2);
     private static final Pattern DOUBLE_PATTERN = Pattern.compile("[-+]?(?:[0-9]+[.]?|[0-9]*[.][0-9]+)(?:e[-+]?[0-9]+)?d", 2);

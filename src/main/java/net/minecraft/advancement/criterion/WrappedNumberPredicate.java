@@ -2,16 +2,11 @@ package net.minecraft.advancement.criterion;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 
 public class WrappedNumberPredicate {
     public static final WrappedNumberPredicate ANY = new WrappedNumberPredicate(null, null);
-    public static final SimpleCommandExceptionType f_98227263 = new SimpleCommandExceptionType("argument.range.empty", "Expected value or range of values");
-    public static final SimpleCommandExceptionType f_41532075 = new SimpleCommandExceptionType(
-        "argument.range.ints", "Only whole numbers allowed, not decimals"
-    );
     private final Float min;
     private final Float max;
 
@@ -32,7 +27,7 @@ public class WrappedNumberPredicate {
 
     public static WrappedNumberPredicate fromString(StringReader stringReader, boolean bl, Function<Float, Float> function) throws CommandSyntaxException {
         if (!stringReader.canRead()) {
-            throw f_98227263.createWithContext(stringReader);
+            throw NumberPredicate.EMPTY_EXCEPTION.createWithContext(stringReader);
         }
 
         int i = stringReader.getCursor();
@@ -44,12 +39,12 @@ public class WrappedNumberPredicate {
             float_2 = process(valueFromString(stringReader, bl), function);
             if (float_ == null && float_2 == null) {
                 stringReader.setCursor(i);
-                throw f_98227263.createWithContext(stringReader);
+                throw NumberPredicate.EMPTY_EXCEPTION.createWithContext(stringReader);
             }
         } else {
             if (!bl && stringReader.canRead() && stringReader.peek() == '.') {
                 stringReader.setCursor(i);
-                throw f_41532075.createWithContext(stringReader);
+                throw NumberPredicate.DECIMAL_NOT_ALLOWED_EXCEPTION.createWithContext(stringReader);
             }
 
             float_2 = float_;
@@ -57,7 +52,7 @@ public class WrappedNumberPredicate {
 
         if (float_ == null && float_2 == null) {
             stringReader.setCursor(i);
-            throw f_98227263.createWithContext(stringReader);
+            throw NumberPredicate.EMPTY_EXCEPTION.createWithContext(stringReader);
         } else {
             return new WrappedNumberPredicate(float_, float_2);
         }
@@ -80,9 +75,9 @@ public class WrappedNumberPredicate {
             return Float.parseFloat(string);
         } catch (NumberFormatException numberFormatException) {
             if (bl) {
-                throw StringReader.ERROR_INVALID_DOUBLE.createWithContext(stringReader, string);
+                throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.readerInvalidDouble().createWithContext(stringReader, string);
             } else {
-                throw StringReader.ERROR_INVALID_INT.createWithContext(stringReader, string);
+                throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.readerInvalidInt().createWithContext(stringReader, string);
             }
         }
     }

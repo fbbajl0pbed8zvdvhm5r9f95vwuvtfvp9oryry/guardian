@@ -23,10 +23,10 @@ import net.minecraft.text.TranslatableText;
 
 public class TriggerCommand {
     private static final SimpleCommandExceptionType TRIGGER_NOT_PRIMED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.trigger.failed.unprimed", "You cannot trigger this objective yet"
+        new TranslatableText("commands.trigger.failed.unprimed")
     );
     private static final SimpleCommandExceptionType INVALID_TRIGGER_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.trigger.failed.invalid", "You can only trigger objectives that are 'trigger' type"
+        new TranslatableText("commands.trigger.failed.invalid")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

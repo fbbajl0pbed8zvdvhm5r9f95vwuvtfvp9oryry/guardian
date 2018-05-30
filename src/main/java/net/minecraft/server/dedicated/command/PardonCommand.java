@@ -15,7 +15,7 @@ import net.minecraft.text.TranslatableText;
 
 public class PardonCommand {
     private static final SimpleCommandExceptionType PLAYER_IS_NOT_BANNED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.pardon.failed", "Nothing changed, the player isn't banned"
+        new TranslatableText("commands.pardon.failed")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

@@ -3,10 +3,11 @@ package net.minecraft.command.argument;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.text.TranslatableText;
 
 public class Coordinate {
-    public static final SimpleCommandExceptionType NOT_DOUBLE_EXCEPTION = new SimpleCommandExceptionType("argument.pos.missing.double", "Expected a coordinate");
-    public static final SimpleCommandExceptionType NOT_INT_EXCEPTION = new SimpleCommandExceptionType("argument.pos.missing.int", "Expected a block position");
+    public static final SimpleCommandExceptionType NOT_DOUBLE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.pos.missing.double"));
+    public static final SimpleCommandExceptionType NOT_INT_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.pos.missing.int"));
     private final boolean relative;
     private final double coordinate;
 

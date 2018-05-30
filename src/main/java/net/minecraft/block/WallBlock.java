@@ -19,12 +19,12 @@ public class WallBlock extends PaneBlock {
     private final VoxelShape[] COLLISION_SHAPES;
 
     public WallBlock(Block.Properties properties) {
-        super(0.0F, 0.1875F, 0.0F, 0.875F, 1.5F, properties);
+        super(0.0F, 3.0F, 0.0F, 14.0F, 24.0F, properties);
         this.setDefaultState(
             this.stateDefinition.any().set(UP, true).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(WATERLOGGED, false)
         );
-        this.SHAPES = this.makeShapes(0.25F, 0.1875F, 1.0F, 0.0F, 0.875F);
-        this.COLLISION_SHAPES = this.makeShapes(0.25F, 0.1875F, 1.5F, 0.0F, 1.5F);
+        this.SHAPES = this.makeShapes(4.0F, 3.0F, 16.0F, 0.0F, 14.0F);
+        this.COLLISION_SHAPES = this.makeShapes(4.0F, 3.0F, 24.0F, 0.0F, 24.0F);
     }
 
     @Override

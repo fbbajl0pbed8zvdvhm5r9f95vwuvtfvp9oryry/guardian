@@ -138,7 +138,8 @@ public class FlatChunkGenerator extends AbstractChunkGenerator<FlatChunkGenerato
 
     @Override
     public int getSpawnHeight() {
-        return 4;
+        ChunkAccess chunkAccess = this.world.getChunkAt(0, 0);
+        return chunkAccess.getHeight(HeightMap.Type.MOTION_BLOCKING, 8, 8);
     }
 
     @Override

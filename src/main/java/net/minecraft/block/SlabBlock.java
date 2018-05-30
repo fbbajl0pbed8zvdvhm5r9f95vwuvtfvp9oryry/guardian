@@ -22,8 +22,8 @@ import net.minecraft.world.WorldAccess;
 public class SlabBlock extends Block implements Bucketable, LiquidBlockContainer {
     public static final EnumProperty<SlabType> HALF = net.minecraft.state.property.Properties.SLAB_TYPE;
     public static final BooleanProperty WATERLOGGED = net.minecraft.state.property.Properties.WATERLOGGED;
-    protected static final VoxelShape BOTTOM_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
-    protected static final VoxelShape TOP_SHAPE = VoxelShapes.block(0.0, 0.5, 0.0, 1.0, 1.0, 1.0);
+    protected static final VoxelShape BOTTOM_SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
+    protected static final VoxelShape TOP_SHAPE = Block.block(0.0, 8.0, 0.0, 16.0, 16.0, 16.0);
 
     public SlabBlock(Block.Properties properties) {
         super(properties);

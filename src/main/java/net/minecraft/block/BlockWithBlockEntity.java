@@ -23,7 +23,6 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
 
     protected BlockWithBlockEntity(Block.Properties properties) {
         super(properties);
-        this.hasBlockEntity = true;
     }
 
     @Override

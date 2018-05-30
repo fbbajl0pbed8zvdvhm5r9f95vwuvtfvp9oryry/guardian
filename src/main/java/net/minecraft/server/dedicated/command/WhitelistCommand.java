@@ -17,16 +17,16 @@ import net.minecraft.text.TranslatableText;
 
 public class WhitelistCommand {
     private static final SimpleCommandExceptionType ALREADY_ENABLED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.whitelist.alreadyOn", "Whitelist is already turned on"
+        new TranslatableText("commands.whitelist.alreadyOn")
     );
     private static final SimpleCommandExceptionType ALREADY_DISABLED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.whitelist.alreadyOff", "Whitelist is already turned off"
+        new TranslatableText("commands.whitelist.alreadyOff")
     );
     private static final SimpleCommandExceptionType ALREADY_WHITELISTED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.whitelist.add.failed", "Player is already whitelisted"
+        new TranslatableText("commands.whitelist.add.failed")
     );
     private static final SimpleCommandExceptionType NOT_WHITELISTED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.whitelist.remove.failed", "Player is not whitelisted"
+        new TranslatableText("commands.whitelist.remove.failed")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

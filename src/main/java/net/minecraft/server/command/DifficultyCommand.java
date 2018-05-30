@@ -3,7 +3,7 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -11,8 +11,8 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.world.Difficulty;
 
 public class DifficultyCommand {
-    private static final ParameterizedCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.difficulty.failure", "The difficulty did not change, it is already set to ${difficulty}", "difficulty"
+    private static final DynamicCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.difficulty.failure", object)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

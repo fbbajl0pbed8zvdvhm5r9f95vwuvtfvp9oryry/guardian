@@ -25,7 +25,6 @@ import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleTypes;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -484,7 +483,7 @@ public class BoatEntity extends Entity {
                                 BlockState blockState = this.world.getBlockState(pooledMutable);
                                 if (!(blockState.getBlock() instanceof LilyPadBlock)
                                     && VoxelShapes.overlap(blockState.getCollisionShape(this.world, pooledMutable).move(p, s, q), voxelShape, BooleanOp.AND)) {
-                                    f += blockState.getBlock().slipperiness;
+                                    f += blockState.getBlock().getSlipperiness();
                                     o++;
                                 }
                             }
@@ -796,7 +795,7 @@ public class BoatEntity extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity entity) {
-        return this.getPassengers().size() < 2 && !this.isSubmergedIn(Fluids.WATER);
+        return this.getPassengers().size() < 2 && !this.isSubmergedIn(FluidTags.WATER);
     }
 
     @Nullable

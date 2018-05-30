@@ -3,7 +3,7 @@ package net.minecraft.command.argument;
 import com.google.common.primitives.Doubles;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -28,18 +28,18 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public class EntitySelectorParser {
-    public static final SimpleCommandExceptionType INVALID_EXCEPTION = new SimpleCommandExceptionType("argument.entity.invalid", "Invalid name or uuid");
-    public static final ParameterizedCommandExceptionType UNKNOWN_SELECTOR_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.entity.selector.unknown", "Unknown selector type '${type}'", "type"
+    public static final SimpleCommandExceptionType INVALID_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.entity.invalid"));
+    public static final DynamicCommandExceptionType UNKNOWN_SELECTOR_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.entity.selector.unknown", object)
     );
     public static final SimpleCommandExceptionType SELECTOR_MISSING_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.entity.selector.missing", "Missing selector type"
+        new TranslatableText("argument.entity.selector.missing")
     );
     public static final SimpleCommandExceptionType UNTERMINATED_OPTIONS_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.entity.options.unterminated", "Expected end of options"
+        new TranslatableText("argument.entity.options.unterminated")
     );
-    public static final ParameterizedCommandExceptionType OPTION_WITHOUT_VALUE_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.entity.options.valueless", "Expected value for option '${name}'", "name"
+    public static final DynamicCommandExceptionType OPTION_WITHOUT_VALUE_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.entity.options.valueless", object)
     );
     public static final BiConsumer<Vec3d, List<? extends Entity>> ORDER_ARBITRARY = (vec3d, list) -> {};
     public static final BiConsumer<Vec3d, List<? extends Entity>> ORDER_NEAREST = (vec3d, list) -> list.sort(

@@ -22,9 +22,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public class PlaySoundCommand {
-    private static final SimpleCommandExceptionType TOO_FAR_AWAY_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.playsound.failed", "The sound is too far away to be heard."
-    );
+    private static final SimpleCommandExceptionType TOO_FAR_AWAY_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.playsound.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         RequiredArgumentBuilder<CommandSourceStack, Identifier> requiredArgumentBuilder = CommandManager.argument("sound", IdentifierArgument.identifier())

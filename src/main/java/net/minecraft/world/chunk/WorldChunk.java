@@ -1044,7 +1044,7 @@ public class WorldChunk implements ChunkAccess {
     }
 
     public void doPostProcessing() {
-        this.upgradeData.upgrade(this, this.world.getChunkSource());
+        this.upgradeData.upgrade(this);
         if (this.status.ordinal() < ChunkStatus.POST_PROCESSED.ordinal() && this.neighbors == 8) {
             ChunkPos chunkPos = this.getPos();
 

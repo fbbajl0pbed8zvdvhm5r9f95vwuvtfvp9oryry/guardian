@@ -5,7 +5,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
@@ -18,11 +18,12 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.TranslatableText;
 
 public class ScoreboardCriterionArgument implements ArgumentType<ScoreboardCriterion> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo.bar.baz", "minecraft:foo");
-    public static final ParameterizedCommandExceptionType INVALID_CRITERION_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.criteria.invalid", "Unknown criteria '${value}'", "value"
+    public static final DynamicCommandExceptionType INVALID_CRITERION_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.criteria.invalid", object)
     );
 
     private ScoreboardCriterionArgument() {

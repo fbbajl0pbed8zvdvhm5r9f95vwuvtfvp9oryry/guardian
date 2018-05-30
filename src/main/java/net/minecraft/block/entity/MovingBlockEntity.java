@@ -340,7 +340,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
             blockState = Blocks.PISTON_HEAD
                 .defaultState()
                 .set(PistonHeadBlock.FACING, this.facing)
-                .set(PistonHeadBlock.SHORT, this.extending != 1.0F - this.progress < 0.25F);
+                .set(PistonHeadBlock.SHORT, this.extending != 1.0F - this.progress < 4.0F);
         } else {
             blockState = this.movedState;
         }

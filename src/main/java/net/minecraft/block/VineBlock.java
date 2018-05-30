@@ -35,11 +35,11 @@ public class VineBlock extends Block {
         .stream()
         .filter(entry -> entry.getKey() != Direction.DOWN)
         .collect(Utils.mapCollector());
-    protected static final VoxelShape CEILING_SHAPE = VoxelShapes.block(0.0, 0.9375, 0.0, 1.0, 1.0, 1.0);
-    protected static final VoxelShape WEST_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 0.0625, 1.0, 1.0);
-    protected static final VoxelShape EAST_SHAPE = VoxelShapes.block(0.9375, 0.0, 0.0, 1.0, 1.0, 1.0);
-    protected static final VoxelShape NORTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 1.0, 0.0625);
-    protected static final VoxelShape SOUTH_SHAPE = VoxelShapes.block(0.0, 0.0, 0.9375, 1.0, 1.0, 1.0);
+    protected static final VoxelShape CEILING_SHAPE = Block.block(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
+    protected static final VoxelShape WEST_SHAPE = Block.block(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
+    protected static final VoxelShape EAST_SHAPE = Block.block(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+    protected static final VoxelShape NORTH_SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
+    protected static final VoxelShape SOUTH_SHAPE = Block.block(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
 
     public VineBlock(Block.Properties properties) {
         super(properties);

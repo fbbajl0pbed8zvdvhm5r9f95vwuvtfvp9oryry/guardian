@@ -12,9 +12,9 @@ import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.TranslatableText;
 
 public class PardonIpCommand {
-    private static final SimpleCommandExceptionType INVALID_IP_EXCEPTION = new SimpleCommandExceptionType("commands.pardonip.failed", "Invalid IP address");
+    private static final SimpleCommandExceptionType INVALID_IP_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.pardonip.invalid"));
     private static final SimpleCommandExceptionType IP_IS_NOT_BANNED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.pardonip.failed", "Nothing changed, that ip isn't banned"
+        new TranslatableText("commands.pardonip.failed")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

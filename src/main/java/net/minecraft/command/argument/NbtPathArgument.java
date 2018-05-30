@@ -5,7 +5,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Arrays;
 import java.util.Collection;
@@ -16,17 +16,18 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.command.source.CommandSourceStack;
+import net.minecraft.text.TranslatableText;
 
 public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo.bar", "foo[0]", "[0]", ".");
-    private static final ParameterizedCommandExceptionType INVALID_CHILD_EXCEPTION = new ParameterizedCommandExceptionType(
-        "arguments.nbtpath.child.invalid", "Can't access child '${child}', either doesn't exist or parent isn't a compound", "child"
+    private static final DynamicCommandExceptionType INVALID_CHILD_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("arguments.nbtpath.child.invalid", object)
     );
-    private static final ParameterizedCommandExceptionType INVALID_ELEMENT_EXCEPTION = new ParameterizedCommandExceptionType(
-        "arguments.nbtpath.element.invalid", "Can't access element ${index}, either doesn't exist or parent isn't a list", "index"
+    private static final DynamicCommandExceptionType INVALID_ELEMENT_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("arguments.nbtpath.element.invalid", object)
     );
     private static final SimpleCommandExceptionType INVALID_NODE_EXCEPTION = new SimpleCommandExceptionType(
-        "arguments.nbtpath.node.invalid", "Invalid nbt path, expected element name or index"
+        new TranslatableText("arguments.nbtpath.node.invalid")
     );
 
     public static NbtPathArgument nbtPath() {

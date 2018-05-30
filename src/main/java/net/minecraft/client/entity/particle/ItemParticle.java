@@ -2,7 +2,6 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
@@ -30,7 +29,7 @@ public class ItemParticle extends Particle {
         this.red = 1.0F;
         this.green = 1.0F;
         this.blue = 1.0F;
-        this.gravity = Blocks.SNOW.gravity;
+        this.gravity = 1.0F;
         this.size /= 2.0F;
     }
 

@@ -35,15 +35,15 @@ public class PaneBlock extends Block implements Bucketable, LiquidBlockContainer
     }
 
     protected VoxelShape[] makeShapes(float f, float g, float h, float i, float j) {
-        float k = 0.5F - f;
-        float l = 0.5F + f;
-        float m = 0.5F - g;
-        float n = 0.5F + g;
-        VoxelShape voxelShape = VoxelShapes.block(k, 0.0, k, l, h, l);
-        VoxelShape voxelShape2 = VoxelShapes.block(m, i, 0.0, n, j, n);
-        VoxelShape voxelShape3 = VoxelShapes.block(m, i, m, n, j, 1.0);
-        VoxelShape voxelShape4 = VoxelShapes.block(0.0, i, m, n, j, n);
-        VoxelShape voxelShape5 = VoxelShapes.block(m, i, m, 1.0, j, n);
+        float k = 8.0F - f;
+        float l = 8.0F + f;
+        float m = 8.0F - g;
+        float n = 8.0F + g;
+        VoxelShape voxelShape = Block.block(k, 0.0, k, l, h, l);
+        VoxelShape voxelShape2 = Block.block(m, i, 0.0, n, j, n);
+        VoxelShape voxelShape3 = Block.block(m, i, m, n, j, 16.0);
+        VoxelShape voxelShape4 = Block.block(0.0, i, m, n, j, n);
+        VoxelShape voxelShape5 = Block.block(m, i, m, 16.0, j, n);
         VoxelShape voxelShape6 = VoxelShapes.or(voxelShape2, voxelShape5);
         VoxelShape voxelShape7 = VoxelShapes.or(voxelShape3, voxelShape4);
         VoxelShape[] voxelShapes = new VoxelShape[]{

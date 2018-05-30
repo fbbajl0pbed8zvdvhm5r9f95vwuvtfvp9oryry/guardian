@@ -30,7 +30,6 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     public ComparatorBlock(Block.Properties properties) {
         super(properties);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(MODE, ComparatorMode.COMPARE));
-        this.hasBlockEntity = true;
     }
 
     @Override

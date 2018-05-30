@@ -10,11 +10,10 @@ import java.util.Map;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
 
 public class HelpCommand {
-    private static final SimpleCommandExceptionType NO_SUCH_COMMAND_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.help.failed", "Unknown command or insufficient permissions"
-    );
+    private static final SimpleCommandExceptionType NO_SUCH_COMMAND_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.help.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(

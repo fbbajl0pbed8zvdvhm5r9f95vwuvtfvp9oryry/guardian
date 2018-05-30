@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.item.BlockPlaceContext;
 import net.minecraft.item.DyeColor;
@@ -21,13 +20,13 @@ public class WallBannerBlock extends BannerBlock {
     private static final Map<Direction, VoxelShape> SHAPES = Maps.newEnumMap(
         ImmutableMap.of(
             Direction.NORTH,
-            VoxelShapes.block(0.0, 0.0, 0.875, 1.0, 0.78125, 1.0),
+            Block.block(0.0, 0.0, 14.0, 16.0, 12.5, 16.0),
             Direction.SOUTH,
-            VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.78125, 0.125),
+            Block.block(0.0, 0.0, 0.0, 16.0, 12.5, 2.0),
             Direction.WEST,
-            VoxelShapes.block(0.875, 0.0, 0.0, 1.0, 0.78125, 1.0),
+            Block.block(14.0, 0.0, 0.0, 16.0, 12.5, 16.0),
             Direction.EAST,
-            VoxelShapes.block(0.0, 0.0, 0.0, 0.125, 0.78125, 1.0)
+            Block.block(0.0, 0.0, 0.0, 2.0, 12.5, 16.0)
         )
     );
 

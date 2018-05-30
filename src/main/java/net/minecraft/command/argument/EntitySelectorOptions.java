@@ -3,11 +3,12 @@ package net.minecraft.command.argument;
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Map.Entry;
@@ -42,29 +43,29 @@ import net.minecraft.world.GameMode;
 
 public class EntitySelectorOptions {
     private static final Map<String, EntitySelectorOptions.Option> OPTIONS = Maps.newHashMap();
-    public static final ParameterizedCommandExceptionType UNKNOWN_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.entity.options.unknown", "Unknown option '${name}'", "name"
+    public static final DynamicCommandExceptionType UNKNOWN_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.entity.options.unknown", object)
     );
-    public static final ParameterizedCommandExceptionType NOT_APPLICABLE_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.entity.options.inapplicable", "Option '${name}' isn't applicable here", "name"
+    public static final DynamicCommandExceptionType NOT_APPLICABLE_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.entity.options.inapplicable", object)
     );
     public static final SimpleCommandExceptionType NEGATIVE_DISTANCE_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.entity.options.distance.negative", "Distance cannot be negative"
+        new TranslatableText("argument.entity.options.distance.negative")
     );
     public static final SimpleCommandExceptionType NEGATIVE_XP_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.entity.options.level.negative", "Level negative"
+        new TranslatableText("argument.entity.options.level.negative")
     );
     public static final SimpleCommandExceptionType LIMIT_TOO_SMALL_EXCEPTION = new SimpleCommandExceptionType(
-        "argument.entity.options.limit.toosmall", "Limit must be at least 1"
+        new TranslatableText("argument.entity.options.limit.toosmall")
     );
-    public static final ParameterizedCommandExceptionType UNKNOWN_ORDER_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.entity.options.sort.irreversible", "Invalid or unknown sort type '${name}'", "name"
+    public static final DynamicCommandExceptionType UNKNOWN_ORDER_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.entity.options.sort.irreversible", object)
     );
-    public static final ParameterizedCommandExceptionType INVALID_GAME_MODE_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.entity.options.mode.invalid", "Invalid or unknown game mode '${name}'", "name"
+    public static final DynamicCommandExceptionType INVALID_GAME_MODE_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.entity.options.mode.invalid", object)
     );
-    public static final ParameterizedCommandExceptionType INVALID_ENTITY_TYPE_EXCEPTION = new ParameterizedCommandExceptionType(
-        "argument.entity.options.type.invalid", "Invalid or unknown entity type '${type}'", "type"
+    public static final DynamicCommandExceptionType INVALID_ENTITY_TYPE_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("argument.entity.options.type.invalid", object)
     );
 
     private static void register(String string, EntitySelectorOptions.Modifier modifier, Predicate<EntitySelectorParser> predicate, Text text) {
@@ -217,10 +218,10 @@ public class EntitySelectorOptions {
             );
             register("gamemode", entitySelectorParser -> {
                 entitySelectorParser.setSuggestions((suggestionsBuilder, consumer) -> {
-                    String stringx = suggestionsBuilder.getRemaining().toLowerCase();
+                    String stringx = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
                     for (GameMode gameModex : GameMode.values()) {
-                        if (gameModex != GameMode.NOT_SET && gameModex.getKey().toLowerCase().startsWith(stringx)) {
+                        if (gameModex != GameMode.NOT_SET && gameModex.getKey().toLowerCase(Locale.ROOT).startsWith(stringx)) {
                             suggestionsBuilder.suggest('!' + gameModex.getKey());
                             if (!entitySelectorParser.hasNotGameMode()) {
                                 suggestionsBuilder.suggest(gameModex.getKey());
@@ -486,10 +487,10 @@ public class EntitySelectorOptions {
     }
 
     public static void suggest(EntitySelectorParser entitySelectorParser, SuggestionsBuilder suggestionsBuilder) {
-        String string = suggestionsBuilder.getRemaining().toLowerCase();
+        String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
         for (Entry<String, EntitySelectorOptions.Option> entry : OPTIONS.entrySet()) {
-            if (entry.getValue().predicate.test(entitySelectorParser) && entry.getKey().toLowerCase().startsWith(string)) {
+            if (entry.getValue().predicate.test(entitySelectorParser) && entry.getKey().toLowerCase(Locale.ROOT).startsWith(string)) {
                 suggestionsBuilder.suggest(entry.getKey() + '=', entry.getValue().description);
             }
         }

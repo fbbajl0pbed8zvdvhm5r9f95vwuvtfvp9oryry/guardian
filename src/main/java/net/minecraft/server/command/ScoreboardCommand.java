@@ -5,7 +5,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -31,25 +32,25 @@ import net.minecraft.text.TranslatableText;
 
 public class ScoreboardCommand {
     private static final SimpleCommandExceptionType OBJECTIVE_ALREADY_EXISTS_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.scoreboard.objectives.add.duplicate", "An objective already exists by that name"
+        new TranslatableText("commands.scoreboard.objectives.add.duplicate")
     );
-    private static final ParameterizedCommandExceptionType f_94501109 = new ParameterizedCommandExceptionType(
-        "commands.scoreboard.objectives.add.longDisplayName", "Objective display names cannot be longer than ${max} characters", "max"
+    private static final DynamicCommandExceptionType f_94501109 = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.scoreboard.objectives.add.longDisplayName", object)
     );
     private static final SimpleCommandExceptionType DISPLAY_SLOT_ALREADY_EMPTY_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.scoreboard.objectives.display.alreadyEmpty", "Nothing changed, that display slot is already empty"
+        new TranslatableText("commands.scoreboard.objectives.display.alreadyEmpty")
     );
     private static final SimpleCommandExceptionType DISPLAY_SLOT_ALREADY_SET_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.scoreboard.objectives.display.alreadySet", "Nothing changed, that display slot is already showing that objective"
+        new TranslatableText("commands.scoreboard.objectives.display.alreadySet")
     );
     private static final SimpleCommandExceptionType TRIGGER_ALREADY_ENABLED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.scoreboard.players.enable.failed", "Nothing changed, that trigger is already enabled"
+        new TranslatableText("commands.scoreboard.players.enable.failed")
     );
     private static final SimpleCommandExceptionType INVALID_TRIGGER_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.scoreboard.players.enable.invalid", "Enable only works on trigger-objectives"
+        new TranslatableText("commands.scoreboard.players.enable.invalid")
     );
-    private static final ParameterizedCommandExceptionType NO_SUCH_SCORE_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.scoreboard.players.get.null", "Can't get value of ${objective} for ${target}, none is set", "objective", "target"
+    private static final Dynamic2CommandExceptionType NO_SUCH_SCORE_EXCEPTION = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableText("commands.scoreboard.players.get.null", object, object2)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

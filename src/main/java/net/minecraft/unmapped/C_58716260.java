@@ -26,14 +26,6 @@ import net.minecraft.util.math.Direction8;
 import net.minecraft.util.math.MathHelper;
 
 public class C_58716260 extends C_78351241 {
-    private static final int f_52586120 = 1 << Direction8.NORTH.ordinal();
-    private static final int f_77121676 = 1 << Direction8.NORTH_EAST.ordinal();
-    private static final int f_40459434 = 1 << Direction8.EAST.ordinal();
-    private static final int f_30709674 = 1 << Direction8.SOUTH_EAST.ordinal();
-    private static final int f_65251380 = 1 << Direction8.SOUTH.ordinal();
-    private static final int f_18366019 = 1 << Direction8.SOUTH_WEST.ordinal();
-    private static final int f_34240054 = 1 << Direction8.WEST.ordinal();
-    private static final int f_72630432 = 1 << Direction8.NORTH_WEST.ordinal();
     private static final Object2IntMap<String> f_58603942 = Utils.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
         object2IntOpenHashMap.put("minecraft:acacia_leaves", 0);
         object2IntOpenHashMap.put("minecraft:birch_leaves", 1);
@@ -299,7 +291,7 @@ public class C_58716260 extends C_78351241 {
             }
 
             int n = this.f_85958670.get(l);
-            if (1 << this.f_86976295.m_97778781() >= n) {
+            if (1 << this.f_86976295.m_97778781() <= n) {
                 BitStorage bitStorage = new BitStorage(this.f_86976295.m_97778781() + 1, 4096);
 
                 for (int o = 0; o < 4096; o++) {

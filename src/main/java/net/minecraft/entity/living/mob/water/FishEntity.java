@@ -18,13 +18,13 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -235,7 +235,7 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
 
         @Override
         public void tick() {
-            if (this.fish.isSubmergedIn(Fluids.WATER)) {
+            if (this.fish.isSubmergedIn(FluidTags.WATER)) {
                 this.fish.velocityY += 0.005;
             }
 

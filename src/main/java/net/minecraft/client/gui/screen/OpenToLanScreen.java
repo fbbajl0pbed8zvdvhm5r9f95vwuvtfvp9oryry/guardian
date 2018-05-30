@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.HttpUtil;
@@ -33,7 +32,7 @@ public class OpenToLanScreen extends Screen {
                 if (OpenToLanScreen.this.minecraft.getServer().publish(GameMode.byKey(OpenToLanScreen.this.gameMode), OpenToLanScreen.this.allowCommands, i)) {
                     text = new TranslatableText("commands.publish.started", i);
                 } else {
-                    text = new LiteralText("commands.publish.failed");
+                    text = new TranslatableText("commands.publish.failed");
                 }
 
                 OpenToLanScreen.this.minecraft.gui.getChat().addMessage(text);

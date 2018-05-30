@@ -37,7 +37,7 @@ public class PipeBlock extends Block {
     private VoxelShape[] makeShapes(float f) {
         float g = 0.5F - f;
         float h = 0.5F + f;
-        VoxelShape voxelShape = VoxelShapes.block(g, g, g, h, h, h);
+        VoxelShape voxelShape = Block.block(g * 16.0F, g * 16.0F, g * 16.0F, h * 16.0F, h * 16.0F, h * 16.0F);
         VoxelShape[] voxelShapes = new VoxelShape[DIRECTIONS.length];
 
         for (int i = 0; i < DIRECTIONS.length; i++) {

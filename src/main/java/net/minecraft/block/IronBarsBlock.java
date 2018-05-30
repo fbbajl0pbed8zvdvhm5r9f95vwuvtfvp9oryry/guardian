@@ -15,7 +15,7 @@ import net.minecraft.world.WorldAccess;
 
 public class IronBarsBlock extends PaneBlock {
     protected IronBarsBlock(Block.Properties properties) {
-        super(0.0625F, 0.0625F, 1.0F, 1.0F, 1.0F, properties);
+        super(1.0F, 1.0F, 16.0F, 16.0F, 16.0F, properties);
         this.setDefaultState(this.stateDefinition.any().set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(WATERLOGGED, false));
     }
 

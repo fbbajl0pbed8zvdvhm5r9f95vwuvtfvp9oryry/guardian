@@ -30,7 +30,7 @@ import net.minecraft.world.World;
 
 public class CauldronBlock extends Block {
     public static final IntegerProperty LEVEL = net.minecraft.state.property.Properties.LEVEL_3;
-    protected static final VoxelShape INSIDE_SHAPE = VoxelShapes.block(0.125, 0.25, 0.125, 0.875, 1.0, 0.875);
+    protected static final VoxelShape INSIDE_SHAPE = Block.block(2.0, 4.0, 2.0, 14.0, 16.0, 14.0);
     protected static final VoxelShape SHAPE = VoxelShapes.join(VoxelShapes.block(), INSIDE_SHAPE, BooleanOp.ONLY_FIRST);
 
     public CauldronBlock(Block.Properties properties) {

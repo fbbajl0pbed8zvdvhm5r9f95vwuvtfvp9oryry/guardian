@@ -3,7 +3,6 @@ package net.minecraft.block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DaylightDetectorBlockEntity;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -21,7 +20,7 @@ import net.minecraft.world.World;
 public class DaylightDetectorBlock extends BlockWithBlockEntity {
     public static final IntegerProperty POWER = net.minecraft.state.property.Properties.POWER;
     public static final BooleanProperty INVERTED = net.minecraft.state.property.Properties.INVERTED;
-    protected static final VoxelShape SHAPE = VoxelShapes.block(0.0, 0.0, 0.0, 1.0, 0.375, 1.0);
+    protected static final VoxelShape SHAPE = Block.block(0.0, 0.0, 0.0, 16.0, 6.0, 16.0);
 
     public DaylightDetectorBlock(Block.Properties properties) {
         super(properties);

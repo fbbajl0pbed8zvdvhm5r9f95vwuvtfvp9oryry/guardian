@@ -4,7 +4,6 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.shape.VoxelShape;
-import net.minecraft.block.shape.VoxelShapes;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleTypes;
@@ -16,7 +15,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class TorchBlock extends Block {
-    protected static final VoxelShape FLOOR_SHAPE = VoxelShapes.block(0.4F, 0.0, 0.4F, 0.6F, 0.6F, 0.6F);
+    protected static final VoxelShape FLOOR_SHAPE = Block.block(6.0, 0.0, 6.0, 10.0, 10.0, 10.0);
 
     protected TorchBlock(Block.Properties properties) {
         super(properties);

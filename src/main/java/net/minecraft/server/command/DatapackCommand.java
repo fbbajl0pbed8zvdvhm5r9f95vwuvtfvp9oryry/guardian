@@ -5,7 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.ParameterizedCommandExceptionType;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.List;
 import net.minecraft.resource.pack.repository.PackRepository;
@@ -17,14 +17,14 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.world.WorldData;
 
 public class DatapackCommand {
-    private static final ParameterizedCommandExceptionType UNKNOWN_DATAPACK_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.datapack.unknown", "Unknown data pack '${id}'", "id"
+    private static final DynamicCommandExceptionType UNKNOWN_DATAPACK_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.datapack.unknown", object)
     );
-    private static final ParameterizedCommandExceptionType FAILED_TO_ENABLE_DATAPACK_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.datapack.enable.failed", "Pack '${id}' is already enabled!", "id"
+    private static final DynamicCommandExceptionType FAILED_TO_ENABLE_DATAPACK_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.datapack.enable.failed", object)
     );
-    private static final ParameterizedCommandExceptionType FAILED_TO_DISABLE_DATAPACK_EXCEPTION = new ParameterizedCommandExceptionType(
-        "commands.datapack.disable.failed", "Pack '${id}' is not enabled!", "id"
+    private static final DynamicCommandExceptionType FAILED_TO_DISABLE_DATAPACK_EXCEPTION = new DynamicCommandExceptionType(
+        object -> new TranslatableText("commands.datapack.disable.failed", object)
     );
     private static final SuggestionProvider<CommandSourceStack> SELECTED_DATAPACK_SUGGESTIONS = (commandContext, suggestionsBuilder) -> net.minecraft.command.SuggestionProvider.suggestMatching(
         commandContext.getSource().getServer().getDataPackManager().getSelected().stream().map(UnopenedPack::getId).map(StringArgumentType::escapeIfRequired),

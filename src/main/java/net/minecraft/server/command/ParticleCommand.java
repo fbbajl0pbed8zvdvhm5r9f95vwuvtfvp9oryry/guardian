@@ -19,7 +19,7 @@ import net.minecraft.util.math.Vec3d;
 
 public class ParticleCommand {
     private static final SimpleCommandExceptionType NOTHING_HAPPENED_EXCEPTION = new SimpleCommandExceptionType(
-        "commands.particle.failed", "The particle was not visible for anybody."
+        new TranslatableText("commands.particle.failed")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
