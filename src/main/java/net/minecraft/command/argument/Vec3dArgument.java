@@ -9,6 +9,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.server.command.source.CommandSourceStack;
@@ -49,9 +50,26 @@ public class Vec3dArgument implements ArgumentType<Coordinates> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return commandContext.getSource() instanceof SuggestionProvider
-            ? SuggestionProvider.suggestMatching(((SuggestionProvider)commandContext.getSource()).getCoordinates(true), suggestionsBuilder)
-            : Suggestions.empty();
+        if (!(commandContext.getSource() instanceof SuggestionProvider)) {
+            return Suggestions.empty();
+        }
+
+        String string = suggestionsBuilder.getRemaining();
+        Collection<SuggestionProvider.Coordinate> collection;
+        if (!string.isEmpty() && string.charAt(0) == '^') {
+            collection = Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_LOCAL);
+        } else {
+            collection = ((SuggestionProvider)commandContext.getSource()).getCoordinates(true);
+        }
+
+        return SuggestionProvider.suggestCoordinates(string, collection, suggestionsBuilder, stringx -> {
+            try {
+                this.parse(new StringReader(stringx));
+                return true;
+            } catch (CommandSyntaxException commandSyntaxException) {
+                return false;
+            }
+        });
     }
 
     @Override

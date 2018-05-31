@@ -61,6 +61,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
@@ -291,7 +292,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 this.minecraft.profiler.push("pick");
                 this.minecraft.targetEntity = null;
                 double d = this.minecraft.interactionManager.getReach();
-                this.minecraft.crosshairTarget = entity.rayTrace(d, f);
+                this.minecraft.crosshairTarget = entity.rayTrace(d, f, RayTraceFluidContext.NEVER);
                 Vec3d vec3d = entity.getEyePosition(f);
                 boolean bl = false;
                 int i = 3;

@@ -19,6 +19,7 @@ import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.chunk.WorldGenTasksTracker;
 import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.tick.TickList;
+import org.apache.logging.log4j.LogManager;
 
 public interface ChunkAccess extends BlockView, WorldGenTasksTracker {
     @Nullable
@@ -85,11 +86,11 @@ public interface ChunkAccess extends BlockView, WorldGenTasksTracker {
     void setLight(LightType lightType, boolean bl, BlockPos blockPos, int i);
 
     default void markForPostProcessing(BlockPos blockPos) {
-        throw new UnsupportedOperationException();
+        LogManager.getLogger().warn("Trying to mark a block for PostProcessing @ {}, but this operation is not supported.", blockPos);
     }
 
     default void loadBlockEntity(NbtCompound nbtCompound) {
-        throw new UnsupportedOperationException();
+        LogManager.getLogger().warn("Trying to set a BlockEntity, but this operation is not supported.");
     }
 
     @Nullable

@@ -169,6 +169,7 @@ public class GameGui extends GuiElement {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.minecraft.getTextureManager().bind(ICONS_LOCATION);
             GlStateManager.enableBlend();
+            GlStateManager.enableAlphaTest();
             this.renderCrosshair(f);
             GlStateManager.blendFuncSeparate(
                 GlStateManager.SourceFactor.SRC_ALPHA,
@@ -379,7 +380,6 @@ public class GameGui extends GuiElement {
                     GlStateManager.SourceFactor.ONE,
                     GlStateManager.DestFactor.ZERO
                 );
-                GlStateManager.enableAlphaTest();
                 int i = 15;
                 this.drawTexture((float)(this.f_2748637 / 2.0F - 7.5F), (float)(this.f_0390887 / 2.0F - 7.5F), 0, 0, 15, 15);
                 if (this.minecraft.options.attackIndicator == 1) {

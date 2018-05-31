@@ -127,7 +127,6 @@ public class ItemFrameEntity extends DecorationEntity {
             if (!this.world.isClient) {
                 this.dropItemOrItemFrame(damageSource.getAttacker(), false);
                 this.playSound(SoundEvents.ENTITY_ITEMFRAME_REMOVE_ITEM, 1.0F, 1.0F);
-                this.setDisplayItem(ItemStack.EMPTY);
             }
 
             return true;
@@ -168,6 +167,7 @@ public class ItemFrameEntity extends DecorationEntity {
     public void dropItemOrItemFrame(@Nullable Entity entity, boolean bl) {
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             ItemStack itemStack = this.getDisplayItem();
+            this.setDisplayItem(ItemStack.EMPTY);
             if (entity instanceof PlayerEntity) {
                 PlayerEntity playerEntity = (PlayerEntity)entity;
                 if (playerEntity.abilities.creativeMode) {

@@ -220,7 +220,7 @@ public class CommandManager {
                     text.append(text2);
                 }
 
-                Text text3 = new TranslatableText("command.context.failed");
+                Text text3 = new TranslatableText("command.context.here");
                 text3.getStyle().setItalic(true);
                 text3.getStyle().setColor(Formatting.RED);
                 text.append(text3);

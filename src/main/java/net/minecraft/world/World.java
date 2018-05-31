@@ -591,6 +591,10 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
 
                 if (bl3) {
                     HitResult hitResult = Block.rayTrace(blockState, this, blockPos, vec3d, vec3d2);
+                    if (hitResult == null && !fluidState.isEmpty()) {
+                        hitResult = VoxelShapes.m_2116308(VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidState.getHeight(), 1.0), vec3d, vec3d2, blockPos);
+                    }
+
                     if (hitResult != null) {
                         return hitResult;
                     }
@@ -705,6 +709,10 @@ public abstract class World implements WorldAccess, BlockLightView, AutoCloseabl
 
                     if (bl7) {
                         HitResult hitResult3 = Block.rayTrace(blockState2, this, blockPos, vec3d, vec3d2);
+                        if (hitResult3 == null && !fluidState2.isEmpty()) {
+                            hitResult3 = VoxelShapes.m_2116308(VoxelShapes.block(0.0, 0.0, 0.0, 1.0, fluidState2.getHeight(), 1.0), vec3d, vec3d2, blockPos);
+                        }
+
                         if (hitResult3 != null) {
                             return hitResult3;
                         }

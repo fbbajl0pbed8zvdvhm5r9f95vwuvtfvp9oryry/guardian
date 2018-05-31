@@ -486,7 +486,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("18w22b", 381));
+                this.status.setVersion(new ServerStatus.Version("18w22c", 382));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -852,7 +852,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public String getGameVersion() {
-        return "18w22b";
+        return "18w22c";
     }
 
     public int getPlayerCount() {

@@ -45,6 +45,7 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.Tag;
 import net.minecraft.tag.TagManager;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
@@ -661,8 +662,9 @@ public final class ItemStack {
                     text = new LiteralText("missingno");
                     list.add(text);
                 } else {
-                    Collection<Block> collection = BlockTags.getAll().get(identifier).values();
-                    List<Text> list2 = collection.stream().map(Block::getName).collect(Collectors.toList());
+                    Tag<Block> tag = BlockTags.getAll().get(identifier);
+                    Collection<Block> collection = tag != null ? tag.values() : null;
+                    List<Text> list2 = collection != null ? collection.stream().map(Block::getName).collect(Collectors.toList()) : Lists.newArrayList();
                     if (list2.size() > 0) {
                         for (Text text2 : list2) {
                             text = text2;
