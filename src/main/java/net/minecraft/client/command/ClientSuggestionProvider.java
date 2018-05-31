@@ -69,17 +69,25 @@ public class ClientSuggestionProvider implements SuggestionProvider {
         return this.pendingSuggestions;
     }
 
+    private static String formatDouble(double d) {
+        return String.format(Locale.ROOT, "%.2f", d);
+    }
+
+    private static String formatInt(int i) {
+        return Integer.toString(i);
+    }
+
     @Override
-    public Collection<String> getCoordinates(boolean bl) {
+    public Collection<SuggestionProvider.Coordinate> getCoordinates(boolean bl) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.crosshairTarget == null || minecraft.crosshairTarget.type != HitResult.Type.BLOCK) {
-            return Collections.singleton("~ ~ ~");
+            return Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_GLOBAL);
         } else if (bl) {
             Vec3d vec3d = minecraft.crosshairTarget.facePos;
-            return Collections.singleton(String.format(Locale.ROOT, "%.2f %.2f %.2f", vec3d.x, vec3d.y, vec3d.z));
+            return Collections.singleton(new SuggestionProvider.Coordinate(formatDouble(vec3d.x), formatDouble(vec3d.y), formatDouble(vec3d.z)));
         } else {
             BlockPos blockPos = minecraft.crosshairTarget.getPos();
-            return Collections.singleton(blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ());
+            return Collections.singleton(new SuggestionProvider.Coordinate(formatInt(blockPos.getX()), formatInt(blockPos.getY()), formatInt(blockPos.getZ())));
         }
     }
 

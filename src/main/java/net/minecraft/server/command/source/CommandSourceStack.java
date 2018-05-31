@@ -405,8 +405,8 @@ public class CommandSourceStack implements SuggestionProvider {
     }
 
     @Override
-    public Collection<String> getCoordinates(boolean bl) {
-        return Collections.singleton("~ ~ ~");
+    public Collection<SuggestionProvider.Coordinate> getCoordinates(boolean bl) {
+        return Collections.singleton(SuggestionProvider.Coordinate.DEFAULT_GLOBAL);
     }
 }
 

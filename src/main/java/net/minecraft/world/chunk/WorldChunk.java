@@ -783,7 +783,7 @@ public class WorldChunk implements ChunkAccess {
     }
 
     public boolean isPopulated() {
-        return this.status.ordinal() >= ChunkStatus.POST_PROCESSED.ordinal();
+        return this.status.isAtLeast(ChunkStatus.POST_PROCESSED);
     }
 
     public boolean hasTicked() {
@@ -1045,7 +1045,7 @@ public class WorldChunk implements ChunkAccess {
 
     public void doPostProcessing() {
         this.upgradeData.upgrade(this);
-        if (this.status.ordinal() < ChunkStatus.POST_PROCESSED.ordinal() && this.neighbors == 8) {
+        if (!this.status.isAtLeast(ChunkStatus.POST_PROCESSED) && this.neighbors == 8) {
             ChunkPos chunkPos = this.getPos();
 
             for (int i = 0; i < this.postProcessing.length; i++) {

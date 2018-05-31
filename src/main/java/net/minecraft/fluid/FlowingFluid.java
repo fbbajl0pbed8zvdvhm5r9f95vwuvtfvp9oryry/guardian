@@ -228,7 +228,7 @@ public abstract class FlowingFluid extends Fluid {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
             FluidState fluidState = worldView.getFluidState(blockPos2);
-            if (fluidState.getFluid() == this && fluidState.isSource()) {
+            if (fluidState.getFluid().is(this) && fluidState.isSource()) {
                 i++;
             }
         }

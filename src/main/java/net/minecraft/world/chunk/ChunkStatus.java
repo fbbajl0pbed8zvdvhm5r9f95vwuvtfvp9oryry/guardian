@@ -103,6 +103,10 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
         return this.updateHeightMaps;
     }
 
+    public boolean isAtLeast(ChunkStatus chunkStatus) {
+        return this.ordinal() >= chunkStatus.ordinal();
+    }
+
     static {
         for (ChunkStatus chunkStatus : values()) {
             BY_KEY.put(chunkStatus.getKey(), chunkStatus);

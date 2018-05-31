@@ -1299,11 +1299,11 @@ public abstract class Entity implements Nameable, CommandSource {
 
     @Nullable
     @Environment(EnvType.CLIENT)
-    public HitResult rayTrace(double d, float f) {
+    public HitResult rayTrace(double d, float f, RayTraceFluidContext rayTraceFluidContext) {
         Vec3d vec3d = this.getEyePosition(f);
         Vec3d vec3d2 = this.getRotationVec(f);
         Vec3d vec3d3 = vec3d.add(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d);
-        return this.world.rayTrace(vec3d, vec3d3, RayTraceFluidContext.NEVER, false, true);
+        return this.world.rayTrace(vec3d, vec3d3, rayTraceFluidContext, false, true);
     }
 
     public boolean hasCollision() {

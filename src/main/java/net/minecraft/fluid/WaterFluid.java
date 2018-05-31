@@ -135,11 +135,6 @@ public abstract class WaterFluid extends FlowingFluid {
     }
 
     @Override
-    public boolean canBeReplaced(Fluid fluid, Direction direction) {
-        return direction == Direction.DOWN;
-    }
-
-    @Override
     public int getTickRate(WorldView worldView) {
         return 5;
     }
@@ -160,6 +155,11 @@ public abstract class WaterFluid extends FlowingFluid {
         public boolean isSource(FluidState fluidState) {
             return false;
         }
+
+        @Override
+        public boolean canBeReplaced(Fluid fluid, Direction direction) {
+            return direction == Direction.DOWN;
+        }
     }
 
     public static class Source extends WaterFluid {
@@ -171,6 +171,11 @@ public abstract class WaterFluid extends FlowingFluid {
         @Override
         public boolean isSource(FluidState fluidState) {
             return true;
+        }
+
+        @Override
+        public boolean canBeReplaced(Fluid fluid, Direction direction) {
+            return direction == Direction.DOWN && fluid != Fluids.FLOWING_WATER;
         }
     }
 }

@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -17,6 +18,8 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.fluid.Fluid;
+import net.minecraft.fluid.state.FluidState;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.state.property.Property;
@@ -27,6 +30,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.LightType;
 import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.RayTraceFluidContext;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
 
@@ -43,8 +47,9 @@ public class DebugOverlay extends GuiElement {
     public void render() {
         this.minecraft.profiler.push("debug");
         GlStateManager.pushMatrix();
-        this.drawGameInfo();
-        this.drawSystemInfo();
+        HitResult hitResult = this.minecraft.getCamera().rayTrace(20.0, 0.0F, RayTraceFluidContext.ALWAYS);
+        this.drawGameInfo(hitResult);
+        this.drawSystemInfo(hitResult);
         GlStateManager.popMatrix();
         if (this.minecraft.options.debugTpsEnabled) {
             this.drawTpsChart();
@@ -53,8 +58,8 @@ public class DebugOverlay extends GuiElement {
         this.minecraft.profiler.pop();
     }
 
-    protected void drawGameInfo() {
-        List<String> list = this.getGameInfo();
+    protected void drawGameInfo(@Nullable HitResult hitResult) {
+        List<String> list = this.getGameInfo(hitResult);
         list.add("");
         list.add(
             "Debug: Pie [shift]: "
@@ -77,8 +82,8 @@ public class DebugOverlay extends GuiElement {
         }
     }
 
-    protected void drawSystemInfo() {
-        List<String> list = this.getSystemInfo();
+    protected void drawSystemInfo(@Nullable HitResult hitResult) {
+        List<String> list = this.getSystemInfo(hitResult);
 
         for (int i = 0; i < list.size(); i++) {
             String string = list.get(i);
@@ -93,11 +98,11 @@ public class DebugOverlay extends GuiElement {
         }
     }
 
-    protected List<String> getGameInfo() {
+    protected List<String> getGameInfo(@Nullable HitResult hitResult) {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.minecraft.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 18w22b (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 18w22c (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -126,7 +131,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 18w22b ("
+            "Minecraft 18w22c ("
                 + this.minecraft.getGameVersion()
                 + "/"
                 + ClientBrandRetriever.getClientModName()
@@ -196,17 +201,15 @@ public class DebugOverlay extends GuiElement {
             list.add("Shader: " + this.minecraft.gameRenderer.getShader().getName());
         }
 
-        if (this.minecraft.crosshairTarget != null
-            && this.minecraft.crosshairTarget.type == HitResult.Type.BLOCK
-            && this.minecraft.crosshairTarget.getPos() != null) {
-            BlockPos blockPos2 = this.minecraft.crosshairTarget.getPos();
+        if (hitResult != null && hitResult.type == HitResult.Type.BLOCK && hitResult.getPos() != null) {
+            BlockPos blockPos2 = hitResult.getPos();
             list.add(String.format("Looking at: %d %d %d", blockPos2.getX(), blockPos2.getY(), blockPos2.getZ()));
         }
 
         return list;
     }
 
-    protected <T extends Comparable<T>> List<String> getSystemInfo() {
+    protected <T extends Comparable<T>> List<String> getSystemInfo(@Nullable HitResult hitResult) {
         long l = Runtime.getRuntime().maxMemory();
         long m = Runtime.getRuntime().totalMemory();
         long n = Runtime.getRuntime().freeMemory();
@@ -228,12 +231,12 @@ public class DebugOverlay extends GuiElement {
             return list;
         }
 
-        if (this.minecraft.crosshairTarget != null
-            && this.minecraft.crosshairTarget.type == HitResult.Type.BLOCK
-            && this.minecraft.crosshairTarget.getPos() != null) {
-            BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
+        if (hitResult != null && hitResult.type == HitResult.Type.BLOCK && hitResult.getPos() != null) {
+            BlockPos blockPos = hitResult.getPos();
             BlockState blockState = this.minecraft.world.getBlockState(blockPos);
+            FluidState fluidState = this.minecraft.world.getFluidState(blockPos);
             list.add("");
+            list.add(Formatting.UNDERLINE + "Targeted Block");
             list.add(String.valueOf(Block.REGISTRY.getKey(blockState.getBlock())));
 
             for (Entry<Property<?>, Comparable<?>> entry : blockState.values().entrySet()) {
@@ -249,10 +252,29 @@ public class DebugOverlay extends GuiElement {
                 list.add(property.getName() + ": " + string);
             }
 
-            list.add("");
-
             for (Identifier identifier : this.minecraft.getNetworkHandler().getTags().getBlockTags().getMatching(blockState.getBlock())) {
-                list.add(identifier.toString());
+                list.add("#" + identifier.toString());
+            }
+
+            list.add("");
+            list.add(Formatting.UNDERLINE + "Targeted Fluid");
+            list.add(String.valueOf(Fluid.REGISTRY.getKey(fluidState.getFluid())));
+
+            for (Entry<Property<?>, Comparable<?>> entry2 : fluidState.values().entrySet()) {
+                Property<T> property2 = (Property<T>)entry2.getKey();
+                T comparable2 = (T)entry2.getValue();
+                String string2 = property2.getName(comparable2);
+                if (Boolean.TRUE.equals(comparable2)) {
+                    string2 = Formatting.GREEN + string2;
+                } else if (Boolean.FALSE.equals(comparable2)) {
+                    string2 = Formatting.RED + string2;
+                }
+
+                list.add(property2.getName() + ": " + string2);
+            }
+
+            for (Identifier identifier2 : this.minecraft.getNetworkHandler().getTags().getFluidTags().getMatching(fluidState.getFluid())) {
+                list.add("#" + identifier2.toString());
             }
         }
 
