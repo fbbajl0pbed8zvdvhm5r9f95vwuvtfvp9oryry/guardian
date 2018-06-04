@@ -32,6 +32,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
@@ -199,25 +200,30 @@ public class WorldGenRegion implements WorldAccess {
         }
 
         if (chunkAccess.getBlockState(blockPos).getBlock() instanceof BlockEntityProvider) {
-            throw new RuntimeException(String.format("Tried to access a block entity before it was created. %s", blockPos));
-        } else {
-            return null;
+            LOGGER.warn("Tried to access a block entity before it was created. {}", blockPos);
         }
+
+        return null;
     }
 
     @Override
     public boolean setBlockState(BlockPos blockPos, BlockState blockState, int i) {
-        BlockState blockState2 = this.getChunk(blockPos).setBlockState(blockPos, blockState);
+        ChunkAccess chunkAccess = this.getChunk(blockPos);
+        BlockState blockState2 = chunkAccess.setBlockState(blockPos, blockState);
         Block block = blockState.getBlock();
         if (block.hasBlockEntity()) {
-            NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.putInt("x", blockPos.getX());
-            nbtCompound.putInt("y", blockPos.getY());
-            nbtCompound.putInt("z", blockPos.getZ());
-            nbtCompound.putString("id", "DUMMY");
-            this.getChunk(blockPos).loadBlockEntity(nbtCompound);
+            if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.WORLD_CHUNK) {
+                chunkAccess.setBlockEntity(blockPos, ((BlockEntityProvider)block).createBlockEntity(this));
+            } else {
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putInt("x", blockPos.getX());
+                nbtCompound.putInt("y", blockPos.getY());
+                nbtCompound.putInt("z", blockPos.getZ());
+                nbtCompound.putString("id", "DUMMY");
+                chunkAccess.loadBlockEntity(nbtCompound);
+            }
         } else if (blockState2 != null && blockState2.getBlock().hasBlockEntity()) {
-            this.getChunk(blockPos).removeBlockEntity(blockPos);
+            chunkAccess.removeBlockEntity(blockPos);
         }
 
         if (blockState.needsPostProcessing(this, blockPos)) {

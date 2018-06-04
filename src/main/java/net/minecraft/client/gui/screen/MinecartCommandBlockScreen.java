@@ -29,7 +29,6 @@ public class MinecartCommandBlockScreen extends CommandBlockMinecartScreen {
         super.init();
         this.trackOutput = this.getCommandExecutor().trackOutput();
         this.updateToggleOutputButton();
-        this.doneButton.active = !this.input.getText().trim().isEmpty();
         this.input.setText(this.getCommandExecutor().getCommand());
     }
 

@@ -1,14 +1,13 @@
 package net.minecraft.network.packet.s2c.play;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
-import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.resource.Identifier;
@@ -26,11 +25,11 @@ public class RecipeS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     public RecipeS2CPacket(
-        RecipeS2CPacket.State state, Collection<Recipe> collection, Collection<Recipe> collection2, boolean bl, boolean bl2, boolean bl3, boolean bl4
+        RecipeS2CPacket.State state, Collection<Identifier> collection, Collection<Identifier> collection2, boolean bl, boolean bl2, boolean bl3, boolean bl4
     ) {
         this.state = state;
-        this.recipes = collection.stream().map(Recipe::getId).collect(Collectors.toList());
-        this.highlighted = collection2.stream().map(Recipe::getId).collect(Collectors.toList());
+        this.recipes = ImmutableList.copyOf(collection);
+        this.highlighted = ImmutableList.copyOf(collection2);
         this.guiOpen = bl;
         this.filteringCraftable = bl2;
         this.furnaceGuiOpen = bl3;

@@ -2,10 +2,10 @@ package net.minecraft.util.datafix.fixes;
 
 import java.util.Objects;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.unmapped.C_1743393;
 import net.minecraft.unmapped.C_2367458;
+import net.minecraft.unmapped.C_5079365;
 
-public class ElderGuardianSplitFix extends C_1743393 {
+public class ElderGuardianSplitFix extends C_5079365 {
     public ElderGuardianSplitFix(C_2367458 c_2367458, boolean bl) {
         super(c_2367458, bl);
     }

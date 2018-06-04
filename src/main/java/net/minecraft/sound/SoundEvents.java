@@ -331,6 +331,7 @@ public class SoundEvents {
     public static final SoundEvent MUSIC_GAME;
     public static final SoundEvent MUSIC_MENU;
     public static final SoundEvent MUSIC_NETHER;
+    public static final SoundEvent MUSIC_UNDER_WATER;
     public static final SoundEvent BLOCK_NOTE_BASEDRUM;
     public static final SoundEvent BLOCK_NOTE_BASS;
     public static final SoundEvent BLOCK_NOTE_BELL;
@@ -997,6 +998,7 @@ public class SoundEvents {
         MUSIC_GAME = getOrThrow("music.game");
         MUSIC_MENU = getOrThrow("music.menu");
         MUSIC_NETHER = getOrThrow("music.nether");
+        MUSIC_UNDER_WATER = getOrThrow("music.under_water");
         BLOCK_NOTE_BASEDRUM = getOrThrow("block.note.basedrum");
         BLOCK_NOTE_BASS = getOrThrow("block.note.bass");
         BLOCK_NOTE_BELL = getOrThrow("block.note.bell");

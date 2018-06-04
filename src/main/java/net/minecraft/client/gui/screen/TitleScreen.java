@@ -20,12 +20,8 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LanguageButton;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.render.math.Matrix4f;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.realms.RealmsBridge;
 import net.minecraft.resource.Identifier;
@@ -33,6 +29,8 @@ import net.minecraft.resource.Resource;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.StringUtils;
+import net.minecraft.unmapped.C_7960165;
+import net.minecraft.unmapped.C_9169016;
 import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
@@ -47,7 +45,6 @@ public class TitleScreen extends Screen {
     private String splashText;
     private ButtonWidget f_1210240;
     private ButtonWidget buttonResetDemo;
-    private float renderTicks;
     private final Object threadedLock = new Object();
     public static final String MORE_INFO = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
     private int warningTextWidth;
@@ -62,18 +59,11 @@ public class TitleScreen extends Screen {
     private static final Identifier SPLASHES_LOCATION = new Identifier("texts/splashes.txt");
     private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
     private static final Identifier EDITION_LOCATION = new Identifier("textures/gui/title/edition.png");
-    private static final Identifier[] PANORAMA_LOCATIONS = new Identifier[]{
-        new Identifier("textures/gui/title/background/panorama_0.png"),
-        new Identifier("textures/gui/title/background/panorama_1.png"),
-        new Identifier("textures/gui/title/background/panorama_2.png"),
-        new Identifier("textures/gui/title/background/panorama_3.png"),
-        new Identifier("textures/gui/title/background/panorama_4.png"),
-        new Identifier("textures/gui/title/background/panorama_5.png")
-    };
     private boolean realmsNotificationScreenCreated;
     private Screen realmsNotifScreen;
     private int copyrightTextWidth;
     private int copyrightTextX;
+    private final C_7960165 PANORAMA_LOCATIONS = new C_7960165(new C_9169016(new Identifier("textures/gui/title/background/panorama")));
 
     public TitleScreen() {
         this.splashText = "missingno";
@@ -279,163 +269,14 @@ public class TitleScreen extends Screen {
         }
     }
 
-    private void drawBackgroundBase(int i, int j, float f) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
-        GlStateManager.matrixMode(5889);
-        GlStateManager.pushMatrix();
-        GlStateManager.loadIdentity();
-        GlStateManager.multMatrix(Matrix4f.m_1153697(120.0, 1.0F, 0.05F, 10.0F));
-        GlStateManager.matrixMode(5888);
-        GlStateManager.pushMatrix();
-        GlStateManager.loadIdentity();
-        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotatef(90.0F, 0.0F, 0.0F, 1.0F);
-        GlStateManager.enableBlend();
-        GlStateManager.disableAlphaTest();
-        GlStateManager.disableCull();
-        GlStateManager.depthMask(false);
-        GlStateManager.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
-        int k = 8;
-
-        for (int l = 0; l < 64; l++) {
-            GlStateManager.pushMatrix();
-            float g = (l % 8 / 8.0F - 0.5F) / 64.0F;
-            float h = (l / 8 / 8.0F - 0.5F) / 64.0F;
-            float m = 0.0F;
-            GlStateManager.translatef(g, h, 0.0F);
-            GlStateManager.rotatef(MathHelper.sin(this.renderTicks / 400.0F) * 25.0F + 20.0F, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(-this.renderTicks * 0.1F, 0.0F, 1.0F, 0.0F);
-
-            for (int n = 0; n < 6; n++) {
-                GlStateManager.pushMatrix();
-                if (n == 1) {
-                    GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                }
-
-                if (n == 2) {
-                    GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                }
-
-                if (n == 3) {
-                    GlStateManager.rotatef(-90.0F, 0.0F, 1.0F, 0.0F);
-                }
-
-                if (n == 4) {
-                    GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-                }
-
-                if (n == 5) {
-                    GlStateManager.rotatef(-90.0F, 1.0F, 0.0F, 0.0F);
-                }
-
-                this.minecraft.getTextureManager().bind(PANORAMA_LOCATIONS[n]);
-                bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-                int o = 255 / (l + 1);
-                float p = 0.0F;
-                bufferBuilder.vertex(-1.0, -1.0, 1.0).texture(0.0, 0.0).color(255, 255, 255, o).nextVertex();
-                bufferBuilder.vertex(1.0, -1.0, 1.0).texture(1.0, 0.0).color(255, 255, 255, o).nextVertex();
-                bufferBuilder.vertex(1.0, 1.0, 1.0).texture(1.0, 1.0).color(255, 255, 255, o).nextVertex();
-                bufferBuilder.vertex(-1.0, 1.0, 1.0).texture(0.0, 1.0).color(255, 255, 255, o).nextVertex();
-                tesselator.end();
-                GlStateManager.popMatrix();
-            }
-
-            GlStateManager.popMatrix();
-            GlStateManager.colorMask(true, true, true, false);
-        }
-
-        bufferBuilder.offset(0.0, 0.0, 0.0);
-        GlStateManager.colorMask(true, true, true, true);
-        GlStateManager.matrixMode(5889);
-        GlStateManager.popMatrix();
-        GlStateManager.matrixMode(5888);
-        GlStateManager.popMatrix();
-        GlStateManager.depthMask(true);
-        GlStateManager.enableCull();
-        GlStateManager.enableDepthTest();
-    }
-
-    private void drawBackgroundImage() {
-        this.minecraft.getTextureManager().bind(this.minecraft.m_8911445());
-        GlStateManager.texParameter(3553, 10241, 9729);
-        GlStateManager.texParameter(3553, 10240, 9729);
-        GlStateManager.copyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
-        GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
-        GlStateManager.colorMask(true, true, true, false);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        GlStateManager.disableAlphaTest();
-        int i = 3;
-
-        for (int j = 0; j < 3; j++) {
-            float f = 1.0F / (j + 1);
-            int k = this.width;
-            int l = this.height;
-            float g = (j - 1) / 256.0F;
-            bufferBuilder.vertex(k, l, this.drawOffset).texture(0.0F + g, 1.0).color(1.0F, 1.0F, 1.0F, f).nextVertex();
-            bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(1.0F + g, 1.0).color(1.0F, 1.0F, 1.0F, f).nextVertex();
-            bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(1.0F + g, 0.0).color(1.0F, 1.0F, 1.0F, f).nextVertex();
-            bufferBuilder.vertex(0.0, l, this.drawOffset).texture(0.0F + g, 0.0).color(1.0F, 1.0F, 1.0F, f).nextVertex();
-        }
-
-        tesselator.end();
-        GlStateManager.enableAlphaTest();
-        GlStateManager.colorMask(true, true, true, true);
-    }
-
-    private void drawBackground(int i, int j, float f) {
-        this.minecraft.getRenderTarget().unbindWrite();
-        GlStateManager.viewport(0, 0, 256, 256);
-        this.drawBackgroundBase(i, j, f);
-        this.drawBackgroundImage();
-        this.drawBackgroundImage();
-        this.drawBackgroundImage();
-        this.drawBackgroundImage();
-        this.drawBackgroundImage();
-        this.drawBackgroundImage();
-        this.drawBackgroundImage();
-        this.minecraft.getRenderTarget().bindWrite(true);
-        GlStateManager.viewport(0, 0, this.minecraft.window.getWidth(), this.minecraft.window.getHeight());
-        float g = 120.0F / (this.width > this.height ? this.width : this.height);
-        float h = this.height * g / 256.0F;
-        float k = this.width * g / 256.0F;
-        int l = this.width;
-        int m = this.height;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuffer();
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(0.0, m, this.drawOffset).texture(0.5F - h, 0.5F + k).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
-        bufferBuilder.vertex(l, m, this.drawOffset).texture(0.5F - h, 0.5F - k).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
-        bufferBuilder.vertex(l, 0.0, this.drawOffset).texture(0.5F + h, 0.5F - k).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.5F + h, 0.5F + k).color(1.0F, 1.0F, 1.0F, 1.0F).nextVertex();
-        tesselator.end();
-    }
-
     @Override
     public void render(int i, int j, float f) {
-        this.renderTicks += f;
-        GlStateManager.disableAlphaTest();
-        this.drawBackground(i, j, f);
-        GlStateManager.enableAlphaTest();
+        this.PANORAMA_LOCATIONS.m_3725073(f);
         int k = 274;
         int l = this.width / 2 - 137;
         int m = 30;
-        this.fillGradient(0, 0, this.width, this.height, -2130706433, 16777215);
-        this.fillGradient(0, 0, this.width, this.height, 0, Integer.MIN_VALUE);
+        this.minecraft.getTextureManager().bind(new Identifier("textures/gui/title/background/panorama_overlay.png"));
+        drawTexture(0, 0, 0.0F, 0.0F, 16, 128, this.width, this.height, 16.0F, 128.0F);
         this.minecraft.getTextureManager().bind(TITLE_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.ticks < 1.0E-4) {
@@ -459,7 +300,7 @@ public class TitleScreen extends Screen {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 18w22c";
+        String string = "Minecraft 1.13-pre1";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         } else {

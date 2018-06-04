@@ -1,5 +1,6 @@
 package net.minecraft.util.datafix;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
@@ -59,6 +60,7 @@ import net.minecraft.unmapped.C_6383824;
 import net.minecraft.unmapped.C_6679075;
 import net.minecraft.unmapped.C_6797747;
 import net.minecraft.unmapped.C_6984930;
+import net.minecraft.unmapped.C_7254174;
 import net.minecraft.unmapped.C_7316932;
 import net.minecraft.unmapped.C_7347232;
 import net.minecraft.unmapped.C_7659113;
@@ -186,6 +188,7 @@ public class DataFixes {
     private static final C_2367458 f_5067013 = m_9742801(1492, NAMESPACED_SCHEMA_FACTORY);
     private static final C_2367458 f_9303144 = m_9742801(1494, NAMESPACED_SCHEMA_FACTORY);
     private static final C_2367458 f_5050963 = m_9742801(1496, NAMESPACED_SCHEMA_FACTORY);
+    private static final C_2367458 f_4194548 = m_9742801(1500, NAMESPACED_SCHEMA_FACTORY);
 
     private static C_2367458 m_9742801(int i, BiFunction<Integer, C_2367458, C_2367458> biFunction) {
         return m_8629638(i, 0, biFunction);
@@ -204,8 +207,8 @@ public class DataFixes {
             LOGGER.error("Unable to bootstrap datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setNameFormat("Bootstrap %d").build()).execute(() -> {
-            int i = 1499;
-            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1499);
+            int i = 1501;
+            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1501);
             IntBidirectionalIterator intBidirectionalIterator = dataFixerUpper.m_0841677().iterator();
 
             while (intBidirectionalIterator.hasNext()) {
@@ -214,7 +217,7 @@ public class DataFixes {
 
                 for (String string : c_2367458.m_0990183()) {
                     C_9475358<?> c_9475358 = c_2367458.m_2073957(() -> string);
-                    C_6383824 c_6383824 = dataFixerUpper.m_1797381(m_3614928(j), 1499);
+                    C_6383824 c_6383824 = dataFixerUpper.m_1797381(m_3614928(j), 1501);
                     c_9475358.m_9657302(c_6383824, f_3940588);
                 }
             }
@@ -346,6 +349,22 @@ public class DataFixes {
         consumer.accept(new C_5756237(f_7798002, "Add conduit", C_3580359.f_2715054));
         consumer.accept(new C_8294997(f_5095557, true));
         consumer.accept(C_9500687.m_4073060(f_5095557, "Rename pufferfish egg item", string -> C_8294997.f_4782304.getOrDefault(string, string)));
+        consumer.accept(
+            C_9500687.m_4073060(
+                f_9699960,
+                "Rename seagrass items",
+                string -> ImmutableMap.of("minecraft:sea_grass", "minecraft:seagrass", "minecraft:tall_sea_grass", "minecraft:tall_seagrass")
+                    .getOrDefault(string, string)
+            )
+        );
+        consumer.accept(
+            C_8473338.m_7519824(
+                f_9699960,
+                "Rename seagrass blocks",
+                string -> ImmutableMap.of("minecraft:sea_grass", "minecraft:seagrass", "minecraft:tall_sea_grass", "minecraft:tall_seagrass")
+                    .getOrDefault(string, string)
+            )
+        );
         consumer.accept(new C_8448670(f_9699960, false));
         consumer.accept(new C_3880928(f_9107701, true));
         consumer.accept(C_9500687.m_4073060(f_9107701, "Rename cod/salmon egg items", string -> C_3880928.f_6160966.getOrDefault(string, string)));
@@ -416,10 +435,11 @@ public class DataFixes {
         consumer.accept(new C_1026308(f_5067013, false));
         consumer.accept(new C_2492004(f_9303144, false));
         consumer.accept(new C_0841880(f_5050963, false));
+        consumer.accept(new C_7254174(f_4194548, false));
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        return new DataFixerUpper(DataFixes::addFixes, 1499);
+        return new DataFixerUpper(DataFixes::addFixes, 1501);
     }
 
     static {
@@ -430,9 +450,7 @@ public class DataFixes {
         C_1141128 c_11411282 = C_1141128.m_2133069(C_1141128.m_0142575(C_1141128.m_2318459(c_1141128, C_1141128.C_8054877.f_6196824)));
         C_1141128 c_11411283 = C_1141128.m_2133069(C_1141128.m_0142575(C_1141128.m_2318459(C_1141128.C_6957510.f_5163099, C_1141128.C_9332480.f_8629380)));
         C_1141128 c_11411284 = C_1141128.m_2133069(C_1141128.m_0142575(C_1141128.m_2318459(c_1141128, C_1141128.C_3576784.f_0935417)));
-        f_3940588 = C_1141128.m_7064984(
-            c_11411282, () -> C_1141128.m_7064984(c_11411283, () -> C_1141128.m_7064984(c_11411284, () -> C_1141128.m_7064984(c_11411282, () -> c_11411284)))
-        );
+        f_3940588 = C_1141128.m_9186363(ImmutableList.of(() -> c_11411282, () -> c_11411283, () -> c_11411284, () -> c_11411282, () -> c_11411284));
     }
 }
 

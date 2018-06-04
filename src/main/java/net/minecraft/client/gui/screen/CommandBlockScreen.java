@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.PacketByteBuf;
@@ -73,6 +74,20 @@ public class CommandBlockScreen extends CommandBlockMinecartScreen {
         this.mode = this.commandBlock.getMode();
         this.conditional = this.commandBlock.isConditional();
         this.auto = this.commandBlock.isAuto();
+        this.updateToggleOutputButton();
+        this.updateModeButton();
+        this.updateConditional();
+        this.updateRedstoneTriggered();
+        this.doneButton.active = true;
+        this.toggleOutputButton.active = true;
+        this.modeButton.active = true;
+        this.toggleConditionalButton.active = true;
+        this.toggleRedstoneTriggeredButton.active = true;
+    }
+
+    @Override
+    public void resize(Minecraft minecraft, int i, int j) {
+        super.resize(minecraft, i, j);
         this.updateToggleOutputButton();
         this.updateModeButton();
         this.updateConditional();

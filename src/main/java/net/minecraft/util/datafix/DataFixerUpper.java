@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.ints.IntAVLTreeSet;
 import it.unimi.dsi.fastutil.ints.IntSortedSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -61,23 +62,19 @@ public class DataFixerUpper implements C_4191290 {
         int l = DataFixes.m_4176846(j);
         long m = (long)k << 32 | l;
         if (!this.f_5315687.containsKey(m)) {
-            C_6383824 c_6383824 = C_6383824.m_3935686();
+            List<C_6383824> list = new ArrayList<>();
 
             for (C_2182729 c_2182729 : this.f_8869452) {
                 int n = c_2182729.m_1801684();
                 if (n > k && n <= l) {
-                    C_6383824 c_63838242 = c_2182729.m_8929370();
-                    if (c_63838242 != C_6383824.m_3935686()) {
-                        if (c_6383824 == C_6383824.m_3935686()) {
-                            c_6383824 = c_63838242;
-                        } else {
-                            c_6383824 = C_6383824.m_1918997(c_63838242, c_6383824);
-                        }
+                    C_6383824 c_6383824 = c_2182729.m_8929370();
+                    if (c_6383824 != C_6383824.m_3935686()) {
+                        list.add(c_6383824);
                     }
                 }
             }
 
-            this.f_5315687.put(m, c_6383824);
+            this.f_5315687.put(m, C_6383824.m_0181236(list));
         }
 
         return this.f_5315687.get(m);
@@ -88,7 +85,7 @@ public class DataFixerUpper implements C_4191290 {
         if (i > this.version) {
             LOGGER.warn("Ignored fix registered for version: {} as the DataVersion of the game is: {}", i, this.version);
         } else {
-            this.f_8869452.add(0, c_2182729);
+            this.f_8869452.add(c_2182729);
             this.f_5311168.add(c_2182729.m_1801684());
         }
     }

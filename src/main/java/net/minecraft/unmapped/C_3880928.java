@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 import net.minecraft.nbt.NbtCompound;
 
-public class C_3880928 extends C_1743393 {
+public class C_3880928 extends C_5079365 {
     public static final Map<String, String> f_6160966 = ImmutableMap.<String, String>builder()
         .put("minecraft:salmon_mob_spawn_egg", "minecraft:salmon_spawn_egg")
         .put("minecraft:cod_mob_spawn_egg", "minecraft:cod_spawn_egg")

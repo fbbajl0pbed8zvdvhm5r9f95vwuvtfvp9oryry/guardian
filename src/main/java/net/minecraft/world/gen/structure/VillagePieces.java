@@ -1833,10 +1833,7 @@ public class VillagePieces {
                 for (int l = this.bounds.minX; l <= this.bounds.maxX; l++) {
                     mutable.set(l, 64, k);
                     if (structureBox.contains(mutable)) {
-                        i += Math.max(
-                            worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, mutable).getY(),
-                            worldAccess.getChunkSource().getGenerator().getSpawnHeight() - 1
-                        );
+                        i += worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, mutable).getY();
                         j++;
                     }
                 }

@@ -12,14 +12,18 @@ import net.minecraft.entity.particle.ParticleTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.IdentifierException;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class MobSpawner {
+    private static final Logger LOGGER = LogManager.getLogger();
     private int delay = 20;
     private final List<MobSpawnerEntry> spawnPotentials = Lists.newArrayList();
     private MobSpawnerEntry spawnEntry = new MobSpawnerEntry();
@@ -36,7 +40,21 @@ public abstract class MobSpawner {
     @Nullable
     private Identifier getEntityId() {
         String string = this.spawnEntry.getProperties().getString("id");
-        return StringUtils.isStringEmpty(string) ? null : new Identifier(string);
+
+        try {
+            return StringUtils.isStringEmpty(string) ? null : new Identifier(string);
+        } catch (IdentifierException identifierException) {
+            BlockPos blockPos = this.getPos();
+            LOGGER.warn(
+                "Invalid entity id '{}' at spawner {}:[{},{},{}]",
+                string,
+                this.getWorld().dimension.getType(),
+                blockPos.getX(),
+                blockPos.getY(),
+                blockPos.getZ()
+            );
+            return null;
+        }
     }
 
     public void setEntityId(EntityType<?> entityType) {
@@ -91,6 +109,7 @@ public abstract class MobSpawner {
                         : blockPos.getZ() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
                     Entity entity = AnvilChunkStorage.loadEntity(nbtCompound, world, g, h, k, false);
                     if (entity == null) {
+                        this.delay();
                         return;
                     }
 

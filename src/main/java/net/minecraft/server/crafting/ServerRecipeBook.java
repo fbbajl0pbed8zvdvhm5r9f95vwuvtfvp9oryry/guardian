@@ -26,14 +26,15 @@ public class ServerRecipeBook extends RecipeBook {
     }
 
     public int addRecipes(Collection<Recipe> collection, ServerPlayerEntity serverPlayerEntity) {
-        List<Recipe> list = Lists.newArrayList();
+        List<Identifier> list = Lists.newArrayList();
         int i = 0;
 
         for (Recipe recipe : collection) {
-            if (!this.recipes.contains(recipe) && !recipe.isSpecial()) {
-                this.add(recipe);
-                this.addHighlight(recipe);
-                list.add(recipe);
+            Identifier identifier = recipe.getId();
+            if (!this.recipes.contains(identifier) && !recipe.isSpecial()) {
+                this.add(identifier);
+                this.addHighlight(identifier);
+                list.add(identifier);
                 CriterionTriggers.RECIPE_UNLOCKED.run(serverPlayerEntity, recipe);
                 i++;
             }
@@ -44,13 +45,14 @@ public class ServerRecipeBook extends RecipeBook {
     }
 
     public int removeRecipes(Collection<Recipe> collection, ServerPlayerEntity serverPlayerEntity) {
-        List<Recipe> list = Lists.newArrayList();
+        List<Identifier> list = Lists.newArrayList();
         int i = 0;
 
         for (Recipe recipe : collection) {
-            if (this.recipes.contains(recipe)) {
-                this.remove(recipe);
-                list.add(recipe);
+            Identifier identifier = recipe.getId();
+            if (this.recipes.contains(identifier)) {
+                this.remove(identifier);
+                list.add(identifier);
                 i++;
             }
         }
@@ -59,7 +61,7 @@ public class ServerRecipeBook extends RecipeBook {
         return i;
     }
 
-    private void sendRecipes(RecipeS2CPacket.State state, ServerPlayerEntity serverPlayerEntity, List<Recipe> list) {
+    private void sendRecipes(RecipeS2CPacket.State state, ServerPlayerEntity serverPlayerEntity, List<Identifier> list) {
         serverPlayerEntity.networkHandler
             .sendPacket(
                 new RecipeS2CPacket(
@@ -76,15 +78,15 @@ public class ServerRecipeBook extends RecipeBook {
         nbtCompound.putBoolean("isFurnaceFilteringCraftable", this.furnaceFilteringCraftable);
         NbtList nbtList = new NbtList();
 
-        for (Recipe recipe : this.recipes) {
-            nbtList.add(new NbtString(recipe.getId().toString()));
+        for (Identifier identifier : this.recipes) {
+            nbtList.add(new NbtString(identifier.toString()));
         }
 
         nbtCompound.put("recipes", nbtList);
         NbtList nbtList2 = new NbtList();
 
-        for (Recipe recipe2 : this.highlight) {
-            nbtList2.add(new NbtString(recipe2.getId().toString()));
+        for (Identifier identifier2 : this.highlight) {
+            nbtList2.add(new NbtString(identifier2.toString()));
         }
 
         nbtCompound.put("toBeDisplayed", nbtList2);

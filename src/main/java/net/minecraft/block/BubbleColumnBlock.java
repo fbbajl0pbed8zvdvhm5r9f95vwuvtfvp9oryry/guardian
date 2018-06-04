@@ -8,6 +8,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleTypes;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
 import net.minecraft.server.world.ServerWorld;
@@ -22,7 +23,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
-public class BubbleColumnBlock extends Block {
+public class BubbleColumnBlock extends Block implements Bucketable {
     public static final BooleanProperty DRAG = net.minecraft.state.property.Properties.DRAG;
 
     public BubbleColumnBlock(Block.Properties properties) {
@@ -213,6 +214,12 @@ public class BubbleColumnBlock extends Block {
     @Override
     protected void buildStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(DRAG);
+    }
+
+    @Override
+    public Fluid takeLiquid(WorldAccess worldAccess, BlockPos blockPos, BlockState blockState) {
+        worldAccess.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
+        return Fluids.WATER;
     }
 }
 

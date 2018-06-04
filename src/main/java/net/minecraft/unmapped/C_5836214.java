@@ -32,5 +32,12 @@ public class C_5836214 extends NamespacedSchema {
             )
         );
     }
+
+    @Override
+    protected Map<String, Supplier<C_4932706>> m_2292066(C_2367458 c_2367458) {
+        Map<String, Supplier<C_4932706>> map = super.m_2292066(c_2367458);
+        map.put("DUMMY", C_3580359::m_7046980);
+        return map;
+    }
 }
 

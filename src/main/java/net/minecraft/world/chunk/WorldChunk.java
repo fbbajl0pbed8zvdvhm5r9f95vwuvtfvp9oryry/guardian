@@ -671,6 +671,11 @@ public class WorldChunk implements ChunkAccess {
     }
 
     @Override
+    public void loadBlockEntity(NbtCompound nbtCompound) {
+        this.pendingBlockEntities.put(new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z")), nbtCompound);
+    }
+
+    @Override
     public void removeBlockEntity(BlockPos blockPos) {
         if (this.loaded) {
             BlockEntity blockEntity = this.blockEntities.remove(blockPos);
@@ -822,6 +827,12 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
+    public Biome getBiome(BlockPos blockPos) {
+        int i = blockPos.getX() & 15;
+        int j = blockPos.getZ() & 15;
+        return this.biomes[j << 4 | i];
+    }
+
     @Environment(EnvType.CLIENT)
     public void update(PacketByteBuf packetByteBuf, int i, boolean bl) {
         boolean bl2 = this.world.dimension.hasSkyLight();
@@ -865,20 +876,9 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
-    public Biome getBiome(BlockPos blockPos) {
-        int i = blockPos.getX() & 15;
-        int j = blockPos.getZ() & 15;
-        return this.biomes[j << 4 | i];
-    }
-
     @Override
     public Biome[] getBiomes() {
         return this.biomes;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void resetBorderLightChecks() {
-        this.nextBorderLightCheck = 0;
     }
 
     public void checkBorderLight() {
@@ -913,17 +913,22 @@ public class WorldChunk implements ChunkAccess {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void resetBorderLightChecks() {
+        this.nextBorderLightCheck = 0;
+    }
+
     public boolean isLoaded() {
         return this.loaded;
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 
     @Environment(EnvType.CLIENT)
     public void setLoaded(boolean bl) {
         this.loaded = bl;
-    }
-
-    public World getWorld() {
-        return this.world;
     }
 
     public Set<HeightMap.Type> getHeightMapTypes() {

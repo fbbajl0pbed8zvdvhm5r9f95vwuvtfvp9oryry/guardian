@@ -76,7 +76,6 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.ScreenManager;
 import net.minecraft.client.render.platform.Window;
-import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
@@ -168,6 +167,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.dimension.NetherDimension;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
@@ -273,8 +273,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     private int fpsCounter;
     private final Tutorial tutorial;
     boolean focussed;
-    private Identifier f_2881510;
-    private DynamicTexture f_0678280;
     private String openProfilerSection = "root";
 
     public Minecraft(RunArgs runArgs) {
@@ -445,8 +443,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         GlStateManager.viewport(0, 0, this.window.getWidth(), this.window.getHeight());
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.gui = new GameGui(this);
-        this.f_0678280 = new DynamicTexture(256, 256, false);
-        this.f_2881510 = this.textureManager.register("background", this.f_0678280);
         if (this.startupServerAddress != null) {
             this.openScreen(new ConnectScreen(new TitleScreen(), this, this.startupServerAddress, this.startupServerPort));
         } else {
@@ -667,7 +663,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             this.gameRenderer.close();
             this.worldRenderer.close();
             this.soundManager.close();
-            this.f_0678280.close();
         } finally {
             this.screenManager.close();
             this.window.close();
@@ -1870,11 +1865,25 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         if (this.player != null) {
             if (this.player.world.dimension instanceof NetherDimension) {
                 return MusicManager.Music.NETHER;
-            } else if (this.player.world.dimension instanceof TheEndDimension) {
-                return this.gui.getBossEventOverlay().hasMusic() ? MusicManager.Music.END_BOSS : MusicManager.Music.END;
-            } else {
-                return this.player.abilities.creativeMode && this.player.abilities.canFly ? MusicManager.Music.CREATIVE : MusicManager.Music.GAME;
             }
+
+            if (this.player.world.dimension instanceof TheEndDimension) {
+                return this.gui.getBossEventOverlay().hasMusic() ? MusicManager.Music.END_BOSS : MusicManager.Music.END;
+            }
+
+            if (this.player.abilities.creativeMode && this.player.abilities.canFly) {
+                return MusicManager.Music.CREATIVE;
+            }
+
+            Biome.BiomeCategory biomeCategory = this.player.world.getBiome(new BlockPos(this.player.x, this.player.y, this.player.z)).getBiomeCategory();
+            return !this.musicManager.isPlaying(MusicManager.Music.UNDER_WATER)
+                    && (
+                        !this.player.isSubmergedInWater()
+                            || this.musicManager.isPlaying(MusicManager.Music.GAME)
+                            || biomeCategory != Biome.BiomeCategory.OCEAN && biomeCategory != Biome.BiomeCategory.RIVER
+                    )
+                ? MusicManager.Music.GAME
+                : MusicManager.Music.UNDER_WATER;
         } else {
             return MusicManager.Music.MENU;
         }
@@ -1992,10 +2001,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
 
     public boolean isFullscreen() {
         return this.focussed;
-    }
-
-    public Identifier m_8911445() {
-        return this.f_2881510;
     }
 
     public HotbarManager getHotbarManager() {

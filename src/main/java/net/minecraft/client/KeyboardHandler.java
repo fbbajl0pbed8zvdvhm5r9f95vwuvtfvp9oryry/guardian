@@ -178,6 +178,9 @@ public class KeyboardHandler {
                 }
 
                 if (this.minecraft.options.screenshotKey.matches(i, j)) {
+                    if (Screen.isControlDown()) {
+                    }
+
                     this.minecraft
                         .gui
                         .getChat()
