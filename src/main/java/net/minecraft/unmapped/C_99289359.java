@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 import net.minecraft.nbt.NbtCompound;
 
-public class C_99289359 extends C_41040413 {
+public class C_99289359 extends C_57468525 {
     public static final Map<String, String> f_92121447 = ImmutableMap.<String, String>builder()
         .put("minecraft:puffer_fish_spawn_egg", "minecraft:pufferfish_spawn_egg")
         .build();

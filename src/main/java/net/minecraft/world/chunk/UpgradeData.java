@@ -26,8 +26,11 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction8;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class UpgradeData {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final UpgradeData EMPTY = new UpgradeData();
     private static final Direction8[] DIRECTIONS = Direction8.values();
     private final EnumSet<Direction8> sides = EnumSet.noneOf(Direction8.class);
@@ -144,10 +147,24 @@ public class UpgradeData {
                     }
                 }
             }
+
+            for (int n = 0; n < this.index.length; n++) {
+                if (this.index[n] != null) {
+                    LOGGER.warn("Discarding update data for section {} for chunk ({} {})", n, worldChunk.chunkX, worldChunk.chunkZ);
+                }
+
+                this.index[n] = null;
+            }
         }
     }
 
     public boolean isEmpty() {
+        for (int[] is : this.index) {
+            if (is != null) {
+                return false;
+            }
+        }
+
         return this.sides.isEmpty();
     }
 
@@ -257,7 +274,7 @@ public class UpgradeData {
             }
         },
         LEAVES(true, Blocks.ACACIA_LEAVES, Blocks.BIRCH_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES) {
-            private final List<ObjectSet<BlockPos>> queue = new ArrayList<>(7);
+            private final ThreadLocal<List<ObjectSet<BlockPos>>> queue = ThreadLocal.withInitial(() -> new ArrayList<>(7));
 
             @Override
             public BlockState updateShape(
@@ -266,13 +283,14 @@ public class UpgradeData {
                 BlockState blockState3 = blockState.updateShape(direction, worldAccess.getBlockState(blockPos2), worldAccess, blockPos, blockPos2);
                 if (blockState != blockState3) {
                     int i = blockState3.get(Properties.DISTANCE);
-                    if (this.queue.isEmpty()) {
+                    List<ObjectSet<BlockPos>> list = this.queue.get();
+                    if (list.isEmpty()) {
                         for (int j = 0; j < 7; j++) {
-                            this.queue.add(new ObjectOpenHashSet<>());
+                            list.add(new ObjectOpenHashSet<>());
                         }
                     }
 
-                    this.queue.get(i).add(blockPos.immutable());
+                    list.get(i).add(blockPos.immutable());
                 }
 
                 return blockState;
@@ -281,11 +299,12 @@ public class UpgradeData {
             @Override
             public void processChunk(WorldAccess worldAccess) {
                 BlockPos.Mutable mutable = new BlockPos.Mutable();
+                List<ObjectSet<BlockPos>> list = this.queue.get();
 
-                for (int i = 2; i < this.queue.size(); i++) {
+                for (int i = 2; i < list.size(); i++) {
                     int j = i - 1;
-                    ObjectSet<BlockPos> objectSet = this.queue.get(j);
-                    ObjectSet<BlockPos> objectSet2 = this.queue.get(i);
+                    ObjectSet<BlockPos> objectSet = list.get(j);
+                    ObjectSet<BlockPos> objectSet2 = list.get(i);
 
                     for (BlockPos blockPos : objectSet) {
                         BlockState blockState = worldAccess.getBlockState(blockPos);
@@ -304,7 +323,7 @@ public class UpgradeData {
                     }
                 }
 
-                this.queue.clear();
+                list.clear();
             }
         },
         STEM_BLOCK(Blocks.MELON_STEM, Blocks.PUMPKIN_STEM) {

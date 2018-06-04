@@ -361,6 +361,7 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
         STRUCTURES_GENERATION_STEP.put(END_CITY, GenerationStep.Decoration.SURFACE_STRUCTURES);
         STRUCTURES_GENERATION_STEP.put(MANSION, GenerationStep.Decoration.SURFACE_STRUCTURES);
         STRUCTURES_GENERATION_STEP.put(FORTRESS, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
+        STRUCTURES_GENERATION_STEP.put(OCEAN_MONUMENT, GenerationStep.Decoration.SURFACE_STRUCTURES);
         STRUCTURES.put("mineshaft", new ConfiguredFeature[]{MINESHAFT});
         STRUCTURES.put("village", new ConfiguredFeature[]{VILLAGE});
         STRUCTURES.put("stronghold", new ConfiguredFeature[]{STRONGHOLD});

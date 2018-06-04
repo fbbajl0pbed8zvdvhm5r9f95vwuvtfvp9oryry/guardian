@@ -49,6 +49,10 @@ public class MusicManager implements Tickable {
         this.timeUntilNextSong = Integer.MAX_VALUE;
     }
 
+    public boolean isPlaying(MusicManager.Music music) {
+        return this.currentMusic == null ? false : music.getEvent().getLocation().equals(this.currentMusic.getLocation());
+    }
+
     @Environment(EnvType.CLIENT)
     public enum Music {
         MENU(SoundEvents.MUSIC_MENU, 20, 600),
@@ -57,7 +61,8 @@ public class MusicManager implements Tickable {
         CREDITS(SoundEvents.MUSIC_CREDITS, 0, 0),
         NETHER(SoundEvents.MUSIC_NETHER, 1200, 3600),
         END_BOSS(SoundEvents.MUSIC_DRAGON, 0, 0),
-        END(SoundEvents.MUSIC_END, 6000, 24000);
+        END(SoundEvents.MUSIC_END, 6000, 24000),
+        UNDER_WATER(SoundEvents.MUSIC_UNDER_WATER, 12000, 24000);
 
         private final SoundEvent event;
         private final int minWaitTime;

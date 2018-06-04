@@ -179,7 +179,9 @@ public abstract class LegacyStructureDataHandler {
 
                 String string6 = string + "_index";
                 SavedStructureIndexData savedStructureIndexData = worldAccess.loadSavedData(SavedStructureIndexData::new, string6);
-                if (savedStructureIndexData == null || savedStructureIndexData.getAll().isEmpty()) {
+                if (savedStructureIndexData != null && !savedStructureIndexData.getAll().isEmpty()) {
+                    this.indices.put(string, savedStructureIndexData);
+                } else {
                     this.indices.put(string, new SavedStructureIndexData(string6));
                     SavedStructureIndexData savedStructureIndexData2 = this.indices.get(string);
 

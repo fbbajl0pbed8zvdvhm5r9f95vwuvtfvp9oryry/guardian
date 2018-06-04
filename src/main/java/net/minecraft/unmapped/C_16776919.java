@@ -143,7 +143,8 @@ public class C_16776919 {
     }
 
     public static String m_37335615(String string) {
-        return new Identifier(string).toString();
+        Identifier identifier = Identifier.parse(string);
+        return identifier != null ? identifier.toString() : string;
     }
 
     public int m_89077914() {

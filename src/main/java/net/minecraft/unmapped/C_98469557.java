@@ -3,7 +3,7 @@ package net.minecraft.unmapped;
 import java.util.Objects;
 import net.minecraft.nbt.NbtCompound;
 
-public class C_98469557 extends C_41040413 {
+public class C_98469557 extends C_57468525 {
     public C_98469557(C_16776919 c_16776919, boolean bl) {
         super(c_16776919, bl);
     }

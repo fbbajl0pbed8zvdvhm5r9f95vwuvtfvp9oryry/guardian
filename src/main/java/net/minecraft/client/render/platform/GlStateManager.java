@@ -411,10 +411,6 @@ public class GlStateManager {
         GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, q);
     }
 
-    public static void copyTexSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p) {
-        GL11.glCopyTexSubImage2D(i, j, k, l, m, n, o, p);
-    }
-
     public static void getTexImage(int i, int j, int k, int l, long m) {
         GL11.glGetTexImage(i, j, k, l, m);
     }

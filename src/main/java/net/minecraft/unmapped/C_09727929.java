@@ -1,5 +1,6 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import java.util.BitSet;
 import java.util.List;
@@ -24,7 +25,11 @@ public interface C_09727929 {
     }
 
     static C_09727929 m_32098352(C_09727929 c_09727929, Supplier<C_09727929> supplier) {
-        return new C_09727929.C_42946362(c_09727929, supplier);
+        return m_10737447(ImmutableList.of(() -> c_09727929, supplier));
+    }
+
+    static C_09727929 m_10737447(List<Supplier<C_09727929>> list) {
+        return new C_09727929.C_42946362(list);
     }
 
     static C_09727929 m_57312181(C_09727929 c_09727929, C_09727929 c_097279292) {
@@ -354,18 +359,21 @@ public interface C_09727929 {
     }
 
     final class C_42946362 implements C_09727929 {
-        protected final C_09727929 f_16053991;
-        protected final Supplier<C_09727929> f_42163047;
+        private final List<Supplier<C_09727929>> f_09080661;
 
-        public C_42946362(C_09727929 c_09727929, Supplier<C_09727929> supplier) {
-            this.f_16053991 = c_09727929;
-            this.f_42163047 = supplier;
+        public C_42946362(List<Supplier<C_09727929>> list) {
+            this.f_09080661 = ImmutableList.copyOf(list);
         }
 
         @Override
         public <A> Optional<? extends C_40598989<A>> m_37700665(C_50967849<A> c_50967849, C_40598989<A> c_40598989) {
-            Optional<? extends C_40598989<A>> optional = this.f_16053991.m_37700665(c_50967849, c_40598989);
-            return optional.flatMap(c_40598989x -> this.f_42163047.get().m_37700665(c_50967849, c_40598989x));
+            Optional<? extends C_40598989<A>> optional = Optional.of(c_40598989);
+
+            for (Supplier<C_09727929> supplier : this.f_09080661) {
+                optional = optional.flatMap(c_40598989x -> supplier.get().m_37700665(c_50967849, c_40598989x));
+            }
+
+            return optional;
         }
 
         @Override
@@ -379,12 +387,12 @@ public interface C_09727929 {
             }
 
             C_09727929.C_42946362 c_42946362 = (C_09727929.C_42946362)object;
-            return Objects.equals(this.f_16053991, c_42946362.f_16053991) && Objects.equals(this.f_42163047.get(), c_42946362.f_42163047.get());
+            return Objects.equals(this.f_09080661, c_42946362.f_09080661);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(this.f_16053991, this.f_42163047);
+            return Objects.hash(this.f_09080661);
         }
     }
 

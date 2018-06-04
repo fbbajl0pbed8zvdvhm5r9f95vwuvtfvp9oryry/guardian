@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -77,6 +78,14 @@ public class ChatScreen extends Screen {
         this.chatField.setFormatter(this::formatChat);
         this.chatField.setResponder(this::onEdited);
         this.children.add(this.chatField);
+        this.updateCommandInfo();
+    }
+
+    @Override
+    public void resize(Minecraft minecraft, int i, int j) {
+        String string = this.chatField.getText();
+        this.init(minecraft, i, j);
+        this.setChatLine(string);
         this.updateCommandInfo();
     }
 

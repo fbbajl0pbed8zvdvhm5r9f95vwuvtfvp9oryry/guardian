@@ -98,8 +98,8 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             }
         }
 
-        nbtCompound = this.dfu.m_91122869(References.CHUNK, nbtCompound, 1493);
-        if (k < 1499) {
+        nbtCompound = this.dfu.m_91122869(References.CHUNK, nbtCompound, Math.max(1493, k));
+        if (k < 1501) {
             nbtCompound.getCompound("Level").putBoolean("shouldSave", true);
         }
 
@@ -200,7 +200,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1499);
+            nbtCompound.putInt("DataVersion", 1501);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {
@@ -395,10 +395,12 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             if (blockEntity != null) {
                 NbtCompound nbtCompound3 = new NbtCompound();
                 blockEntity.writeNbt(nbtCompound3);
+                nbtCompound3.putBoolean("keepPacked", false);
                 nbtList3.add(nbtCompound3);
             } else {
                 NbtCompound nbtCompound4 = worldChunk.getPendingBlockEntity(blockPos);
                 if (nbtCompound4 != null) {
+                    nbtCompound4.putBoolean("keepPacked", true);
                     nbtList3.add(nbtCompound4);
                 }
             }
@@ -507,9 +509,14 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
         for (int j = 0; j < nbtList2.size(); j++) {
             NbtCompound nbtCompound3 = nbtList2.getCompound(j);
-            BlockEntity blockEntity = BlockEntity.fromNbt(nbtCompound3);
-            if (blockEntity != null) {
-                worldChunk.addBlockEntity(blockEntity);
+            boolean bl = nbtCompound3.getBoolean("keepPacked");
+            if (!bl) {
+                BlockEntity blockEntity = BlockEntity.fromNbt(nbtCompound3);
+                if (blockEntity != null) {
+                    worldChunk.addBlockEntity(blockEntity);
+                }
+            } else {
+                worldChunk.loadBlockEntity(nbtCompound3);
             }
         }
 

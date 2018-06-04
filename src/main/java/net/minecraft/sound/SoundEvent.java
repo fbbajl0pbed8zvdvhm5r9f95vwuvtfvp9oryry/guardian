@@ -652,6 +652,7 @@ public class SoundEvent {
         register("music.game");
         register("music.menu");
         register("music.nether");
+        register("music.under_water");
         register("record.11");
         register("record.13");
         register("record.blocks");

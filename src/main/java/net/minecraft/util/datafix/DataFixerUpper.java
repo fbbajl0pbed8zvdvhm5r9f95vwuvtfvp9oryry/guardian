@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.ints.IntAVLTreeSet;
 import it.unimi.dsi.fastutil.ints.IntSortedSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -61,23 +62,19 @@ public class DataFixerUpper implements C_15250604 {
         int l = DataFixes.m_82267464(j);
         long m = (long)k << 32 | l;
         if (!this.f_76114974.containsKey(m)) {
-            C_43273078 c_43273078 = C_43273078.m_96913416();
+            List<C_43273078> list = new ArrayList<>();
 
             for (C_78351241 c_78351241 : this.f_96732363) {
                 int n = c_78351241.m_37137692();
                 if (n > k && n <= l) {
-                    C_43273078 c_432730782 = c_78351241.m_41344698();
-                    if (c_432730782 != C_43273078.m_96913416()) {
-                        if (c_43273078 == C_43273078.m_96913416()) {
-                            c_43273078 = c_432730782;
-                        } else {
-                            c_43273078 = C_43273078.m_66561194(c_432730782, c_43273078);
-                        }
+                    C_43273078 c_43273078 = c_78351241.m_41344698();
+                    if (c_43273078 != C_43273078.m_96913416()) {
+                        list.add(c_43273078);
                     }
                 }
             }
 
-            this.f_76114974.put(m, c_43273078);
+            this.f_76114974.put(m, C_43273078.m_75398829(list));
         }
 
         return this.f_76114974.get(m);
@@ -88,7 +85,7 @@ public class DataFixerUpper implements C_15250604 {
         if (i > this.version) {
             LOGGER.warn("Ignored fix registered for version: {} as the DataVersion of the game is: {}", i, this.version);
         } else {
-            this.f_96732363.add(0, c_78351241);
+            this.f_96732363.add(c_78351241);
             this.f_26757648.add(c_78351241.m_37137692());
         }
     }

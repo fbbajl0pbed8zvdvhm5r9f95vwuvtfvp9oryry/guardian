@@ -1,5 +1,7 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.ImmutableList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -12,11 +14,15 @@ public interface C_43273078 {
         return C_43273078.C_43892843.INSTANCE;
     }
 
+    static C_43273078 m_75398829(List<C_43273078> list) {
+        return new C_43273078.C_40718894(list);
+    }
+
     static C_43273078 m_66561194(C_43273078 c_43273078, C_43273078 c_432730782) {
         if (Objects.equals(c_43273078, m_96913416())) {
             return c_432730782;
         } else {
-            return Objects.equals(c_432730782, m_96913416()) ? c_43273078 : new C_43273078.C_40718894(c_43273078, c_432730782);
+            return Objects.equals(c_432730782, m_96913416()) ? c_43273078 : m_75398829(ImmutableList.of(c_43273078, c_432730782));
         }
     }
 
@@ -78,24 +84,32 @@ public interface C_43273078 {
     }
 
     final class C_40718894 implements C_43273078 {
-        protected final C_43273078 f_67486052;
-        protected final C_43273078 f_73809077;
+        protected final List<C_43273078> f_60427135;
         private final int f_09940768;
 
-        public C_40718894(C_43273078 c_43273078, C_43273078 c_432730782) {
-            this.f_67486052 = c_43273078;
-            this.f_73809077 = c_432730782;
-            this.f_09940768 = Objects.hash(c_43273078, c_432730782);
+        public C_40718894(List<C_43273078> list) {
+            this.f_60427135 = ImmutableList.copyOf(list);
+            this.f_09940768 = this.f_60427135.hashCode();
         }
 
         @Override
         public <A> Optional<C_14068168<A, ?>> m_34392379(C_50967849<A> c_50967849) {
-            Optional<C_14068168<A, ?>> optional = this.f_67486052.m_34392379(c_50967849);
-            return !optional.isPresent() ? Optional.empty() : this.m_86932289(optional.get());
+            C_14068168<A, ?> c_14068168 = C_14068168.m_19849292(c_50967849);
+
+            for (C_43273078 c_43273078 : this.f_60427135) {
+                Optional<C_14068168<A, ?>> optional = this.m_86932289(c_43273078, c_14068168);
+                if (!optional.isPresent()) {
+                    return Optional.empty();
+                }
+
+                c_14068168 = optional.get();
+            }
+
+            return Optional.of(c_14068168);
         }
 
-        protected <A, B> Optional<C_14068168<A, ?>> m_86932289(C_14068168<A, B> c_14068168) {
-            return this.f_73809077.m_34392379(c_14068168.f_16769381.f_28532244).map(c_140681682 -> c_140681682.m_99819015(c_14068168));
+        protected <A, B> Optional<C_14068168<A, ?>> m_86932289(C_43273078 c_43273078, C_14068168<A, B> c_14068168) {
+            return c_43273078.m_34392379(c_14068168.f_16769381.f_28532244).map(c_140681682 -> c_140681682.m_99819015(c_14068168));
         }
 
         @Override
@@ -109,7 +123,7 @@ public interface C_43273078 {
             }
 
             C_43273078.C_40718894 c_40718894 = (C_43273078.C_40718894)object;
-            return Objects.equals(this.f_67486052, c_40718894.f_67486052) && Objects.equals(this.f_73809077, c_40718894.f_73809077);
+            return Objects.equals(this.f_60427135, c_40718894.f_60427135);
         }
 
         @Override
