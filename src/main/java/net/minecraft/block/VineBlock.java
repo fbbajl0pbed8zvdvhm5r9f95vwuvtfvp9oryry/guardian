@@ -178,11 +178,11 @@ public class VineBlock extends Block {
         if (!world.isClient) {
             BlockState blockState2 = this.updateConnections(blockState, world, blockPos);
             if (blockState2 != blockState) {
-                if (!this.isConnected(blockState2)) {
+                if (this.isConnected(blockState2)) {
+                    world.setBlockState(blockPos, blockState2, 2);
+                } else {
                     blockState.dropItems(world, blockPos, 0);
                     world.removeBlock(blockPos);
-                } else {
-                    world.setBlockState(blockPos, blockState2, 2);
                 }
             } else if (world.random.nextInt(4) == 0) {
                 Direction direction = Direction.pick(random);

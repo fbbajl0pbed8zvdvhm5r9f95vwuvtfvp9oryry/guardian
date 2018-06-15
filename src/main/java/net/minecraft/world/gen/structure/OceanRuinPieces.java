@@ -254,12 +254,9 @@ public class OceanRuinPieces {
         @Override
         protected void handleDataMarker(String string, BlockPos blockPos, WorldAccess worldAccess, Random random, StructureBox structureBox) {
             if ("chest".equals(string)) {
-                BlockState blockState = Blocks.CHEST.defaultState();
-                if (worldAccess.getFluidState(blockPos).is(FluidTags.WATER)) {
-                    blockState = blockState.set(ChestBlock.WATERLOGGED, true);
-                }
-
-                worldAccess.setBlockState(blockPos, blockState, 2);
+                worldAccess.setBlockState(
+                    blockPos, Blocks.CHEST.defaultState().set(ChestBlock.WATERLOGGED, worldAccess.getFluidState(blockPos).is(FluidTags.WATER)), 2
+                );
                 BlockEntity blockEntity = worldAccess.getBlockEntity(blockPos);
                 if (blockEntity instanceof ChestBlockEntity) {
                     ((ChestBlockEntity)blockEntity)

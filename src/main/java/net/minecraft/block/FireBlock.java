@@ -395,6 +395,12 @@ public class FireBlock extends Block {
         fireBlock.setFlammable(Blocks.STRIPPED_JUNGLE_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_ACACIA_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_DARK_OAK_LOG, 5, 5);
+        fireBlock.setFlammable(Blocks.STRIPPED_OAK_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.STRIPPED_SPRUCE_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.STRIPPED_BIRCH_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.STRIPPED_JUNGLE_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.STRIPPED_ACACIA_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.STRIPPED_DARK_OAK_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.OAK_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.SPRUCE_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.BIRCH_WOOD, 5, 5);

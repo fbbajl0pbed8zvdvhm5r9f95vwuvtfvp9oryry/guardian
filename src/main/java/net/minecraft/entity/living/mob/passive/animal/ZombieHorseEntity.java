@@ -103,5 +103,9 @@ public class ZombieHorseEntity extends HorseBaseEntity {
         this.putPlayerOnBack(playerEntity);
         return true;
     }
+
+    @Override
+    protected void initCustomGoals() {
+    }
 }
 

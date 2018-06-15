@@ -259,7 +259,10 @@ public class TeleportCommand {
             float i = MathHelper.wrapDegrees(g);
             float j = MathHelper.wrapDegrees(h);
             j = MathHelper.clamp(j, -90.0F, 90.0F);
-            if (serverWorld != entity.world) {
+            if (serverWorld == entity.world) {
+                entity.setPositionAndAngles(d, e, f, i, j);
+                entity.setHeadYaw(i);
+            } else {
                 ServerWorld serverWorld2 = (ServerWorld)entity.world;
                 serverWorld2.removeEntity(entity);
                 entity.dimension = serverWorld.dimension.getType().getId();
@@ -279,9 +282,6 @@ public class TeleportCommand {
                 entity.teleporting = bl;
                 serverWorld.tickEntity(entity, false);
                 entity2.removed = true;
-            } else {
-                entity.setPositionAndAngles(d, e, f, i, j);
-                entity.setHeadYaw(i);
             }
         }
 

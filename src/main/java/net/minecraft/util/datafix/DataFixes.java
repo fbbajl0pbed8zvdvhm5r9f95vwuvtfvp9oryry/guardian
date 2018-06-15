@@ -41,7 +41,6 @@ import net.minecraft.unmapped.C_25934614;
 import net.minecraft.unmapped.C_26584199;
 import net.minecraft.unmapped.C_27908529;
 import net.minecraft.unmapped.C_27997083;
-import net.minecraft.unmapped.C_28035445;
 import net.minecraft.unmapped.C_28155456;
 import net.minecraft.unmapped.C_29689164;
 import net.minecraft.unmapped.C_31866512;
@@ -58,6 +57,7 @@ import net.minecraft.unmapped.C_43273078;
 import net.minecraft.unmapped.C_44893374;
 import net.minecraft.unmapped.C_50967849;
 import net.minecraft.unmapped.C_51231156;
+import net.minecraft.unmapped.C_53162658;
 import net.minecraft.unmapped.C_58716260;
 import net.minecraft.unmapped.C_59179484;
 import net.minecraft.unmapped.C_60650826;
@@ -85,6 +85,7 @@ import net.minecraft.unmapped.C_95290265;
 import net.minecraft.unmapped.C_98469557;
 import net.minecraft.unmapped.C_99180863;
 import net.minecraft.unmapped.C_99289359;
+import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
 import net.minecraft.util.datafix.fixes.BannerColorFix;
 import net.minecraft.util.datafix.fixes.BedBlockEntityFix;
@@ -122,8 +123,21 @@ import org.apache.logging.log4j.Logger;
 public class DataFixes {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Int2ObjectSortedMap<C_16776919> f_86782316 = new Int2ObjectAVLTreeMap<>();
-    protected static final C_09727929 f_66045656;
     private static final CompletableFuture<Void> f_89380320 = new CompletableFuture<>();
+    protected static final C_09727929 f_66045656 = Utils.make(
+        () -> {
+            C_09727929 c_09727929 = C_09727929.m_57312181(
+                C_09727929.m_57312181(C_09727929.C_23280831.INSTANCE, C_09727929.C_64987748.INSTANCE),
+                C_09727929.m_57312181(C_09727929.C_88105718.INSTANCE, C_09727929.m_57312181(C_09727929.C_08565901.INSTANCE, C_09727929.C_26374926.INSTANCE))
+            );
+            C_09727929 c_097279292 = C_09727929.m_46376026(C_09727929.m_60420642(C_09727929.m_57312181(c_09727929, C_09727929.C_38906629.INSTANCE)));
+            C_09727929 c_097279293 = C_09727929.m_46376026(
+                C_09727929.m_60420642(C_09727929.m_57312181(C_09727929.C_62351632.INSTANCE, C_09727929.C_82928734.INSTANCE))
+            );
+            C_09727929 c_097279294 = C_09727929.m_46376026(C_09727929.m_60420642(C_09727929.m_57312181(c_09727929, C_09727929.C_38013817.INSTANCE)));
+            return C_09727929.m_10737447(ImmutableList.of(() -> c_097279292, () -> c_097279293, () -> c_097279294, () -> c_097279292, () -> c_097279294));
+        }
+    );
     private static final BiFunction<Integer, C_16776919, C_16776919> SCHEMA_FACTORY = C_16776919::new;
     private static final BiFunction<Integer, C_16776919, C_16776919> NAMESPACED_SCHEMA_FACTORY = NamespacedSchema::new;
     private static final C_16776919 f_75084456 = m_48042742(99, C_69176614::new);
@@ -162,7 +176,7 @@ public class DataFixes {
     private static final C_16776919 f_20542741 = m_48042742(1125, C_67935498::new);
     private static final C_16776919 f_24449932 = m_48042742(1344, NAMESPACED_SCHEMA_FACTORY);
     private static final C_16776919 f_10757890 = m_48042742(1446, NAMESPACED_SCHEMA_FACTORY);
-    private static final C_16776919 f_91799983 = m_48042742(1450, C_28035445::new);
+    private static final C_16776919 f_91799983 = m_48042742(1450, NAMESPACED_SCHEMA_FACTORY);
     private static final C_16776919 f_72677595 = m_48042742(1451, C_74171665::new);
     private static final C_16776919 f_87222486 = m_08544379(1451, 1, C_18704686::new);
     private static final C_16776919 f_53651469 = m_08544379(1451, 2, C_27908529::new);
@@ -170,6 +184,7 @@ public class DataFixes {
     private static final C_16776919 f_36503951 = m_08544379(1451, 4, C_72373308::new);
     private static final C_16776919 f_90185962 = m_08544379(1451, 5, C_37350404::new);
     private static final C_16776919 f_92472203 = m_08544379(1451, 6, C_06708521::new);
+    private static final C_16776919 f_66447426 = m_08544379(1451, 7, NAMESPACED_SCHEMA_FACTORY);
     private static final C_16776919 f_87814918 = m_48042742(1456, NAMESPACED_SCHEMA_FACTORY);
     private static final C_16776919 f_02435251 = m_48042742(1458, NAMESPACED_SCHEMA_FACTORY);
     private static final C_16776919 f_53605414 = m_48042742(1460, C_05446286::new);
@@ -207,8 +222,8 @@ public class DataFixes {
             LOGGER.error("Unable to bootstrap datafixers", throwable);
             Runtime.getRuntime().exit(1);
         }).setNameFormat("Bootstrap %d").build()).execute(() -> {
-            int i = 1501;
-            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1501);
+            int i = 1502;
+            DataFixerUpper dataFixerUpper = new DataFixerUpper(DataFixes::addFixes, 1502);
             IntBidirectionalIterator intBidirectionalIterator = dataFixerUpper.m_18893319().iterator();
 
             while (intBidirectionalIterator.hasNext()) {
@@ -217,7 +232,7 @@ public class DataFixes {
 
                 for (String string : c_16776919.m_27707196()) {
                     C_50967849<?> c_50967849 = c_16776919.m_12844247(() -> string);
-                    C_43273078 c_43273078 = dataFixerUpper.m_36651090(m_68753081(j), 1501);
+                    C_43273078 c_43273078 = dataFixerUpper.m_36651090(m_68753081(j), 1502);
                     c_50967849.m_69103296(c_43273078, f_66045656);
                 }
             }
@@ -314,6 +329,7 @@ public class DataFixes {
         consumer.accept(new C_60650826(f_90185962, false));
         consumer.accept(new C_26584199(f_90185962, false));
         consumer.accept(new C_20331851(f_92472203, true));
+        consumer.accept(new C_53162658(f_66447426, false));
         consumer.accept(new C_12380576(f_87814918, false));
         consumer.accept(new C_62969989(f_02435251, false));
         consumer.accept(new C_64696993(f_02435251, false));
@@ -439,20 +455,7 @@ public class DataFixes {
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        return new DataFixerUpper(DataFixes::addFixes, 1501);
-    }
-
-    static {
-        C_09727929 c_09727929 = C_09727929.m_57312181(
-            C_09727929.m_57312181(C_09727929.C_23280831.INSTANCE, C_09727929.C_64987748.INSTANCE),
-            C_09727929.m_57312181(C_09727929.C_88105718.INSTANCE, C_09727929.m_57312181(C_09727929.C_08565901.INSTANCE, C_09727929.C_26374926.INSTANCE))
-        );
-        C_09727929 c_097279292 = C_09727929.m_46376026(C_09727929.m_60420642(C_09727929.m_57312181(c_09727929, C_09727929.C_38906629.INSTANCE)));
-        C_09727929 c_097279293 = C_09727929.m_46376026(
-            C_09727929.m_60420642(C_09727929.m_57312181(C_09727929.C_62351632.INSTANCE, C_09727929.C_82928734.INSTANCE))
-        );
-        C_09727929 c_097279294 = C_09727929.m_46376026(C_09727929.m_60420642(C_09727929.m_57312181(c_09727929, C_09727929.C_38013817.INSTANCE)));
-        f_66045656 = C_09727929.m_10737447(ImmutableList.of(() -> c_097279292, () -> c_097279293, () -> c_097279294, () -> c_097279292, () -> c_097279294));
+        return new DataFixerUpper(DataFixes::addFixes, 1502);
     }
 }
 

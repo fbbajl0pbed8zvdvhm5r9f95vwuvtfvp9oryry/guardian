@@ -339,7 +339,7 @@ public class CommandSourceStack implements SuggestionProvider {
     }
 
     public void sendSuccess(Text text, boolean bl) {
-        if (this.source.sendCommandSuccess() && this.server.getGameRules().getBoolean("sendCommandFeedback") && !this.silent) {
+        if (this.source.sendCommandSuccess() && !this.silent) {
             this.source.sendMessage(text);
         }
 

@@ -1,8 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
-import java.util.HashSet;
+import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -64,18 +63,18 @@ public abstract class AbstractTreeFeature<T extends Configuration> extends Featu
     public final boolean place(
         WorldAccess worldAccess, ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator, Random random, BlockPos blockPos, T configuration
     ) {
-        Set<BlockPos> set = new HashSet<>();
+        Set<BlockPos> set = Sets.newHashSet();
         boolean bl = this.doPlace(set, worldAccess, random, blockPos);
         List<Set<BlockPos>> list = Lists.newArrayList();
         int i = 6;
 
         for (int j = 0; j < 6; j++) {
-            list.add(new HashSet<>());
+            list.add(Sets.newHashSet());
         }
 
         try (BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin()) {
             if (bl && !set.isEmpty()) {
-                for (BlockPos blockPos2 : new ArrayList<>(set)) {
+                for (BlockPos blockPos2 : Lists.newArrayList(set)) {
                     for (Direction direction : Direction.values()) {
                         pooledMutable.set(blockPos2).move(direction);
                         if (!set.contains(pooledMutable)) {

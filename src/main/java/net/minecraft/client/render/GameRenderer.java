@@ -748,7 +748,7 @@ public class GameRenderer implements AutoCloseable, ResourceReloadListener {
                 }
 
                 nativeImage.resizeSubRectTo(k, l, i, j, nativeImage2);
-                nativeImage2.write(this.minecraft.getServer().getIcon().getPath());
+                nativeImage2.write(this.minecraft.getServer().getIcon());
             } catch (IOException iOException) {
                 LOGGER.warn("Couldn't save auto screenshot", iOException);
             }

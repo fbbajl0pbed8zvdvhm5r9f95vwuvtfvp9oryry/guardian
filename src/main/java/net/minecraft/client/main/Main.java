@@ -131,7 +131,7 @@ public class Main {
             if (optionSpec instanceof ArgumentAcceptingOptionSpec) {
                 ArgumentAcceptingOptionSpec<T> argumentAcceptingOptionSpec = (ArgumentAcceptingOptionSpec<T>)optionSpec;
                 List<T> list = argumentAcceptingOptionSpec.defaultValues();
-                if (list.size() > 0) {
+                if (!list.isEmpty()) {
                     return list.get(0);
                 }
             }

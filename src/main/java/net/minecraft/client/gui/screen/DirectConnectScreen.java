@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.ServerListEntry;
@@ -46,6 +47,13 @@ public class DirectConnectScreen extends Screen {
         this.children.add(this.serverField);
         this.setFocused(this.serverField);
         this.m_00619294();
+    }
+
+    @Override
+    public void resize(Minecraft minecraft, int i, int j) {
+        String string = this.serverField.getText();
+        this.init(minecraft, i, j);
+        this.serverField.setText(string);
     }
 
     private void m_93307596() {

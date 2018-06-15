@@ -12,9 +12,7 @@ import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.MobType;
 import net.minecraft.entity.MoverType;
-import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.goal.BreatheAirGoal;
 import net.minecraft.entity.ai.goal.DolphinJumpGoal;
@@ -36,7 +34,6 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleOptions;
@@ -56,11 +53,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biomes;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
-public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntity {
+public class DolphinEntity extends WaterMobEntity {
     private static final DataAttribute<BlockPos> TREASURE_POS = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.BLOCK_POS);
     private static final DataAttribute<Boolean> GOT_FISH = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> MOISTNESS = SyncedData.registerSerializer(DolphinEntity.class, DataSerializers.BOOLEAN);
@@ -82,6 +78,15 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
         this.f_28608138 = 2400;
         this.pitch = 0.0F;
         return super.initialize(localDifficulty, entityData, nbtCompound);
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return false;
+    }
+
+    @Override
+    protected void tickBreathAboveWater() {
     }
 
     public void setTreasurePos(BlockPos blockPos) {
@@ -201,11 +206,6 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
     }
 
     @Override
-    public int getAmbientSoundInterval() {
-        return 120;
-    }
-
-    @Override
     public int getLookPitchSpeed() {
         return 1;
     }
@@ -218,11 +218,6 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
     @Override
     protected boolean canRide(Entity entity) {
         return true;
-    }
-
-    @Override
-    public MobType getMobType() {
-        return MobType.WATER;
     }
 
     @Override
@@ -242,7 +237,9 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
     public void tick() {
         super.tick();
         if (!this.isNoAi()) {
-            if (!this.isWetOrInBubbleColumn()) {
+            if (this.isWetOrInBubbleColumn()) {
+                this.f_28608138 = 2400;
+            } else {
                 this.f_28608138--;
                 if (this.f_28608138 <= 0) {
                     this.takeDamage(DamageSource.DRYOUT, 1.0F);
@@ -256,8 +253,6 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
                     this.onGround = false;
                     this.velocityDirty = true;
                 }
-            } else {
-                this.f_28608138 = 2400;
             }
 
             if (this.world.isClient
@@ -351,19 +346,9 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
     }
 
     @Override
-    public boolean hasLiquidCollision() {
-        return false;
-    }
-
-    @Override
     public boolean m_73413713(WorldAccess worldAccess) {
         return this.y > 45.0 && this.y < worldAccess.getSeaLevel() && worldAccess.getBiome(new BlockPos(this)) != Biomes.OCEAN
             || worldAccess.getBiome(new BlockPos(this)) != Biomes.DEEP_OCEAN && super.m_73413713(worldAccess);
-    }
-
-    @Override
-    public boolean isUnobstructed(WorldView worldView) {
-        return worldView.isUnobstructed(this, this.getShape());
     }
 
     @Override
@@ -397,11 +382,6 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.DOLPHIN;
-    }
-
-    @Override
-    protected int getXpDrop(PlayerEntity playerEntity) {
-        return 1 + this.world.random.nextInt(3);
     }
 
     protected boolean isCloseToTarget() {
@@ -453,6 +433,11 @@ public class DolphinEntity extends PathFinderMobEntity implements SpawnableEntit
         }
 
         return null;
+    }
+
+    @Override
+    public boolean isTameable(PlayerEntity playerEntity) {
+        return true;
     }
 
     static class C_29797599 extends Goal {

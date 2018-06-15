@@ -46,6 +46,7 @@ import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.registry.MappedRegistry;
 import net.minecraft.util.registry.Registry;
@@ -157,8 +158,10 @@ public class ModelBakery {
     private final MappedRegistry<ModelIdentifier, BakedModel> bakedRegistry = new MappedRegistry<>();
     private static final String MARKER_MODEL_MESH = "{    'elements': [        {   'from': [0, 0, 0],            'to': [16, 16, 16],            'faces': {                'down': {'uv': [0, 0, 16, 16], 'texture': '' }            }        }    ]}"
         .replace('\'', '"');
-    private static final BlockModel GENERATION_MARKER = BlockModel.fromJson(MARKER_MODEL_MESH);
-    private static final BlockModel BLOCK_ENTITY_MARKER = BlockModel.fromJson(MARKER_MODEL_MESH);
+    private static final BlockModel GENERATION_MARKER = Utils.make(BlockModel.fromJson(MARKER_MODEL_MESH), blockModel -> blockModel.name = "generation marker");
+    private static final BlockModel BLOCK_ENTITY_MARKER = Utils.make(
+        BlockModel.fromJson(MARKER_MODEL_MESH), blockModel -> blockModel.name = "block entity marker"
+    );
     private final Map<String, Identifier> itemModels = Maps.newLinkedHashMap();
     private final Map<Identifier, BlockModelDefinition> modelDefinitions = Maps.newHashMap();
     private final Map<Item, List<String>> itemVariants = Maps.newIdentityHashMap();
@@ -735,11 +738,6 @@ public class ModelBakery {
 
     private BlockModel generateItemModels(BlockModel blockModel) {
         return this.itemModelGenerator.generate(this.blockAtlas, blockModel);
-    }
-
-    static {
-        GENERATION_MARKER.name = "generation marker";
-        BLOCK_ENTITY_MARKER.name = "block entity marker";
     }
 }
 

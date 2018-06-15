@@ -36,14 +36,14 @@ public class GameModeCommand {
 
     private static void notifyChanged(CommandSourceStack commandSourceStack, ServerPlayerEntity serverPlayerEntity, GameMode gameMode) {
         Text text = new TranslatableText("gameMode." + gameMode.getKey());
-        if (commandSourceStack.getEntity() != serverPlayerEntity) {
+        if (commandSourceStack.getEntity() == serverPlayerEntity) {
+            commandSourceStack.sendSuccess(new TranslatableText("commands.gamemode.success.self", text), true);
+        } else {
             if (commandSourceStack.getWorld().getGameRules().getBoolean("sendCommandFeedback")) {
                 serverPlayerEntity.sendMessage(new TranslatableText("gameMode.changed", text));
             }
 
             commandSourceStack.sendSuccess(new TranslatableText("commands.gamemode.success.other", serverPlayerEntity.getDisplayName(), text), true);
-        } else {
-            commandSourceStack.sendSuccess(new TranslatableText("commands.gamemode.success.self", text), true);
         }
     }
 

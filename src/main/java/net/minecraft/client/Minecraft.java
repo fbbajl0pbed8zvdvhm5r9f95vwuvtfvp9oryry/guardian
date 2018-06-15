@@ -147,6 +147,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.unmapped.C_43624480;
+import net.minecraft.unmapped.C_67120990;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.DefaultedList;
 import net.minecraft.util.Utils;
@@ -378,6 +379,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
         this.screenManager = new ScreenManager(this);
         this.window = this.screenManager.newWindow(display, this.options.fullscreenResolution);
         GLX.init();
+        C_67120990.m_46012449(this.options.glDebugVerbosity);
         this.renderTarget = new RenderTarget(this.window.getWidth(), this.window.getHeight(), true);
         this.renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.resourceManager = new SimpleReloadableResourceManager(PackType.CLIENT_RESOURCES);
@@ -1363,6 +1365,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             NarratorChatListener.INSTANCE.clear();
         }
 
+        this.musicManager.stopPlaying();
+        this.soundManager.stop();
         this.camera = null;
         this.connection = null;
         this.openScreen(screen);
@@ -1374,7 +1378,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
             this.isIntegratedServerRunning = false;
         }
 
-        this.soundManager.stop();
         this.world = clientWorld;
         if (this.worldRenderer != null) {
             this.worldRenderer.setWorld(clientWorld);
@@ -1860,32 +1863,24 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator, Containe
     public MusicManager.Music getMusicEnvironment() {
         if (this.screen instanceof CreditsScreen) {
             return MusicManager.Music.CREDITS;
-        }
-
-        if (this.player != null) {
-            if (this.player.world.dimension instanceof NetherDimension) {
-                return MusicManager.Music.NETHER;
-            }
-
-            if (this.player.world.dimension instanceof TheEndDimension) {
-                return this.gui.getBossEventOverlay().hasMusic() ? MusicManager.Music.END_BOSS : MusicManager.Music.END;
-            }
-
-            if (this.player.abilities.creativeMode && this.player.abilities.canFly) {
-                return MusicManager.Music.CREATIVE;
-            }
-
-            Biome.BiomeCategory biomeCategory = this.player.world.getBiome(new BlockPos(this.player.x, this.player.y, this.player.z)).getBiomeCategory();
-            return !this.musicManager.isPlaying(MusicManager.Music.UNDER_WATER)
-                    && (
-                        !this.player.isSubmergedInWater()
-                            || this.musicManager.isPlaying(MusicManager.Music.GAME)
-                            || biomeCategory != Biome.BiomeCategory.OCEAN && biomeCategory != Biome.BiomeCategory.RIVER
-                    )
-                ? MusicManager.Music.GAME
-                : MusicManager.Music.UNDER_WATER;
-        } else {
+        } else if (this.player == null) {
             return MusicManager.Music.MENU;
+        } else if (this.player.world.dimension instanceof NetherDimension) {
+            return MusicManager.Music.NETHER;
+        } else if (this.player.world.dimension instanceof TheEndDimension) {
+            return this.gui.getBossEventOverlay().hasMusic() ? MusicManager.Music.END_BOSS : MusicManager.Music.END;
+        } else {
+            Biome.BiomeCategory biomeCategory = this.player.world.getBiome(new BlockPos(this.player.x, this.player.y, this.player.z)).getBiomeCategory();
+            if (!this.musicManager.isPlaying(MusicManager.Music.UNDER_WATER)
+                && (
+                    !this.player.isSubmergedInWater()
+                        || this.musicManager.isPlaying(MusicManager.Music.GAME)
+                        || biomeCategory != Biome.BiomeCategory.OCEAN && biomeCategory != Biome.BiomeCategory.RIVER
+                )) {
+                return this.player.abilities.creativeMode && this.player.abilities.canFly ? MusicManager.Music.CREATIVE : MusicManager.Music.GAME;
+            } else {
+                return MusicManager.Music.UNDER_WATER;
+            }
         }
     }
 

@@ -82,7 +82,7 @@ public final class Window implements AutoCloseable {
         this.windowedX = this.x = this.monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
         this.windowedY = this.y = this.monitor.getY() + videoMode.getHeight() / 2 - this.height / 2;
         GLFW.glfwDefaultWindowHints();
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 1.13-pre1", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
+        this.window = GLFW.glfwCreateWindow(this.width, this.height, "Minecraft 1.13-pre2", this.fullscreen ? this.monitor.getMonitor() : 0L, 0L);
         minecraft.focussed = true;
         this.findBestMonitor();
         GLFW.glfwMakeContextCurrent(this.window);
@@ -221,10 +221,12 @@ public final class Window implements AutoCloseable {
         if (l == this.window) {
             int k = this.getWidth();
             int m = this.getHeight();
-            this.framebufferWidth = i;
-            this.framebufferHeight = j;
-            if (this.getWidth() != k || this.getHeight() != m) {
-                this.resizeDisplay();
+            if (i != 0 && j != 0) {
+                this.framebufferWidth = i;
+                this.framebufferHeight = j;
+                if (this.getWidth() != k || this.getHeight() != m) {
+                    this.resizeDisplay();
+                }
             }
         }
     }
@@ -250,7 +252,7 @@ public final class Window implements AutoCloseable {
     }
 
     private int getFramerateLimit() {
-        return this.minecraft.world == null && this.minecraft.screen != null ? 30 : this.minecraft.options.fpsLimit;
+        return this.minecraft.world == null && this.minecraft.screen != null ? 60 : this.minecraft.options.fpsLimit;
     }
 
     public boolean isActuallyFullscreen() {

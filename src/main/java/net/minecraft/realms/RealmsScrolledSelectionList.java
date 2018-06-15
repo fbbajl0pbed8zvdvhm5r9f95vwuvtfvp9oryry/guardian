@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.unmapped.C_39378648;
 
 @Environment(EnvType.CLIENT)
-public class RealmsScrolledSelectionList extends RealmsGuiEventListener {
+public abstract class RealmsScrolledSelectionList extends RealmsGuiEventListener {
     private final C_39378648 f_56062285;
 
     public RealmsScrolledSelectionList(int i, int j, int k, int l, int m) {

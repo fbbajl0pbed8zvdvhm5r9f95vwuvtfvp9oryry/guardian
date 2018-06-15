@@ -126,11 +126,6 @@ public abstract class FishEntity extends WaterMobEntity implements SpawnableEnti
     }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
-    @Override
     public boolean isUnobstructed(WorldView worldView) {
         return worldView.isUnobstructed(this, this.getShape()) && worldView.hasNoCollisions(this, this.getShape());
     }

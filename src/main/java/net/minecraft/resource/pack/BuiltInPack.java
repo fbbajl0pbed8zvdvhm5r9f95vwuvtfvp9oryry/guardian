@@ -2,6 +2,7 @@ package net.minecraft.resource.pack;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -17,7 +18,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -66,7 +66,7 @@ public class BuiltInPack implements Pack {
 
     @Override
     public Collection<Identifier> findResources(PackType packType, String string, int i, Predicate<String> predicate) {
-        Set<Identifier> set = new HashSet<>();
+        Set<Identifier> set = Sets.newHashSet();
         if (generatedDir != null) {
             try {
                 set.addAll(this.getResources(i, "minecraft", generatedDir.resolve(packType.getDirectory()).resolve("minecraft"), string, predicate));

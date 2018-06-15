@@ -4,7 +4,6 @@ import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Table;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -62,13 +61,13 @@ public class ClientRecipeBook extends RecipeBook {
     private RecipeCollection setupTab(RecipeBookGroup recipeBookGroup) {
         RecipeCollection recipeCollection = new RecipeCollection();
         this.COLLECTIONS.add(recipeCollection);
-        this.COLLECTIONS_BY_TAB.computeIfAbsent(recipeBookGroup, recipeBookGroupx -> new ArrayList<>()).add(recipeCollection);
+        this.COLLECTIONS_BY_TAB.computeIfAbsent(recipeBookGroup, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
         if (recipeBookGroup != RecipeBookGroup.FURNACE_BLOCKS
             && recipeBookGroup != RecipeBookGroup.FURNACE_FOOD
             && recipeBookGroup != RecipeBookGroup.FURNACE_MISC) {
-            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.SEARCH, recipeBookGroupx -> new ArrayList<>()).add(recipeCollection);
+            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.SEARCH, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
         } else {
-            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.FURNACE_SEARCH, recipeBookGroupx -> new ArrayList<>()).add(recipeCollection);
+            this.COLLECTIONS_BY_TAB.computeIfAbsent(RecipeBookGroup.FURNACE_SEARCH, recipeBookGroupx -> Lists.newArrayList()).add(recipeCollection);
         }
 
         return recipeCollection;

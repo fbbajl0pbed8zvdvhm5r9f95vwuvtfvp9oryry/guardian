@@ -50,7 +50,6 @@ import net.minecraft.server.UserConverter;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
@@ -273,7 +272,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryL
 
     protected void updateInventory() {
         AnimalInventory animalInventory = this.inventory;
-        this.inventory = new AnimalInventory(new LiteralText("HorseChest"), this.getInventorySize());
+        this.inventory = new AnimalInventory(this.getName(), this.getInventorySize());
         this.inventory.setCustomName(this.getCustomName());
         if (animalInventory != null) {
             animalInventory.removeListener(this);

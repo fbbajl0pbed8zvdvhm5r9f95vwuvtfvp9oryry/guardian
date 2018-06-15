@@ -7,6 +7,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.file.Path;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
 import java.security.PrivilegedExceptionAction;
@@ -25,6 +26,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.resource.Identifier;
 import net.minecraft.state.property.Property;
 import org.apache.commons.io.IOUtils;
@@ -61,6 +63,28 @@ public class Utils {
         } else {
             return string.contains("unix") ? Utils.OperatingSystem.LINUX : Utils.OperatingSystem.UNKNOWN;
         }
+    }
+
+    public static boolean m_80862244(Path path) {
+        Path path2 = path.normalize();
+        if (!path2.equals(path)) {
+            return false;
+        }
+
+        for (Path path3 : path2) {
+            String string = path3.toString().toUpperCase(Locale.ROOT);
+            if ("..".equals(string)) {
+                return false;
+            }
+
+            for (String string2 : SharedConstants.f_46771145) {
+                if (string.equals(string2) || string.startsWith(string2 + ".")) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     @Nullable

@@ -18,9 +18,40 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSourceStack;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.Utils;
 
 public class GameRules {
-    private static final TreeMap<String, GameRules.GameRule> BY_NAME = new TreeMap<>();
+    private static final TreeMap<String, GameRules.GameRule> BY_NAME = Utils.make(new TreeMap<>(), treeMap -> {
+        treeMap.put("doFireTick", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("mobGriefing", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("keepInventory", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("doMobSpawning", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("doMobLoot", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("doTileDrops", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("doEntityDrops", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("commandBlockOutput", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("naturalRegeneration", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("doDaylightCycle", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("logAdminCommands", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("showDeathMessages", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("randomTickSpeed", new GameRules.GameRule("3", GameRules.Type.NUMERICAL_VALUE));
+        treeMap.put("sendCommandFeedback", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("reducedDebugInfo", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE, (minecraftServer, value) -> {
+            byte b = (byte)(value.getBoolean() ? 22 : 23);
+
+            for (ServerPlayerEntity serverPlayerEntity : minecraftServer.getPlayerManager().getAll()) {
+                serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, b));
+            }
+        }));
+        treeMap.put("spectatorsGenerateChunks", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("spawnRadius", new GameRules.GameRule("10", GameRules.Type.NUMERICAL_VALUE));
+        treeMap.put("disableElytraMovementCheck", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("maxEntityCramming", new GameRules.GameRule("24", GameRules.Type.NUMERICAL_VALUE));
+        treeMap.put("doWeatherCycle", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("doLimitedCrafting", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
+        treeMap.put("maxCommandChainLength", new GameRules.GameRule("65536", GameRules.Type.NUMERICAL_VALUE));
+        treeMap.put("announceAdvancements", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
+    });
     private final TreeMap<String, GameRules.Value> values = new TreeMap<>();
 
     public GameRules() {
@@ -69,38 +100,6 @@ public class GameRules {
 
     public static TreeMap<String, GameRules.GameRule> getAll() {
         return BY_NAME;
-    }
-
-    static {
-        BY_NAME.put("doFireTick", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("mobGriefing", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("keepInventory", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doMobSpawning", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doMobLoot", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doTileDrops", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doEntityDrops", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("commandBlockOutput", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("naturalRegeneration", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doDaylightCycle", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("logAdminCommands", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("showDeathMessages", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("randomTickSpeed", new GameRules.GameRule("3", GameRules.Type.NUMERICAL_VALUE));
-        BY_NAME.put("sendCommandFeedback", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("reducedDebugInfo", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE, (minecraftServer, value) -> {
-            byte b = (byte)(value.getBoolean() ? 22 : 23);
-
-            for (ServerPlayerEntity serverPlayerEntity : minecraftServer.getPlayerManager().getAll()) {
-                serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, b));
-            }
-        }));
-        BY_NAME.put("spectatorsGenerateChunks", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("spawnRadius", new GameRules.GameRule("10", GameRules.Type.NUMERICAL_VALUE));
-        BY_NAME.put("disableElytraMovementCheck", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("maxEntityCramming", new GameRules.GameRule("24", GameRules.Type.NUMERICAL_VALUE));
-        BY_NAME.put("doWeatherCycle", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("doLimitedCrafting", new GameRules.GameRule("false", GameRules.Type.BOOLEAN_VALUE));
-        BY_NAME.put("maxCommandChainLength", new GameRules.GameRule("65536", GameRules.Type.NUMERICAL_VALUE));
-        BY_NAME.put("announceAdvancements", new GameRules.GameRule("true", GameRules.Type.BOOLEAN_VALUE));
     }
 
     public static class GameRule {

@@ -466,7 +466,7 @@ public class ParticleManager {
             }
         }
 
-        return "" + i;
+        return String.valueOf(i);
     }
 }
 

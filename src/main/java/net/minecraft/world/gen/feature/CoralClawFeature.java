@@ -27,14 +27,14 @@ public class CoralClawFeature extends CoralFeature {
             mutable.move(direction2);
             int k;
             Direction direction3;
-            if (direction2 != direction) {
+            if (direction2 == direction) {
+                direction3 = direction;
+                k = random.nextInt(3) + 2;
+            } else {
                 mutable.move(Direction.UP);
                 Direction[] directions = new Direction[]{direction2, Direction.UP};
                 direction3 = directions[random.nextInt(directions.length)];
                 k = random.nextInt(3) + 3;
-            } else {
-                direction3 = direction;
-                k = random.nextInt(3) + 2;
             }
 
             for (int m = 0; m < j && this.placeCoral(worldAccess, random, mutable, blockState); m++) {

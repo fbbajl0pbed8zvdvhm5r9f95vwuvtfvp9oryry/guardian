@@ -8,7 +8,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -84,7 +83,7 @@ public class StateDefinition<O, S extends State<S>> {
 
     public static class Builder<O, S extends State<S>> {
         private final O owner;
-        private final Map<String, Property<?>> properties = new HashMap<>();
+        private final Map<String, Property<?>> properties = Maps.newHashMap();
 
         public Builder(O object) {
             this.owner = object;

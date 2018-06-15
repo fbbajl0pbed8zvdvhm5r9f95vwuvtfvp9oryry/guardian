@@ -25,7 +25,7 @@ public class CoralTreeFeature extends CoralFeature {
 
         BlockPos blockPos2 = mutable.immutable();
         int k = random.nextInt(3) + 2;
-        List<Direction> list = Lists.newArrayList(Direction.Plane.HORIZONTAL.get());
+        List<Direction> list = Lists.newArrayList(Direction.Plane.HORIZONTAL);
         Collections.shuffle(list, random);
 
         for (Direction direction : list.subList(0, k)) {

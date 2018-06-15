@@ -246,6 +246,14 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     }
 
     @Override
+    public void resize(Minecraft minecraft, int i, int j) {
+        String string = this.searchField.getText();
+        this.init(minecraft, i, j);
+        this.searchField.setText(string);
+        this.search();
+    }
+
+    @Override
     public void removed() {
         super.removed();
         if (this.minecraft.player != null && this.minecraft.player.inventory != null) {

@@ -13,6 +13,7 @@ import java.util.Map.Entry;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
@@ -44,9 +45,6 @@ import net.minecraft.world.gen.structure.VillagePieces;
 import net.minecraft.world.gen.structure.WitchHutConfiguration;
 
 public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
-    public static final Map<String, ConfiguredFeature<?, ?>[]> STRUCTURES = Maps.newHashMap();
-    public static final Map<ConfiguredFeature<?, ?>, GenerationStep.Decoration> STRUCTURES_GENERATION_STEP = Maps.newHashMap();
-    public static final Map<ConfiguredFeature<?, ?>, Configuration> STRUCTURE_CONFIGURATIONS = Maps.newHashMap();
     private static final ConfiguredFeature<MineshaftConfiguration, NoneDecoratorConfiguration> MINESHAFT = Biome.configureFeature(
         Feature.MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
     );
@@ -92,6 +90,50 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
     private static final ConfiguredFeature<OceanRuinConfiguration, NoneDecoratorConfiguration> OCEAN_RUIN = Biome.configureFeature(
         Feature.OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.1F), Biome.NOPE_DECORATOR, DecoratorConfiguration.NONE
     );
+    public static final Map<ConfiguredFeature<?, ?>, GenerationStep.Decoration> STRUCTURES_GENERATION_STEP = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put(MINESHAFT, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
+        hashMap.put(VILLAGE, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        hashMap.put(STRONGHOLD, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
+        hashMap.put(WITH_HUT, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        hashMap.put(DESERT_TEMPLE, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        hashMap.put(JUNGLE_TEMPLE, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        hashMap.put(IGLOO, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        hashMap.put(SHIPWRECK, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        hashMap.put(OCEAN_RUIN, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        hashMap.put(WATER_LAKE, GenerationStep.Decoration.LOCAL_MODIFICATIONS);
+        hashMap.put(LAVA_LAKE, GenerationStep.Decoration.LOCAL_MODIFICATIONS);
+        hashMap.put(END_CITY, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        hashMap.put(MANSION, GenerationStep.Decoration.SURFACE_STRUCTURES);
+        hashMap.put(FORTRESS, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
+        hashMap.put(OCEAN_MONUMENT, GenerationStep.Decoration.SURFACE_STRUCTURES);
+    });
+    public static final Map<String, ConfiguredFeature<?, ?>[]> STRUCTURES = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put("mineshaft", new ConfiguredFeature[]{MINESHAFT});
+        hashMap.put("village", new ConfiguredFeature[]{VILLAGE});
+        hashMap.put("stronghold", new ConfiguredFeature[]{STRONGHOLD});
+        hashMap.put("biome_1", new ConfiguredFeature[]{WITH_HUT, DESERT_TEMPLE, JUNGLE_TEMPLE, IGLOO, OCEAN_RUIN, SHIPWRECK});
+        hashMap.put("oceanmonument", new ConfiguredFeature[]{OCEAN_MONUMENT});
+        hashMap.put("lake", new ConfiguredFeature[]{WATER_LAKE});
+        hashMap.put("lava_lake", new ConfiguredFeature[]{LAVA_LAKE});
+        hashMap.put("endcity", new ConfiguredFeature[]{END_CITY});
+        hashMap.put("mansion", new ConfiguredFeature[]{MANSION});
+        hashMap.put("fortress", new ConfiguredFeature[]{FORTRESS});
+    });
+    public static final Map<ConfiguredFeature<?, ?>, Configuration> STRUCTURE_CONFIGURATIONS = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put(MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
+        hashMap.put(VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK));
+        hashMap.put(STRONGHOLD, new StrongholdConfiguration());
+        hashMap.put(WITH_HUT, new WitchHutConfiguration());
+        hashMap.put(DESERT_TEMPLE, new DesertTempleConfiguration());
+        hashMap.put(JUNGLE_TEMPLE, new JungleTempleConfiguration());
+        hashMap.put(IGLOO, new IglooConfiguration());
+        hashMap.put(OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F));
+        hashMap.put(SHIPWRECK, new ShipwreckConfiguration(false));
+        hashMap.put(OCEAN_MONUMENT, new OceanMonumentConfiguration());
+        hashMap.put(END_CITY, new EndCityConfiguration());
+        hashMap.put(MANSION, new MansionConfiguration());
+        hashMap.put(FORTRESS, new FortressConfiguration());
+    });
     private final List<FlatWorldLayer> layers = Lists.newArrayList();
     private final Map<String, Map<String, String>> features = Maps.newHashMap();
     private int biome;
@@ -344,47 +386,6 @@ public class FlatChunkGeneratorSettings extends BaseChunkGeneratorSettings {
 
     public BlockState[] getBlocks() {
         return this.blocks;
-    }
-
-    static {
-        STRUCTURES_GENERATION_STEP.put(MINESHAFT, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(VILLAGE, GenerationStep.Decoration.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(STRONGHOLD, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(WITH_HUT, GenerationStep.Decoration.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(DESERT_TEMPLE, GenerationStep.Decoration.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(JUNGLE_TEMPLE, GenerationStep.Decoration.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(IGLOO, GenerationStep.Decoration.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(SHIPWRECK, GenerationStep.Decoration.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(OCEAN_RUIN, GenerationStep.Decoration.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(WATER_LAKE, GenerationStep.Decoration.LOCAL_MODIFICATIONS);
-        STRUCTURES_GENERATION_STEP.put(LAVA_LAKE, GenerationStep.Decoration.LOCAL_MODIFICATIONS);
-        STRUCTURES_GENERATION_STEP.put(END_CITY, GenerationStep.Decoration.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(MANSION, GenerationStep.Decoration.SURFACE_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(FORTRESS, GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
-        STRUCTURES_GENERATION_STEP.put(OCEAN_MONUMENT, GenerationStep.Decoration.SURFACE_STRUCTURES);
-        STRUCTURES.put("mineshaft", new ConfiguredFeature[]{MINESHAFT});
-        STRUCTURES.put("village", new ConfiguredFeature[]{VILLAGE});
-        STRUCTURES.put("stronghold", new ConfiguredFeature[]{STRONGHOLD});
-        STRUCTURES.put("biome_1", new ConfiguredFeature[]{WITH_HUT, DESERT_TEMPLE, JUNGLE_TEMPLE, IGLOO, OCEAN_RUIN, SHIPWRECK});
-        STRUCTURES.put("oceanmonument", new ConfiguredFeature[]{OCEAN_MONUMENT});
-        STRUCTURES.put("lake", new ConfiguredFeature[]{WATER_LAKE});
-        STRUCTURES.put("lava_lake", new ConfiguredFeature[]{LAVA_LAKE});
-        STRUCTURES.put("endcity", new ConfiguredFeature[]{END_CITY});
-        STRUCTURES.put("mansion", new ConfiguredFeature[]{MANSION});
-        STRUCTURES.put("fortress", new ConfiguredFeature[]{FORTRESS});
-        STRUCTURE_CONFIGURATIONS.put(MINESHAFT, new MineshaftConfiguration(0.004, MineshaftStructure.Variant.NORMAL));
-        STRUCTURE_CONFIGURATIONS.put(VILLAGE, new VillageConfiguration(0, VillagePieces.Variant.OAK));
-        STRUCTURE_CONFIGURATIONS.put(STRONGHOLD, new StrongholdConfiguration());
-        STRUCTURE_CONFIGURATIONS.put(WITH_HUT, new WitchHutConfiguration());
-        STRUCTURE_CONFIGURATIONS.put(DESERT_TEMPLE, new DesertTempleConfiguration());
-        STRUCTURE_CONFIGURATIONS.put(JUNGLE_TEMPLE, new JungleTempleConfiguration());
-        STRUCTURE_CONFIGURATIONS.put(IGLOO, new IglooConfiguration());
-        STRUCTURE_CONFIGURATIONS.put(OCEAN_RUIN, new OceanRuinConfiguration(OceanRuinStructure.Type.COLD, 0.3F, 0.9F));
-        STRUCTURE_CONFIGURATIONS.put(SHIPWRECK, new ShipwreckConfiguration(false));
-        STRUCTURE_CONFIGURATIONS.put(OCEAN_MONUMENT, new OceanMonumentConfiguration());
-        STRUCTURE_CONFIGURATIONS.put(END_CITY, new EndCityConfiguration());
-        STRUCTURE_CONFIGURATIONS.put(MANSION, new MansionConfiguration());
-        STRUCTURE_CONFIGURATIONS.put(FORTRESS, new FortressConfiguration());
     }
 }
 

@@ -7,12 +7,48 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class C_69176614 extends C_16776919 {
     private static final Logger f_70227988 = LogManager.getLogger();
-    private static final Map<String, String> f_52453077 = Maps.newHashMap();
+    private static final Map<String, String> f_52453077 = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put("minecraft:furnace", "Furnace");
+        hashMap.put("minecraft:lit_furnace", "Furnace");
+        hashMap.put("minecraft:chest", "Chest");
+        hashMap.put("minecraft:trapped_chest", "Chest");
+        hashMap.put("minecraft:ender_chest", "EnderChest");
+        hashMap.put("minecraft:jukebox", "RecordPlayer");
+        hashMap.put("minecraft:dispenser", "Trap");
+        hashMap.put("minecraft:dropper", "Dropper");
+        hashMap.put("minecraft:sign", "Sign");
+        hashMap.put("minecraft:mob_spawner", "MobSpawner");
+        hashMap.put("minecraft:noteblock", "Music");
+        hashMap.put("minecraft:brewing_stand", "Cauldron");
+        hashMap.put("minecraft:enhanting_table", "EnchantTable");
+        hashMap.put("minecraft:command_block", "CommandBlock");
+        hashMap.put("minecraft:beacon", "Beacon");
+        hashMap.put("minecraft:skull", "Skull");
+        hashMap.put("minecraft:daylight_detector", "DLDetector");
+        hashMap.put("minecraft:hopper", "Hopper");
+        hashMap.put("minecraft:banner", "Banner");
+        hashMap.put("minecraft:flower_pot", "FlowerPot");
+        hashMap.put("minecraft:repeating_command_block", "CommandBlock");
+        hashMap.put("minecraft:chain_command_block", "CommandBlock");
+        hashMap.put("minecraft:standing_sign", "Sign");
+        hashMap.put("minecraft:wall_sign", "Sign");
+        hashMap.put("minecraft:piston_head", "Piston");
+        hashMap.put("minecraft:daylight_detector_inverted", "DLDetector");
+        hashMap.put("minecraft:unpowered_comparator", "Comparator");
+        hashMap.put("minecraft:powered_comparator", "Comparator");
+        hashMap.put("minecraft:wall_banner", "Banner");
+        hashMap.put("minecraft:standing_banner", "Banner");
+        hashMap.put("minecraft:structure_block", "Structure");
+        hashMap.put("minecraft:end_portal", "Airportal");
+        hashMap.put("minecraft:end_gateway", "EndGateway");
+        hashMap.put("minecraft:shield", "Banner");
+    });
     protected static final Function<NbtElement, NbtElement> f_80846155 = nbtElement -> m_47229947(nbtElement, f_52453077, "ArmorStand");
 
     public C_69176614(int i, C_16776919 c_16776919) {
@@ -214,7 +250,7 @@ public class C_69176614 extends C_16776919 {
 
     @Override
     public void m_08817192(C_16776919 c_16776919, Map<String, Supplier<C_00455740>> map, Map<String, Supplier<C_00455740>> map2) {
-        c_16776919.m_36778807(false, C_17592268.f_47653574, () -> C_17592268.m_52596825("Player", C_17592268.f_67382933.m_97104800(c_16776919)));
+        c_16776919.m_36778807(false, C_17592268.f_47653574, C_17592268::m_49224253);
         c_16776919.m_36778807(
             false,
             C_17592268.f_67382933,
@@ -318,44 +354,6 @@ public class C_69176614 extends C_16776919 {
         } else {
             return nbtElement;
         }
-    }
-
-    static {
-        Map<String, String> map = f_52453077;
-        map.put("minecraft:furnace", "Furnace");
-        map.put("minecraft:lit_furnace", "Furnace");
-        map.put("minecraft:chest", "Chest");
-        map.put("minecraft:trapped_chest", "Chest");
-        map.put("minecraft:ender_chest", "EnderChest");
-        map.put("minecraft:jukebox", "RecordPlayer");
-        map.put("minecraft:dispenser", "Trap");
-        map.put("minecraft:dropper", "Dropper");
-        map.put("minecraft:sign", "Sign");
-        map.put("minecraft:mob_spawner", "MobSpawner");
-        map.put("minecraft:noteblock", "Music");
-        map.put("minecraft:brewing_stand", "Cauldron");
-        map.put("minecraft:enhanting_table", "EnchantTable");
-        map.put("minecraft:command_block", "CommandBlock");
-        map.put("minecraft:beacon", "Beacon");
-        map.put("minecraft:skull", "Skull");
-        map.put("minecraft:daylight_detector", "DLDetector");
-        map.put("minecraft:hopper", "Hopper");
-        map.put("minecraft:banner", "Banner");
-        map.put("minecraft:flower_pot", "FlowerPot");
-        map.put("minecraft:repeating_command_block", "CommandBlock");
-        map.put("minecraft:chain_command_block", "CommandBlock");
-        map.put("minecraft:standing_sign", "Sign");
-        map.put("minecraft:wall_sign", "Sign");
-        map.put("minecraft:piston_head", "Piston");
-        map.put("minecraft:daylight_detector_inverted", "DLDetector");
-        map.put("minecraft:unpowered_comparator", "Comparator");
-        map.put("minecraft:powered_comparator", "Comparator");
-        map.put("minecraft:wall_banner", "Banner");
-        map.put("minecraft:standing_banner", "Banner");
-        map.put("minecraft:structure_block", "Structure");
-        map.put("minecraft:end_portal", "Airportal");
-        map.put("minecraft:end_gateway", "EndGateway");
-        map.put("minecraft:shield", "Banner");
     }
 }
 

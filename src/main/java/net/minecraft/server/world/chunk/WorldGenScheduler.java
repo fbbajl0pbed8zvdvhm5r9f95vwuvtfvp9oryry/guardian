@@ -11,7 +11,6 @@ import net.minecraft.util.Long2ObjectCache;
 import net.minecraft.util.Scheduler;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.ProtoChunk;
@@ -21,17 +20,17 @@ import net.minecraft.world.storage.exception.SessionLockException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class WorldGenScheduler extends Scheduler<ChunkPos, ChunkStatus, ChunkAccess> {
+public class WorldGenScheduler extends Scheduler<ChunkPos, ChunkStatus, ProtoChunk> {
     private static final Logger LOGGER = LogManager.getLogger();
     private final World world;
     private final ChunkGenerator<?> generator;
     private final ChunkStorage storage;
     private final BlockableEventLoop runner;
-    private final Long2ObjectMap<Scheduler<ChunkPos, ChunkStatus, ChunkAccess>.a> chunkTasks = Long2ObjectMaps.synchronize(
-        new Long2ObjectCache<Scheduler<ChunkPos, ChunkStatus, ChunkAccess>.a>(8192, 5000) {
+    private final Long2ObjectMap<Scheduler<ChunkPos, ChunkStatus, ProtoChunk>.a> chunkTasks = Long2ObjectMaps.synchronize(
+        new Long2ObjectCache<Scheduler<ChunkPos, ChunkStatus, ProtoChunk>.a>(8192, 5000) {
             protected boolean expires(Scheduler.Tasks tasks) {
-                ChunkAccess chunkAccess = (ChunkAccess)tasks.getResult();
-                return !chunkAccess.hasRunningWorldGenTasks() && !chunkAccess.isDirty();
+                ProtoChunk protoChunk = (ProtoChunk)tasks.getResult();
+                return !protoChunk.hasRunningWorldGenTasks() && !protoChunk.isDirty();
             }
         }
     );
@@ -46,22 +45,22 @@ public class WorldGenScheduler extends Scheduler<ChunkPos, ChunkStatus, ChunkAcc
 
     protected Scheduler.Tasks getTasks(ChunkPos chunkPos) {
         return (Scheduler.Tasks)this.chunkTasks.computeIfAbsent(chunkPos.toLong(), long_ -> {
-            ChunkAccess chunkAccess = this.loadProtoChunk(chunkPos.x, chunkPos.z);
-            if (chunkAccess != null) {
-                chunkAccess.setLastSaveTime(this.world.getTime());
-                return new Scheduler.Tasks(chunkPos, chunkAccess, chunkAccess.getStatus());
+            ProtoChunk protoChunk = this.loadProtoChunk(chunkPos.x, chunkPos.z);
+            if (protoChunk != null) {
+                protoChunk.setLastSaveTime(this.world.getTime());
+                return new Scheduler.Tasks(chunkPos, protoChunk, protoChunk.getStatus());
             } else {
                 return new Scheduler.Tasks(chunkPos, new ProtoChunk(chunkPos, UpgradeData.EMPTY), ChunkStatus.EMPTY);
             }
         });
     }
 
-    protected ChunkAccess runTask(ChunkPos chunkPos, ChunkStatus chunkStatus, Map<ChunkPos, ChunkAccess> map) {
+    protected ProtoChunk runTask(ChunkPos chunkPos, ChunkStatus chunkStatus, Map<ChunkPos, ProtoChunk> map) {
         return chunkStatus.run(this.world, this.generator, map, chunkPos.x, chunkPos.z);
     }
 
     @Nullable
-    private ChunkAccess loadProtoChunk(int i, int j) {
+    private ProtoChunk loadProtoChunk(int i, int j) {
         try {
             return this.storage.loadProtoChunk(this.world, i, j, chunkAccess -> {});
         } catch (Exception exception) {
@@ -71,22 +70,22 @@ public class WorldGenScheduler extends Scheduler<ChunkPos, ChunkStatus, ChunkAcc
     }
 
     protected Scheduler.Tasks retain(ChunkPos chunkPos, Scheduler.Tasks tasks) {
-        ((ChunkAccess)tasks.getResult()).addRunningWorldGenTasks(1);
+        ((ProtoChunk)tasks.getResult()).addRunningWorldGenTasks(1);
         return tasks;
     }
 
     protected void release(ChunkPos chunkPos, Scheduler.Tasks tasks) {
-        ((ChunkAccess)tasks.getResult()).addRunningWorldGenTasks(-1);
+        ((ProtoChunk)tasks.getResult()).addRunningWorldGenTasks(-1);
     }
 
     public void tick() {
         this.chunkTasks.values().forEach(tasks -> {
-            ChunkAccess chunkAccess = (ChunkAccess)tasks.getResult();
-            if (chunkAccess.isDirty() && chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.PROTO_CHUNK) {
+            ProtoChunk protoChunk = (ProtoChunk)tasks.getResult();
+            if (protoChunk.isDirty() && protoChunk.getStatus().getChunkType() == ChunkStatus.ChunkType.PROTO_CHUNK) {
                 try {
-                    chunkAccess.setLastSaveTime(this.world.getTime());
-                    this.storage.saveChunk(this.world, chunkAccess);
-                    chunkAccess.setDirty(false);
+                    protoChunk.setLastSaveTime(this.world.getTime());
+                    this.storage.saveChunk(this.world, protoChunk);
+                    protoChunk.setDirty(false);
                 } catch (IOException iOException) {
                     LOGGER.error("Couldn't save chunk", iOException);
                 } catch (SessionLockException sessionLockException) {

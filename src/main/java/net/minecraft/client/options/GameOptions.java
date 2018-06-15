@@ -123,6 +123,7 @@ public class GameOptions {
     public boolean autoSuggestions = true;
     public int biomeBlendRadius = 2;
     public double discreteMouseScroll = 1.0;
+    public int glDebugVerbosity = 1;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 87, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 65, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 83, "key.categories.movement");
@@ -903,6 +904,10 @@ public class GameOptions {
                         this.discreteMouseScroll = this.parseFloat(string3);
                     }
 
+                    if ("glDebugVerbosity".equals(string2)) {
+                        this.glDebugVerbosity = Integer.parseInt(string3);
+                    }
+
                     for (KeyBinding keyBinding : this.keyBindings) {
                         if (string2.equals("key_" + keyBinding.getName())) {
                             keyBinding.setKey(InputConstants.getKey(string3));
@@ -955,7 +960,7 @@ public class GameOptions {
 
         try {
             printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.file), StandardCharsets.UTF_8));
-            printWriter.println("version:1501");
+            printWriter.println("version:1502");
             printWriter.println("invertYMouse:" + this.invertMouseY);
             printWriter.println("mouseSensitivity:" + this.mouseSensitivity);
             printWriter.println("fov:" + (this.fov - 70.0) / 40.0);
@@ -1025,6 +1030,7 @@ public class GameOptions {
             printWriter.println("tutorialStep:" + this.tutorialStep.getId());
             printWriter.println("autoSuggestions:" + this.autoSuggestions);
             printWriter.println("mouseWheelSensitivity:" + this.discreteMouseScroll);
+            printWriter.println("glDebugVerbosity:" + this.glDebugVerbosity);
 
             for (KeyBinding keyBinding : this.keyBindings) {
                 printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.saveString());

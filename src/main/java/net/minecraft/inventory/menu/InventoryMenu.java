@@ -233,12 +233,7 @@ public abstract class InventoryMenu {
                                 inventorySlot4.onItemRemoved(playerEntity, playerInventory.getCursorItem());
                             }
                         } else if (inventorySlot4.isItemAllowed(itemStack8)) {
-                            if (!isSameItem(itemStack7, itemStack8)) {
-                                if (itemStack8.getSize() <= inventorySlot4.getMaxStackSize(itemStack8)) {
-                                    inventorySlot4.setItem(itemStack8);
-                                    playerInventory.setCursorItem(itemStack7);
-                                }
-                            } else {
+                            if (isSameItem(itemStack7, itemStack8)) {
                                 int q = j == 0 ? itemStack8.getSize() : 1;
                                 if (q > inventorySlot4.getMaxStackSize(itemStack8) - itemStack7.getSize()) {
                                     q = inventorySlot4.getMaxStackSize(itemStack8) - itemStack7.getSize();
@@ -250,6 +245,9 @@ public abstract class InventoryMenu {
 
                                 itemStack8.decrease(q);
                                 itemStack7.increase(q);
+                            } else if (itemStack8.getSize() <= inventorySlot4.getMaxStackSize(itemStack8)) {
+                                inventorySlot4.setItem(itemStack8);
+                                playerInventory.setCursorItem(itemStack7);
                             }
                         } else if (itemStack8.getMaxSize() > 1 && isSameItem(itemStack7, itemStack8) && !itemStack7.isEmpty()) {
                             int r = itemStack7.getSize();

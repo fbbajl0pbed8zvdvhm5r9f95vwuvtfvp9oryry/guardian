@@ -57,6 +57,13 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     }
 
     @Override
+    public void resize(Minecraft minecraft, int i, int j) {
+        String string = this.renameTextField.getText();
+        this.init(minecraft, i, j);
+        this.renameTextField.setText(string);
+    }
+
+    @Override
     public void removed() {
         super.removed();
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);

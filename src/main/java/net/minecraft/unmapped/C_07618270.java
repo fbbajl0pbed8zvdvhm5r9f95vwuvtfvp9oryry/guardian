@@ -1,8 +1,8 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Objects;
@@ -98,14 +98,14 @@ public final class C_07618270 implements C_97844159 {
     ) {
         return this.m_80659540(i).m_26114401().m_51044219(c_50967849, c_509678492, c_28423354, false).m_72899463(c_77493202 -> {
             C_00455740 c_00455740 = c_77493202.m_21889140().m_67221555();
-            ArrayList<C_73660072<A, B>> arrayList = new ArrayList<>();
+            List<C_73660072<A, B>> list = Lists.newArrayList();
             C_07618270 c_07618270 = new C_07618270(this.f_30325840, c_00455740);
             C_38778525.C_10384424<?> c_10384424 = this.m_80659540(i);
             C_38778525.C_10384424<?> c_103844242 = c_07618270.m_80659540(i);
             if (bl) {
-                C_73660072<A, B> c_73660072 = ixx -> arrayList.get(0).m_76483207(ixx);
-                arrayList.add(this.f_19573267.m_03443722(c_73660072, c_50967849, c_509678492));
-                C_90959896<A, B> c_90959896 = arrayList.get(0).m_76483207(i);
+                C_73660072<A, B> c_73660072 = ixx -> list.get(0).m_76483207(ixx);
+                list.add(this.f_19573267.m_03443722(c_73660072, c_50967849, c_509678492));
+                C_90959896<A, B> c_90959896 = list.get(0).m_76483207(i);
                 return C_24124181.m_30981803(this.m_25106862((C_50967849<A>)c_10384424, (C_50967849<A>)c_103844242, c_50967849, c_509678492, c_90959896));
             } else {
                 return this.m_48930002(c_10384424, c_103844242, c_50967849, c_509678492, c_28423354);
@@ -144,7 +144,7 @@ public final class C_07618270 implements C_97844159 {
         C_14068168<?, ?> c_14068168 = Utils.m_35906685(c_50967849.m_05985055(c_43273078, c_09727929, false), C_14068168.m_19849292(c_50967849));
         C_38778525.C_10384424<?> c_10384424 = this.m_36278400(c_14068168.m_17381176().m_55360476(), null);
         C_07618270 c_07618270 = c_10384424.m_29931214();
-        List<C_14068168<?, ?>> list = new ArrayList<>();
+        List<C_14068168<?, ?>> list = Lists.newArrayList();
         boolean bl = false;
 
         for (int j = 0; j < this.f_77423158; j++) {

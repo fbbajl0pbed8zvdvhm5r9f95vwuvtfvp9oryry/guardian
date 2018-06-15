@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure.template;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -179,7 +178,7 @@ public class StructureTemplate {
             && this.size.getZ() >= 1) {
             Block block = structurePlaceSettings.getIgnoredBlock();
             StructureBox structureBox = structurePlaceSettings.getBox();
-            List<BlockPos> list2 = new ArrayList<>(structurePlaceSettings.keepLiquids() ? list.size() : 0);
+            List<BlockPos> list2 = Lists.newArrayListWithCapacity(structurePlaceSettings.keepLiquids() ? list.size() : 0);
 
             for (StructureTemplate.StructureBlock structureBlock : list) {
                 BlockPos blockPos2 = calculateRelativePos(structurePlaceSettings, structureBlock.pos).add(blockPos);
@@ -503,7 +502,7 @@ public class StructureTemplate {
         nbtCompound.put("entities", nbtList5);
         nbtCompound.put("size", this.newIntList(this.size.getX(), this.size.getY(), this.size.getZ()));
         nbtCompound.putString("author", this.author);
-        nbtCompound.putInt("DataVersion", 1501);
+        nbtCompound.putInt("DataVersion", 1502);
         return nbtCompound;
     }
 
@@ -541,7 +540,7 @@ public class StructureTemplate {
 
     private void readPaletteFromNbt(NbtList nbtList, NbtList nbtList2) {
         StructureTemplate.SimplePalette simplePalette = new StructureTemplate.SimplePalette();
-        List<StructureTemplate.StructureBlock> list = new ArrayList<>();
+        List<StructureTemplate.StructureBlock> list = Lists.newArrayList();
 
         for (int i = 0; i < nbtList.size(); i++) {
             simplePalette.addMapping(NbtUtils.readBlockState(nbtList.getCompound(i)), i);

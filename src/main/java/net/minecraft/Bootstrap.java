@@ -414,6 +414,7 @@ public class Bootstrap {
                 return itemStack;
             }
         });
+        DispenserBlock.registerDispenseBehavior(Blocks.SHULKER_BOX.asItem(), new Bootstrap.DispenseShulkerBoxBehavior());
 
         for (DyeColor dyeColor : DyeColor.values()) {
             DispenserBlock.registerDispenseBehavior(ShulkerBoxBlock.byColor(dyeColor).asItem(), new Bootstrap.DispenseShulkerBoxBehavior());

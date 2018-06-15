@@ -151,7 +151,7 @@ public class MansionPieces {
 
         @Nullable
         public Direction get1x2Direction(MansionPieces.SimpleGrid simpleGrid, int i, int j, int k, int l) {
-            for (Direction direction : Direction.Plane.HORIZONTAL.get()) {
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
                 if (this.isRoomId(simpleGrid, i + direction.getOffsetX(), j + direction.getOffsetZ(), k, l)) {
                     return direction;
                 }
@@ -267,7 +267,7 @@ public class MansionPieces {
 
                 List<Direction> list2 = Lists.newArrayList();
 
-                for (Direction direction2 : Direction.Plane.HORIZONTAL.get()) {
+                for (Direction direction2 : Direction.Plane.HORIZONTAL) {
                     if (this.thirdFloor.get(n + direction2.getOffsetX(), o + direction2.getOffsetZ()) == 0) {
                         list2.add(direction2);
                     }
@@ -596,7 +596,7 @@ public class MansionPieces {
                             bl2 = bl2 && (r & 8388608) == 8388608;
                             list2.clear();
                             if ((r & 2097152) == 2097152) {
-                                for (Direction direction : Direction.Plane.HORIZONTAL.get()) {
+                                for (Direction direction : Direction.Plane.HORIZONTAL) {
                                     if (simpleGrid4.get(q + direction.getOffsetX(), p + direction.getOffsetZ()) == 1) {
                                         list2.add(direction);
                                     }
@@ -857,51 +857,49 @@ public class MansionPieces {
                             }
 
                             if (!MansionPieces.MansionGrid.isHouse(simpleGrid, n, m - 1)) {
-                                BlockPos blockPos20 = blockPos17;
                                 list.add(
                                     new MansionPieces.MansionPiece(
-                                        this.manager, "roof_corner", blockPos20, blockRotation.apply(BlockRotation.COUNTERCLOCKWISE_90)
+                                        this.manager, "roof_corner", blockPos17, blockRotation.apply(BlockRotation.COUNTERCLOCKWISE_90)
                                     )
                                 );
                             } else if (MansionPieces.MansionGrid.isHouse(simpleGrid, n + 1, m - 1)) {
-                                BlockPos blockPos21 = blockPos16.offset(blockRotation.apply(Direction.EAST), 9);
-                                blockPos21 = blockPos21.offset(blockRotation.apply(Direction.NORTH), 2);
+                                BlockPos blockPos20 = blockPos16.offset(blockRotation.apply(Direction.EAST), 9);
+                                blockPos20 = blockPos20.offset(blockRotation.apply(Direction.NORTH), 2);
                                 list.add(
                                     new MansionPieces.MansionPiece(
-                                        this.manager, "roof_inner_corner", blockPos21, blockRotation.apply(BlockRotation.CLOCKWISE_90)
+                                        this.manager, "roof_inner_corner", blockPos20, blockRotation.apply(BlockRotation.CLOCKWISE_90)
                                     )
                                 );
                             }
                         }
 
                         if (!MansionPieces.MansionGrid.isHouse(simpleGrid, n - 1, m)) {
-                            BlockPos blockPos22 = blockPos16.offset(blockRotation.apply(Direction.EAST), 0);
-                            blockPos22 = blockPos22.offset(blockRotation.apply(Direction.SOUTH), 0);
+                            BlockPos blockPos21 = blockPos16.offset(blockRotation.apply(Direction.EAST), 0);
+                            blockPos21 = blockPos21.offset(blockRotation.apply(Direction.SOUTH), 0);
                             if (!MansionPieces.MansionGrid.isHouse(simpleGrid, n, m + 1)) {
-                                BlockPos blockPos23 = blockPos22.offset(blockRotation.apply(Direction.SOUTH), 6);
+                                BlockPos blockPos22 = blockPos21.offset(blockRotation.apply(Direction.SOUTH), 6);
                                 list.add(
-                                    new MansionPieces.MansionPiece(this.manager, "roof_corner", blockPos23, blockRotation.apply(BlockRotation.CLOCKWISE_90))
+                                    new MansionPieces.MansionPiece(this.manager, "roof_corner", blockPos22, blockRotation.apply(BlockRotation.CLOCKWISE_90))
                                 );
                             } else if (MansionPieces.MansionGrid.isHouse(simpleGrid, n - 1, m + 1)) {
-                                BlockPos blockPos24 = blockPos22.offset(blockRotation.apply(Direction.SOUTH), 8);
-                                blockPos24 = blockPos24.offset(blockRotation.apply(Direction.WEST), 3);
+                                BlockPos blockPos23 = blockPos21.offset(blockRotation.apply(Direction.SOUTH), 8);
+                                blockPos23 = blockPos23.offset(blockRotation.apply(Direction.WEST), 3);
                                 list.add(
                                     new MansionPieces.MansionPiece(
-                                        this.manager, "roof_inner_corner", blockPos24, blockRotation.apply(BlockRotation.COUNTERCLOCKWISE_90)
+                                        this.manager, "roof_inner_corner", blockPos23, blockRotation.apply(BlockRotation.COUNTERCLOCKWISE_90)
                                     )
                                 );
                             }
 
                             if (!MansionPieces.MansionGrid.isHouse(simpleGrid, n, m - 1)) {
-                                BlockPos blockPos25 = blockPos22;
                                 list.add(
-                                    new MansionPieces.MansionPiece(this.manager, "roof_corner", blockPos25, blockRotation.apply(BlockRotation.CLOCKWISE_180))
+                                    new MansionPieces.MansionPiece(this.manager, "roof_corner", blockPos21, blockRotation.apply(BlockRotation.CLOCKWISE_180))
                                 );
                             } else if (MansionPieces.MansionGrid.isHouse(simpleGrid, n - 1, m - 1)) {
-                                BlockPos blockPos26 = blockPos22.offset(blockRotation.apply(Direction.SOUTH), 1);
+                                BlockPos blockPos24 = blockPos21.offset(blockRotation.apply(Direction.SOUTH), 1);
                                 list.add(
                                     new MansionPieces.MansionPiece(
-                                        this.manager, "roof_inner_corner", blockPos26, blockRotation.apply(BlockRotation.CLOCKWISE_180)
+                                        this.manager, "roof_inner_corner", blockPos24, blockRotation.apply(BlockRotation.CLOCKWISE_180)
                                     )
                                 );
                             }

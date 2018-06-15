@@ -1,6 +1,6 @@
 package net.minecraft.crafting;
 
-import java.util.HashSet;
+import com.google.common.collect.Sets;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -11,8 +11,8 @@ import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.resource.Identifier;
 
 public class RecipeBook {
-    protected final Set<Identifier> recipes = new HashSet<>();
-    protected final Set<Identifier> highlight = new HashSet<>();
+    protected final Set<Identifier> recipes = Sets.newHashSet();
+    protected final Set<Identifier> highlight = Sets.newHashSet();
     protected boolean guiOpen;
     protected boolean filteringCraftable;
     protected boolean furnaceGuiOpen;

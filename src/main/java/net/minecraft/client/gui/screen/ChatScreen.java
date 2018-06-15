@@ -158,7 +158,7 @@ public class ChatScreen extends Screen {
         if (this.pendingSuggestions != null && this.pendingSuggestions.isDone()) {
             int i = 0;
             Suggestions suggestions = this.pendingSuggestions.join();
-            if (suggestions.getList().size() > 0) {
+            if (!suggestions.getList().isEmpty()) {
                 for (Suggestion suggestion : suggestions.getList()) {
                     i = Math.max(i, this.textRenderer.getWidth(suggestion.getText()));
                 }
@@ -214,8 +214,7 @@ public class ChatScreen extends Screen {
     }
 
     private void m_33993340() {
-        Suggestions suggestions = this.pendingSuggestions.join();
-        if (suggestions.isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
+        if (this.pendingSuggestions.join().isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
             int i = 0;
 
             for (Entry<CommandNode<SuggestionProvider>, CommandSyntaxException> entry : this.currentParse.getExceptions().entrySet()) {
@@ -269,9 +268,9 @@ public class ChatScreen extends Screen {
 
             int m = Math.min(parsedArgument.getRange().getEnd() - i, string.length());
             if (m > 0) {
-                stringBuilder.append(string.substring(j, l));
+                stringBuilder.append(string, j, l);
                 stringBuilder.append(formattings[k]);
-                stringBuilder.append(string.substring(l, m));
+                stringBuilder.append(string, l, m);
                 stringBuilder.append(string2);
                 j = m;
             }
@@ -281,14 +280,14 @@ public class ChatScreen extends Screen {
             int n = Math.max(this.currentParse.getReader().getCursor() - i, 0);
             if (n < string.length()) {
                 int o = Math.min(n + this.currentParse.getReader().getRemainingLength(), string.length());
-                stringBuilder.append(string.substring(j, n));
+                stringBuilder.append(string, j, n);
                 stringBuilder.append(Formatting.RED);
-                stringBuilder.append(string.substring(n, o));
+                stringBuilder.append(string, n, o);
                 j = o;
             }
         }
 
-        stringBuilder.append(string.substring(j, string.length()));
+        stringBuilder.append(string, j, string.length());
         return stringBuilder.toString();
     }
 
@@ -411,7 +410,7 @@ public class ChatScreen extends Screen {
                 commandNode = entry2.getKey();
                 i = entry2.getValue().getEnd() + 1;
             } else {
-                if (commandContextBuilder == commandContextBuilder2 || commandContextBuilder2.getNodes().size() <= 0) {
+                if (commandContextBuilder == commandContextBuilder2 || commandContextBuilder2.getNodes().isEmpty()) {
                     return;
                 }
 

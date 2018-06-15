@@ -188,6 +188,7 @@ public class SoundEngine {
             this.eventsByChannel.clear();
             this.delayedEvents.clear();
             this.tickableEvents.clear();
+            this.channels.clear();
             this.channelsByCategory.clear();
             this.soundBuffer.clear();
         }

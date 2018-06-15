@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -27,6 +28,9 @@ public class HashCache {
         Path path2 = path.resolve(".cache");
         Files.createDirectories(path2);
         this.cachePath = path2.resolve(string);
+        this.output().forEach(pathx -> {
+            String var10000 = this.oldCache.put(pathx, "");
+        });
         if (Files.isReadable(this.cachePath)) {
             IOUtils.readLines(Files.newInputStream(this.cachePath), Charsets.UTF_8).forEach(stringx -> {
                 int i = stringx.indexOf(32);
@@ -36,7 +40,7 @@ public class HashCache {
     }
 
     public void write() throws IOException {
-        this.clean(this.path);
+        this.clean();
 
         Writer writer;
         try {
@@ -71,16 +75,20 @@ public class HashCache {
         return this.oldCache.containsKey(path);
     }
 
-    private void clean(Path path) throws IOException {
-        Files.walk(path).filter(pathx -> pathx.toString().endsWith(".nbt")).forEach(pathx -> {
-            if (this.containsKey(pathx)) {
+    private void clean() throws IOException {
+        this.output().forEach(path -> {
+            if (this.containsKey(path)) {
                 try {
-                    Files.delete(pathx);
+                    Files.delete(path);
                 } catch (IOException iOException) {
-                    LOGGER.debug("Unable to delete: {} ({})", pathx, iOException.toString());
+                    LOGGER.debug("Unable to delete: {} ({})", path, iOException.toString());
                 }
             }
         });
+    }
+
+    private Stream<Path> output() throws IOException {
+        return Files.walk(this.path).filter(path -> !Objects.equals(this.cachePath, path) && !Files.isDirectory(path));
     }
 }
 

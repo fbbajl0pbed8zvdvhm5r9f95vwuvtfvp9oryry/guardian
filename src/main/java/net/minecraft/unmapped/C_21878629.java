@@ -42,12 +42,12 @@ public class C_21878629 {
             GlStateManager.SourceFactor.ONE,
             GlStateManager.DestFactor.ZERO
         );
-        int i = 8;
+        int i = 2;
 
-        for (int j = 0; j < 64; j++) {
+        for (int j = 0; j < 4; j++) {
             GlStateManager.pushMatrix();
-            float h = (j % 8 / 8.0F - 0.5F) / 512.0F;
-            float k = (j / 8 / 8.0F - 0.5F) / 512.0F;
+            float h = (j % 2 / 2.0F - 0.5F) / 256.0F;
+            float k = (j / 2 / 2.0F - 0.5F) / 256.0F;
             float l = 0.0F;
             GlStateManager.translatef(h, k, 0.0F);
             GlStateManager.rotatef(f, 1.0F, 0.0F, 0.0F);

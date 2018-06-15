@@ -4,14 +4,19 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.SnbtParser;
+import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class C_80754635 {
     private static final Logger f_50906489 = LogManager.getLogger();
     private static final NbtCompound[] f_50521423 = new NbtCompound[4095];
-    private static final Object2IntMap<NbtCompound> f_34904805 = new Object2IntOpenHashMap<>();
-    private static final Object2IntMap<String> f_82447267 = new Object2IntOpenHashMap<>();
+    private static final Object2IntMap<NbtCompound> f_34904805 = Utils.make(
+        new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
+    );
+    private static final Object2IntMap<String> f_82447267 = Utils.make(
+        new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
+    );
 
     static void m_11856336(int i, String string, String... strings) {
         f_50521423[i] = m_67974766(string);
@@ -72,8 +77,6 @@ public class C_80754635 {
     }
 
     static {
-        f_34904805.defaultReturnValue(-1);
-        f_82447267.defaultReturnValue(-1);
         f_34904805.defaultReturnValue(-1);
         m_11856336(0, "{Name:'minecraft:air'}", "{Name:'minecraft:air'}");
         m_11856336(16, "{Name:'minecraft:stone'}", "{Name:'minecraft:stone',Properties:{variant:'stone'}}");

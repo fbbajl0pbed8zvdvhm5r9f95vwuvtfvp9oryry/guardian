@@ -579,6 +579,7 @@ public class GameGui extends GuiElement {
             }
 
             text.append(text2);
+            text2.getStyle().setColor(this.itemInMainHand.getRarity().formatting);
             String string = text.getFormattedString();
             int i = (this.f_12095098 - this.getTextRenderer().getWidth(string)) / 2;
             int j = this.f_74935603 - 59;
@@ -830,12 +831,20 @@ public class GameGui extends GuiElement {
             if (playerEntity.isSubmergedIn(FluidTags.WATER) || kb < 300) {
                 int lb = MathHelper.ceil((kb - 2) * 10.0 / 300.0);
                 int mb = MathHelper.ceil(kb * 10.0 / 300.0) - lb;
+                if (entity != null && entity.isLiving()) {
+                    LivingEntity livingEntity = (LivingEntity)entity;
+                    int nb = (int)Math.ceil(livingEntity.getHealth());
+                    int ob = MathHelper.ceil(nb / 10);
+                    if (ob > 1) {
+                        s -= 10;
+                    }
+                }
 
-                for (int nb = 0; nb < lb + mb; nb++) {
-                    if (nb < lb) {
-                        this.drawTexture(m - nb * 8 - 9, s, 16, 18, 9, 9);
+                for (int pb = 0; pb < lb + mb; pb++) {
+                    if (pb < lb) {
+                        this.drawTexture(m - pb * 8 - 9, s, 16, 18, 9, 9);
                     } else {
-                        this.drawTexture(m - nb * 8 - 9, s, 25, 18, 9, 9);
+                        this.drawTexture(m - pb * 8 - 9, s, 25, 18, 9, 9);
                     }
                 }
             }

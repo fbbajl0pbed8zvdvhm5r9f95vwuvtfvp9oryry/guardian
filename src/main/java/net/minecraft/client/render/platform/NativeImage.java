@@ -1,14 +1,22 @@
 package net.minecraft.client.render.platform;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
+import java.nio.channels.WritableByteChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.EnumSet;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureUtil;
 import org.apache.commons.io.IOUtils;
+import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.stb.STBImageResize;
 import org.lwjgl.stb.STBImageWrite;
@@ -17,6 +25,9 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public final class NativeImage implements AutoCloseable {
+    private static final Set<StandardOpenOption> OPEN_OPTIONS = EnumSet.of(
+        StandardOpenOption.WRITE, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING
+    );
     private final int width;
     private final int height;
     private final boolean useStbFree;
@@ -253,15 +264,22 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    public void write(String string) throws IOException {
+    public void write(File file) throws IOException {
+        this.write(file.toPath());
+    }
+
+    public void write(Path path) throws IOException {
         this.checkAllocated();
 
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            if (!STBImageWrite.stbi_write_png(
-                memoryStack.UTF8(string, true), this.getWidth(), this.getHeight(), 4, MemoryUtil.memByteBuffer(this.pixels, this.size), 0
+        try (WritableByteChannel writableByteChannel = Files.newByteChannel(path, OPEN_OPTIONS)) {
+            NativeImage.WriteCallback writeCallback = new NativeImage.WriteCallback(writableByteChannel);
+            if (!STBImageWrite.stbi_write_png_to_func(
+                writeCallback, 0L, this.getWidth(), this.getHeight(), 4, MemoryUtil.memByteBuffer(this.pixels, this.size), 0
             )) {
-                throw new IOException("Could not write image to the PNG file \"" + string + "\": " + STBImage.stbi_failure_reason());
+                throw new IOException("Could not write image to the PNG file \"" + path.toAbsolutePath() + "\": " + STBImage.stbi_failure_reason());
             }
+
+            writeCallback.throwIfException();
         }
     }
 
@@ -327,6 +345,33 @@ public final class NativeImage implements AutoCloseable {
 
     public void untrack() {
         DebugMemoryUntracker.untrack(this.pixels);
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class WriteCallback extends STBIWriteCallback {
+        private final WritableByteChannel output;
+        private IOException exception;
+
+        private WriteCallback(WritableByteChannel writableByteChannel) {
+            this.output = writableByteChannel;
+        }
+
+        @Override
+        public void invoke(long l, long m, int i) {
+            ByteBuffer byteBuffer = getData(m, i);
+
+            try {
+                this.output.write(byteBuffer);
+            } catch (IOException iOException) {
+                this.exception = iOException;
+            }
+        }
+
+        public void throwIfException() throws IOException {
+            if (this.exception != null) {
+                throw this.exception;
+            }
+        }
     }
 }
 

@@ -18,6 +18,7 @@ import net.minecraft.nbt.NbtEnd;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction8;
 import net.minecraft.util.math.MathHelper;
@@ -39,301 +40,349 @@ public class C_36170522 extends C_78351241 {
     private static final NbtCompound f_84629562 = C_80754635.m_67974766("{Name:'minecraft:large_fern',Properties:{half:'upper'}}");
     private static final NbtCompound f_65851397 = C_80754635.m_67974766("{Name:'minecraft:rose_bush',Properties:{half:'upper'}}");
     private static final NbtCompound f_17228140 = C_80754635.m_67974766("{Name:'minecraft:peony',Properties:{half:'upper'}}");
-    private static final Map<String, NbtCompound> f_68970616 = Maps.newHashMap();
-    private static final Map<String, NbtCompound> f_09667446 = Maps.newHashMap();
-    private static final Map<String, NbtCompound> f_05072788 = Maps.newHashMap();
-    private static final Map<String, NbtCompound> f_95466731 = Maps.newHashMap();
-    private static final Int2ObjectMap<String> f_58002335;
-    private static final Map<String, NbtCompound> f_27334648;
-    private static final Map<String, NbtCompound> f_27995520;
-    private static final NbtCompound f_97221685;
+    private static final Map<String, NbtCompound> f_68970616 = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put("minecraft:air0", C_80754635.m_67974766("{Name:'minecraft:flower_pot'}"));
+        hashMap.put("minecraft:red_flower0", C_80754635.m_67974766("{Name:'minecraft:potted_poppy'}"));
+        hashMap.put("minecraft:red_flower1", C_80754635.m_67974766("{Name:'minecraft:potted_blue_orchid'}"));
+        hashMap.put("minecraft:red_flower2", C_80754635.m_67974766("{Name:'minecraft:potted_allium'}"));
+        hashMap.put("minecraft:red_flower3", C_80754635.m_67974766("{Name:'minecraft:potted_azure_bluet'}"));
+        hashMap.put("minecraft:red_flower4", C_80754635.m_67974766("{Name:'minecraft:potted_red_tulip'}"));
+        hashMap.put("minecraft:red_flower5", C_80754635.m_67974766("{Name:'minecraft:potted_orange_tulip'}"));
+        hashMap.put("minecraft:red_flower6", C_80754635.m_67974766("{Name:'minecraft:potted_white_tulip'}"));
+        hashMap.put("minecraft:red_flower7", C_80754635.m_67974766("{Name:'minecraft:potted_pink_tulip'}"));
+        hashMap.put("minecraft:red_flower8", C_80754635.m_67974766("{Name:'minecraft:potted_oxeye_daisy'}"));
+        hashMap.put("minecraft:yellow_flower0", C_80754635.m_67974766("{Name:'minecraft:potted_dandelion'}"));
+        hashMap.put("minecraft:sapling0", C_80754635.m_67974766("{Name:'minecraft:potted_oak_sapling'}"));
+        hashMap.put("minecraft:sapling1", C_80754635.m_67974766("{Name:'minecraft:potted_spruce_sapling'}"));
+        hashMap.put("minecraft:sapling2", C_80754635.m_67974766("{Name:'minecraft:potted_birch_sapling'}"));
+        hashMap.put("minecraft:sapling3", C_80754635.m_67974766("{Name:'minecraft:potted_jungle_sapling'}"));
+        hashMap.put("minecraft:sapling4", C_80754635.m_67974766("{Name:'minecraft:potted_acacia_sapling'}"));
+        hashMap.put("minecraft:sapling5", C_80754635.m_67974766("{Name:'minecraft:potted_dark_oak_sapling'}"));
+        hashMap.put("minecraft:red_mushroom0", C_80754635.m_67974766("{Name:'minecraft:potted_red_mushroom'}"));
+        hashMap.put("minecraft:brown_mushroom0", C_80754635.m_67974766("{Name:'minecraft:potted_brown_mushroom'}"));
+        hashMap.put("minecraft:deadbush0", C_80754635.m_67974766("{Name:'minecraft:potted_dead_bush'}"));
+        hashMap.put("minecraft:tallgrass2", C_80754635.m_67974766("{Name:'minecraft:potted_fern'}"));
+        hashMap.put("minecraft:cactus0", C_80754635.m_46884624(2240));
+    });
+    private static final Map<String, NbtCompound> f_09667446 = Utils.make(Maps.newHashMap(), hashMap -> {
+        m_87541892(hashMap, 0, "skeleton", "skull");
+        m_87541892(hashMap, 1, "wither_skeleton", "skull");
+        m_87541892(hashMap, 2, "zombie", "head");
+        m_87541892(hashMap, 3, "player", "head");
+        m_87541892(hashMap, 4, "creeper", "head");
+        m_87541892(hashMap, 5, "dragon", "head");
+    });
+    private static final Map<String, NbtCompound> f_05072788 = Utils.make(Maps.newHashMap(), hashMap -> {
+        m_86358973(hashMap, "oak_door", 1024);
+        m_86358973(hashMap, "iron_door", 1136);
+        m_86358973(hashMap, "spruce_door", 3088);
+        m_86358973(hashMap, "birch_door", 3104);
+        m_86358973(hashMap, "jungle_door", 3120);
+        m_86358973(hashMap, "acacia_door", 3136);
+        m_86358973(hashMap, "dark_oak_door", 3152);
+    });
+    private static final Map<String, NbtCompound> f_95466731 = Utils.make(Maps.newHashMap(), hashMap -> {
+        for (int i = 0; i < 26; i++) {
+            hashMap.put("true" + i, C_80754635.m_67974766("{Name:'minecraft:note_block',Properties:{powered:'true',note:'" + i + "'}}"));
+            hashMap.put("false" + i, C_80754635.m_67974766("{Name:'minecraft:note_block',Properties:{powered:'false',note:'" + i + "'}}"));
+        }
+    });
+    private static final Int2ObjectMap<String> f_58002335 = Utils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
+        int2ObjectOpenHashMap.put(0, "white");
+        int2ObjectOpenHashMap.put(1, "orange");
+        int2ObjectOpenHashMap.put(2, "magenta");
+        int2ObjectOpenHashMap.put(3, "light_blue");
+        int2ObjectOpenHashMap.put(4, "yellow");
+        int2ObjectOpenHashMap.put(5, "lime");
+        int2ObjectOpenHashMap.put(6, "pink");
+        int2ObjectOpenHashMap.put(7, "gray");
+        int2ObjectOpenHashMap.put(8, "light_gray");
+        int2ObjectOpenHashMap.put(9, "cyan");
+        int2ObjectOpenHashMap.put(10, "purple");
+        int2ObjectOpenHashMap.put(11, "blue");
+        int2ObjectOpenHashMap.put(12, "brown");
+        int2ObjectOpenHashMap.put(13, "green");
+        int2ObjectOpenHashMap.put(14, "red");
+        int2ObjectOpenHashMap.put(15, "black");
+    });
+    private static final Map<String, NbtCompound> f_27334648 = Utils.make(Maps.newHashMap(), hashMap -> {
+        for (Entry<String> entry : f_58002335.int2ObjectEntrySet()) {
+            if (!Objects.equals(entry.getValue(), "red")) {
+                m_28007900(hashMap, entry.getIntKey(), entry.getValue());
+            }
+        }
+    });
+    private static final Map<String, NbtCompound> f_27995520 = Utils.make(Maps.newHashMap(), hashMap -> {
+        for (Entry<String> entry : f_58002335.int2ObjectEntrySet()) {
+            if (!Objects.equals(entry.getValue(), "white")) {
+                m_53756464(hashMap, 15 - entry.getIntKey(), entry.getValue());
+            }
+        }
+    });
+    private static final NbtCompound f_97221685 = C_80754635.m_46884624(0);
 
     public C_36170522(C_16776919 c_16776919, boolean bl) {
         super(c_16776919, bl);
     }
 
-    private static void m_87541892(int i, String string, String string2) {
-        f_09667446.put(i + "north", C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'north'}}"));
-        f_09667446.put(i + "east", C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'east'}}"));
-        f_09667446.put(i + "south", C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'south'}}"));
-        f_09667446.put(i + "west", C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'west'}}"));
+    private static void m_87541892(Map<String, NbtCompound> map, int i, String string, String string2) {
+        map.put(i + "north", C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'north'}}"));
+        map.put(i + "east", C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'east'}}"));
+        map.put(i + "south", C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'south'}}"));
+        map.put(i + "west", C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'west'}}"));
 
         for (int j = 0; j < 16; j++) {
-            f_09667446.put(i + "" + j, C_80754635.m_67974766("{Name:'minecraft:" + string + "_" + string2 + "',Properties:{rotation:'" + j + "'}}"));
+            map.put(i + "" + j, C_80754635.m_67974766("{Name:'minecraft:" + string + "_" + string2 + "',Properties:{rotation:'" + j + "'}}"));
         }
     }
 
-    private static void m_86358973(String string, int i) {
-        f_05072788.put(
+    private static void m_86358973(Map<String, NbtCompound> map, String string, int i) {
+        map.put(
             "minecraft:" + string + "eastlowerleftfalsefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'false',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "eastlowerleftfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'false',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "eastlowerlefttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "eastlowerlefttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        f_05072788.put("minecraft:" + string + "eastlowerrightfalsefalse", C_80754635.m_46884624(i));
-        f_05072788.put(
+        map.put("minecraft:" + string + "eastlowerrightfalsefalse", C_80754635.m_46884624(i));
+        map.put(
             "minecraft:" + string + "eastlowerrightfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'false',powered:'true'}}")
         );
-        f_05072788.put("minecraft:" + string + "eastlowerrighttruefalse", C_80754635.m_46884624(i + 4));
-        f_05072788.put(
+        map.put("minecraft:" + string + "eastlowerrighttruefalse", C_80754635.m_46884624(i + 4));
+        map.put(
             "minecraft:" + string + "eastlowerrighttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'true',powered:'true'}}")
         );
-        f_05072788.put("minecraft:" + string + "eastupperleftfalsefalse", C_80754635.m_46884624(i + 8));
-        f_05072788.put("minecraft:" + string + "eastupperleftfalsetrue", C_80754635.m_46884624(i + 10));
-        f_05072788.put(
+        map.put("minecraft:" + string + "eastupperleftfalsefalse", C_80754635.m_46884624(i + 8));
+        map.put("minecraft:" + string + "eastupperleftfalsetrue", C_80754635.m_46884624(i + 10));
+        map.put(
             "minecraft:" + string + "eastupperlefttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "eastupperlefttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'true'}}")
         );
-        f_05072788.put("minecraft:" + string + "eastupperrightfalsefalse", C_80754635.m_46884624(i + 9));
-        f_05072788.put("minecraft:" + string + "eastupperrightfalsetrue", C_80754635.m_46884624(i + 11));
-        f_05072788.put(
+        map.put("minecraft:" + string + "eastupperrightfalsefalse", C_80754635.m_46884624(i + 9));
+        map.put("minecraft:" + string + "eastupperrightfalsetrue", C_80754635.m_46884624(i + 11));
+        map.put(
             "minecraft:" + string + "eastupperrighttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'upper',hinge:'right',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "eastupperrighttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'upper',hinge:'right',open:'true',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northlowerleftfalsefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'false',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northlowerleftfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'false',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northlowerlefttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northlowerlefttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        f_05072788.put("minecraft:" + string + "northlowerrightfalsefalse", C_80754635.m_46884624(i + 3));
-        f_05072788.put(
+        map.put("minecraft:" + string + "northlowerrightfalsefalse", C_80754635.m_46884624(i + 3));
+        map.put(
             "minecraft:" + string + "northlowerrightfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'false',powered:'true'}}")
         );
-        f_05072788.put("minecraft:" + string + "northlowerrighttruefalse", C_80754635.m_46884624(i + 7));
-        f_05072788.put(
+        map.put("minecraft:" + string + "northlowerrighttruefalse", C_80754635.m_46884624(i + 7));
+        map.put(
             "minecraft:" + string + "northlowerrighttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'true',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northupperleftfalsefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'false',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northupperleftfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'false',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northupperlefttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northupperlefttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'true',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northupperrightfalsefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'false',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northupperrightfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'false',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northupperrighttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "northupperrighttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'true',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southlowerleftfalsefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'false',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southlowerleftfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'false',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southlowerlefttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southlowerlefttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        f_05072788.put("minecraft:" + string + "southlowerrightfalsefalse", C_80754635.m_46884624(i + 1));
-        f_05072788.put(
+        map.put("minecraft:" + string + "southlowerrightfalsefalse", C_80754635.m_46884624(i + 1));
+        map.put(
             "minecraft:" + string + "southlowerrightfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'false',powered:'true'}}")
         );
-        f_05072788.put("minecraft:" + string + "southlowerrighttruefalse", C_80754635.m_46884624(i + 5));
-        f_05072788.put(
+        map.put("minecraft:" + string + "southlowerrighttruefalse", C_80754635.m_46884624(i + 5));
+        map.put(
             "minecraft:" + string + "southlowerrighttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'true',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southupperleftfalsefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'false',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southupperleftfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'false',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southupperlefttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southupperlefttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'true',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southupperrightfalsefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'false',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southupperrightfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'false',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southupperrighttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "southupperrighttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'true',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westlowerleftfalsefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'false',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westlowerleftfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'false',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westlowerlefttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westlowerlefttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        f_05072788.put("minecraft:" + string + "westlowerrightfalsefalse", C_80754635.m_46884624(i + 2));
-        f_05072788.put(
+        map.put("minecraft:" + string + "westlowerrightfalsefalse", C_80754635.m_46884624(i + 2));
+        map.put(
             "minecraft:" + string + "westlowerrightfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'false',powered:'true'}}")
         );
-        f_05072788.put("minecraft:" + string + "westlowerrighttruefalse", C_80754635.m_46884624(i + 6));
-        f_05072788.put(
+        map.put("minecraft:" + string + "westlowerrighttruefalse", C_80754635.m_46884624(i + 6));
+        map.put(
             "minecraft:" + string + "westlowerrighttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'true',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westupperleftfalsefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'false',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westupperleftfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'false',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westupperlefttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westupperlefttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'true',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westupperrightfalsefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'false',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westupperrightfalsetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'false',powered:'true'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westupperrighttruefalse",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'true',powered:'false'}}")
         );
-        f_05072788.put(
+        map.put(
             "minecraft:" + string + "westupperrighttruetrue",
             C_80754635.m_67974766("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'true',powered:'true'}}")
         );
     }
 
-    private static void m_28007900(int i, String string) {
-        f_27334648.put(
-            "southfalsefoot" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'south',occupied:'false',part:'foot'}}")
-        );
-        f_27334648.put(
-            "westfalsefoot" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'west',occupied:'false',part:'foot'}}")
-        );
-        f_27334648.put(
-            "northfalsefoot" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'north',occupied:'false',part:'foot'}}")
-        );
-        f_27334648.put(
-            "eastfalsefoot" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'east',occupied:'false',part:'foot'}}")
-        );
-        f_27334648.put(
-            "southfalsehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'south',occupied:'false',part:'head'}}")
-        );
-        f_27334648.put(
-            "westfalsehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'west',occupied:'false',part:'head'}}")
-        );
-        f_27334648.put(
-            "northfalsehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'north',occupied:'false',part:'head'}}")
-        );
-        f_27334648.put(
-            "eastfalsehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'east',occupied:'false',part:'head'}}")
-        );
-        f_27334648.put(
-            "southtruehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'south',occupied:'true',part:'head'}}")
-        );
-        f_27334648.put(
-            "westtruehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'west',occupied:'true',part:'head'}}")
-        );
-        f_27334648.put(
-            "northtruehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'north',occupied:'true',part:'head'}}")
-        );
-        f_27334648.put(
-            "easttruehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'east',occupied:'true',part:'head'}}")
-        );
+    private static void m_28007900(Map<String, NbtCompound> map, int i, String string) {
+        map.put("southfalsefoot" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'south',occupied:'false',part:'foot'}}"));
+        map.put("westfalsefoot" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'west',occupied:'false',part:'foot'}}"));
+        map.put("northfalsefoot" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'north',occupied:'false',part:'foot'}}"));
+        map.put("eastfalsefoot" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'east',occupied:'false',part:'foot'}}"));
+        map.put("southfalsehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'south',occupied:'false',part:'head'}}"));
+        map.put("westfalsehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'west',occupied:'false',part:'head'}}"));
+        map.put("northfalsehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'north',occupied:'false',part:'head'}}"));
+        map.put("eastfalsehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'east',occupied:'false',part:'head'}}"));
+        map.put("southtruehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'south',occupied:'true',part:'head'}}"));
+        map.put("westtruehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'west',occupied:'true',part:'head'}}"));
+        map.put("northtruehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'north',occupied:'true',part:'head'}}"));
+        map.put("easttruehead" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_bed',Properties:{facing:'east',occupied:'true',part:'head'}}"));
     }
 
-    private static void m_53756464(int i, String string) {
+    private static void m_53756464(Map<String, NbtCompound> map, int i, String string) {
         for (int j = 0; j < 16; j++) {
-            f_27995520.put("" + j + "_" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_banner',Properties:{rotation:'" + j + "'}}"));
+            map.put("" + j + "_" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_banner',Properties:{rotation:'" + j + "'}}"));
         }
 
-        f_27995520.put("north_" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'north'}}"));
-        f_27995520.put("south_" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'south'}}"));
-        f_27995520.put("west_" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'west'}}"));
-        f_27995520.put("east_" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'east'}}"));
+        map.put("north_" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'north'}}"));
+        map.put("south_" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'south'}}"));
+        map.put("west_" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'west'}}"));
+        map.put("east_" + i, C_80754635.m_67974766("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'east'}}"));
     }
 
     public static String m_86949038(NbtCompound nbtCompound) {
@@ -379,80 +428,6 @@ public class C_36170522 extends C_78351241 {
     }
 
     static {
-        f_68970616.put("minecraft:air0", C_80754635.m_67974766("{Name:'minecraft:flower_pot'}"));
-        f_68970616.put("minecraft:red_flower0", C_80754635.m_67974766("{Name:'minecraft:potted_poppy'}"));
-        f_68970616.put("minecraft:red_flower1", C_80754635.m_67974766("{Name:'minecraft:potted_blue_orchid'}"));
-        f_68970616.put("minecraft:red_flower2", C_80754635.m_67974766("{Name:'minecraft:potted_allium'}"));
-        f_68970616.put("minecraft:red_flower3", C_80754635.m_67974766("{Name:'minecraft:potted_azure_bluet'}"));
-        f_68970616.put("minecraft:red_flower4", C_80754635.m_67974766("{Name:'minecraft:potted_red_tulip'}"));
-        f_68970616.put("minecraft:red_flower5", C_80754635.m_67974766("{Name:'minecraft:potted_orange_tulip'}"));
-        f_68970616.put("minecraft:red_flower6", C_80754635.m_67974766("{Name:'minecraft:potted_white_tulip'}"));
-        f_68970616.put("minecraft:red_flower7", C_80754635.m_67974766("{Name:'minecraft:potted_pink_tulip'}"));
-        f_68970616.put("minecraft:red_flower8", C_80754635.m_67974766("{Name:'minecraft:potted_oxeye_daisy'}"));
-        f_68970616.put("minecraft:yellow_flower0", C_80754635.m_67974766("{Name:'minecraft:potted_dandelion'}"));
-        f_68970616.put("minecraft:sapling0", C_80754635.m_67974766("{Name:'minecraft:potted_oak_sapling'}"));
-        f_68970616.put("minecraft:sapling1", C_80754635.m_67974766("{Name:'minecraft:potted_spruce_sapling'}"));
-        f_68970616.put("minecraft:sapling2", C_80754635.m_67974766("{Name:'minecraft:potted_birch_sapling'}"));
-        f_68970616.put("minecraft:sapling3", C_80754635.m_67974766("{Name:'minecraft:potted_jungle_sapling'}"));
-        f_68970616.put("minecraft:sapling4", C_80754635.m_67974766("{Name:'minecraft:potted_acacia_sapling'}"));
-        f_68970616.put("minecraft:sapling5", C_80754635.m_67974766("{Name:'minecraft:potted_dark_oak_sapling'}"));
-        f_68970616.put("minecraft:red_mushroom0", C_80754635.m_67974766("{Name:'minecraft:potted_red_mushroom'}"));
-        f_68970616.put("minecraft:brown_mushroom0", C_80754635.m_67974766("{Name:'minecraft:potted_brown_mushroom'}"));
-        f_68970616.put("minecraft:deadbush0", C_80754635.m_67974766("{Name:'minecraft:potted_dead_bush'}"));
-        f_68970616.put("minecraft:tallgrass2", C_80754635.m_67974766("{Name:'minecraft:potted_fern'}"));
-        f_68970616.put("minecraft:cactus0", C_80754635.m_46884624(2240));
-        m_87541892(0, "skeleton", "skull");
-        m_87541892(1, "wither_skeleton", "skull");
-        m_87541892(2, "zombie", "head");
-        m_87541892(3, "player", "head");
-        m_87541892(4, "creeper", "head");
-        m_87541892(5, "dragon", "head");
-        m_86358973("oak_door", 1024);
-        m_86358973("iron_door", 1136);
-        m_86358973("spruce_door", 3088);
-        m_86358973("birch_door", 3104);
-        m_86358973("jungle_door", 3120);
-        m_86358973("acacia_door", 3136);
-        m_86358973("dark_oak_door", 3152);
-
-        for (int i = 0; i < 26; i++) {
-            f_95466731.put("true" + i, C_80754635.m_67974766("{Name:'minecraft:note_block',Properties:{powered:'true',note:'" + i + "'}}"));
-            f_95466731.put("false" + i, C_80754635.m_67974766("{Name:'minecraft:note_block',Properties:{powered:'false',note:'" + i + "'}}"));
-        }
-
-        f_58002335 = new Int2ObjectOpenHashMap<>();
-        f_58002335.put(0, "white");
-        f_58002335.put(1, "orange");
-        f_58002335.put(2, "magenta");
-        f_58002335.put(3, "light_blue");
-        f_58002335.put(4, "yellow");
-        f_58002335.put(5, "lime");
-        f_58002335.put(6, "pink");
-        f_58002335.put(7, "gray");
-        f_58002335.put(8, "light_gray");
-        f_58002335.put(9, "cyan");
-        f_58002335.put(10, "purple");
-        f_58002335.put(11, "blue");
-        f_58002335.put(12, "brown");
-        f_58002335.put(13, "green");
-        f_58002335.put(14, "red");
-        f_58002335.put(15, "black");
-        f_27334648 = Maps.newHashMap();
-
-        for (Entry<String> entry : f_58002335.int2ObjectEntrySet()) {
-            if (!Objects.equals(entry.getValue(), "red")) {
-                m_28007900(entry.getIntKey(), entry.getValue());
-            }
-        }
-
-        f_27995520 = Maps.newHashMap();
-
-        for (Entry<String> entry2 : f_58002335.int2ObjectEntrySet()) {
-            if (!Objects.equals(entry2.getValue(), "white")) {
-                m_53756464(15 - entry2.getIntKey(), entry2.getValue());
-            }
-        }
-
         f_33769144.set(2);
         f_33769144.set(3);
         f_33769144.set(110);
@@ -513,7 +488,6 @@ public class C_36170522 extends C_78351241 {
         f_50315878.set(132);
         f_50315878.set(139);
         f_50315878.set(199);
-        f_97221685 = C_80754635.m_46884624(0);
     }
 
     static class C_41900556 {

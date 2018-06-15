@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.DrownedOuterLayer;
 import net.minecraft.client.render.model.entity.DrownedModel;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -17,6 +18,17 @@ public class DrownedRenderer extends ZombieRenderer {
     public DrownedRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new DrownedModel(0.0F, 0.0F, 64, 64));
         this.addLayer(new DrownedOuterLayer(this));
+    }
+
+    @Override
+    protected ArmorLayer createArmorLayer() {
+        return new ArmorLayer(this) {
+            @Override
+            protected void hideAll() {
+                this.innerModel = new DrownedModel(0.5F, true);
+                this.outerModel = new DrownedModel(1.0F, true);
+            }
+        };
     }
 
     @Nullable

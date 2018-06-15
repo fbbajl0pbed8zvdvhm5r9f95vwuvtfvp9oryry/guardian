@@ -2,8 +2,8 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -43,7 +43,7 @@ public final class C_72705255 implements C_00455740 {
     public <A, B> C_73660072<A, B> m_03443722(C_73660072<A, B> c_73660072, C_50967849<A> c_50967849, C_50967849<B> c_509678492) {
         return C_97844159.m_46992819(i -> {
             C_90959896<A, B> c_90959896 = this.f_40601426.m_03443722(c_73660072, c_50967849, c_509678492).m_76483207(i);
-            Set set = new HashSet<>(c_90959896.m_06670901());
+            Set set = Sets.newHashSet(c_90959896.m_06670901());
             set.add(TraversalP.Mu.f_62211163);
             return new C_90959896<>(set, this.m_86707712(c_90959896.m_81045818()));
         });

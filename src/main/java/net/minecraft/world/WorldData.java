@@ -17,6 +17,8 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.crash.CrashReportDetail;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -36,6 +38,10 @@ public class WorldData {
     private long timeOfDay;
     private long lastPlayed;
     private long sizeOnDisk;
+    @Nullable
+    private final DataFixerUpper dataFixer;
+    private final int playerDataVersion;
+    private boolean upgradedPlayerData;
     private NbtCompound playerData;
     private int dimension;
     private String name;
@@ -61,22 +67,25 @@ public class WorldData {
     private double borderDamagePerBlock = 0.2;
     private int borderWarningBlocks = 5;
     private int borderWarningTime = 15;
-    private Set<String> disabledDataPacks = Sets.newHashSet();
-    private Set<String> enabledDataPacks = Sets.newLinkedHashSet();
+    private final Set<String> disabledDataPacks = Sets.newHashSet();
+    private final Set<String> enabledDataPacks = Sets.newLinkedHashSet();
     private final Map<DimensionType, NbtCompound> dimensionData = Maps.newEnumMap(DimensionType.class);
     private NbtCompound customBossEvents;
-    private GameRules gameRules = new GameRules();
+    private final GameRules gameRules = new GameRules();
 
     protected WorldData() {
+        this.dataFixer = null;
+        this.playerDataVersion = 1502;
         this.setGeneratorOptions(new JsonObject());
     }
 
-    public WorldData(NbtCompound nbtCompound) {
+    public WorldData(NbtCompound nbtCompound, DataFixerUpper dataFixerUpper, int i, @Nullable NbtCompound nbtCompound2) {
+        this.dataFixer = dataFixerUpper;
         if (nbtCompound.contains("Version", 10)) {
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("Version");
-            this.versionName = nbtCompound2.getString("Name");
-            this.versionId = nbtCompound2.getInt("Id");
-            this.versionSnapshot = nbtCompound2.getBoolean("Snapshot");
+            NbtCompound nbtCompound3 = nbtCompound.getCompound("Version");
+            this.versionName = nbtCompound3.getString("Name");
+            this.versionId = nbtCompound3.getInt("Id");
+            this.versionSnapshot = nbtCompound3.getBoolean("Snapshot");
         }
 
         this.seed = nbtCompound.getLong("RandomSeed");
@@ -86,12 +95,12 @@ public class WorldData {
             if (this.generatorType == null) {
                 this.generatorType = WorldGeneratorType.DEFAULT;
             } else if (this.generatorType.isVersioned()) {
-                int i = 0;
+                int j = 0;
                 if (nbtCompound.contains("generatorVersion", 99)) {
-                    i = nbtCompound.getInt("generatorVersion");
+                    j = nbtCompound.getInt("generatorVersion");
                 }
 
-                this.generatorType = this.generatorType.getTypeForVersion(i);
+                this.generatorType = this.generatorType.getTypeForVersion(j);
             }
 
             if (this.generatorType == WorldGeneratorType.FLAT) {
@@ -142,9 +151,9 @@ public class WorldData {
             this.allowCommands = this.defaultGameMode == GameMode.CREATIVE;
         }
 
-        if (nbtCompound.contains("Player", 10)) {
-            this.playerData = nbtCompound.getCompound("Player");
-            this.dimension = this.playerData.getInt("Dimension");
+        this.playerDataVersion = i;
+        if (nbtCompound2 != null) {
+            this.playerData = nbtCompound2;
         }
 
         if (nbtCompound.contains("GameRules", 10)) {
@@ -196,25 +205,25 @@ public class WorldData {
         }
 
         if (nbtCompound.contains("DimensionData", 10)) {
-            NbtCompound nbtCompound3 = nbtCompound.getCompound("DimensionData");
+            NbtCompound nbtCompound4 = nbtCompound.getCompound("DimensionData");
 
-            for (String string2 : nbtCompound3.getKeys()) {
-                this.dimensionData.put(DimensionType.byId(Integer.parseInt(string2)), nbtCompound3.getCompound(string2));
+            for (String string2 : nbtCompound4.getKeys()) {
+                this.dimensionData.put(DimensionType.byId(Integer.parseInt(string2)), nbtCompound4.getCompound(string2));
             }
         }
 
         if (nbtCompound.contains("DataPacks", 10)) {
-            NbtCompound nbtCompound4 = nbtCompound.getCompound("DataPacks");
-            NbtList nbtList = nbtCompound4.getList("Disabled", 8);
+            NbtCompound nbtCompound5 = nbtCompound.getCompound("DataPacks");
+            NbtList nbtList = nbtCompound5.getList("Disabled", 8);
 
-            for (int j = 0; j < nbtList.size(); j++) {
-                this.disabledDataPacks.add(nbtList.getString(j));
+            for (int k = 0; k < nbtList.size(); k++) {
+                this.disabledDataPacks.add(nbtList.getString(k));
             }
 
-            NbtList nbtList2 = nbtCompound4.getList("Enabled", 8);
+            NbtList nbtList2 = nbtCompound5.getList("Enabled", 8);
 
-            for (int k = 0; k < nbtList2.size(); k++) {
-                this.enabledDataPacks.add(nbtList2.getString(k));
+            for (int l = 0; l < nbtList2.size(); l++) {
+                this.enabledDataPacks.add(nbtList2.getString(l));
             }
         }
 
@@ -224,6 +233,8 @@ public class WorldData {
     }
 
     public WorldData(WorldSettings worldSettings, String string) {
+        this.dataFixer = null;
+        this.playerDataVersion = 1502;
         this.setSettings(worldSettings);
         this.name = string;
         this.difficulty = DEFAULT_DIFFICULTY;
@@ -240,48 +251,8 @@ public class WorldData {
         this.allowCommands = worldSettings.allowCommands();
     }
 
-    public WorldData(WorldData worldData) {
-        this.seed = worldData.seed;
-        this.generatorType = worldData.generatorType;
-        this.setGeneratorOptions(worldData.generatorOptions);
-        this.defaultGameMode = worldData.defaultGameMode;
-        this.allowStructures = worldData.allowStructures;
-        this.spawnX = worldData.spawnX;
-        this.spawnY = worldData.spawnY;
-        this.spawnZ = worldData.spawnZ;
-        this.time = worldData.time;
-        this.timeOfDay = worldData.timeOfDay;
-        this.lastPlayed = worldData.lastPlayed;
-        this.sizeOnDisk = worldData.sizeOnDisk;
-        this.playerData = worldData.playerData;
-        this.dimension = worldData.dimension;
-        this.name = worldData.name;
-        this.version = worldData.version;
-        this.rainTime = worldData.rainTime;
-        this.raining = worldData.raining;
-        this.thunderTime = worldData.thunderTime;
-        this.thundering = worldData.thundering;
-        this.hardcore = worldData.hardcore;
-        this.allowCommands = worldData.allowCommands;
-        this.initialized = worldData.initialized;
-        this.gameRules = worldData.gameRules;
-        this.difficulty = worldData.difficulty;
-        this.difficultyLocked = worldData.difficultyLocked;
-        this.borderCenterX = worldData.borderCenterX;
-        this.borderCenterZ = worldData.borderCenterZ;
-        this.borderSize = worldData.borderSize;
-        this.borderSizeLerpTime = worldData.borderSizeLerpTime;
-        this.borderSizeLerpTarget = worldData.borderSizeLerpTarget;
-        this.borderSafeZone = worldData.borderSafeZone;
-        this.borderDamagePerBlock = worldData.borderDamagePerBlock;
-        this.borderWarningTime = worldData.borderWarningTime;
-        this.borderWarningBlocks = worldData.borderWarningBlocks;
-        this.disabledDataPacks = worldData.disabledDataPacks;
-        this.enabledDataPacks = worldData.enabledDataPacks;
-        this.customBossEvents = worldData.customBossEvents;
-    }
-
     public NbtCompound toNbt(@Nullable NbtCompound nbtCompound) {
+        this.upgradePlayerData();
         if (nbtCompound == null) {
             nbtCompound = this.playerData;
         }
@@ -293,11 +264,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "1.13-pre1");
-        nbtCompound3.putInt("Id", 1501);
+        nbtCompound3.putString("Name", "1.13-pre2");
+        nbtCompound3.putInt("Id", 1502);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 1501);
+        nbtCompound.putInt("DataVersion", 1502);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -404,16 +375,29 @@ public class WorldData {
         return this.sizeOnDisk;
     }
 
-    public NbtCompound getPlayerData() {
-        return this.playerData;
+    private void upgradePlayerData() {
+        if (!this.upgradedPlayerData && this.playerData != null) {
+            if (this.playerDataVersion < 1502) {
+                if (this.dataFixer == null) {
+                    throw new NullPointerException("Fixer Upper not set inside LevelData, and the player tag is not upgraded.");
+                }
+
+                this.playerData = this.dataFixer.m_91122869(References.PLAYER, this.playerData, this.playerDataVersion);
+            }
+
+            this.dimension = this.playerData.getInt("Dimension");
+            this.upgradedPlayerData = true;
+        }
     }
 
-    public void setTime(long l) {
-        this.time = l;
+    public NbtCompound getPlayerData() {
+        this.upgradePlayerData();
+        return this.playerData;
     }
 
     @Environment(EnvType.CLIENT)
     public int getDimension() {
+        this.upgradePlayerData();
         return this.dimension;
     }
 
@@ -430,6 +414,10 @@ public class WorldData {
     @Environment(EnvType.CLIENT)
     public void setSpawnZ(int i) {
         this.spawnZ = i;
+    }
+
+    public void setTime(long l) {
+        this.time = l;
     }
 
     public void setTimeOfDay(long l) {
@@ -458,13 +446,13 @@ public class WorldData {
         this.version = i;
     }
 
+    public int getClearWeatherTime() {
+        return this.clearWeatherTime;
+    }
+
     @Environment(EnvType.CLIENT)
     public long getLastPlayed() {
         return this.lastPlayed;
-    }
-
-    public int getClearWeatherTime() {
-        return this.clearWeatherTime;
     }
 
     public void setClearWeatherTime(int i) {
@@ -748,6 +736,10 @@ public class WorldData {
         this.dimensionData.put(dimensionType, nbtCompound);
     }
 
+    public Set<String> getDisabledDataPacks() {
+        return this.disabledDataPacks;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getVersionId() {
         return this.versionId;
@@ -761,10 +753,6 @@ public class WorldData {
     @Environment(EnvType.CLIENT)
     public String getVersionName() {
         return this.versionName;
-    }
-
-    public Set<String> getDisabledDataPacks() {
-        return this.disabledDataPacks;
     }
 
     public Set<String> getEnabledDataPacks() {

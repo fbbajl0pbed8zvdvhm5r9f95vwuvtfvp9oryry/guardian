@@ -6,14 +6,14 @@ import net.minecraft.world.gen.WorldGenRegion;
 
 public class CarveLiquidChunkTask extends ChunkTask {
     @Override
-    protected ChunkAccess run(ChunkStatus chunkStatus, World world, ChunkGenerator<?> chunkGenerator, ChunkAccess[] chunkAccesss, int i, int j) {
+    protected ProtoChunk run(ChunkStatus chunkStatus, World world, ChunkGenerator<?> chunkGenerator, ProtoChunk[] protoChunks, int i, int j) {
         chunkGenerator.carve(
-            new WorldGenRegion(chunkAccesss, chunkStatus.getRange() * 2 + 1, chunkStatus.getRange() * 2 + 1, i, j, world), GenerationStep.Carving.LIQUID
+            new WorldGenRegion(protoChunks, chunkStatus.getRange() * 2 + 1, chunkStatus.getRange() * 2 + 1, i, j, world), GenerationStep.Carving.LIQUID
         );
-        ChunkAccess chunkAccess = chunkAccesss[chunkAccesss.length / 2];
-        chunkAccess.addHeightMaps(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
-        chunkAccess.setStatus(ChunkStatus.LIQUID_CARVED);
-        return chunkAccess;
+        ProtoChunk protoChunk = protoChunks[protoChunks.length / 2];
+        protoChunk.addHeightMaps(HeightMap.Type.OCEAN_FLOOR_WORLDGEN, HeightMap.Type.WORLD_SURFACE_WORLDGEN);
+        protoChunk.setStatus(ChunkStatus.LIQUID_CARVED);
+        return protoChunk;
     }
 }
 

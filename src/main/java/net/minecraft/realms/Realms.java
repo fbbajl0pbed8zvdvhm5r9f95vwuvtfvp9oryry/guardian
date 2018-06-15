@@ -1,6 +1,5 @@
 package net.minecraft.realms;
 
-import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.mojang.authlib.GameProfile;
 import com.mojang.util.UUIDTypeAdapter;
@@ -86,11 +85,12 @@ public class Realms {
         Minecraft.getInstance().setConnectedToRealms(bl);
     }
 
-    public static ListenableFuture<Object> m_59345816(String string, String string2) {
-        return Futures.immediateCancelledFuture();
+    public static ListenableFuture m_59345816(String string, String string2) {
+        return Minecraft.getInstance().getResourcePacks().downloadServerPack(string, string2);
     }
 
     public static void removeServerPack() {
+        Minecraft.getInstance().getResourcePacks().removeServerPack();
     }
 
     public static boolean m_33703933() {

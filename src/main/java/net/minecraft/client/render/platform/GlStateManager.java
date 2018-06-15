@@ -10,6 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.math.Matrix4f;
+import net.minecraft.util.Utils;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
@@ -17,8 +18,12 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class GlStateManager {
-    private static final FloatBuffer MATRIX_BUFFER = MemoryUtil.memAllocFloat(16);
-    private static final FloatBuffer COLOR_BUFFER = MemoryUtil.memAllocFloat(4);
+    private static final FloatBuffer MATRIX_BUFFER = Utils.make(
+        MemoryUtil.memAllocFloat(16), floatBuffer -> DebugMemoryUntracker.untrack(MemoryUtil.memAddress(floatBuffer))
+    );
+    private static final FloatBuffer COLOR_BUFFER = Utils.make(
+        MemoryUtil.memAllocFloat(4), floatBuffer -> DebugMemoryUntracker.untrack(MemoryUtil.memAddress(floatBuffer))
+    );
     private static final GlStateManager.Alpha ALPHA_TEST = new GlStateManager.Alpha();
     private static final GlStateManager.GlState LIGHTING = new GlStateManager.GlState(2896);
     private static final GlStateManager.GlState[] LIGHT_STATES = IntStream.range(0, 8)
@@ -665,11 +670,6 @@ public class GlStateManager {
 
     public static void unsetProfile(GlStateManager.Profile profile) {
         profile.clean();
-    }
-
-    static {
-        DebugMemoryUntracker.untrack(MemoryUtil.memAddress(MATRIX_BUFFER));
-        DebugMemoryUntracker.untrack(MemoryUtil.memAddress(COLOR_BUFFER));
     }
 
     @Environment(EnvType.CLIENT)

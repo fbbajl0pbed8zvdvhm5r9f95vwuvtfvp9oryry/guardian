@@ -373,6 +373,12 @@ public class Item implements ItemLike {
         register(Blocks.STRIPPED_JUNGLE_LOG, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.STRIPPED_ACACIA_LOG, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.STRIPPED_DARK_OAK_LOG, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_OAK_WOOD, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_SPRUCE_WOOD, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_BIRCH_WOOD, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_JUNGLE_WOOD, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_ACACIA_WOOD, CreativeModeTab.BUILDING_BLOCKS);
+        register(Blocks.STRIPPED_DARK_OAK_WOOD, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.OAK_WOOD, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.SPRUCE_WOOD, CreativeModeTab.BUILDING_BLOCKS);
         register(Blocks.BIRCH_WOOD, CreativeModeTab.BUILDING_BLOCKS);
@@ -1043,8 +1049,8 @@ public class Item implements ItemLike {
         register("mule_spawn_egg", new SpawnEggItem(EntityType.MULE, 1769984, 5321501, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("ocelot_spawn_egg", new SpawnEggItem(EntityType.OCELOT, 15720061, 5653556, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("parrot_spawn_egg", new SpawnEggItem(EntityType.PARROT, 894731, 16711680, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
-        register("pig_spawn_egg", new SpawnEggItem(EntityType.PIG, 15771042, 14377823, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register("phantom_spawn_egg", new SpawnEggItem(EntityType.PHANTOM, 4411786, 8978176, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
+        register("pig_spawn_egg", new SpawnEggItem(EntityType.PIG, 15771042, 14377823, new Item.Properties().creativeModeTab(CreativeModeTab.MISC)));
         register(
             "polar_bear_spawn_egg", new SpawnEggItem(EntityType.POLAR_BEAR, 15921906, 9803152, new Item.Properties().creativeModeTab(CreativeModeTab.MISC))
         );

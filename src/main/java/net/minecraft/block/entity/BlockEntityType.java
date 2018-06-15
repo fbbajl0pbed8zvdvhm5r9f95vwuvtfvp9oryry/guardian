@@ -62,7 +62,7 @@ public class BlockEntityType<T extends BlockEntity> {
         C_50967849<?> c_50967849 = null;
 
         try {
-            c_50967849 = DataFixes.m_90405696(DataFixes.m_82267464(1501)).m_74803327(string);
+            c_50967849 = DataFixes.m_90405696(DataFixes.m_82267464(1502)).m_74803327(string);
         } catch (IllegalStateException illegalStateException) {
             if (SharedConstants.isDevelopment) {
                 throw illegalStateException;

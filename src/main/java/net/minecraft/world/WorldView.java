@@ -56,7 +56,11 @@ public interface WorldView extends BlockView {
 
     boolean hasSkyAccess(BlockPos blockPos);
 
-    BlockPos getHeight(HeightMap.Type type, BlockPos blockPos);
+    default BlockPos getHeight(HeightMap.Type type, BlockPos blockPos) {
+        return new BlockPos(blockPos.getX(), this.getHeight(type, blockPos.getX(), blockPos.getZ()), blockPos.getZ());
+    }
+
+    int getHeight(HeightMap.Type type, int i, int j);
 
     default float getBrightness(BlockPos blockPos) {
         return this.getDimension().getBrightnessTable()[this.getRawBrightness(blockPos)];
@@ -383,7 +387,5 @@ public interface WorldView extends BlockView {
     }
 
     Dimension getDimension();
-
-    int getHeight(HeightMap.Type type, int i, int j);
 }
 

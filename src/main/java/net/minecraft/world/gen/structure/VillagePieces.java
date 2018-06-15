@@ -1501,7 +1501,8 @@ public class VillagePieces {
                 for (int j = this.bounds.minZ; j <= this.bounds.maxZ; j++) {
                     mutable.set(i, 64, j);
                     if (structureBox.contains(mutable)) {
-                        mutable.set(worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, mutable)).move(Direction.DOWN);
+                        int k = worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, mutable.getX(), mutable.getZ());
+                        mutable.set(mutable.getX(), k, mutable.getZ()).move(Direction.DOWN);
                         if (mutable.getY() < worldAccess.getSeaLevel()) {
                             mutable.setY(worldAccess.getSeaLevel() - 1);
                         }

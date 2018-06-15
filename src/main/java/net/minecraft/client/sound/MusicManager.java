@@ -49,6 +49,14 @@ public class MusicManager implements Tickable {
         this.timeUntilNextSong = Integer.MAX_VALUE;
     }
 
+    public void stopPlaying() {
+        if (this.currentMusic != null) {
+            this.minecraft.getSoundManager().stop(this.currentMusic);
+            this.currentMusic = null;
+            this.timeUntilNextSong = 0;
+        }
+    }
+
     public boolean isPlaying(MusicManager.Music music) {
         return this.currentMusic == null ? false : music.getEvent().getLocation().equals(this.currentMusic.getLocation());
     }

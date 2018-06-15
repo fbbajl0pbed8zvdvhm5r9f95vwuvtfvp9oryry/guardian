@@ -7,6 +7,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -17,7 +18,21 @@ public class ChunkOcclusionGraph {
     private static final int STEP_Z = (int)Math.pow(16.0, 2.0);
     private static final Direction[] f_41862502 = Direction.values();
     private final BitSet closed = new BitSet(4096);
-    private static final int[] EDGE_POINTS = new int[1352];
+    private static final int[] EDGE_POINTS = Utils.make(new int[1352], is -> {
+        int i = 0;
+        int j = 15;
+        int k = 0;
+
+        for (int l = 0; l < 16; l++) {
+            for (int m = 0; m < 16; m++) {
+                for (int n = 0; n < 16; n++) {
+                    if (l == 0 || l == 15 || m == 0 || m == 15 || n == 0 || n == 15) {
+                        is[k++] = index(l, m, n);
+                    }
+                }
+            }
+        }
+    });
     private int empty = 4096;
 
     public void close(BlockPos blockPos) {
@@ -139,22 +154,6 @@ public class ChunkOcclusionGraph {
                 return i + STEP_X;
             default:
                 return -1;
-        }
-    }
-
-    static {
-        int i = 0;
-        int j = 15;
-        int k = 0;
-
-        for (int l = 0; l < 16; l++) {
-            for (int m = 0; m < 16; m++) {
-                for (int n = 0; n < 16; n++) {
-                    if (l == 0 || l == 15 || m == 0 || m == 15 || n == 0 || n == 15) {
-                        EDGE_POINTS[k++] = index(l, m, n);
-                    }
-                }
-            }
         }
     }
 }

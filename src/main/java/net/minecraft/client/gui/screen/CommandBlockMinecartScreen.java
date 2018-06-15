@@ -125,9 +125,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     protected void updateToggleOutputButton() {
         if (this.getCommandExecutor().trackOutput()) {
             this.toggleOutputButton.message = "O";
-            if (this.getCommandExecutor().getLastOutput() != null) {
-                this.output.setText(this.getCommandExecutor().getLastOutput().getString());
-            }
+            this.output.setText(this.getCommandExecutor().getLastOutput().getString());
         } else {
             this.toggleOutputButton.message = "X";
             this.output.setText("-");
@@ -180,10 +178,20 @@ public abstract class CommandBlockMinecartScreen extends Screen {
         }
 
         if (i == 258) {
-            this.updateCommandInfo();
+            this.m_27041948();
         }
 
         return super.keyPressed(i, j, k);
+    }
+
+    @Override
+    public boolean mouseScrolled(double d) {
+        return this.suggestions != null && this.suggestions.m_17695460(MathHelper.clamp(d, -1.0, 1.0)) ? true : super.mouseScrolled(d);
+    }
+
+    @Override
+    public boolean mouseClicked(double d, double e, int i) {
+        return this.suggestions != null && this.suggestions.m_06973581((int)d, (int)e, i) ? true : super.mouseClicked(d, e, i);
     }
 
     protected void updateCommandInfo() {
@@ -205,8 +213,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
     }
 
     private void m_76660388() {
-        Suggestions suggestions = this.pendingSuggestions.join();
-        if (suggestions.isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
+        if (this.pendingSuggestions.join().isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
             int i = 0;
 
             for (Entry<CommandNode<SuggestionProvider>, CommandSyntaxException> entry : this.currentParse.getExceptions().entrySet()) {
@@ -263,9 +270,9 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
             int m = Math.min(parsedArgument.getRange().getEnd() - i, string.length());
             if (m > 0) {
-                stringBuilder.append(string.substring(j, l));
+                stringBuilder.append(string, j, l);
                 stringBuilder.append(formattings[k]);
-                stringBuilder.append(string.substring(l, m));
+                stringBuilder.append(string, l, m);
                 stringBuilder.append(string2);
                 j = m;
             }
@@ -275,14 +282,14 @@ public abstract class CommandBlockMinecartScreen extends Screen {
             int n = Math.max(this.currentParse.getReader().getCursor() - i, 0);
             if (n < string.length()) {
                 int o = Math.min(n + this.currentParse.getReader().getRemainingLength(), string.length());
-                stringBuilder.append(string.substring(j, n));
+                stringBuilder.append(string, j, n);
                 stringBuilder.append(Formatting.RED);
-                stringBuilder.append(string.substring(n, o));
+                stringBuilder.append(string, n, o);
                 j = o;
             }
         }
 
-        stringBuilder.append(string.substring(j, string.length()));
+        stringBuilder.append(string, j, string.length());
         return stringBuilder.toString();
     }
 
@@ -303,7 +310,7 @@ public abstract class CommandBlockMinecartScreen extends Screen {
                 commandNode = entry2.getKey();
                 i = entry2.getValue().getEnd() + 1;
             } else {
-                if (commandContextBuilder == commandContextBuilder2 || commandContextBuilder2.getNodes().size() <= 0) {
+                if (commandContextBuilder == commandContextBuilder2 || commandContextBuilder2.getNodes().isEmpty()) {
                     return;
                 }
 
@@ -368,9 +375,10 @@ public abstract class CommandBlockMinecartScreen extends Screen {
 
     public void m_27041948() {
         if (this.pendingSuggestions != null && this.pendingSuggestions.isDone()) {
-            int i = 0;
             Suggestions suggestions = this.pendingSuggestions.join();
-            if (suggestions.getList().size() > 0) {
+            if (!suggestions.isEmpty()) {
+                int i = 0;
+
                 for (Suggestion suggestion : suggestions.getList()) {
                     i = Math.max(i, this.textRenderer.getWidth(suggestion.getText()));
                 }
@@ -534,6 +542,39 @@ public abstract class CommandBlockMinecartScreen extends Screen {
                 if (message != null) {
                     CommandBlockMinecartScreen.this.renderTooltip(TextUtils.fromMessage(message).getFormattedString(), i, j);
                 }
+            }
+        }
+
+        public boolean m_06973581(int i, int j, int k) {
+            if (!this.f_19163889.contains(i, j)) {
+                return false;
+            }
+
+            int l = (j - this.f_19163889.getY()) / 12 + this.f_26716284;
+            if (l >= 0 && l < this.f_56230606.getList().size()) {
+                this.m_18406209(l);
+                this.m_76726662();
+            }
+
+            return true;
+        }
+
+        public boolean m_17695460(double d) {
+            int i = (int)(
+                CommandBlockMinecartScreen.this.minecraft.mouseHandler.xpos()
+                    * CommandBlockMinecartScreen.this.minecraft.window.getGuiScaledWidth()
+                    / CommandBlockMinecartScreen.this.minecraft.window.getScreenWidth()
+            );
+            int j = (int)(
+                CommandBlockMinecartScreen.this.minecraft.mouseHandler.ypos()
+                    * CommandBlockMinecartScreen.this.minecraft.window.getGuiScaledHeight()
+                    / CommandBlockMinecartScreen.this.minecraft.window.getScreenHeight()
+            );
+            if (this.f_19163889.contains(i, j)) {
+                this.f_26716284 = MathHelper.clamp((int)(this.f_26716284 - d), 0, Math.max(this.f_56230606.getList().size() - 7, 0));
+                return true;
+            } else {
+                return false;
             }
         }
 

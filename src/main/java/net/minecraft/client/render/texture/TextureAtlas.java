@@ -175,8 +175,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
     }
 
     private Identifier getResourceId(Identifier identifier) {
-        Identifier identifier2 = identifier;
-        return new Identifier(identifier2.getNamespace(), String.format("%s/%s%s", this.path, identifier2.getPath(), ".png"));
+        return new Identifier(identifier.getNamespace(), String.format("%s/%s%s", this.path, identifier.getPath(), ".png"));
     }
 
     public TextureAtlasSprite getSprite(String string) {

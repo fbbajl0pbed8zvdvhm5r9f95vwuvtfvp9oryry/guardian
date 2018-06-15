@@ -60,6 +60,12 @@ public class Blocks {
     public static final Block JUNGLE_WOOD;
     public static final Block ACACIA_WOOD;
     public static final Block DARK_OAK_WOOD;
+    public static final Block STRIPPED_OAK_WOOD;
+    public static final Block STRIPPED_SPRUCE_WOOD;
+    public static final Block STRIPPED_BIRCH_WOOD;
+    public static final Block STRIPPED_JUNGLE_WOOD;
+    public static final Block STRIPPED_ACACIA_WOOD;
+    public static final Block STRIPPED_DARK_OAK_WOOD;
     public static final Block OAK_LEAVES;
     public static final Block SPRUCE_LEAVES;
     public static final Block BIRCH_LEAVES;
@@ -648,6 +654,12 @@ public class Blocks {
         JUNGLE_WOOD = getOrThrow("jungle_bark");
         ACACIA_WOOD = getOrThrow("acacia_bark");
         DARK_OAK_WOOD = getOrThrow("dark_oak_bark");
+        STRIPPED_OAK_WOOD = getOrThrow("stripped_oak_bark");
+        STRIPPED_SPRUCE_WOOD = getOrThrow("stripped_spruce_bark");
+        STRIPPED_BIRCH_WOOD = getOrThrow("stripped_birch_bark");
+        STRIPPED_JUNGLE_WOOD = getOrThrow("stripped_jungle_bark");
+        STRIPPED_ACACIA_WOOD = getOrThrow("stripped_acacia_bark");
+        STRIPPED_DARK_OAK_WOOD = getOrThrow("stripped_dark_oak_bark");
         OAK_LEAVES = getOrThrow("oak_leaves");
         SPRUCE_LEAVES = getOrThrow("spruce_leaves");
         BIRCH_LEAVES = getOrThrow("birch_leaves");

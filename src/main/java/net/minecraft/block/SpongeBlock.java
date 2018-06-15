@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import java.util.Queue;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.fluid.state.FluidState;
@@ -10,7 +11,6 @@ import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 
 public class SpongeBlock extends Block {
     protected SpongeBlock(Block.Properties properties) {
@@ -37,7 +37,7 @@ public class SpongeBlock extends Block {
         }
     }
 
-    private boolean removeWater(WorldAccess worldAccess, BlockPos blockPos) {
+    private boolean removeWater(World world, BlockPos blockPos) {
         Queue<Pair<BlockPos, Integer>> queue = Lists.newLinkedList();
         queue.add(new Pair<>(blockPos, 0));
         int i = 0;
@@ -49,17 +49,25 @@ public class SpongeBlock extends Block {
 
             for (Direction direction : Direction.values()) {
                 BlockPos blockPos3 = blockPos2.offset(direction);
-                BlockState blockState = worldAccess.getBlockState(blockPos3);
-                FluidState fluidState = worldAccess.getFluidState(blockPos3);
+                BlockState blockState = world.getBlockState(blockPos3);
+                FluidState fluidState = world.getFluidState(blockPos3);
+                Material material = blockState.getMaterial();
                 if (fluidState.is(FluidTags.WATER)) {
                     if (blockState.getBlock() instanceof Bucketable
-                        && ((Bucketable)blockState.getBlock()).takeLiquid(worldAccess, blockPos3, blockState) != Fluids.EMPTY) {
+                        && ((Bucketable)blockState.getBlock()).takeLiquid(world, blockPos3, blockState) != Fluids.EMPTY) {
                         i++;
                         if (j < 6) {
                             queue.add(new Pair<>(blockPos3, j + 1));
                         }
                     } else if (blockState.getBlock() instanceof LiquidBlock) {
-                        worldAccess.setBlockState(blockPos3, Blocks.AIR.defaultState(), 3);
+                        world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 3);
+                        i++;
+                        if (j < 6) {
+                            queue.add(new Pair<>(blockPos3, j + 1));
+                        }
+                    } else if (material == Material.WATER_PLANT || material == Material.REPLACEABLE_WATER_PLANT) {
+                        blockState.dropItems(world, blockPos3, 0);
+                        world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 3);
                         i++;
                         if (j < 6) {
                             queue.add(new Pair<>(blockPos3, j + 1));

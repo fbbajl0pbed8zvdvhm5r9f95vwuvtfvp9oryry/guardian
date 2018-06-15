@@ -2,6 +2,7 @@ package net.minecraft.client.render.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
@@ -43,7 +44,14 @@ public enum BlockFace {
         new BlockFace.Vertex(BlockFace.Constants.MAX_X, BlockFace.Constants.MAX_Y, BlockFace.Constants.MIN_Z)
     );
 
-    private static final BlockFace[] ALL = new BlockFace[6];
+    private static final BlockFace[] ALL = Utils.make(new BlockFace[6], blockFaces -> {
+        blockFaces[BlockFace.Constants.MIN_Y] = DOWN;
+        blockFaces[BlockFace.Constants.MAX_Y] = UP;
+        blockFaces[BlockFace.Constants.MIN_Z] = NORTH;
+        blockFaces[BlockFace.Constants.MAX_Z] = SOUTH;
+        blockFaces[BlockFace.Constants.MIN_X] = WEST;
+        blockFaces[BlockFace.Constants.MAX_X] = EAST;
+    });
     private final BlockFace.Vertex[] vertices;
 
     public static BlockFace byDirection(Direction direction) {
@@ -56,15 +64,6 @@ public enum BlockFace {
 
     public BlockFace.Vertex getVertex(int i) {
         return this.vertices[i];
-    }
-
-    static {
-        ALL[BlockFace.Constants.MIN_Y] = DOWN;
-        ALL[BlockFace.Constants.MAX_Y] = UP;
-        ALL[BlockFace.Constants.MIN_Z] = NORTH;
-        ALL[BlockFace.Constants.MAX_Z] = SOUTH;
-        ALL[BlockFace.Constants.MIN_X] = WEST;
-        ALL[BlockFace.Constants.MAX_X] = EAST;
     }
 
     @Environment(EnvType.CLIENT)

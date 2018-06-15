@@ -6,7 +6,6 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.command.SuggestionProvider;
 import net.minecraft.command.argument.EntityArgument;
@@ -126,7 +125,7 @@ public class TagCommand {
     }
 
     private static int listTags(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection) {
-        Set<String> set = new HashSet<>();
+        Set<String> set = Sets.newHashSet();
 
         for (Entity entity : collection) {
             set.addAll(entity.getCommandTags());

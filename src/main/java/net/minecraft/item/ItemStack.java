@@ -150,7 +150,7 @@ public final class ItemStack {
         if (playerEntity != null
             && !playerEntity.abilities.canModifyWorld
             && !this.hasPlaceOnBlockOverride(itemUseContext.getWorld().getTagManager(), blockPointer)) {
-            return InteractionResult.FAIL;
+            return InteractionResult.PASS;
         }
 
         InteractionResult interactionResult = this.getItem().useOn(itemUseContext);
@@ -515,21 +515,20 @@ public final class ItemStack {
                     if (tooltipFlag.isAdvanced()) {
                         list.add(new TranslatableText("item.color", String.format("#%06X", nbtCompound2.getInt("color"))));
                     } else {
-                        TranslatableText translatableText = new TranslatableText("item.dyed");
-                        translatableText.getStyle().setItalic(true);
-                        list.add(translatableText);
+                        Text text2 = new TranslatableText("item.dyed");
+                        text2.getStyle().setItalic(true);
+                        list.add(text2);
                     }
                 }
 
                 if (nbtCompound2.getType("Lore") == 9) {
                     NbtList nbtList2 = nbtCompound2.getList("Lore", 8);
-                    if (!nbtList2.isEmpty()) {
-                        for (int k = 0; k < nbtList2.size(); k++) {
-                            Text text2 = new LiteralText(nbtList2.getString(k));
-                            text2.getStyle().setItalic(true);
-                            text2.getStyle().setColor(Formatting.DARK_PURPLE);
-                            list.add(text2);
-                        }
+
+                    for (int k = 0; k < nbtList2.size(); k++) {
+                        Text text3 = new LiteralText(nbtList2.getString(k));
+                        text3.getStyle().setItalic(true);
+                        text3.getStyle().setColor(Formatting.DARK_PURPLE);
+                        list.add(text3);
                     }
                 }
             }
@@ -564,7 +563,7 @@ public final class ItemStack {
                     }
 
                     if (bl) {
-                        Text text3 = new LiteralText(" ")
+                        Text text4 = new LiteralText(" ")
                             .append(
                                 new TranslatableText(
                                     "attribute.modifier.equals." + attributeModifier.getOperation(),
@@ -572,43 +571,43 @@ public final class ItemStack {
                                     new TranslatableText("attribute.name." + entry.getKey())
                                 )
                             );
-                        text3.getStyle().setColor(Formatting.DARK_GREEN);
-                        list.add(text3);
+                        text4.getStyle().setColor(Formatting.DARK_GREEN);
+                        list.add(text4);
                     } else if (d > 0.0) {
-                        Text text4 = new TranslatableText(
+                        Text text5 = new TranslatableText(
                             "attribute.modifier.plus." + attributeModifier.getOperation(),
                             MODIFIER_FORMAT.format(f),
                             new TranslatableText("attribute.name." + entry.getKey())
                         );
-                        text4.getStyle().setColor(Formatting.BLUE);
-                        list.add(text4);
+                        text5.getStyle().setColor(Formatting.BLUE);
+                        list.add(text5);
                     } else if (d < 0.0) {
                         f *= -1.0;
-                        Text text5 = new TranslatableText(
+                        Text text6 = new TranslatableText(
                             "attribute.modifier.take." + attributeModifier.getOperation(),
                             MODIFIER_FORMAT.format(f),
                             new TranslatableText("attribute.name." + entry.getKey())
                         );
-                        text5.getStyle().setColor(Formatting.RED);
-                        list.add(text5);
+                        text6.getStyle().setColor(Formatting.RED);
+                        list.add(text6);
                     }
                 }
             }
         }
 
         if (this.hasNbt() && this.getNbt().getBoolean("Unbreakable") && (i & 4) == 0) {
-            Text text6 = new TranslatableText("item.unbreakable");
-            text6.getStyle().setColor(Formatting.BLUE);
-            list.add(text6);
+            Text text7 = new TranslatableText("item.unbreakable");
+            text7.getStyle().setColor(Formatting.BLUE);
+            list.add(text7);
         }
 
         if (this.hasNbt() && this.nbt.contains("CanDestroy", 9) && (i & 8) == 0) {
             NbtList nbtList3 = this.nbt.getList("CanDestroy", 8);
             if (!nbtList3.isEmpty()) {
                 list.add(new LiteralText(""));
-                Text text7 = new TranslatableText("item.canBreak");
-                text7.getStyle().setColor(Formatting.GRAY);
-                list.add(text7);
+                Text text8 = new TranslatableText("item.canBreak");
+                text8.getStyle().setColor(Formatting.GRAY);
+                list.add(text8);
 
                 for (int l = 0; l < nbtList3.size(); l++) {
                     list.addAll(expandBlockState(nbtList3.getString(l)));
@@ -620,9 +619,9 @@ public final class ItemStack {
             NbtList nbtList4 = this.nbt.getList("CanPlaceOn", 8);
             if (!nbtList4.isEmpty()) {
                 list.add(new LiteralText(""));
-                Text text8 = new TranslatableText("item.canPlace");
-                text8.getStyle().setColor(Formatting.GRAY);
-                list.add(text8);
+                Text text9 = new TranslatableText("item.canPlace");
+                text9.getStyle().setColor(Formatting.GRAY);
+                list.add(text9);
 
                 for (int m = 0; m < nbtList4.size(); m++) {
                     list.addAll(expandBlockState(nbtList4.getString(m)));
@@ -635,13 +634,13 @@ public final class ItemStack {
                 list.add(new TranslatableText("item.durability", this.getMaxDamage() - this.getDamage(), this.getMaxDamage()));
             }
 
-            Text text9 = new LiteralText(Item.REGISTRY.getKey(this.getItem()).toString());
-            text9.getStyle().setColor(Formatting.DARK_GRAY);
-            list.add(text9);
+            Text text10 = new LiteralText(Item.REGISTRY.getKey(this.getItem()).toString());
+            text10.getStyle().setColor(Formatting.DARK_GRAY);
+            list.add(text10);
             if (this.hasNbt()) {
-                Text text10 = new TranslatableText("item.nbt_tags", this.getNbt().getKeys().size());
-                text10.getStyle().setColor(Formatting.DARK_GRAY);
-                list.add(text10);
+                Text text11 = new TranslatableText("item.nbt_tags", this.getNbt().getKeys().size());
+                text11.getStyle().setColor(Formatting.DARK_GRAY);
+                list.add(text11);
             }
         }
 
@@ -665,7 +664,10 @@ public final class ItemStack {
                     Tag<Block> tag = BlockTags.getAll().get(identifier);
                     Collection<Block> collection = tag != null ? tag.values() : null;
                     List<Text> list2 = collection != null ? collection.stream().map(Block::getName).collect(Collectors.toList()) : Lists.newArrayList();
-                    if (list2.size() > 0) {
+                    if (list2.isEmpty()) {
+                        text = new LiteralText("missingno");
+                        list.add(text);
+                    } else {
                         for (Text text2 : list2) {
                             text = text2;
                             text.getStyle().setColor(Formatting.DARK_GRAY);
@@ -673,9 +675,6 @@ public final class ItemStack {
                         }
 
                         text = null;
-                    } else {
-                        text = new LiteralText("missingno");
-                        list.add(text);
                     }
                 }
             } else {

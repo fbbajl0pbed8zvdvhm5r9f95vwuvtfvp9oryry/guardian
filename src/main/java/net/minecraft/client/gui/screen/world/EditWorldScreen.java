@@ -106,6 +106,13 @@ public class EditWorldScreen extends Screen {
     }
 
     @Override
+    public void resize(Minecraft minecraft, int i, int j) {
+        String string = this.searchField.getText();
+        this.init(minecraft, i, j);
+        this.searchField.setText(string);
+    }
+
+    @Override
     public void removed() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }

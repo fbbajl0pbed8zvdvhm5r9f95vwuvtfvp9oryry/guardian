@@ -44,6 +44,7 @@ import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.chunk.ImposterProtoChunk;
 import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.chunk.UpgradeData;
 import net.minecraft.world.chunk.WorldChunk;
@@ -99,7 +100,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
 
         nbtCompound = this.dfu.m_91122869(References.CHUNK, nbtCompound, Math.max(1493, k));
-        if (k < 1501) {
+        if (k < 1502) {
             nbtCompound.getCompound("Level").putBoolean("shouldSave", true);
         }
 
@@ -125,18 +126,18 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
     @Nullable
     @Override
-    public synchronized ChunkAccess loadProtoChunk(WorldAccess worldAccess, int i, int j, Consumer<ChunkAccess> consumer) throws IOException {
+    public synchronized ProtoChunk loadProtoChunk(WorldAccess worldAccess, int i, int j, Consumer<ChunkAccess> consumer) throws IOException {
         NbtCompound nbtCompound = this.getChunkNbt(worldAccess, i, j);
         if (nbtCompound == null) {
             return null;
         }
 
-        ChunkAccess chunkAccess = this.loadProtoChunk(worldAccess, i, j, nbtCompound);
-        if (chunkAccess != null) {
-            consumer.accept(chunkAccess);
+        ProtoChunk protoChunk = this.loadProtoChunk(worldAccess, i, j, nbtCompound);
+        if (protoChunk != null) {
+            consumer.accept(protoChunk);
         }
 
-        return chunkAccess;
+        return protoChunk;
     }
 
     @Override
@@ -178,11 +179,11 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     }
 
     @Nullable
-    protected ChunkAccess loadProtoChunk(WorldAccess worldAccess, int i, int j, NbtCompound nbtCompound) {
+    protected ProtoChunk loadProtoChunk(WorldAccess worldAccess, int i, int j, NbtCompound nbtCompound) {
         if (nbtCompound.contains("Level", 10) && nbtCompound.getCompound("Level").contains("Status", 8)) {
             ChunkStatus.ChunkType chunkType = this.getChunkType(nbtCompound);
             if (chunkType == ChunkStatus.ChunkType.WORLD_CHUNK) {
-                return this.loadChunk(worldAccess, i, j, nbtCompound);
+                return new ImposterProtoChunk(this.loadChunk(worldAccess, i, j, nbtCompound));
             }
 
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Level");
@@ -200,7 +201,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         try {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound.putInt("DataVersion", 1501);
+            nbtCompound.putInt("DataVersion", 1502);
             ChunkPos chunkPos = chunkAccess.getPos();
             nbtCompound.put("Level", nbtCompound2);
             if (chunkAccess instanceof WorldChunk) {
@@ -292,6 +293,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         nbtCompound.putInt("xPos", i);
         nbtCompound.putInt("zPos", j);
         nbtCompound.putLong("LastUpdate", world.getTime());
+        nbtCompound.putLong("InhabitedTime", protoChunk.getInhabitedTime());
         nbtCompound.putString("Status", protoChunk.getStatus().getKey());
         UpgradeData upgradeData = protoChunk.getUpgradeData();
         if (!upgradeData.isEmpty()) {
@@ -459,8 +461,8 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         ProtoTickList<Fluid> protoTickList2 = new ProtoTickList<>(
             fluid -> fluid == Fluids.EMPTY, Fluid.REGISTRY::getKey, Fluid.REGISTRY::get, new ChunkPos(i, j)
         );
-        WorldChunk worldChunk = new WorldChunk(worldAccess.getWorld(), i, j, biomes, upgradeData, protoTickList, protoTickList2);
-        worldChunk.setInhabitedTime(nbtCompound.getLong("InhabitedTime"));
+        long l = nbtCompound.getLong("InhabitedTime");
+        WorldChunk worldChunk = new WorldChunk(worldAccess.getWorld(), i, j, biomes, upgradeData, protoTickList, protoTickList2, l);
         worldChunk.setStatus(nbtCompound.getString("Status"));
         NbtList nbtList = nbtCompound.getList("Sections", 10);
         worldChunk.setSections(this.createSectionsFromNbt(worldAccess, nbtList));
@@ -478,11 +480,11 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         worldChunk.setStructureReferences(this.createStructureReferencesFromNbt(nbtCompound3));
         NbtList nbtList2 = nbtCompound.getList("PostProcessing", 9);
 
-        for (int l = 0; l < nbtList2.size(); l++) {
-            NbtList nbtList3 = nbtList2.getList(l);
+        for (int m = 0; m < nbtList2.size(); m++) {
+            NbtList nbtList3 = nbtList2.getList(m);
 
-            for (int m = 0; m < nbtList3.size(); m++) {
-                worldChunk.markForPostProcessing(nbtList3.getShort(m), l);
+            for (int n = 0; n < nbtList3.size(); n++) {
+                worldChunk.markForPostProcessing(nbtList3.getShort(n), m);
             }
         }
 
@@ -510,13 +512,13 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         for (int j = 0; j < nbtList2.size(); j++) {
             NbtCompound nbtCompound3 = nbtList2.getCompound(j);
             boolean bl = nbtCompound3.getBoolean("keepPacked");
-            if (!bl) {
+            if (bl) {
+                worldChunk.loadBlockEntity(nbtCompound3);
+            } else {
                 BlockEntity blockEntity = BlockEntity.fromNbt(nbtCompound3);
                 if (blockEntity != null) {
                     worldChunk.addBlockEntity(blockEntity);
                 }
-            } else {
-                worldChunk.loadBlockEntity(nbtCompound3);
             }
         }
 
@@ -542,6 +544,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         UpgradeData upgradeData = nbtCompound.contains("UpgradeData", 10) ? new UpgradeData(nbtCompound.getCompound("UpgradeData")) : UpgradeData.EMPTY;
         ProtoChunk protoChunk = new ProtoChunk(i, j, upgradeData);
         protoChunk.setBiomes(biomes);
+        protoChunk.setInhabitedTime(nbtCompound.getLong("InhabitedTime"));
         protoChunk.setStatus(nbtCompound.getString("Status"));
         NbtList nbtList = nbtCompound.getList("Sections", 10);
         protoChunk.setSections(this.createSectionsFromNbt(worldAccess, nbtList));

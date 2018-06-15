@@ -63,7 +63,7 @@ public class BlockColors {
             public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {
                 return worldView != null && blockPos != null ? BiomeColors.getWaterColor(worldView, blockPos) : -1;
             }
-        }, Blocks.WATER);
+        }, Blocks.WATER, Blocks.BUBBLE_COLUMN);
         blockColors.register(new BlockColor() {
             @Override
             public int getColor(BlockState blockState, @Nullable WorldView worldView, @Nullable BlockPos blockPos, int i) {

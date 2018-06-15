@@ -176,12 +176,9 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
 
     @Override
     protected final void setSize(float f, float g) {
-        boolean bl = this.ageWidth > 0.0F;
         this.ageWidth = f;
         this.ageHeight = g;
-        if (!bl) {
-            this.resizeBounds(1.0F);
-        }
+        this.resizeBounds(1.0F);
     }
 
     protected final void resizeBounds(float f) {

@@ -45,6 +45,10 @@ public abstract class RealmsScreen extends RealmsGuiEventListener {
         this.proxy.drawCenteredString(string, i, j, k);
     }
 
+    public int m_25010932(String string, int i, int j, int k, boolean bl) {
+        return this.proxy.m_39891405(string, i, j, k, bl);
+    }
+
     public void m_77885516(String string, int i, int j, int k) {
         this.m_10057094(string, i, j, k, true);
     }

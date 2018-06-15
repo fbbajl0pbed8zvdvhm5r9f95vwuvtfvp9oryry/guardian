@@ -38,7 +38,7 @@ public class Screenshot {
                 file3 = new File(file2, string);
             }
 
-            nativeImage.write(file3.getPath());
+            nativeImage.write(file3);
             Text text = new LiteralText(file3.getName());
             text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file3.getAbsolutePath()));
             text.getStyle().setUnderlined(true);
@@ -68,7 +68,7 @@ public class Screenshot {
     }
 
     private static File nextScreenshotFile(File file) {
-        String string = DATE_FORMAT.format(new Date()).toString();
+        String string = DATE_FORMAT.format(new Date());
         int i = 1;
 
         while (true) {

@@ -84,7 +84,7 @@ public class SavedScoreboardData extends SavedData {
             }
 
             if (nbtCompound.contains("MemberNameSuffix", 8)) {
-                Text text2 = Text.Serializer.fromJson(nbtCompound.getString(nbtCompound.getString("MemberNameSuffix")));
+                Text text2 = Text.Serializer.fromJson(nbtCompound.getString("MemberNameSuffix"));
                 if (text2 != null) {
                     team.setSuffix(text2);
                 }

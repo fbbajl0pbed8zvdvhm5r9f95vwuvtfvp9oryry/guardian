@@ -199,7 +199,19 @@ public class C_13445011 extends NamespacedSchema {
         c_16776919.m_79700567(map, "minecraft:evocation_fangs");
         m_44718058(c_16776919, map, "minecraft:evocation_illager");
         c_16776919.m_79700567(map, "minecraft:illusion_illager");
-        c_16776919.m_79700567(map, "minecraft:llama");
+        c_16776919.m_22822763(
+            map,
+            "minecraft:llama",
+            string -> C_17592268.m_37543283(
+                "Items",
+                C_17592268.m_99867739(C_17592268.f_31537164.m_97104800(c_16776919)),
+                "SaddleItem",
+                C_17592268.f_31537164.m_97104800(c_16776919),
+                "DecorItem",
+                C_17592268.f_31537164.m_97104800(c_16776919),
+                C_35606293.m_92805970(c_16776919)
+            )
+        );
         c_16776919.m_79700567(map, "minecraft:llama_spit");
         m_44718058(c_16776919, map, "minecraft:vex");
         m_44718058(c_16776919, map, "minecraft:vindication_illager");

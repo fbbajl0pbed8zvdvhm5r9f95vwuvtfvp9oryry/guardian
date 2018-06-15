@@ -16,6 +16,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BakedQuad;
 import net.minecraft.client.world.color.BlockColors;
+import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -613,7 +614,14 @@ public class BlockModelRenderer {
         private final BlockModelRenderer.SizeData[] vertex2Weights;
         private final BlockModelRenderer.SizeData[] vertex3Weights;
         private final BlockModelRenderer.SizeData[] vertex4Weights;
-        private static final BlockModelRenderer.AdjacencyData[] ALL = new BlockModelRenderer.AdjacencyData[6];
+        private static final BlockModelRenderer.AdjacencyData[] ALL = Utils.make(new BlockModelRenderer.AdjacencyData[6], adjacencyDatas -> {
+            adjacencyDatas[Direction.DOWN.getId()] = DOWN;
+            adjacencyDatas[Direction.UP.getId()] = UP;
+            adjacencyDatas[Direction.NORTH.getId()] = NORTH;
+            adjacencyDatas[Direction.SOUTH.getId()] = SOUTH;
+            adjacencyDatas[Direction.WEST.getId()] = WEST;
+            adjacencyDatas[Direction.EAST.getId()] = EAST;
+        });
 
         AdjacencyData(
             Direction[] directions,
@@ -634,15 +642,6 @@ public class BlockModelRenderer {
 
         public static BlockModelRenderer.AdjacencyData byDirection(Direction direction) {
             return ALL[direction.getId()];
-        }
-
-        static {
-            ALL[Direction.DOWN.getId()] = DOWN;
-            ALL[Direction.UP.getId()] = UP;
-            ALL[Direction.NORTH.getId()] = NORTH;
-            ALL[Direction.SOUTH.getId()] = SOUTH;
-            ALL[Direction.WEST.getId()] = WEST;
-            ALL[Direction.EAST.getId()] = EAST;
         }
     }
 
@@ -818,7 +817,14 @@ public class BlockModelRenderer {
         private final int vertex2;
         private final int vertex3;
         private final int vertex4;
-        private static final BlockModelRenderer.AmbientVertexRemap[] ALL = new BlockModelRenderer.AmbientVertexRemap[6];
+        private static final BlockModelRenderer.AmbientVertexRemap[] ALL = Utils.make(new BlockModelRenderer.AmbientVertexRemap[6], ambientVertexRemaps -> {
+            ambientVertexRemaps[Direction.DOWN.getId()] = DOWN;
+            ambientVertexRemaps[Direction.UP.getId()] = UP;
+            ambientVertexRemaps[Direction.NORTH.getId()] = NORTH;
+            ambientVertexRemaps[Direction.SOUTH.getId()] = SOUTH;
+            ambientVertexRemaps[Direction.WEST.getId()] = WEST;
+            ambientVertexRemaps[Direction.EAST.getId()] = EAST;
+        });
 
         AmbientVertexRemap(int i, int j, int k, int l) {
             this.vertex1 = i;
@@ -829,15 +835,6 @@ public class BlockModelRenderer {
 
         public static BlockModelRenderer.AmbientVertexRemap byDirection(Direction direction) {
             return ALL[direction.getId()];
-        }
-
-        static {
-            ALL[Direction.DOWN.getId()] = DOWN;
-            ALL[Direction.UP.getId()] = UP;
-            ALL[Direction.NORTH.getId()] = NORTH;
-            ALL[Direction.SOUTH.getId()] = SOUTH;
-            ALL[Direction.WEST.getId()] = WEST;
-            ALL[Direction.EAST.getId()] = EAST;
         }
     }
 

@@ -2,11 +2,11 @@ package net.minecraft.world.chunk;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
+import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.BitSet;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -89,10 +89,10 @@ public class WorldChunk implements ChunkAccess {
 
     @Environment(EnvType.CLIENT)
     public WorldChunk(World world, int i, int j, Biome[] biomes) {
-        this(world, i, j, biomes, UpgradeData.EMPTY, EmptyTickList.getInstance(), EmptyTickList.getInstance());
+        this(world, i, j, biomes, UpgradeData.EMPTY, EmptyTickList.getInstance(), EmptyTickList.getInstance(), 0L);
     }
 
-    public WorldChunk(World world, int i, int j, Biome[] biomes, UpgradeData upgradeData, TickList<Block> tickList, TickList<Fluid> tickList2) {
+    public WorldChunk(World world, int i, int j, Biome[] biomes, UpgradeData upgradeData, TickList<Block> tickList, TickList<Fluid> tickList2, long l) {
         this.entities = new TypeInstanceMultiMap[16];
         this.world = world;
         this.chunkX = i;
@@ -110,10 +110,20 @@ public class WorldChunk implements ChunkAccess {
         this.biomes = biomes;
         this.blockTicks = tickList;
         this.fluidTicks = tickList2;
+        this.inhabitedTime = l;
     }
 
     public WorldChunk(World world, ProtoChunk protoChunk, int i, int j) {
-        this(world, i, j, protoChunk.getBiomes(), protoChunk.getUpgradeData(), protoChunk.getBlockTicks(), protoChunk.getFluidTicks());
+        this(
+            world,
+            i,
+            j,
+            protoChunk.getBiomes(),
+            protoChunk.getUpgradeData(),
+            protoChunk.getBlockTicks(),
+            protoChunk.getFluidTicks(),
+            protoChunk.getInhabitedTime()
+        );
 
         for (int k = 0; k < this.sections.length; k++) {
             this.sections[k] = protoChunk.getSections()[k];
@@ -147,7 +157,7 @@ public class WorldChunk implements ChunkAccess {
     }
 
     public Set<BlockPos> getBlockEntityPositions() {
-        Set<BlockPos> set = new HashSet<>(this.pendingBlockEntities.keySet());
+        Set<BlockPos> set = Sets.newHashSet(this.pendingBlockEntities.keySet());
         set.addAll(this.blockEntities.keySet());
         return set;
     }
@@ -963,28 +973,12 @@ public class WorldChunk implements ChunkAccess {
     }
 
     @Override
-    public void addRunningWorldGenTasks(int i) {
-        this.tasks.addAndGet(i);
-    }
-
-    @Override
-    public boolean hasRunningWorldGenTasks() {
-        return this.tasks.get() > 0;
-    }
-
-    @Override
     public BitSet getCarvingMask(GenerationStep.Carving carving) {
         throw new RuntimeException("Not yet implemented");
     }
 
-    @Override
     public void setDirty(boolean bl) {
         this.dirty = bl;
-    }
-
-    @Override
-    public boolean isDirty() {
-        return this.dirty;
     }
 
     public void setHasEntities(boolean bl) {
@@ -1007,6 +1001,7 @@ public class WorldChunk implements ChunkAccess {
         this.structureStarts.put(string, structureStart);
     }
 
+    @Override
     public Map<String, StructureStart> getStructureStarts() {
         return this.structureStarts;
     }
@@ -1027,6 +1022,7 @@ public class WorldChunk implements ChunkAccess {
         this.structureReferences.computeIfAbsent(string, stringx -> new LongOpenHashSet()).add(l);
     }
 
+    @Override
     public Map<String, LongSet> getStructureReferences() {
         return this.structureReferences;
     }
