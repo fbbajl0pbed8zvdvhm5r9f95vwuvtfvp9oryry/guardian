@@ -9,6 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.SpawnPlacement;
@@ -25,8 +26,11 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.chunk.WorldChunk;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public final class NaturalSpawner {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final int MOB_CAPACITY_CHUNK_AREA = (int)Math.pow(17.0, 2.0);
     private final Set<ChunkPos> mobSpawningChunks = Sets.newHashSet();
 
@@ -72,7 +76,7 @@ public final class NaturalSpawner {
                 if (p <= q) {
                     BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                    label140:
+                    label142:
                     for (ChunkPos chunkPos2 : this.mobSpawningChunks) {
                         BlockPos blockPos2 = getRandomPosInChunk(serverWorld, chunkPos2.x, chunkPos2.z);
                         int r = blockPos2.getX();
@@ -110,15 +114,16 @@ public final class NaturalSpawner {
                                         }
 
                                         if (serverWorld.isValidSpawnEntry(mobCategory, spawnEntry, mutable)) {
-                                            MobEntity mobEntity;
-                                            try {
-                                                mobEntity = spawnEntry.type.create(serverWorld);
-                                            } catch (Exception exception) {
-                                                exception.printStackTrace();
-                                                return o;
-                                            }
+                                            SpawnPlacement.SpawnEnvironment spawnEnvironment = SpawnPlacement.getEnvironment(spawnEntry.type);
+                                            if (spawnEnvironment != null && isValidSpawnPos(spawnEnvironment, serverWorld, mutable, spawnEntry.type)) {
+                                                MobEntity mobEntity;
+                                                try {
+                                                    mobEntity = spawnEntry.type.create(serverWorld);
+                                                } catch (Exception exception) {
+                                                    LOGGER.warn("Failed to create mob", exception);
+                                                    return o;
+                                                }
 
-                                            if (isValidSpawnPos(SpawnPlacement.getEnvironment(spawnEntry.type), serverWorld, mutable, mobEntity)) {
                                                 mobEntity.setPositionAndAngles(f, x, g, serverWorld.random.nextFloat() * 360.0F, 0.0F);
                                                 if (mobEntity.m_0190665() && mobEntity.isUnobstructed(serverWorld)) {
                                                     entityData = mobEntity.initialize(serverWorld.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
@@ -131,7 +136,7 @@ public final class NaturalSpawner {
                                                     }
 
                                                     if (u >= mobEntity.getLimitPerChunk()) {
-                                                        continue label140;
+                                                        continue label142;
                                                     }
 
                                                     if (mobEntity.m_9030885(bb)) {
@@ -173,37 +178,32 @@ public final class NaturalSpawner {
         }
     }
 
-    public static boolean isValidSpawnPos(MobEntity.SpawnEnvironment spawnEnvironment, WorldView worldView, BlockPos blockPos, @Nullable MobEntity mobEntity) {
-        if (!worldView.getWorldBorder().contains(blockPos)) {
+    public static boolean isValidSpawnPos(
+        SpawnPlacement.SpawnEnvironment spawnEnvironment, WorldView worldView, BlockPos blockPos, @Nullable EntityType<? extends MobEntity> entityType
+    ) {
+        if (entityType != null && worldView.getWorldBorder().contains(blockPos)) {
+            BlockState blockState = worldView.getBlockState(blockPos);
+            FluidState fluidState = worldView.getFluidState(blockPos);
+            switch (spawnEnvironment) {
+                case IN_WATER:
+                    return fluidState.is(FluidTags.WATER)
+                        && worldView.getFluidState(blockPos.down()).is(FluidTags.WATER)
+                        && !worldView.getBlockState(blockPos.up()).isSolid();
+                case ON_GROUND:
+                default:
+                    BlockState blockState2 = worldView.getBlockState(blockPos.down());
+                    if (blockState2.isFullBlock() || entityType != null && SpawnPlacement.isValidBlock(entityType, blockState2)) {
+                        Block block = blockState2.getBlock();
+                        boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
+                        return bl
+                            && canSpawnInside(blockState, fluidState)
+                            && canSpawnInside(worldView.getBlockState(blockPos.up()), worldView.getFluidState(blockPos.up()));
+                    } else {
+                        return false;
+                    }
+            }
+        } else {
             return false;
-        }
-
-        BlockState blockState = worldView.getBlockState(blockPos);
-        FluidState fluidState = worldView.getFluidState(blockPos);
-        switch (spawnEnvironment) {
-            case IN_WATER:
-                return fluidState.is(FluidTags.WATER)
-                    && worldView.getFluidState(blockPos.down()).is(FluidTags.WATER)
-                    && !worldView.getBlockState(blockPos.up()).isSolid();
-            case ON_GROUND:
-            default:
-                BlockPos blockPos2 = blockPos.down();
-                BlockState blockState2 = worldView.getBlockState(blockPos2);
-                if (!blockState2.isFullBlock()) {
-                    if (mobEntity == null) {
-                        return false;
-                    }
-
-                    if (!mobEntity.m_8845888(blockState2)) {
-                        return false;
-                    }
-                }
-
-                Block block = blockState2.getBlock();
-                boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
-                return bl
-                    && canSpawnInside(blockState, fluidState)
-                    && canSpawnInside(worldView.getBlockState(blockPos.up()), worldView.getFluidState(blockPos.up()));
         }
     }
 
@@ -223,16 +223,16 @@ public final class NaturalSpawner {
                     boolean bl = false;
 
                     for (int s = 0; !bl && s < 4; s++) {
-                        MobEntity mobEntity;
-                        try {
-                            mobEntity = spawnEntry.type.create(worldAccess.getWorld());
-                        } catch (Exception exception) {
-                            exception.printStackTrace();
-                            continue;
-                        }
+                        BlockPos blockPos = getSpawnPos(worldAccess, spawnEntry.type, n, o);
+                        if (isValidSpawnPos(SpawnPlacement.SpawnEnvironment.ON_GROUND, worldAccess, blockPos, spawnEntry.type)) {
+                            MobEntity mobEntity;
+                            try {
+                                mobEntity = spawnEntry.type.create(worldAccess.getWorld());
+                            } catch (Exception exception) {
+                                LOGGER.warn("Failed to create mob", exception);
+                                continue;
+                            }
 
-                        BlockPos blockPos = getSpawnPos(worldAccess, mobEntity, n, 0, o);
-                        if (isValidSpawnPos(MobEntity.SpawnEnvironment.ON_GROUND, worldAccess, blockPos, mobEntity)) {
                             mobEntity.setPositionAndAngles(n + 0.5F, blockPos.getY(), o + 0.5F, random.nextFloat() * 360.0F, 0.0F);
                             if (mobEntity.m_3712793(worldAccess) && mobEntity.isUnobstructed(worldAccess)) {
                                 entityData = mobEntity.initialize(worldAccess.getLocalDifficulty(new BlockPos(mobEntity)), entityData, null);
@@ -255,20 +255,10 @@ public final class NaturalSpawner {
         }
     }
 
-    private static BlockPos getSpawnPos(WorldAccess worldAccess, @Nullable MobEntity mobEntity, int i, int j, int k) {
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-        if (mobEntity == null) {
-            mutable.set(worldAccess.getHeight(HeightMap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(i, 0, k)));
-        } else {
-            mutable.set(worldAccess.getHeight(mobEntity.m_9726194(), new BlockPos(i, 0, k)));
-        }
-
-        BlockPos blockPos = mutable.down();
-        if (worldAccess.getBlockState(blockPos).canWalkThrough(worldAccess, blockPos)) {
-            mutable.set(blockPos);
-        }
-
-        return mutable;
+    private static BlockPos getSpawnPos(WorldAccess worldAccess, @Nullable EntityType<? extends MobEntity> entityType, int i, int j) {
+        BlockPos blockPos = new BlockPos(i, worldAccess.getHeight(SpawnPlacement.getHeightMap(entityType), i, j), j);
+        BlockPos blockPos2 = blockPos.down();
+        return worldAccess.getBlockState(blockPos2).canWalkThrough(worldAccess, blockPos2) ? blockPos2 : blockPos;
     }
 }
 

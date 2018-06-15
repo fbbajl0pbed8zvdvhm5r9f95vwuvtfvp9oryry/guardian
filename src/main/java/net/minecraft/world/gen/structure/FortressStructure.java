@@ -13,7 +13,13 @@ import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.Feature;
 
 public class FortressStructure extends StructureFeature<FortressConfiguration> {
-    private static final List<Biome.SpawnEntry> MONSTER_SPAWN_ENTRIES = Lists.newArrayList();
+    private static final List<Biome.SpawnEntry> MONSTER_SPAWN_ENTRIES = Lists.newArrayList(
+        new Biome.SpawnEntry(EntityType.BLAZE, 10, 2, 3),
+        new Biome.SpawnEntry(EntityType.ZOMBIE_PIGMAN, 5, 4, 4),
+        new Biome.SpawnEntry(EntityType.WITHER_SKELETON, 8, 5, 5),
+        new Biome.SpawnEntry(EntityType.SKELETON, 2, 5, 5),
+        new Biome.SpawnEntry(EntityType.MAGMA_CUBE, 3, 4, 4)
+    );
 
     @Override
     protected boolean isFeatureChunk(ChunkGenerator<?> chunkGenerator, Random random, int i, int j) {
@@ -61,14 +67,6 @@ public class FortressStructure extends StructureFeature<FortressConfiguration> {
     @Override
     public List<Biome.SpawnEntry> getSpawnEntries() {
         return MONSTER_SPAWN_ENTRIES;
-    }
-
-    static {
-        MONSTER_SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.BLAZE, 10, 2, 3));
-        MONSTER_SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.ZOMBIE_PIGMAN, 5, 4, 4));
-        MONSTER_SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.WITHER_SKELETON, 8, 5, 5));
-        MONSTER_SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.SKELETON, 2, 5, 5));
-        MONSTER_SPAWN_ENTRIES.add(new Biome.SpawnEntry(EntityType.MAGMA_CUBE, 3, 4, 4));
     }
 
     public static class Start extends StructureStart {

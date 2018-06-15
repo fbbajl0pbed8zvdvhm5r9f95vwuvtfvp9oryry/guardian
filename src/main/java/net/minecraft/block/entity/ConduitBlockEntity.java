@@ -1,6 +1,6 @@
 package net.minecraft.block.entity;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -35,7 +35,7 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
     private float rotation;
     private boolean active;
     private boolean open;
-    private final List<BlockPos> effectBlocks = new ArrayList<>();
+    private final List<BlockPos> effectBlocks = Lists.newArrayList();
     private LivingEntity target;
     private UUID targetUuid;
     private long nextSoundTime;

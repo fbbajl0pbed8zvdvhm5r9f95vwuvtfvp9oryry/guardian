@@ -2,13 +2,13 @@ package net.minecraft.world.chunk;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortArrayList;
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.BitSet;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -52,8 +52,9 @@ public class ProtoChunk implements ChunkAccess {
     private final UpgradeData upgradeData;
     private final ProtoTickList<Block> blockTicks;
     private final ProtoTickList<Fluid> fluidTicks;
+    private long inhabitedTime;
     private final Map<GenerationStep.Carving, BitSet> carvingMasks = Maps.newHashMap();
-    private boolean updateHeightMaps = false;
+    private boolean updateHeightMaps;
 
     public ProtoChunk(int i, int j, UpgradeData upgradeData) {
         this(new ChunkPos(i, j), upgradeData);
@@ -160,7 +161,7 @@ public class ProtoChunk implements ChunkAccess {
     }
 
     public Set<BlockPos> loadBlockEntities() {
-        Set<BlockPos> set = new HashSet<>(this.pendingBlockEntities.keySet());
+        Set<BlockPos> set = Sets.newHashSet(this.pendingBlockEntities.keySet());
         set.addAll(this.blockEntities.keySet());
         return set;
     }
@@ -200,12 +201,10 @@ public class ProtoChunk implements ChunkAccess {
         return this.biomes;
     }
 
-    @Override
     public void setDirty(boolean bl) {
         this.dirty = bl;
     }
 
-    @Override
     public boolean isDirty() {
         return this.dirty;
     }
@@ -351,6 +350,7 @@ public class ProtoChunk implements ChunkAccess {
         this.dirty = true;
     }
 
+    @Override
     public Map<String, StructureStart> getStructureStarts() {
         return Collections.unmodifiableMap(this.structures);
     }
@@ -373,6 +373,7 @@ public class ProtoChunk implements ChunkAccess {
         this.dirty = true;
     }
 
+    @Override
     public Map<String, LongSet> getStructureReferences() {
         return Collections.unmodifiableMap(this.structureReferences);
     }
@@ -454,6 +455,14 @@ public class ProtoChunk implements ChunkAccess {
         return this.upgradeData;
     }
 
+    public void setInhabitedTime(long l) {
+        this.inhabitedTime = l;
+    }
+
+    public long getInhabitedTime() {
+        return this.inhabitedTime;
+    }
+
     @Override
     public void loadBlockEntity(NbtCompound nbtCompound) {
         this.pendingBlockEntities.put(new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z")), nbtCompound);
@@ -483,17 +492,14 @@ public class ProtoChunk implements ChunkAccess {
         this.carvingMasks.put(carving, bitSet);
     }
 
-    @Override
     public void addRunningWorldGenTasks(int i) {
         this.runningWorldGenTasks.addAndGet(i);
     }
 
-    @Override
     public boolean hasRunningWorldGenTasks() {
         return this.runningWorldGenTasks.get() > 0;
     }
 
-    @Override
     public void setUpdateHeightMaps(boolean bl) {
         this.updateHeightMaps = bl;
     }

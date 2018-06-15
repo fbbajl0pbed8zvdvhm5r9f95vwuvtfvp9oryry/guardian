@@ -1,9 +1,7 @@
 package net.minecraft.block.state;
 
-import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
-import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ByteMap;
+import it.unimi.dsi.fastutil.objects.Object2ByteOpenHashMap;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -33,8 +31,21 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public interface BlockState extends State<BlockState> {
-    ThreadLocal<Object2BooleanMap<BlockState>> PROPAGATE_SKYLIGHT_CACHE = ThreadLocal.withInitial(Object2BooleanOpenHashMap::new);
-    ThreadLocal<Object2IntMap<BlockState>> OPACITY_CACHE = ThreadLocal.withInitial(Object2IntOpenHashMap::new);
+    ThreadLocal<Object2ByteMap<BlockState>> PROPAGATE_SKYLIGHT_CACHE = ThreadLocal.withInitial(() -> {
+        Object2ByteOpenHashMap<BlockState> object2ByteOpenHashMap = new Object2ByteOpenHashMap<>();
+        object2ByteOpenHashMap.defaultReturnValue((byte)127);
+        return object2ByteOpenHashMap;
+    });
+    ThreadLocal<Object2ByteMap<BlockState>> OPACITY_CACHE = ThreadLocal.withInitial(() -> {
+        Object2ByteOpenHashMap<BlockState> object2ByteOpenHashMap = new Object2ByteOpenHashMap<>();
+        object2ByteOpenHashMap.defaultReturnValue((byte)127);
+        return object2ByteOpenHashMap;
+    });
+    ThreadLocal<Object2ByteMap<BlockState>> OPAQUE_CACHE = ThreadLocal.withInitial(() -> {
+        Object2ByteOpenHashMap<BlockState> object2ByteOpenHashMap = new Object2ByteOpenHashMap<>();
+        object2ByteOpenHashMap.defaultReturnValue((byte)127);
+        return object2ByteOpenHashMap;
+    });
 
     Block getBlock();
 
@@ -47,32 +58,36 @@ public interface BlockState extends State<BlockState> {
     }
 
     default boolean propagateSkylight(BlockView blockView, BlockPos blockPos) {
-        Object2BooleanMap<BlockState> object2BooleanMap = PROPAGATE_SKYLIGHT_CACHE.get();
-        Boolean boolean_ = object2BooleanMap.get(this);
-        if (boolean_ != null) {
-            return boolean_;
+        Block block = this.getBlock();
+        Object2ByteMap<BlockState> object2ByteMap = block.hasDynamicShape() ? null : PROPAGATE_SKYLIGHT_CACHE.get();
+        if (object2ByteMap != null) {
+            byte b = object2ByteMap.getByte(this);
+            if (b != object2ByteMap.defaultReturnValue()) {
+                return b != 0;
+            }
         }
 
-        Block block = this.getBlock();
         boolean bl = block.propagatesSkyLight(this, blockView, blockPos);
-        if (!block.hasDynamicShape()) {
-            object2BooleanMap.put(this, bl);
+        if (object2ByteMap != null) {
+            object2ByteMap.put(this, (byte)(bl ? 1 : 0));
         }
 
         return bl;
     }
 
     default int getOpacity(BlockView blockView, BlockPos blockPos) {
-        Object2IntMap<BlockState> object2IntMap = OPACITY_CACHE.get();
-        Integer integer = object2IntMap.get(this);
-        if (integer != null) {
-            return integer;
+        Block block = this.getBlock();
+        Object2ByteMap<BlockState> object2ByteMap = block.hasDynamicShape() ? null : OPACITY_CACHE.get();
+        if (object2ByteMap != null) {
+            byte b = object2ByteMap.getByte(this);
+            if (b != object2ByteMap.defaultReturnValue()) {
+                return b;
+            }
         }
 
-        Block block = this.getBlock();
-        int i = this.getBlock().getOpacity(this, blockView, blockPos);
-        if (!block.hasDynamicShape()) {
-            object2IntMap.put(this, i);
+        int i = block.getOpacity(this, blockView, blockPos);
+        if (object2ByteMap != null) {
+            object2ByteMap.put(this, (byte)Math.min(i, blockView.getMaxLight()));
         }
 
         return i;
@@ -166,7 +181,21 @@ public interface BlockState extends State<BlockState> {
     }
 
     default boolean isSolidRender(BlockView blockView, BlockPos blockPos) {
-        return this.getBlock().isSolidRender(this, blockView, blockPos);
+        Block block = this.getBlock();
+        Object2ByteMap<BlockState> object2ByteMap = block.hasDynamicShape() ? null : OPAQUE_CACHE.get();
+        if (object2ByteMap != null) {
+            byte b = object2ByteMap.getByte(this);
+            if (b != object2ByteMap.defaultReturnValue()) {
+                return b != 0;
+            }
+        }
+
+        boolean bl = block.isSolidRender(this, blockView, blockPos);
+        if (object2ByteMap != null) {
+            object2ByteMap.put(this, (byte)(bl ? 1 : 0));
+        }
+
+        return bl;
     }
 
     default boolean hasAmbientOcclusion() {

@@ -42,7 +42,7 @@ public class ServerChunkCache implements ChunkSource {
     private final ChunkStorage storage;
     private final Long2ObjectMap<WorldChunk> chunks = Long2ObjectMaps.synchronize(new ChunkMap(8192));
     private final WorldGenScheduler scheduler;
-    private final TaskManager<ChunkPos, ChunkStatus, ChunkAccess> taskManager;
+    private final TaskManager<ChunkPos, ChunkStatus, ProtoChunk> taskManager;
     private final ServerWorld world;
 
     public ServerChunkCache(ServerWorld serverWorld, ChunkStorage chunkStorage, ChunkGenerator<?> chunkGenerator, BlockableEventLoop blockableEventLoop) {
@@ -130,7 +130,7 @@ public class ServerChunkCache implements ChunkSource {
         }
     }
 
-    public CompletableFuture<ChunkAccess> generateChunks(Iterable<ChunkPos> iterable, Consumer<WorldChunk> consumer) {
+    public CompletableFuture<ProtoChunk> generateChunks(Iterable<ChunkPos> iterable, Consumer<WorldChunk> consumer) {
         this.taskManager.startBatch();
 
         for (ChunkPos chunkPos : iterable) {
@@ -148,7 +148,7 @@ public class ServerChunkCache implements ChunkSource {
     private CompletableFuture<WorldChunk> getChunkGenerationFuture(int i, int j) {
         this.taskManager.startBatch();
         this.taskManager.addToBatch(new ChunkPos(i, j));
-        CompletableFuture<ChunkAccess> completableFuture = this.taskManager.endBatch();
+        CompletableFuture<ProtoChunk> completableFuture = this.taskManager.endBatch();
         return completableFuture.thenApply(this::finalizeChunk);
     }
 

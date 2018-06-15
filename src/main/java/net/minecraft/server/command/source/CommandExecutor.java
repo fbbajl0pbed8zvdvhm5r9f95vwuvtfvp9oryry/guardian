@@ -201,7 +201,7 @@ public abstract class CommandExecutor implements CommandSource {
 
     @Override
     public boolean sendCommandSuccess() {
-        return this.trackOutput;
+        return this.getWorld().getGameRules().getBoolean("sendCommandFeedback") && this.trackOutput;
     }
 
     @Override

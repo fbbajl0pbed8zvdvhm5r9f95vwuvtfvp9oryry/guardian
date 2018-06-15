@@ -81,59 +81,60 @@ public class SourceLWJGL3OpenAL extends Source {
         }
 
         synchronized (this.soundSequenceLock) {
-            if (this.soundSequenceQueue != null && this.soundSequenceQueue.size() > 0) {
+            if (this.soundSequenceQueue != null && !this.soundSequenceQueue.isEmpty()) {
                 this.filenameURL = this.soundSequenceQueue.remove(0);
                 if (this.codec != null) {
                     this.codec.cleanup();
                 }
 
                 this.codec = SoundSystemConfig.getCodec(this.filenameURL.getFilename());
-                if (this.codec != null) {
-                    this.codec.reverseByteOrder(true);
-                    if (this.codec.getAudioFormat() == null) {
-                        this.codec.initialize(this.filenameURL.getURL());
-                    }
+                if (this.codec == null) {
+                    return true;
+                }
 
-                    AudioFormat audioFormat = this.codec.getAudioFormat();
-                    if (audioFormat == null) {
-                        this.errorMessage("Audio Format null in method 'incrementSoundSequence'");
-                        return false;
-                    }
+                this.codec.reverseByteOrder(true);
+                if (this.codec.getAudioFormat() == null) {
+                    this.codec.initialize(this.filenameURL.getURL());
+                }
 
-                    int i;
-                    if (audioFormat.getChannels() == 1) {
-                        if (audioFormat.getSampleSizeInBits() == 8) {
-                            i = 4352;
-                        } else {
-                            if (audioFormat.getSampleSizeInBits() != 16) {
-                                this.errorMessage("Illegal sample size in method 'incrementSoundSequence'");
-                                return false;
-                            }
+                AudioFormat audioFormat = this.codec.getAudioFormat();
+                if (audioFormat == null) {
+                    this.errorMessage("Audio Format null in method 'incrementSoundSequence'");
+                    return false;
+                }
 
-                            i = 4353;
-                        }
+                int i;
+                if (audioFormat.getChannels() == 1) {
+                    if (audioFormat.getSampleSizeInBits() == 8) {
+                        i = 4352;
                     } else {
-                        if (audioFormat.getChannels() != 2) {
-                            this.errorMessage("Audio data neither mono nor stereo in method 'incrementSoundSequence'");
+                        if (audioFormat.getSampleSizeInBits() != 16) {
+                            this.errorMessage("Illegal sample size in method 'incrementSoundSequence'");
                             return false;
                         }
 
-                        if (audioFormat.getSampleSizeInBits() == 8) {
-                            i = 4354;
-                        } else {
-                            if (audioFormat.getSampleSizeInBits() != 16) {
-                                this.errorMessage("Illegal sample size in method 'incrementSoundSequence'");
-                                return false;
-                            }
-
-                            i = 4355;
-                        }
+                        i = 4353;
+                    }
+                } else {
+                    if (audioFormat.getChannels() != 2) {
+                        this.errorMessage("Audio data neither mono nor stereo in method 'incrementSoundSequence'");
+                        return false;
                     }
 
-                    this.channelOpenAL.setFormat(i, (int)audioFormat.getSampleRate());
-                    this.preLoad = true;
+                    if (audioFormat.getSampleSizeInBits() == 8) {
+                        i = 4354;
+                    } else {
+                        if (audioFormat.getSampleSizeInBits() != 16) {
+                            this.errorMessage("Illegal sample size in method 'incrementSoundSequence'");
+                            return false;
+                        }
+
+                        i = 4355;
+                    }
                 }
 
+                this.channelOpenAL.setFormat(i, (int)audioFormat.getSampleRate());
+                this.preLoad = true;
                 return true;
             } else {
                 return false;

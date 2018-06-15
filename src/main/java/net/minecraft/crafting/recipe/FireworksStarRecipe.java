@@ -15,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.Utils;
 import net.minecraft.world.World;
 
 public class FireworksStarRecipe extends CustomRecipe {
@@ -31,7 +32,17 @@ public class FireworksStarRecipe extends CustomRecipe {
     );
     private static final Ingredient TRAIL = Ingredient.of(Items.DIAMOND);
     private static final Ingredient FLICKER = Ingredient.of(Items.GLOWSTONE_DUST);
-    private static final Map<Item, FireworksItem.Shape> SHAPES = Maps.newHashMap();
+    private static final Map<Item, FireworksItem.Shape> SHAPES = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put(Items.FIRE_CHARGE, FireworksItem.Shape.LARGE_BALL);
+        hashMap.put(Items.FEATHER, FireworksItem.Shape.BURST);
+        hashMap.put(Items.GOLD_NUGGET, FireworksItem.Shape.STAR);
+        hashMap.put(Items.SKELETON_SKULL, FireworksItem.Shape.CREEPER);
+        hashMap.put(Items.WITHER_SKELETON_SKULL, FireworksItem.Shape.CREEPER);
+        hashMap.put(Items.CREEPER_HEAD, FireworksItem.Shape.CREEPER);
+        hashMap.put(Items.PLAYER_HEAD, FireworksItem.Shape.CREEPER);
+        hashMap.put(Items.DRAGON_HEAD, FireworksItem.Shape.CREEPER);
+        hashMap.put(Items.ZOMBIE_HEAD, FireworksItem.Shape.CREEPER);
+    });
     private static final Ingredient GUNPOWDER = Ingredient.of(Items.GUNPOWDER);
 
     public FireworksStarRecipe(Identifier identifier) {
@@ -131,18 +142,6 @@ public class FireworksStarRecipe extends CustomRecipe {
     @Override
     public RecipeSerializer<?> getSerializer() {
         return RecipeSerializers.FIREWORKS_STAR;
-    }
-
-    static {
-        SHAPES.put(Items.FIRE_CHARGE, FireworksItem.Shape.LARGE_BALL);
-        SHAPES.put(Items.FEATHER, FireworksItem.Shape.BURST);
-        SHAPES.put(Items.GOLD_NUGGET, FireworksItem.Shape.STAR);
-        SHAPES.put(Items.SKELETON_SKULL, FireworksItem.Shape.CREEPER);
-        SHAPES.put(Items.WITHER_SKELETON_SKULL, FireworksItem.Shape.CREEPER);
-        SHAPES.put(Items.CREEPER_HEAD, FireworksItem.Shape.CREEPER);
-        SHAPES.put(Items.PLAYER_HEAD, FireworksItem.Shape.CREEPER);
-        SHAPES.put(Items.DRAGON_HEAD, FireworksItem.Shape.CREEPER);
-        SHAPES.put(Items.ZOMBIE_HEAD, FireworksItem.Shape.CREEPER);
     }
 }
 

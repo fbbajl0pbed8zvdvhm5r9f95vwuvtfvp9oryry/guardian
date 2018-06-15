@@ -11,8 +11,6 @@ import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 
 public class VinesFeature extends Feature<FeatureConfiguration> {
-    private static final Direction[] f_1286774 = Direction.Plane.HORIZONTAL.get();
-
     public boolean place(
         WorldAccess worldAccess,
         ChunkGenerator<? extends ChunkGeneratorSettings> chunkGenerator,
@@ -27,7 +25,7 @@ public class VinesFeature extends Feature<FeatureConfiguration> {
             mutable.move(random.nextInt(4) - random.nextInt(4), 0, random.nextInt(4) - random.nextInt(4));
             mutable.setY(i);
             if (worldAccess.isAir(mutable)) {
-                for (Direction direction : f_1286774) {
+                for (Direction direction : Direction.Plane.HORIZONTAL) {
                     BlockState blockState = Blocks.VINE.defaultState().set(VineBlock.getPropertyForDirection(direction), true);
                     if (blockState.canSurvive(worldAccess, mutable)) {
                         worldAccess.setBlockState(mutable, blockState, 2);

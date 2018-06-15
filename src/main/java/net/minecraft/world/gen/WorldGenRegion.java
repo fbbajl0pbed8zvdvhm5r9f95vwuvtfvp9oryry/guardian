@@ -1,5 +1,6 @@
 package net.minecraft.world.gen;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Function;
@@ -34,6 +35,7 @@ import net.minecraft.world.chunk.ChunkAccess;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.HeightMap;
+import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.gen.chunk.settings.ChunkGeneratorSettings;
 import net.minecraft.world.saveddata.SavedData;
@@ -46,7 +48,7 @@ import org.apache.logging.log4j.Logger;
 
 public class WorldGenRegion implements WorldAccess {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final ChunkAccess[] cache;
+    private final ProtoChunk[] cache;
     private final int chunkX;
     private final int chunkZ;
     private final int sizeX;
@@ -61,8 +63,8 @@ public class WorldGenRegion implements WorldAccess {
     private final TickList<Block> blockTicks = new DelegatedTickList<>(blockPos -> this.getChunk(blockPos).getBlockTicks());
     private final TickList<Fluid> fluidTicks = new DelegatedTickList<>(blockPos -> this.getChunk(blockPos).getFluidTicks());
 
-    public WorldGenRegion(ChunkAccess[] chunkAccesss, int i, int j, int k, int l, World world) {
-        this.cache = chunkAccesss;
+    public WorldGenRegion(ProtoChunk[] protoChunks, int i, int j, int k, int l, World world) {
+        this.cache = protoChunks;
         this.chunkX = k;
         this.chunkZ = l;
         this.sizeX = i;
@@ -256,13 +258,6 @@ public class WorldGenRegion implements WorldAccess {
     }
 
     @Override
-    public BlockPos getHeight(HeightMap.Type type, BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getZ();
-        return new BlockPos(i, this.getHeight(type, i, j), j);
-    }
-
-    @Override
     public WorldBorder getWorldBorder() {
         return this.world.getWorldBorder();
     }
@@ -279,7 +274,8 @@ public class WorldGenRegion implements WorldAccess {
 
     @Override
     public List<Entity> getEntities(@Nullable Entity entity, Box box) {
-        throw new RuntimeException("Not yet implemented");
+        LOGGER.warn("Trying to get a list of entities during worldgen. Entities are not instanciated during worldgen, ignoring.");
+        return Collections.emptyList();
     }
 
     @Override

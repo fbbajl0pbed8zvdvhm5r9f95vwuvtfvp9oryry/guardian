@@ -14,18 +14,21 @@ public class ZombieRenderer extends UndeadMobRenderer<ZombieEntity> {
 
     public ZombieRenderer(EntityRenderDispatcher entityRenderDispatcher, HumanoidModel humanoidModel) {
         super(entityRenderDispatcher, humanoidModel, 0.5F);
-        ArmorLayer armorLayer = new ArmorLayer(this) {
+        this.addLayer(this.createArmorLayer());
+    }
+
+    public ZombieRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        this(entityRenderDispatcher, new ZombieModel());
+    }
+
+    protected ArmorLayer createArmorLayer() {
+        return new ArmorLayer(this) {
             @Override
             protected void hideAll() {
                 this.innerModel = new ZombieModel(0.5F, true);
                 this.outerModel = new ZombieModel(1.0F, true);
             }
         };
-        this.addLayer(armorLayer);
-    }
-
-    public ZombieRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        this(entityRenderDispatcher, new ZombieModel());
     }
 
     protected Identifier getTextureLocation(ZombieEntity zombieEntity) {

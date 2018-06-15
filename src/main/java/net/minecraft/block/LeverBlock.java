@@ -21,12 +21,14 @@ import net.minecraft.world.WorldAccess;
 
 public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
     public static final BooleanProperty POWERED = net.minecraft.state.property.Properties.POWERED;
-    protected static final VoxelShape NORTH_SHAPE = Block.block(5.0, 3.0, 10.0, 11.0, 13.0, 16.0);
-    protected static final VoxelShape SOUTH_SHAPE = Block.block(5.0, 3.0, 0.0, 11.0, 13.0, 6.0);
-    protected static final VoxelShape WEST_SHAPE = Block.block(10.0, 3.0, 5.0, 16.0, 13.0, 11.0);
-    protected static final VoxelShape EAST_SHAPE = Block.block(0.0, 3.0, 5.0, 6.0, 13.0, 11.0);
-    protected static final VoxelShape CEILING_SHAPE = Block.block(4.0, 0.0, 4.0, 12.0, 9.0, 12.0);
-    protected static final VoxelShape FLOOR_SHAPE = Block.block(4.0, 6.0, 4.0, 12.0, 16.0, 12.0);
+    protected static final VoxelShape NORTH_SHAPE = Block.block(5.0, 4.0, 10.0, 11.0, 12.0, 16.0);
+    protected static final VoxelShape SOUTH_SHAPE = Block.block(5.0, 4.0, 0.0, 11.0, 12.0, 6.0);
+    protected static final VoxelShape WEST_SHAPE = Block.block(10.0, 4.0, 5.0, 16.0, 12.0, 11.0);
+    protected static final VoxelShape EAST_SHAPE = Block.block(0.0, 4.0, 5.0, 6.0, 12.0, 11.0);
+    protected static final VoxelShape FLOOR_SHAPE_Z = Block.block(5.0, 0.0, 4.0, 11.0, 6.0, 12.0);
+    protected static final VoxelShape FLOOR_SHAPE_X = Block.block(4.0, 0.0, 5.0, 12.0, 6.0, 11.0);
+    protected static final VoxelShape CEILING_SHAPE_Z = Block.block(5.0, 10.0, 4.0, 11.0, 16.0, 12.0);
+    protected static final VoxelShape CEILING_SHAPE_X = Block.block(4.0, 10.0, 5.0, 12.0, 16.0, 11.0);
 
     protected LeverBlock(Block.Properties properties) {
         super(properties);
@@ -42,7 +44,13 @@ public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
     public VoxelShape getShape(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         switch ((AttachFace)blockState.get(FACE)) {
             case FLOOR:
-                return CEILING_SHAPE;
+                switch (blockState.get(FACING).getAxis()) {
+                    case X:
+                        return FLOOR_SHAPE_X;
+                    case Z:
+                    default:
+                        return FLOOR_SHAPE_Z;
+                }
             case WALL:
                 switch ((Direction)blockState.get(FACING)) {
                     case EAST:
@@ -57,7 +65,13 @@ public class LeverBlock extends FaceAttachedHorizontalFacingBlock {
                 }
             case CEILING:
             default:
-                return FLOOR_SHAPE;
+                switch (blockState.get(FACING).getAxis()) {
+                    case X:
+                        return CEILING_SHAPE_X;
+                    case Z:
+                    default:
+                        return CEILING_SHAPE_Z;
+                }
         }
     }
 

@@ -6,11 +6,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -33,7 +30,7 @@ public class Tag<T> {
 
     public Tag(Identifier identifier, Collection<Tag.Entry<T>> collection, boolean bl) {
         this.id = identifier;
-        this.values = bl ? new LinkedHashSet<>() : new HashSet<>();
+        this.values = bl ? Sets.newLinkedHashSet() : Sets.newHashSet();
         this.entries = collection;
 
         for (Tag.Entry<T> entry : collection) {
@@ -67,7 +64,7 @@ public class Tag<T> {
     }
 
     public T pick(Random random) {
-        List<T> list = new ArrayList<>(this.values());
+        List<T> list = Lists.newArrayList(this.values());
         return list.get(random.nextInt(list.size()));
     }
 

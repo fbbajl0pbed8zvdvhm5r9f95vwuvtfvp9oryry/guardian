@@ -3,6 +3,7 @@ package net.minecraft.world.chunk;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.BitSet;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
@@ -16,12 +17,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GenerationStep;
-import net.minecraft.world.gen.chunk.WorldGenTasksTracker;
 import net.minecraft.world.gen.structure.StructureStart;
 import net.minecraft.world.tick.TickList;
 import org.apache.logging.log4j.LogManager;
 
-public interface ChunkAccess extends BlockView, WorldGenTasksTracker {
+public interface ChunkAccess extends BlockView {
     @Nullable
     BlockState setBlockState(BlockPos blockPos, BlockState blockState);
 
@@ -68,16 +68,16 @@ public interface ChunkAccess extends BlockView, WorldGenTasksTracker {
 
     void setStructureStart(String string, StructureStart structureStart);
 
+    Map<String, StructureStart> getStructureStarts();
+
     @Nullable
     LongSet getStructureReferences(String string);
 
     void addStructureReference(String string, long l);
 
+    Map<String, LongSet> getStructureReferences();
+
     Biome[] getBiomes();
-
-    void setDirty(boolean bl);
-
-    boolean isDirty();
 
     ChunkStatus getStatus();
 
@@ -115,8 +115,5 @@ public interface ChunkAccess extends BlockView, WorldGenTasksTracker {
     TickList<Fluid> getFluidTicks();
 
     BitSet getCarvingMask(GenerationStep.Carving carving);
-
-    default void setUpdateHeightMaps(boolean bl) {
-    }
 }
 

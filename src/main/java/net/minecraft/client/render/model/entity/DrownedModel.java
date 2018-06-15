@@ -24,6 +24,10 @@ public class DrownedModel extends ZombieModel {
         this.rightLeg.setPos(-1.9F, 12.0F + g, 0.0F);
     }
 
+    public DrownedModel(float f, boolean bl) {
+        super(f, 0.0F, 64, bl ? 32 : 64);
+    }
+
     @Override
     public void prepare(LivingEntity livingEntity, float f, float g, float h) {
         this.rightArmPose = HumanoidModel.ArmPose.EMPTY;

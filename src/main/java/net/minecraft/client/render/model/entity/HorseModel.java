@@ -20,6 +20,7 @@ public class HorseModel extends Model {
     private final ModelPart rightHindLeg;
     private final ModelPart tail;
     private final ModelPart[] saddle;
+    private final ModelPart[] riding;
 
     public HorseModel() {
         this.textureWidth = 64;
@@ -27,13 +28,13 @@ public class HorseModel extends Model {
         this.mainBody = new ModelPart(this, 0, 32);
         this.mainBody.addBox(-5.0F, -8.0F, -17.0F, 10, 10, 22);
         this.mainBody.setPos(0.0F, 11.0F, 5.0F);
-        this.head = new ModelPart(this, 0, 42);
+        this.head = new ModelPart(this, 0, 35);
         this.head.addBox(-2.05F, -6.0F, -2.0F, 4, 12, 7);
         this.head.rotationX = (float) (Math.PI / 6);
         ModelPart modelPart = new ModelPart(this, 0, 13);
         modelPart.addBox(-3.0F, -11.0F, -2.0F, 6, 5, 7);
         ModelPart modelPart2 = new ModelPart(this, 56, 36);
-        modelPart2.addBox(-1.0F, -11.0F, 5.0F, 2, 16, 2);
+        modelPart2.addBox(-1.0F, -11.0F, 5.01F, 2, 16, 2);
         ModelPart modelPart3 = new ModelPart(this, 0, 25);
         modelPart3.addBox(-2.0F, -11.0F, -7.0F, 4, 5, 5);
         this.head.addChild(modelPart);
@@ -42,17 +43,17 @@ public class HorseModel extends Model {
         this.addEars(this.head);
         this.leftFrontLeg = new ModelPart(this, 48, 21);
         this.leftFrontLeg.flipped = true;
-        this.leftFrontLeg.addBox(-3.1F, -1.0F, -1.0F, 4, 11, 4);
+        this.leftFrontLeg.addBox(-3.0F, -1.01F, -1.0F, 4, 11, 4);
         this.leftFrontLeg.setPos(4.0F, 14.0F, 7.0F);
         this.rightFrontLeg = new ModelPart(this, 48, 21);
-        this.rightFrontLeg.addBox(-0.9F, -1.0F, -1.0F, 4, 11, 4);
+        this.rightFrontLeg.addBox(-1.0F, -1.01F, -1.0F, 4, 11, 4);
         this.rightFrontLeg.setPos(-4.0F, 14.0F, 7.0F);
         this.leftHindLeg = new ModelPart(this, 48, 21);
         this.leftHindLeg.flipped = true;
-        this.leftHindLeg.addBox(-3.1F, -1.0F, -1.9F, 4, 11, 4);
+        this.leftHindLeg.addBox(-3.0F, -1.01F, -1.9F, 4, 11, 4);
         this.leftHindLeg.setPos(4.0F, 6.0F, -12.0F);
         this.rightHindLeg = new ModelPart(this, 48, 21);
-        this.rightHindLeg.addBox(-0.9F, -1.0F, -1.9F, 4, 11, 4);
+        this.rightHindLeg.addBox(-1.0F, -1.01F, -1.9F, 4, 11, 4);
         this.rightHindLeg.setPos(-4.0F, 6.0F, -12.0F);
         this.tail = new ModelPart(this, 42, 36);
         this.tail.addBox(-1.5F, 0.0F, 0.0F, 3, 14, 4);
@@ -62,10 +63,10 @@ public class HorseModel extends Model {
         ModelPart modelPart4 = new ModelPart(this, 26, 0);
         modelPart4.addBox(-5.0F, -8.0F, -9.0F, 10, 9, 9, 0.5F);
         this.mainBody.addChild(modelPart4);
-        ModelPart modelPart5 = new ModelPart(this, 28, 23);
+        ModelPart modelPart5 = new ModelPart(this, 29, 5);
         modelPart5.addBox(2.0F, -9.0F, -6.0F, 1, 2, 2);
         this.head.addChild(modelPart5);
-        ModelPart modelPart6 = new ModelPart(this, 28, 23);
+        ModelPart modelPart6 = new ModelPart(this, 29, 5);
         modelPart6.addBox(-3.0F, -9.0F, -6.0F, 1, 2, 2);
         this.head.addChild(modelPart6);
         ModelPart modelPart7 = new ModelPart(this, 32, 2);
@@ -76,14 +77,21 @@ public class HorseModel extends Model {
         modelPart8.addBox(-3.1F, -6.0F, -8.0F, 0, 3, 16);
         modelPart8.rotationX = (float) (-Math.PI / 6);
         this.head.addChild(modelPart8);
-        this.saddle = new ModelPart[]{modelPart4, modelPart5, modelPart6, modelPart7, modelPart8};
+        ModelPart modelPart9 = new ModelPart(this, 1, 1);
+        modelPart9.addBox(-3.0F, -11.0F, -1.9F, 6, 5, 6, 0.2F);
+        this.head.addChild(modelPart9);
+        ModelPart modelPart10 = new ModelPart(this, 19, 0);
+        modelPart10.addBox(-2.0F, -11.0F, -4.0F, 4, 5, 2, 0.2F);
+        this.head.addChild(modelPart10);
+        this.saddle = new ModelPart[]{modelPart4, modelPart5, modelPart6, modelPart9, modelPart10};
+        this.riding = new ModelPart[]{modelPart7, modelPart8};
     }
 
     protected void addEars(ModelPart modelPart) {
         ModelPart modelPart2 = new ModelPart(this, 19, 16);
-        modelPart2.addBox(0.55F, -13.0F, 4.0F, 2, 3, 1);
+        modelPart2.addBox(0.55F, -13.0F, 4.0F, 2, 3, 1, -0.001F);
         ModelPart modelPart3 = new ModelPart(this, 19, 16);
-        modelPart3.addBox(-2.55F, -13.0F, 4.0F, 2, 3, 1);
+        modelPart3.addBox(-2.55F, -13.0F, 4.0F, 2, 3, 1, -0.001F);
         modelPart.addChild(modelPart2);
         modelPart.addChild(modelPart3);
     }
@@ -94,9 +102,14 @@ public class HorseModel extends Model {
         boolean bl = horseBaseEntity.isBaby();
         float l = horseBaseEntity.getSize();
         boolean bl2 = horseBaseEntity.isSaddled();
+        boolean bl3 = horseBaseEntity.hasPassengers();
 
         for (ModelPart modelPart : this.saddle) {
             modelPart.visible = bl2;
+        }
+
+        for (ModelPart modelPart2 : this.riding) {
+            modelPart2.visible = bl3;
         }
 
         if (bl) {

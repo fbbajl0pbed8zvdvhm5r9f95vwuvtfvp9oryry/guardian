@@ -46,7 +46,6 @@ public class RenderTarget {
             }
 
             this.createBuffers(i, j);
-            this.checkStatus();
             GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, 0);
         }
     }
@@ -98,6 +97,7 @@ public class RenderTarget {
                 GLX.framebufferRenderbuffer(GLX.GL_FRAMEBUFFER, GLX.GL_DEPTH_ATTACHMENT, GLX.GL_RENDERBUFFER, this.depthBufferId);
             }
 
+            this.checkStatus();
             this.clear();
             this.unbindRead();
         }

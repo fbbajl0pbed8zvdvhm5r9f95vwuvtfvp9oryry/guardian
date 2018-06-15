@@ -72,7 +72,7 @@ public class C_2877231 extends ListWidget {
 
     @Override
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        return this.f_3030780.mouseDragged(d, e, i, f, g);
+        return this.f_3030780.mouseDragged(d, e, i, f, g) ? true : super.mouseDragged(d, e, i, f, g);
     }
 
     public void m_1167454(int i, int j, int k, Tezzelator tezzelator) {

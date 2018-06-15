@@ -8,9 +8,34 @@ import net.minecraft.unmapped.C_3580359;
 import net.minecraft.unmapped.C_6383824;
 import net.minecraft.unmapped.C_9100291;
 import net.minecraft.unmapped.C_9475358;
+import net.minecraft.util.Utils;
 
 public class BlockEntityIdFix extends C_2182729 {
-    private static final Map<String, String> IDS = Maps.newHashMap();
+    private static final Map<String, String> IDS = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put("Airportal", "minecraft:end_portal");
+        hashMap.put("Banner", "minecraft:banner");
+        hashMap.put("Beacon", "minecraft:beacon");
+        hashMap.put("Cauldron", "minecraft:brewing_stand");
+        hashMap.put("Chest", "minecraft:chest");
+        hashMap.put("Comparator", "minecraft:comparator");
+        hashMap.put("Control", "minecraft:command_block");
+        hashMap.put("DLDetector", "minecraft:daylight_detector");
+        hashMap.put("Dropper", "minecraft:dropper");
+        hashMap.put("EnchantTable", "minecraft:enchanting_table");
+        hashMap.put("EndGateway", "minecraft:end_gateway");
+        hashMap.put("EnderChest", "minecraft:ender_chest");
+        hashMap.put("FlowerPot", "minecraft:flower_pot");
+        hashMap.put("Furnace", "minecraft:furnace");
+        hashMap.put("Hopper", "minecraft:hopper");
+        hashMap.put("MobSpawner", "minecraft:mob_spawner");
+        hashMap.put("Music", "minecraft:noteblock");
+        hashMap.put("Piston", "minecraft:piston");
+        hashMap.put("RecordPlayer", "minecraft:jukebox");
+        hashMap.put("Sign", "minecraft:sign");
+        hashMap.put("Skull", "minecraft:skull");
+        hashMap.put("Structure", "minecraft:structure_block");
+        hashMap.put("Trap", "minecraft:dispenser");
+    });
 
     public BlockEntityIdFix(C_2367458 c_2367458, boolean bl) {
         super(c_2367458, bl);
@@ -26,32 +51,6 @@ public class BlockEntityIdFix extends C_2182729 {
             this.m_6175591("item stack block entity name hook converter", c_9475358, c_94753582),
             this.m_8592687("BlockEntityIdFix", c_1267420, c_12674202, c_3327223 -> c_3327223.m_6189214(string -> IDS.getOrDefault(string, string)))
         );
-    }
-
-    static {
-        IDS.put("Airportal", "minecraft:end_portal");
-        IDS.put("Banner", "minecraft:banner");
-        IDS.put("Beacon", "minecraft:beacon");
-        IDS.put("Cauldron", "minecraft:brewing_stand");
-        IDS.put("Chest", "minecraft:chest");
-        IDS.put("Comparator", "minecraft:comparator");
-        IDS.put("Control", "minecraft:command_block");
-        IDS.put("DLDetector", "minecraft:daylight_detector");
-        IDS.put("Dropper", "minecraft:dropper");
-        IDS.put("EnchantTable", "minecraft:enchanting_table");
-        IDS.put("EndGateway", "minecraft:end_gateway");
-        IDS.put("EnderChest", "minecraft:ender_chest");
-        IDS.put("FlowerPot", "minecraft:flower_pot");
-        IDS.put("Furnace", "minecraft:furnace");
-        IDS.put("Hopper", "minecraft:hopper");
-        IDS.put("MobSpawner", "minecraft:mob_spawner");
-        IDS.put("Music", "minecraft:noteblock");
-        IDS.put("Piston", "minecraft:piston");
-        IDS.put("RecordPlayer", "minecraft:jukebox");
-        IDS.put("Sign", "minecraft:sign");
-        IDS.put("Skull", "minecraft:skull");
-        IDS.put("Structure", "minecraft:structure_block");
-        IDS.put("Trap", "minecraft:dispenser");
     }
 }
 

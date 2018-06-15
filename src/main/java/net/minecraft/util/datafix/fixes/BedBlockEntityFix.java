@@ -1,6 +1,6 @@
 package net.minecraft.util.datafix.fixes;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -47,11 +47,11 @@ public class BedBlockEntityFix extends C_2182729 {
                 "BedBlockEntityInjecter",
                 this.m_5723448().m_2073957(C_3580359.f_6861002),
                 c_2062529 -> {
-                    NbtCompound nbtCompound = c_2062529.m_9099615(C_3580359.m_4619061());
+                    C_2062529<?> c_20625292 = c_2062529.m_9870675(c_4742812);
+                    NbtCompound nbtCompound = c_20625292.m_9099615(C_3580359.m_4619061());
                     int ix = nbtCompound.getInt("xPos");
                     int j = nbtCompound.getInt("zPos");
-                    C_2062529<?> c_20625292 = c_2062529.m_9870675(c_4742812);
-                    List<TE> list = new ArrayList<>(c_20625292.m_9891260(c_47428122));
+                    List<TE> list = Lists.newArrayList(c_20625292.m_9891260(c_47428122));
                     NbtList nbtList = nbtCompound.getList("Sections", 10);
 
                     for (int k = 0; k < nbtList.size(); k++) {
@@ -69,6 +69,7 @@ public class BedBlockEntityFix extends C_2182729 {
                                 nbtCompound3.putInt("x", n + (ix << 4));
                                 nbtCompound3.putInt("y", o + (l << 4));
                                 nbtCompound3.putInt("z", p + (j << 4));
+                                nbtCompound3.putShort("color", (short)14);
                                 list.add(
                                     c_94753582.m_8207017(nbtCompound3)
                                         .m_2074969()

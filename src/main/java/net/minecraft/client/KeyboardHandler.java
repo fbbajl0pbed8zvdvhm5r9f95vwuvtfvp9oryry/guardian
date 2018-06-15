@@ -211,7 +211,18 @@ public class KeyboardHandler {
 
             if (this.minecraft.screen == null || this.minecraft.screen.passEvents) {
                 InputConstants.Key key = InputConstants.getKey(i, j);
-                if (k != 0) {
+                if (k == 0) {
+                    KeyBinding.set(key, false);
+                    if (i == 292) {
+                        if (this.handledDebugKey) {
+                            this.handledDebugKey = false;
+                        } else {
+                            this.minecraft.options.debugEnabled = !this.minecraft.options.debugEnabled;
+                            this.minecraft.options.debugProfilerEnabled = this.minecraft.options.debugEnabled && Screen.isShiftDown();
+                            this.minecraft.options.debugTpsEnabled = this.minecraft.options.debugEnabled && Screen.isAltDown();
+                        }
+                    }
+                } else {
                     if (i == 66 && Screen.isControlDown()) {
                         this.minecraft.options.set(GameOptions.Option.NARRATOR, 1);
                         if (guiEventListener instanceof ChatOptionsScreen) {
@@ -252,17 +263,6 @@ public class KeyboardHandler {
                             if (i == 49 + n) {
                                 this.minecraft.selectProfilerChartSection(n + 1);
                             }
-                        }
-                    }
-                } else {
-                    KeyBinding.set(key, false);
-                    if (i == 292) {
-                        if (this.handledDebugKey) {
-                            this.handledDebugKey = false;
-                        } else {
-                            this.minecraft.options.debugEnabled = !this.minecraft.options.debugEnabled;
-                            this.minecraft.options.debugProfilerEnabled = this.minecraft.options.debugEnabled && Screen.isShiftDown();
-                            this.minecraft.options.debugTpsEnabled = this.minecraft.options.debugEnabled && Screen.isAltDown();
                         }
                     }
                 }

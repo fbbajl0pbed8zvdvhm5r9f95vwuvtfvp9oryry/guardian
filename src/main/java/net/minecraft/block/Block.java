@@ -882,6 +882,12 @@ public class Block implements ItemLike {
         register("jungle_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.DIRT).strength(2.0F).sounds(BlockSounds.WOOD)));
         register("acacia_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.ORANGE).strength(2.0F).sounds(BlockSounds.WOOD)));
         register("dark_oak_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.BROWN).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_oak_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.WOOD).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_spruce_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SPRUCE).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_birch_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.SAND).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_jungle_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.DIRT).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_acacia_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.ORANGE).strength(2.0F).sounds(BlockSounds.WOOD)));
+        register("stripped_dark_oak_bark", new AxisBlock(Block.Properties.of(Material.WOOD, MapColor.BROWN).strength(2.0F).sounds(BlockSounds.WOOD)));
         register("oak_leaves", new LeavesBlock(Block.Properties.of(Material.LEAVES).strength(0.2F).ticksRandomly().sounds(BlockSounds.GRASS)));
         register("spruce_leaves", new LeavesBlock(Block.Properties.of(Material.LEAVES).strength(0.2F).ticksRandomly().sounds(BlockSounds.GRASS)));
         register("birch_leaves", new LeavesBlock(Block.Properties.of(Material.LEAVES).strength(0.2F).ticksRandomly().sounds(BlockSounds.GRASS)));

@@ -7,6 +7,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkAccess;
+import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.storage.exception.SessionLockException;
 
@@ -15,7 +16,7 @@ public interface ChunkStorage {
     WorldChunk loadChunk(WorldAccess worldAccess, int i, int j, Consumer<WorldChunk> consumer) throws IOException;
 
     @Nullable
-    ChunkAccess loadProtoChunk(WorldAccess worldAccess, int i, int j, Consumer<ChunkAccess> consumer) throws IOException;
+    ProtoChunk loadProtoChunk(WorldAccess worldAccess, int i, int j, Consumer<ChunkAccess> consumer) throws IOException;
 
     void saveChunk(World world, ChunkAccess chunkAccess) throws IOException, SessionLockException;
 

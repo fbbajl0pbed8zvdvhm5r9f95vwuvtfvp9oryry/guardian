@@ -157,7 +157,7 @@ public abstract class ChestedHorseEntity extends HorseBaseEntity {
         if (!itemStack.isEmpty()) {
             boolean bl = this.receiveFood(playerEntity, itemStack);
             if (!bl) {
-                if (!this.isTame()) {
+                if (!this.isTame() || itemStack.getItem() == Items.NAME_TAG) {
                     if (itemStack.interact(playerEntity, this, interactionHand)) {
                         return true;
                     }

@@ -5,7 +5,6 @@ import it.unimi.dsi.fastutil.ints.IntAVLTreeSet;
 import it.unimi.dsi.fastutil.ints.IntSortedSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -62,7 +61,7 @@ public class DataFixerUpper implements C_4191290 {
         int l = DataFixes.m_4176846(j);
         long m = (long)k << 32 | l;
         if (!this.f_5315687.containsKey(m)) {
-            List<C_6383824> list = new ArrayList<>();
+            List<C_6383824> list = Lists.newArrayList();
 
             for (C_2182729 c_2182729 : this.f_8869452) {
                 int n = c_2182729.m_1801684();

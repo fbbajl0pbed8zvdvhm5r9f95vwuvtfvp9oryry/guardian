@@ -347,5 +347,10 @@ public class PistonBaseBlock extends FacingBlock {
     public FaceShape getFaceShape(BlockView blockView, BlockState blockState, BlockPos blockPos, Direction direction) {
         return blockState.get(FACING) != direction.getOpposite() && blockState.get(EXTENDED) ? FaceShape.UNDEFINED : FaceShape.SOLID;
     }
+
+    @Override
+    public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
+        return 0;
+    }
 }
 

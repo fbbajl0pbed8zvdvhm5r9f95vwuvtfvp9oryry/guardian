@@ -2,7 +2,7 @@ package net.minecraft.unmapped;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import java.util.HashSet;
+import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -42,7 +42,7 @@ public final class C_7470289 implements C_4932706 {
     public <A, B> C_4820199<A, B> m_8351830(C_4820199<A, B> c_4820199, C_9475358<A> c_9475358, C_9475358<B> c_94753582) {
         return C_5898693.familyOptic(i -> {
             C_5812354<A, B> c_5812354 = this.f_9451195.m_8351830(c_4820199, c_9475358, c_94753582).apply(i);
-            Set set = new HashSet<>(c_5812354.m_2788362());
+            Set set = Sets.newHashSet(c_5812354.m_2788362());
             set.add(TraversalP.Mu.f_4082553);
             return new C_5812354<>(set, this.m_3913860(c_5812354.m_8946935()));
         });

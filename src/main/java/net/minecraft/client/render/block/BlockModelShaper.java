@@ -71,7 +71,7 @@ public class BlockModelShaper {
                     return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_5365736);
                 }
 
-                if (block == Blocks.WATER) {
+                if (block == Blocks.WATER || block == Blocks.BUBBLE_COLUMN) {
                     return this.manager.getBlocksAtlas().getSprite(ModelBakery.f_3511675);
                 }
 

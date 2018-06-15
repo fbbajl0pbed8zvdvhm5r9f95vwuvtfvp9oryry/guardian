@@ -278,7 +278,7 @@ public enum Direction implements StringSerializable {
     }
 
     public enum Axis implements Predicate<Direction>, StringSerializable {
-        X("x", Direction.Plane.HORIZONTAL) {
+        X("x") {
             @Override
             public int choose(int i, int j, int k) {
                 return i;
@@ -289,7 +289,7 @@ public enum Direction implements StringSerializable {
                 return d;
             }
         },
-        Y("y", Direction.Plane.VERTICAL) {
+        Y("y") {
             @Override
             public int choose(int i, int j, int k) {
                 return j;
@@ -300,7 +300,7 @@ public enum Direction implements StringSerializable {
                 return e;
             }
         },
-        Z("z", Direction.Plane.HORIZONTAL) {
+        Z("z") {
             @Override
             public int choose(int i, int j, int k) {
                 return k;
@@ -315,17 +315,15 @@ public enum Direction implements StringSerializable {
         private static final Map<String, Direction.Axis> BY_NAME = Arrays.stream(values())
             .collect(Collectors.toMap(Direction.Axis::getName, axis -> (Direction.Axis)axis));
         private final String name;
-        private final Direction.Plane plane;
 
-        Axis(String string, Direction.Plane plane) {
+        Axis(String string) {
             this.name = string;
-            this.plane = plane;
         }
 
         @Nullable
         @Environment(EnvType.CLIENT)
         public static Direction.Axis byName(String string) {
-            return string == null ? null : BY_NAME.get(string.toLowerCase(Locale.ROOT));
+            return BY_NAME.get(string.toLowerCase(Locale.ROOT));
         }
 
         public String getName() {
@@ -333,11 +331,11 @@ public enum Direction implements StringSerializable {
         }
 
         public boolean isVertical() {
-            return this.plane == Direction.Plane.VERTICAL;
+            return this == Y;
         }
 
         public boolean isHorizontal() {
-            return this.plane == Direction.Plane.HORIZONTAL;
+            return this == X || this == Z;
         }
 
         @Override
@@ -350,7 +348,15 @@ public enum Direction implements StringSerializable {
         }
 
         public Direction.Plane getPlane() {
-            return this.plane;
+            switch (this) {
+                case X:
+                case Z:
+                    return Direction.Plane.HORIZONTAL;
+                case Y:
+                    return Direction.Plane.VERTICAL;
+                default:
+                    throw new Error("Someone's been tampering with the universe!");
+            }
         }
 
         @Override
@@ -386,23 +392,19 @@ public enum Direction implements StringSerializable {
     }
 
     public enum Plane implements Iterable<Direction>, Predicate<Direction> {
-        HORIZONTAL,
-        VERTICAL;
+        HORIZONTAL(new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}, new Direction.Axis[]{Direction.Axis.X, Direction.Axis.Z}),
+        VERTICAL(new Direction[]{Direction.UP, Direction.DOWN}, new Direction.Axis[]{Direction.Axis.Y});
 
-        public Direction[] get() {
-            switch (this) {
-                case HORIZONTAL:
-                    return new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
-                case VERTICAL:
-                    return new Direction[]{Direction.UP, Direction.DOWN};
-                default:
-                    throw new Error("Someone's been tampering with the universe!");
-            }
+        private final Direction[] directions;
+        private final Direction.Axis[] axes;
+
+        Plane(Direction[] directions, Direction.Axis[] axiss) {
+            this.directions = directions;
+            this.axes = axiss;
         }
 
         public Direction pick(Random random) {
-            Direction[] directions = this.get();
-            return directions[random.nextInt(directions.length)];
+            return this.directions[random.nextInt(this.directions.length)];
         }
 
         public boolean test(@Nullable Direction direction) {
@@ -411,7 +413,7 @@ public enum Direction implements StringSerializable {
 
         @Override
         public Iterator<Direction> iterator() {
-            return Iterators.forArray(this.get());
+            return Iterators.forArray(this.directions);
         }
     }
 }

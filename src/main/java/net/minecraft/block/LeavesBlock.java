@@ -48,6 +48,11 @@ public class LeavesBlock extends Block {
     }
 
     @Override
+    public void tick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        world.setBlockState(blockPos, updateDistance(blockState, world, blockPos), 3);
+    }
+
+    @Override
     public int getOpacity(BlockState blockState, BlockView blockView, BlockPos blockPos) {
         return 1;
     }
@@ -57,7 +62,11 @@ public class LeavesBlock extends Block {
         BlockState blockState, Direction direction, BlockState blockState2, WorldAccess worldAccess, BlockPos blockPos, BlockPos blockPos2
     ) {
         int i = getDistance(blockState2) + 1;
-        return i == 1 ? blockState.set(DISTANCE, i) : updateDistance(blockState, worldAccess, blockPos);
+        if (i != 1 || blockState.get(DISTANCE) != i) {
+            worldAccess.getBlockTicks().scheduleTick(blockPos, this, 1);
+        }
+
+        return blockState;
     }
 
     private static BlockState updateDistance(BlockState blockState, WorldAccess worldAccess, BlockPos blockPos) {

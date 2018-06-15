@@ -47,7 +47,7 @@ public class FlintAndSteelItem extends Item {
         BlockState blockState = ((FireBlock)Blocks.FIRE).getPlacementState(worldAccess, blockPos);
         boolean bl = false;
 
-        for (Direction direction : Direction.Plane.HORIZONTAL.get()) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
             if (worldAccess.getBlockState(blockPos.offset(direction)).getBlock() == Blocks.OBSIDIAN
                 && ((PortalBlock)Blocks.NETHER_PORTAL).createBuilder(worldAccess, blockPos) != null) {
                 bl = true;

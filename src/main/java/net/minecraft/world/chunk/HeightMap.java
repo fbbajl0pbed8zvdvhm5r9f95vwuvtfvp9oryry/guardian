@@ -12,6 +12,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockPredicate;
 import net.minecraft.world.BlockTagPredicate;
 import net.minecraft.world.NotLiquidPredicate;
+import net.minecraft.world.NotMotionBlockingNotLiquidPredicate;
 import net.minecraft.world.NotMotionBlockingPredicate;
 import net.minecraft.world.NotOpaquePredicate;
 import net.minecraft.world.Predicate;
@@ -105,21 +106,15 @@ public class HeightMap {
         WORLD_SURFACE_WORLDGEN("WORLD_SURFACE_WG", HeightMap.Usage.WORLDGEN, BlockPredicate.of(Blocks.AIR)),
         OCEAN_FLOOR_WORLDGEN("OCEAN_FLOOR_WG", HeightMap.Usage.WORLDGEN, BlockPredicate.of(Blocks.AIR), NotLiquidPredicate.getInstance()),
         LIGHT_BLOCKING("LIGHT_BLOCKING", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotOpaquePredicate.getInstance()),
-        MOTION_BLOCKING("MOTION_BLOCKING", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance()),
+        MOTION_BLOCKING("MOTION_BLOCKING", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotMotionBlockingNotLiquidPredicate.getInstance()),
         MOTION_BLOCKING_NO_LEAVES(
             "MOTION_BLOCKING_NO_LEAVES",
             HeightMap.Usage.LIVE_WORLD,
             BlockPredicate.of(Blocks.AIR),
             BlockTagPredicate.of(BlockTags.LEAVES),
-            NotMotionBlockingPredicate.getInstance()
+            NotMotionBlockingNotLiquidPredicate.getInstance()
         ),
-        OCEAN_FLOOR(
-            "OCEAN_FLOOR",
-            HeightMap.Usage.LIVE_WORLD,
-            BlockPredicate.of(Blocks.AIR),
-            NotLiquidPredicate.getInstance(),
-            NotMotionBlockingPredicate.getInstance()
-        );
+        OCEAN_FLOOR("OCEAN_FLOOR", HeightMap.Usage.LIVE_WORLD, BlockPredicate.of(Blocks.AIR), NotMotionBlockingPredicate.getInstance());
 
         private final Predicate<BlockState>[] isOpaque;
         private final String id;

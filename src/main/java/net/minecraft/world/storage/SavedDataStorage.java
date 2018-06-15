@@ -43,7 +43,7 @@ public class SavedDataStorage {
                 File file = this.storage.getDataFile(string);
                 if (file != null && file.exists()) {
                     savedData = function.apply(string);
-                    savedData.readNbt(this.fixData(string, 1501).getCompound("data"));
+                    savedData.readNbt(this.fixData(string, 1502).getCompound("data"));
                     this.savedDataById.put(string, savedData);
                     this.savedData.add(savedData);
                 }
@@ -95,7 +95,7 @@ public class SavedDataStorage {
                 if (file != null) {
                     NbtCompound nbtCompound = new NbtCompound();
                     nbtCompound.put("data", savedData.writeNbt(new NbtCompound()));
-                    nbtCompound.putInt("DataVersion", 1501);
+                    nbtCompound.putInt("DataVersion", 1502);
                     FileOutputStream fileOutputStream = new FileOutputStream(file);
                     NbtIo.writeCompressed(nbtCompound, fileOutputStream);
                     fileOutputStream.close();

@@ -265,7 +265,7 @@ public final class C_9100291<K> implements C_4932706 {
                 .filter(c_3327223 -> c_3327223.m_2074969().m_7921583().isPresent())
                 .map(c_3327223 -> c_3327223.m_2027688(c_6158535 -> c_6158535.m_7921583().get()))
                 .collect(Collectors.toMap(C_3327223::m_1278000, C_3327223::m_2074969));
-            if (map.size() == 0) {
+            if (map.isEmpty()) {
                 return C_6158535.m_8444405(new C_9475358.C_6975227("Not found in any choices"));
             }
 

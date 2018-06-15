@@ -161,11 +161,6 @@ public class WorldRegion implements BlockLightView {
     }
 
     @Override
-    public BlockPos getHeight(HeightMap.Type type, BlockPos blockPos) {
-        throw new RuntimeException("NOT IMPLEMENTED!");
-    }
-
-    @Override
     public WorldBorder getWorldBorder() {
         return this.world.getWorldBorder();
     }
@@ -230,11 +225,6 @@ public class WorldRegion implements BlockLightView {
         return this.chunks[i][j].getBiome(blockPos);
     }
 
-    @Override
-    public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).isAir();
-    }
-
     @Environment(EnvType.CLIENT)
     private int getBrightness(LightType lightType, BlockPos blockPos) {
         if (lightType == LightType.SKY && !this.world.getDimension().hasSkyLight()) {
@@ -265,6 +255,11 @@ public class WorldRegion implements BlockLightView {
         } else {
             return lightType.defaultValue;
         }
+    }
+
+    @Override
+    public boolean isAir(BlockPos blockPos) {
+        return this.getBlockState(blockPos).isAir();
     }
 
     @Override

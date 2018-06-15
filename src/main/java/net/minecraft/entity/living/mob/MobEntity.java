@@ -64,7 +64,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.chunk.HeightMap;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootTable;
 
@@ -539,7 +538,7 @@ public abstract class MobEntity extends LivingEntity {
                     SwordItem swordItem = (SwordItem)itemStack.getItem();
                     SwordItem swordItem2 = (SwordItem)itemStack2.getItem();
                     if (swordItem.getAttackDamage() == swordItem2.getAttackDamage()) {
-                        bl = itemStack.getDamage() > itemStack2.getDamage() || itemStack.hasNbt() && !itemStack2.hasNbt();
+                        bl = itemStack.getDamage() < itemStack2.getDamage() || itemStack.hasNbt() && !itemStack2.hasNbt();
                     } else {
                         bl = swordItem.getAttackDamage() > swordItem2.getAttackDamage();
                     }
@@ -556,7 +555,7 @@ public abstract class MobEntity extends LivingEntity {
                 ArmorItem armorItem = (ArmorItem)itemStack.getItem();
                 ArmorItem armorItem2 = (ArmorItem)itemStack2.getItem();
                 if (armorItem.getProtection() == armorItem2.getProtection()) {
-                    bl = itemStack.getDamage() > itemStack2.getDamage() || itemStack.hasNbt() && !itemStack2.hasNbt();
+                    bl = itemStack.getDamage() < itemStack2.getDamage() || itemStack.hasNbt() && !itemStack2.hasNbt();
                 } else {
                     bl = armorItem.getProtection() > armorItem2.getProtection();
                 }
@@ -683,10 +682,6 @@ public abstract class MobEntity extends LivingEntity {
         return this.m_3712793(this.world);
     }
 
-    public HeightMap.Type m_9726194() {
-        return HeightMap.Type.MOTION_BLOCKING_NO_LEAVES;
-    }
-
     public boolean m_3712793(WorldAccess worldAccess) {
         BlockState blockState = worldAccess.getBlockState(new BlockPos(this).down());
         return blockState.canSpawn(this);
@@ -698,10 +693,6 @@ public abstract class MobEntity extends LivingEntity {
 
     public boolean isUnobstructed(WorldView worldView) {
         return !worldView.containsFluid(this.getShape()) && worldView.hasNoCollisions(this, this.getShape()) && worldView.isUnobstructed(this, this.getShape());
-    }
-
-    public boolean m_8845888(BlockState blockState) {
-        return false;
     }
 
     public int getLimitPerChunk() {
@@ -1203,11 +1194,6 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         return false;
-    }
-
-    public enum SpawnEnvironment {
-        ON_GROUND,
-        IN_WATER;
     }
 }
 

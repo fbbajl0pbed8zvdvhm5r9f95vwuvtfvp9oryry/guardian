@@ -8,15 +8,19 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.IdentifierException;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.manager.ResourceManager;
 import net.minecraft.resource.manager.ResourceReloadListener;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.datafix.References;
 import org.apache.logging.log4j.LogManager;
@@ -27,17 +31,17 @@ public class StructureManager implements ResourceReloadListener {
     private final Map<Identifier, StructureTemplate> templates = Maps.newHashMap();
     private final DataFixerUpper dfu;
     private final MinecraftServer server;
-    private final File generatedDir;
+    private final Path generatedDir;
 
     public StructureManager(MinecraftServer minecraftServer, File file, DataFixerUpper dataFixerUpper) {
         this.server = minecraftServer;
         this.dfu = dataFixerUpper;
-        this.generatedDir = new File(file, "generated/");
+        this.generatedDir = file.toPath().resolve("generated").normalize();
         minecraftServer.getResourceManager().addListener(this);
     }
 
     public StructureTemplate getOrCreate(Identifier identifier) {
-        StructureTemplate structureTemplate = this.getStructure(identifier);
+        StructureTemplate structureTemplate = this.get(identifier);
         if (structureTemplate == null) {
             structureTemplate = new StructureTemplate();
             this.templates.put(identifier, structureTemplate);
@@ -47,18 +51,11 @@ public class StructureManager implements ResourceReloadListener {
     }
 
     @Nullable
-    public StructureTemplate getStructure(Identifier identifier) {
-        if (!this.templates.containsKey(identifier) && !this.loadGeneratedStructure(identifier)) {
-            try (Resource resource = this.server
-                    .getResourceManager()
-                    .getResource(new Identifier(identifier.getNamespace(), "structures/" + identifier.getPath() + ".nbt"))) {
-                this.loadStructure(identifier, resource.asStream());
-            } catch (Throwable throwable) {
-                LOGGER.error("Couldn't load structure {}: {}", identifier, throwable.toString());
-            }
-        }
-
-        return this.templates.get(identifier);
+    public StructureTemplate get(Identifier identifier) {
+        return this.templates.computeIfAbsent(identifier, identifierx -> {
+            StructureTemplate structureTemplate = this.loadGeneratedStructure(identifierx);
+            return structureTemplate != null ? structureTemplate : this.getStructure(identifierx);
+        });
     }
 
     @Override
@@ -66,25 +63,40 @@ public class StructureManager implements ResourceReloadListener {
         this.templates.clear();
     }
 
-    private boolean loadGeneratedStructure(Identifier identifier) {
-        if (!this.generatedDir.isDirectory()) {
-            return false;
-        }
+    @Nullable
+    private StructureTemplate getStructure(Identifier identifier) {
+        Identifier identifier2 = new Identifier(identifier.getNamespace(), "structures/" + identifier.getPath() + ".nbt");
 
-        File file = new File(this.generatedDir, identifier.getNamespace() + "/" + "structures/" + identifier.getPath() + ".nbt");
-
-        try (InputStream inputStream = new FileInputStream(file)) {
-            this.loadStructure(identifier, inputStream);
-            return true;
+        try (Resource resource = this.server.getResourceManager().getResource(identifier2)) {
+            return this.loadStructure(resource.asStream());
         } catch (FileNotFoundException fileNotFoundException) {
-            return false;
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't load structure from " + file, iOException);
-            return false;
+            return null;
+        } catch (Throwable throwable) {
+            LOGGER.error("Couldn't load structure {}: {}", identifier, throwable.toString());
+            return null;
         }
     }
 
-    private void loadStructure(Identifier identifier, InputStream inputStream) throws IOException {
+    @Nullable
+    private StructureTemplate loadGeneratedStructure(Identifier identifier) {
+        if (!this.generatedDir.toFile().isDirectory()) {
+            return null;
+        }
+
+        Path path = this.generatedDir.resolve(identifier.getNamespace()).resolve("structures").resolve(identifier.getPath() + ".nbt");
+        m_0743765(path);
+
+        try (InputStream inputStream = new FileInputStream(path.toFile())) {
+            return this.loadStructure(inputStream);
+        } catch (FileNotFoundException fileNotFoundException) {
+            return null;
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't load structure from " + path, iOException);
+            return null;
+        }
+    }
+
+    private StructureTemplate loadStructure(InputStream inputStream) throws IOException {
         NbtCompound nbtCompound = NbtIo.readCompressed(inputStream);
         if (!nbtCompound.contains("DataVersion", 99)) {
             nbtCompound.putInt("DataVersion", 500);
@@ -92,7 +104,7 @@ public class StructureManager implements ResourceReloadListener {
 
         StructureTemplate structureTemplate = new StructureTemplate();
         structureTemplate.readNbt(this.dfu.m_0799991(References.STRUCTURE, nbtCompound));
-        this.templates.put(identifier, structureTemplate);
+        return structureTemplate;
     }
 
     public boolean save(Identifier identifier) {
@@ -101,20 +113,33 @@ public class StructureManager implements ResourceReloadListener {
             return false;
         }
 
-        File file = new File(this.generatedDir, identifier.getNamespace() + "/" + "structures/" + identifier.getPath() + ".nbt");
-        File file2 = file.getParentFile();
-        if (file2 != null && !file2.isDirectory() && !file2.mkdirs()) {
-            LOGGER.error("Could not create directory for generated structures at " + file2);
+        Path path = this.generatedDir.resolve(identifier.getNamespace()).resolve("structures").resolve(identifier.getPath() + ".nbt");
+        m_0743765(path);
+        Path path2 = path.getParent();
+        if (path2 == null) {
+            return false;
+        }
+
+        try {
+            Files.createDirectories(path2);
+        } catch (IOException iOException) {
+            LOGGER.error("Failed to create parent directory: " + path2);
             return false;
         }
 
         NbtCompound nbtCompound = structureTemplate.writeNbt(new NbtCompound());
 
-        try (OutputStream outputStream = new FileOutputStream(file)) {
+        try (OutputStream outputStream = new FileOutputStream(path.toFile())) {
             NbtIo.writeCompressed(nbtCompound, outputStream);
             return true;
         } catch (Throwable throwable) {
             return false;
+        }
+    }
+
+    private static void m_0743765(Path path) {
+        if (!Utils.m_2280274(path)) {
+            throw new IdentifierException("Invalid resource path: " + path);
         }
     }
 

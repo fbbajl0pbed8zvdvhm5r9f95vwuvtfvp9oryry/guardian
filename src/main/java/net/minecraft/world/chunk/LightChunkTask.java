@@ -7,17 +7,17 @@ import net.minecraft.world.gen.chunk.ChunkSkyLighting;
 
 public class LightChunkTask extends ChunkTask {
     @Override
-    protected ChunkAccess run(ChunkStatus chunkStatus, World world, ChunkGenerator<?> chunkGenerator, ChunkAccess[] chunkAccesss, int i, int j) {
-        ChunkAccess chunkAccess = chunkAccesss[chunkAccesss.length / 2];
-        WorldGenRegion worldGenRegion = new WorldGenRegion(chunkAccesss, chunkStatus.getRange() * 2 + 1, chunkStatus.getRange() * 2 + 1, i, j, world);
-        chunkAccess.addHeightMaps(HeightMap.Type.LIGHT_BLOCKING);
+    protected ProtoChunk run(ChunkStatus chunkStatus, World world, ChunkGenerator<?> chunkGenerator, ProtoChunk[] protoChunks, int i, int j) {
+        ProtoChunk protoChunk = protoChunks[protoChunks.length / 2];
+        WorldGenRegion worldGenRegion = new WorldGenRegion(protoChunks, chunkStatus.getRange() * 2 + 1, chunkStatus.getRange() * 2 + 1, i, j, world);
+        protoChunk.addHeightMaps(HeightMap.Type.LIGHT_BLOCKING);
         if (worldGenRegion.getDimension().hasSkyLight()) {
-            new ChunkSkyLighting().lightChunk(worldGenRegion, chunkAccess);
+            new ChunkSkyLighting().lightChunk(worldGenRegion, protoChunk);
         }
 
-        new ChunkBlockLighting().lightChunk(worldGenRegion, chunkAccess);
-        chunkAccess.setStatus(ChunkStatus.LIGHTED);
-        return chunkAccess;
+        new ChunkBlockLighting().lightChunk(worldGenRegion, protoChunk);
+        protoChunk.setStatus(ChunkStatus.LIGHTED);
+        return protoChunk;
     }
 }
 

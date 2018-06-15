@@ -96,17 +96,17 @@ public class ServerPlayerStats extends PlayerStats {
                             NbtCompound nbtCompound3 = nbtCompound2.getCompound(string2);
 
                             for (String string3 : nbtCompound3.getKeys()) {
-                                if (!nbtCompound3.contains(string3, 99)) {
-                                    LOGGER.warn(
-                                        "Invalid statistic value in {}: Don't know what {} is for key {}", this.file, nbtCompound3.get(string3), string3
-                                    );
-                                } else {
+                                if (nbtCompound3.contains(string3, 99)) {
                                     Stat<?> stat = this.createStat(statType, string3);
                                     if (stat == null) {
                                         LOGGER.warn("Invalid statistic in {}: Don't know what {} is", this.file, string3);
                                     } else {
                                         this.stats.put(stat, nbtCompound3.getInt(string3));
                                     }
+                                } else {
+                                    LOGGER.warn(
+                                        "Invalid statistic value in {}: Don't know what {} is for key {}", this.file, nbtCompound3.get(string3), string3
+                                    );
                                 }
                             }
                         }
@@ -158,7 +158,7 @@ public class ServerPlayerStats extends PlayerStats {
 
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", 1501);
+        jsonObject2.addProperty("DataVersion", 1502);
         return jsonObject2.toString();
     }
 

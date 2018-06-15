@@ -22,13 +22,31 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.skin.DefaultSkinUtils;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
     public static SkullRenderer INSTANCE;
-    private static final Map<FloorSkullBlock.Type, Identifier> TEXTURES = Maps.newHashMap();
-    private static final Map<FloorSkullBlock.Type, Model> MODELS = Maps.newHashMap();
+    private static final Map<FloorSkullBlock.Type, Model> MODELS = Utils.make(Maps.newHashMap(), hashMap -> {
+        SkullModel skullModel = new SkullModel(0, 0, 64, 32);
+        SkullModel skullModel2 = new HumanoidSkullModel();
+        DragonSkullModel dragonSkullModel = new DragonSkullModel(0.0F);
+        hashMap.put(FloorSkullBlock.Types.SKELETON, skullModel);
+        hashMap.put(FloorSkullBlock.Types.WITHER_SKELETON, skullModel);
+        hashMap.put(FloorSkullBlock.Types.PLAYER, skullModel2);
+        hashMap.put(FloorSkullBlock.Types.ZOMBIE, skullModel2);
+        hashMap.put(FloorSkullBlock.Types.CREEPER, skullModel);
+        hashMap.put(FloorSkullBlock.Types.DRAGON, dragonSkullModel);
+    });
+    private static final Map<FloorSkullBlock.Type, Identifier> TEXTURES = Utils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put(FloorSkullBlock.Types.SKELETON, new Identifier("textures/entity/skeleton/skeleton.png"));
+        hashMap.put(FloorSkullBlock.Types.WITHER_SKELETON, new Identifier("textures/entity/skeleton/wither_skeleton.png"));
+        hashMap.put(FloorSkullBlock.Types.ZOMBIE, new Identifier("textures/entity/zombie/zombie.png"));
+        hashMap.put(FloorSkullBlock.Types.CREEPER, new Identifier("textures/entity/creeper/creeper.png"));
+        hashMap.put(FloorSkullBlock.Types.DRAGON, new Identifier("textures/entity/enderdragon/dragon.png"));
+        hashMap.put(FloorSkullBlock.Types.PLAYER, DefaultSkinUtils.getDefaultSkin());
+    });
 
     public void render(SkullBlockEntity skullBlockEntity, double d, double e, double f, float g, int i) {
         float h = skullBlockEntity.getAnimationProgress(g);
@@ -110,24 +128,6 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
         }
 
         return identifier;
-    }
-
-    static {
-        SkullModel skullModel = new SkullModel(0, 0, 64, 32);
-        SkullModel skullModel2 = new HumanoidSkullModel();
-        DragonSkullModel dragonSkullModel = new DragonSkullModel(0.0F);
-        MODELS.put(FloorSkullBlock.Types.SKELETON, skullModel);
-        MODELS.put(FloorSkullBlock.Types.WITHER_SKELETON, skullModel);
-        MODELS.put(FloorSkullBlock.Types.PLAYER, skullModel2);
-        MODELS.put(FloorSkullBlock.Types.ZOMBIE, skullModel2);
-        MODELS.put(FloorSkullBlock.Types.CREEPER, skullModel);
-        MODELS.put(FloorSkullBlock.Types.DRAGON, dragonSkullModel);
-        TEXTURES.put(FloorSkullBlock.Types.SKELETON, new Identifier("textures/entity/skeleton/skeleton.png"));
-        TEXTURES.put(FloorSkullBlock.Types.WITHER_SKELETON, new Identifier("textures/entity/skeleton/wither_skeleton.png"));
-        TEXTURES.put(FloorSkullBlock.Types.ZOMBIE, new Identifier("textures/entity/zombie/zombie.png"));
-        TEXTURES.put(FloorSkullBlock.Types.CREEPER, new Identifier("textures/entity/creeper/creeper.png"));
-        TEXTURES.put(FloorSkullBlock.Types.DRAGON, new Identifier("textures/entity/enderdragon/dragon.png"));
-        TEXTURES.put(FloorSkullBlock.Types.PLAYER, DefaultSkinUtils.getDefaultSkin());
     }
 }
 

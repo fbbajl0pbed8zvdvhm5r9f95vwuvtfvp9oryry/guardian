@@ -1,10 +1,11 @@
 package net.minecraft.client.entity.particle;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.particle.ParticleOptions;
+import net.minecraft.entity.particle.SimpleParticleType;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -99,9 +100,9 @@ public class BubblePopParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory {
-        @Override
-        public Particle create(ParticleOptions particleOptions, World world, double d, double e, double f, double g, double h, double i) {
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
+        @Nullable
+        public Particle create(SimpleParticleType simpleParticleType, World world, double d, double e, double f, double g, double h, double i) {
             return new BubblePopParticle(world, d, e, f, g, h, i);
         }
     }

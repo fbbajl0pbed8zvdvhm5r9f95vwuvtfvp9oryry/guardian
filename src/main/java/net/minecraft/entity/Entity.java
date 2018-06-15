@@ -2554,7 +2554,7 @@ public abstract class Entity implements Nameable, CommandSource {
 
     @Override
     public boolean sendCommandSuccess() {
-        return true;
+        return this.world.getGameRules().getBoolean("sendCommandFeedback");
     }
 
     @Override

@@ -96,7 +96,19 @@ public class C_9930848 extends NamespacedSchema {
         c_2367458.m_1827204(map, "minecraft:item", string -> C_3580359.m_6105835("Item", C_3580359.f_3739301.m_5264018(c_2367458)));
         c_2367458.m_1827204(map, "minecraft:item_frame", string -> C_3580359.m_6105835("Item", C_3580359.f_3739301.m_5264018(c_2367458)));
         c_2367458.m_6828827(map, "minecraft:leash_knot");
-        c_2367458.m_6828827(map, "minecraft:llama");
+        c_2367458.m_1827204(
+            map,
+            "minecraft:llama",
+            string -> C_3580359.m_9948429(
+                "Items",
+                C_3580359.m_7051433(C_3580359.f_3739301.m_5264018(c_2367458)),
+                "SaddleItem",
+                C_3580359.f_3739301.m_5264018(c_2367458),
+                "DecorItem",
+                C_3580359.f_3739301.m_5264018(c_2367458),
+                C_0555610.m_2827522(c_2367458)
+            )
+        );
         c_2367458.m_6828827(map, "minecraft:llama_spit");
         m_1659131(c_2367458, map, "minecraft:magma_cube");
         c_2367458.m_1827204(map, "minecraft:minecart", string -> C_3580359.m_6105835("DisplayState", C_3580359.f_5092771.m_5264018(c_2367458)));
@@ -220,7 +232,7 @@ public class C_9930848 extends NamespacedSchema {
 
     @Override
     public void m_7004238(C_2367458 c_2367458, Map<String, Supplier<C_4932706>> map, Map<String, Supplier<C_4932706>> map2) {
-        c_2367458.m_7997887(false, C_3580359.f_5912040, () -> C_3580359.m_6105835("Player", C_3580359.f_4002796.m_5264018(c_2367458)));
+        c_2367458.m_7997887(false, C_3580359.f_5912040, C_3580359::m_7046980);
         c_2367458.m_7997887(
             false,
             C_3580359.f_4002796,

@@ -1,7 +1,6 @@
 package net.minecraft.crafting.recipe;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -10,11 +9,13 @@ import com.google.gson.JsonSyntaxException;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntComparators;
 import it.unimi.dsi.fastutil.ints.IntList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,42 +29,35 @@ import net.minecraft.tag.ItemTags;
 import net.minecraft.tag.Tag;
 import net.minecraft.util.JsonUtils;
 
-public class Ingredient implements Predicate<ItemStack> {
-    public static final Ingredient EMPTY = new Ingredient() {
-        @Override
-        public boolean test(@Nullable ItemStack itemStack) {
-            return itemStack != null && itemStack.isEmpty();
-        }
-    };
+public final class Ingredient implements Predicate<ItemStack> {
+    private static final Predicate<? super Ingredient.Value> NOT_ALL_EMPTY = value -> !value.getItems().stream().allMatch(ItemStack::isEmpty);
+    public static final Ingredient EMPTY = new Ingredient(Stream.empty());
     private final Ingredient.Value[] values;
     private ItemStack[] items;
     private IntList ids;
 
-    private Ingredient(Ingredient.Value... values) {
-        this.values = values;
+    private Ingredient(Stream<? extends Ingredient.Value> stream) {
+        this.values = stream.filter(NOT_ALL_EMPTY).toArray(Ingredient.Value[]::new);
     }
 
     @Environment(EnvType.CLIENT)
     public ItemStack[] getItems() {
-        this.dissolve();
         return this.items;
     }
 
     private void dissolve() {
         if (this.items == null) {
-            Set<ItemStack> set = Sets.newHashSet();
-
-            for (Ingredient.Value value : this.values) {
-                set.addAll(value.getItems());
-            }
-
-            this.items = set.toArray(new ItemStack[set.size()]);
+            this.items = Arrays.stream(this.values).flatMap(value -> value.getItems().stream()).distinct().toArray(ItemStack[]::new);
         }
     }
 
     public boolean test(@Nullable ItemStack itemStack) {
         if (itemStack == null) {
             return false;
+        }
+
+        if (this.values.length == 0) {
+            return itemStack.isEmpty();
         }
 
         this.dissolve();
@@ -119,43 +113,27 @@ public class Ingredient implements Predicate<ItemStack> {
         return this.values.length == 0 && (this.items == null || this.items.length == 0) && (this.ids == null || this.ids.isEmpty());
     }
 
-    public static Ingredient of(ItemLike... itemLikes) {
-        Ingredient.Value[] values = new Ingredient.Value[itemLikes.length];
-
-        for (int i = 0; i < itemLikes.length; i++) {
-            values[i] = new Ingredient.ItemValue(new ItemStack(itemLikes[i]));
-        }
-
-        return new Ingredient(values);
+    private static Ingredient fromValues(Stream<? extends Ingredient.Value> stream) {
+        Ingredient ingredient = new Ingredient(stream);
+        return ingredient.values.length == 0 ? EMPTY : ingredient;
     }
 
-    public static Ingredient of(Tag<Item> tag) {
-        return new Ingredient(new Ingredient.TagValue(tag));
+    public static Ingredient of(ItemLike... itemLikes) {
+        return fromValues(Arrays.stream(itemLikes).map(itemLike -> new Ingredient.ItemValue(new ItemStack(itemLike))));
     }
 
     @Environment(EnvType.CLIENT)
     public static Ingredient of(ItemStack... itemStacks) {
-        List<Ingredient.Value> list = Lists.newArrayList();
-        if (itemStacks.length > 0) {
-            for (ItemStack itemStack : itemStacks) {
-                if (!itemStack.isEmpty()) {
-                    list.add(new Ingredient.ItemValue(itemStack));
-                }
-            }
-        }
+        return fromValues(Arrays.stream(itemStacks).map(itemStack -> new Ingredient.ItemValue(itemStack)));
+    }
 
-        return list.isEmpty() ? EMPTY : new Ingredient(list.toArray(new Ingredient.Value[list.size()]));
+    public static Ingredient of(Tag<Item> tag) {
+        return fromValues(Stream.of(new Ingredient.TagValue(tag)));
     }
 
     public static Ingredient deserialize(PacketByteBuf packetByteBuf) {
         int i = packetByteBuf.readVarInt();
-        Ingredient.Value[] values = new Ingredient.Value[i];
-
-        for (int j = 0; j < i; j++) {
-            values[j] = new Ingredient.ItemValue(packetByteBuf.readItem());
-        }
-
-        return new Ingredient(values);
+        return fromValues(Stream.<Ingredient.Value>generate(() -> new Ingredient.ItemValue(packetByteBuf.readItem())).limit(i));
     }
 
     public static Ingredient fromJson(@Nullable JsonElement jsonElement) {
@@ -164,25 +142,21 @@ public class Ingredient implements Predicate<ItemStack> {
         }
 
         if (jsonElement.isJsonObject()) {
-            return new Ingredient(valueFromJson(jsonElement.getAsJsonObject()));
+            return fromValues(Stream.of(valueFromJson(jsonElement.getAsJsonObject())));
         }
 
-        if (!jsonElement.isJsonArray()) {
+        if (jsonElement.isJsonArray()) {
+            JsonArray jsonArray = jsonElement.getAsJsonArray();
+            if (jsonArray.size() == 0) {
+                throw new JsonSyntaxException("Item array cannot be empty, at least one item must be defined");
+            } else {
+                return fromValues(
+                    StreamSupport.stream(jsonArray.spliterator(), false).map(jsonElementx -> valueFromJson(JsonUtils.asJsonObject(jsonElementx, "item")))
+                );
+            }
+        } else {
             throw new JsonSyntaxException("Expected item to be object or array of objects");
         }
-
-        JsonArray jsonArray = jsonElement.getAsJsonArray();
-        if (jsonArray.size() == 0) {
-            throw new JsonSyntaxException("Item array cannot be empty, at least one item must be defined");
-        }
-
-        Ingredient.Value[] values = new Ingredient.Value[jsonArray.size()];
-
-        for (int i = 0; i < jsonArray.size(); i++) {
-            values[i] = valueFromJson(JsonUtils.asJsonObject(jsonArray.get(i), "item"));
-        }
-
-        return new Ingredient(values);
     }
 
     public static Ingredient.Value valueFromJson(JsonObject jsonObject) {

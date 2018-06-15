@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiEventListener;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -120,6 +121,15 @@ public class AddServerScreen extends Screen {
         this.serverNameField.setResponder(this::m_5799252);
         this.children.add(this.serverNameField);
         this.close();
+    }
+
+    @Override
+    public void resize(Minecraft minecraft, int i, int j) {
+        String string = this.addressField.getText();
+        String string2 = this.serverNameField.getText();
+        this.init(minecraft, i, j);
+        this.addressField.setText(string);
+        this.serverNameField.setText(string2);
     }
 
     private void m_5799252(int i, String string) {

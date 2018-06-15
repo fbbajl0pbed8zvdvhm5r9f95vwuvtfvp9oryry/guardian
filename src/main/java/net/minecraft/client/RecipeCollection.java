@@ -1,7 +1,7 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Lists;
-import java.util.HashSet;
+import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -14,9 +14,9 @@ import net.minecraft.item.StackedContents;
 @Environment(EnvType.CLIENT)
 public class RecipeCollection {
     private final List<Recipe> recipes = Lists.newArrayList();
-    private final Set<Recipe> craftable = new HashSet<>();
-    private final Set<Recipe> fitting = new HashSet<>();
-    private final Set<Recipe> known = new HashSet<>();
+    private final Set<Recipe> craftable = Sets.newHashSet();
+    private final Set<Recipe> fitting = Sets.newHashSet();
+    private final Set<Recipe> known = Sets.newHashSet();
     private boolean singleResultItem = true;
 
     public boolean hasKnownRecipes() {

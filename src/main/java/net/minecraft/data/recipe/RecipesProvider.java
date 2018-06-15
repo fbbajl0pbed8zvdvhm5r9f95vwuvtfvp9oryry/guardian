@@ -2374,6 +2374,10 @@ public class RecipesProvider implements DataProvider {
             .m_9422627("has_quartz_block", this.m_6256906(Blocks.QUARTZ_BLOCK))
             .m_9422627("has_quartz_pillar", this.m_6256906(Blocks.QUARTZ_PILLAR))
             .m_5257642(consumer);
+        C_7652794.m_2172643(Blocks.PACKED_ICE)
+            .m_4990792(Blocks.ICE, 9)
+            .m_6387205("has_at_least_9_ice", this.m_5561347(NumberPredicate.min(9.0F), Blocks.ICE))
+            .m_8609558(consumer);
         C_3944992.m_5320595(Items.PINK_BANNER)
             .m_4915488('#', Blocks.PINK_WOOL)
             .m_4915488('|', Items.STICK)

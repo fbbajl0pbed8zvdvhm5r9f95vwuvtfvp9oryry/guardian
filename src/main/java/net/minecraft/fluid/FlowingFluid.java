@@ -247,10 +247,10 @@ public abstract class FlowingFluid extends Fluid {
             if (this.canHoldFluid(worldView, blockPos, blockState, direction, blockPos2, blockState2)
                 && (!fluidState.getFluid().is(this) || !fluidState.isSource())) {
                 int j;
-                if (!this.canHoldFluid(worldView, blockPos2, blockState2, Direction.DOWN, blockPos2.down(), worldView.getBlockState(blockPos2.down()))) {
-                    j = this.findDistanceToSlope(worldView, blockPos2, 1, direction.getOpposite(), blockState2);
-                } else {
+                if (this.canHoldFluid(worldView, blockPos2, blockState2, Direction.DOWN, blockPos2.down(), worldView.getBlockState(blockPos2.down()))) {
                     j = 0;
+                } else {
+                    j = this.findDistanceToSlope(worldView, blockPos2, 1, direction.getOpposite(), blockState2);
                 }
 
                 if (j < i) {

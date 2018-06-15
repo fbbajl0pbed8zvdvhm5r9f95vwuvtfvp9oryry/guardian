@@ -53,6 +53,12 @@ public class TridentItem extends Item {
         return 72000;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean hasEnchantmentGlint(ItemStack itemStack) {
+        return false;
+    }
+
     @Override
     public void stopUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
         if (livingEntity instanceof PlayerEntity) {

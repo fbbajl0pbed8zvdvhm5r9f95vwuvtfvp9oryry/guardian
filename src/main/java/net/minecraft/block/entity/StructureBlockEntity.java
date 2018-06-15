@@ -20,6 +20,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
+import net.minecraft.resource.IdentifierException;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
@@ -373,10 +374,25 @@ public class StructureBlockEntity extends BlockEntity {
             BlockPos blockPos = this.getPos().add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;
             StructureManager structureManager = serverWorld.getStructureManager();
-            StructureTemplate structureTemplate = structureManager.getOrCreate(this.structureName);
+
+            StructureTemplate structureTemplate;
+            try {
+                structureTemplate = structureManager.getOrCreate(this.structureName);
+            } catch (IdentifierException identifierException) {
+                return false;
+            }
+
             structureTemplate.fill(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
             structureTemplate.setAuthor(this.author);
-            return !bl || structureManager.save(this.structureName);
+            if (bl) {
+                try {
+                    return structureManager.save(this.structureName);
+                } catch (IdentifierException identifierException2) {
+                    return false;
+                }
+            } else {
+                return true;
+            }
         } else {
             return false;
         }
@@ -392,7 +408,14 @@ public class StructureBlockEntity extends BlockEntity {
             BlockPos blockPos2 = blockPos.add(this.structurePos);
             ServerWorld serverWorld = (ServerWorld)this.world;
             StructureManager structureManager = serverWorld.getStructureManager();
-            StructureTemplate structureTemplate = structureManager.getStructure(this.structureName);
+
+            StructureTemplate structureTemplate;
+            try {
+                structureTemplate = structureManager.get(this.structureName);
+            } catch (IdentifierException identifierException) {
+                return false;
+            }
+
             if (structureTemplate == null) {
                 return false;
             }
@@ -444,7 +467,12 @@ public class StructureBlockEntity extends BlockEntity {
         if (this.mode == StructureBlockMode.LOAD && !this.world.isClient && this.structureName != null) {
             ServerWorld serverWorld = (ServerWorld)this.world;
             StructureManager structureManager = serverWorld.getStructureManager();
-            return structureManager.getStructure(this.structureName) != null;
+
+            try {
+                return structureManager.get(this.structureName) != null;
+            } catch (IdentifierException identifierException) {
+                return false;
+            }
         } else {
             return false;
         }

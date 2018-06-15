@@ -144,7 +144,7 @@ public class SpawnEggItem extends Item {
         if (nbtCompound != null && nbtCompound.contains("EntityTag", 10)) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("EntityTag");
             if (nbtCompound2.contains("id", 8)) {
-                return EntityType.getType(nbtCompound.getString("id"));
+                return EntityType.getType(nbtCompound2.getString("id"));
             }
         }
 

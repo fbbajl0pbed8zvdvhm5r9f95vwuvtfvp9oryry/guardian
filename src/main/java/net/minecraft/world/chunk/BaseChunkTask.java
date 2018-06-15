@@ -4,10 +4,10 @@ import net.minecraft.world.World;
 
 public class BaseChunkTask extends ChunkTask {
     @Override
-    protected ChunkAccess run(ChunkStatus chunkStatus, World world, ChunkGenerator<?> chunkGenerator, ChunkAccess[] chunkAccesss, int i, int j) {
-        ChunkAccess chunkAccess = chunkAccesss[chunkAccesss.length / 2];
-        chunkGenerator.generate(chunkAccess);
-        return chunkAccess;
+    protected ProtoChunk run(ChunkStatus chunkStatus, World world, ChunkGenerator<?> chunkGenerator, ProtoChunk[] protoChunks, int i, int j) {
+        ProtoChunk protoChunk = protoChunks[protoChunks.length / 2];
+        chunkGenerator.generate(protoChunk);
+        return protoChunk;
     }
 }
 

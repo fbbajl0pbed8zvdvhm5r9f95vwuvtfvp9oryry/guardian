@@ -167,7 +167,7 @@ public class RealmsScreenProxy extends Screen {
 
     @Override
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        return this.delegate.mouseDragged(d, e, i, f, g);
+        return this.delegate.mouseDragged(d, e, i, f, g) ? true : super.mouseDragged(d, e, i, f, g);
     }
 
     @Override
@@ -189,6 +189,10 @@ public class RealmsScreenProxy extends Screen {
     public void removed() {
         this.delegate.removed();
         super.removed();
+    }
+
+    public int m_6114989(String string, int i, int j, int k, boolean bl) {
+        return this.textRenderer.draw(string, i, j, k, bl);
     }
 }
 

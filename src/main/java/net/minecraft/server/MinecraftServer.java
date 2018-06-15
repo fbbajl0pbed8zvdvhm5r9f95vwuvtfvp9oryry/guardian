@@ -177,7 +177,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     private final LootTables lootTables = new LootTables();
     private final AdvancementManager advancements = new AdvancementManager();
     private final FunctionManager functions = new FunctionManager(this);
-    private boolean enforceWhitelist = false;
+    private boolean enforceWhitelist;
 
     public MinecraftServer(
         @Nullable File file,
@@ -486,7 +486,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.13-pre1", 383));
+                this.status.setVersion(new ServerStatus.Version("1.13-pre2", 384));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -852,7 +852,7 @@ public abstract class MinecraftServer implements BlockableEventLoop, SnooperPopu
     }
 
     public String getGameVersion() {
-        return "1.13-pre1";
+        return "1.13-pre2";
     }
 
     public int getPlayerCount() {

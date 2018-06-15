@@ -181,7 +181,13 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
 
     @Override
     protected boolean prefersNewEquipment(ItemStack itemStack, ItemStack itemStack2, EquipmentSlot equipmentSlot) {
-        return itemStack2.getItem() == Items.NAUTILUS_SHELL ? false : super.prefersNewEquipment(itemStack, itemStack2, equipmentSlot);
+        if (itemStack2.getItem() == Items.NAUTILUS_SHELL) {
+            return false;
+        } else if (itemStack2.getItem() == Items.TRIDENT) {
+            return itemStack.getItem() == Items.TRIDENT ? itemStack.getDamage() < itemStack2.getDamage() : false;
+        } else {
+            return itemStack.getItem() == Items.TRIDENT ? true : super.prefersNewEquipment(itemStack, itemStack2, equipmentSlot);
+        }
     }
 
     @Override

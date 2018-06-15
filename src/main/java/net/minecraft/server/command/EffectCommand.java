@@ -60,7 +60,7 @@ public class EffectCommand {
                                                 commandContext.getSource(),
                                                 EntityArgument.getEntities(commandContext, "targets"),
                                                 StatusEffectArgument.getEffect(commandContext, "effect"),
-                                                30,
+                                                null,
                                                 0,
                                                 true
                                             )

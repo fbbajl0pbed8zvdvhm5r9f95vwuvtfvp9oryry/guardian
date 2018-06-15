@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.util.Task;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 
@@ -46,8 +47,12 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
     FULL_CHUNK("fullchunk", new EmptyChunkTask(), 0, true, ChunkStatus.ChunkType.WORLD_CHUNK),
     POST_PROCESSED("postprocessed", new EmptyChunkTask(), 0, true, ChunkStatus.ChunkType.WORLD_CHUNK);
 
+    private static final Map<String, ChunkStatus> BY_KEY = Utils.make(Maps.newHashMap(), hashMap -> {
+        for (ChunkStatus chunkStatus : values()) {
+            hashMap.put(chunkStatus.getKey(), chunkStatus);
+        }
+    });
     private final String key;
-    private static final Map<String, ChunkStatus> BY_KEY = Maps.newHashMap();
     @Nullable
     private final ChunkTask task;
     private final int range;
@@ -66,7 +71,7 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
         return this.key;
     }
 
-    public ChunkAccess run(World world, ChunkGenerator<?> chunkGenerator, Map<ChunkPos, ChunkAccess> map, int i, int j) {
+    public ProtoChunk run(World world, ChunkGenerator<?> chunkGenerator, Map<ChunkPos, ProtoChunk> map, int i, int j) {
         return this.task.run(this, world, chunkGenerator, map, i, j);
     }
 
@@ -105,12 +110,6 @@ public enum ChunkStatus implements Task<ChunkPos, ChunkStatus> {
 
     public boolean isAtLeast(ChunkStatus chunkStatus) {
         return this.ordinal() >= chunkStatus.ordinal();
-    }
-
-    static {
-        for (ChunkStatus chunkStatus : values()) {
-            BY_KEY.put(chunkStatus.getKey(), chunkStatus);
-        }
     }
 
     public enum ChunkType {

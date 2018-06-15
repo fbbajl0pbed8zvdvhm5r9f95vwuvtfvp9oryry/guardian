@@ -55,7 +55,7 @@ public class Properties {
         "facing", Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP, Direction.DOWN
     );
     public static final DirectionProperty HOPPER_FACING = DirectionProperty.of("facing", direction -> direction != Direction.UP);
-    public static final DirectionProperty HORIZONTAL_FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL.get());
+    public static final DirectionProperty HORIZONTAL_FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
     public static final EnumProperty<AttachFace> FACE = EnumProperty.of("face", AttachFace.class);
     public static final EnumProperty<ConnectionSide> EAST_REDSTONE = EnumProperty.of("east", ConnectionSide.class);
     public static final EnumProperty<ConnectionSide> NORTH_REDSTONE = EnumProperty.of("north", ConnectionSide.class);

@@ -124,7 +124,7 @@ public class ItemEntity extends Entity {
                 this.age++;
             }
 
-            this.checkWaterCollisions();
+            this.velocityDirty = this.velocityDirty | this.checkWaterCollisions();
             if (!this.world.isClient) {
                 double h = this.velocityX - d;
                 double i = this.velocityY - e;

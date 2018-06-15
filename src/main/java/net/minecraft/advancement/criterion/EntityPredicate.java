@@ -1,51 +1,34 @@
 package net.minecraft.advancement.criterion;
 
-import com.google.common.base.Joiner;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
-import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.JsonUtils;
 
 public class EntityPredicate {
-    public static final EntityPredicate ANY = EntityPredicate.Builder.create().build();
+    public static final EntityPredicate ANY = new EntityPredicate(
+        EntityTypePredicate.ANY, DistancePredicate.ANY, LocationPredicate.ANY, EffectsPredicate.ANY, NbtPredicate.ANY
+    );
     public static final EntityPredicate[] ANY_ARRAY = new EntityPredicate[0];
-    private static final Joiner f_3614638 = Joiner.on(", ");
-    private final EntityType<?> id;
+    private final EntityTypePredicate id;
     private final DistancePredicate distance;
     private final LocationPredicate location;
     private final EffectsPredicate effects;
     private final NbtPredicate nbt;
 
-    public EntityPredicate(
-        @Nullable Identifier identifier,
+    private EntityPredicate(
+        EntityTypePredicate entityTypePredicate,
         DistancePredicate distancePredicate,
         LocationPredicate locationPredicate,
         EffectsPredicate effectsPredicate,
         NbtPredicate nbtPredicate
     ) {
-        this.id = EntityType.REGISTRY.get(identifier);
-        this.distance = distancePredicate;
-        this.location = locationPredicate;
-        this.effects = effectsPredicate;
-        this.nbt = nbtPredicate;
-    }
-
-    public EntityPredicate(
-        @Nullable EntityType<?> entityType,
-        DistancePredicate distancePredicate,
-        LocationPredicate locationPredicate,
-        EffectsPredicate effectsPredicate,
-        NbtPredicate nbtPredicate
-    ) {
-        this.id = entityType;
+        this.id = entityTypePredicate;
         this.distance = distancePredicate;
         this.location = locationPredicate;
         this.effects = effectsPredicate;
@@ -57,7 +40,7 @@ public class EntityPredicate {
             return true;
         } else if (entity == null) {
             return false;
-        } else if (!Objects.equals(entity.getType(), this.id)) {
+        } else if (!this.id.matches(entity.getType())) {
             return false;
         } else if (!this.distance.matches(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, entity.x, entity.y, entity.z)) {
             return false;
@@ -71,21 +54,18 @@ public class EntityPredicate {
     public static EntityPredicate fromJson(@Nullable JsonElement jsonElement) {
         if (jsonElement != null && !jsonElement.isJsonNull()) {
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "entity");
-            Identifier identifier = null;
-            if (jsonObject.has("type")) {
-                identifier = new Identifier(JsonUtils.getString(jsonObject, "type"));
-                if (!EntityType.REGISTRY.containsKey(identifier)) {
-                    throw new JsonSyntaxException(
-                        "Unknown entity type '" + identifier + "', valid types are: " + f_3614638.join(EntityType.REGISTRY.entrySet())
-                    );
-                }
-            }
-
+            EntityTypePredicate entityTypePredicate = EntityTypePredicate.fromJson(jsonObject.get("type"));
             DistancePredicate distancePredicate = DistancePredicate.fromJson(jsonObject.get("distance"));
             LocationPredicate locationPredicate = LocationPredicate.fromJson(jsonObject.get("location"));
             EffectsPredicate effectsPredicate = EffectsPredicate.fromJson(jsonObject.get("effects"));
             NbtPredicate nbtPredicate = NbtPredicate.fromJson(jsonObject.get("nbt"));
-            return new EntityPredicate(identifier, distancePredicate, locationPredicate, effectsPredicate, nbtPredicate);
+            return new EntityPredicate.Builder()
+                .type(entityTypePredicate)
+                .distance(distancePredicate)
+                .location(locationPredicate)
+                .effects(effectsPredicate)
+                .nbt(nbtPredicate)
+                .build();
         } else {
             return ANY;
         }
@@ -112,10 +92,7 @@ public class EntityPredicate {
         }
 
         JsonObject jsonObject = new JsonObject();
-        if (this.id != null) {
-            jsonObject.addProperty("type", EntityType.REGISTRY.getKey(this.id).toString());
-        }
-
+        jsonObject.add("type", this.id.toJson());
         jsonObject.add("distance", this.distance.toJson());
         jsonObject.add("location", this.location.toJson());
         jsonObject.add("effects", this.effects.toJson());
@@ -141,7 +118,7 @@ public class EntityPredicate {
     }
 
     public static class Builder {
-        private EntityType<?> type;
+        private EntityTypePredicate type = EntityTypePredicate.ANY;
         private DistancePredicate distance = DistancePredicate.ANY;
         private LocationPredicate location = LocationPredicate.ANY;
         private EffectsPredicate effects = EffectsPredicate.ANY;
@@ -152,7 +129,12 @@ public class EntityPredicate {
         }
 
         public EntityPredicate.Builder type(EntityType<?> entityType) {
-            this.type = entityType;
+            this.type = new EntityTypePredicate(entityType);
+            return this;
+        }
+
+        public EntityPredicate.Builder type(EntityTypePredicate entityTypePredicate) {
+            this.type = entityTypePredicate;
             return this;
         }
 
@@ -166,8 +148,24 @@ public class EntityPredicate {
             return this;
         }
 
+        public EntityPredicate.Builder effects(EffectsPredicate effectsPredicate) {
+            this.effects = effectsPredicate;
+            return this;
+        }
+
+        public EntityPredicate.Builder nbt(NbtPredicate nbtPredicate) {
+            this.nbt = nbtPredicate;
+            return this;
+        }
+
         public EntityPredicate build() {
-            return new EntityPredicate(this.type, this.distance, this.location, this.effects, this.nbt);
+            return this.type == EntityTypePredicate.ANY
+                    && this.distance == DistancePredicate.ANY
+                    && this.location == LocationPredicate.ANY
+                    && this.effects == EffectsPredicate.ANY
+                    && this.nbt == NbtPredicate.ANY
+                ? EntityPredicate.ANY
+                : new EntityPredicate(this.type, this.distance, this.location, this.effects, this.nbt);
         }
     }
 }

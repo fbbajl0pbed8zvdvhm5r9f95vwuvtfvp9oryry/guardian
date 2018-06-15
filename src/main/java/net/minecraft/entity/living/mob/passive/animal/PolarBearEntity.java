@@ -98,11 +98,6 @@ public class PolarBearEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean m_8845888(BlockState blockState) {
-        return blockState.getBlock() == Blocks.ICE || super.m_8845888(blockState);
-    }
-
-    @Override
     protected SoundEvent getAmbientSound() {
         return this.isBaby() ? SoundEvents.ENTITY_POLAR_BEAR_BABY_AMBIENT : SoundEvents.ENTITY_POLAR_BEAR_AMBIENT;
     }

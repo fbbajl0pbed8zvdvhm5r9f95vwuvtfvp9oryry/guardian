@@ -1,8 +1,8 @@
 package net.minecraft.unmapped;
 
+import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Objects;
@@ -93,14 +93,14 @@ public final class C_2647136 implements C_5898693 {
     ) {
         return this.apply(i).m_2831821().m_2851062(c_9475358, c_94753582, c_4257505, false).m_3215832(c_5119210 -> {
             C_4932706 c_4932706 = c_5119210.m_4240683().m_0749758();
-            ArrayList<C_4820199<A, B>> arrayList = new ArrayList<>();
+            List<C_4820199<A, B>> list = Lists.newArrayList();
             C_2647136 c_2647136 = new C_2647136(this.f_1895369, c_4932706);
             C_9978253.C_5636018<?> c_5636018 = this.apply(i);
             C_9978253.C_5636018<?> c_56360182 = c_2647136.apply(i);
             if (bl) {
-                C_4820199<A, B> c_4820199 = ixx -> arrayList.get(0).apply(ixx);
-                arrayList.add(this.f_8595043.m_8351830(c_4820199, c_9475358, c_94753582));
-                C_5812354<A, B> c_5812354 = arrayList.get(0).apply(i);
+                C_4820199<A, B> c_4820199 = ixx -> list.get(0).apply(ixx);
+                list.add(this.f_8595043.m_8351830(c_4820199, c_9475358, c_94753582));
+                C_5812354<A, B> c_5812354 = list.get(0).apply(i);
                 return C_6158535.m_2008699(this.m_5289502((C_9475358<A>)c_5636018, (C_9475358<A>)c_56360182, c_9475358, c_94753582, c_5812354));
             } else {
                 return this.m_5785328(c_5636018, c_56360182, c_9475358, c_94753582, c_4257505);
@@ -135,7 +135,7 @@ public final class C_2647136 implements C_5898693 {
         C_6024409<?, ?> c_6024409 = Utils.m_3498235(c_9475358.m_6795985(c_6383824, c_1141128, false), C_6024409.m_9107684(c_9475358));
         C_9978253.C_5636018<?> c_5636018 = this.m_3298733(c_6024409.m_3758623().m_5158306(), null);
         C_2647136 c_2647136 = c_5636018.m_9652614();
-        List<C_6024409<?, ?>> list = new ArrayList<>();
+        List<C_6024409<?, ?>> list = Lists.newArrayList();
         boolean bl = false;
 
         for (int j = 0; j < this.f_8154207; j++) {
